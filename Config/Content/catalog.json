@@ -540,9 +540,12 @@
    "type": "terrain",
    "milestone": "P3",
    "generator": "build-terrain",
-   "status": "PLANNED",
+   "status": "WIP",
    "quality_target": "blockout+",
-   "description": "San Ardo hills heightmap (numpy erosion)"
+   "description": "San Ardo foothills tile 512 m: ridged fbm + thermal erosion (numpy), splat by slope/height (grass / dry ground / rock, CC0), concave slab collision",
+   "source": "Blender/Source/Environment/LA/TR_LA_SanArdo/TR_LA_SanArdo.blend",
+   "asset": "Assets/Environment/LA/TR_LA_SanArdo/TR_LA_SanArdo.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
   },
   {
    "id": "SK_NPC_Dana_Whitlock",

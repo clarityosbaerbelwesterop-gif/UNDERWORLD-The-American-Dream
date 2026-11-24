@@ -112,6 +112,10 @@ def build_parser():
     sp_bwp.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bwp.add_argument("--only", default=None, help="comma list of weapon ids (default: all)")
 
+    sp_bt = sub.add_parser("build-terrain", help="Build terrain tiles (terrain/build_terrain.py, P3 T-TERR-01)")
+    sp_bt.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_bt.add_argument("--only", default=None)
+
     sp_bvs = sub.add_parser("build-vehicles", help="Build cars from body profiles (vehicles/profiles.py, T-VEH-01)")
     sp_bvs.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bvs.add_argument("--only", default=None, help="comma list of vehicle ids (default: all)")
@@ -385,6 +389,10 @@ def main(argv):
     if args.command == "build-weapons":
         from underworld_pipeline.props import weapons as WG
         WG.build_weapons(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
+    if args.command == "build-terrain":
+        from underworld_pipeline.terrain import build_terrain as BT
+        BT.build_all(repo_root=args.repo, only=args.only)
         return C.EXIT_OK
     if args.command == "build-vehicles":
         from underworld_pipeline.vehicles import profiles as VP

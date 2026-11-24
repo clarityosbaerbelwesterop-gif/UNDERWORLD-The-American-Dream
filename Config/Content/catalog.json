@@ -252,6 +252,42 @@
    "gate": "uwp --profile gate PASS 2026-11-24"
   },
   {
+   "id": "SM_Veg_ChaparralBush_01",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-vegetation --only SM_Veg_ChaparralBush_01",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "low Californian chaparral scrub (geometry foliage, 724 tris), scattered on terrain",
+   "source": "Blender/Source/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.blend",
+   "asset": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_Veg_ChaparralBush_02",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-vegetation --only SM_Veg_ChaparralBush_02",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "taller sparse chaparral with woody stems (660 tris)",
+   "source": "Blender/Source/Environment/Vegetation/SM_Veg_ChaparralBush_02/SM_Veg_ChaparralBush_02.blend",
+   "asset": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_02/SM_Veg_ChaparralBush_02.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_Veg_OakTree_01",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-vegetation --only SM_Veg_OakTree_01",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "coast live oak: leaning trunk, 3 limbs, broad low crown (1088 tris)",
+   "source": "Blender/Source/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01.blend",
+   "asset": "Assets/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
    "id": "SM_LA_Bldg_Motel",
    "type": "environment",
    "milestone": "P3",

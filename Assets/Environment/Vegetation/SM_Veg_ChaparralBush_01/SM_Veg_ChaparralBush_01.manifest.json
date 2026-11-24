@@ -1,0 +1,162 @@
+{
+  "asset": "SM_Veg_ChaparralBush_01",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/Vegetation",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.blend",
+  "export_glb": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.glb",
+  "preview_png": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.7979,
+      0.0,
+      -0.9403
+    ],
+    "max": [
+      0.9411,
+      0.9141,
+      1.1905
+    ],
+    "size": [
+      1.739,
+      0.9141,
+      2.1308
+    ]
+  },
+  "triangles": {
+    "lod0": 724,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 724,
+      "LOD1": 362,
+      "LOD2": 180
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_Veg_ChaparralBush_01_Mesh",
+      "levels": [
+        {
+          "name": "SM_Veg_ChaparralBush_01_Mesh",
+          "level": 0,
+          "triangles": 724
+        },
+        {
+          "name": "SM_Veg_ChaparralBush_01_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 362
+        },
+        {
+          "name": "SM_Veg_ChaparralBush_01_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 180
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_Veg_ChaparralBush_01_00-convcolonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_Chaparral",
+    "M_Prop_WoodCreosote"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_Chaparral_D",
+      "material": "M_Prop_Chaparral",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_y8jvpezm/T_Prop_Chaparral_D.jpg"
+    },
+    {
+      "image": "T_Prop_Chaparral_ORM",
+      "material": "M_Prop_Chaparral",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_o1l3b222/T_Prop_Chaparral_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_Chaparral_N",
+      "material": "M_Prop_Chaparral",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex__48z2u7z/T_Prop_Chaparral_N.jpg"
+    },
+    {
+      "image": "T_Prop_WoodCreosote_D",
+      "material": "M_Prop_WoodCreosote",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_x70b3wmu/T_Prop_WoodCreosote_D.jpg"
+    },
+    {
+      "image": "T_Prop_WoodCreosote_ORM",
+      "material": "M_Prop_WoodCreosote",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_ltfb98aj/T_Prop_WoodCreosote_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_WoodCreosote_N",
+      "material": "M_Prop_WoodCreosote",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_5xy15cvi/T_Prop_WoodCreosote_N.jpg"
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_Veg_ChaparralBush_01_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 380.8,
+      "p10_px_per_m": 374.7,
+      "p90_px_per_m": 422.1
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_Veg_ChaparralBush_01_Mesh_LOD1",
+    "SM_Veg_ChaparralBush_01_Mesh_LOD2",
+    "SM_Veg_ChaparralBush_01_Mesh",
+    "UCX_SM_Veg_ChaparralBush_01_00-convcolonly",
+    "SM_Veg_ChaparralBush_01"
+  ],
+  "glb_bytes": 1132904
+}

@@ -22,6 +22,7 @@ func _run() -> void:
 	world.add_child(t)
 	MaterialPass.apply(t)
 	TerrainTile.setup(t, "TR_LA_SanArdo")
+	print("[TERRAIN_SHOT] scattered ", TerrainTile.scatter(t, "TR_LA_SanArdo"), " plants")
 	world.add_child(SunPreset.make_sun("golden_hour"))
 	var we := WorldEnvironment.new()
 	we.environment = SunPreset.graded_environment("golden_hour")

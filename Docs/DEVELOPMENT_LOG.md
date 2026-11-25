@@ -38,6 +38,10 @@
   - Delayed lambdas captured nodes → "Lambda capture was freed". They now capture instance ids.
 - New CI step "Failure digest": on failure, the key log lines become check annotations, because log and artifact hosts are unreachable from the sandbox.
 - Report `Docs/Reports/BERICHT_T-AUD-01.md`.
+## 2026-11-25 · Claude Code · T-WPN-03 part 1 (weapon hero pass: revolver + base fixes)
+- `props/weapons.py`: `_spline`, `_plate`, `_fluted_cylinder`, new revolver; `rig_and_sockets`: bone parenting (+Y bones, roll 0), export at frame 0. `props/kit.py`: `gen:scroll` / `gen:scroll_grip` (procedural scrollwork, metallic map for the gold inlay), `steel_engraved`, `grip_engraved`, steel_bright / gunmetal without the diamond-plate normal.
+- All 9 grammar weapons rebuilt, gate 9/9; test_combat_db / test_weapon / test_fx PASS. Report `Docs/Reports/BERICHT_T-WPN-03.md`.
+
 ## 2026-11-24 · Claude Code · T-VEG-01 (vegetation + scatter)
 - `props/vegetation.py` + `uwp build-vegetation` (kit materials chaparral / oak_leaves / bark_oak), 3 assets gate PASS; catalogue +3 (109).
 - `TerrainTile.scatter()`: MultiMesh per plant type from the tile's splat + height maps (no rock, max slope, preferred layer, bilinear ground height, seeded), points kept as `uw_points` meta (instance buffers read back as zeros under --headless). `test_vegetation.gd` (+ negative control). First test run found 32/169 plants up to 1 m off the slope (nearest-sample height) -> bilinear.

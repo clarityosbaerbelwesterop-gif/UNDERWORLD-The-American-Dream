@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:53:08+00:00",
+  "timestamp": "2026-11-25T07:15:21+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Grenade_01/WPN_Grenade_01.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Grenade_01/WPN_Grenade_01.glb",
-      "bytes": 540844
+      "bytes": 479660
     },
     "preview": "Assets/Weapons/WPN_Grenade_01/WPN_Grenade_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Grenade_01/WPN_Grenade_01.manifest.json",
@@ -78,6 +78,7 @@
           },
           "Frame": {
             "uw_allow_uv_overlap": 1,
+            "uw_below_grade_m": 0.045,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -85,7 +86,8 @@
             ]
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 1,
+            "uw_below_grade_m": 0.045
           }
         },
         "meshes": 5,
@@ -98,7 +100,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 540844
+        "bytes": 479660
       },
       "reimport_objects": [
         "Frame",
@@ -136,7 +138,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.5,
+  "seconds": 0.54,
   "exit_code": 0,
   "result": "PASS"
 }

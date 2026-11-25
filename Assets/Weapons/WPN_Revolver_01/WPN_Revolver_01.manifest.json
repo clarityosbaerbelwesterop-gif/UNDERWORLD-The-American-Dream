@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.02,
-      -0.0894,
-      -0.0614
+      -0.0205,
+      -0.0978,
+      -0.0623
     ],
     "max": [
-      0.02,
-      0.088,
-      0.205
+      0.0205,
+      0.0852,
+      0.2165
     ],
     "size": [
-      0.04,
-      0.1774,
-      0.2664
+      0.041,
+      0.183,
+      0.2788
     ]
   },
   "triangles": {
-    "lod0": 508,
+    "lod0": 4276,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 320,
-      "LOD1": 160,
-      "LOD2": 80
+      "LOD0": 4276,
+      "LOD1": 2138,
+      "LOD2": 1066
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 224
+          "triangles": 2272
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 112
+          "triangles": 1136
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 56
+          "triangles": 568
         }
       ]
     },
@@ -67,19 +67,85 @@
         {
           "name": "Barrel",
           "level": 0,
-          "triangles": 96
+          "triangles": 812
         },
         {
           "name": "Barrel_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 48
+          "triangles": 406
         },
         {
           "name": "Barrel_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 24
+          "triangles": 202
+        }
+      ]
+    },
+    {
+      "object": "Magazine",
+      "levels": [
+        {
+          "name": "Magazine",
+          "level": 0,
+          "triangles": 552
+        },
+        {
+          "name": "Magazine_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 276
+        },
+        {
+          "name": "Magazine_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 138
+        }
+      ]
+    },
+    {
+      "object": "Hammer",
+      "levels": [
+        {
+          "name": "Hammer",
+          "level": 0,
+          "triangles": 356
+        },
+        {
+          "name": "Hammer_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 178
+        },
+        {
+          "name": "Hammer_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 88
+        }
+      ]
+    },
+    {
+      "object": "Trigger",
+      "levels": [
+        {
+          "name": "Trigger",
+          "level": 0,
+          "triangles": 284
+        },
+        {
+          "name": "Trigger_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 142
+        },
+        {
+          "name": "Trigger_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 70
         }
       ]
     }
@@ -92,11 +158,74 @@
     ]
   },
   "materials": [
+    "M_Prop_Gold",
+    "M_Prop_GripEngraved",
     "M_Prop_Gunmetal",
+    "M_Prop_PaintRed",
     "M_Prop_SteelBright",
-    "M_Prop_WoodStock"
+    "M_Prop_SteelEngraved"
   ],
   "textures": [
+    {
+      "image": "T_Prop_Gold_D",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_dlb1aels/T_Prop_Gold_D.jpg"
+    },
+    {
+      "image": "T_Prop_Gold_ORM",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_pbgcdg2j/T_Prop_Gold_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_Gold_N",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_wjqv1vzu/T_Prop_Gold_N.jpg"
+    },
+    {
+      "image": "T_Prop_GripEngraved_D",
+      "material": "M_Prop_GripEngraved",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_b6b4znhp/T_Prop_GripEngraved_D.jpg"
+    },
+    {
+      "image": "T_Prop_GripEngraved_ORM",
+      "material": "M_Prop_GripEngraved",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_zokyf8kd/T_Prop_GripEngraved_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_GripEngraved_N",
+      "material": "M_Prop_GripEngraved",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_44i8kwap/T_Prop_GripEngraved_N.jpg"
+    },
     {
       "image": "T_Prop_Gunmetal_D",
       "material": "M_Prop_Gunmetal",
@@ -105,7 +234,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sldydmgf/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_aab81o5r/T_Prop_Gunmetal_D.jpg"
     },
     {
       "image": "T_Prop_Gunmetal_ORM",
@@ -115,7 +244,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_epjhy1dj/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_z1nr0oz5/T_Prop_Gunmetal_ORM.jpg"
     },
     {
       "image": "T_Prop_Gunmetal_N",
@@ -125,7 +254,37 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5_hpcfhv/T_Prop_Gunmetal_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_cdqn9ldg/T_Prop_Gunmetal_N.jpg"
+    },
+    {
+      "image": "T_Prop_PaintRed_D",
+      "material": "M_Prop_PaintRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_tskz9lju/T_Prop_PaintRed_D.jpg"
+    },
+    {
+      "image": "T_Prop_PaintRed_ORM",
+      "material": "M_Prop_PaintRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_cmd6odr8/T_Prop_PaintRed_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_PaintRed_N",
+      "material": "M_Prop_PaintRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_hk7x4mhb/T_Prop_PaintRed_N.jpg"
     },
     {
       "image": "T_Prop_SteelBright_D",
@@ -135,7 +294,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mj7t9x49/T_Prop_SteelBright_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_wy9_ckti/T_Prop_SteelBright_D.jpg"
     },
     {
       "image": "T_Prop_SteelBright_ORM",
@@ -145,7 +304,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qm52qy6w/T_Prop_SteelBright_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_y46lvgf2/T_Prop_SteelBright_ORM.jpg"
     },
     {
       "image": "T_Prop_SteelBright_N",
@@ -155,70 +314,70 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__55_txtm/T_Prop_SteelBright_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_hipd5eeh/T_Prop_SteelBright_N.jpg"
     },
     {
-      "image": "T_Prop_WoodStock_D",
-      "material": "M_Prop_WoodStock",
+      "image": "T_Prop_SteelEngraved_D",
+      "material": "M_Prop_SteelEngraved",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_xuhvypy1/T_Prop_WoodStock_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_kd_mb0y6/T_Prop_SteelEngraved_D.jpg"
     },
     {
-      "image": "T_Prop_WoodStock_ORM",
-      "material": "M_Prop_WoodStock",
+      "image": "T_Prop_SteelEngraved_ORM",
+      "material": "M_Prop_SteelEngraved",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8czkb3in/T_Prop_WoodStock_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_1tq808lk/T_Prop_SteelEngraved_ORM.jpg"
     },
     {
-      "image": "T_Prop_WoodStock_N",
-      "material": "M_Prop_WoodStock",
+      "image": "T_Prop_SteelEngraved_N",
+      "material": "M_Prop_SteelEngraved",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ztp2f4p3/T_Prop_WoodStock_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_x40ac44r/T_Prop_SteelEngraved_N.jpg"
     }
   ],
   "uv_overlap": {},
   "texel_density": {
     "Frame": {
       "texture_px": 512,
-      "median_px_per_m": 2152.7,
-      "p10_px_per_m": 1230.1,
-      "p90_px_per_m": 2560.0
+      "median_px_per_m": 10604.0,
+      "p10_px_per_m": 512.0,
+      "p90_px_per_m": 14563.9
     },
     "Barrel": {
       "texture_px": 512,
-      "median_px_per_m": 2547.6,
-      "p10_px_per_m": 2334.3,
+      "median_px_per_m": 2152.7,
+      "p10_px_per_m": 1945.2,
       "p90_px_per_m": 2560.0
     },
     "Magazine": {
       "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1905.9,
+      "median_px_per_m": 2389.0,
+      "p10_px_per_m": 1997.3,
       "p90_px_per_m": 2560.0
     },
     "Hammer": {
       "texture_px": 512,
-      "median_px_per_m": 2560.0,
-      "p10_px_per_m": 2560.0,
-      "p90_px_per_m": 2560.0
+      "median_px_per_m": 472.3,
+      "p10_px_per_m": 429.3,
+      "p90_px_per_m": 512.0
     },
     "Trigger": {
       "texture_px": 512,
-      "median_px_per_m": 2560.0,
-      "p10_px_per_m": 2560.0,
-      "p90_px_per_m": 2560.0
+      "median_px_per_m": 459.4,
+      "p10_px_per_m": 430.5,
+      "p90_px_per_m": 512.0
     }
   },
   "clipping": [],
@@ -291,7 +450,7 @@
       "position_godot": [
         0.0,
         0.058,
-        0.205
+        0.216
       ]
     },
     "SOCKET_Eject": {
@@ -316,15 +475,21 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_Revolver_01_00-convcolonly",
+    "Hammer_LOD1",
+    "Hammer_LOD2",
+    "Hammer",
     "HammerBone",
+    "Magazine_LOD1",
+    "Magazine_LOD2",
+    "Magazine",
     "MagBone",
+    "Trigger_LOD1",
+    "Trigger_LOD2",
+    "Trigger",
     "TrigBone",
     "WpnRoot",
-    "Hammer",
-    "Magazine",
-    "Trigger",
     "WeaponRig",
     "WPN_Revolver_01"
   ],
-  "glb_bytes": 771932
+  "glb_bytes": 1828188
 }

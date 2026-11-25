@@ -33,9 +33,9 @@
     "lod0": 592,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 308,
-      "LOD1": 154,
-      "LOD2": 76
+      "LOD0": 520,
+      "LOD1": 260,
+      "LOD2": 128
     }
   },
   "lods": [
@@ -58,6 +58,50 @@
           "level": 2,
           "ratio": 0.25,
           "triangles": 76
+        }
+      ]
+    },
+    {
+      "object": "Magazine",
+      "levels": [
+        {
+          "name": "Magazine",
+          "level": 0,
+          "triangles": 104
+        },
+        {
+          "name": "Magazine_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 52
+        },
+        {
+          "name": "Magazine_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 26
+        }
+      ]
+    },
+    {
+      "object": "Slide",
+      "levels": [
+        {
+          "name": "Slide",
+          "level": 0,
+          "triangles": 108
+        },
+        {
+          "name": "Slide_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 54
+        },
+        {
+          "name": "Slide_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 26
         }
       ]
     }
@@ -84,7 +128,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__bov_379/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_uanaof_2/T_Prop_Gunmetal_D.jpg"
     },
     {
       "image": "T_Prop_Gunmetal_ORM",
@@ -94,7 +138,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q9n_d8ed/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_jshmhl0l/T_Prop_Gunmetal_ORM.jpg"
     },
     {
       "image": "T_Prop_Gunmetal_N",
@@ -104,7 +148,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jh2zijbn/T_Prop_Gunmetal_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_cwfbi3oq/T_Prop_Gunmetal_N.jpg"
     },
     {
       "image": "T_Prop_Polymer_D",
@@ -114,7 +158,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_muf61224/T_Prop_Polymer_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_hmf9uebh/T_Prop_Polymer_D.jpg"
     },
     {
       "image": "T_Prop_Polymer_ORM",
@@ -124,7 +168,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_s20sesj5/T_Prop_Polymer_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_cwlrf7et/T_Prop_Polymer_ORM.jpg"
     },
     {
       "image": "T_Prop_Polymer_N",
@@ -134,7 +178,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_81k03mko/T_Prop_Polymer_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_j20yc53s/T_Prop_Polymer_N.jpg"
     },
     {
       "image": "T_Prop_SteelBright_D",
@@ -144,7 +188,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_m4jol06x/T_Prop_SteelBright_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_okgj1e8g/T_Prop_SteelBright_D.jpg"
     },
     {
       "image": "T_Prop_SteelBright_ORM",
@@ -154,7 +198,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8r_xk5_6/T_Prop_SteelBright_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_bknfba2r/T_Prop_SteelBright_ORM.jpg"
     },
     {
       "image": "T_Prop_SteelBright_N",
@@ -164,7 +208,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9bpl7got/T_Prop_SteelBright_N.jpg"
+      "filepath": "//../../../../../../uwp_tex__rohvu64/T_Prop_SteelBright_N.jpg"
     },
     {
       "image": "T_Prop_WoodStock_D",
@@ -174,7 +218,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_y_2dgwr_/T_Prop_WoodStock_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_99gif170/T_Prop_WoodStock_D.jpg"
     },
     {
       "image": "T_Prop_WoodStock_ORM",
@@ -184,7 +228,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jijw2uq2/T_Prop_WoodStock_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex__8jpd8ai/T_Prop_WoodStock_ORM.jpg"
     },
     {
       "image": "T_Prop_WoodStock_N",
@@ -194,7 +238,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_uapzux_8/T_Prop_WoodStock_N.jpg"
+      "filepath": "//../../../../../../uwp_tex_7uwl1s1z/T_Prop_WoodStock_N.jpg"
     }
   ],
   "uv_overlap": {},
@@ -323,15 +367,19 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_Shotgun_01_00-convcolonly",
+    "Magazine_LOD1",
+    "Magazine_LOD2",
+    "Magazine",
     "MagBone",
+    "Slide_LOD1",
+    "Slide_LOD2",
+    "Slide",
     "SlideBone",
+    "Trigger",
     "TrigBone",
     "WpnRoot",
-    "Magazine",
-    "Slide",
-    "Trigger",
     "WeaponRig",
     "WPN_Shotgun_01"
   ],
-  "glb_bytes": 862824
+  "glb_bytes": 820908
 }

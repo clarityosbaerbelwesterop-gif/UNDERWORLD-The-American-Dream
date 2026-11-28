@@ -1,13 +1,13 @@
 {
  "session": "20261128-185128",
- "iteration": 3,
+ "iteration": 4,
  "green_iterations": 0,
  "red_iterations": 1,
  "state": "RUNNING",
  "last_gate": "FAIL",
  "last_task": null,
  "last_error": "keine Aenderungen (hermes rc=130)",
- "consecutive_fail": 3,
+ "consecutive_fail": 4,
  "last_push": "2026-11-28T21:18:49",
  "model": "gemini-4-hydrogen",
  "provider": "gemini-hydrogen",
@@ -19,10 +19,10 @@
  "trellis_jobs_done": 0,
  "stop_reason": null,
  "providers_used": {
-  "gemini-hydrogen": 1
+  "gemini-hydrogen": 2
  },
- "now": "2026-11-28T21:18:52",
- "elapsed_h": 2.46,
+ "now": "2026-11-28T22:00:09",
+ "elapsed_h": 3.14,
  "budget_h": 120.0,
  "t0_epoch": 1795888288.0,
  "deadline_epoch": 1796320288.0,
@@ -58,5 +58,5 @@
   "gemini-lite",
   "openrouter"
  ],
- "task_kind": "code"
+ "task_kind": "review"
 }

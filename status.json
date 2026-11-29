@@ -1,35 +1,36 @@
 {
  "session": "20261128-185128",
- "iteration": 4,
- "green_iterations": 0,
- "red_iterations": 1,
+ "iteration": 15,
+ "green_iterations": 1,
+ "red_iterations": 2,
  "state": "RUNNING",
  "last_gate": "FAIL",
- "last_task": null,
+ "last_task": "T-ART-05",
  "last_error": "keine Aenderungen (hermes rc=130)",
- "consecutive_fail": 4,
+ "consecutive_fail": 0,
  "last_push": "2026-11-28T21:18:49",
- "model": "gemini-4-hydrogen",
- "provider": "gemini-hydrogen",
+ "model": null,
+ "provider": null,
  "branch": "hermes/run-1",
  "pr": "https://github.com/clarityosbaerbelwesterop-gif/UNDERWORLD-The-American-Dream/pull/51",
- "agent_rc": 130,
+ "agent_rc": null,
  "bench": {},
  "trellis_gpu_min_today": 0.0,
  "trellis_jobs_done": 0,
  "stop_reason": null,
  "providers_used": {
-  "gemini-hydrogen": 2
+  "gemini-hydrogen": 9,
+  "nvidia:mistral-large-4-1t-a52b": 2
  },
- "now": "2026-11-28T22:00:09",
- "elapsed_h": 3.14,
+ "now": "2026-11-29T07:15:47",
+ "elapsed_h": 12.41,
  "budget_h": 120.0,
  "t0_epoch": 1795888288.0,
  "deadline_epoch": 1796320288.0,
  "t0_iso": "2026-11-28T18:51:28+01:00",
  "deadline_iso": "2026-12-03T18:51:28+01:00",
- "head": "ddfa4b6",
- "commits_ahead_of_main": "1",
+ "head": "4b11656",
+ "commits_ahead_of_main": "4",
  "providers_available": [
   "nvidia:mistral-large-4-1t-a52b",
   "nvidia:kimi-k3.1-pro",
@@ -57,6 +58,5 @@
   "cloudflare",
   "gemini-lite",
   "openrouter"
- ],
- "task_kind": "review"
+ ]
 }

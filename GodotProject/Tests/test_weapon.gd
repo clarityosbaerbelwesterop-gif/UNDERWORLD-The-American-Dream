@@ -83,6 +83,12 @@ func teardown() -> void:
 func target(n: String) -> Node:
 	return scene.get_node(n)
 
+func _count_collision(n: Node) -> int:
+	var c := 1 if n is CollisionObject3D else 0
+	for ch in n.get_children():
+		c += _count_collision(ch)
+	return c
+
 ## Point the crosshair at a world point (iterates because the camera position depends on the angles).
 func aim_at(pt: Vector3) -> void:
 	for i in 4:
@@ -118,6 +124,7 @@ func _run_all() -> void:
 	await test_bloom_rapid_fire()
 	await test_recoil_kick_and_recovery()
 	await test_socket_attach()
+	await test_model_clips()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
@@ -146,7 +153,10 @@ func test_setup_and_data() -> void:
 	w = ctrl.weapon
 	check(w.data.id == "WPN_Pistol_01" and w.ammo == 12 and w.reserve == 60, "player starts with the pistol, 12 + 60 rounds")
 	check(w.get_parent().name == "SOCKET_RightHand_Weapon" and p.visual.model.is_ancestor_of(w), "weapon sits on SK_Jason's SOCKET_RightHand_Weapon")
-	check(w.model != null and w.muzzle != null and w.model.get_node_or_null("Magazine") != null, "PT_Pistol model with SOCKET_Muzzle + Magazine node")
+	check(w.data.scene.resource_path == "res://Assets/Weapons/WPN_Pistol_01/WPN_Pistol_01.glb", "WPN_Pistol_01.tres.scene = the real glb, not PT_Pistol.tscn")
+	check(w.model != null and w.muzzle != null and w.magazine != null and w.slide != null, "real glb model: SOCKET_Muzzle + Magazine/Slide found recursively under WeaponRig")
+	check(_count_collision(w.model) == 0, "imported UCX collision stripped from the held weapon (was StaticBody3D layer 1 = World, would eat shots)")
+	check(w.grip != null and w.grip.global_position.distance_to(w.global_position) < 0.02, "SOCKET_Grip at the weapon origin (%.3f m off) = grip sits in the palm on SOCKET_RightHand_Weapon" % (w.grip.global_position.distance_to(w.global_position) if w.grip else -1.0))
 	var mh := w.muzzle.global_position.y - p.global_position.y
 	check(mh > 0.6 and mh < 1.7, "muzzle at hand height (%.2f m above the feet, Jason idle pose)" % mh)
 	check(scene.get_node_or_null("Target_10m/DamageReceiver") is DamageReceiver and scene.get_node_or_null("Target_35m") != null, "shooting-lane targets present")
@@ -510,4 +520,21 @@ func test_socket_attach() -> void:
 	check(ctrl.attach_to_model_socket() and w.get_parent().name == "SOCKET_RightHand_Weapon", "weapon reparented to the model socket")
 	var s := await shoot()
 	check(not s.is_empty(), "still fires after re-attachment")
+	await teardown()
+
+func test_model_clips() -> void:
+	print("[GPTEST] == real glb model: Fire/Reload/Empty clips play with the gameplay state")
+	await setup(PISTOL)
+	check(w.model_player != null and w.model_player.has_animation("A_WPN_Pistol_01_Fire") and w.model_player.has_animation("A_WPN_Pistol_01_Reload") and w.model_player.has_animation("A_WPN_Pistol_01_Empty"), "model AnimationPlayer has A_WPN_Pistol_01_Fire/Reload/Empty")
+	var rl := w.model_player.get_animation("A_WPN_Pistol_01_Reload").length if w.model_player else -1.0
+	check(approx(rl, 1.6, 1.0 / 30.0 + 0.001), "Reload clip %.3f s == reload_time 1.6 s (no drift)" % rl)
+	var s := await shoot()
+	check(not s.is_empty() and w.model_player.is_playing() and w.model_player.current_animation == "A_WPN_Pistol_01_Fire", "shot plays A_WPN_Pistol_01_Fire (now: %s)" % w.model_player.current_animation)
+	w.data.auto_reload_on_empty = false
+	w.ammo = 0
+	var s2 := await shoot()
+	check(s2.is_empty() and w.model_player.current_animation == "A_WPN_Pistol_01_Empty", "dry fire plays A_WPN_Pistol_01_Empty (now: %s)" % w.model_player.current_animation)
+	w.ammo = 6
+	check(w.start_reload(), "manual reload starts")
+	check(w.model_player.current_animation == "A_WPN_Pistol_01_Reload", "reload plays A_WPN_Pistol_01_Reload (now: %s)" % w.model_player.current_animation)
 	await teardown()

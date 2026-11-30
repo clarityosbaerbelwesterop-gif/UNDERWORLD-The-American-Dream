@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-06 day/night cycle
+- `Scripts/world/time_of_day.gd` + WorldHUD clock + builder system entry (both world roots rebuilt; cells unchanged). Test `test_time_of_day.gd` 8/8; capture `Tests/tools/capture_daycycle.gd`.
+
 ## 2026-11-30 · Claude Code · T-OW-05 chapter 2 stations 10-16 (story complete as a chain)
 - `CH2_World_NY.json` M10-M16 (DRAFT); `story_missions.gd`: `prop` sets, objective `notice` / `teleport` / `player_health` / `fx`, `game_end` + `game_finished`; late enemies spawn with the fight. `Tests/test_story_ny_finale.gd` (generic objective autopilot) 22/22.
 

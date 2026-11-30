@@ -646,7 +646,8 @@ func _build_world_root() -> void:
 	w.add_child(hud)
 	for sys in [["Traffic", "res://Scripts/world/traffic_system.gd"], ["Pedestrians", "res://Scripts/world/pedestrian_system.gd"],
 			["Wanted", "res://Scripts/world/wanted_system.gd"], ["SideJobs", "res://Scripts/world/side_job_manager.gd"],
-			["Barks", "res://Scripts/world/bark_system.gd"], ["Story", "res://Scripts/world/story_missions.gd"]]:
+			["Barks", "res://Scripts/world/bark_system.gd"], ["Story", "res://Scripts/world/story_missions.gd"],
+			["TimeOfDay", "res://Scripts/world/time_of_day.gd"]]:
 		var n := Node.new()
 		n.name = sys[0]
 		n.set_script(load(sys[1]))

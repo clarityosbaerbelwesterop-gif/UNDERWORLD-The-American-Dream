@@ -15,6 +15,7 @@ var notice_label: Label
 var objective_label: Label
 var timer_label: Label
 var area_label: Label
+var clock_label: Label
 var subtitle_label: Label
 var _world: WorldRoot
 var _notice_t := 0.0
@@ -119,6 +120,12 @@ func _build() -> void:
 	timer_label.offset_right = -24
 	timer_label.offset_top = 96
 	root_control.add_child(timer_label)
+	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	clock_label.offset_left = -320
+	clock_label.offset_right = -24
+	clock_label.offset_top = 128
+	root_control.add_child(clock_label)
 	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
 	area_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	area_label.offset_left = -520
@@ -186,6 +193,9 @@ func _process(delta: float) -> void:
 	if _area_t > 0.0:
 		_area_t -= delta
 		area_label.modulate.a = clampf(_area_t, 0.0, 1.0)
+	var tod := _world.get_node_or_null("TimeOfDay") as TimeOfDay
+	if tod != null:
+		clock_label.text = tod.clock_text()
 	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
 	timer_label.text = ("%d:%02d" % [int(jobs.time_left) / 60, int(jobs.time_left) % 60]) \
 		if jobs != null and jobs.is_active() and String(jobs.active.get("type", "")) == "courier" else ""

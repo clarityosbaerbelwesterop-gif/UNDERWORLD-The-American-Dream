@@ -1,0 +1,208 @@
+# UNDERWORLD - side jobs in the open world (T-OW-01; designs DRAFT - owner review,
+# Docs/Design/SIDE_JOBS_LA.md). Data: the "side_jobs" list in Data/World/LA_EastHollow.json.
+# Types:
+#   courier - reach the pickup, then the drop-off before the timer runs out
+#   bounty  - a Los Cuervos crew (gunman brain) at the target; take all of them down
+#   repo    - a specific parked car: get in, bring it to the yard with >= min_health
+# Start: walk / drive into the yellow marker. Fail: timer, player death, wrecked repo car.
+# Reward: cash on the WorldRoot (saved), repeatable after a cool-down.
+class_name SideJobManager
+extends Node
+
+signal job_started(job: Dictionary)
+signal job_completed(job: Dictionary, reward: int)
+signal job_failed(job: Dictionary, reason: String)
+signal objective(text: String, target: Vector3)
+
+const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
+var jobs: Array = []
+var active: Dictionary = {}
+var stage := ""
+var time_left := 0.0
+var target := Vector3.ZERO
+var markers: Dictionary = {}      # id -> Node3D
+var cooldown: Dictionary = {}     # id -> seconds
+var _spawned: Array = []
+var _world: WorldRoot
+
+static func sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_JOBS_SABOTAGE").strip_edges() == "1"
+
+func _ready() -> void:
+	_world = WorldRoot.of(self)
+	jobs = WorldLayout.data().get("side_jobs", [])
+	if _world == null:
+		return
+	await get_tree().process_frame
+	for j in jobs:
+		_make_marker(j)
+
+func _make_marker(j: Dictionary) -> void:
+	var m := Node3D.new()
+	m.name = "JobMarker_" + String(j["id"])
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.1
+	cyl.bottom_radius = 1.1
+	cyl.height = 1.6
+	mi.mesh = cyl
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.82, 0.2, 0.35)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.7, 0.1)
+	mat.emission_energy_multiplier = 0.6
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.mesh.surface_set_material(0, mat)
+	mi.position.y = 0.8
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(mi)
+	var lbl := Label3D.new()
+	lbl.text = "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))]
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.position.y = 2.6
+	lbl.font_size = 48
+	lbl.pixel_size = 0.006
+	lbl.outline_size = 10
+	m.add_child(lbl)
+	m.position = WorldLayout.v3(j["start"])
+	_world.add_child(m)
+	markers[j["id"]] = m
+
+func is_active() -> bool:
+	return not active.is_empty()
+
+func _physics_process(delta: float) -> void:
+	if _world == null or _world.player == null:
+		return
+	for id in cooldown.keys():
+		cooldown[id] = float(cooldown[id]) - delta
+		if cooldown[id] <= 0.0:
+			cooldown.erase(id)
+			if markers.has(id):
+				(markers[id] as Node3D).visible = true
+	var focus := _world.focus_position()
+	if active.is_empty():
+		for j in jobs:
+			var m: Node3D = markers.get(j["id"])
+			if m == null or not m.visible:
+				continue
+			var r := 4.5 if _world.player.vehicle != null else 2.2
+			if Vector2(focus.x - m.global_position.x, focus.z - m.global_position.z).length() < r:
+				start(j)
+				break
+		return
+	if _world.player.is_dead():
+		fail("You died.")
+		return
+	match String(active["type"]):
+		"courier":
+			_tick_courier(focus, delta)
+		"bounty":
+			_tick_bounty()
+		"repo":
+			_tick_repo(focus)
+
+func start(j: Dictionary) -> void:
+	if sabotage() or not active.is_empty():
+		return
+	active = j
+	(markers[j["id"]] as Node3D).visible = false
+	match String(j["type"]):
+		"courier":
+			stage = "pickup"
+			time_left = float(j.get("time_limit", 90.0))
+			_set_target(WorldLayout.v3(j["pickup"]), "Pick up the parcel.")
+		"bounty":
+			stage = "fight"
+			var t := WorldLayout.v3(j["target"])
+			for i in int(j.get("count", 3)):
+				var g := (load(GUNMAN) as PackedScene).instantiate() as NPCController
+				g.position = t + Vector3(cos(i * 2.1) * 4.0, 0.3, sin(i * 2.1) * 4.0)
+				g.rng_seed = 100 + i
+				g.add_to_group(&"job_targets")
+				_world.add_child(g)
+				_spawned.append(g)
+			_set_target(t, "Take down the Los Cuervos lookouts (%d)." % int(j.get("count", 3)))
+		"repo":
+			stage = "steal"
+			var st := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+			var car: Vehicle = null
+			if st != null:
+				car = st.make_car(String(j.get("car", "VH_Muscle_01")), Transform3D(Basis.IDENTITY, WorldLayout.v3(j["car_pos"]) + Vector3(0, 0.2, 0)))
+			if car != null:
+				car.add_to_group(&"repo_target")
+				_world.vehicles_root.add_child(car)
+				_spawned.append(car)
+				active = j.duplicate()
+				active["_car"] = car
+			_set_target(WorldLayout.v3(j["car_pos"]), "Find the car and take it.")
+	job_started.emit(j)
+	_world.show_notice(String(j["title"]).to_upper(), 3.0)
+	var barks := _world.get_node_or_null("Barks")
+	if barks != null and barks.has_method("say_line"):
+		barks.say_line("Jason", "job_start")
+
+func _set_target(p: Vector3, text: String) -> void:
+	target = p
+	objective.emit(text, p)
+
+func _near(focus: Vector3, p: Vector3, r: float) -> bool:
+	return Vector2(focus.x - p.x, focus.z - p.z).length() < r
+
+func _tick_courier(focus: Vector3, delta: float) -> void:
+	time_left -= delta
+	if time_left <= 0.0:
+		fail("Out of time.")
+		return
+	if stage == "pickup" and _near(focus, WorldLayout.v3(active["pickup"]), 4.0):
+		stage = "deliver"
+		_set_target(WorldLayout.v3(active["dropoff"]), "Deliver the parcel.")
+	elif stage == "deliver" and _near(focus, WorldLayout.v3(active["dropoff"]), 5.0):
+		complete()
+
+func _tick_bounty() -> void:
+	for g in _spawned:
+		if is_instance_valid(g) and g is NPCController and not (g as NPCController).is_dead():
+			return
+	complete()
+
+func _tick_repo(focus: Vector3) -> void:
+	var car: Vehicle = active.get("_car")
+	if car == null or not is_instance_valid(car) or car.is_wrecked():
+		fail("The car is wrecked.")
+		return
+	if stage == "steal" and _world.player.vehicle == car:
+		stage = "deliver"
+		_set_target(WorldLayout.v3(active["dropoff"]), "Bring it to the recovery yard.")
+	elif stage == "deliver" and _world.player.vehicle == car and _near(focus, WorldLayout.v3(active["dropoff"]), 6.0):
+		if car.health < car.data.max_health * float(active.get("min_health", 0.5)):
+			fail("Too much damage - Eddie won't take it.")
+		else:
+			complete()
+
+func complete() -> void:
+	var reward := int(active.get("reward", 0))
+	var j := active
+	_world.add_cash(reward, String(j["id"]))
+	if not _world.completed_jobs.has(String(j["id"])):
+		_world.completed_jobs.append(String(j["id"]))
+	_world.show_notice("JOB COMPLETE  +$%d" % reward, 4.0)
+	job_completed.emit(j, reward)
+	_end(j, 45.0)
+
+func fail(reason: String) -> void:
+	var j := active
+	_world.show_notice("JOB FAILED - " + reason, 4.0)
+	job_failed.emit(j, reason)
+	_end(j, 20.0)
+
+func _end(j: Dictionary, cd: float) -> void:
+	cooldown[j["id"]] = cd
+	active = {}
+	stage = ""
+	objective.emit("", Vector3.ZERO)
+	for n in _spawned:
+		if is_instance_valid(n) and (n as Node) != _world.player.vehicle:
+			(n as Node).queue_free()
+	_spawned.clear()

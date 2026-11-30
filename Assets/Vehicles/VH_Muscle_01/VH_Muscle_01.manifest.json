@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -1.03,
+      -1.04,
       0.0,
-      -2.3816
+      -2.4716
     ],
     "max": [
-      1.03,
+      1.04,
       1.365,
-      2.4092
+      2.4376
     ],
     "size": [
-      2.06,
+      2.08,
       1.365,
-      4.7908
+      4.9092
     ]
   },
   "triangles": {
-    "lod0": 4614,
+    "lod0": 10578,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 4374,
-      "LOD1": 2187,
-      "LOD2": 863
+      "LOD0": 10338,
+      "LOD1": 5169,
+      "LOD2": 2058
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Body",
           "level": 0,
-          "triangles": 528
+          "triangles": 3920
         },
         {
           "name": "Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 264
+          "triangles": 1960
         },
         {
           "name": "Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 105
+          "triangles": 784
         }
       ]
     },
@@ -111,19 +111,19 @@
         {
           "name": "Door_FL",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_FL_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FL_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -133,19 +133,19 @@
         {
           "name": "Door_FR",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_FR_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FR_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -243,19 +243,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 128
+          "triangles": 2124
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 64
+          "triangles": 1062
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 24
+          "triangles": 424
         }
       ]
     }
@@ -273,17 +273,29 @@
     "M_VH_Muscle_01_Headlight",
     "M_VH_Muscle_01_Interior",
     "M_VH_Muscle_01_Paint",
+    "M_VH_Muscle_01_Plate",
     "M_VH_Muscle_01_Rim",
     "M_VH_Muscle_01_Stripe",
     "M_VH_Muscle_01_Taillight",
     "M_VH_Muscle_01_Tire",
     "M_VH_Muscle_01_Trim"
   ],
-  "textures": [],
+  "textures": [
+    {
+      "image": "T_VH_Muscle_01_Plate_D",
+      "material": "M_VH_Muscle_01_Plate",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_qs9ubi9z/T_VH_Muscle_01_Plate_D.jpg"
+    }
+  ],
   "uv_overlap": {
     "Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7057
+      "uv_coverage": 0.7072
     },
     "Cabin": {
       "overlap_fraction": 0.0,
@@ -311,11 +323,11 @@
     },
     "Door_FL": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7113
+      "uv_coverage": 0.8643
     },
     "Door_FR": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7113
+      "uv_coverage": 0.8652
     },
     "Wheel_FL": {
       "overlap_fraction": 0.0,
@@ -332,13 +344,16 @@
     "Wheel_RR": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.7109
-    },
-    "Frame": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.6608
     }
   },
-  "texel_density": {},
+  "texel_density": {
+    "Frame": {
+      "texture_px": 512,
+      "median_px_per_m": 117.8,
+      "p10_px_per_m": 102.6,
+      "p90_px_per_m": 134.5
+    }
+  },
   "clipping": [],
   "armatures": {},
   "blendshapes": [],
@@ -464,5 +479,5 @@
     "Wheel_RR",
     "VH_Muscle_01"
   ],
-  "glb_bytes": 585640
+  "glb_bytes": 1049564
 }

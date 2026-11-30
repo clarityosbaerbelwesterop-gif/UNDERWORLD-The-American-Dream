@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
+- `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
+
 ## 2026-11-28 · Bot 1 · T-ART-05 review (PR #11 → Bot 1 conflict PR), owner decisions
 - Independent art review `Docs/Reviews/2026-11-28_WPN_Pistol_01_v1_Bot1.md`: **REJECT (art gate not passed)**, registry stays WIP; merged as WIP because all technical gates are green. v1 is a clear step up from v0 (silhouette, proportions, serrations, stipple).
 - Owner decisions (TD-036): optional `Barrel` bone as an additive weapon-rig contract change (weapon tests must stay green); export textures at 1024² (REQ default), keep 2048² sources in the .blend.

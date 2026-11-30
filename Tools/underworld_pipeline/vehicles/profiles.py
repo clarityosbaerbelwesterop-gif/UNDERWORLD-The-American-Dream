@@ -144,23 +144,15 @@ def build_from_profile(name, repo_root):
     st = P["stations"]
     y0, y1 = st[0][0], st[-1][0]
 
-    # Body loft (same 8-point sedan section)
-    bm = bmesh.new()
-    rings = []
-    for y, wb, wt, zb, zt in st:
-        zm = 0.5 * (zb + zt)
-        pts = [(-wb * 0.85, y, zb), (-wb, y, zb + 0.08), (-wt, y, zm + 0.05), (-wt * 0.96, y, zt),
-               (wt * 0.96, y, zt), (wt, y, zm + 0.05), (wb, y, zb + 0.08), (wb * 0.85, y, zb)]
-        rings.append([bm.verts.new(p) for p in pts])
+    # T-VEH-04: hero body - x4 Catmull-Rom stations, 16-point section, real wheel wells
+    from . import body_hero as BH
     gh = P["gh"]
-    for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
-        for i in range(8):
-            if i == 3 and INT.open_cabin_faces(gh[0][0], gh[-1][0], st[k][0], st[k + 1][0]):
-                continue                                          # T-VEH-02: no lid over the cabin
-            j = (i + 1) % 8
-            bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
+    rings = [BH.section(*s_) for s_ in BH.dense_stations(st, 4)]
+    inner_x = P["track"] / 2 - P["wheel_w"] / 2 - 0.035
+    rings = BH.wheel_wells(rings, [(P["y_front"], P["wheel_r"], P["wheel_r"]),
+                                   (P["y_front"] + P["wheelbase"], P["wheel_r"], P["wheel_r"])], inner_x)
+    bm = bmesh.new()
+    BH.body_faces(bm, rings, lambda ya, yb: INT.open_cabin_faces(gh[0][0], gh[-1][0], ya, yb))
     body = BV._make_obj(bm, "Body", root, m_paint, subsurf=1)
 
     # Greenhouse
@@ -196,14 +188,7 @@ def build_from_profile(name, repo_root):
         c = p.center
         if c.z < roof_z - 0.03 and abs(c.x) < max(w for (_y, w, _z) in gh) + 0.02 and c.y < gy_max:
             p.material_index = 1
-    for p in body.data.polygons:
-        c = p.center
-        if c.y < y0 + 0.12 and abs(c.x) < 0.42 and 0.4 < c.z < st[0][4] + 0.02:
-            p.material_index = 2                                  # grille
-        elif c.y < y0 + 0.16 and 0.46 < abs(c.x) < 0.86 and 0.45 < c.z < st[0][4] + 0.02:
-            p.material_index = 4                                  # headlights
-        elif c.y > y1 - 0.16 and 0.35 < abs(c.x) < 0.86 and 0.5 < c.z < st[-1][4] + 0.02:
-            p.material_index = 5                                  # taillights
+    # (T-VEH-04: grille / head / tail lights are real trim units now, see body_hero.trim_details)
 
     # Panels
     if P.get("hood"):
@@ -230,13 +215,15 @@ def build_from_profile(name, repo_root):
         m_liv2 = _label_mat(f"{name}_LiverySub", livery[3], livery[1], livery[2], 512, 64)
     for dname, sx, yh, ymid, dlen in P["doors"]:
         bm = bmesh.new()
-        xw = st[3][2] - 0.035
-        BV._add_box(bm, (sx * xw, ymid, dz), (0.040, dlen, dh), bevel=0.012, segs=2)
-        BV._add_box(bm, (sx * (xw + 0.027), ymid + dlen * 0.30, dz + dh * 0.28), (0.018, 0.11, 0.030), bevel=0.006, segs=1)
+        # T-VEH-04: a skin sampled from the body flank (flush, 4 mm proud, shut lines read)
+        BH.door_skin(bm, rings, sx, ymid - dlen / 2, ymid + dlen / 2, dz - dh / 2, dz + dh / 2)
+        xs = BH.side_x(rings, ymid + dlen * 0.30, dz + dh * 0.28, sx)
+        BV._add_box(bm, (sx * (xs + 0.012), ymid + dlen * 0.30, dz + dh * 0.28), (0.018, 0.11, 0.030), bevel=0.006, segs=1)
+        xw = BH.side_x(rings, yh, dz, sx) + 0.004
         n_before = len(bm.faces)
         has_liv = m_liv is not None and dname in ("Door_FL", "Door_FR", "Door_RL", "Door_RR")
         if has_liv:
-            x = sx * (xw + 0.0215)
+            x = sx * (BH.side_x(rings, ymid, dz, sx) + 0.009)
             hl = dlen * 0.42
             ztop, zbot = dz + dh * 0.12, dz - dh * 0.12
             # quad faces outward (+x for sx>0) and reads front-to-back from outside
@@ -290,6 +277,17 @@ def build_from_profile(name, repo_root):
         mats.append(m_white)
         for sx in (-0.16, 0.16):
             BV._add_box(bm, (sx, -1.48, 0.86), (0.14, 1.86, 0.008), rot=(math.radians(3), 0, 0), bevel=0.0, segs=1)
+    # T-VEH-04: light units, grille, plates, mirrors, exhaust, rubbing strips
+    m_amber = m_head            # indicators / mirror glass share existing materials (draw-call budget 14)
+    m_mirror = m_chrome
+    m_plate = _label_mat(f"{name}_Plate", P.get("plate", "UW %04d" % (sum(map(ord, name)) * 37 % 9000 + 1000)), "1a1f2e", "e8e6de", 512, 128)
+    idx = {}
+    for key, m in (("chrome", m_chrome), ("head", m_head), ("tail", m_tail), ("amber", m_amber), ("trim", m_trim),
+                   ("mirror", m_mirror), ("plate", m_plate)):
+        if m not in mats:
+            mats.append(m)
+        idx[key] = mats.index(m)
+    BH.trim_details(bm, P, rings, idx)
     if bm.faces:
         # 'Frame' is an allowed functional name (TD-005): light bar, racks, scoops ride on it
         fr = BV._make_obj(bm, "Frame", root, mats[0], subsurf=0)
@@ -306,6 +304,8 @@ def build_from_profile(name, repo_root):
                     p.material_index = mi
             _decal_uv(fr, mi)
             fr["uw_allow_uv_overlap"] = 1
+        _decal_uv(fr, idx["plate"])
+        fr["uw_allow_uv_overlap"] = 1
         if "stripes" in P["extras"]:
             mi = mats.index(m_white)
             for p in fr.data.polygons:

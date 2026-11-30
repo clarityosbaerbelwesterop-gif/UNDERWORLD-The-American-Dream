@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:09:48+00:00",
+  "timestamp": "2026-11-30T17:01:07+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Police_01/VH_Police_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Body",
             "level": 0,
-            "triangles": 528
+            "triangles": 3896
           },
           {
             "name": "Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 264
+            "triangles": 1948
           },
           {
             "name": "Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 105
+            "triangles": 778
           }
         ]
       },
@@ -84,19 +84,19 @@
           {
             "name": "Door_FL",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_FL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -106,19 +106,19 @@
           {
             "name": "Door_FR",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_FR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -128,19 +128,19 @@
           {
             "name": "Door_RL",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_RL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -150,19 +150,19 @@
           {
             "name": "Door_RR",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_RR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -260,19 +260,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 264
+            "triangles": 2260
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 132
+            "triangles": 1130
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 52
+            "triangles": 452
           }
         ]
       }
@@ -287,7 +287,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Police_01/VH_Police_01.glb",
-      "bytes": 665640
+      "bytes": 1154148
     },
     "preview": "Assets/Vehicles/VH_Police_01/VH_Police_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Police_01/VH_Police_01.manifest.json",
@@ -491,6 +491,7 @@
             ]
           },
           "Frame": {
+            "uw_allow_uv_overlap": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -613,24 +614,25 @@
         "materials": [
           "M_VH_Police_01_Paint",
           "M_VH_Police_01_Chrome",
-          "M_VH_Police_01_Headlight",
-          "M_VH_Police_01_Taillight",
           "M_VH_Police_01_Trim",
           "M_VH_Police_01_Glass",
           "M_VH_Police_01_DoorPaint",
           "M_VH_Police_01_Livery",
           "M_VH_Police_01_LightRed",
           "M_VH_Police_01_LightBlue",
+          "M_VH_Police_01_Headlight",
+          "M_VH_Police_01_Taillight",
+          "M_VH_Police_01_Plate",
           "M_VH_Police_01_Interior",
           "M_VH_Police_01_Tire",
           "M_VH_Police_01_Rim"
         ],
-        "images": 1,
+        "images": 2,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 665640
+        "bytes": 1154148
       },
       "reimport_objects": [
         "Body",
@@ -696,7 +698,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Body",
-      "message": "12 open boundary edges (mesh not closed)"
+      "message": "56 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -727,6 +729,18 @@
       "code": "OPEN_BOUNDARY",
       "object": "Door_RR",
       "message": "4 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "TEXEL_DENSITY",
+      "object": "Frame",
+      "message": "median texel density 121.8 px/m < target 256.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 121.8,
+        "p10_px_per_m": 110.0,
+        "p90_px_per_m": 144.3
+      }
     },
     {
       "severity": "info",
@@ -762,9 +776,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 11
+    "infos": 12
   },
-  "seconds": 2.32,
+  "seconds": 2.02,
   "exit_code": 0,
   "result": "PASS"
 }

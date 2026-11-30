@@ -15,6 +15,7 @@ const DATA := "res://Data/Missions/CH1_World_LA.json"
 const DATA_BY_CITY := {"LA": "res://Data/Missions/CH1_World_LA.json", "NY": "res://Data/Missions/CH2_World_NY.json"}
 const CIV := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
 const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
+const ALLY := "res://Scenes/NPC/Ally_Marco.tscn"
 const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb"
 
 var missions: Array = []
@@ -165,7 +166,7 @@ func start(m: Dictionary) -> bool:
 		for line in o.get("subtitles", []):
 			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
 		od.subtitles = subs
-		for k in ["wanted", "consume_package"]:
+		for k in ["wanted", "consume_package", "spawn", "kill"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
 		if bool(o.get("require_wanted_clear", false)):
@@ -204,6 +205,19 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
 			wanted.set_level(int(obj.get_meta(&"uw_wanted")), String(current.get("id", "story")))
+	if obj.has_meta(&"uw_spawn"):
+		for e in obj.get_meta(&"uw_spawn"):
+			_build(e)
+	if obj.has_meta(&"uw_kill"):
+		for n in obj.get_meta(&"uw_kill"):
+			var who := set_root.get_node_or_null(String(n))
+			var hp := who.get_node_or_null("Health") as DamageReceiver if who != null else null
+			if hp != null:
+				hp.invulnerable = false
+				var info := DamageInfo.new()
+				info.amount = 999.0
+				info.base_damage = 999.0
+				hp.apply_damage(info)
 	if obj.has_meta(&"uw_consume_package") and manager.package != null:
 		manager.package.queue_free()
 		manager.package = null
@@ -275,7 +289,8 @@ func _build(e: Dictionary) -> void:
 			set_root.add_child(plane)
 		"npc":
 			var hostile := bool(e.get("hostile", false))
-			var npc := (load(GUNMAN if hostile else CIV) as PackedScene).instantiate() as NPCController
+			var ally := bool(e.get("ally", false))
+			var npc := (load(ALLY if ally else (GUNMAN if hostile else CIV)) as PackedScene).instantiate() as NPCController
 			npc.name = String(e["name"])
 			var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
 			var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
@@ -285,8 +300,12 @@ func _build(e: Dictionary) -> void:
 			npc.rotation.y = float(e.get("rot", 0.0))
 			if e.has("group"):
 				npc.add_to_group(StringName(String(e["group"])))
+			if hostile:
+				npc.add_to_group(&"mission_enemies")      # allies (AllyCompanion) only shoot at these
+				if "wave" in npc:
+					npc.set("wave", 0)    # not an M01 ambush wave: MissionManager must not put it to sleep
 			set_root.add_child(npc)
-			if bool(e.get("friendly", false)):
+			if bool(e.get("friendly", false)) or ally:
 				var hp := npc.get_node_or_null("Health") as DamageReceiver
 				if hp != null:
 					hp.invulnerable = true

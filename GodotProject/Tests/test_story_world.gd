@@ -118,6 +118,8 @@ func _run() -> void:
 	check(hp.health < hp.max_health * 0.7, "Jason starts the raid wounded (%.0f / %.0f)" % [hp.health, hp.max_health])
 	var feds := get_nodes_in_group(&"raid")
 	check(feds.size() == 5, "five FBI agents storm the yard")
+	var live := feds.filter(func(f): return (f as Node3D).visible and (not (f is MissionEnemy) or (f as MissionEnemy).active))
+	check(live.size() == 5, "the agents are awake and visible, not dormant ambush waves (%d/5)" % live.size())
 	await seconds(1.0)
 	for f in feds:
 		var info := DamageInfo.new()

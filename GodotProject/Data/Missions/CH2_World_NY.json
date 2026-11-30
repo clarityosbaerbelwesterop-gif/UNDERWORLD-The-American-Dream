@@ -99,6 +99,469 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "M07_Brooklyn",
+			"title": "Brooklyn",
+			"reward": 3000,
+			"logline": "Jason learns who runs the corners, hits a rival stash and sells the product - the first network.",
+			"start": [
+				-79.0,
+				0.16,
+				-70.0
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Dre",
+					"body": "SK_NPC_Kings_A",
+					"pos": [
+						-76.0,
+						0.2,
+						-76.0
+					],
+					"rot": 0.8,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Dre",
+					"pos": [
+						-76.0,
+						0.5,
+						-76.0
+					],
+					"radius": 3.5
+				},
+				{
+					"type": "npc",
+					"name": "Guard_1",
+					"body": "SK_NPC_Hermandad_Soldier",
+					"pos": [
+						-160.0,
+						0.3,
+						100.0
+					],
+					"hostile": true,
+					"group": "stash"
+				},
+				{
+					"type": "npc",
+					"name": "Guard_2",
+					"body": "SK_NPC_Hermandad_Soldier",
+					"pos": [
+						-158.0,
+						0.3,
+						110.0
+					],
+					"hostile": true,
+					"group": "stash"
+				},
+				{
+					"type": "npc",
+					"name": "Guard_3",
+					"body": "SK_NPC_Hermandad_A",
+					"pos": [
+						-162.0,
+						0.3,
+						120.0
+					],
+					"hostile": true,
+					"group": "stash"
+				},
+				{
+					"type": "package",
+					"name": "Pickup_Brick",
+					"pos": [
+						-161.0,
+						0.4,
+						106.0
+					]
+				},
+				{
+					"type": "area",
+					"name": "Area_Buyer",
+					"pos": [
+						245.0,
+						0.5,
+						20.0
+					],
+					"radius": 8.0
+				},
+				{
+					"type": "npc",
+					"name": "Buyer",
+					"body": "SK_NPC_Civ_Kit",
+					"pos": [
+						247.0,
+						0.2,
+						24.0
+					],
+					"rot": 1.57,
+					"friendly": true
+				}
+			],
+			"objectives": [
+				{
+					"kind": "REACH",
+					"text": "Meet Dre on the Flatbush corner.",
+					"target": "Area_Dre"
+				},
+				{
+					"kind": "NONE",
+					"auto": 8.0,
+					"subtitles": [
+						[
+							3.5,
+							"Dre",
+							"You're the cab driver who asks too many questions. Corners on Nostrand belong to La Hermandad's boys."
+						],
+						[
+							3.0,
+							"Jason",
+							"Then their stash is where the money sleeps."
+						],
+						[
+							2.5,
+							"Dre",
+							"You're crazy. I like crazy."
+						]
+					]
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Hit the stash on Nostrand - take out the guards.",
+					"group": "stash",
+					"checkpoint": true
+				},
+				{
+					"kind": "INTERACT",
+					"text": "Grab the product.",
+					"target": "Pickup_Brick/Interact"
+				},
+				{
+					"kind": "DELIVER",
+					"text": "Sell it to the buyer in Downtown Brooklyn.",
+					"target": "Area_Buyer",
+					"package": true,
+					"checkpoint": true
+				},
+				{
+					"kind": "NONE",
+					"auto": 6.0,
+					"consume_package": true,
+					"subtitles": [
+						[
+							3.0,
+							"Buyer",
+							"Clean. Where'd a cabbie get this?"
+						],
+						[
+							3.0,
+							"Jason",
+							"Lost and found."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M08_Production",
+			"title": "Production",
+			"reward": 2000,
+			"logline": "The Kings of Flatbush cook for Jason in a waterfront warehouse - an 80/20 split.",
+			"start": [
+				-77.5,
+				0.16,
+				9.0
+			],
+			"set": [
+				{
+					"type": "package",
+					"name": "Pickup_Supplies",
+					"pos": [
+						-77.5,
+						0.4,
+						24.0
+					]
+				},
+				{
+					"type": "npc",
+					"name": "Lieutenant",
+					"body": "SK_NPC_Kings_Lieutenant",
+					"pos": [
+						-293.0,
+						0.2,
+						175.0
+					],
+					"rot": 3.14,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Lab",
+					"pos": [
+						-293.0,
+						0.5,
+						172.0
+					],
+					"radius": 9.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "INTERACT",
+					"text": "Take the supplies from your room.",
+					"target": "Pickup_Supplies/Interact"
+				},
+				{
+					"kind": "DELIVER",
+					"text": "Bring them to the Kings' warehouse on the waterfront.",
+					"target": "Area_Lab",
+					"package": true,
+					"checkpoint": true
+				},
+				{
+					"kind": "NONE",
+					"auto": 10.0,
+					"consume_package": true,
+					"subtitles": [
+						[
+							3.5,
+							"Lieutenant",
+							"My people cook, your people sell. Eighty-twenty."
+						],
+						[
+							3.0,
+							"Jason",
+							"Eighty to me. You get the twenty and nobody's name in a file."
+						],
+						[
+							3.0,
+							"Lieutenant",
+							"...Deal. Welcome to Flatbush."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M09_BankJob",
+			"title": "The Bank Job",
+			"reward": 25000,
+			"logline": "A crew, an armored transfer at the bank on Fulton. Two of the crew don't make it; Jason gets away - and becomes a wanted man.",
+			"start": [
+				192.0,
+				0.16,
+				-90.5
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Crew_A",
+					"body": "SK_NPC_Kings_B",
+					"pos": [
+						194.0,
+						0.2,
+						-90.5
+					],
+					"ally": true
+				},
+				{
+					"type": "npc",
+					"name": "Crew_B",
+					"body": "SK_NPC_Kings_A",
+					"pos": [
+						197.0,
+						0.2,
+						-90.5
+					],
+					"ally": true
+				},
+				{
+					"type": "npc",
+					"name": "Crew_C",
+					"body": "SK_NPC_Civ_Kit",
+					"pos": [
+						200.0,
+						0.2,
+						-90.5
+					],
+					"ally": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Crew",
+					"pos": [
+						197.0,
+						0.5,
+						-90.5
+					],
+					"radius": 4.5
+				},
+				{
+					"type": "car",
+					"name": "Armored",
+					"car": "VH_Van_01",
+					"pos": [
+						184.0,
+						0.3,
+						-87.0
+					],
+					"rot": -1.5708
+				},
+				{
+					"type": "package",
+					"name": "Pickup_Cash",
+					"pos": [
+						184.0,
+						0.4,
+						-90.8
+					]
+				},
+				{
+					"type": "car",
+					"name": "Car_Getaway",
+					"car": "VH_Muscle_01",
+					"pos": [
+						168.0,
+						0.3,
+						-87.0
+					],
+					"rot": -1.5708,
+					"mission_car": true
+				}
+			],
+			"objectives": [
+				{
+					"kind": "REACH",
+					"text": "Meet your crew outside the bank on Fulton.",
+					"target": "Area_Crew"
+				},
+				{
+					"kind": "NONE",
+					"auto": 8.0,
+					"subtitles": [
+						[
+							3.0,
+							"Crew_A",
+							"Transfer van's early. Guards are doing coffee."
+						],
+						[
+							3.0,
+							"Jason",
+							"Ninety seconds. Bags, car, gone. Nobody plays hero."
+						]
+					]
+				},
+				{
+					"kind": "INTERACT",
+					"text": "Grab the cash bags from the armored transfer.",
+					"target": "Pickup_Cash/Interact"
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Police! Hold them off.",
+					"group": "heist_cops",
+					"checkpoint": true,
+					"spawn": [
+						{
+							"type": "npc",
+							"name": "Cop_1",
+							"body": "SK_NPC_Cop_LA",
+							"pos": [
+								150.0,
+								0.3,
+								-84.0
+							],
+							"hostile": true,
+							"group": "heist_cops"
+						},
+						{
+							"type": "npc",
+							"name": "Cop_2",
+							"body": "SK_NPC_Cop_LA",
+							"pos": [
+								154.0,
+								0.3,
+								-80.0
+							],
+							"hostile": true,
+							"group": "heist_cops"
+						},
+						{
+							"type": "npc",
+							"name": "Cop_3",
+							"body": "SK_NPC_Cop_LA",
+							"pos": [
+								232.0,
+								0.3,
+								-86.0
+							],
+							"hostile": true,
+							"group": "heist_cops"
+						},
+						{
+							"type": "npc",
+							"name": "Cop_4",
+							"body": "SK_NPC_Cop_LA",
+							"pos": [
+								236.0,
+								0.3,
+								-82.0
+							],
+							"hostile": true,
+							"group": "heist_cops"
+						},
+						{
+							"type": "npc",
+							"name": "Cop_5",
+							"body": "SK_NPC_Cop_LA",
+							"pos": [
+								196.0,
+								0.3,
+								-70.0
+							],
+							"hostile": true,
+							"group": "heist_cops"
+						}
+					],
+					"kill": [
+						"Crew_B",
+						"Crew_C"
+					],
+					"subtitles": [
+						[
+							3.0,
+							"Crew_A",
+							"They're down! Marcus and Tee are down!"
+						],
+						[
+							2.5,
+							"Jason",
+							"Keep shooting!"
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Get to the getaway car.",
+					"target": "Car_Getaway"
+				},
+				{
+					"kind": "NONE",
+					"text": "Lose the cops.",
+					"wanted": 4,
+					"require_wanted_clear": true,
+					"subtitles": [
+						[
+							3.5,
+							"Jason",
+							"Two dead, one bag of money and my face on every precinct wall. Some dream."
+						]
+					]
+				}
+			]
 		}
 	]
 }

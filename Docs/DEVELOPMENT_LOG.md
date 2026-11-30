@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-04 chapter 2 stations 7-9
+- `CH2_World_NY.json` M07/M08/M09 (DRAFT); `story_missions.gd`: `ally` NPCs (AllyCompanion), objective `spawn` / `kill`, story enemies on wave 0 (MissionManager put waves 1/2 to sleep - M04's FBI were dormant). `test_world_ny.gd` 37/37; story tests assert awake enemies.
+
 ## 2026-11-30 · Claude Code · T-OW-03 Wings -> Brooklyn (chapter hand-over)
 - `Scripts/vehicle/aircraft.gd` (arcade flight), M05 Wings in `CH1_World_LA.json` (+ `next_scene`), `WorldLayout.city` + NY zones, builder `UW_WORLD_CITY=NY` -> `Scenes/World/NY_World.tscn` + 16 cells + `Data/World/NY_Brooklyn.json`, taxi job in `SideJobManager`, `Data/Missions/CH2_World_NY.json` (M06), streamer cache + serial loading, MissionManager accepts the player's ride for areas. Tests `test_aircraft`, `test_world_ny`, `test_story_world` (28).
 

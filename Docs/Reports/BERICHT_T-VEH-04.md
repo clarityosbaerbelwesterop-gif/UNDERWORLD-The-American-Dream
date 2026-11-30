@@ -32,3 +32,8 @@
 - Haube und Kofferraum sind noch Platten.
 - Die Seiten-Lackierung (Livery) von Van und Polizei verschwindet teilweise hinter der neuen Türhaut.
 - Kein Hero-Bake mit Kantenabnutzung, weil Lack (Klarlack) und Glas als eigene Materialien bleiben müssen (MaterialPass).
+
+## Nachtrag T-VEH-05 (2026-11-30): Säulen, Haube und Kofferraum
+- **A-, B- und C-Säulen als echte Pfosten** in Wagenfarbe. Das Greenhouse war zuvor Glas von der Gürtellinie bis zum Dach.
+- **Haube und Kofferraum** sind Deckel, die die Oberkante der Karosserie abtasten (`body_hero.lid_skin`/`top_z`). Sie sitzen bündig, nur die Fugen sind zu sehen. Die Scharnier-Ursprünge bleiben (Haube hinten, Kofferraum vorn).
+- Release-Gate 5/5; `test_vehicle_fleet` und `test_vehicle` PASS. Bild: `renders_veh04/after_v2_pillars_lids.jpg`.

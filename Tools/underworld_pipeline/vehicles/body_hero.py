@@ -207,3 +207,76 @@ def trim_details(bm, P, rings, idx):
     _box(bm, (0.0, y1 + 0.035, st[-1][3] + 0.26), (0.52, 0.012, 0.115), idx["plate"], bevel=0.003)
     # exhaust tip
     _cyl_y(bm, (0.48, y1 + 0.02, st[-1][3] + 0.04), 0.035, 0.16, segs=12, idx=idx["chrome"])
+
+
+def top_z(rings, y, x):
+    """Height of the body's top surface at (y, x) (the roof-edge-to-roof-edge points of the section)."""
+    ys = [r[0][1] for r in rings]
+    k = max(0, min(len(rings) - 2, next((i for i in range(len(ys) - 1) if ys[i] <= y <= ys[i + 1]), 0)))
+    t = 0.0 if ys[k + 1] == ys[k] else (y - ys[k]) / (ys[k + 1] - ys[k])
+
+    def at(ring):
+        pts = sorted(ring[5:11], key=lambda p: p[0])          # roof edge (L) .. roof edge (R)
+        if x <= pts[0][0]:
+            return pts[0][2]
+        for a, b in zip(pts, pts[1:]):
+            if a[0] <= x <= b[0]:
+                u = (x - a[0]) / max(b[0] - a[0], 1e-6)
+                return a[2] + (b[2] - a[2]) * u
+        return pts[-1][2]
+    return at(rings[k]) * (1 - t) + at(rings[k + 1]) * t
+
+
+def lid_skin(bm, rings, x0, x1, y0, y1, nx=8, ny=8, offset=0.004, thick=0.022, gap=0.004):
+    """Hood / trunk lid that follows the body top (flush, only the shut lines read)."""
+    xa, xb = x0 + gap, x1 - gap
+    ya, yb = min(y0, y1) + gap, max(y0, y1) - gap
+    top, bot = [], []
+    for i in range(nx + 1):
+        x = xa + (xb - xa) * i / nx
+        rt, rb = [], []
+        for j in range(ny + 1):
+            y = ya + (yb - ya) * j / ny
+            z = top_z(rings, y, x) + offset
+            rt.append(bm.verts.new((x, y, z)))
+            rb.append(bm.verts.new((x, y, z - thick)))
+        top.append(rt)
+        bot.append(rb)
+    for i in range(nx):
+        for j in range(ny):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+            bm.faces.new((bot[i][j], bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j]))
+
+    def strip(a, b):
+        for k in range(len(a) - 1):
+            bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    strip([top[i][0] for i in range(nx + 1)], [bot[i][0] for i in range(nx + 1)])
+    strip([bot[i][ny] for i in range(nx + 1)], [top[i][ny] for i in range(nx + 1)])
+    strip([bot[0][j] for j in range(ny + 1)], [top[0][j] for j in range(ny + 1)])
+    strip([top[nx][j] for j in range(ny + 1)], [bot[nx][j] for j in range(ny + 1)])
+
+
+def pillars(bm, P, idx_paint, r=0.034):
+    """A / B / C pillars as solid posts (the greenhouse was glass from belt to roof)."""
+    from .interior import _cyl
+    gh = P["gh"]
+    zb0 = gh[0][2]
+    before = set(bm.faces)
+
+    def hw_at(y):
+        for a, b in zip(gh, gh[1:]):
+            if a[0] <= y <= b[0]:
+                u = (y - a[0]) / max(b[0] - a[0], 1e-6)
+                return a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u
+        return gh[-1][1], gh[-1][2]
+    for sx in (-1.0, 1.0):
+        _cyl(bm, (sx * gh[0][1], gh[0][0], zb0), (sx * gh[1][1], gh[1][0], gh[1][2]), r)                # A
+        _cyl(bm, (sx * gh[2][1], gh[2][0], gh[2][2]), (sx * gh[3][1], gh[3][0], gh[3][2]), r * 1.6)      # C
+        doors = [d for d in P["doors"] if (d[1] > 0) == (sx > 0)]
+        if len(doors) > 1:                                                                                 # B
+            yb = doors[0][3] + doors[0][4] / 2 + 0.03
+            hw, zt = hw_at(yb)
+            _cyl(bm, (sx * gh[0][1] * 1.0, yb, zb0), (sx * hw, yb, zt), r * 1.2)
+    for f in bm.faces:
+        if f not in before:
+            f.material_index = idx_paint

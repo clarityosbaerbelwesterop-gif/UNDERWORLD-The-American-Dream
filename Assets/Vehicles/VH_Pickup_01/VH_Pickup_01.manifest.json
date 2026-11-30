@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 11258,
+    "lod0": 11734,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 11078,
-      "LOD1": 5538,
-      "LOD2": 2204
+      "LOD0": 11614,
+      "LOD1": 5806,
+      "LOD2": 2312
     }
   },
   "lods": [
@@ -102,6 +102,28 @@
           "level": 2,
           "ratio": 0.2,
           "triangles": 240
+        }
+      ]
+    },
+    {
+      "object": "Hood",
+      "levels": [
+        {
+          "name": "Hood",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "Hood_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "Hood_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 64
         }
       ]
     },
@@ -287,19 +309,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 2128
+          "triangles": 2344
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1064
+          "triangles": 1172
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 424
+          "triangles": 468
         }
       ]
     }
@@ -332,7 +354,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_b631u71m/T_VH_Pickup_01_Plate_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_snj8m18y/T_VH_Pickup_01_Plate_D.jpg"
     }
   ],
   "uv_overlap": {
@@ -346,11 +368,11 @@
     },
     "Interior": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3541
+      "uv_coverage": 0.3537
     },
     "Hood": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.5024
+      "uv_coverage": 0.4766
     },
     "Bumper_F": {
       "overlap_fraction": 0.0,
@@ -396,9 +418,9 @@
   "texel_density": {
     "Frame": {
       "texture_px": 512,
-      "median_px_per_m": 128.1,
-      "p10_px_per_m": 113.4,
-      "p90_px_per_m": 149.3
+      "median_px_per_m": 105.6,
+      "p10_px_per_m": 90.8,
+      "p90_px_per_m": 118.5
     }
   },
   "clipping": [],
@@ -504,6 +526,8 @@
     "Frame_LOD1",
     "Frame_LOD2",
     "Frame",
+    "Hood_LOD1",
+    "Hood_LOD2",
     "Hood",
     "Interior_LOD1",
     "Interior_LOD2",
@@ -531,5 +555,5 @@
     "Wheel_RR",
     "VH_Pickup_01"
   ],
-  "glb_bytes": 1061664
+  "glb_bytes": 1122808
 }

@@ -562,6 +562,932 @@
 					]
 				}
 			]
+		},
+		{
+			"id": "M10_TheFarm",
+			"title": "The Farm",
+			"reward": 0,
+			"logline": "Jason lies low on a small farm outside the city. Los Cuervos find him and burn it to the ground.",
+			"start": [
+				-79.0,
+				0.16,
+				-120.0
+			],
+			"set": [
+				{
+					"type": "prop",
+					"name": "Farmhouse",
+					"kit": "SM_LA_Bldg_VillaCrestmont",
+					"pos": [
+						-600.0,
+						0.0,
+						-100.0
+					],
+					"rot": 1.5708
+				},
+				{
+					"type": "prop",
+					"name": "Barn",
+					"kit": "SM_LA_Bldg_Warehouse",
+					"pos": [
+						-620.0,
+						0.0,
+						-40.0
+					],
+					"rot": 1.5708
+				},
+				{
+					"type": "area",
+					"name": "Area_Farm",
+					"pos": [
+						-578.0,
+						0.5,
+						-100.0
+					],
+					"radius": 10.0
+				},
+				{
+					"type": "area",
+					"name": "Area_Return",
+					"pos": [
+						-345.0,
+						0.5,
+						-100.0
+					],
+					"radius": 10.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "ENTER_AREA",
+					"text": "Drive out to the farm hideout west of the city.",
+					"target": "Area_Farm",
+					"subtitles": [
+						[
+							3.5,
+							"Jason",
+							"Every cop in Brooklyn has my face. Time to disappear for a while."
+						]
+					]
+				},
+				{
+					"kind": "NONE",
+					"auto": 7.0,
+					"notice": "THREE WEEKS LATER",
+					"subtitles": [
+						[
+							3.5,
+							"Jason",
+							"Three weeks of chickens and silence. I almost liked it."
+						],
+						[
+							3.0,
+							"Jason",
+							"...Engines. Too many engines."
+						]
+					]
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Los Cuervos found you. Fight!",
+					"group": "cuervos_farm",
+					"checkpoint": true,
+					"spawn": [
+						{
+							"type": "npc",
+							"name": "Cuervo_1",
+							"body": "SK_NPC_Cuervos_Soldier",
+							"pos": [
+								-560.0,
+								0.3,
+								-80.0
+							],
+							"rot": 0.0,
+							"group": "cuervos_farm",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Cuervo_2",
+							"body": "SK_NPC_Cuervos_Soldier",
+							"pos": [
+								-555.0,
+								0.3,
+								-110.0
+							],
+							"rot": 0.0,
+							"group": "cuervos_farm",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Cuervo_3",
+							"body": "SK_NPC_Cuervos_Heavy",
+							"pos": [
+								-565.0,
+								0.3,
+								-130.0
+							],
+							"rot": 0.0,
+							"group": "cuervos_farm",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Cuervo_4",
+							"body": "SK_NPC_Cuervos_Soldier",
+							"pos": [
+								-590.0,
+								0.3,
+								-140.0
+							],
+							"rot": 0.0,
+							"group": "cuervos_farm",
+							"hostile": true
+						}
+					],
+					"fx": [
+						{
+							"scene": "res://Scenes/FX/FX_Fire.tscn",
+							"pos": [
+								-600.0,
+								4.0,
+								-100.0
+							]
+						},
+						{
+							"scene": "res://Scenes/FX/FX_Smoke.tscn",
+							"pos": [
+								-600.0,
+								9.0,
+								-100.0
+							]
+						},
+						{
+							"scene": "res://Scenes/FX/FX_Fire.tscn",
+							"pos": [
+								-620.0,
+								5.0,
+								-40.0
+							]
+						}
+					],
+					"subtitles": [
+						[
+							3.0,
+							"Cuervo",
+							"El colombiano! Burn it all!"
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "The farm is gone. Get back to the city.",
+					"target": "Area_Return",
+					"subtitles": [
+						[
+							3.0,
+							"Jason",
+							"They burned it. Everything. Now it's my turn."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M11_Revenge",
+			"title": "Revenge",
+			"reward": 8000,
+			"logline": "Jason hits a rival gang's supplies, attacks a cartel operation and steals a huge cocaine shipment.",
+			"start": [
+				-79.0,
+				0.16,
+				60.0
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Rival_1",
+					"body": "SK_NPC_Hermandad_Soldier",
+					"pos": [
+						-226.0,
+						0.3,
+						173.5
+					],
+					"rot": 0.0,
+					"group": "rival",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Rival_2",
+					"body": "SK_NPC_Hermandad_Soldier",
+					"pos": [
+						-218.0,
+						0.3,
+						174.0
+					],
+					"rot": 0.0,
+					"group": "rival",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Rival_3",
+					"body": "SK_NPC_Hermandad_Heavy",
+					"pos": [
+						-234.0,
+						0.3,
+						174.5
+					],
+					"rot": 0.0,
+					"group": "rival",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Lab_1",
+					"body": "SK_NPC_Cuervos_Soldier",
+					"pos": [
+						-295.0,
+						0.3,
+						213.0
+					],
+					"rot": 0.0,
+					"group": "lab",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Lab_2",
+					"body": "SK_NPC_Cuervos_Soldier",
+					"pos": [
+						-287.0,
+						0.3,
+						214.0
+					],
+					"rot": 0.0,
+					"group": "lab",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Lab_3",
+					"body": "SK_NPC_Cuervos_Heavy",
+					"pos": [
+						-303.0,
+						0.3,
+						212.5
+					],
+					"rot": 0.0,
+					"group": "lab",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Lab_4",
+					"body": "SK_NPC_Cuervos_Soldier",
+					"pos": [
+						-280.0,
+						0.3,
+						213.5
+					],
+					"rot": 0.0,
+					"group": "lab",
+					"hostile": true
+				},
+				{
+					"type": "package",
+					"name": "Pickup_Shipment",
+					"pos": [
+						-295.0,
+						0.4,
+						215.5
+					]
+				},
+				{
+					"type": "area",
+					"name": "Area_Kings",
+					"pos": [
+						-293.0,
+						0.5,
+						172.0
+					],
+					"radius": 9.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "SURVIVE",
+					"text": "Hit La Hermandad's supplies at the waterfront.",
+					"group": "rival",
+					"subtitles": [
+						[
+							3.0,
+							"Jason",
+							"First the ones who sold me out. Then the ones who burned me out."
+						]
+					]
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Attack the Cuervos operation next door.",
+					"group": "lab",
+					"checkpoint": true
+				},
+				{
+					"kind": "INTERACT",
+					"text": "Take the shipment.",
+					"target": "Pickup_Shipment/Interact"
+				},
+				{
+					"kind": "DELIVER",
+					"text": "Bring the shipment to the Kings.",
+					"target": "Area_Kings",
+					"package": true,
+					"checkpoint": true
+				},
+				{
+					"kind": "NONE",
+					"auto": 6.0,
+					"consume_package": true,
+					"subtitles": [
+						[
+							3.0,
+							"Lieutenant",
+							"That's... that's a whole season. Both cartels will want your head."
+						],
+						[
+							2.5,
+							"Jason",
+							"Let them come. One at a time."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M12_Taken",
+			"title": "Taken",
+			"reward": 0,
+			"logline": "La Hermandad - working with Sam - kidnaps Jason and tries to recruit him. He refuses.",
+			"start": [
+				-77.0,
+				0.16,
+				12.0
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Patron",
+					"body": "SK_Boss_Hermandad_Patron",
+					"pos": [
+						420.0,
+						0.3,
+						232.0
+					],
+					"rot": 3.14,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Exit",
+					"pos": [
+						370.0,
+						0.5,
+						200.0
+					],
+					"radius": 8.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "NONE",
+					"auto": 9.0,
+					"notice": "...",
+					"teleport": [
+						420.0,
+						0.2,
+						226.0
+					],
+					"player_health": 0.5,
+					"subtitles": [
+						[
+							3.0,
+							"Patron",
+							"Despierta. You took from us, cabbie. And from our friends in Los Angeles."
+						],
+						[
+							3.5,
+							"Patron",
+							"Sam says you're talented. Work for us and you live. Rich, even."
+						],
+						[
+							2.5,
+							"Jason",
+							"Sam says a lot of things. No."
+						]
+					]
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Break out - take down the guards.",
+					"group": "captors",
+					"checkpoint": true,
+					"spawn": [
+						{
+							"type": "npc",
+							"name": "Guard_A",
+							"body": "SK_NPC_Hermandad_Soldier",
+							"pos": [
+								410.0,
+								0.3,
+								215.0
+							],
+							"rot": 0.0,
+							"group": "captors",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Guard_B",
+							"body": "SK_NPC_Hermandad_Soldier",
+							"pos": [
+								430.0,
+								0.3,
+								215.0
+							],
+							"rot": 0.0,
+							"group": "captors",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Guard_C",
+							"body": "SK_NPC_Hermandad_Heavy",
+							"pos": [
+								420.0,
+								0.3,
+								205.0
+							],
+							"rot": 0.0,
+							"group": "captors",
+							"hostile": true
+						}
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Get out of the yard.",
+					"target": "Area_Exit"
+				}
+			]
+		},
+		{
+			"id": "M13_GoldDepot",
+			"title": "Gold Depot",
+			"reward": 60000,
+			"logline": "A gold depot heist that plays both cartels against each other. Jason escapes with the gold.",
+			"start": [
+				262.0,
+				0.16,
+				-161.0
+			],
+			"set": [
+				{
+					"type": "package",
+					"name": "Pickup_Gold",
+					"pos": [
+						272.0,
+						0.4,
+						-161.5
+					]
+				},
+				{
+					"type": "car",
+					"name": "Car_Gold",
+					"car": "VH_Van_01",
+					"pos": [
+						240.0,
+						0.3,
+						-165.5
+					],
+					"rot": 1.5708,
+					"mission_car": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Stash",
+					"pos": [
+						-293.0,
+						0.5,
+						172.0
+					],
+					"radius": 9.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "NONE",
+					"auto": 7.0,
+					"subtitles": [
+						[
+							3.5,
+							"Jason",
+							"I told the Cuervos the Hermandad were moving gold tonight. And told the Hermandad the same about the Cuervos."
+						],
+						[
+							2.5,
+							"Jason",
+							"Now they're both here. And busy."
+						]
+					]
+				},
+				{
+					"kind": "SURVIVE",
+					"text": "Clear the depot yard - both cartels.",
+					"group": "depot",
+					"checkpoint": true,
+					"spawn": [
+						{
+							"type": "npc",
+							"name": "Hermandad_1",
+							"body": "SK_NPC_Hermandad_Soldier",
+							"pos": [
+								252.0,
+								0.3,
+								-161.0
+							],
+							"rot": 0.0,
+							"group": "depot",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Hermandad_2",
+							"body": "SK_NPC_Hermandad_Heavy",
+							"pos": [
+								258.0,
+								0.3,
+								-162.0
+							],
+							"rot": 0.0,
+							"group": "depot",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Cuervos_1",
+							"body": "SK_NPC_Cuervos_Soldier",
+							"pos": [
+								285.0,
+								0.3,
+								-161.0
+							],
+							"rot": 0.0,
+							"group": "depot",
+							"hostile": true
+						},
+						{
+							"type": "npc",
+							"name": "Cuervos_2",
+							"body": "SK_NPC_Cuervos_Heavy",
+							"pos": [
+								290.0,
+								0.3,
+								-162.0
+							],
+							"rot": 0.0,
+							"group": "depot",
+							"hostile": true
+						}
+					]
+				},
+				{
+					"kind": "INTERACT",
+					"text": "Grab the gold.",
+					"target": "Pickup_Gold/Interact"
+				},
+				{
+					"kind": "DELIVER",
+					"text": "Get the gold out - to the Kings' warehouse.",
+					"target": "Area_Stash",
+					"package": true
+				},
+				{
+					"kind": "NONE",
+					"text": "Lose the heat.",
+					"wanted": 3,
+					"require_wanted_clear": true,
+					"consume_package": true
+				}
+			]
+		},
+		{
+			"id": "M14_Revelation",
+			"title": "Revelation",
+			"reward": 0,
+			"logline": "Special Agent Dana Whitlock shows Jason the file: Sam sold him to the FBI to protect himself.",
+			"start": [
+				190.0,
+				0.16,
+				7.5
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Whitlock",
+					"body": "SK_NPC_Dana_Whitlock",
+					"pos": [
+						196.0,
+						0.2,
+						7.0
+					],
+					"rot": -1.57,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Whitlock",
+					"pos": [
+						196.0,
+						0.5,
+						7.0
+					],
+					"radius": 3.5
+				}
+			],
+			"objectives": [
+				{
+					"kind": "REACH",
+					"text": "Meet the woman who left a note in your cab.",
+					"target": "Area_Whitlock"
+				},
+				{
+					"kind": "NONE",
+					"auto": 14.0,
+					"subtitles": [
+						[
+							3.0,
+							"Whitlock",
+							"Special Agent Whitlock. We met at a warehouse in Los Angeles. You left early."
+						],
+						[
+							3.5,
+							"Whitlock",
+							"The raid wasn't luck. Sam's lawyer handed us your name, your routes, your safehouse."
+						],
+						[
+							3.0,
+							"Jason",
+							"Sam."
+						],
+						[
+							4.0,
+							"Whitlock",
+							"He bought his freedom with you. Then he sold you to the cartels too. Help me take them all down - and him."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M15_Finale",
+			"title": "Finale",
+			"reward": 0,
+			"logline": "Jason destroys both cartels and confronts Sam.",
+			"start": [
+				-250.0,
+				0.16,
+				165.0
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Jefe",
+					"body": "SK_Boss_Cuervos_Jefe",
+					"pos": [
+						-290.0,
+						0.3,
+						175.0
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Patron2",
+					"body": "SK_Boss_Hermandad_Patron",
+					"pos": [
+						-300.0,
+						0.3,
+						174.5
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "F_1",
+					"body": "SK_NPC_Cuervos_Soldier",
+					"pos": [
+						-280.0,
+						0.3,
+						174.0
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "F_2",
+					"body": "SK_NPC_Hermandad_Soldier",
+					"pos": [
+						-310.0,
+						0.3,
+						174.0
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "F_3",
+					"body": "SK_NPC_Cuervos_Heavy",
+					"pos": [
+						-270.0,
+						0.3,
+						176.0
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "F_4",
+					"body": "SK_NPC_Hermandad_Heavy",
+					"pos": [
+						-320.0,
+						0.3,
+						176.0
+					],
+					"rot": 0.0,
+					"group": "finale",
+					"hostile": true
+				},
+				{
+					"type": "npc",
+					"name": "Sam",
+					"body": "SK_NPC_Sam",
+					"pos": [
+						-227.0,
+						0.2,
+						245.0
+					],
+					"rot": 0.0,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Sam",
+					"pos": [
+						-227.0,
+						0.5,
+						245.0
+					],
+					"radius": 4.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "SURVIVE",
+					"text": "End it: both cartels, both bosses.",
+					"group": "finale",
+					"checkpoint": true,
+					"subtitles": [
+						[
+							3.0,
+							"Jason",
+							"Cuervos and Hermandad in one room. Sam always said I was efficient."
+						]
+					]
+				},
+				{
+					"kind": "REACH",
+					"text": "Find Sam.",
+					"target": "Area_Sam"
+				},
+				{
+					"kind": "NONE",
+					"auto": 13.0,
+					"subtitles": [
+						[
+							3.0,
+							"Sam",
+							"Jason. Kid. You have to understand - it was business."
+						],
+						[
+							3.0,
+							"Jason",
+							"I understand business. This is personal."
+						],
+						[
+							3.5,
+							"Whitlock",
+							"FBI! Sam, on the ground. Jason - walk away. It's over."
+						],
+						[
+							3.0,
+							"Jason",
+							"Take him. I'm done."
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "M16_Epilogue",
+			"title": "Four Years Later",
+			"reward": 0,
+			"game_end": true,
+			"logline": "Jason has started a family.",
+			"start": [
+				-171.0,
+				0.16,
+				-240.0
+			],
+			"set": [
+				{
+					"type": "npc",
+					"name": "Partner",
+					"body": "SK_NPC_Civilian_Female",
+					"pos": [
+						-175.0,
+						0.2,
+						-235.0
+					],
+					"rot": 3.14,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Home",
+					"pos": [
+						-175.0,
+						0.5,
+						-235.0
+					],
+					"radius": 4.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "NONE",
+					"auto": 4.0,
+					"notice": "FOUR YEARS LATER",
+					"teleport": [
+						-175.0,
+						0.2,
+						-228.0
+					]
+				},
+				{
+					"kind": "REACH",
+					"text": "Go home.",
+					"target": "Area_Home"
+				},
+				{
+					"kind": "NONE",
+					"auto": 10.0,
+					"subtitles": [
+						[
+							3.0,
+							"Partner",
+							"You're late. Dinner's cold and your daughter drew you a cab."
+						],
+						[
+							3.5,
+							"Jason",
+							"A yellow one?"
+						],
+						[
+							3.0,
+							"Partner",
+							"With wings."
+						],
+						[
+							3.0,
+							"Jason",
+							"...Smart kid."
+						]
+					]
+				}
+			]
 		}
 	]
 }

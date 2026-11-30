@@ -82,6 +82,7 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-OW-04 | P0 | Claude Code | Chapter 2 stations 7-9 in Brooklyn: M07 Brooklyn (stash hit + sale), M08 Production (Kings 80/20), M09 The Bank Job (crew allies, armored transfer, police wave, two crew deaths, 4-star escape); StoryMissions allies / spawn / kill; fix: story enemies were put to sleep as M01 ambush waves | T-OW-03 | READY FOR REVIEW (test_world_ny 37/37) |
 | T-OW-05 | P0 | Claude Code | Chapter 2 stations 10-16 (The Farm, Revenge, Taken, Gold Depot, Revelation, Finale, Four Years Later) - the whole story playable as a mission chain; StoryMissions prop sets, notice / teleport / player_health / fx, game_end; designs DRAFT | T-OW-04 | READY FOR REVIEW (test_story_ny_finale 22/22) |
 | T-OW-06 | P1 | Claude Code | Day/night cycle: TimeOfDay blends the calibrated presets (LA night-dawn-midday-golden-night, NY night-overcast-night), sun path E->S->W, ambient/exposure/fog interpolation, graded env switch, night street-lamp pool, HUD clock | T-OW-05 | READY FOR REVIEW (test_time_of_day 8/8) |
+| T-OW-07 | P2 | Claude Code | Weather: rain showers (NY 45 %, LA 15 %), FX_Rain on the camera, wet streets via MaterialPass.wet (shared street materials + loaded cells), dimmer light / more fog through TimeOfDay, slower traffic, fewer pedestrians, Jason remarks; drying | T-OW-06 | READY FOR REVIEW (test_weather 6/6) |
 
 > **Next work order:** `Docs/Prompts/CLAUDE_CODE_MASTER_PROMPT.md` (§8 = ordered task list to release).
 

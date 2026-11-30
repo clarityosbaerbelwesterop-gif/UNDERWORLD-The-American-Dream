@@ -161,10 +161,11 @@ func show_subtitle(speaker: String, text: String) -> void:
 
 func area_name(pos: Vector3) -> String:
 	if pos.z < WorldLayout.MIN_XZ:
-		return "San Ardo Hills"
+		return "San Ardo Hills" if WorldLayout.city == "LA" else "Prospect Heights"
 	var bx := clampi(int(floor((pos.x - WorldLayout.ORIGIN) / WorldLayout.PITCH)), 0, WorldLayout.BLOCKS - 1)
 	var bz := clampi(int(floor((pos.z - WorldLayout.ORIGIN) / WorldLayout.PITCH)), 0, WorldLayout.BLOCKS - 1)
-	return {"crestmont": "Crestmont Hills", "harbor": "Harbor District", "downtown": "Downtown", "east_hollow": "East Hollow"}[WorldLayout.zone(bx, bz)]
+	return {"crestmont": "Crestmont Hills", "harbor": "Harbor District", "downtown": "Downtown", "east_hollow": "East Hollow",
+		"park_slope": "Brownstone Row", "flatbush": "Flatbush", "bk_downtown": "Downtown Brooklyn", "waterfront": "The Waterfront"}[WorldLayout.zone(bx, bz)]
 
 func _process(delta: float) -> void:
 	if _notice_t > 0.0:
@@ -221,7 +222,9 @@ class Minimap extends Control:
 				var rr := Rect2(a, r.size * k)
 				if rr.intersects(Rect2(Vector2.ZERO, s)):
 					var col: Color = {"crestmont": Color(0.22, 0.30, 0.17), "harbor": Color(0.26, 0.25, 0.24),
-						"downtown": Color(0.25, 0.26, 0.30), "east_hollow": Color(0.28, 0.26, 0.23)}[WorldLayout.zone(bx, bz)]
+						"downtown": Color(0.25, 0.26, 0.30), "east_hollow": Color(0.28, 0.26, 0.23),
+						"park_slope": Color(0.26, 0.24, 0.24), "flatbush": Color(0.25, 0.25, 0.27), "bk_downtown": Color(0.23, 0.24, 0.28),
+						"waterfront": Color(0.22, 0.24, 0.26)}[WorldLayout.zone(bx, bz)]
 					draw_rect(rr.intersection(Rect2(Vector2.ZERO, s)), col)
 		# roads
 		for i in WorldLayout.ROADS:

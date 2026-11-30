@@ -390,6 +390,10 @@ func _area_occupied(obj: ObjectiveData) -> bool:
 		return false
 	if player != null and area.overlaps_body(player):
 		return true
+	# T-OW-02: open world - whatever the player is driving (stolen car, plane) counts
+	var ride = player.get("vehicle") if player != null else null
+	if ride is Node3D and is_instance_valid(ride) and area.overlaps_body(ride):
+		return true
 	# Player may be riding: accept the car he is driving.
 	if mission_car != null and mission_car.driver != null and area.overlaps_body(mission_car):
 		return true

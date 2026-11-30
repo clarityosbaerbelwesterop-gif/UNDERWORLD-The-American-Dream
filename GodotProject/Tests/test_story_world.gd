@@ -51,6 +51,12 @@ func _run() -> void:
 	_put(w, st.marker.global_position)
 	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
 	check(st.is_active() and _objective(st) == "Meet Sam at the hangar.", "Arrival starts: '%s'" % _objective(st))
+	if not st.is_active():
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())   # nothing below can run (negative control)
+		w.queue_free()
+		await seconds(0.3)
+		quit(1)
+		return
 	var sam := st.set_root.get_node_or_null("Sam") as Node3D
 	check(sam != null, "Sam stands at the hangar")
 	_put(w, sam.global_position + Vector3(1.5, 0, 0))
@@ -131,6 +137,35 @@ func _run() -> void:
 	_put(w, WorldLayout.node_pos(8, 0) + Vector3(-12, 0, 12))
 	ok = await _wait_until(func(): return w.story_done.has("M04_TheRaid"), wanted.evade_time() + 40.0)
 	check(ok, "losing the feds ends The Raid (stars %d)" % wanted.stars)
+	# --- M05 Wings ------------------------------------------------------------------------------------
+	await seconds(5.0)
+	check(String(st.next_mission().get("id", "")) == "M05_Wings" and st.marker != null, "Wings is next (harbor strip)")
+	esc.linear_velocity = Vector3.ZERO
+	await seconds(1.0)
+	esc.request_exit()
+	var out := await _wait_until(func(): return w.player.vehicle == null, 8.0)
+	check(out, "Jason leaves the escape car (speed %.1f, wrecked %s)" % [esc.forward_speed, str(esc.is_wrecked())])
+	await seconds(0.6)
+	_put(w, st.marker.global_position)
+	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	var tr := w.get_node("Traffic") as TrafficSystem
+	check(tr.suspended and tr.drivers.is_empty(), "the strip is cleared of traffic")
+	var plane := st.set_root.get_node("Plane") as Aircraft
+	_put(w, plane.get_socket(&"SOCKET_Exit_Left").global_position)
+	await _wait_until(func(): return _objective(st).begins_with("Steal the plane"), 4.0)
+	await seconds(0.3)
+	check(plane.enter(w.player), "Jason boards the plane")
+
+	await _wait_until(func(): return _objective(st).begins_with("Take off"), 3.0)
+	plane.set_controls(1.0, 0.0, 0.0)
+	await seconds(6.0)
+	plane.set_controls(1.0, 0.7, 0.0)
+	await _wait_until(func(): return _objective(st).begins_with("Fly east"), 15.0)
+	check(_objective(st).begins_with("Fly east"), "airborne over the harbor (%.0f m)" % plane.altitude())
+	plane.set_controls(1.0, 0.05, 0.0)
+	ok = await _wait_until(func(): return w.story_done.has("M05_Wings"), 45.0)
+	check(ok and not plane.is_wrecked, "chapter 1 ends in the air, eastbound (x %.0f)" % plane.global_position.x)
+	check(st.next_mission().is_empty(), "no chapter-1 mission left")
 	w.queue_free()
 	await seconds(0.5)
 	if failures.is_empty():

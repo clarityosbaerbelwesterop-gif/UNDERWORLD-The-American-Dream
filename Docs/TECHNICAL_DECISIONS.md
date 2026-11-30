@@ -342,3 +342,7 @@ view drawn from the scene's real AABBs.
   - No interiors, no LOD/HLOD beyond the asset LODs, no occlusion culling.
   - Traffic does not change lanes and does not react to sirens.
   - Police cannot shoot from cars.
+- **Addendum 2026-11-30 (T-OW-03):**
+  - **Mehrere Städte auf demselben Raster:** `WorldLayout.city` ("LA"/"NY") wählt Datenpfad, Zellordner und Zonen. `WorldRoot.city` setzt den Wert, bevor ein System liest. Der Builder baut die Stadt mit `UW_WORLD_CITY`.
+  - **Streaming:** Kit-Szenen bleiben für die Lebensdauer der Welt im Cache, und es ist immer nur eine Zelle im Ladevorgang. Zwei parallele Thread-Ladevorgänge derselben `.glb` schlugen mit „Parse Error: Failed“ fehl.
+  - **Kapitelwechsel:** Eine Story-Mission mit `next_scene` lädt nach dem Abschluss die nächste Welt (M05 → `NY_World.tscn`).

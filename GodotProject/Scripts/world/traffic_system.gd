@@ -26,6 +26,16 @@ var _world: WorldRoot
 var _streamer: WorldStreamer
 var _spawn_cooldown := 0.0
 var red_light_stops := 0              # stats for tests
+## Story beats that need empty streets (M05: the harbor road is the airstrip): no spawns, and the
+## ambient cars are removed.
+var suspended := false:
+	set(v):
+		suspended = v
+		if v:
+			for d in drivers:
+				if is_instance_valid(d["car"]):
+					(d["car"] as Node).queue_free()
+			drivers.clear()
 
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
@@ -62,7 +72,7 @@ func _physics_process(delta: float) -> void:
 			continue
 		_drive(d, delta)
 	_spawn_cooldown -= delta
-	if drivers.size() < max_cars and _spawn_cooldown <= 0.0:
+	if drivers.size() < max_cars and _spawn_cooldown <= 0.0 and not suspended:
 		_spawn_cooldown = 0.35
 		_try_spawn(focus)
 

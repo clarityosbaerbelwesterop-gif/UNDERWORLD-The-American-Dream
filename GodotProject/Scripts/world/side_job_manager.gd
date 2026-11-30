@@ -105,6 +105,8 @@ func _physics_process(delta: float) -> void:
 			_tick_bounty()
 		"repo":
 			_tick_repo(focus)
+		"taxi":
+			_tick_taxi(focus, delta)
 
 func start(j: Dictionary) -> void:
 	if sabotage() or not active.is_empty():
@@ -140,6 +142,20 @@ func start(j: Dictionary) -> void:
 				active = j.duplicate()
 				active["_car"] = car
 			_set_target(WorldLayout.v3(j["car_pos"]), "Find the car and take it.")
+		"taxi":
+			stage = "get_in"
+			fares_done = 0
+			var st2 := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+			var cab: Vehicle = null
+			if st2 != null:
+				cab = st2.make_car(String(j.get("car", "VH_Taxi_NY_01")), Transform3D(Basis.IDENTITY, WorldLayout.v3(j["car_pos"]) + Vector3(0, 0.2, 0)))
+			if cab != null:
+				cab.add_to_group(&"taxi_cab")
+				_world.vehicles_root.add_child(cab)
+				_spawned.append(cab)
+				active = j.duplicate()
+				active["_car"] = cab
+			_set_target(WorldLayout.v3(j["car_pos"]), "Get in your cab.")
 	job_started.emit(j)
 	_world.show_notice(String(j["title"]).to_upper(), 3.0)
 	var barks := _world.get_node_or_null("Barks")
@@ -183,6 +199,81 @@ func _tick_repo(focus: Vector3) -> void:
 			fail("Too much damage - Eddie won't take it.")
 		else:
 			complete()
+
+## --- taxi (T-OW-04, canon: Jason drives a cab in New York) -----------------------------------
+var fares_done := 0
+var fare: NPCController = null
+var fare_dest := Vector3.ZERO
+var _out_of_cab := 0.0
+var _rng := RandomNumberGenerator.new()
+
+func _sidewalk_point(around: Vector3, dmin: float, dmax: float) -> Vector3:
+	var st := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+	for attempt in 40:
+		var b := Vector2i(_rng.randi_range(0, WorldLayout.BLOCKS - 1), _rng.randi_range(0, WorldLayout.BLOCKS - 1))
+		var loop := WorldLayout.sidewalk_loop(b.x, b.y)
+		var p := loop[_rng.randi() % loop.size()] + Vector3(0, 0.16, 0)
+		var d := p.distance_to(around)
+		if d >= dmin and d <= dmax and (st == null or st.loaded.has(WorldLayout.cell_of(p))):
+			return p
+	return around + Vector3(dmin, 0, 0)
+
+func _tick_taxi(focus: Vector3, delta: float) -> void:
+	var cab: Vehicle = active.get("_car")
+	if cab == null or not is_instance_valid(cab) or cab.is_wrecked():
+		fail("The cab is wrecked.")
+		return
+	var in_cab := _world.player.vehicle == cab
+	if stage != "get_in":
+		_out_of_cab = 0.0 if in_cab else _out_of_cab + delta
+		if _out_of_cab > 20.0:
+			fail("You abandoned the cab.")
+			return
+	match stage:
+		"get_in":
+			if in_cab:
+				_next_fare(focus)
+		"pickup":
+			if fare == null or not is_instance_valid(fare) or fare.is_dead():
+				_next_fare(focus)
+				return
+			if in_cab and cab.global_position.distance_to(fare.global_position) < 7.0 and absf(cab.forward_speed) < 2.5:
+				fare.queue_free()
+				fare = null
+				stage = "drive"
+				time_left = float(active.get("time_per_fare", 75.0))
+				fare_dest = _sidewalk_point(cab.global_position, 220.0, 420.0)
+				_set_target(fare_dest, "Drive your fare to %s." % (_world.get_node("WorldHUD") as WorldHUD).area_name(fare_dest) if _world.get_node_or_null("WorldHUD") else "Drive your fare.")
+				var barks := _world.get_node_or_null("Barks")
+				if barks != null and barks.has_method("say_line"):
+					barks.say_line("Fare", "fare_in")
+		"drive":
+			time_left -= delta
+			if time_left <= 0.0:
+				fail("The fare got out. Too slow.")
+				return
+			if in_cab and Vector2(cab.global_position.x - fare_dest.x, cab.global_position.z - fare_dest.z).length() < 8.0 and absf(cab.forward_speed) < 3.0:
+				var pay := int(active.get("fare_reward", 150))
+				var tip := int(pay * 0.3) if time_left > float(active.get("time_per_fare", 75.0)) * 0.5 else 0
+				_world.add_cash(pay + tip, String(active["id"]))
+				fares_done += 1
+				_world.show_notice("FARE +$%d%s" % [pay + tip, ("  (tip $%d)" % tip) if tip > 0 else ""], 3.0)
+				if fares_done >= int(active.get("fares", 3)):
+					active["reward"] = 0
+					complete()
+				else:
+					_next_fare(cab.global_position)
+
+func _next_fare(around: Vector3) -> void:
+	stage = "pickup"
+	var p := _sidewalk_point(around, 80.0, 220.0)
+	var ped := (load("res://Scenes/NPC/PT_NPC_Civilian.tscn") as PackedScene).instantiate() as NPCController
+	ped.position = p + Vector3(0, 0.1, 0)
+	ped.add_to_group(&"taxi_fare")
+	_world.add_child(ped)
+	_spawned.append(ped)
+	fare = ped
+	_set_target(p, "Pick up the fare waving on the sidewalk.")
 
 func complete() -> void:
 	var reward := int(active.get("reward", 0))

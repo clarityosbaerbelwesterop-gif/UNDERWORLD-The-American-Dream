@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-03 Wings -> Brooklyn (chapter hand-over)
+- `Scripts/vehicle/aircraft.gd` (arcade flight), M05 Wings in `CH1_World_LA.json` (+ `next_scene`), `WorldLayout.city` + NY zones, builder `UW_WORLD_CITY=NY` -> `Scenes/World/NY_World.tscn` + 16 cells + `Data/World/NY_Brooklyn.json`, taxi job in `SideJobManager`, `Data/Missions/CH2_World_NY.json` (M06), streamer cache + serial loading, MissionManager accepts the player's ride for areas. Tests `test_aircraft`, `test_world_ny`, `test_story_world` (28).
+
 ## 2026-11-30 · Claude Code · T-OW-02 chapter-1 story chain in the open world
 - `Scripts/world/story_missions.gd` + `Data/Missions/CH1_World_LA.json` (DRAFT): Arrival, The Route, Dead Drop hand-over, The Raid on the existing MissionManager; `GameBoot.return_scene/return_flag`; MissionManager prefers group `mission_car` and delivers with the car the package is loaded in; WantedSystem `set_level` + last-known-position search; WorldHUD binds mission objectives/subtitles/target blip. Test `test_story_world.gd` 21/21.
 

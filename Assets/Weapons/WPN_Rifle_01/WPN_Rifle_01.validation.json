@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-30T12:00:13+00:00",
+  "timestamp": "2026-11-30T16:00:17+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Rifle_01/WPN_Rifle_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 492
+            "triangles": 6252
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 246
+            "triangles": 3126
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 122
+            "triangles": 1562
           }
         ]
       },
@@ -40,19 +40,19 @@
           {
             "name": "Barrel",
             "level": 0,
-            "triangles": 72
+            "triangles": 436
           },
           {
             "name": "Barrel_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 36
+            "triangles": 218
           },
           {
             "name": "Barrel_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 18
+            "triangles": 108
           }
         ]
       },
@@ -62,19 +62,41 @@
           {
             "name": "Magazine",
             "level": 0,
-            "triangles": 132
+            "triangles": 584
           },
           {
             "name": "Magazine_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 66
+            "triangles": 292
           },
           {
             "name": "Magazine_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 32
+            "triangles": 146
+          }
+        ]
+      },
+      {
+        "object": "Slide",
+        "levels": [
+          {
+            "name": "Slide",
+            "level": 0,
+            "triangles": 88
+          },
+          {
+            "name": "Slide_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 44
+          },
+          {
+            "name": "Slide_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 22
           }
         ]
       }
@@ -89,7 +111,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Rifle_01/WPN_Rifle_01.glb",
-      "bytes": 1362220
+      "bytes": 3035212
     },
     "preview": "Assets/Weapons/WPN_Rifle_01/WPN_Rifle_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Rifle_01/WPN_Rifle_01.manifest.json",
@@ -110,6 +132,8 @@
           "Magazine_LOD2",
           "Magazine",
           "MagBone",
+          "Slide_LOD1",
+          "Slide_LOD2",
           "Slide",
           "SlideBone",
           "Trigger",
@@ -135,7 +159,7 @@
           },
           "Barrel": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.192,
+            "uw_below_grade_m": 0.174,
             "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -159,7 +183,7 @@
           },
           "Frame": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.192,
+            "uw_below_grade_m": 0.174,
             "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -183,7 +207,7 @@
           },
           "Magazine": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.192,
+            "uw_below_grade_m": 0.174,
             "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -191,18 +215,37 @@
               10.0
             ]
           },
+          "Slide_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Slide_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
+          },
           "Slide": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.192,
-            "uw_hero_baked": 1
+            "uw_below_grade_m": 0.174,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           },
           "Trigger": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.192,
+            "uw_below_grade_m": 0.174,
             "uw_hero_baked": 1
           }
         },
-        "meshes": 12,
+        "meshes": 14,
         "materials": [
           "M_WPN_Rifle_01"
         ],
@@ -225,7 +268,7 @@
           "A_WPN_Rifle_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1362220
+        "bytes": 3035212
       },
       "reimport_objects": [
         "Barrel",
@@ -242,6 +285,8 @@
         "SOCKET_Grip",
         "SOCKET_Muzzle",
         "Slide",
+        "Slide_LOD1",
+        "Slide_LOD2",
         "Trigger",
         "UCX_WPN_Rifle_01_00-convcolonly",
         "WPN_Rifle_01",
@@ -262,14 +307,8 @@
     {
       "severity": "info",
       "code": "LOD_SKIP_SMALL",
-      "object": "Slide",
-      "message": "12 tris < lod_min_triangles 64"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SMALL",
       "object": "Trigger",
-      "message": "12 tris < lod_min_triangles 64"
+      "message": "56 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -281,9 +320,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 3
+    "infos": 2
   },
-  "seconds": 1.11,
+  "seconds": 1.72,
   "exit_code": 0,
   "result": "PASS"
 }

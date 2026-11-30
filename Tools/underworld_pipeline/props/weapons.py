@@ -592,14 +592,26 @@ def sniper(P, repo_root):
 
 # ------------------------------------------------------------------ melee + throwables
 def knife(P, repo_root):
-    """Fixed-blade combat knife, clip point, polymer handle with guard."""
+    """Hero fixed-blade combat knife (T-WPN-05, original design): clip-point blade with a thick
+    spine, primary bevel and fuller, finger choil, double guard, stippled handle with palm swell,
+    pommel with lanyard hole."""
     P.part("Frame")
-    P.box((0, 0.0, 0.0), (0.024, 0.115, 0.03), "grip_tape", bevel=0.008)
-    P.box((0, -0.062, 0.0), (0.03, 0.008, 0.05), "gunmetal", bevel=0.002)
-    P.box((0, 0.06, 0.0), (0.026, 0.008, 0.032), "gunmetal", bevel=0.003)                          # pommel
-    _prism_yz(P, [(-0.066, 0.014), (-0.066, -0.014), (-0.19, -0.012), (-0.235, 0.0), (-0.215, 0.006), (-0.17, 0.014)], 0.0022, "steel_bright")
+    # blade: spine plate (thick) + bevel plates thinning to the edge + fuller groove
+    blade = _spline([(-0.066, 0.016), (-0.150, 0.016), (-0.196, 0.012), (-0.236, 0.001), (-0.212, -0.006),
+                     (-0.150, -0.014), (-0.078, -0.015), (-0.072, -0.008), (-0.066, -0.010)], 4)
+    _prism_yz(P, blade, 0.0012, "steel_bright", bevel=0.0003)
+    _plate(P, [(-0.068, 0.0155), (-0.150, 0.0155), (-0.150, 0.004), (-0.068, 0.004)], 0.0, 0.0024, "gunmetal", bevel=0.0005)  # spine
+    for sx in (-1, 1):
+        _plate(P, [(-0.084, 0.0085), (-0.168, 0.0085), (-0.168, 0.0055), (-0.084, 0.0055)], sx * 0.0013, 0.0004, "parkerized")  # fuller
+    # guard + handle + pommel
+    _prism_yz(P, _spline([(-0.058, 0.026), (-0.066, 0.026), (-0.066, -0.030), (-0.058, -0.034), (-0.054, -0.012), (-0.056, 0.012)], 3), 0.010, "gunmetal", bevel=0.0012)
+    handle = _spline([(-0.056, 0.014), (-0.010, 0.016), (0.030, 0.019), (0.058, 0.016), (0.060, -0.016), (0.030, -0.020),
+                      (0.004, -0.015), (-0.020, -0.019), (-0.040, -0.015), (-0.056, -0.016)], 4)
+    _prism_yz(P, handle, 0.0125, "polymer_grip", bevel=0.004)
+    P.box((0, 0.068, 0.0), (0.026, 0.016, 0.034), "gunmetal", bevel=0.003)                          # pommel
+    P.tube([(0.0, 0.076 + 0.006 * math.cos(t), 0.006 * math.sin(t)) for t in [k * math.tau / 12 for k in range(13)]], 0.0016, "steel_bright", segs=5)
     P.col_box((0, -0.08, 0.0), (0.04, 0.32, 0.06))
-    return dict(muzzle=(0, -0.235, 0.0))
+    return dict(muzzle=(0, -0.236, 0.0))
 
 
 def bat(P, repo_root):
@@ -618,14 +630,26 @@ def bat(P, repo_root):
 
 
 def grenade(P, repo_root):
-    """Fragmentation grenade: olive body, fuze, spoon (Trigger part) and pin ring."""
+    """Hero fragmentation grenade (T-WPN-05, original design): OD ovoid body with segmented frag
+    grooves, threaded neck, chrome fuze head with striker, spoon (Trigger part), split pin + ring."""
     P.part("Frame")
-    P.lathe([(0.0, -0.035), (0.022, -0.033), (0.031, -0.018), (0.032, 0.0), (0.029, 0.02), (0.018, 0.034), (0.0, 0.036)], "olive_paint", segs=18)
-    P.cyl((0, 0, 0.045), 0.011, 0.022, "steel_bright", segs=10)                                     # fuze
-    P.tube([(0.011, 0, 0.05), (0.022, 0.0, 0.05)], 0.0025, "steel_bright", segs=6)                   # pin
-    P.tube([(0.022 + 0.008 * math.cos(a), 0.008 * math.sin(a), 0.05) for a in [k * math.tau / 10 for k in range(11)]], 0.0015, "steel_bright", segs=4)
+    # ovoid body as stacked rings with a groove every other band (frag pattern)
+    prof = [(0.0, -0.036)]
+    bands = 9
+    for i in range(1, bands):
+        t = i / bands
+        z = -0.036 + 0.070 * t
+        r = 0.033 * math.sin(math.pi * (0.06 + 0.88 * t)) ** 0.8
+        prof.append((r * (0.93 if i % 2 == 0 else 1.0), z))
+    prof.append((0.0, 0.034))
+    P.lathe(prof, "cerakote_od", segs=24)
+    P.cyl((0, 0, 0.038), 0.0105, 0.010, "anodized", segs=16)                                            # neck
+    P.cyl((0, 0, 0.049), 0.0125, 0.014, "steel_bright", segs=16)                                         # fuze head
+    P.cyl((0, 0, 0.058), 0.0060, 0.006, "steel_bright", segs=12)
+    P.tube([(0.012, 0, 0.051), (0.024, 0.0, 0.051)], 0.0022, "steel_bright", segs=6)                    # pin
+    P.tube([(0.024 + 0.009 * math.cos(a), 0.009 * math.sin(a), 0.051) for a in [k * math.tau / 14 for k in range(15)]], 0.0016, "steel_bright", segs=5)
     P.part("Trigger")                                                                                   # spoon
-    P.tube([(0.0, 0.0, 0.058), (-0.012, 0.0, 0.058), (-0.03, 0.0, 0.035), (-0.036, 0.0, 0.0), (-0.032, 0.0, -0.025)], 0.004, "olive_paint", segs=6)
+    P.tube([(0.0, 0.0, 0.060), (-0.013, 0.0, 0.060), (-0.031, 0.0, 0.036), (-0.037, 0.0, 0.0), (-0.033, 0.0, -0.026)], 0.0045, "cerakote_od", segs=6)
     P.col_box((0, 0, 0.005), (0.07, 0.07, 0.1))
     return dict(muzzle=(0, 0, 0.06))
 

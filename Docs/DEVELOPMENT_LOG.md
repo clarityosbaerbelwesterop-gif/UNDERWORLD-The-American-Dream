@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-WPN-05 knife + grenade, flat polished steel
+- `props/weapons.py` knife / grenade hero versions; `props/kit.py` `steel_bright` without the metal-plate scan. All weapons rebuilt + baked. Report `Docs/Reports/BERICHT_T-WPN-05.md`.
+
 ## 2026-11-30 · Claude Code · T-WPN-04 long guns re-modelled
 - `props/weapons.py`: detail library (`_rail`, `_slotted_handguard`, `_flash_hider`, `_curved_mag`, `_pistol_grip`, `_red_dot`, `_knob`) and new `rifle`, `smg`, `shotgun`, `sniper`; `props/kit.py`: anodized, cerakote_fde/od, blued, parkerized, polymer_grip. Gate 4/4; weapon tests PASS. Report `Docs/Reports/BERICHT_T-WPN-04.md`.
 

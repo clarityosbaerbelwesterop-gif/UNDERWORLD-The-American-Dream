@@ -86,7 +86,7 @@ MATERIALS = {
     "rollup_door":    ("gen:rollup",        (0.62, 0.64, 0.66), 2.0, 0.70, 0.35, 1.0),
     # weapon library (T-WPN-01): small tiles -> ~2000 px/m on hand-held objects
     "gunmetal":       ("metal_plate",       (0.22, 0.23, 0.25), 0.25, 0.85, -0.05, 0.0),   # T-WPN-03: no diamond-plate normal
-    "steel_bright":   ("metal_plate",       (0.80, 0.81, 0.83), 0.20, 1.00, "flat:0.20", 0.0),   # T-WPN-03: polished stainless (the scan alone rendered black)
+    "steel_bright":   (None,                (0.80, 0.81, 0.83), 0.20, 1.00, 0.20, 0.0),   # T-WPN-05: flat polished steel (the plate scan's diamonds showed through)   # T-WPN-03: polished stainless (the scan alone rendered black)
     # hero weapons (T-WPN-03): engraved bright steel + ebony grips with gold-inlaid scrollwork
     "steel_engraved": ("gen:scroll",        (0.72, 0.74, 0.77), 0.035, 1.00, 0.0, 1.0),
     "grip_engraved":  ("gen:scroll_grip",   (1.00, 1.00, 1.00), 0.045, 0.0, 0.0, 1.0),

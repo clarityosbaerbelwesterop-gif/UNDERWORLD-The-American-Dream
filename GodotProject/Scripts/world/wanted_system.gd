@@ -20,6 +20,9 @@ const COP_PROFILE := "res://Data/AI/AI_Gunman_Cartel.tres"
 
 var stars := 0
 var unseen_time := 0.0
+## Where a unit last saw the player: cruisers search there, not at the live position (evading
+## must be possible - test_story_world found the omniscient chase could never be shaken off).
+var last_known := Vector3.ZERO
 var cruisers: Array = []      # Array[Dictionary] {car, dismounted}
 var cops: Array = []          # Array[NPCController]
 var rng := RandomNumberGenerator.new()
@@ -75,8 +78,22 @@ func report(crime: String) -> void:
 			stars = maxi(stars, 2)
 	stars = mini(stars, max_stars)
 	unseen_time = 0.0
+	if _world != null:
+		last_known = _world.focus_position()
 	if stars != before:
 		level_changed.emit(stars, crime)
+
+## Story beats set an exact level (T-OW-02, The Raid = 3 stars).
+func set_level(n: int, reason: String) -> void:
+	if sabotage():
+		return
+	var before := stars
+	stars = clampi(n, 0, max_stars)
+	unseen_time = 0.0
+	if _world != null:
+		last_known = _world.focus_position()
+	if stars != before:
+		level_changed.emit(stars, reason)
 
 func clear() -> void:
 	if stars == 0:
@@ -113,6 +130,8 @@ func _physics_process(delta: float) -> void:
 		for c in cops:
 			if not (c as NPCController).is_dead() and (c as Node3D).global_position.distance_to(focus) < search_radius:
 				seen = true
+		if seen:
+			last_known = focus
 		unseen_time = 0.0 if seen else unseen_time + delta
 		if unseen_time > evade_time():
 			clear()
@@ -121,7 +140,7 @@ func _physics_process(delta: float) -> void:
 			_spawn_cool = 3.0
 			_spawn_cruiser(focus)
 	for d in cruisers:
-		_drive_cruiser(d, focus, delta)
+		_drive_cruiser(d, last_known if stars > 0 else focus, delta)
 	if stars == 0:
 		for d in cruisers.duplicate():
 			var car: Node3D = d["car"]
@@ -141,9 +160,9 @@ func _spawn_cruiser(focus: Vector3) -> void:
 			continue
 		var pos := WorldLayout.lane_point(a, b, 0.5)
 		var dist := pos.distance_to(focus)
-		if dist < 90.0 or dist > 190.0 or not _streamer.loaded.has(WorldLayout.cell_of(pos)):
+		if dist < 90.0 or dist > 190.0 or pos.distance_to(last_known) > 260.0 or not _streamer.loaded.has(WorldLayout.cell_of(pos)):
 			continue
-		var fwd := (focus - pos)
+		var fwd := (last_known - pos)
 		fwd.y = 0
 		fwd = fwd.normalized()
 		var car := _streamer.make_car("VH_Police_01", Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0)))

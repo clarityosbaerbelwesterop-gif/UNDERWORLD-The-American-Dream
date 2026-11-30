@@ -83,6 +83,9 @@ func _physics_process(delta: float) -> void:
 				(markers[id] as Node3D).visible = true
 	var focus := _world.focus_position()
 	if active.is_empty():
+		var story := _world.get_node_or_null("Story") as StoryMissions
+		if story != null and story.is_active():
+			return
 		for j in jobs:
 			var m: Node3D = markers.get(j["id"])
 			if m == null or not m.visible:

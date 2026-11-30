@@ -70,84 +70,62 @@
     ]
   },
   "materials": [
-    "M_Prop_OlivePaint",
-    "M_Prop_SteelBright"
+    "M_WPN_Grenade_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_OlivePaint_D",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_D",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qq58ka3i/T_Prop_OlivePaint_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_1a1jd0ei/T_WPN_Grenade_01_D.jpg"
     },
     {
-      "image": "T_Prop_OlivePaint_ORM",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_ORM",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_09uvblyk/T_Prop_OlivePaint_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_hp7catft/T_WPN_Grenade_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_OlivePaint_N",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_N",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3phpba_p/T_Prop_OlivePaint_N.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_D",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_biyymi03/T_Prop_SteelBright_D.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_ORM",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_i7kitklv/T_Prop_SteelBright_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_N",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_tw59vksf/T_Prop_SteelBright_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_l9tmolby/T_WPN_Grenade_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2302.6,
-      "p10_px_per_m": 1670.7,
-      "p90_px_per_m": 2558.1
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.5155
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 1803.4,
-      "p10_px_per_m": 587.1,
-      "p90_px_per_m": 2544.3
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0708
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 5634.3,
+      "p10_px_per_m": 5537.8,
+      "p90_px_per_m": 5712.9
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 5634.3,
+      "p10_px_per_m": 5569.6,
+      "p90_px_per_m": 5680.7
     }
   },
   "clipping": [],
@@ -185,5 +163,5 @@
     "UCX_WPN_Grenade_01_00-convcolonly",
     "WPN_Grenade_01"
   ],
-  "glb_bytes": 479660
+  "glb_bytes": 1321704
 }

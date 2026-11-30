@@ -436,7 +436,7 @@ def molotov(P, repo_root):
     P.tube([(0.0, 0.0, 0.125), (0.004, -0.004, 0.15), (0.012, -0.01, 0.17), (0.02, -0.022, 0.16), (0.024, -0.03, 0.13)], 0.008, "rag", segs=7)
     P.label((0.0, -0.0385, -0.03), (0.05, 0.06), "label:BottleLabel:SUNDOWN|f4e6c0|6b2a12|128x160")
     P.col_box((0, 0, 0.01), (0.08, 0.08, 0.26))
-    return dict(muzzle=(0.024, -0.03, 0.13))
+    return dict(muzzle=(0.024, -0.03, 0.13), hero=False)   # glass + fuel need alpha blending: no atlas bake
 
 
 WEAPONS = {
@@ -463,6 +463,13 @@ def build_weapons(repo_root, only=None, cache_dir=None):
     for n in names:
         P = kit.Prop(n, "Weapons", cache_dir)
         spec = WEAPONS[n](P, repo_root)
-        out.append(P.finish(repo_root, ground=False,
-                            before_save=lambda P_, objs, spec=spec: rig_and_sockets(P_, objs, **spec)))
+        hero = spec.pop("hero", True) and os.environ.get("UWP_HERO_BAKE", "1") != "0"
+        bevel = spec.pop("bevel_w", 0.0007)
+
+        def _before(P_, objs, spec=spec, hero=hero, bevel=bevel):
+            if hero:   # T-WPN-03: hero-pistol method (HP bevel bake, edge wear, AO -> one D/N/ORM material)
+                from ..bake.hero_bake import hero_bake
+                hero_bake(P_.name, objs, out_size=1024, bevel_w=bevel)
+            rig_and_sockets(P_, objs, **spec)
+        out.append(P.finish(repo_root, ground=False, before_save=_before))
     return out

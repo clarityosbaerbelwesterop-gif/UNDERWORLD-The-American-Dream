@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-25T07:15:16+00:00",
+  "timestamp": "2026-11-30T12:00:11+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.blend",
@@ -89,7 +89,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.glb",
-      "bytes": 820908
+      "bytes": 1277228
     },
     "preview": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.manifest.json",
@@ -120,8 +120,9 @@
         ],
         "node_extras": {
           "Barrel": {
-            "uw_allow_uv_overlap": 1,
-            "uw_below_grade_m": 0.085
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.085,
+            "uw_hero_baked": 1
           },
           "Frame_LOD1": {
             "uw_lod": 1,
@@ -138,8 +139,9 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.085,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -161,8 +163,9 @@
             ]
           },
           "Magazine": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.085,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -184,8 +187,9 @@
             ]
           },
           "Slide": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.085,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -193,18 +197,16 @@
             ]
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1,
-            "uw_below_grade_m": 0.085
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.085,
+            "uw_hero_baked": 1
           }
         },
         "meshes": 12,
         "materials": [
-          "M_Prop_Gunmetal",
-          "M_Prop_WoodStock",
-          "M_Prop_Polymer",
-          "M_Prop_SteelBright"
+          "M_WPN_Shotgun_01"
         ],
-        "images": 12,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -223,7 +225,7 @@
           "A_WPN_Shotgun_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 820908
+        "bytes": 1277228
       },
       "reimport_objects": [
         "Barrel",
@@ -281,7 +283,7 @@
     "warnings": 0,
     "infos": 3
   },
-  "seconds": 0.5,
+  "seconds": 1.1,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-25T07:15:15+00:00",
+  "timestamp": "2026-11-30T12:00:10+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_SMG_01/WPN_SMG_01.blend",
@@ -67,7 +67,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.glb",
-      "bytes": 434692
+      "bytes": 1228544
     },
     "preview": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01_preview.png",
     "manifest": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.manifest.json",
@@ -110,8 +110,9 @@
             ]
           },
           "Barrel": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -133,8 +134,9 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -142,24 +144,26 @@
             ]
           },
           "Magazine": {
-            "uw_allow_uv_overlap": 1,
-            "uw_below_grade_m": 0.172
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           },
           "Slide": {
-            "uw_allow_uv_overlap": 1,
-            "uw_below_grade_m": 0.172
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1,
-            "uw_below_grade_m": 0.172
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           }
         },
         "meshes": 10,
         "materials": [
-          "M_Prop_Gunmetal",
-          "M_Prop_Polymer"
+          "M_WPN_SMG_01"
         ],
-        "images": 6,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -178,7 +182,7 @@
           "A_WPN_SMG_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 434692
+        "bytes": 1228544
       },
       "reimport_objects": [
         "Barrel",
@@ -240,7 +244,7 @@
     "warnings": 0,
     "infos": 4
   },
-  "seconds": 0.48,
+  "seconds": 1.08,
   "exit_code": 0,
   "result": "PASS"
 }

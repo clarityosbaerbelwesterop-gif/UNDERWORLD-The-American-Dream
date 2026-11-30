@@ -114,133 +114,92 @@
     ]
   },
   "materials": [
-    "M_Prop_Gunmetal",
-    "M_Prop_Lens",
-    "M_Prop_Polymer"
+    "M_WPN_Sniper_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Sniper_01_D",
+      "material": "M_WPN_Sniper_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2i_upk7y/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_wmt0l2fd/T_WPN_Sniper_01_D.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Sniper_01_ORM",
+      "material": "M_WPN_Sniper_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2dvadns9/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_t99i_7bu/T_WPN_Sniper_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Sniper_01_N",
+      "material": "M_WPN_Sniper_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5nn3qp22/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_D",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_dg13r4hu/T_Prop_Lens_D.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_ORM",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_a88qozca/T_Prop_Lens_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_N",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2ng1ccd4/T_Prop_Lens_N.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_D",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_378tcwr_/T_Prop_Polymer_D.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_ORM",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_j3f9r3pr/T_Prop_Polymer_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_N",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mfh8ywnd/T_Prop_Polymer_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_cnf2we_m/T_WPN_Sniper_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 512.0,
-      "p90_px_per_m": 3929.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.4477
     },
     "Barrel": {
-      "texture_px": 512,
-      "median_px_per_m": 2035.1,
-      "p10_px_per_m": 1930.6,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0576
     },
     "Magazine": {
-      "texture_px": 512,
-      "median_px_per_m": 1722.2,
-      "p10_px_per_m": 1556.1,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0159
     },
     "Slide": {
-      "texture_px": 512,
-      "median_px_per_m": 3704.9,
-      "p10_px_per_m": 1897.2,
-      "p90_px_per_m": 4186.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0021
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 2048.0,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0009
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 1143.5,
+      "p10_px_per_m": 1137.5,
+      "p90_px_per_m": 1147.8
+    },
+    "Barrel": {
+      "texture_px": 1024,
+      "median_px_per_m": 1143.5,
+      "p10_px_per_m": 1122.8,
+      "p90_px_per_m": 1162.9
+    },
+    "Magazine": {
+      "texture_px": 1024,
+      "median_px_per_m": 1143.5,
+      "p10_px_per_m": 1143.5,
+      "p90_px_per_m": 1143.5
+    },
+    "Slide": {
+      "texture_px": 1024,
+      "median_px_per_m": 1143.5,
+      "p10_px_per_m": 1105.8,
+      "p90_px_per_m": 1180.1
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 1143.5,
+      "p10_px_per_m": 1143.5,
+      "p90_px_per_m": 1143.5
     }
   },
   "clipping": [],
@@ -350,5 +309,5 @@
     "WeaponRig",
     "WPN_Sniper_01"
   ],
-  "glb_bytes": 538648
+  "glb_bytes": 1575984
 }

@@ -114,133 +114,92 @@
     ]
   },
   "materials": [
-    "M_Prop_Gunmetal",
-    "M_Prop_Lens",
-    "M_Prop_Polymer"
+    "M_WPN_Rifle_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Rifle_01_D",
+      "material": "M_WPN_Rifle_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_wfwijqpf/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_0wrav49_/T_WPN_Rifle_01_D.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Rifle_01_ORM",
+      "material": "M_WPN_Rifle_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_wcxrg22o/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_0w33ktm3/T_WPN_Rifle_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Rifle_01_N",
+      "material": "M_WPN_Rifle_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yiqtudxd/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_D",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8u146_bw/T_Prop_Lens_D.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_ORM",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_wbn1k0hq/T_Prop_Lens_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Lens_N",
-      "material": "M_Prop_Lens",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_u7phynr_/T_Prop_Lens_N.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_D",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_gxurfkd0/T_Prop_Polymer_D.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_ORM",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_d_p56p58/T_Prop_Polymer_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_N",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_pjefbvex/T_Prop_Polymer_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_f18ehxpv/T_WPN_Rifle_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1556.1,
-      "p90_px_per_m": 3935.2
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.4944
     },
     "Barrel": {
-      "texture_px": 512,
-      "median_px_per_m": 2012.8,
-      "p10_px_per_m": 1746.8,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0188
     },
     "Magazine": {
-      "texture_px": 512,
-      "median_px_per_m": 1722.2,
-      "p10_px_per_m": 1643.2,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0477
     },
     "Slide": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 2048.0,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0034
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 2048.0,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0014
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 1441.1,
+      "p10_px_per_m": 1441.1,
+      "p90_px_per_m": 1441.1
+    },
+    "Barrel": {
+      "texture_px": 1024,
+      "median_px_per_m": 1441.1,
+      "p10_px_per_m": 1441.1,
+      "p90_px_per_m": 1441.1
+    },
+    "Magazine": {
+      "texture_px": 1024,
+      "median_px_per_m": 1441.1,
+      "p10_px_per_m": 1441.1,
+      "p90_px_per_m": 1441.1
+    },
+    "Slide": {
+      "texture_px": 1024,
+      "median_px_per_m": 1441.1,
+      "p10_px_per_m": 1441.1,
+      "p90_px_per_m": 1441.1
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 1441.1,
+      "p10_px_per_m": 1441.1,
+      "p90_px_per_m": 1441.1
     }
   },
   "clipping": [],
@@ -350,5 +309,5 @@
     "WeaponRig",
     "WPN_Rifle_01"
   ],
-  "glb_bytes": 522204
+  "glb_bytes": 1362220
 }

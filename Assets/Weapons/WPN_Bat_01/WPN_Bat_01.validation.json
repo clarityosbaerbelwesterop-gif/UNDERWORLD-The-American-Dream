@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-25T07:15:20+00:00",
+  "timestamp": "2026-11-30T12:00:18+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Bat_01/WPN_Bat_01.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Bat_01/WPN_Bat_01.glb",
-      "bytes": 310436
+      "bytes": 489956
     },
     "preview": "Assets/Weapons/WPN_Bat_01/WPN_Bat_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Bat_01/WPN_Bat_01.manifest.json",
@@ -76,8 +76,9 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
             "uw_below_grade_m": 0.043,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -87,15 +88,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_WoodStock",
-          "M_Prop_GripTape"
+          "M_WPN_Bat_01"
         ],
-        "images": 6,
+        "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 310436
+        "bytes": 489956
       },
       "reimport_objects": [
         "Frame",
@@ -132,7 +132,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.42,
+  "seconds": 1.06,
   "exit_code": 0,
   "result": "PASS"
 }

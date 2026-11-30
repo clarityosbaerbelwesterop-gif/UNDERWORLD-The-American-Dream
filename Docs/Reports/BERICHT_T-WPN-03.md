@@ -40,3 +40,23 @@ Die Eigentümerin hat Referenzbilder aus GTA VI geschickt: gravierte Revolver un
 - **KI-Werkzeuge:**
   - **TRELLIS und FLUX:** CPU-Schritte erreichbar, der GPU-Schritt wird anonym abgelehnt. Nötig ist, dass die Eigentümerin Gradio-Spaces in den Hugging-Face-MCP-Einstellungen aktiviert.
   - **Meshy:** Das Schlüssel-Formular wurde abgelehnt. Der Schlüssel kann in den Umgebungs-Einstellungen hinterlegt werden.
+
+## 6. Teil 2 (2026-11-30): Hero-Bake für jedes Asset (Pipeline)
+- **Neu: `Tools/underworld_pipeline/bake/hero_bake.py`.** Die Methode der Pistole (T-ART-05) gibt es jetzt generisch für jeden Generator.
+  - Aus dem Low-Poly entsteht eine High-Poly-Kopie mit runden Fasen und Normalen nach Flächengewicht.
+  - Alle Teile bekommen einen gemeinsamen Atlas.
+  - Cycles-Bake für Grundfarbe, Rauheit und Metallic mit **Kantenabnutzung** (Krümmung aus dem Bevel-Node mal Noise): Metall poliert, Holz und Polymer werden heller, Lack platzt bis aufs Metall ab (`uw_wear = "chip"`). Dazu Normal-Map (Fasen plus Material-Normalen) und AO mit Kavitäts-Abdunklung.
+  - Ergebnis ist **ein Material** `M_<Name>` mit D/N/ORM. Gebacken wird in 2048², ausgeliefert in 1024² (TD-036).
+- `build-weapons` backt jede Waffe (Ausnahme: Molotow, Glas braucht Alpha).
+  - Abschalten mit `UWP_HERO_BAKE=0`.
+  - Schneller Testlauf mit `UWP_HERO_FAST=1` (256 px).
+  - Dauer: etwa 2 min pro Waffe auf 4 Kernen.
+- **Neu: `bake/product_render.py`.** Automatisch gerahmte Cycles-Review-Renders (4 Ansichten plus Kontaktbogen) für jede `.blend`.
+- **Release-Gate:** 9/9 PASS. Ein Befund dabei: Das Verschweißen sich berührender Schalen erzeugte NON_MANIFOLD am Revolverlauf; deshalb wird das Game-Mesh nicht verschweißt.
+- Bilder:
+  - `Docs/Reports/renders_wpn03/weapons_hero_bake_sheet.jpg`
+  - `Docs/Reports/renders_wpn03/WPN_Revolver_01_hero_bake.jpg`
+- **Ehrlich:** Der Bake hebt die Materialqualität, ersetzt aber kein Modelling.
+  - MP, Karabiner, Schrotflinte, Scharfschützengewehr, Messer und Granate sind weiterhin **Blockouts** mit 150–930 Dreiecken; die Pistole hat 5.814.
+  - Der Revolver-Griff ist zu paddelförmig.
+  - Folgeaufgabe **T-WPN-04**: Langwaffen neu modellieren (Profile, Schienen, Handschutz, Magazine, Mündungen) auf Pistolen-Niveau.

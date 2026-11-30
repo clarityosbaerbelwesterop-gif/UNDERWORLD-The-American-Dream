@@ -4,14 +4,10 @@ Quelle: `Config/Content/catalog.json` · Werkzeug: `Tools/uwp catalog status`. N
 
 | Status | Anzahl |
 |---|---|
-| PLANNED | 6 |
-| WIP | 101 |
-| PRODUCTION-READY | 0 |
-| **gesamt** | **107** |
 | PLANNED | 5 |
-| WIP | 104 |
+| WIP | 105 |
 | PRODUCTION-READY | 0 |
-| **gesamt** | **109** |
+| **gesamt** | **110** |
 
 | Meilenstein | gesamt | PLANNED | WIP | PRODUCTION-READY | Generator vorhanden |
 |---|---|---|---|---|---|

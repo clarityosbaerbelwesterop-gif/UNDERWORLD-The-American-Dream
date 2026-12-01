@@ -84,6 +84,7 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-OW-06 | P1 | Claude Code | Day/night cycle: TimeOfDay blends the calibrated presets (LA night-dawn-midday-golden-night, NY night-overcast-night), sun path E->S->W, ambient/exposure/fog interpolation, graded env switch, night street-lamp pool, HUD clock | T-OW-05 | READY FOR REVIEW (test_time_of_day 8/8) |
 | T-OW-07 | P2 | Claude Code | Weather: rain showers (NY 45 %, LA 15 %), FX_Rain on the camera, wet streets via MaterialPass.wet (shared street materials + loaded cells), dimmer light / more fog through TimeOfDay, slower traffic, fewer pedestrians, Jason remarks; drying | T-OW-06 | READY FOR REVIEW (test_weather 6/6) |
 | T-OW-08 | P2 | Claude Code | Dialogue cameras: profile two-shot of Jason and the speaker (cam_on objectives, 11 speakers in CH1/CH2), both face each other (NPCController.face_toward), cinema bars, combat/world HUD hidden (subtitles stay), input paused, game/chase camera restored | T-OW-07 | READY FOR REVIEW (test_story_world 31/31) |
+| T-OW-09 | P1 | Claude Code | Wasted / Busted: RespawnSystem (death on foot / at the wheel -> slow motion + desaturation + title -> hospital, $100 bill; arrest at 1-2 stars by officers in arrest mode -> police station, $250 bail), wanted cleared, side job fails, story missions keep checkpoint retry; minimap icons | T-OW-08 | READY FOR REVIEW (test_respawn 16/16) |
 
 > **Next work order:** `Docs/Prompts/CLAUDE_CODE_MASTER_PROMPT.md` (§8 = ordered task list to release).
 

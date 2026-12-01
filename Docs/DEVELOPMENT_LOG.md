@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted
+- `Scripts/world/respawn_system.gd` (created by WorldRoot), `NPCController.arrest_mode`, `WorldHUD.show_title/fade_to/set_hud_hidden`, minimap hospital + police icons. Test `test_respawn.gd` 16/16; capture `Tests/tools/capture_wasted.gd`.
+
 ## 2026-12-01 · Claude Code · T-OW-08 dialogue cameras
 - `StoryMissions.start/end_dialogue_cam`, `WorldHUD.set_letterbox` (cinema mode hides combat + world HUD, keeps subtitles), `NPCController.face_toward`, `cam_on` in CH1/CH2 data. `test_story_world` 31/31; capture `Tests/tools/capture_dialogue.gd`.
 

@@ -30,6 +30,11 @@ func _enter_tree() -> void:
 		vehicles_root = Node3D.new()
 		vehicles_root.name = "Vehicles"
 		add_child(vehicles_root)
+	# T-OW-09: Wasted / Busted - created here so the built world roots need no rebuild for it
+	if get_node_or_null("Respawn") == null:
+		var rs := RespawnSystem.new()
+		rs.name = "Respawn"
+		add_child(rs)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

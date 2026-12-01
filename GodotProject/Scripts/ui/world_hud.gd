@@ -50,6 +50,45 @@ func _ready() -> void:
 	if barks != null:
 		barks.line.connect(show_subtitle)
 
+## T-OW-08: cinema bars for dialogue cameras.
+var _bars: Array = []
+func set_letterbox(on: bool) -> void:
+	if _bars.is_empty():
+		for top in [true, false]:
+			var r := ColorRect.new()
+			r.color = Color(0, 0, 0, 1)
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			r.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+			r.anchor_left = 0.0
+			r.anchor_right = 1.0
+			r.offset_top = 0.0 if top else -96.0
+			r.offset_bottom = 96.0 if top else 0.0
+			root_control.add_child(r)
+			root_control.move_child(r, 0)
+			_bars.append(r)
+	for r in _bars:
+		(r as Control).visible = on
+	# Cinema mode: only the bars and the subtitles stay; the combat HUD (crosshair, ammo, health)
+	# and the world read-outs (cash, stars, clock, map, objective) step aside and come back as they were.
+	var parts: Array = [map, cash_label, stars_label, objective_label, timer_label, area_label, clock_label]
+	var combat := get_parent().get_node_or_null("HUD") as CanvasLayer if get_parent() != null else null
+	if on and _saved_vis.is_empty():
+		for c in parts:
+			_saved_vis[c] = (c as CanvasItem).visible
+			(c as CanvasItem).visible = false
+		if combat != null:
+			_saved_vis[combat] = combat.visible
+			combat.visible = false
+	elif not on and not _saved_vis.is_empty():
+		for c in _saved_vis:
+			if is_instance_valid(c):
+				c.visible = bool(_saved_vis[c])
+		_saved_vis.clear()
+var _saved_vis := {}
+
+func letterbox_on() -> bool:
+	return not _bars.is_empty() and (_bars[0] as Control).visible
+
 ## T-OW-02: a story mission's MissionManager drives the objective line, subtitles and the target blip.
 var _mission: MissionManager
 func bind_mission(m: MissionManager) -> void:

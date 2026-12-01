@@ -60,7 +60,14 @@ func _run() -> void:
 	var sam := st.set_root.get_node_or_null("Sam") as Node3D
 	check(sam != null, "Sam stands at the hangar")
 	_put(w, sam.global_position + Vector3(1.5, 0, 0))
+	await _wait_until(func(): return st.dialogue_cam != null, 4.0)
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	check(st.dialogue_cam != null and w.get_viewport().get_camera_3d() == st.dialogue_cam and hud.letterbox_on() and not w.player.input_enabled,
+		"Sam's welcome plays as a two-shot with cinema bars, input paused")
 	await _wait_until(func(): return _objective(st) == "Take the car Sam left for you.", 14.0)
+	await seconds(0.3)
+	check(st.dialogue_cam == null and not hud.letterbox_on() and w.player.input_enabled and w.get_viewport().get_camera_3d() != null
+		and String(w.get_viewport().get_camera_3d().name) != "DialogueCam", "after the dialogue the game camera and input are back")
 	check(_objective(st) == "Take the car Sam left for you.", "after Sam's welcome: '%s'" % _objective(st))
 	var car := st.set_root.get_node("Car_Sam") as Vehicle
 	_put(w, car.global_position + Vector3(0, 0, 2.6))

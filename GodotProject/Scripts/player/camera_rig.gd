@@ -64,6 +64,8 @@ var recoil_offset := Vector2.ZERO
 var recoil_recovery_rate := 8.0
 var _pending_look := Vector2.ZERO
 var _pivot := Vector3.ZERO
+## Meshes hidden by the B-010 near-plane guard in the previous rig update.
+var _near_hidden_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	top_level = true
@@ -162,6 +164,10 @@ func update_rig(delta: float) -> void:
 	global_position = _pivot
 	_apply_framing()
 	_update_aim_ray()
+	_prevent_near_plane_clipping()
+
+func _exit_tree() -> void:
+	_restore_near_hidden_meshes()
 
 func _apply_rotation() -> void:
 	rotation = Vector3(0.0, yaw + recoil_offset.x, 0.0)
@@ -199,3 +205,47 @@ func _update_aim_ray() -> void:
 		aim_point = hit.position
 		aim_normal = hit.normal
 		aim_collider = hit.collider
+
+## B-010: a wall can shorten the spring arm until Jason crosses the near plane.
+## Hide only the meshes straddling that plane instead of rendering clipped body parts.
+## Their previous visible state is restored on the next update, so normal framing,
+## dialogue cameras and vehicle cameras are unaffected.
+func _prevent_near_plane_clipping() -> void:
+	_restore_near_hidden_meshes()
+	if not camera.current or player == null or player.visual == null:
+		return
+	if OS.is_debug_build() and OS.get_environment("UW_CAMERA_SABOTAGE") == "1":
+		return
+	var meshes: Array[MeshInstance3D] = []
+	_collect_visible_meshes(player.visual, meshes)
+	var inverse := camera.global_transform.affine_inverse()
+	for mesh in meshes:
+		var world_box := mesh.global_transform * mesh.get_aabb()
+		var depths := _aabb_depth_range(inverse, world_box)
+		# depth.x <= depth.y; a box entirely behind the camera cannot be clipped.
+		if depths.y > 0.0 and depths.x < camera.near:
+			mesh.visible = false
+			_near_hidden_meshes.append(mesh)
+
+func _restore_near_hidden_meshes() -> void:
+	for mesh in _near_hidden_meshes:
+		if is_instance_valid(mesh):
+			mesh.visible = true
+	_near_hidden_meshes.clear()
+
+func _collect_visible_meshes(node: Node, result: Array[MeshInstance3D]) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).is_visible_in_tree():
+		result.append(node as MeshInstance3D)
+	for child in node.get_children():
+		_collect_visible_meshes(child, result)
+
+## Minimum/maximum distance in front of the camera for a world-space AABB.
+func _aabb_depth_range(inverse: Transform3D, box: AABB) -> Vector2:
+	var depths := Vector2(INF, -INF)
+	for x in [box.position.x, box.end.x]:
+		for y in [box.position.y, box.end.y]:
+			for z in [box.position.z, box.end.z]:
+				var depth := -(inverse * Vector3(x, y, z)).z
+				depths.x = minf(depths.x, depth)
+				depths.y = maxf(depths.y, depth)
+	return depths

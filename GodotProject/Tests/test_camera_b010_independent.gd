@@ -19,13 +19,16 @@
 #   * wall behind the player at the three requested root-to-wall distances;
 #   * every visible character MeshInstance3D AABB is transformed into camera
 #     space.  The near clipping slab is camera-local -near <= z <= 0 because a
-#     Godot camera looks down -Z.  Any AABB entering that slab is clipped.
+#     Godot camera looks down -Z.  Any AABB entering that slab is clipped; an
+#     AABB wholly behind the camera is skipped.
 #
 # Exit codes: 0 = all cases pass, 1 = at least one geometric failure/error.
 extends SceneTree
 
 const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
 const WALL_GAPS_M := [0.30, 0.40, 0.50]
+# Default framing plus the upward aim angles that reproduce the M01 3:10 defect.
+const PITCHES_DEG := [-12.0, 25.0, 50.0]
 const WALL_THICKNESS_M := 0.20
 const EPSILON_M := 0.001
 const WATCHDOG_FRAMES := 60 * 30

@@ -1,9 +1,10 @@
 extends SceneTree
 ## B-010 capture - over-the-shoulder aim camera with the player's back close to a wall.
-## Shows what the player actually sees (the camera ends up inside Jason's shoulder).
-##   UW_CAPTURE_DIR=/abs/dir Tools/godot_phase8_capture.sh --res 1280x720 --fixed-fps 30 \
+## Run once with UW_CAMERA_SABOTAGE=1 for the pre-fix behaviour and once without
+## it for the fixed behaviour; the printed nearest_depth values are comparable.
+##   UW_CAPTURE_DIR=/abs/dir Tools/godot_phase8_capture.sh --renderer compat --res 960x540 --fixed-fps 30 \
 ##       --script res://Tests/tools/capture_camera_wall.gd
-## Renderer: the wrapper picks Forward Plus on Mesa lavapipe (CPU) - NOT the GPU look.
+## Renderer: gl_compatibility on Mesa llvmpipe (CPU), NOT the shipping renderer.
 const SUN := preload("res://Scripts/game/sun_preset.gd")
 const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
 const WALL_GAP := 0.30   # metres between the player's back and the wall
@@ -68,9 +69,9 @@ func _run() -> void:
 	for i in 12:
 		await physics_frame
 
-	# 1) Upward aim with the wall behind. At +25 degrees both lower-body meshes
-	# cross the near plane at this gap in the pre-fix regression case.
-	rig.pitch = deg_to_rad(25.0)
+	# 1) Upward aim with the wall behind. At +15 degrees the lower-body AABBs
+	# cross the near plane while their upper edges remain in the camera frame.
+	rig.pitch = deg_to_rad(15.0)
 	rig._apply_rotation()
 	Input.action_press("aim")
 	for i in 45:

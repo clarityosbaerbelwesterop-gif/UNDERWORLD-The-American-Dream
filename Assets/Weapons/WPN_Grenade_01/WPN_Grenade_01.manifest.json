@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.0395,
-      -0.035,
-      -0.0315
+      -0.0409,
+      -0.036,
+      -0.0327
     ],
     "max": [
-      0.032,
-      0.0615,
-      0.0315
+      0.0346,
+      0.0639,
+      0.0327
     ],
     "size": [
-      0.0715,
-      0.0965,
-      0.063
+      0.0755,
+      0.0999,
+      0.0654
     ]
   },
   "triangles": {
-    "lod0": 376,
+    "lod0": 770,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 320,
-      "LOD1": 160,
-      "LOD2": 80
+      "LOD0": 714,
+      "LOD1": 356,
+      "LOD2": 178
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 320
+          "triangles": 714
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 160
+          "triangles": 356
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 80
+          "triangles": 178
         }
       ]
     }
@@ -81,7 +81,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_1a1jd0ei/T_WPN_Grenade_01_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_giewcm6j/T_WPN_Grenade_01_D.jpg"
     },
     {
       "image": "T_WPN_Grenade_01_ORM",
@@ -91,7 +91,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_hp7catft/T_WPN_Grenade_01_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_j9gtxgpv/T_WPN_Grenade_01_ORM.jpg"
     },
     {
       "image": "T_WPN_Grenade_01_N",
@@ -101,31 +101,31 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_l9tmolby/T_WPN_Grenade_01_N.png"
+      "filepath": "//../../../../../../uwp_hb_m069ziiz/T_WPN_Grenade_01_N.png"
     }
   ],
   "uv_overlap": {
     "Frame": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.5155
+      "uv_coverage": 0.5
     },
     "Trigger": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0708
+      "uv_coverage": 0.0846
     }
   },
   "texel_density": {
     "Frame": {
       "texture_px": 1024,
-      "median_px_per_m": 5634.3,
-      "p10_px_per_m": 5537.8,
-      "p90_px_per_m": 5712.9
+      "median_px_per_m": 5716.7,
+      "p10_px_per_m": 5652.6,
+      "p90_px_per_m": 5777.5
     },
     "Trigger": {
       "texture_px": 1024,
-      "median_px_per_m": 5634.3,
-      "p10_px_per_m": 5569.6,
-      "p90_px_per_m": 5680.7
+      "median_px_per_m": 5716.7,
+      "p10_px_per_m": 5654.9,
+      "p90_px_per_m": 5760.8
     }
   },
   "clipping": [],
@@ -163,5 +163,5 @@
     "UCX_WPN_Grenade_01_00-convcolonly",
     "WPN_Grenade_01"
   ],
-  "glb_bytes": 1321704
+  "glb_bytes": 1116588
 }

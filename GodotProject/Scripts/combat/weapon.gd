@@ -62,6 +62,16 @@ static func replay_seed() -> int:
 	var v := OS.get_environment("UW_RNG_SEED").strip_edges()
 	return int(v) if v.is_valid_int() else 0
 
+## Negative control (UW_WEAPON_SABOTAGE, debug builds only, TD-020). Each mode breaks exactly
+## one T-WPN-02 behaviour, so Tests/test_weapon.gd must FAIL (rc=1):
+##   lookup - sockets/parts are searched only among the direct children (pre-T-WPN-02)
+##   ucx    - the imported UCX_ collision is NOT stripped from the held weapon
+##   clips  - the model's own A_<id>_Fire/Reload/Empty clips are not played
+static func sabotage_mode() -> String:
+	if not OS.is_debug_build():
+		return ""
+	return OS.get_environment("UW_WEAPON_SABOTAGE").strip_edges()
+
 func _ready() -> void:
 	if spread_seed != 0:
 		_rng.seed = spread_seed
@@ -69,6 +79,13 @@ func _ready() -> void:
 		_rng.seed = Weapon.replay_seed() + hash(str(get_path()))
 	else:
 		_rng.randomize()
+	var sab := Weapon.sabotage_mode()
+	if sab != "":
+		print("[GPTEST] SABOTAGE MODE %s: %s" % [sab, {
+			"lookup": "socket/part lookup limited to direct children of the model",
+			"ucx": "imported UCX_ collision kept on the held weapon",
+			"clips": "model clips A_<id>_Fire/Reload/Empty not played",
+		}.get(sab, "unknown mode")])
 	_impacts = Node3D.new()
 	_impacts.name = "PT_Impacts"
 	_impacts.top_level = true

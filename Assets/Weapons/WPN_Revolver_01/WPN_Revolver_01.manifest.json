@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.02,
-      -0.0894,
-      -0.0614
+      -0.0205,
+      -0.0978,
+      -0.0623
     ],
     "max": [
-      0.02,
-      0.088,
-      0.205
+      0.0205,
+      0.0852,
+      0.2165
     ],
     "size": [
-      0.04,
-      0.1774,
-      0.2664
+      0.041,
+      0.183,
+      0.2788
     ]
   },
   "triangles": {
-    "lod0": 508,
+    "lod0": 4272,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 320,
-      "LOD1": 160,
-      "LOD2": 80
+      "LOD0": 4272,
+      "LOD1": 2136,
+      "LOD2": 1064
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 224
+          "triangles": 2268
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 112
+          "triangles": 1134
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 56
+          "triangles": 566
         }
       ]
     },
@@ -67,19 +67,85 @@
         {
           "name": "Barrel",
           "level": 0,
-          "triangles": 96
+          "triangles": 812
         },
         {
           "name": "Barrel_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 48
+          "triangles": 406
         },
         {
           "name": "Barrel_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 24
+          "triangles": 202
+        }
+      ]
+    },
+    {
+      "object": "Magazine",
+      "levels": [
+        {
+          "name": "Magazine",
+          "level": 0,
+          "triangles": 552
+        },
+        {
+          "name": "Magazine_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 276
+        },
+        {
+          "name": "Magazine_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 138
+        }
+      ]
+    },
+    {
+      "object": "Hammer",
+      "levels": [
+        {
+          "name": "Hammer",
+          "level": 0,
+          "triangles": 356
+        },
+        {
+          "name": "Hammer_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 178
+        },
+        {
+          "name": "Hammer_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 88
+        }
+      ]
+    },
+    {
+      "object": "Trigger",
+      "levels": [
+        {
+          "name": "Trigger",
+          "level": 0,
+          "triangles": 284
+        },
+        {
+          "name": "Trigger_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 142
+        },
+        {
+          "name": "Trigger_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 70
         }
       ]
     }
@@ -92,133 +158,92 @@
     ]
   },
   "materials": [
-    "M_Prop_Gunmetal",
-    "M_Prop_SteelBright",
-    "M_Prop_WoodStock"
+    "M_WPN_Revolver_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Revolver_01_D",
+      "material": "M_WPN_Revolver_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sldydmgf/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_hb__okyn7rh/T_WPN_Revolver_01_D.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Revolver_01_ORM",
+      "material": "M_WPN_Revolver_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_epjhy1dj/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_urqhotoa/T_WPN_Revolver_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Revolver_01_N",
+      "material": "M_WPN_Revolver_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5_hpcfhv/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_D",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mj7t9x49/T_Prop_SteelBright_D.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_ORM",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qm52qy6w/T_Prop_SteelBright_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_N",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex__55_txtm/T_Prop_SteelBright_N.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_D",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_xuhvypy1/T_Prop_WoodStock_D.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_ORM",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8czkb3in/T_Prop_WoodStock_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_N",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ztp2f4p3/T_Prop_WoodStock_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_icjejgl3/T_WPN_Revolver_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2152.7,
-      "p10_px_per_m": 1230.1,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2358
     },
     "Barrel": {
-      "texture_px": 512,
-      "median_px_per_m": 2547.6,
-      "p10_px_per_m": 2334.3,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1707
     },
     "Magazine": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1905.9,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0506
     },
     "Hammer": {
-      "texture_px": 512,
-      "median_px_per_m": 2560.0,
-      "p10_px_per_m": 2560.0,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0096
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 2560.0,
-      "p10_px_per_m": 2560.0,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0055
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 2366.2,
+      "p10_px_per_m": 2344.5,
+      "p90_px_per_m": 2383.8
+    },
+    "Barrel": {
+      "texture_px": 1024,
+      "median_px_per_m": 2366.2,
+      "p10_px_per_m": 2366.2,
+      "p90_px_per_m": 2366.3
+    },
+    "Magazine": {
+      "texture_px": 1024,
+      "median_px_per_m": 2366.2,
+      "p10_px_per_m": 2361.0,
+      "p90_px_per_m": 2376.6
+    },
+    "Hammer": {
+      "texture_px": 1024,
+      "median_px_per_m": 2367.8,
+      "p10_px_per_m": 2340.8,
+      "p90_px_per_m": 2386.9
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 2366.2,
+      "p10_px_per_m": 2322.8,
+      "p90_px_per_m": 2397.6
     }
   },
   "clipping": [],
@@ -291,7 +316,7 @@
       "position_godot": [
         0.0,
         0.058,
-        0.205
+        0.216
       ]
     },
     "SOCKET_Eject": {
@@ -316,15 +341,21 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_Revolver_01_00-convcolonly",
+    "Hammer_LOD1",
+    "Hammer_LOD2",
+    "Hammer",
     "HammerBone",
+    "Magazine_LOD1",
+    "Magazine_LOD2",
+    "Magazine",
     "MagBone",
+    "Trigger_LOD1",
+    "Trigger_LOD2",
+    "Trigger",
     "TrigBone",
     "WpnRoot",
-    "Hammer",
-    "Magazine",
-    "Trigger",
     "WeaponRig",
     "WPN_Revolver_01"
   ],
-  "glb_bytes": 771932
+  "glb_bytes": 2313904
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T09:23:16+01:00",
+  "timestamp": "2026-12-05T10:23:18+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Marco/SK_NPC_Marco.blend",
@@ -130,25 +130,25 @@
           {
             "name": "SK_NPC_Marco_TShirt",
             "level": 0,
-            "triangles": 2224
+            "triangles": 1944
           },
           {
             "name": "SK_NPC_Marco_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1112
+            "triangles": 972
           },
           {
             "name": "SK_NPC_Marco_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 444
+            "triangles": 388
           },
           {
             "name": "SK_NPC_Marco_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 176
+            "triangles": 154
           }
         ]
       },
@@ -158,25 +158,25 @@
           {
             "name": "SK_NPC_Marco_Jeans",
             "level": 0,
-            "triangles": 1847
+            "triangles": 1612
           },
           {
             "name": "SK_NPC_Marco_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 923
+            "triangles": 806
           },
           {
             "name": "SK_NPC_Marco_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 369
+            "triangles": 322
           },
           {
             "name": "SK_NPC_Marco_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 147
+            "triangles": 127
           }
         ]
       },
@@ -186,25 +186,25 @@
           {
             "name": "SK_NPC_Marco_Boots",
             "level": 0,
-            "triangles": 1512
+            "triangles": 1320
           },
           {
             "name": "SK_NPC_Marco_Boots_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 756
+            "triangles": 660
           },
           {
             "name": "SK_NPC_Marco_Boots_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 302
+            "triangles": 264
           },
           {
             "name": "SK_NPC_Marco_Boots_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 120
+            "triangles": 104
           }
         ]
       },
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Marco_Jacket",
             "level": 0,
-            "triangles": 2945
+            "triangles": 2571
           },
           {
             "name": "SK_NPC_Marco_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1472
+            "triangles": 1285
           },
           {
             "name": "SK_NPC_Marco_Jacket_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 588
+            "triangles": 514
           },
           {
             "name": "SK_NPC_Marco_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 234
+            "triangles": 205
           }
         ]
       },
@@ -276,7 +276,7 @@
             "name": "SK_NPC_Marco_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 550
+            "triangles": 549
           },
           {
             "name": "SK_NPC_Marco_Beard_LOD2",
@@ -305,7 +305,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb",
-      "bytes": 7349508
+      "bytes": 7222768
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_front.png",
@@ -797,7 +797,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7349508
+        "bytes": 7222768
       },
       "reimport_objects": [
         "Armature",
@@ -898,19 +898,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_TShirt",
-      "message": "184 open boundary edges (mesh not closed)"
+      "message": "176 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Jeans",
-      "message": "89 open boundary edges (mesh not closed)"
+      "message": "88 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Jacket",
-      "message": "171 open boundary edges (mesh not closed)"
+      "message": "165 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -936,7 +936,7 @@
     "warnings": 0,
     "infos": 10
   },
-  "seconds": 177.09,
+  "seconds": 217.62,
   "exit_code": 0,
   "result": "PASS"
 }

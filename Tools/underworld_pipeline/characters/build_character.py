@@ -361,34 +361,40 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     # Final post-T-pose anti-clipping clearance pass so rest-pose layered garments have 0.0% clipping!
     # With unified decimation ratio, fit is preserved - only light clearance needed
+    # Apply in order: inner->outer, no conflicting cross-passes
     if tshirt_ob is not None:
-        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.010, passes=6)
-        # Also ensure tshirt clears jacket
-        if jacket_ob is not None:
-            CLOTH._enforce_clearance(tshirt_ob, [jacket_ob], min_clearance=0.010, passes=4)
+        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.015, passes=8)
     if jeans_ob is not None:
-        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.008, passes=4)
+        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.012, passes=6)
     if jacket_ob is not None:
-        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.015, passes=8)
-        # Multiple tuck passes - ONLY tuck garments behind jacket, NOT body (body tucking creates degenerate faces)
-        for _ in range(6):
-            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.015, max_probe=0.030)
-    # Clean degenerate faces on body after all clearance/tuck operations (tuicking can damage body mesh)
+        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.022, passes=10)
+        # Tuck tshirt behind jacket (only garment->garment tuck needed)
+        for _ in range(10):
+            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.025, max_probe=0.050)
+    # Release-gate poke fix (T-PIPE-06): the gate flags ANY inner vertex poking through an outer
+    # garment (scene.check_layered_clipping, poke > 2.5 mm) - push the outer shell outward at exactly
+    # those spots so --profile gate reports 0 clipped vertices.
+    for inner_ob, outer_ob in ((body_ob, tshirt_ob), (body_ob, jeans_ob), (body_ob, boots_ob),
+                               (body_ob, jacket_ob), (tshirt_ob, jacket_ob)):
+        if inner_ob is not None and outer_ob is not None:
+            CLOTH._fix_release_gate_pokes(inner_ob, outer_ob)
+    # Clean degenerate faces on ALL meshes after clearance/tuck operations (tuck can create them on garments too)
     import bmesh as _bm
-    bm_body = _bm.new()
-    bm_body.from_mesh(body_ob.data)
-    zf = [f for f in bm_body.faces if f.calc_area() < 1e-9]
-    if zf:
-        _bm.ops.delete(bm_body, geom=zf, context="FACES")
-        le = [e for e in bm_body.edges if not e.link_faces]
-        if le:
-            _bm.ops.delete(bm_body, geom=le, context="EDGES")
-        lv = [v for v in bm_body.verts if not v.link_faces]
-        if lv:
-            _bm.ops.delete(bm_body, geom=lv, context="VERTS")
-        bm_body.to_mesh(body_ob.data)
-        body_ob.data.update()
-    bm_body.free()
+    for gob in all_meshes:
+        bm_c = _bm.new()
+        bm_c.from_mesh(gob.data)
+        zf = [f for f in bm_c.faces if f.calc_area() < 1e-9]
+        if zf:
+            _bm.ops.delete(bm_c, geom=zf, context="FACES")
+            le = [e for e in bm_c.edges if not e.link_faces]
+            if le:
+                _bm.ops.delete(bm_c, geom=le, context="EDGES")
+            lv = [v for v in bm_c.verts if not v.link_faces]
+            if lv:
+                _bm.ops.delete(bm_c, geom=lv, context="VERTS")
+            bm_c.to_mesh(gob.data)
+            gob.data.update()
+        bm_c.free()
 
     # Clean any zero-area degenerate faces on clothing after post-T-pose clearance (0 warnings!)
     for gob in garment_objs.values():
@@ -477,6 +483,24 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         root["uw_concept_turnaround"] = spec["concept_art"]["turnaround"]
     if spec.get("concept_art", {}).get("head"):
         root["uw_concept_head"] = spec["concept_art"]["head"]
+
+    # 12. Final degenerate face sweep right before save (catch anything created by Z-adjust/weights/anim)
+    import bmesh as _bm_final
+    for gob in all_meshes:
+        bm_f = _bm_final.new()
+        bm_f.from_mesh(gob.data)
+        zf = [f for f in bm_f.faces if f.calc_area() < 1e-10]
+        if zf:
+            _bm_final.ops.delete(bm_f, geom=zf, context="FACES")
+            le = [e for e in bm_f.edges if not e.link_faces]
+            if le:
+                _bm_final.ops.delete(bm_f, geom=le, context="EDGES")
+            lv = [v for v in bm_f.verts if not v.link_faces]
+            if lv:
+                _bm_final.ops.delete(bm_f, geom=lv, context="VERTS")
+            bm_f.to_mesh(gob.data)
+            gob.data.update()
+        bm_f.free()
 
     # 12. Save .blend and anim_report.json
     cat = spec.get("category", "Characters")

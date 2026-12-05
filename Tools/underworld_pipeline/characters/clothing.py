@@ -315,6 +315,87 @@ def _tuck_inner_behind_outer(inner_ob, outer_ob, margin=0.0035, max_probe=0.015)
     return tucked
 
 
+def _border_face_indices(outer_ob, hops=2):
+    """Face indices of outer_ob within `hops` edges of an open boundary (collar/cuff/open-front rims)."""
+    bm_o = bmesh.new()
+    bm_o.from_mesh(outer_ob.data)
+    b_verts = {v.index for v in bm_o.verts if v.is_boundary}
+    b_verts2 = set(b_verts)
+    for _ in range(hops):
+        nxt = set(b_verts2)
+        for v in bm_o.verts:
+            if v.index in b_verts2:
+                for e in v.link_edges:
+                    nxt.add(e.other_vert(v).index)
+        b_verts2 = nxt
+    border = {f.index for f in bm_o.faces if any(v.index in b_verts2 for v in f.verts)}
+    bm_o.free()
+    return border
+
+
+def _fix_release_gate_pokes(inner_ob, outer_ob, max_probe_m=0.014, poke_thresh_m=0.0025,
+                            rounds=5, push_margin=0.0015, radius_m=0.02):
+    """Release-gate (T-PIPE-06) fix: scene.check_layered_clipping flags an inner vertex as clipped
+    when its nearest point on the outer shell (interior face, within max_probe_m) lies more than
+    poke_thresh_m BEHIND it along the outer normal, i.e. the inner mesh pokes outside the garment.
+    Push the outer vertices around each poking location outward along the outer face normal until
+    no inner vertex pokes anymore. Mirrors the validator so the gate sees 0 clipped vertices."""
+    if inner_ob is None or outer_ob is None:
+        return 0
+    fixed_total = 0
+    for _ in range(rounds):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        border = _border_face_indices(outer_ob)
+        bvh = BVHTree.FromObject(outer_ob, dg)
+        mw_i = inner_ob.matrix_world
+        mw_o_inv = outer_ob.matrix_world.inverted()
+        pokes = []
+        for v in inner_ob.data.vertices:
+            p = mw_o_inv @ (mw_i @ v.co)
+            loc, nrm, fidx, dist = bvh.find_nearest(p)
+            if loc is None or dist > max_probe_m or fidx in border:
+                continue
+            poke = (p - loc).dot(nrm)
+            if poke > poke_thresh_m:
+                pokes.append((loc, nrm if nrm.length > 1e-6 else Vector((0, 0, 1)), poke))
+        if not pokes:
+            break
+        bm = bmesh.new()
+        bm.from_mesh(outer_ob.data)
+        bm.normal_update()
+        pushed = 0
+        for loc, nrm, poke in pokes:
+            need = poke - poke_thresh_m + push_margin
+            nd = nrm.normalized()
+            for v in bm.verts:
+                if (v.co - loc).length < radius_m:
+                    v.co += nd * need
+                    pushed += 1
+        if pushed:
+            bm.to_mesh(outer_ob.data)
+            outer_ob.data.update()
+            fixed_total += pushed
+        bm.free()
+    # drop degenerate faces the pushes may have created
+    bm = bmesh.new()
+    bm.from_mesh(outer_ob.data)
+    bm.normal_update()
+    zf = [f for f in bm.faces if f.calc_area() < 1e-9]
+    if zf:
+        bmesh.ops.delete(bm, geom=zf, context="FACES")
+        le = [e for e in bm.edges if not e.link_faces]
+        if le:
+            bmesh.ops.delete(bm, geom=le, context="EDGES")
+        lv = [v for v in bm.verts if not v.link_faces]
+        if lv:
+            bmesh.ops.delete(bm, geom=lv, context="VERTS")
+        bm.to_mesh(outer_ob.data)
+        outer_ob.data.update()
+    bm.free()
+    return fixed_total
+
+
 def _clean_uv_unwrap(ob, angle_limit_deg=60.0, island_margin=0.015):
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)

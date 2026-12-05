@@ -9,12 +9,12 @@
     "SK_NPC_Marco_Eyelashes": 368,
     "SK_NPC_Marco_Hair": 2076,
     "SK_NPC_Marco_Beard": 1100,
-    "SK_NPC_Marco_TShirt": 2226,
-    "SK_NPC_Marco_Jacket": 2945,
-    "SK_NPC_Marco_Jeans": 1847,
-    "SK_NPC_Marco_Boots": 1512
+    "SK_NPC_Marco_TShirt": 1944,
+    "SK_NPC_Marco_Jacket": 2571,
+    "SK_NPC_Marco_Jeans": 1612,
+    "SK_NPC_Marco_Boots": 1320
   },
-  "triangles_total": 22240,
+  "triangles_total": 21157,
   "materials": [
     "M_NPC_Marco_Boots",
     "M_NPC_Marco_BrowsLashes",
@@ -94,14 +94,14 @@
       "loop": true,
       "speed": 1.35,
       "reach_clamp_m": 0.0477,
-      "foot_sliding_m": 0.0049,
+      "foot_sliding_m": 0.0048,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
       "frames": 20,
       "loop": true,
       "speed": 3.5,
-      "reach_clamp_m": 0.0142,
+      "reach_clamp_m": 0.0141,
       "foot_sliding_m": 0.0072,
       "length_s": 0.6667
     },
@@ -141,7 +141,7 @@
       "frames": 24,
       "loop": true,
       "speed": 1.5,
-      "reach_clamp_m": 0.0342,
+      "reach_clamp_m": 0.0341,
       "foot_sliding_m": 0.0076,
       "length_s": 0.8
     },
@@ -149,7 +149,7 @@
       "frames": 24,
       "loop": true,
       "speed": 1.5,
-      "reach_clamp_m": 0.0342,
+      "reach_clamp_m": 0.0341,
       "foot_sliding_m": 0.0076,
       "length_s": 0.8
     },
@@ -216,10 +216,10 @@
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
       -0.0413,
-      1.3538,
+      1.3539,
       0.5499
     ]
   },
   "max_foot_sliding_m": 0.0076,
-  "build_seconds": 54.5
+  "build_seconds": 19.2
 }

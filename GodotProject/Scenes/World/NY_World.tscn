@@ -1,39 +1,40 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/world/world_root.gd" id="1_0le0i"]
-[ext_resource type="Environment" path="res://Assets/Environments/ENV_NY_Overcast.tres" id="2_nytr3"]
-[ext_resource type="Script" path="res://Scripts/game/graded_world.gd" id="3_r4og1"]
-[ext_resource type="Material" path="res://Scenes/World/NY/Shared/M_Outskirts.tres" id="4_t2lcq"]
-[ext_resource type="Script" path="res://Scripts/world/world_streamer.gd" id="5_efvsf"]
-[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="6_qc8ix"]
-[ext_resource type="Script" path="res://Scripts/player/player_controller.gd" id="7_3dxib"]
-[ext_resource type="PackedScene" path="res://Scenes/Vehicles/VH_Sedan_01.tscn" id="8_dxeuq"]
-[ext_resource type="Script" path="res://Scripts/vehicle/vehicle.gd" id="9_ox2mw"]
-[ext_resource type="Resource" path="res://Data/Vehicles/VH_Sedan_01.tres" id="10_4vxsr"]
-[ext_resource type="Script" path="res://Scripts/ui/hud.gd" id="11_20thh"]
-[ext_resource type="Script" path="res://Scripts/world/traffic_system.gd" id="12_pfxd5"]
-[ext_resource type="Script" path="res://Scripts/world/pedestrian_system.gd" id="13_vcto6"]
-[ext_resource type="Script" path="res://Scripts/world/wanted_system.gd" id="14_oh7s8"]
-[ext_resource type="Script" path="res://Scripts/world/side_job_manager.gd" id="15_3a24f"]
-[ext_resource type="Script" path="res://Scripts/world/bark_system.gd" id="16_m781s"]
-[ext_resource type="Script" path="res://Scripts/world/story_missions.gd" id="17_jgghu"]
-[ext_resource type="Script" path="res://Scripts/ui/world_hud.gd" id="18_jscp2"]
-[ext_resource type="Script" path="res://Scripts/ui/pause_menu.gd" id="19_pm2tp"]
+[ext_resource type="Script" path="res://Scripts/world/world_root.gd" id="1_nytr3"]
+[ext_resource type="Environment" path="res://Assets/Environments/ENV_NY_Overcast.tres" id="2_r4og1"]
+[ext_resource type="Script" path="res://Scripts/game/graded_world.gd" id="3_t2lcq"]
+[ext_resource type="Material" path="res://Scenes/World/NY/Shared/M_Outskirts.tres" id="4_efvsf"]
+[ext_resource type="Script" path="res://Scripts/world/world_streamer.gd" id="5_qc8ix"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="6_3dxib"]
+[ext_resource type="Script" path="res://Scripts/player/player_controller.gd" id="7_dxeuq"]
+[ext_resource type="PackedScene" path="res://Scenes/Vehicles/VH_Sedan_01.tscn" id="8_ox2mw"]
+[ext_resource type="Script" path="res://Scripts/vehicle/vehicle.gd" id="9_4vxsr"]
+[ext_resource type="Resource" path="res://Data/Vehicles/VH_Sedan_01.tres" id="10_20thh"]
+[ext_resource type="Script" path="res://Scripts/ui/hud.gd" id="11_pfxd5"]
+[ext_resource type="Script" path="res://Scripts/world/traffic_system.gd" id="12_vcto6"]
+[ext_resource type="Script" path="res://Scripts/world/pedestrian_system.gd" id="13_oh7s8"]
+[ext_resource type="Script" path="res://Scripts/world/wanted_system.gd" id="14_3a24f"]
+[ext_resource type="Script" path="res://Scripts/world/side_job_manager.gd" id="15_m781s"]
+[ext_resource type="Script" path="res://Scripts/world/bark_system.gd" id="16_jgghu"]
+[ext_resource type="Script" path="res://Scripts/world/story_missions.gd" id="17_jscp2"]
+[ext_resource type="Script" path="res://Scripts/world/time_of_day.gd" id="18_pm2tp"]
+[ext_resource type="Script" path="res://Scripts/ui/world_hud.gd" id="19_eaeei"]
+[ext_resource type="Script" path="res://Scripts/ui/pause_menu.gd" id="20_4sxpv"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_eaeei"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_bcgn5"]
 size = Vector3(2800, 2, 2800)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_4sxpv"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_7xe73"]
 size = Vector2(2800, 2800)
 
-[node name="NY_World" type="Node3D" unique_id=937089652]
-script = ExtResource("1_0le0i")
+[node name="NY_World" type="Node3D" unique_id=1658010888]
+script = ExtResource("1_nytr3")
 save_slot = "world_ny"
 city = "NY"
 
-[node name="Lighting" type="Node3D" parent="." unique_id=17901166]
+[node name="Lighting" type="Node3D" parent="." unique_id=81691869]
 
-[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=1530496730]
+[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=1681811168]
 transform = Transform3D(-0.9396926, -0.28016657, 0.19617474, 0, 0.57357645, 0.81915206, -0.3420202, 0.76975113, -0.53898555, 0, 0, 0)
 light_color = Color(0.86, 0.9, 0.98, 1)
 light_energy = 0.55
@@ -43,64 +44,67 @@ shadow_bias = 0.03
 shadow_normal_bias = 1.0
 directional_shadow_blend_splits = true
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=1632660446]
-environment = ExtResource("2_nytr3")
-script = ExtResource("3_r4og1")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=83913784]
+environment = ExtResource("2_r4og1")
+script = ExtResource("3_t2lcq")
 preset = "ny_overcast"
 
-[node name="Outskirts" type="StaticBody3D" parent="." unique_id=408120013]
+[node name="Outskirts" type="StaticBody3D" parent="." unique_id=2014102011]
 
-[node name="@CollisionShape3D@3819" type="CollisionShape3D" parent="Outskirts" unique_id=1666804184]
+[node name="@CollisionShape3D@3819" type="CollisionShape3D" parent="Outskirts" unique_id=1561110964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, -200)
-shape = SubResource("BoxShape3D_eaeei")
+shape = SubResource("BoxShape3D_bcgn5")
 
-[node name="OutskirtsGround" type="MeshInstance3D" parent="Outskirts" unique_id=1459715200]
+[node name="OutskirtsGround" type="MeshInstance3D" parent="Outskirts" unique_id=952432150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -200)
-material_override = ExtResource("4_t2lcq")
-mesh = SubResource("PlaneMesh_4sxpv")
+material_override = ExtResource("4_efvsf")
+mesh = SubResource("PlaneMesh_7xe73")
 
-[node name="WorldStreamer" type="Node3D" parent="." unique_id=1371445330]
-script = ExtResource("5_efvsf")
+[node name="WorldStreamer" type="Node3D" parent="." unique_id=1836093356]
+script = ExtResource("5_qc8ix")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1936487823 groups=["player"] instance=ExtResource("6_qc8ix")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1628610250 groups=["player"] instance=ExtResource("6_3dxib")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 0.2, 18)
 collision_layer = 2
 collision_mask = 13
-script = ExtResource("7_3dxib")
+script = ExtResource("7_dxeuq")
 
-[node name="PlayerCar" type="VehicleBody3D" parent="." unique_id=1569237836 instance=ExtResource("8_dxeuq")]
+[node name="PlayerCar" type="VehicleBody3D" parent="." unique_id=87882999 instance=ExtResource("8_ox2mw")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -80, 0.05, 24)
 collision_layer = 8
 collision_mask = 15
-script = ExtResource("9_ox2mw")
-data = ExtResource("10_4vxsr")
+script = ExtResource("9_4vxsr")
+data = ExtResource("10_20thh")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1245151224]
-script = ExtResource("11_20thh")
+[node name="HUD" type="CanvasLayer" parent="." unique_id=756758269]
+script = ExtResource("11_pfxd5")
 metadata/uw_runtime_children = true
 
-[node name="Traffic" type="Node" parent="." unique_id=610847537]
-script = ExtResource("12_pfxd5")
+[node name="Traffic" type="Node" parent="." unique_id=1192866029]
+script = ExtResource("12_vcto6")
 
-[node name="Pedestrians" type="Node" parent="." unique_id=491202642]
-script = ExtResource("13_vcto6")
+[node name="Pedestrians" type="Node" parent="." unique_id=772194992]
+script = ExtResource("13_oh7s8")
 
-[node name="Wanted" type="Node" parent="." unique_id=1769960909]
-script = ExtResource("14_oh7s8")
+[node name="Wanted" type="Node" parent="." unique_id=731021531]
+script = ExtResource("14_3a24f")
 
-[node name="SideJobs" type="Node" parent="." unique_id=1211145458]
-script = ExtResource("15_3a24f")
+[node name="SideJobs" type="Node" parent="." unique_id=1349129553]
+script = ExtResource("15_m781s")
 
-[node name="Barks" type="Node" parent="." unique_id=711934522]
-script = ExtResource("16_m781s")
+[node name="Barks" type="Node" parent="." unique_id=529655492]
+script = ExtResource("16_jgghu")
 
-[node name="Story" type="Node" parent="." unique_id=1771314516]
-script = ExtResource("17_jgghu")
+[node name="Story" type="Node" parent="." unique_id=279564315]
+script = ExtResource("17_jscp2")
 
-[node name="WorldHUD" type="CanvasLayer" parent="." unique_id=395632554]
-script = ExtResource("18_jscp2")
+[node name="TimeOfDay" type="Node" parent="." unique_id=440004597]
+script = ExtResource("18_pm2tp")
+
+[node name="WorldHUD" type="CanvasLayer" parent="." unique_id=226418473]
+script = ExtResource("19_eaeei")
 metadata/uw_runtime_children = true
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1655240441]
-script = ExtResource("19_pm2tp")
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=725315961]
+script = ExtResource("20_4sxpv")
 metadata/uw_runtime_children = true

@@ -2,8 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T14:31:14+00:00",
+  "timestamp": "2026-12-05T17:26:13+01:00",
   "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.blend",
   "steps": {
     "validate": {
@@ -46,9 +47,10 @@
       "existing": [],
       "micro_lips": 0
     },
+    "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.glb",
-      "bytes": 118584
+      "bytes": 125548
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.manifest.json",
@@ -97,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 118584
+        "bytes": 125548
       },
       "reimport_objects": [
         "SM_LA_Bldg_ShopStucco",
@@ -132,7 +134,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.67,
+  "seconds": 7.93,
   "exit_code": 0,
   "result": "PASS"
 }

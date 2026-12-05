@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T16:49:56+01:00",
+  "timestamp": "2026-12-05T17:05:45+01:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.blend",
   "steps": {
     "validate": {
@@ -13,33 +13,38 @@
     },
     "lods": [],
     "collision": {
-      "mode": "trimesh",
-      "generated": [
-        {
-          "name": "UCX_SM_LA_Sidewalk_Curb_Mesh-colonly",
-          "vertices": 24,
-          "triangles": 44
-        }
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Sidewalk_Curb-colonly"
       ],
-      "existing": [],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.glb",
-      "bytes": 874584
+      "bytes": 874352
     },
     "preview": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "SM_LA_Sidewalk_Curb_Mesh_LOD1",
+          "SM_LA_Sidewalk_Curb_Mesh_LOD2",
           "SM_LA_Sidewalk_Curb_Mesh",
-          "UCX_SM_LA_Sidewalk_Curb_Mesh-colonly",
+          "UCX_SM_LA_Sidewalk_Curb-colonly",
           "SM_LA_Sidewalk_Curb"
         ],
-        "node_extras": {},
-        "meshes": 2,
+        "node_extras": {
+          "SM_LA_Sidewalk_Curb_Mesh_LOD1": {
+            "uw_lod": 1
+          },
+          "SM_LA_Sidewalk_Curb_Mesh_LOD2": {
+            "uw_lod": 2
+          }
+        },
+        "meshes": 4,
         "materials": [
           "M_LA_Concrete"
         ],
@@ -48,12 +53,14 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 874584
+        "bytes": 874352
       },
       "reimport_objects": [
         "SM_LA_Sidewalk_Curb",
         "SM_LA_Sidewalk_Curb_Mesh",
-        "UCX_SM_LA_Sidewalk_Curb_Mesh-colonly"
+        "SM_LA_Sidewalk_Curb_Mesh_LOD1",
+        "SM_LA_Sidewalk_Curb_Mesh_LOD2",
+        "UCX_SM_LA_Sidewalk_Curb-colonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -77,17 +84,23 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SMALL",
+      "code": "LOD_SKIP",
       "object": "SM_LA_Sidewalk_Curb_Mesh",
-      "message": "44 tris < lod_min_triangles 64"
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sidewalk_Curb-colonly']"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 2
+    "infos": 3
   },
-  "seconds": 7.89,
+  "seconds": 6.9,
   "exit_code": 0,
   "result": "PASS"
 }

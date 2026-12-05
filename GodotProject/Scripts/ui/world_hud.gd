@@ -68,8 +68,12 @@ func set_letterbox(on: bool) -> void:
 			_bars.append(r)
 	for r in _bars:
 		(r as Control).visible = on
-	# Cinema mode: only the bars and the subtitles stay; the combat HUD (crosshair, ammo, health)
-	# and the world read-outs (cash, stars, clock, map, objective) step aside and come back as they were.
+	set_hud_hidden(on)
+
+## Cinema mode (dialogue bars, WASTED/BUSTED): only bars, titles and subtitles stay; the combat HUD
+## (crosshair, ammo, health) and the world read-outs (cash, stars, clock, map, objective) step aside
+## and come back exactly as they were.
+func set_hud_hidden(on: bool) -> void:
 	var parts: Array = [map, cash_label, stars_label, objective_label, timer_label, area_label, clock_label]
 	var combat := get_parent().get_node_or_null("HUD") as CanvasLayer if get_parent() != null else null
 	if on and _saved_vis.is_empty():
@@ -85,6 +89,54 @@ func set_letterbox(on: bool) -> void:
 				c.visible = bool(_saved_vis[c])
 		_saved_vis.clear()
 var _saved_vis := {}
+
+## T-OW-09: WASTED / BUSTED title and a full-screen fade (both run on real time, not game time).
+var _title: Label
+var _fade: ColorRect
+func show_title(text: String, col: Color) -> void:
+	if _title == null:
+		_title = _label("", 104, col, HORIZONTAL_ALIGNMENT_CENTER)
+		_title.name = "BigTitle"
+		_title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_title.offset_left = -600
+		_title.offset_right = 600
+		_title.offset_top = -80
+		_title.offset_bottom = 80
+		_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_title.add_theme_constant_override("outline_size", 14)
+		root_control.add_child(_title)
+	_title.add_theme_color_override("font_color", col)
+	_title.text = text
+	_title.visible = true
+	set_hud_hidden(true)
+	_title.modulate.a = 0.0
+	var tw := create_tween().set_ignore_time_scale(true)
+	tw.tween_property(_title, "modulate:a", 1.0, 0.35)
+
+func hide_title() -> void:
+	if _title != null and _title.visible:
+		_title.visible = false
+		set_hud_hidden(false)
+
+func title_text() -> String:
+	return _title.text if _title != null and _title.visible else ""
+
+func fade_to(alpha: float, seconds: float) -> void:
+	if _fade == null:
+		_fade = ColorRect.new()
+		_fade.name = "Fade"
+		_fade.color = Color(0, 0, 0, 0)
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		root_control.add_child(_fade)
+	root_control.move_child(_fade, root_control.get_child_count() - 1)
+	if _title != null:
+		root_control.move_child(_title, root_control.get_child_count() - 1)
+	var tw := create_tween().set_ignore_time_scale(true)
+	tw.tween_property(_fade, "color:a", alpha, seconds)
+
+func fade_alpha() -> float:
+	return _fade.color.a if _fade != null else 0.0
 
 func letterbox_on() -> bool:
 	return not _bars.is_empty() and (_bars[0] as Control).visible
@@ -297,6 +349,16 @@ class Minimap extends Control:
 		var t = hud.target_blip()
 		if t != null:
 			_blip(to_map.call(t), Color(0.95, 0.3, 0.95), 7.0, true)
+		# T-OW-09: hospital (white cross) and police station (blue square) - where Jason comes back
+		var hc: Vector2 = to_map.call(RespawnSystem.hospital_pos())
+		if Rect2(Vector2.ZERO, size).has_point(hc):
+			draw_rect(Rect2(hc - Vector2(6, 6), Vector2(12, 12)), Color(0.85, 0.1, 0.1))
+			draw_rect(Rect2(hc - Vector2(1.5, 4.5), Vector2(3, 9)), Color(1, 1, 1))
+			draw_rect(Rect2(hc - Vector2(4.5, 1.5), Vector2(9, 3)), Color(1, 1, 1))
+		var pc: Vector2 = to_map.call(RespawnSystem.police_pos())
+		if Rect2(Vector2.ZERO, size).has_point(pc):
+			draw_rect(Rect2(pc - Vector2(6, 6), Vector2(12, 12)), Color(0.15, 0.3, 0.85))
+			draw_rect(Rect2(pc - Vector2(6, 6), Vector2(12, 12)), Color(1, 1, 1), false, 1.5)
 		# police
 		var flash := int(Time.get_ticks_msec() / 250) % 2 == 0
 		for n in w.get_tree().get_nodes_in_group(&"police"):

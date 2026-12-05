@@ -1,0 +1,191 @@
+# UNDERWORLD - independent B-010 camera near-plane regression test.
+#
+# Run from the repository root:
+#   GODOT=/home/codespace/uwtools/bin/godot
+#   "$GODOT" --headless --fixed-fps 60 --path GodotProject \
+#     --script res://Tests/test_camera_b010_independent.gd
+#
+# Expected results:
+#   pre-fix baseline                         -> exit 1 (FAIL)
+#   fixed camera, no sabotage                -> exit 0 (PASS)
+#   fixed camera, UW_CAMERA_SABOTAGE=1      -> exit 1 (FAIL)
+#
+# The switch belongs in Scripts/player/camera_rig.gd and must be debug-only:
+#   OS.is_debug_build() and OS.get_environment("UW_CAMERA_SABOTAGE") == "1"
+#
+# Geometry:
+#   * standing SK_Jason, real Player.tscn and real SK_Jason mesh bounds;
+#   * camera fully blended into aim mode;
+#   * wall behind the player at the three requested root-to-wall distances;
+#   * every visible character MeshInstance3D AABB is transformed into camera
+#     space.  The near clipping slab is camera-local -near <= z <= 0 because a
+#     Godot camera looks down -Z.  Any AABB entering that slab is clipped.
+#
+# Exit codes: 0 = all cases pass, 1 = at least one geometric failure/error.
+extends SceneTree
+
+const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
+const WALL_GAPS_M := [0.30, 0.40, 0.50]
+const WALL_THICKNESS_M := 0.20
+const EPSILON_M := 0.001
+const WATCHDOG_FRAMES := 60 * 30
+
+var failures: Array[String] = []
+var _frames := 0
+var _done := false
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames > WATCHDOG_FRAMES and not _done:
+		print("[CAM-B010][FAIL] watchdog: test did not finish in %d frames" % WATCHDOG_FRAMES)
+		quit(1)
+	return false
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		print("[CAM-B010][PASS] ", message)
+	else:
+		print("[CAM-B010][FAIL] ", message)
+		failures.append(message)
+
+func _physics_frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func _run() -> void:
+	print("[CAM-B010] camera near-plane vs. character AABB")
+	print("[CAM-B010] sabotage_env=%s debug_build=%s" % [
+		OS.get_environment("UW_CAMERA_SABOTAGE"), OS.is_debug_build()])
+
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(20.0, 1.0, 20.0)
+	floor_shape.shape = floor_box
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector3(0.0, -0.5, 0.0)
+	root.add_child(floor_body)
+
+	# The wall's front face is at z = gap.  The player starts at the origin and
+	# faces -Z while aiming, so the wall is behind the player's back.
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(6.0, 4.0, WALL_THICKNESS_M)
+	wall_shape.shape = wall_box
+	wall.add_child(wall_shape)
+	wall.position = Vector3(0.0, 2.0, WALL_GAPS_M[0] + WALL_THICKNESS_M * 0.5)
+	root.add_child(wall)
+
+	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as PlayerController
+	if player == null:
+		print("[CAM-B010][FAIL] Player.tscn did not instantiate")
+		quit(1)
+		return
+	root.add_child(player)
+	player.global_position = Vector3.ZERO
+	player.velocity = Vector3.ZERO
+
+	await _physics_frames(12)
+	var rig := player.camera_rig
+	if rig == null:
+		print("[CAM-B010][FAIL] Player has no CameraRig")
+		quit(1)
+		return
+
+	Input.action_press("aim")
+	await _physics_frames(60)
+
+	for gap in WALL_GAPS_M:
+		wall.position = Vector3(0.0, 2.0, gap + WALL_THICKNESS_M * 0.5)
+		player.global_position = Vector3.ZERO
+		player.velocity = Vector3.ZERO
+		await _physics_frames(30)
+		await _check_case(player, rig, wall, gap)
+
+	Input.action_release("aim")
+	_done = true
+	if failures.is_empty():
+		print("[CAM-B010] RESULT: PASS")
+		quit(0)
+	else:
+		print("[CAM-B010] RESULT: FAIL (%d)" % failures.size())
+		for failure in failures:
+			print("[CAM-B010]   - ", failure)
+		quit(1)
+
+func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, requested_gap: float) -> void:
+	var camera := rig.camera
+	var label := "gap=%.2fm" % requested_gap
+	var wall_front_z := wall.global_position.z - WALL_THICKNESS_M * 0.5
+	var player_rear_z := player.global_position.z + player.capsule_radius
+	var actual_rear_gap := wall_front_z - player_rear_z
+
+	print("[CAM-B010][CASE] %s wall_front_z=%.4f player_root_z=%.4f actual_rear_gap=%.4f" % [
+		label, wall_front_z, player.global_position.z, actual_rear_gap])
+	print("[CAM-B010][CASE] %s cam_pos=%s spring_hit=%.4f spring_len=%.4f near=%.4f aim_blend=%.4f" % [
+		label, camera.global_position, rig.spring_arm.get_hit_length(),
+		rig.spring_arm.spring_length, camera.near, rig.aim_blend])
+
+	_check(not player.is_crouching, "%s player is standing" % label)
+	_check(player.is_aiming and rig.aim_blend > 0.99, "%s aim mode fully active" % label)
+
+	var worst_name := "<none>"
+	var worst_clearance := INF
+	var worst_penetration := 0.0
+	var camera_inside_name := ""
+	var visible_mesh_count := 0
+
+	for node in _mesh_instances(player.get_node("Visual")):
+		var mesh := node as MeshInstance3D
+		if not mesh.visible:
+			continue
+		visible_mesh_count += 1
+		var world_box := mesh.global_transform * mesh.get_aabb()
+		if world_box.has_point(camera.global_position):
+			camera_inside_name = String(mesh.name)
+		var clearance := _nearest_aabb_depth(camera, world_box)
+		if clearance < worst_clearance:
+			worst_name = String(mesh.name)
+			worst_clearance = clearance
+			worst_penetration = maxf(0.0, camera.near - clearance)
+
+	_check(visible_mesh_count > 0, "%s character has visible mesh AABBs" % label)
+	_check(camera_inside_name == "", "%s camera is not inside a character mesh AABB%s" % [
+		label, "" if camera_inside_name.is_empty() else " (" + camera_inside_name + ")"])
+	_check(worst_clearance >= camera.near - EPSILON_M, "%s near-plane clears every visible character AABB; worst=%s clearance=%.4fm required>=%.4fm penetration=%.4fm" % [
+		label, worst_name, worst_clearance, camera.near, worst_penetration])
+
+	# Deterministic diagnostic for the player collision AABB.  This is not a
+	# second acceptance gate: the visible mesh AABBs above are the visual B-010
+	# contract, while the collision AABB is deliberately conservative.
+	var collision_shape := player.get_node("CollisionShape3D") as CollisionShape3D
+	var cylinder := collision_shape.shape as CylinderShape3D
+	var collision_box := AABB(
+		player.global_position + Vector3(-cylinder.radius, 0.0, -cylinder.radius),
+		Vector3(cylinder.radius * 2.0, cylinder.height, cylinder.radius * 2.0))
+	print("[CAM-B010][CASE] %s collision_aabb=%s collision_near_clearance=%.4fm" % [
+		label, collision_box, _nearest_aabb_depth(camera, collision_box)])
+
+# Signed depth of the closest point of a world AABB in front of the camera.
+# Camera looks down local -Z.  A value >= camera.near is outside the near slab.
+func _nearest_aabb_depth(camera: Camera3D, world_box: AABB) -> float:
+	var inverse := camera.global_transform.affine_inverse()
+	var closest_depth := INF
+	for x in [world_box.position.x, world_box.end.x]:
+		for y in [world_box.position.y, world_box.end.y]:
+			for z in [world_box.position.z, world_box.end.z]:
+				var local_point := inverse * Vector3(x, y, z)
+				closest_depth = minf(closest_depth, -local_point.z)
+	return closest_depth
+
+func _mesh_instances(node: Node) -> Array:
+	var result: Array = []
+	if node is MeshInstance3D:
+		result.append(node)
+	for child in node.get_children():
+		result.append_array(_mesh_instances(child))
+	return result

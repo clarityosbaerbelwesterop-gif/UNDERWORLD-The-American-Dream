@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 168,
+    "lod0": 432,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 168,
-      "LOD1": 84,
-      "LOD2": 42
+      "LOD0": 432,
+      "LOD1": 216,
+      "LOD2": 108
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh",
           "level": 0,
-          "triangles": 168
+          "triangles": 432
         },
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 84
+          "triangles": 216
         },
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 42
+          "triangles": 108
         }
       ]
     }
@@ -67,8 +67,8 @@
     "generated": [
       {
         "name": "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
-        "vertices": 112,
-        "triangles": 168
+        "vertices": 256,
+        "triangles": 432
       }
     ],
     "existing": [],
@@ -78,6 +78,7 @@
     "M_LA_GarageFloor",
     "M_LA_GarageWall",
     "M_LA_RollupDoor",
+    "M_LA_ToolChest",
     "M_LA_Workbench"
   ],
   "textures": [
@@ -89,7 +90,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tgdy_16n/T_LA_GarageFloor_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_ijcdhrv0/T_LA_GarageFloor_D.jpg"
     },
     {
       "image": "T_LA_GarageFloor_ORM",
@@ -99,7 +100,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vg9utcv_/T_LA_GarageFloor_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_pv0skizr/T_LA_GarageFloor_ORM.jpg"
     },
     {
       "image": "T_LA_GarageFloor_N",
@@ -109,7 +110,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vbortpgu/T_LA_GarageFloor_N.png"
+      "filepath": "//../../../../../../../uwp_tex_13awn64y/T_LA_GarageFloor_N.png"
     },
     {
       "image": "T_LA_GarageWall_D",
@@ -119,7 +120,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_txo46j0y/T_LA_GarageWall_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_boxlmd2u/T_LA_GarageWall_D.jpg"
     },
     {
       "image": "T_LA_GarageWall_ORM",
@@ -129,7 +130,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cla32cq7/T_LA_GarageWall_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_qkpaalqs/T_LA_GarageWall_ORM.jpg"
     },
     {
       "image": "T_LA_GarageWall_N",
@@ -139,7 +140,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7z5s8ebk/T_LA_GarageWall_N.png"
+      "filepath": "//../../../../../../../uwp_tex_1hw_jabo/T_LA_GarageWall_N.png"
     },
     {
       "image": "T_LA_RollupDoor_D",
@@ -149,7 +150,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_zscmnbmk/T_LA_RollupDoor_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_3fo2x2fg/T_LA_RollupDoor_D.jpg"
     },
     {
       "image": "T_LA_RollupDoor_ORM",
@@ -159,7 +160,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tfgd4u08/T_LA_RollupDoor_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_fi_a7vwu/T_LA_RollupDoor_ORM.jpg"
     },
     {
       "image": "T_LA_RollupDoor_N",
@@ -169,21 +170,21 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2dgk2q9r/T_LA_RollupDoor_N.png"
+      "filepath": "//../../../../../../../uwp_tex_n7l8mnow/T_LA_RollupDoor_N.png"
     }
   ],
   "uv_overlap": {
     "SM_LA_Bldg_GarageM01_Mesh": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7063
+      "uv_coverage": 0.6784
     }
   },
   "texel_density": {
     "SM_LA_Bldg_GarageM01_Mesh": {
       "texture_px": 512,
-      "median_px_per_m": 14.5,
-      "p10_px_per_m": 14.5,
-      "p90_px_per_m": 14.5
+      "median_px_per_m": 12.8,
+      "p10_px_per_m": 12.8,
+      "p90_px_per_m": 15.2
     }
   },
   "clipping": [],
@@ -210,5 +211,5 @@
     "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
     "SM_LA_Bldg_GarageM01"
   ],
-  "glb_bytes": 1206976
+  "glb_bytes": 1295524
 }

@@ -174,7 +174,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 - **Quality:** v0 / blockout grade for weapon, vehicle and kit; Sam on Jason v2 level. Not built yet: SK_NPC_Marco, Cartel_A/B, Cop_LA, Civilian_Female (specs only).
 
 ### T-ART-03 – LA street environment kit "Calloway Avenue"
-- **Agent:** Bot 2 / Lead TD · **Deps:** T-PIPE-01, T-DES-02 · **Status:** IN PROGRESS (v0 kit merged via T-PIPE-04: road, sidewalk+curb, stucco shop, M01 garage, streetlight, palm, package crate; **added: SM_LA_Container shipping container, LOD1/LOD2 for Road_Straight & Sidewalk_Curb**; still missing: crosswalk, apartment, traffic light, hydrant, trash can, bus stop, fence, trim sheets/decals, garage interior + roll-up door, wear, fictional signs)
+- **Agent:** Bot 2 / Lead TD · **Deps:** T-PIPE-01, T-DES-02 · **Status:** COMPLETED (2026-12-05, Round 2): all 33 kit pieces + 5 trim sheets + 13 decals exported, garage has roll-up door + interior workbench + rolling tool chest, fictional signage (awning, wall/projecting/pole signs), LOD1/LOD2 + collision on all pieces, `test_level.gd` PASS.
 - **Description:** modular original kit on a 2 m grid: road segment 10×14 m (2 lanes + parking), sidewalk 10×4 m with curb, crosswalk, 3 building facades (2-storey stucco shop, 4-storey brick apartment, mid-century motel/garage with roll-up door for M01), streetlight, traffic light, palm tree, hydrant, trash can, bus stop, fence, garage interior shell. Each with `-col`/`-colonly` collision and LOD1.
 - **Expected output:** `Blender/Source/Environment/LA/<Piece>/...`, `Assets/Environment/LA/<Piece>/<Piece>.glb`.
 - **Acceptance:** pieces snap on grid; budgets TD-009; collision present; registry rows.

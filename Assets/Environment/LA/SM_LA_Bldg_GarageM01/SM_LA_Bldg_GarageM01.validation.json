@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T16:50:41+01:00",
+  "timestamp": "2026-12-05T17:33:24+01:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.blend",
   "steps": {
     "validate": {
@@ -18,19 +18,19 @@
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh",
             "level": 0,
-            "triangles": 168
+            "triangles": 432
           },
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 84
+            "triangles": 216
           },
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 42
+            "triangles": 108
           }
         ]
       }
@@ -40,8 +40,8 @@
       "generated": [
         {
           "name": "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
-          "vertices": 112,
-          "triangles": 168
+          "vertices": 256,
+          "triangles": 432
         }
       ],
       "existing": [],
@@ -50,7 +50,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.glb",
-      "bytes": 1206976
+      "bytes": 1295524
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.manifest.json",
@@ -92,14 +92,15 @@
           "M_LA_GarageWall",
           "M_LA_RollupDoor",
           "M_LA_GarageFloor",
-          "M_LA_Workbench"
+          "M_LA_Workbench",
+          "M_LA_ToolChest"
         ],
         "images": 9,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1206976
+        "bytes": 1295524
       },
       "reimport_objects": [
         "SM_LA_Bldg_GarageM01",
@@ -121,12 +122,12 @@
       "severity": "info",
       "code": "TEXEL_DENSITY",
       "object": "SM_LA_Bldg_GarageM01_Mesh",
-      "message": "median texel density 14.5 px/m < target 128.0 px/m",
+      "message": "median texel density 12.8 px/m < target 128.0 px/m",
       "data": {
         "texture_px": 512,
-        "median_px_per_m": 14.5,
-        "p10_px_per_m": 14.5,
-        "p90_px_per_m": 14.5
+        "median_px_per_m": 12.8,
+        "p10_px_per_m": 12.8,
+        "p90_px_per_m": 15.2
       }
     }
   ],
@@ -135,7 +136,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 12.32,
+  "seconds": 7.67,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -7,7 +7,10 @@
 #   UCX_*              -> its convex shape becomes this body's CollisionShape3D, the
 #                         imported StaticBody3D is removed
 #   Door_FL/FR/RL/RR   -> swing around their hinge pivot (local Y) via open_door()/close_door()
-#   SOCKET_*           -> seat / exit / light sockets (get_socket())
+#   SOCKET_*           -> seat / enter / exit / light sockets (get_socket()); CR-1 enter
+#                         pose via get_enter_pose(), CR-2 steering wheel via
+#                         get_steering_wheel_pose() + a "SteeringWheel" node turned with
+#                         steer_angle_deg around the column axis
 # Driving input (only while a player drives): vehicle_accelerate / vehicle_brake /
 # vehicle_handbrake + move_left/right; enter/exit = enter_vehicle (F / gamepad Y).
 # Tests and AI drive with set_controls() + control_override.
@@ -29,6 +32,11 @@ const DOOR_NAMES: Array[StringName] = [&"Door_FL", &"Door_FR", &"Door_RL", &"Doo
 const EXIT_DOORS := {&"SOCKET_Exit_Left": &"Door_FL", &"SOCKET_Exit_Right": &"Door_FR"}
 const SEAT_SOCKET := &"SOCKET_Seat_Driver"
 const PASSENGER_SOCKET := &"SOCKET_Seat_Passenger"
+## Exit socket -> enter socket on the same side (CR-1, T-ART-04 v1): where the character
+## stands when the enter clip starts, in front of the door handle on the ground.
+const ENTER_SOCKETS := {&"SOCKET_Exit_Left": &"SOCKET_Enter_Left", &"SOCKET_Exit_Right": &"SOCKET_Enter_Right"}
+## Centre of the steering-wheel rim (CR-2, T-ART-04 v1) - driving pose / hand IK target.
+const STEERING_SOCKET := &"SOCKET_SteeringWheel"
 ## World | Player | Characters | Vehicles
 const BODY_MASK := 1 | 2 | 4 | 8
 
@@ -70,6 +78,11 @@ var _ext := Vector4.ZERO   # throttle, brake, steer, handbrake from set_controls
 var _state_time := 0.0
 
 var _exit_socket: StringName = &""
+## Global pose where the driver's enter clip starts (get_enter_pose of the used side).
+var enter_pose := Transform3D.IDENTITY
+## Asset "SteeringWheel" node turned with steer_angle_deg (CR-2), null when the model has none.
+var _steer_wheel: Node3D = null
+var _steer_wheel_base := Transform3D.IDENTITY
 var _door_open: Dictionary = {}     # name -> 0..1 current
 var _door_target: Dictionary = {}   # name -> 0..1
 var _door_closed: Dictionary = {}   # name -> closed Transform3D
@@ -203,6 +216,10 @@ func _assemble() -> void:
 	for need in [SEAT_SOCKET, PASSENGER_SOCKET, &"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
 		if not sockets.has(need):
 			assembly_errors.append("socket %s missing" % need)
+	# CR-2 (T-ART-04 v1): a separate SteeringWheel node is turned with steer_angle_deg.
+	_steer_wheel = model.find_child("SteeringWheel", true, false) as Node3D
+	if _steer_wheel != null:
+		_steer_wheel_base = _steer_wheel.global_transform
 	for e in assembly_errors:
 		push_warning("Vehicle %s: %s" % [data.id, e])
 
@@ -266,6 +283,7 @@ func _physics_process(delta: float) -> void:
 	_check_crash()
 	_update_doors(delta)
 	_update_wheel_visuals()
+	_update_steering_wheel()
 	if driver != null:
 		_attach_driver()
 	if passenger != null:
@@ -439,22 +457,64 @@ func _update_doors(delta: float) -> void:
 
 # --- enter / exit -------------------------------------------------------------
 
-## Distance from p to the nearest exit socket, or INF if this car can't be entered now.
+## The socket that marks where a character stands to enter on this side: the CR-1
+## SOCKET_Enter_* when the asset has it (v1), otherwise the exit socket (v0 assets).
+func _enter_probe(exit_socket: StringName) -> Node3D:
+	var enter_sn: StringName = ENTER_SOCKETS.get(exit_socket, &"")
+	var s := get_socket(enter_sn) if enter_sn != &"" else null
+	return s if s != null else get_socket(exit_socket)
+
+## Distance from p to the nearest enter/exit socket, or INF if this car can't be entered now.
 func get_enter_distance(p: Node3D) -> float:
 	if driver != null or state != State.IDLE:
 		return INF
 	var best := INF
 	for sn in EXIT_DOORS:
-		var s := get_socket(sn)
+		var s := _enter_probe(sn)
 		if s != null:
 			best = minf(best, s.global_position.distance_to(p.global_position))
 	return best if best <= data.enter_distance else INF
+
+## CR-1 (T-ART-04 v1): global start pose of the enter clip on this side - position of
+## SOCKET_Enter_* (ground, in front of the door handle), +Z horizontal facing the door,
+## Y up. The facing is derived from the door geometry so it holds in Godot no matter how
+## the socket axes were authored in Blender. Falls back to the exit socket on v0 assets.
+func get_enter_pose(exit_socket: StringName) -> Transform3D:
+	var s := _enter_probe(exit_socket)
+	if s == null:
+		return global_transform
+	var door: Node3D = doors.get(EXIT_DOORS.get(exit_socket, &"")) as Node3D
+	var facing := (door.global_position if door != null else s.global_position) - s.global_position
+	facing.y = 0.0
+	if facing.length() < 0.01:
+		facing = -global_basis.z
+		facing.y = 0.0
+	if facing.length() < 0.01:
+		facing = Vector3.FORWARD
+	# Basis.looking_at points -Z along the argument, so -facing puts +Z on the facing.
+	return Transform3D(Basis.looking_at(-facing.normalized(), Vector3.UP), s.global_position)
+
+## CR-2 (T-ART-04 v1): global pose of the steering-wheel rim centre (SOCKET_SteeringWheel)
+## - driving pose / hand IK target.
+func get_steering_wheel_pose() -> Transform3D:
+	var s := get_socket(STEERING_SOCKET)
+	return s.global_transform if s != null else global_transform
+
+## CR-2 (T-ART-04 v1): the steering column axis, from the rim centre towards the driver
+## seat. Derived from geometry so it is correct regardless of the authored socket axes.
+func get_steering_column_axis() -> Vector3:
+	var s := get_socket(STEERING_SOCKET)
+	var seat := get_socket(SEAT_SOCKET)
+	if s == null or seat == null:
+		return global_basis.z
+	return (seat.global_position - s.global_position).normalized()
 
 ## Called by PlayerController (enter_vehicle pressed near the car).
 func enter(p: Node3D) -> bool:
 	if get_enter_distance(p) == INF:
 		return false
-	var side := _nearest_exit_socket(p.global_position)
+	var side := _nearest_side(p.global_position)
+	enter_pose = get_enter_pose(side)
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
@@ -528,15 +588,28 @@ func is_exit_free(socket_name: StringName) -> bool:
 		q.exclude = [(driver as CollisionObject3D).get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
-func _nearest_exit_socket(pos: Vector3) -> StringName:
+## The exit side whose enter/exit socket is nearest to pos.
+func _nearest_side(pos: Vector3) -> StringName:
 	var best := &"SOCKET_Exit_Left"
 	var bd := INF
 	for sn in EXIT_DOORS:
-		var s := get_socket(sn)
+		var s := _enter_probe(sn)
 		if s != null and s.global_position.distance_to(pos) < bd:
 			bd = s.global_position.distance_to(pos)
 			best = sn
 	return best
+
+## CR-2 (T-ART-04 v1): turns the asset's SteeringWheel node (when the model has one) with
+## steer_angle_deg around the steering column axis, pivoting on the rim centre socket.
+func _update_steering_wheel() -> void:
+	if _steer_wheel == null or not is_instance_valid(_steer_wheel):
+		return
+	var s := get_socket(STEERING_SOCKET)
+	if s == null:
+		return
+	var axis := get_steering_column_axis()
+	var rot := Transform3D(Basis(axis, deg_to_rad(steer_angle_deg)), Vector3.ZERO)
+	_steer_wheel.global_transform = Transform3D(Basis.IDENTITY, s.global_position) * rot * Transform3D(Basis.IDENTITY, -s.global_position) * _steer_wheel_base
 
 func _set_state(s: State) -> void:
 	state = s

@@ -552,6 +552,66 @@
    "gate": "uwp --profile gate PASS 2026-11-23"
   },
   {
+   "id": "SM_LA_Sign_Pole",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Pole",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "pole-mounted sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Sign_Wall",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Wall",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "wall-mounted sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Sign_Projecting",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Projecting",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "projecting blade sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Awning",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Awning",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "fabric awning over storefront",
+   "source": "Blender/Source/Environment/LA/SM_LA_Awning/SM_LA_Awning.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Container",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-env --only SM_LA_Container",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "20ft shipping container for harbor zone",
+   "source": "Blender/Source/Environment/LA/SM_LA_Container/SM_LA_Container.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05"
+  },
+  {
    "id": "TS_LA_Trims",
    "type": "trim_sheet",
    "milestone": "P2",

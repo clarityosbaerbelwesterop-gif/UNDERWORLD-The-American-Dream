@@ -80,20 +80,29 @@ def rig_and_sockets(P, objs, muzzle, eject=None, bones=None, actions=None):
     arm.parent = P.root
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
+    # every bone points along +Y with roll 0, so bone space == armature space: bone-parented parts
+    # keep an identity local rotation (TRANSFORM_ROTATION) and the actions' deltas stay world-aligned
     rb = arm_d.edit_bones.new("WpnRoot")
-    rb.head, rb.tail = (0, 0, 0), (0, -0.05, 0)
-    for b, (_part, head, tail) in bones.items():
+    rb.head, rb.tail, rb.roll = (0, 0, 0), (0, 0.05, 0), 0.0
+    for b, (_part, head, _tail) in bones.items():
         eb = arm_d.edit_bones.new(b)
-        eb.head, eb.tail, eb.parent = head, tail, rb
+        eb.head, eb.tail, eb.roll, eb.parent = head, (head[0], head[1] + 0.02, head[2]), 0.0, rb
     bpy.ops.object.mode_set(mode="OBJECT")
+    # T-WPN-03: rigid parts are BONE-PARENTED, not skinned. With an Armature modifier the glTF
+    # export (export_apply) baked the active action's pose into the mesh while the skin bound to the
+    # rest pose - hammer/trigger rendered as a stretched bar in Godot. Bone children become
+    # BoneAttachment3D in Godot and follow the actions rigidly.
+    bpy.context.view_layer.update()
     for b, (part, _h, _t) in bones.items():
         ob = objs.get(part)
         if ob is None:
             continue
+        mw = ob.matrix_world.copy()
         ob.parent = arm
-        ob.matrix_parent_inverse = Matrix.Identity(4)
-        ob.modifiers.new("Armature", "ARMATURE").object = arm
-        ob.vertex_groups.new(name=b).add([v.index for v in ob.data.vertices], 1.0, "REPLACE")
+        ob.parent_type = "BONE"
+        ob.parent_bone = b
+        bpy.context.view_layer.update()
+        ob.matrix_world = mw
     arm.animation_data_create()
     for suffix, (frame_end, keys) in (actions or {}).items():
         act = bpy.data.actions.new(f"A_{P.name}_{suffix}")
@@ -114,6 +123,7 @@ def rig_and_sockets(P, objs, muzzle, eject=None, bones=None, actions=None):
         arm.animation_data.action = bpy.data.actions[f"A_{P.name}_{first}"]
     for pb in arm.pose.bones:
         pb.location = (0, 0, 0)
+    sc.frame_set(0)                                    # export in the rest pose (frame 0 of every action)
 
 
 def _std_actions(reload_s, slide_travel, mag_out, extra_fire=None, pump_after=False):
@@ -136,26 +146,102 @@ def _std_actions(reload_s, slide_travel, mag_out, extra_fire=None, pump_after=Fa
 
 
 # ------------------------------------------------------------------ firearms
+def _spline(pts, sub=5):
+    """Closed Catmull-Rom through (y, z) points -> smooth outline (hero silhouettes, T-WPN-03)."""
+    out = []
+    n = len(pts)
+    for i in range(n):
+        p0, p1, p2, p3 = pts[(i - 1) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+        for k in range(sub):
+            t = k / sub
+            t2, t3 = t * t, t * t * t
+            q = tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                             + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1))
+            if not out or math.dist(q, out[-1]) > 4e-4:        # no near-duplicate points (zero-area faces)
+                out.append(q)
+    if len(out) > 2 and math.dist(out[0], out[-1]) <= 4e-4:
+        out.pop()
+    return out
+
+
+def _plate(P, outline, x_center, half_x, mat, bevel=0.0):
+    """_prism_yz shifted to x_center (side plates, inlays)."""
+    mk = P.mark()
+    _prism_yz(P, outline, half_x, mat, bevel=bevel)
+    P.transform_since(mk, lambda v: v + Vector((x_center, 0, 0)))
+
+
+def _fluted_cylinder(P, y0, y1, R, z, flutes, depth, mat, segs=72):
+    """Revolver cylinder along Y with `flutes` concave flutes between the chambers."""
+    import bmesh as _bm
+    before = set(P.bm.faces)
+    rings = []
+    for y in (y0, y1):
+        ring = []
+        for k in range(segs):
+            a = math.tau * k / segs
+            f = max(0.0, math.cos(flutes * (a + math.pi / flutes))) ** 6     # flute centred between chambers
+            r = R - depth * f
+            ring.append(P.bm.verts.new((math.cos(a) * r, y, z + math.sin(a) * r)))
+        rings.append(ring)
+    a, b = rings
+    for k in range(segs):
+        j = (k + 1) % segs
+        P.bm.faces.new((a[k], a[j], b[j], b[k]))
+    P.bm.faces.new(a[::-1])
+    P.bm.faces.new(b)
+    new = [f for f in P.bm.faces if f not in before]
+    _bm.ops.recalc_face_normals(P.bm, faces=new)
+    for f in new:
+        f.smooth = True
+    P._tag(new, mat)
+
+
 def revolver(P, repo_root):
-    """Double-action six-shot revolver, 6" barrel, wood grip (original design)."""
+    """Hero double-action .357 revolver, 6" vent-rib barrel with full underlug, fluted cylinder,
+    engraved side plates, ebony grip with gold-inlaid scrollwork, gold hammer/trigger/latch
+    (T-WPN-03, original design - no real manufacturer's gun, no third-party engraving motif)."""
     P.part("Frame")
-    _prism_yz(P, [(0.035, 0.025), (-0.055, 0.025), (-0.06, 0.07), (0.03, 0.075), (0.045, 0.06)], 0.011, "steel_bright", bevel=0.002)
-    _prism_yz(P, [(0.045, 0.03), (0.012, 0.022), (0.02, -0.085), (0.052, -0.09), (0.062, -0.02)], 0.015, "wood_stock", bevel=0.004)
-    P.box((0, -0.13, 0.071), (0.008, 0.15, 0.008), "steel_bright", bevel=0.001)                      # top rib
-    P.box((0, -0.198, 0.078), (0.003, 0.008, 0.01), "steel_bright")                                  # front sight
-    _trigger_guard(P, -0.03, 0.005, 0.024, -0.012, "steel_bright")
+    frame = _spline([(0.036, 0.073), (0.000, 0.074), (-0.040, 0.074), (-0.060, 0.072), (-0.064, 0.060), (-0.064, 0.034),
+                     (-0.058, 0.024), (-0.036, 0.019), (-0.004, 0.019), (0.022, 0.022), (0.036, 0.032), (0.044, 0.050),
+                     (0.046, 0.064)], sub=4)
+    _prism_yz(P, frame, 0.0105, "steel_bright", bevel=0.0012)
+    side = _spline([(0.006, 0.064), (0.034, 0.065), (0.041, 0.050), (0.034, 0.030), (0.006, 0.027), (0.000, 0.045)], sub=4)
+    for sx in (-1, 1):
+        _plate(P, side, sx * 0.0109, 0.0005, "steel_engraved", bevel=0.0002)              # engraved side plates
+        for (yy, zz) in ((0.010, 0.058), (0.030, 0.056), (0.020, 0.032)):                 # gold plate screws
+            P.cyl((sx * 0.0116, yy, zz), 0.0018, 0.0012, "gold", segs=10, rot=(0, math.pi / 2, 0))
+    P.box((0.0118, 0.004, 0.050), (0.003, 0.010, 0.006), "gold", bevel=0.0008)              # cylinder release latch
+    grip = _spline([(0.044, 0.032), (0.022, 0.022), (0.016, 0.002), (0.011, -0.018), (0.018, -0.036), (0.013, -0.055),
+                    (0.020, -0.075), (0.028, -0.092), (0.052, -0.096), (0.062, -0.062), (0.059, -0.020), (0.053, 0.012)], sub=5)
+    _prism_yz(P, grip, 0.0165, "grip_engraved", bevel=0.004)
+    P.cyl((0.0, 0.037, -0.030), 0.0045, 0.0345, "gold", segs=14, rot=(0, math.pi / 2, 0))     # grip medallions
+    _trigger_guard(P, -0.034, 0.004, 0.021, -0.012, "steel_bright")
     P.part("Barrel")
-    _ycyl(P, -0.06, -0.205, 0.0105, 0.058, "steel_bright", segs=16)
-    _ycyl(P, -0.06, -0.15, 0.007, 0.036, "steel_bright", segs=10)                                    # ejector rod
-    P.part("Magazine")                                                                               # cylinder
-    _ycyl(P, -0.012, -0.056, 0.02, 0.047, "steel_bright", segs=12)
+    _ycyl(P, -0.062, -0.212, 0.0105, 0.058, "steel_bright", segs=24)
+    _ycyl(P, -0.212, -0.216, 0.0105, 0.058, "steel_bright", segs=24, r2=0.0088)              # recessed crown
+    _ycyl(P, -0.2155, -0.2165, 0.0046, 0.058, "gunmetal", segs=14)                          # bore
+    P.box((0, -0.137, 0.046), (0.015, 0.150, 0.016), "steel_bright", bevel=0.003)            # full underlug
+    _ycyl(P, -0.062, -0.212, 0.0078, 0.040, "steel_bright", segs=18)
+    for k in range(8):                                                                        # ventilated rib
+        y = -0.068 - k * 0.0185
+        P.box((0, y - 0.006, 0.0695), (0.0095, 0.012, 0.004), "steel_bright", bevel=0.0006)
+    P.box((0, -0.140, 0.0725), (0.0095, 0.150, 0.0018), "steel_bright")                       # rib top
+    P.box((0, -0.204, 0.077), (0.0028, 0.010, 0.009), "steel_bright", bevel=0.0005)         # front sight blade
+    P.box((0, -0.204, 0.0795), (0.0030, 0.004, 0.003), "paint_red")                          # sight insert
+    P.box((0, 0.028, 0.0755), (0.010, 0.010, 0.004), "gunmetal", bevel=0.0008)              # rear sight
+    P.part("Magazine")                                                                         # fluted cylinder
+    _fluted_cylinder(P, -0.013, -0.056, 0.0205, 0.047, 6, 0.0032, "steel_bright")
     for k in range(6):
         a = k * math.tau / 6
-        _ycyl(P, -0.0115, -0.0125, 0.0045, 0.047 + 0.012 * math.sin(a), "gunmetal", x=0.012 * math.cos(a), segs=6)
-    P.part("Hammer")
-    _prism_yz(P, [(0.03, 0.06), (0.042, 0.06), (0.052, 0.085), (0.044, 0.088)], 0.004, "steel_bright")
-    P.part("Trigger")
-    _prism_yz(P, [(-0.006, 0.022), (-0.012, 0.0), (-0.004, -0.004), (0.0, 0.022)], 0.003, "steel_bright")
+        _ycyl(P, -0.0555, -0.0565, 0.0045, 0.047 + 0.0122 * math.sin(a), "gunmetal", x=0.0122 * math.cos(a), segs=10)
+    _ycyl(P, -0.0125, -0.009, 0.0065, 0.047, "steel_bright", segs=14)                       # ratchet hub
+    P.part("Hammer")                     # body inside the frame + spur curving back over the grip
+    _prism_yz(P, _spline([(0.028, 0.058), (0.040, 0.056), (0.046, 0.066), (0.052, 0.074), (0.059, 0.079), (0.061, 0.084),
+                          (0.053, 0.085), (0.043, 0.080), (0.034, 0.076), (0.028, 0.068)], sub=3), 0.0045, "gold", bevel=0.0004)
+    P.part("Trigger")                    # wide, smooth-faced curved blade
+    _prism_yz(P, _spline([(-0.002, 0.021), (-0.010, 0.016), (-0.016, 0.006), (-0.016, -0.004), (-0.010, -0.008),
+                          (-0.006, -0.002), (-0.006, 0.008), (0.002, 0.018)], sub=3), 0.0040, "gold", bevel=0.0004)
     P.col_box((0, -0.07, 0.0), (0.04, 0.28, 0.18))
     c = _combat(repo_root, P.name)
     acts = _std_actions(float(c.get("reload_time", 2.4)), 0.0, (-0.03, 0.0, 0.0))
@@ -163,7 +249,7 @@ def revolver(P, repo_root):
     acts["Fire"][1].pop("SlideBone")
     acts["Reload"][1].pop("SlideBone")
     acts["Empty"] = (2, {"HammerBone": [(0, (0, 0, 0)), (2, (0, 0, 0))]})
-    return dict(muzzle=(0, -0.205, 0.058), eject=(0.02, -0.034, 0.047),
+    return dict(muzzle=(0, -0.216, 0.058), eject=(0.02, -0.034, 0.047),
                 bones={"MagBone": ("Magazine", (0, -0.034, 0.047), (0, -0.054, 0.047)),
                        "TrigBone": ("Trigger", (0, -0.006, 0.01), (0, -0.006, -0.01)),
                        "HammerBone": ("Hammer", (0, 0.04, 0.07), (0, 0.04, 0.09))}, actions=acts)
@@ -350,7 +436,7 @@ def molotov(P, repo_root):
     P.tube([(0.0, 0.0, 0.125), (0.004, -0.004, 0.15), (0.012, -0.01, 0.17), (0.02, -0.022, 0.16), (0.024, -0.03, 0.13)], 0.008, "rag", segs=7)
     P.label((0.0, -0.0385, -0.03), (0.05, 0.06), "label:BottleLabel:SUNDOWN|f4e6c0|6b2a12|128x160")
     P.col_box((0, 0, 0.01), (0.08, 0.08, 0.26))
-    return dict(muzzle=(0.024, -0.03, 0.13))
+    return dict(muzzle=(0.024, -0.03, 0.13), hero=False)   # glass + fuel need alpha blending: no atlas bake
 
 
 WEAPONS = {
@@ -377,6 +463,13 @@ def build_weapons(repo_root, only=None, cache_dir=None):
     for n in names:
         P = kit.Prop(n, "Weapons", cache_dir)
         spec = WEAPONS[n](P, repo_root)
-        out.append(P.finish(repo_root, ground=False,
-                            before_save=lambda P_, objs, spec=spec: rig_and_sockets(P_, objs, **spec)))
+        hero = spec.pop("hero", True) and os.environ.get("UWP_HERO_BAKE", "1") != "0"
+        bevel = spec.pop("bevel_w", 0.0007)
+
+        def _before(P_, objs, spec=spec, hero=hero, bevel=bevel):
+            if hero:   # T-WPN-03: hero-pistol method (HP bevel bake, edge wear, AO -> one D/N/ORM material)
+                from ..bake.hero_bake import hero_bake
+                hero_bake(P_.name, objs, out_size=1024, bevel_w=bevel)
+            rig_and_sockets(P_, objs, **spec)
+        out.append(P.finish(repo_root, ground=False, before_save=_before))
     return out

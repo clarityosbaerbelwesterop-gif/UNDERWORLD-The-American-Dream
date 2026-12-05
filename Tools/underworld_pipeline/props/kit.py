@@ -85,8 +85,11 @@ MATERIALS = {
     "curtain_glass":  ("gen:curtain",       (0.06, 0.09, 0.12), 3.0, 0.0, 0.08, 0.0),
     "rollup_door":    ("gen:rollup",        (0.62, 0.64, 0.66), 2.0, 0.70, 0.35, 1.0),
     # weapon library (T-WPN-01): small tiles -> ~2000 px/m on hand-held objects
-    "gunmetal":       ("metal_plate",       (0.17, 0.18, 0.20), 0.25, 0.85, -0.05, 0.6),
-    "steel_bright":   ("metal_plate",       (0.62, 0.64, 0.67), 0.20, 1.00, -0.20, 0.4),
+    "gunmetal":       ("metal_plate",       (0.22, 0.23, 0.25), 0.25, 0.85, -0.05, 0.0),   # T-WPN-03: no diamond-plate normal
+    "steel_bright":   ("metal_plate",       (0.80, 0.81, 0.83), 0.20, 1.00, "flat:0.20", 0.0),   # T-WPN-03: polished stainless (the scan alone rendered black)
+    # hero weapons (T-WPN-03): engraved bright steel + ebony grips with gold-inlaid scrollwork
+    "steel_engraved": ("gen:scroll",        (0.72, 0.74, 0.77), 0.035, 1.00, 0.0, 1.0),
+    "grip_engraved":  ("gen:scroll_grip",   (1.00, 1.00, 1.00), 0.045, 0.0, 0.0, 1.0),
     "polymer":        ("rubber_tiles",      (0.055, 0.055, 0.06), 0.12, 0.0, 0.05, 0.4),
     "wood_stock":     ("worn_planks",       (0.62, 0.40, 0.24), 0.35, 0.0, -0.15, 0.6),
     "olive_paint":    ("metal_plate",       (0.20, 0.23, 0.14), 0.20, 0.30, 0.10, 0.5),
@@ -123,7 +126,72 @@ def _gen_rollup(s):
     return d, r, n
 
 
-GENERATED = {"curtain": _gen_curtain, "rollup": _gen_rollup}
+def _scroll_mask(s, seed=11):
+    """Seamless engraver's scrollwork (T-WPN-03): spiral volutes with acanthus-like leaf curls,
+    cut lines only (0..1). Drawn 3x3 wrapped so the tile repeats without seams. Original pattern."""
+    from PIL import Image, ImageDraw, ImageFilter
+    import random
+    rng = random.Random(seed)
+    im = Image.new("L", (s, s), 0)
+    d = ImageDraw.Draw(im)
+    lw = max(2, s // 150)
+    units = []
+    for _ in range(16):
+        units.append((rng.random() * s, rng.random() * s, s * (0.06 + 0.05 * rng.random()), rng.random() * math.tau, rng.choice((-1, 1))))
+    # a continuous sinuous main stem the volutes hang off (engravers' "running scroll")
+    for ox in (-s, 0, s):
+        for oy in (-s, 0, s):
+            for row in range(3):
+                y0 = (row + 0.5) * s / 3.0
+                stem = [(ox + x, oy + y0 + s * 0.06 * math.sin(x / s * math.tau * 2 + row)) for x in range(0, s + 1, max(1, s // 64))]
+                d.line(stem, fill=255, width=lw)
+    for (cx, cy, R, a0, sg) in units:
+        for ox in (-s, 0, s):
+            for oy in (-s, 0, s):
+                pts = []
+                for k in range(90):                              # volute: shrinking spiral
+                    t = k / 89.0
+                    a = a0 + sg * t * math.tau * 1.6
+                    r = R * (1.0 - 0.85 * t)
+                    pts.append((cx + ox + math.cos(a) * r, cy + oy + math.sin(a) * r))
+                d.line(pts, fill=255, width=lw)
+                for k in range(0, 80, 11):                       # leaf curls off the spiral
+                    x, y = pts[k]
+                    a = a0 + sg * (k / 89.0) * math.tau * 1.6 + sg * 1.2
+                    L = R * 0.35 * (1.0 - k / 120.0)
+                    leaf = [(x + math.cos(a + sg * u * 1.4) * L * u, y + math.sin(a + sg * u * 1.4) * L * u) for u in (0, 0.35, 0.7, 1.0)]
+                    d.line(leaf, fill=255, width=max(1, lw - 1))
+                    d.ellipse((leaf[-1][0] - lw, leaf[-1][1] - lw, leaf[-1][0] + lw, leaf[-1][1] + lw), fill=255)
+    im = im.filter(ImageFilter.GaussianBlur(max(0.8, s / 700.0)))
+    return np.asarray(im, np.float32) / 255.0
+
+
+def _nrm_from(h, strength):
+    gy, gx = np.gradient(h)
+    n = np.stack([-gx * strength, gy * strength, np.ones_like(h)], axis=2)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+def _gen_scroll(s):
+    """Engraved bright steel: cut lines darker + rougher, relief in the normal map."""
+    m = _scroll_mask(s)
+    d = np.repeat((1.0 - 0.6 * m)[:, :, None], 3, axis=2)
+    r = 0.16 + 0.40 * m
+    return d, r, _nrm_from(-m, 6.0)
+
+
+def _gen_scroll_grip(s):
+    """Ebony grip panel with gold-inlaid scrollwork; returns a metallic map (gold = metal)."""
+    m = _scroll_mask(s, seed=29)
+    ebony = np.array([0.075, 0.066, 0.060], np.float32)
+    gold = np.array([1.00, 0.77, 0.34], np.float32)
+    d = ebony[None, None, :] * (1 - m[:, :, None]) + gold[None, None, :] * m[:, :, None]
+    r = 0.42 - 0.20 * m
+    return d, r, _nrm_from(m, 4.0), m
+
+
+GENERATED = {"curtain": _gen_curtain, "rollup": _gen_rollup, "scroll": _gen_scroll, "scroll_grip": _gen_scroll_grip}
 # name: (rgb, strength)
 EMISSIVE = {
     "lamp_sodium": ((1.0, 0.78, 0.42), 4.0),
@@ -214,10 +282,12 @@ class Prop:
         name = f"Prop_{_pascal(key)}"
         if ph and ph.startswith("gen:"):
             s_ = TEX_SIZE
-            dm, r, nrm = GENERATED[ph[4:]](s_)
+            res = GENERATED[ph[4:]](s_)
+            dm, r, nrm = res[:3]
+            met = res[3] if len(res) > 3 else np.full((s_, s_), metallic, np.float32)   # T-WPN-03 inlays
             diff = np.clip(dm * np.array(rgb, np.float32), 0, 1)
             r = np.clip(r + (float(rough) if not isinstance(rough, str) else 0.0) * 0.0, 0.05, 0.97)
-            orm = np.stack([np.ones((s_, s_), np.float32), r, np.full((s_, s_), metallic, np.float32)], axis=2)
+            orm = np.stack([np.ones((s_, s_), np.float32), r, met], axis=2)
             img_d = PBR.pack_np_image(f"T_{name}_D", diff, False, "JPEG", 88)
             img_n = PBR.pack_np_image(f"T_{name}_N", nrm, True, "JPEG", 92)
             img_o = PBR.pack_np_image(f"T_{name}_ORM", orm, True, "JPEG", 88)

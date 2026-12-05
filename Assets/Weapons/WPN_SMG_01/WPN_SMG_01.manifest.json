@@ -92,102 +92,92 @@
     ]
   },
   "materials": [
-    "M_Prop_Gunmetal",
-    "M_Prop_Polymer"
+    "M_WPN_SMG_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_SMG_01_D",
+      "material": "M_WPN_SMG_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ypepfr68/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_sek6hp0y/T_WPN_SMG_01_D.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_SMG_01_ORM",
+      "material": "M_WPN_SMG_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qdttd_c2/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_ub6brfy0/T_WPN_SMG_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_SMG_01_N",
+      "material": "M_WPN_SMG_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_rhr8p7pi/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_D",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex__mhv_386/T_Prop_Polymer_D.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_ORM",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9dbicrmc/T_Prop_Polymer_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_N",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_y3d5boi4/T_Prop_Polymer_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_xd4ra2vt/T_WPN_SMG_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1722.2,
-      "p90_px_per_m": 4266.7
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.4609
     },
     "Barrel": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1842.1,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0467
     },
     "Magazine": {
-      "texture_px": 512,
-      "median_px_per_m": 1722.2,
-      "p10_px_per_m": 1595.2,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0817
     },
     "Slide": {
-      "texture_px": 512,
-      "median_px_per_m": 4101.1,
-      "p10_px_per_m": 4101.1,
-      "p90_px_per_m": 4266.7
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0059
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 2048.0,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0033
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 2144.4,
+      "p10_px_per_m": 2144.4,
+      "p90_px_per_m": 2144.8
+    },
+    "Barrel": {
+      "texture_px": 1024,
+      "median_px_per_m": 2144.4,
+      "p10_px_per_m": 2144.4,
+      "p90_px_per_m": 2151.4
+    },
+    "Magazine": {
+      "texture_px": 1024,
+      "median_px_per_m": 2144.4,
+      "p10_px_per_m": 2144.4,
+      "p90_px_per_m": 2144.4
+    },
+    "Slide": {
+      "texture_px": 1024,
+      "median_px_per_m": 2144.4,
+      "p10_px_per_m": 2144.4,
+      "p90_px_per_m": 2144.4
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 2144.4,
+      "p10_px_per_m": 2144.4,
+      "p90_px_per_m": 2144.4
     }
   },
   "clipping": [],
@@ -285,15 +275,15 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_SMG_01_00-convcolonly",
+    "Magazine",
     "MagBone",
+    "Slide",
     "SlideBone",
+    "Trigger",
     "TrigBone",
     "WpnRoot",
-    "Magazine",
-    "Slide",
-    "Trigger",
     "WeaponRig",
     "WPN_SMG_01"
   ],
-  "glb_bytes": 437696
+  "glb_bytes": 1228544
 }

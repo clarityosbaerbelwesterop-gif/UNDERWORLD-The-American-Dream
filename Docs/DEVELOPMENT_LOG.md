@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-WPN-03 part 2 (hero bake in the pipeline)
+- `Tools/underworld_pipeline/bake/hero_bake.py` (pistol method for every generator: HP bevel copy, shared atlas, edge-wear bake, AO, one D/N/ORM material, 2048 -> 1024), `bake/product_render.py` (auto-framed Cycles review sheets); `build-weapons` bakes every weapon (`UWP_HERO_BAKE=0` off, `UWP_HERO_FAST=1` iteration). Gate 9/9. Long guns remain blockouts -> T-WPN-04.
+
 ## 2026-11-28 · Bot 1 · T-ART-05 review (PR #11 → Bot 1 conflict PR), owner decisions
 - Independent art review `Docs/Reviews/2026-11-28_WPN_Pistol_01_v1_Bot1.md`: **REJECT (art gate not passed)**, registry stays WIP; merged as WIP because all technical gates are green. v1 is a clear step up from v0 (silhouette, proportions, serrations, stipple).
 - Owner decisions (TD-036): optional `Barrel` bone as an additive weapon-rig contract change (weapon tests must stay green); export textures at 1024² (REQ default), keep 2048² sources in the .blend.
@@ -38,6 +41,10 @@
   - Delayed lambdas captured nodes → "Lambda capture was freed". They now capture instance ids.
 - New CI step "Failure digest": on failure, the key log lines become check annotations, because log and artifact hosts are unreachable from the sandbox.
 - Report `Docs/Reports/BERICHT_T-AUD-01.md`.
+## 2026-11-25 · Claude Code · T-WPN-03 part 1 (weapon hero pass: revolver + base fixes)
+- `props/weapons.py`: `_spline`, `_plate`, `_fluted_cylinder`, new revolver; `rig_and_sockets`: bone parenting (+Y bones, roll 0), export at frame 0. `props/kit.py`: `gen:scroll` / `gen:scroll_grip` (procedural scrollwork, metallic map for the gold inlay), `steel_engraved`, `grip_engraved`, steel_bright / gunmetal without the diamond-plate normal.
+- All 9 grammar weapons rebuilt, gate 9/9; test_combat_db / test_weapon / test_fx PASS. Report `Docs/Reports/BERICHT_T-WPN-03.md`.
+
 ## 2026-11-24 · Claude Code · T-VEG-01 (vegetation + scatter)
 - `props/vegetation.py` + `uwp build-vegetation` (kit materials chaparral / oak_leaves / bark_oak), 3 assets gate PASS; catalogue +3 (109).
 - `TerrainTile.scatter()`: MultiMesh per plant type from the tile's splat + height maps (no rock, max slope, preferred layer, bilinear ground height, seeded), points kept as `uw_points` meta (instance buffers read back as zeros under --headless). `test_vegetation.gd` (+ negative control). First test run found 32/169 plants up to 1 m off the slope (nearest-sample height) -> bilinear.

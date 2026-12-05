@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:53:02+00:00",
+  "timestamp": "2026-11-30T12:00:10+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_SMG_01/WPN_SMG_01.blend",
@@ -67,7 +67,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.glb",
-      "bytes": 437696
+      "bytes": 1228544
     },
     "preview": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01_preview.png",
     "manifest": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.manifest.json",
@@ -84,13 +84,13 @@
           "SOCKET_Grip",
           "SOCKET_Muzzle",
           "UCX_WPN_SMG_01_00-convcolonly",
+          "Magazine",
           "MagBone",
+          "Slide",
           "SlideBone",
+          "Trigger",
           "TrigBone",
           "WpnRoot",
-          "Magazine",
-          "Slide",
-          "Trigger",
           "WeaponRig",
           "WPN_SMG_01"
         ],
@@ -110,7 +110,9 @@
             ]
           },
           "Barrel": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -132,7 +134,9 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -140,21 +144,26 @@
             ]
           },
           "Magazine": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           },
           "Slide": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.172,
+            "uw_hero_baked": 1
           }
         },
         "meshes": 10,
         "materials": [
-          "M_Prop_Gunmetal",
-          "M_Prop_Polymer"
+          "M_WPN_SMG_01"
         ],
-        "images": 6,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -173,7 +182,7 @@
           "A_WPN_SMG_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 437696
+        "bytes": 1228544
       },
       "reimport_objects": [
         "Barrel",
@@ -207,21 +216,21 @@
   "issues": [
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
+      "code": "LOD_SKIP_SMALL",
       "object": "Magazine",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "44 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
+      "code": "LOD_SKIP_SMALL",
       "object": "Slide",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "28 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
+      "code": "LOD_SKIP_SMALL",
       "object": "Trigger",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "12 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -235,7 +244,7 @@
     "warnings": 0,
     "infos": 4
   },
-  "seconds": 0.62,
+  "seconds": 1.08,
   "exit_code": 0,
   "result": "PASS"
 }

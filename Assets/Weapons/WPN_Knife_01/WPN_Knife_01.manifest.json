@@ -70,109 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_GripTape",
-    "M_Prop_Gunmetal",
-    "M_Prop_SteelBright"
+    "M_WPN_Knife_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_GripTape_D",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Knife_01_D",
+      "material": "M_WPN_Knife_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5k8xnkik/T_Prop_GripTape_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_5sg2d_uk/T_WPN_Knife_01_D.jpg"
     },
     {
-      "image": "T_Prop_GripTape_ORM",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Knife_01_ORM",
+      "material": "M_WPN_Knife_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9b8lq_8b/T_Prop_GripTape_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_ns2yb0pg/T_WPN_Knife_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_GripTape_N",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Knife_01_N",
+      "material": "M_WPN_Knife_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_veu42kok/T_Prop_GripTape_N.jpg"
-    },
-    {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jd_0n3jz/T_Prop_Gunmetal_D.jpg"
-    },
-    {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_s08m2kbi/T_Prop_Gunmetal_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ssxtt7ok/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_D",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_763wwg6b/T_Prop_SteelBright_D.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_ORM",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qr9w8vyt/T_Prop_SteelBright_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_N",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_6zc0kn69/T_Prop_SteelBright_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_9q2ii9cp/T_WPN_Knife_01_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "Frame": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.718
+    }
+  },
   "texel_density": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 1556.1,
-      "p90_px_per_m": 5381.7
+      "texture_px": 1024,
+      "median_px_per_m": 5606.6,
+      "p10_px_per_m": 5606.6,
+      "p90_px_per_m": 5606.6
     }
   },
   "clipping": [],
@@ -209,5 +152,5 @@
     "UCX_WPN_Knife_01_00-convcolonly",
     "WPN_Knife_01"
   ],
-  "glb_bytes": 616836
+  "glb_bytes": 751428
 }

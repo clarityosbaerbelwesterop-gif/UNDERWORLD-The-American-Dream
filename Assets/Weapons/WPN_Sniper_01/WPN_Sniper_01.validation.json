@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:55:43+00:00",
+  "timestamp": "2026-11-30T12:00:15+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Sniper_01/WPN_Sniper_01.blend",
@@ -55,6 +55,28 @@
             "triangles": 20
           }
         ]
+      },
+      {
+        "object": "Slide",
+        "levels": [
+          {
+            "name": "Slide",
+            "level": 0,
+            "triangles": 120
+          },
+          {
+            "name": "Slide_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 60
+          },
+          {
+            "name": "Slide_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 30
+          }
+        ]
       }
     ],
     "collision": {
@@ -67,7 +89,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Sniper_01/WPN_Sniper_01.glb",
-      "bytes": 529204
+      "bytes": 1575984
     },
     "preview": "Assets/Weapons/WPN_Sniper_01/WPN_Sniper_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Sniper_01/WPN_Sniper_01.manifest.json",
@@ -84,13 +106,15 @@
           "SOCKET_Grip",
           "SOCKET_Muzzle",
           "UCX_WPN_Sniper_01_00-convcolonly",
+          "Magazine",
           "MagBone",
+          "Slide_LOD1",
+          "Slide_LOD2",
+          "Slide",
           "SlideBone",
+          "Trigger",
           "TrigBone",
           "WpnRoot",
-          "Magazine",
-          "Slide",
-          "Trigger",
           "WeaponRig",
           "WPN_Sniper_01"
         ],
@@ -110,7 +134,9 @@
             ]
           },
           "Barrel": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.08,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -132,7 +158,9 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.08,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -140,22 +168,45 @@
             ]
           },
           "Magazine": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.08,
+            "uw_hero_baked": 1
+          },
+          "Slide_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Slide_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
           },
           "Slide": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.08,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.08,
+            "uw_hero_baked": 1
           }
         },
-        "meshes": 10,
+        "meshes": 12,
         "materials": [
-          "M_Prop_Gunmetal",
-          "M_Prop_Polymer",
-          "M_Prop_Lens"
+          "M_WPN_Sniper_01"
         ],
-        "images": 9,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -174,7 +225,7 @@
           "A_WPN_Sniper_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 529204
+        "bytes": 1575984
       },
       "reimport_objects": [
         "Barrel",
@@ -189,6 +240,8 @@
         "SOCKET_Grip",
         "SOCKET_Muzzle",
         "Slide",
+        "Slide_LOD1",
+        "Slide_LOD2",
         "Trigger",
         "UCX_WPN_Sniper_01_00-convcolonly",
         "WPN_Sniper_01",
@@ -208,21 +261,15 @@
   "issues": [
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
+      "code": "LOD_SKIP_SMALL",
       "object": "Magazine",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "44 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Slide",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
+      "code": "LOD_SKIP_SMALL",
       "object": "Trigger",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "12 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -234,9 +281,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 4
+    "infos": 3
   },
-  "seconds": 0.6,
+  "seconds": 1.12,
   "exit_code": 0,
   "result": "PASS"
 }

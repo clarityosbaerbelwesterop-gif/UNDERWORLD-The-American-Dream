@@ -106,10 +106,13 @@ func _run() -> void:
 
 	for gap in WALL_GAPS_M:
 		wall.position = Vector3(0.0, 2.0, player.capsule_radius + gap + WALL_THICKNESS_M * 0.5)
-		player.global_position = Vector3.ZERO
-		player.velocity = Vector3.ZERO
-		await _physics_frames(30)
-		await _check_case(player, rig, wall, gap)
+		for pitch_deg in PITCHES_DEG:
+			player.global_position = Vector3.ZERO
+			player.velocity = Vector3.ZERO
+			rig.pitch = deg_to_rad(pitch_deg)
+			rig._apply_rotation()
+			await _physics_frames(30)
+			await _check_case(player, rig, wall, gap, pitch_deg)
 
 	Input.action_release("aim")
 	_done = true
@@ -122,9 +125,9 @@ func _run() -> void:
 			print("[CAM-B010]   - ", failure)
 		quit(1)
 
-func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, requested_gap: float) -> void:
+func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, requested_gap: float, pitch_deg: float) -> void:
 	var camera := rig.camera
-	var label := "gap=%.2fm" % requested_gap
+	var label := "gap=%.2fm pitch=%+.0fdeg" % [requested_gap, pitch_deg]
 	var wall_front_z := wall.global_position.z - WALL_THICKNESS_M * 0.5
 	var player_rear_z := player.global_position.z + player.capsule_radius
 	var actual_rear_gap := wall_front_z - player_rear_z
@@ -179,16 +182,20 @@ func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, r
 		label, collision_box, _nearest_aabb_depth(camera, collision_box)])
 
 # Signed depth of the closest point of a world AABB in front of the camera.
-# Camera looks down local -Z.  A value >= camera.near is outside the near slab.
+# Camera looks down local -Z. A value >= camera.near is outside the near slab.
+# An AABB wholly behind the camera is not clipped and has no finite clearance.
 func _nearest_aabb_depth(camera: Camera3D, world_box: AABB) -> float:
 	var inverse := camera.global_transform.affine_inverse()
 	var closest_depth := INF
+	var farthest_depth := -INF
 	for x in [world_box.position.x, world_box.end.x]:
 		for y in [world_box.position.y, world_box.end.y]:
 			for z in [world_box.position.z, world_box.end.z]:
 				var local_point := inverse * Vector3(x, y, z)
-				closest_depth = minf(closest_depth, -local_point.z)
-	return closest_depth
+				var depth := -local_point.z
+				closest_depth = minf(closest_depth, depth)
+				farthest_depth = maxf(farthest_depth, depth)
+	return INF if farthest_depth <= 0.0 else closest_depth
 
 func _mesh_instances(node: Node) -> Array:
 	var result: Array = []

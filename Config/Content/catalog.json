@@ -69,6 +69,17 @@
    "role": "civilians/civilian"
   },
   {
+   "id": "SK_NPC_Civilian_C",
+   "type": "character",
+   "milestone": "P4",
+   "generator": "build-character Config/Characters/SK_NPC_Civilian_C.json",
+   "status": "WIP",
+   "quality_target": "authored",
+   "source": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
+   "asset": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
+   "role": "civilians/civilian"
+  },
+  {
    "id": "SK_NPC_Cop_LA",
    "type": "character",
    "milestone": "P4",
@@ -532,7 +543,21 @@
    "status": "WIP",
    "quality_target": "blockout+",
    "asset": "Assets/Decals/decals.manifest.json",
-   "members": ["DC_LA_Crack_01", "DC_LA_Crack_02", "DC_LA_Drain_01", "DC_LA_Graffiti_01", "DC_LA_Graffiti_02", "DC_LA_Grime_01", "DC_LA_Manhole_01", "DC_LA_OilStain_01", "DC_LA_OilStain_02", "DC_LA_Puddle_01", "DC_LA_TireMarks_01", "DC_LA_Trash_01", "DC_NY_Graffiti_01"],
+   "members": [
+    "DC_LA_Crack_01",
+    "DC_LA_Crack_02",
+    "DC_LA_Drain_01",
+    "DC_LA_Graffiti_01",
+    "DC_LA_Graffiti_02",
+    "DC_LA_Grime_01",
+    "DC_LA_Manhole_01",
+    "DC_LA_OilStain_01",
+    "DC_LA_OilStain_02",
+    "DC_LA_Puddle_01",
+    "DC_LA_TireMarks_01",
+    "DC_LA_Trash_01",
+    "DC_NY_Graffiti_01"
+   ],
    "description": "cracks, oil stains, puddle, manhole, drain, skid marks, litter, wall grime, graffiti of invented crews (East Hollow, Los Cuervos, Kings of Flatbush)"
   },
   {

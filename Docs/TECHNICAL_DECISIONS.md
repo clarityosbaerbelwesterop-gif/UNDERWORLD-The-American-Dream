@@ -310,3 +310,9 @@ view drawn from the scene's real AABBs.
 ## TD-036 – Weapon rig: optional `Barrel` bone; weapon textures exported at 1024² (Owner via Bot 1, 2026-11-28, T-ART-05) – ACCEPTED
 - **Barrel bone (additive):** the weapon rig contract (TD-028 / `PIPELINE_WEAPONS.md`) gains an **optional** `Barrel` bone so a tilting-barrel pistol can drop/unlock while the slide is back (`A_WPN_*_Fire` / `_Empty`). Existing bones, sockets, node names (`Slide`, `Magazine`, `Trigger`, …) and clip names stay unchanged; weapons without a barrel bone remain valid. The validator may accept the bone but must not require it. `test_weapon.gd`, `test_combat_db.gd` and the uwp weapon tests must stay green with and without it.
 - **Texture size:** weapons export their maps at **1024²** (REQ-GP02 default; `texture_size` in the spec). The 2048² bake/sources are kept inside the `.blend` for later hero/close-up use; the shipped glb uses the 1024² export (WPN_Pistol_01 v1 shipped 2048², 5.38 MB – to be re-exported in v2).
+## TD-037 – Terrain tiles: generated heightfield, splat map, runtime heightfield collision (Claude Code, 2026-11-24, T-TERR-01)
+- **Tiles:** terrain tiles are `TR_*` Environment assets built by `uwp build-terrain`.
+- **Data next to the .glb:** a splat map and a 16-bit height map ship with each tile. Vertex colours are not used, because the glTF exporter writes a white COLOR_0 for colours no material uses.
+- **Rendering:** `terrain_splat.gdshader`, applied by MaterialPass.
+- **Collision:** a `HeightMapShape3D` built by `TerrainTile.setup()`, exact and cheap. The authored trimesh is only a coarse fallback inside the collision budget.
+- **LOD distances:** an object may override them with `uw_lod_distances_m`; terrain is seen from kilometres away.

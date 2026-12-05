@@ -46,6 +46,10 @@ MATERIALS = {
     "ballistic":      ("denim_fabric_04",   (0.16, 0.17, 0.18), 0.25, 0.0, 0.05, 1.0),
     "leather":        ("fabric_leather_02", (0.55, 0.45, 0.38), 0.5, 0.0, 0.0, 0.9),
     "foliage":        ("forest_leaves_02",  (0.78, 0.92, 0.70), 1.0, 0.0, 0.05, 1.0),
+    # vegetation (T-VEG-01): leaf-litter scan tinted to Californian chaparral / live-oak greens
+    "chaparral":      ("forest_leaves_02",  (0.42, 0.52, 0.30), 1.2, 0.0, 0.08, 1.0),
+    "oak_leaves":     ("forest_leaves_02",  (0.36, 0.48, 0.26), 1.5, 0.0, 0.08, 1.0),
+    "bark_oak":       ("bark_brown_02",     (0.46, 0.40, 0.34), 1.0, 0.0, 0.05, 1.0),
     # painted / plastic surfaces: flat colour + borrowed micro-normal + roughness from a set
     "paint_red":      ("metal_plate",       (0.55, 0.06, 0.04), 1.0, 0.10, "flat:0.42", 0.5),
     "paint_yellow":   ("metal_plate",       (0.78, 0.58, 0.08), 1.0, 0.10, "flat:0.45", 0.5),

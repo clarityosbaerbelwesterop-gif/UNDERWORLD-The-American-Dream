@@ -133,6 +133,14 @@ POLYHAVEN_TEXTURES = {
         "forest_leaves_02",
         "bark_brown_02",
     ],
+    # P3/T-TERR-01 terrain (San Ardo hills, later Emerald Triangle), all CC0 (Poly Haven).
+    "terrain": [
+        "aerial_grass_rock",
+        "rocky_terrain_02",
+        "dry_ground_01",
+        "forest_ground_04",
+        "aerial_rocks_02",
+    ],
     # P3/T-BLDG-01 building grammar (props/buildings.py), all CC0.
     "buildings": [
         "plastered_wall",

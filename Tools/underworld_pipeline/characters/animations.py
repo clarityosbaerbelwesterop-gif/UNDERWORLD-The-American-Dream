@@ -233,20 +233,6 @@ def pistol_support_grip(r, s="Left"):
     return r
 
 
-def pistol_support_grip(r, s="Left"):
-    """Support hand: fingers curled tightly around OUTSIDE of right fingers, thumb aligned forward."""
-    sg = 1 if s == "Left" else -1
-    for i, f in enumerate(("Index", "Middle", "Ring", "Little")):
-        c = 70 + 4 * i
-        r[f"{s}{f}Proximal"] = q(Y, sg * c)
-        r[f"{s}{f}Intermediate"] = q(Y, sg * c * 1.0)
-        r[f"{s}{f}Distal"] = q(Y, sg * c * 0.70)
-    r[f"{s}ThumbMetacarpal"] = qmul(q(Z, -sg * 10), q(X, 6))
-    r[f"{s}ThumbProximal"] = q(Y, sg * 14)
-    r[f"{s}ThumbDistal"] = q(Y, sg * 10)
-    return r
-
-
 def frame_from(dir_v, normal_v):
     d = dir_v.normalized()
     n = (normal_v - d * normal_v.dot(d)).normalized()

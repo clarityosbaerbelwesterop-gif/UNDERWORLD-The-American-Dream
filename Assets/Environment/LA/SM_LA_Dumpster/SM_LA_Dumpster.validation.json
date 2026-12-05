@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:28:14+00:00",
+  "timestamp": "2026-12-05T17:17:14+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Dumpster/SM_LA_Dumpster.blend",
   "steps": {
     "validate": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Dumpster/SM_LA_Dumpster.glb",
-      "bytes": 556576
+      "bytes": 556632
     },
     "preview": "Assets/Environment/LA/SM_LA_Dumpster/SM_LA_Dumpster_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Dumpster/SM_LA_Dumpster.manifest.json",
@@ -96,7 +96,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 556576
+        "bytes": 556632
       },
       "reimport_objects": [
         "SM_LA_Dumpster",
@@ -131,7 +131,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.7,
+  "seconds": 6.82,
   "exit_code": 0,
   "result": "PASS"
 }

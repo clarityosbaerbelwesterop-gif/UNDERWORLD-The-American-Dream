@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:28:20+00:00",
+  "timestamp": "2026-12-05T17:18:20+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bush/SM_LA_Bush.blend",
   "steps": {
     "validate": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.glb",
-      "bytes": 1240036
+      "bytes": 1239980
     },
     "preview": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.manifest.json",
@@ -93,7 +93,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1240036
+        "bytes": 1239980
       },
       "reimport_objects": [
         "SM_LA_Bush",
@@ -122,7 +122,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.59,
+  "seconds": 4.0,
   "exit_code": 0,
   "result": "PASS"
 }

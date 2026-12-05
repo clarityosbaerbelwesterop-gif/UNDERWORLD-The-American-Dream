@@ -29,7 +29,7 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-ART-05 | P1 | Bot 2 | Pistol model (quality pass = PR #11 on `bot2/dev`, first titled "T-ART-03" by mistake) | T-PIPE-01 | IN PROGRESS (v1 merged as **WIP** 2026-11-28, Bot 1 art review REJECT; **v2 2026-11-28 Hermes Iteration 5**: REJECT-Defekte 1-6 behoben – charcoal Polymer, gerundeter Guard/Bevel, dickerer Trigger, dunkle Rail-Unterseite, 1024²-Export mit 2048-Bake im .blend (TD-036), BarrelBone+Tilt (TD-036); `uwp export --profile gate` PASS 0/0, 5270 tris, run_all PASS; Defekte 7-8 Hand-Fit/echtes glb = T-WPN-02; erneutes Bot-1-Gate fuer v2 ausstehend) |
 | T-ART-06 | P1 | Bot 2 / Lead TD | 3 NPC models on shared rig | T-ART-01 | IN PROGRESS |
 | T-GP-01 | P0 | Bot 3 | Third-person controller + camera | T-PIPE-00 | COMPLETED |
-| T-GP-01b | P2 | Bot 3 | Vault-lite (low obstacles) | T-GP-01, T-ART-02 | IN PROGRESS (Lane L10, Vault-Dev, 2026-12-05: vault over 0.5–1.1 m on jump input, 1.0 m fence crossed / 2 m wall not, collision-clearance asserted per frame after review rework `ba3f548`, test_vault.gd + sabotage PASS/FAIL; `A_Jason_Vault` in REQ-GP01-JASON requested, offen bis Bot 2 liefert) |
+| T-GP-01b | P2 | Bot 3 | Vault-lite (low obstacles) | T-GP-01, T-ART-02 | IN PROGRESS (Lane L10, Vault-Dev, 2026-12-05: Rework nach l10-review.md commited als `ba3f548` + `29cb965`; Vault-Dev selbst verifiziert am HEAD: test_vault.gd PASS rc=0 inkl. per-frame Kollisions-Clearance + 1,1-m-Obergrenze, UW_VAULT_SABOTAGE=1 FAIL rc=1 (8), test_player_controller.gd PASS rc=0; wartet auf unabhängige GP-Test-Gegenprobe; `A_Jason_Vault` in REQ-GP01-JASON angefordert, offen bis Bot 2 liefert) |
 | T-GP-01c | P1 | Bot 3 | Stairs / step-up for the player | T-GP-01 | COMPLETED |
 | T-GP-01c-J | P1 | Bot 3 | Player visual: capsule → SK_Jason v2 | T-GP-01, T-ART-02 | COMPLETED |
 | T-GP-02 | P1 | Bot 3 | Gunplay (pistol) | T-GP-01 | COMPLETED |
@@ -224,7 +224,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 - **Verified:** `test_weapon.gd` (68 checks): +0.8°/shot stacking to the cap after 5 shots, shots 6–8 stay at the cap, no recovery during the delay, recovery after it, full recovery, aimed < hip at every shot, aimed cap = 4.0 × 0.5. Negative check (delay removed) → 6 FAIL, exit 1.
 
 ### T-GP-02b – Ragdoll-lite hit reaction
-- **Agent:** Bot 3 · **Deps:** T-GP-02, T-ART-01 · **Status:** BACKLOG (P2, added 2026-11-22 per Bot 1)
+- **Agent:** Ragdoll-Dev · **Deps:** T-GP-02, T-ART-01 · **Status:** IN PROGRESS (Lane L10, Runde 4 2026-12-05: delegiert an Ragdoll-Dev; Rework nach l10-review.md — Pose persistiert auf animiertem SK_Jason (SkeletonModifier3D-Pfad statt set_bone_pose), komplette Kollaps-Niederlegung gegen realen Boden ohne Durchdringung, Treffrichtung bestimmt Reaktionsachse, exakter Hit-Bone via DamageInfo, Integration in Player-/NPC-Szenen + Integrationstest)
 - **Description:** short procedural hit reaction (upper-body flinch / partial physical bones on the hit bone) and death collapse for SK_Jason/NPC skeletons, driven by `DamageReceiver.damaged/died` (`DamageInfo.zone`, direction). Currently only the PT dummy tilts on death.
 - **Acceptance:** headless test: hit applies an impulse/flinch to the hit zone's bones and settles; death collapses without falling through the floor.
 

@@ -68,8 +68,9 @@ func _run() -> void:
 	for i in 12:
 		await physics_frame
 
-	# 1) M01 case (3:10): aiming up at a rooftop target with the wall behind.
-	rig.pitch = deg_to_rad(50.0)
+	# 1) Upward aim with the wall behind. At +25 degrees both lower-body meshes
+	# cross the near plane at this gap in the pre-fix regression case.
+	rig.pitch = deg_to_rad(25.0)
 	rig._apply_rotation()
 	Input.action_press("aim")
 	for i in 45:
@@ -106,6 +107,7 @@ func _shot(out: String, name: String, p: PlayerController, rig: CameraRig) -> vo
 	var viewport := root.get_viewport()
 	viewport.disable_3d = false
 	await frames(2)
+	await RenderingServer.frame_post_draw
 	var path := out.path_join(name + ".png")
 	viewport.get_texture().get_image().save_png(path)
 	viewport.disable_3d = true

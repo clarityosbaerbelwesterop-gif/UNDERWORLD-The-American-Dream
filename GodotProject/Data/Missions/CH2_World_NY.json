@@ -1,0 +1,104 @@
+{
+	"_note": "T-OW-04 Chapter 2 opening in the open world (Brooklyn). DRAFT - owner review. Canon: station 6 (arrival, ~5,000 EUR, cheap room, taxi job).",
+	"missions": [
+		{
+			"id": "M06_NewYork",
+			"title": "New York",
+			"reward": 0,
+			"logline": "Jason lands with about 5,000 euros, rents a cheap room and takes a job driving a cab.",
+			"start": [
+				-77.0,
+				0.16,
+				12.0
+			],
+			"set": [
+				{
+					"type": "area",
+					"name": "Area_Room",
+					"pos": [
+						-77.0,
+						0.5,
+						18.0
+					],
+					"radius": 3.0
+				},
+				{
+					"type": "npc",
+					"name": "Landlord",
+					"body": "SK_NPC_Civ_Kit",
+					"pos": [
+						-76.0,
+						0.2,
+						21.0
+					],
+					"rot": 3.14,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Garage",
+					"pos": [
+						76.0,
+						0.5,
+						188.0
+					],
+					"radius": 5.0
+				},
+				{
+					"type": "npc",
+					"name": "Ozzie",
+					"body": "SK_NPC_Civ_Kit",
+					"pos": [
+						77.0,
+						0.2,
+						191.0
+					],
+					"rot": 3.14,
+					"friendly": true
+				}
+			],
+			"objectives": [
+				{
+					"kind": "REACH",
+					"text": "Pay the landlord for the room.",
+					"target": "Area_Room",
+					"subtitles": [
+						[
+							3.0,
+							"Landlord",
+							"Two weeks up front. Cash. No guests, no questions."
+						],
+						[
+							3.0,
+							"Jason",
+							"No questions is my favourite rule."
+						]
+					]
+				},
+				{
+					"kind": "NONE",
+					"auto": 5.0,
+					"subtitles": [
+						[
+							4.5,
+							"Jason",
+							"Five thousand euros, a mattress and a window on the elevated line. Welcome to New York."
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Find work: Ozzie's cab garage by the waterfront.",
+					"target": "Area_Garage",
+					"subtitles": [
+						[
+							3.0,
+							"Ozzie",
+							"You got a license? Doesn't matter. You got hands? Good. Night shift starts now."
+						]
+					]
+				}
+			]
+		}
+	]
+}

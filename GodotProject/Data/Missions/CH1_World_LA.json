@@ -2,78 +2,456 @@
 	"_note": "T-OW-02 Chapter 1 story missions in the open world. DRAFT - owner review (Docs/Missions/CH1_WORLD_DRAFT.md). Stations from the canon (master prompt §4.2); dialogue lines are working text.",
 	"missions": [
 		{
-			"id": "M00_Arrival", "title": "Arrival", "reward": 500,
+			"id": "M00_Arrival",
+			"title": "Arrival",
+			"reward": 500,
 			"logline": "Jason lands from Colombia. Sam receives him at a private hangar and hands him a car.",
-			"start": [-212.0, 0.16, 175.0],
+			"start": [
+				-212.0,
+				0.16,
+				175.0
+			],
 			"set": [
-				{"type": "npc", "name": "Sam", "body": "SK_NPC_Sam", "pos": [-227.0, 0.2, 175.6], "rot": 3.14, "friendly": true},
-				{"type": "area", "name": "Area_Sam", "pos": [-227.0, 0.5, 175.6], "radius": 3.5},
-				{"type": "car", "name": "Car_Sam", "car": "VH_Sedan_01", "pos": [-242.0, 0.3, 172.0], "rot": 1.5708, "mission_car": true},
-				{"type": "area", "name": "Area_Safehouse", "pos": [-80.0, 0.5, 22.0], "radius": 8.0}
+				{
+					"type": "npc",
+					"name": "Sam",
+					"body": "SK_NPC_Sam",
+					"pos": [
+						-227.0,
+						0.2,
+						175.6
+					],
+					"rot": 3.14,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Sam",
+					"pos": [
+						-227.0,
+						0.5,
+						175.6
+					],
+					"radius": 3.5
+				},
+				{
+					"type": "car",
+					"name": "Car_Sam",
+					"car": "VH_Sedan_01",
+					"pos": [
+						-242.0,
+						0.3,
+						172.0
+					],
+					"rot": 1.5708,
+					"mission_car": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Safehouse",
+					"pos": [
+						-80.0,
+						0.5,
+						22.0
+					],
+					"radius": 8.0
+				}
 			],
 			"objectives": [
-				{"kind": "REACH", "text": "Meet Sam at the hangar.", "target": "Area_Sam"},
-				{"kind": "NONE", "auto": 9.0, "subtitles": [
-					[3.0, "Sam", "Jason. Welcome to Los Angeles. How was Bogota?"],
-					[3.0, "Jason", "Hot. Loud. Paid."],
-					[3.0, "Sam", "Here it's just hot. The car's yours. Your place is in East Hollow. Rest up - work starts tomorrow."]]},
-				{"kind": "ENTER_AREA", "text": "Take the car Sam left for you.", "target": "Car_Sam"},
-				{"kind": "ENTER_AREA", "text": "Drive to your new place in East Hollow.", "target": "Area_Safehouse", "checkpoint": true}
+				{
+					"kind": "REACH",
+					"text": "Meet Sam at the hangar.",
+					"target": "Area_Sam"
+				},
+				{
+					"kind": "NONE",
+					"auto": 9.0,
+					"subtitles": [
+						[
+							3.0,
+							"Sam",
+							"Jason. Welcome to Los Angeles. How was Bogota?"
+						],
+						[
+							3.0,
+							"Jason",
+							"Hot. Loud. Paid."
+						],
+						[
+							3.0,
+							"Sam",
+							"Here it's just hot. The car's yours. Your place is in East Hollow. Rest up - work starts tomorrow."
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Take the car Sam left for you.",
+					"target": "Car_Sam"
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Drive to your new place in East Hollow.",
+					"target": "Area_Safehouse",
+					"checkpoint": true
+				}
 			]
 		},
 		{
-			"id": "M02_TheRoute", "title": "The Route", "reward": 1500,
+			"id": "M02_TheRoute",
+			"title": "The Route",
+			"reward": 1500,
 			"logline": "Sam's routes: pick up a stash in the Harbor, deliver it Downtown, meet a contact in Crestmont, home.",
-			"start": [-77.0, 0.16, 12.0],
+			"start": [
+				-77.0,
+				0.16,
+				12.0
+			],
 			"set": [
-				{"type": "package", "name": "Pickup_Stash", "pos": [-297.0, 0.4, 175.2]},
-				{"type": "area", "name": "Area_Downtown", "pos": [245.0, 0.5, -64.0], "radius": 9.0},
-				{"type": "npc", "name": "Buyer", "body": "SK_NPC_Civ_Kit", "pos": [248.0, 0.2, -60.0], "rot": 1.57, "friendly": true},
-				{"type": "area", "name": "Area_Crestmont", "pos": [-175.0, 0.5, -222.0], "radius": 6.0},
-				{"type": "npc", "name": "Contact", "body": "SK_NPC_Cartel_B", "pos": [-177.0, 0.2, -219.0], "rot": 0.0, "friendly": true},
-				{"type": "area", "name": "Area_Safehouse", "pos": [-80.0, 0.5, 22.0], "radius": 8.0}
+				{
+					"type": "package",
+					"name": "Pickup_Stash",
+					"pos": [
+						-297.0,
+						0.4,
+						175.2
+					]
+				},
+				{
+					"type": "area",
+					"name": "Area_Downtown",
+					"pos": [
+						245.0,
+						0.5,
+						-64.0
+					],
+					"radius": 9.0
+				},
+				{
+					"type": "npc",
+					"name": "Buyer",
+					"body": "SK_NPC_Civ_Kit",
+					"pos": [
+						248.0,
+						0.2,
+						-60.0
+					],
+					"rot": 1.57,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Crestmont",
+					"pos": [
+						-175.0,
+						0.5,
+						-222.0
+					],
+					"radius": 6.0
+				},
+				{
+					"type": "npc",
+					"name": "Contact",
+					"body": "SK_NPC_Cartel_B",
+					"pos": [
+						-177.0,
+						0.2,
+						-219.0
+					],
+					"rot": 0.0,
+					"friendly": true
+				},
+				{
+					"type": "area",
+					"name": "Area_Safehouse",
+					"pos": [
+						-80.0,
+						0.5,
+						22.0
+					],
+					"radius": 8.0
+				}
 			],
 			"objectives": [
-				{"kind": "INTERACT", "text": "Pick up the stash at the Harbor warehouse.", "target": "Pickup_Stash/Interact", "subtitles": [
-					[3.0, "Sam", "First run. A crate in front of the old warehouse on the harbor. Nobody touches it but you."]]},
-				{"kind": "DELIVER", "text": "Drive the stash to the buyer Downtown.", "target": "Area_Downtown", "package": true, "checkpoint": true},
-				{"kind": "NONE", "auto": 7.0, "consume_package": true, "subtitles": [
-					[3.5, "Buyer", "Sam's new guy. On time, even. Here - count it if you want."],
-					[3.0, "Jason", "I trust Sam. Sam trusts you. That's the arrangement."]]},
-				{"kind": "ENTER_AREA", "text": "Meet Sam's contact in Crestmont Hills.", "target": "Area_Crestmont", "subtitles": [
-					[3.0, "Sam", "One more stop. A friend up in the hills wants to see your face."]]},
-				{"kind": "NONE", "auto": 6.0, "subtitles": [
-					[3.0, "Contact", "So you're the Colombian connection. Up north there's more where this came from."],
-					[3.0, "Jason", "Up north is a long drive. Let's see how this week goes."]]},
-				{"kind": "ENTER_AREA", "text": "Head home.", "target": "Area_Safehouse", "checkpoint": true}
+				{
+					"kind": "INTERACT",
+					"text": "Pick up the stash at the Harbor warehouse.",
+					"target": "Pickup_Stash/Interact",
+					"subtitles": [
+						[
+							3.0,
+							"Sam",
+							"First run. A crate in front of the old warehouse on the harbor. Nobody touches it but you."
+						]
+					]
+				},
+				{
+					"kind": "DELIVER",
+					"text": "Drive the stash to the buyer Downtown.",
+					"target": "Area_Downtown",
+					"package": true,
+					"checkpoint": true
+				},
+				{
+					"kind": "NONE",
+					"auto": 7.0,
+					"consume_package": true,
+					"subtitles": [
+						[
+							3.5,
+							"Buyer",
+							"Sam's new guy. On time, even. Here - count it if you want."
+						],
+						[
+							3.0,
+							"Jason",
+							"I trust Sam. Sam trusts you. That's the arrangement."
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Meet Sam's contact in Crestmont Hills.",
+					"target": "Area_Crestmont",
+					"subtitles": [
+						[
+							3.0,
+							"Sam",
+							"One more stop. A friend up in the hills wants to see your face."
+						]
+					]
+				},
+				{
+					"kind": "NONE",
+					"auto": 6.0,
+					"subtitles": [
+						[
+							3.0,
+							"Contact",
+							"So you're the Colombian connection. Up north there's more where this came from."
+						],
+						[
+							3.0,
+							"Jason",
+							"Up north is a long drive. Let's see how this week goes."
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Head home.",
+					"target": "Area_Safehouse",
+					"checkpoint": true
+				}
 			]
 		},
 		{
-			"id": "M01_DeadDrop", "title": "Dead Drop", "type": "level", "scene": "res://Scenes/Game_M01.tscn",
+			"id": "M01_DeadDrop",
+			"title": "Dead Drop",
+			"type": "level",
+			"scene": "res://Scenes/Game_M01.tscn",
 			"logline": "Sam calls: a delivery went wrong on Calloway Avenue.",
-			"start": [-74.0, 0.16, 26.0]
+			"start": [
+				-74.0,
+				0.16,
+				26.0
+			]
 		},
 		{
-			"id": "M04_TheRaid", "title": "The Raid", "reward": 0,
+			"id": "M04_TheRaid",
+			"title": "The Raid",
+			"reward": 0,
 			"logline": "The FBI storms the warehouse. Jason fights his way out and escapes badly wounded.",
-			"start": [-300.0, 0.16, 174.0],
+			"start": [
+				-300.0,
+				0.16,
+				174.0
+			],
 			"player_health": 0.65,
 			"set": [
-				{"type": "npc", "name": "FBI_1", "body": "SK_NPC_FBI_Tactical", "pos": [-318.0, 0.3, 160.0], "hostile": true, "group": "raid"},
-				{"type": "npc", "name": "FBI_2", "body": "SK_NPC_FBI_Tactical", "pos": [-306.0, 0.3, 158.0], "hostile": true, "group": "raid"},
-				{"type": "npc", "name": "FBI_3", "body": "SK_NPC_FBI_Tactical", "pos": [-290.0, 0.3, 158.5], "hostile": true, "group": "raid"},
-				{"type": "npc", "name": "FBI_4", "body": "SK_NPC_FBI_Tactical", "pos": [-276.0, 0.3, 161.0], "hostile": true, "group": "raid"},
-				{"type": "npc", "name": "FBI_5", "body": "SK_NPC_FBI_Tactical", "pos": [-266.0, 0.3, 174.0], "hostile": true, "group": "raid"},
-				{"type": "car", "name": "Car_Escape", "car": "VH_Muscle_01", "pos": [-250.0, 0.3, 172.0], "rot": 1.5708, "mission_car": true}
+				{
+					"type": "npc",
+					"name": "FBI_1",
+					"body": "SK_NPC_FBI_Tactical",
+					"pos": [
+						-318.0,
+						0.3,
+						160.0
+					],
+					"hostile": true,
+					"group": "raid"
+				},
+				{
+					"type": "npc",
+					"name": "FBI_2",
+					"body": "SK_NPC_FBI_Tactical",
+					"pos": [
+						-306.0,
+						0.3,
+						158.0
+					],
+					"hostile": true,
+					"group": "raid"
+				},
+				{
+					"type": "npc",
+					"name": "FBI_3",
+					"body": "SK_NPC_FBI_Tactical",
+					"pos": [
+						-290.0,
+						0.3,
+						158.5
+					],
+					"hostile": true,
+					"group": "raid"
+				},
+				{
+					"type": "npc",
+					"name": "FBI_4",
+					"body": "SK_NPC_FBI_Tactical",
+					"pos": [
+						-276.0,
+						0.3,
+						161.0
+					],
+					"hostile": true,
+					"group": "raid"
+				},
+				{
+					"type": "npc",
+					"name": "FBI_5",
+					"body": "SK_NPC_FBI_Tactical",
+					"pos": [
+						-266.0,
+						0.3,
+						174.0
+					],
+					"hostile": true,
+					"group": "raid"
+				},
+				{
+					"type": "car",
+					"name": "Car_Escape",
+					"car": "VH_Muscle_01",
+					"pos": [
+						-250.0,
+						0.3,
+						172.0
+					],
+					"rot": 1.5708,
+					"mission_car": true
+				}
 			],
 			"objectives": [
-				{"kind": "SURVIVE", "text": "The FBI is raiding the warehouse. Fight your way out.", "group": "raid", "subtitles": [
-					[3.0, "Whitlock", "FBI! Nobody moves! Jason, it's over - put it down!"],
-					[2.5, "Jason", "Not today, lady."]]},
-				{"kind": "ENTER_AREA", "text": "Get to the car.", "target": "Car_Escape", "checkpoint": true},
-				{"kind": "NONE", "text": "Lose the feds.", "wanted": 3, "require_wanted_clear": true, "subtitles": [
-					[3.0, "Jason", "Shot. Bleeding. And every fed in the city on my tail. Great."]]}
+				{
+					"kind": "SURVIVE",
+					"text": "The FBI is raiding the warehouse. Fight your way out.",
+					"group": "raid",
+					"subtitles": [
+						[
+							3.0,
+							"Whitlock",
+							"FBI! Nobody moves! Jason, it's over - put it down!"
+						],
+						[
+							2.5,
+							"Jason",
+							"Not today, lady."
+						]
+					]
+				},
+				{
+					"kind": "ENTER_AREA",
+					"text": "Get to the car.",
+					"target": "Car_Escape",
+					"checkpoint": true
+				},
+				{
+					"kind": "NONE",
+					"text": "Lose the feds.",
+					"wanted": 3,
+					"require_wanted_clear": true,
+					"subtitles": [
+						[
+							3.0,
+							"Jason",
+							"Shot. Bleeding. And every fed in the city on my tail. Great."
+						]
+					]
+				}
 			]
+		},
+		{
+			"id": "M05_Wings",
+			"title": "Wings",
+			"reward": 0,
+			"chapter_end": true,
+			"no_traffic": true,
+			"logline": "With the feds on every road, Jason steals a small plane at the harbor airstrip and flies east - to New York.",
+			"start": [
+				-300.0,
+				0.16,
+				329.0
+			],
+			"set": [
+				{
+					"type": "plane",
+					"name": "Plane",
+					"pos": [
+						-318.0,
+						0.05,
+						336.0
+					],
+					"rot": 1.5708
+				},
+				{
+					"type": "area",
+					"name": "Area_Plane",
+					"pos": [
+						-318.0,
+						0.5,
+						336.0
+					],
+					"radius": 7.0
+				}
+			],
+			"objectives": [
+				{
+					"kind": "REACH",
+					"text": "Get to the plane on the harbor strip.",
+					"target": "Area_Plane",
+					"subtitles": [
+						[
+							3.0,
+							"Jason",
+							"Roads are watched. Airports are watched. A crop duster on a harbor strip isn't."
+						]
+					]
+				},
+				{
+					"kind": "NONE",
+					"text": "Steal the plane. (E to board)",
+					"require_in": "Plane"
+				},
+				{
+					"kind": "NONE",
+					"text": "Take off - full throttle (Shift), pull up (S) past 30 m/s.",
+					"require_alt": 40.0
+				},
+				{
+					"kind": "NONE",
+					"text": "Fly east. Next stop: New York.",
+					"require_beyond_x": 700.0,
+					"subtitles": [
+						[
+							3.5,
+							"Jason",
+							"Goodbye, Los Angeles. You were good to me. Until you weren't."
+						]
+					]
+				}
+			],
+			"next_scene": "res://Scenes/World/NY_World.tscn"
 		}
 	]
 }

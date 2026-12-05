@@ -8,8 +8,12 @@ extends SceneTree
 ## Then the world root scene is written by the same run: res://Scenes/World/LA_World.tscn.
 
 const KIT := "res://Assets/Environment/LA/"
-const SHARED := "res://Scenes/World/LA/Shared/"
-const WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
+const KIT_NY := "res://Assets/Environment/NY/"
+const VEG := "res://Assets/Environment/Vegetation/"
+## T-OW-04: UW_WORLD_CITY=NY builds Brooklyn (NY kit, street trees, taxis, overcast) on the same grid.
+var CITY := "LA"
+var SHARED := "res://Scenes/World/LA/Shared/"
+var WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
 const SEED := 20261130
 const L := preload("res://Scripts/world/world_layout.gd")
 
@@ -19,10 +23,16 @@ const ZONE_BUILDINGS := {
 	"downtown": ["SM_LA_Bldg_OfficeDowntown", "SM_LA_Bldg_OfficeDowntown", "SM_LA_Bldg_Apartment4F", "SM_LA_Bldg_LiquorStore"],
 	"crestmont": ["SM_LA_Bldg_VillaCrestmont"],
 	"harbor": ["SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Hangar", "SM_LA_Bldg_GarageM01"],
+	"park_slope": ["SM_NY_Bldg_Brownstone", "SM_NY_Bldg_Brownstone", "SM_NY_Bldg_Brownstone", "SM_NY_Bldg_Brownstone", "SM_NY_Bldg_Tenement"],
+	"flatbush": ["SM_NY_Bldg_Tenement", "SM_NY_Bldg_Tenement", "SM_NY_Bldg_Bodega", "SM_NY_Bldg_Brownstone", "SM_NY_Bldg_Brownstone"],
+	"bk_downtown": ["SM_NY_Bldg_Bank", "SM_NY_Bldg_Tenement", "SM_LA_Bldg_OfficeDowntown", "SM_NY_Bldg_Tenement"],
+	"waterfront": ["SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Warehouse", "SM_LA_Bldg_GarageM01", "SM_NY_Bldg_Tenement"],
 }
 const ZONE_GROUND := {   # lot surface colour behind / between buildings
 	"east_hollow": Color(0.44, 0.42, 0.39), "downtown": Color(0.40, 0.40, 0.41),
 	"crestmont": Color(0.33, 0.40, 0.22), "harbor": Color(0.36, 0.35, 0.33),
+	"park_slope": Color(0.30, 0.29, 0.28), "flatbush": Color(0.31, 0.31, 0.32), "bk_downtown": Color(0.30, 0.30, 0.32),
+	"waterfront": Color(0.28, 0.29, 0.30),
 }
 const PARK_CARS := ["VH_Sedan_01", "VH_Muscle_01", "VH_Pickup_01", "VH_Van_01", "VH_Taxi_NY_01"]
 
@@ -42,8 +52,12 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	GradedWorld.suspended = true
-	rng.seed = SEED
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(L.CELL_DIR))
+	CITY = OS.get_environment("UW_WORLD_CITY") if OS.get_environment("UW_WORLD_CITY") != "" else "LA"
+	L.set_city(CITY)
+	SHARED = L.cell_dir() + "Shared/"
+	WORLD_SCENE = "res://Scenes/World/%s_World.tscn" % CITY
+	rng.seed = SEED + (0 if CITY == "LA" else 1)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(L.cell_dir()))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHARED))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Data/World/"))
 	_load_kit()
@@ -55,22 +69,23 @@ func _run() -> void:
 				continue
 			await _build_cell(Vector2i(cx, cz))
 	_anchors_and_jobs()
-	var f := FileAccess.open(L.DATA_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(L.data_path(), FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
 	f.close()
 	print("[WORLD] data: %d buildings, %d parking spots, %d side jobs -> %s" % [
-		data["buildings"].size(), data["parking"].size(), data["side_jobs"].size(), L.DATA_PATH])
+		data["buildings"].size(), data["parking"].size(), data["side_jobs"].size(), L.data_path()])
 	_build_world_root()
 	quit(0)
 
 
 # --- kit ------------------------------------------------------------------------------------
 func _load_kit() -> void:
-	for n in DirAccess.get_directories_at(KIT):
-		var p: String = KIT + n + "/" + n + ".glb"
-		if n.begins_with("SM_LA_") and ResourceLoader.exists(p):
-			kit[n] = load(p)
-			aabb[n] = _scene_aabb(kit[n])
+	for dir in [KIT, KIT_NY, VEG]:
+		for n in DirAccess.get_directories_at(dir):
+			var p: String = dir + n + "/" + n + ".glb"
+			if (n.begins_with("SM_LA_") or n.begins_with("SM_NY_") or n.begins_with("SM_Veg_")) and ResourceLoader.exists(p):
+				kit[n] = load(p)
+				aabb[n] = _scene_aabb(kit[n])
 	print("[WORLD] kit: %d pieces" % kit.size())
 
 
@@ -149,7 +164,8 @@ func _make_shared() -> void:
 		shared[entry[0]] = load(path)
 		shared[entry[0] + "_xf"] = _chain(mi, inst)
 		inst.free()
-	for z in ZONE_GROUND:
+	var city_zones := ["east_hollow", "downtown", "crestmont", "harbor"] if CITY == "LA" else ["park_slope", "flatbush", "bk_downtown", "waterfront"]
+	for z in city_zones:
 		var gm := StandardMaterial3D.new()
 		gm.albedo_color = ZONE_GROUND[z]
 		gm.roughness = 0.95
@@ -163,7 +179,7 @@ func _build_cell(c: Vector2i) -> void:
 	var cell := Node3D.new()
 	cell.name = "Cell_%d_%d" % [c.x, c.y]
 	root.add_child(cell)
-	var streets := MeshBatch.new(cell, "Streets")
+	var streets := MeshBatch.new(cell, "Streets", SHARED)
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
 	cell.add_child(ground)
@@ -370,7 +386,11 @@ func _backlot(r: Rect2, zone: String, props: Node3D) -> void:
 	var pick: Array = {"east_hollow": [["SM_LA_Dumpster", 2], ["SM_LA_PalmTree", 2], ["SM_LA_Bush", 2], ["SM_LA_TrashCan", 2]],
 		"downtown": [["SM_LA_Dumpster", 2], ["SM_LA_Bush", 3], ["SM_LA_PalmTree", 1]],
 		"crestmont": [["SM_LA_PalmTree", 3], ["SM_LA_Bush", 6]],
-		"harbor": [["SM_LA_Dumpster", 2], ["SM_LA_Fence_Chainlink", 4], ["SM_LA_PowerPole", 1]]}[zone]
+		"harbor": [["SM_LA_Dumpster", 2], ["SM_LA_Fence_Chainlink", 4], ["SM_LA_PowerPole", 1]],
+		"park_slope": [["SM_Veg_OakTree_01", 2], ["SM_LA_Bush", 3], ["SM_LA_TrashCan", 2]],
+		"flatbush": [["SM_LA_Dumpster", 2], ["SM_LA_TrashCan", 3], ["SM_LA_Fence_Chainlink", 2]],
+		"bk_downtown": [["SM_LA_Dumpster", 2], ["SM_LA_Bush", 2]],
+		"waterfront": [["SM_LA_Dumpster", 2], ["SM_LA_Fence_Chainlink", 4], ["SM_LA_PowerPole", 1]]}[zone]
 	for e in pick:
 		for i in int(e[1]):
 			var p := Vector3(rng.randf_range(inner.position.x, inner.end.x), 0.0, rng.randf_range(inner.position.y, inner.end.y))
@@ -404,7 +424,15 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 		# streetlights every 22 m, 0.6 m in from the kerb, arm over the road
 		for i in 3:
 			var p: Vector3 = kerb - to_road * 0.6 + run * (11.0 + 22.0 * i) + Vector3(0, 0.16, 0)
-			_prop("SM_LA_Streetlight" if zone != "harbor" else "SM_LA_PowerPole", props, p, rot_road)
+			_prop("SM_LA_Streetlight" if zone not in ["harbor"] else "SM_LA_PowerPole", props, p, rot_road)
+		# NY: street trees in pits on the kerb side (oaks), no palms
+		if CITY == "NY" and zone != "waterfront" and kit.has("SM_Veg_OakTree_01"):
+			for i in 3:
+				if rng.randf() < 0.75:
+					var pt: Vector3 = kerb - to_road * 1.0 + run * (22.0 + 22.0 * i + rng.randf_range(-2.0, 2.0)) + Vector3(0, 0.16, 0)
+					var tree := _prop("SM_Veg_OakTree_01", props, pt, rng.randf() * TAU)
+					if tree != null:
+						tree.scale = Vector3.ONE * rng.randf_range(0.55, 0.75)
 		# palms / bushes on the building side
 		if zone in ["east_hollow", "crestmont", "downtown"] and kit.has("SM_LA_PalmTree"):
 			for i in 4:
@@ -421,12 +449,22 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 				extras = ["SM_LA_Hydrant", "SM_LA_Bush", "SM_LA_Bush", "SM_LA_TrashCan"]
 			"harbor":
 				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_TrashCan"]
+			"park_slope":
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_TrashCan", "SM_LA_StreetSign"]
+			"flatbush":
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth", "SM_NY_SubwayEntrance", "SM_LA_BusStop"]
+			"bk_downtown":
+				extras = ["SM_LA_Hydrant", "SM_LA_NewspaperBox", "SM_NY_SubwayEntrance", "SM_LA_StreetSign", "SM_LA_BusStop"]
+			"waterfront":
+				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_PowerPole"]
 		for e in extras:
 			if not kit.has(e) or rng.randf() < 0.35:
 				continue
 			var t := rng.randf_range(4.0, 62.0)
 			var inset := 0.5 if e in ["SM_LA_Hydrant", "SM_LA_ParkingMeter"] else (L.SIDEWALK - 0.6)
 			var p3: Vector3 = kerb - to_road * inset + run * t + Vector3(0, 0.16, 0)
+			if e == "SM_NY_SubwayEntrance":
+				p3 = kerb - to_road * 2.0 + run * t + Vector3(0, 0.16, 0)
 			if e == "SM_LA_BusStop":
 				p3 = kerb - to_road * 1.6 + run * t + Vector3(0, 0.16, 0)
 			_prop(e, props, p3, rot_road if e in ["SM_LA_BusStop", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth"] else rng.randf() * TAU)
@@ -452,7 +490,9 @@ func _parking(bx: int, bz: int, zone: String, parked: Node3D) -> void:
 			3:
 				pos = Vector3(r.end.x + L.SIDEWALK + 1.0, 0.05, r.position.y + t); rot = 0.0
 		var car_id: String = PARK_CARS[rng.randi() % PARK_CARS.size()]
-		if zone == "harbor":
+		if CITY == "NY":
+			car_id = ["VH_Taxi_NY_01", "VH_Taxi_NY_01", "VH_Sedan_01", "VH_Van_01", "VH_Pickup_01"][rng.randi() % 5]
+		if zone in ["harbor", "waterfront"]:
 			car_id = ["VH_Pickup_01", "VH_Van_01"][rng.randi() % 2]
 		data["parking"].append({"pos": [snappedf(pos.x, 0.01), 0.05, snappedf(pos.z, 0.01)], "rot": snappedf(rot, 0.001), "car": car_id})
 		var holder := Node3D.new()
@@ -487,6 +527,9 @@ func _own(n: Node, o: Node) -> void:
 
 # --- anchors, side jobs, world root --------------------------------------------------------
 func _anchors_and_jobs() -> void:
+	if CITY == "NY":
+		_anchors_ny()
+		return
 	# safehouse / spawn: East Hollow, kerb of road (3, 4) area
 	var spawn := L.node_pos(3, 4) + Vector3(L.ROAD_HALF + 2.0, 0.2, 18.0)
 	data["anchors"]["spawn"] = [spawn.x, spawn.y, spawn.z]
@@ -512,6 +555,24 @@ func _anchors_and_jobs() -> void:
 	]
 
 
+
+## Brooklyn: a rented room in Flatbush, the taxi garage, a taxi job (canon: Jason drives a cab in NY).
+func _anchors_ny() -> void:
+	var spawn := L.node_pos(3, 4) + Vector3(L.ROAD_HALF + 2.0, 0.2, 18.0)
+	data["anchors"]["spawn"] = _arr(spawn)
+	data["anchors"]["spawn_car"] = _arr(L.node_pos(3, 4) + Vector3(L.ROAD_HALF - 1.0, 0.05, 24.0))
+	data["anchors"]["room"] = _arr(spawn)
+	data["anchors"]["taxi_garage"] = _arr(L.node_pos(5, 6) + Vector3(-8.0, 0.16, 20.0))
+	data["side_jobs"] = [
+		{"id": "SJ_Taxi_01", "type": "taxi", "title": "Night Shift - Yellow Cab", "giver": "Ozzie's Garage",
+			"start": _arr(L.node_pos(5, 6) + Vector3(-8.0, 0.16, 20.0)), "car": "VH_Taxi_NY_01",
+			"car_pos": _arr(L.node_pos(5, 6) + Vector3(-L.ROAD_HALF + 1.0, 0.05, 26.0)), "fares": 3, "fare_reward": 180,
+			"time_per_fare": 75.0},
+		{"id": "SJ_Courier_NY_01", "type": "courier", "title": "Bodega Run", "giver": "Mr. Kim (bodega)",
+			"start": _arr(L.node_pos(2, 3) + Vector3(8.0, 0.16, 20.0)), "pickup": _arr(L.node_pos(2, 3) + Vector3(8.0, 0.16, 22.0)),
+			"dropoff": _arr(L.node_pos(6, 2) + Vector3(-8.0, 0.16, 30.0)), "time_limit": 90.0, "reward": 350},
+	]
+
 func _arr(v: Vector3) -> Array:
 	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
 
@@ -520,14 +581,18 @@ func _build_world_root() -> void:
 	var w := Node3D.new()
 	w.name = "LA_World"      # built detached: no _ready (the streamer would load cells while we save them)
 	w.set_script(load("res://Scripts/world/world_root.gd"))
+	w.set("city", CITY)
+	w.set("save_slot", "world_" + CITY.to_lower())
+	w.name = CITY + "_World"
 	var lighting := Node3D.new()
 	lighting.name = "Lighting"
 	w.add_child(lighting)
-	lighting.add_child(SunPreset.make_sun("golden_hour"))
+	var preset := "golden_hour" if CITY == "LA" else "ny_overcast"
+	lighting.add_child(SunPreset.make_sun(preset))
 	var we := GradedWorld.new()
 	we.name = "WorldEnvironment"
-	we.preset = "golden_hour"
-	we.environment = SunPreset.environment("golden_hour")
+	we.preset = preset
+	we.environment = SunPreset.environment(preset)
 	lighting.add_child(we)
 	# outskirts: dry scrub ground around the district (cells sit on top of it at y = 0), so the
 	# city never ends at a void and the San Ardo hills stand on ground (capture 2026-11-30)
@@ -553,7 +618,7 @@ func _build_world_root() -> void:
 	w.add_child(streamer)
 	# San Ardo hills north of Crestmont (generated terrain tile, T-TERR-01)
 	var tp := "res://Assets/Environment/LA/TR_LA_SanArdo/TR_LA_SanArdo.glb"
-	if ResourceLoader.exists(tp):
+	if CITY == "LA" and ResourceLoader.exists(tp):
 		var hills := Node3D.new()
 		hills.name = "Hills_SanArdo"
 		hills.set_script(load("res://Scripts/world/world_terrain.gd"))
@@ -612,10 +677,12 @@ func _build_world_root() -> void:
 class MeshBatch:
 	var parent: Node3D
 	var name: String
+	var shared_dir: String
 	var xforms := {}
-	func _init(p: Node3D, n: String) -> void:
+	func _init(p: Node3D, n: String, dir: String) -> void:
 		parent = p
 		name = n
+		shared_dir = dir
 	func add(key: String, xf: Transform3D) -> void:
 		if not xforms.has(key):
 			xforms[key] = []
@@ -625,7 +692,7 @@ class MeshBatch:
 		holder.name = name
 		parent.add_child(holder)
 		for key in xforms:
-			var mesh: Mesh = load(SHARED + key + ".mesh") if ResourceLoader.exists(SHARED + key + ".mesh") else null
+			var mesh: Mesh = load(shared_dir + key + ".mesh") if ResourceLoader.exists(shared_dir + key + ".mesh") else null
 			if mesh == null:
 				continue
 			var flat := PackedFloat32Array()

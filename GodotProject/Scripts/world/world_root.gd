@@ -8,6 +8,8 @@ signal notice(text: String, seconds: float)
 
 const SAVE_SLOT := "world_la"
 @export var save_slot := SAVE_SLOT
+## T-OW-04: "LA" or "NY" - selects the WorldLayout city (paths, zones, data).
+@export var city := "LA"
 var cash := 0
 var completed_jobs: PackedStringArray = []
 ## Story missions finished in the world (T-OW-02) - also written by GameBoot after a level mission.
@@ -20,6 +22,7 @@ static func of(n: Node) -> WorldRoot:
 
 func _enter_tree() -> void:
 	add_to_group(&"world_root")
+	WorldLayout.set_city(city)
 	# children (streamer, traffic, ...) run _ready before this node: everything they reach for
 	# through WorldRoot must exist from _enter_tree on
 	player = get_node_or_null("Player") as PlayerController
@@ -33,7 +36,7 @@ func _ready() -> void:
 	if car != null:
 		car.add_to_group(&"player_owned")
 	var d := SaveGame.read(save_slot) if save_slot != "" and not OS.get_cmdline_user_args().has("--new-game") else {}
-	if not d.is_empty() and d.get("kind", "") == "world_la":
+	if not d.is_empty() and String(d.get("kind", "")).begins_with("world_"):
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))
 		story_done = PackedStringArray(d.get("story", []))
@@ -56,7 +59,7 @@ func show_notice(text: String, seconds := 3.0) -> void:
 func save() -> void:
 	if save_slot == "" or player == null:
 		return
-	SaveGame.write(save_slot, {"kind": "world_la", "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
+	SaveGame.write(save_slot, {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position())})
 
 func system(name: String) -> Node:

@@ -22,8 +22,23 @@ var _world: WorldRoot
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE").strip_edges() == "stream"
 
+## Every kit / prop scene a cell instances, held for the world's lifetime. Two cells loading the
+## same .glb on loader threads at once failed with "Parse Error: Failed" (test_world_ny); with
+## the dependencies already cached and one cell in flight at a time the threads never race.
+var _keep: Array = []
+
+func _warm_cache() -> void:
+	for dir in ["res://Assets/Environment/LA/", "res://Assets/Environment/NY/", "res://Assets/Environment/Vegetation/", "res://Assets/Props/"]:
+		for n in DirAccess.get_directories_at(dir):
+			var p: String = dir + n + "/" + n + ".glb"
+			if ResourceLoader.exists(p) and not n.begins_with("TR_"):
+				_keep.append(load(p))
+	_keep.append(load("res://Scripts/world/building_variant.gd"))
+	_keep.append(load("res://Scripts/world/street_batch.gd"))
+
 func _ready() -> void:
 	_world = WorldRoot.of(self)
+	_warm_cache()
 	# the spawn cell (and its ring) synchronously, so nobody falls through the first frame
 	var c := WorldLayout.cell_of(_focus())
 	for dz in range(-load_radius, load_radius + 1):
@@ -57,6 +72,8 @@ func _process(_delta: float) -> void:
 		return
 	var c := WorldLayout.cell_of(_focus())
 	for cc in wanted_cells():
+		if pending.size() >= 1:
+			break                    # one cell in flight at a time
 		if not loaded.has(cc) and not pending.has(cc):
 			var p := WorldLayout.cell_path(cc)
 			if ResourceLoader.load_threaded_request(p) == OK:

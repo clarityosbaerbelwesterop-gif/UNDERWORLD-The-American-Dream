@@ -12,6 +12,7 @@ signal story_mission_started(id: String)
 signal story_mission_completed(id: String)
 
 const DATA := "res://Data/Missions/CH1_World_LA.json"
+const DATA_BY_CITY := {"LA": "res://Data/Missions/CH1_World_LA.json", "NY": "res://Data/Missions/CH2_World_NY.json"}
 const CIV := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
 const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
 const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb"
@@ -23,13 +24,17 @@ var manager: MissionManager
 var set_root: Node3D
 var _world: WorldRoot
 var _done_handled := false
+var _md_next_scene := ""
+## Tests switch this off: a chapter end would otherwise change the scene under them.
+var auto_chapter_switch := true
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_STORY_SABOTAGE").strip_edges() == "1"
 
 func _ready() -> void:
 	_world = WorldRoot.of(self)
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+	var path: String = DATA_BY_CITY.get(WorldLayout.city, DATA)
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if parsed is Dictionary:
 		missions = parsed.get("missions", [])
 	if _world == null:
@@ -101,6 +106,17 @@ func _physics_process(_delta: float) -> void:
 	if manager == null:
 		return
 	var obj := manager.current_objective()
+	if obj != null and manager.state == MissionManager.State.RUNNING and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
+		var v := _world.player.vehicle
+		if obj.has_meta(&"uw_require_in") and v != null and String(v.name) == String(obj.get_meta(&"uw_require_in")):
+			manager.debug_complete_current()
+			return
+		if obj.has_meta(&"uw_require_alt") and v is Aircraft and (v as Aircraft).altitude() > float(obj.get_meta(&"uw_require_alt")):
+			manager.debug_complete_current()
+			return
+		if obj.has_meta(&"uw_require_beyond_x") and _world.focus_position().x > float(obj.get_meta(&"uw_require_beyond_x")):
+			manager.debug_complete_current()
+			return
 	if obj != null and obj.has_meta(&"uw_wanted_clear") and manager.state == MissionManager.State.RUNNING:
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null and wanted.stars == 0 and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
@@ -120,6 +136,9 @@ func start(m: Dictionary) -> bool:
 	if marker != null:
 		marker.queue_free()
 		marker = null
+	var traffic := _world.get_node_or_null("Traffic") as TrafficSystem
+	if traffic != null:
+		traffic.suspended = bool(m.get("no_traffic", false))
 	set_root = Node3D.new()
 	set_root.name = "MissionSet_" + String(m["id"])
 	_world.add_child(set_root)
@@ -151,6 +170,9 @@ func start(m: Dictionary) -> bool:
 				od.set_meta(StringName("uw_" + k), o[k])
 		if bool(o.get("require_wanted_clear", false)):
 			od.set_meta(&"uw_wanted_clear", true)
+		for k in ["require_in", "require_alt", "require_beyond_x"]:
+			if o.has(k):
+				od.set_meta(StringName("uw_" + k), o[k])
 		objs.append(od)
 	md.objectives = objs
 	manager = MissionManager.new()
@@ -191,22 +213,31 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 		return
 	_done_handled = true
 	var id := String(current["id"])
+	_md_next_scene = String(current.get("next_scene", ""))
 	if not _world.story_done.has(id):
 		_world.story_done.append(id)
 	if cash > 0:
 		_world.add_cash(cash, id)
 	else:
 		_world.save()
-	_world.show_notice("MISSION PASSED", 4.0)
+	_world.show_notice("CHAPTER 1 COMPLETE - NEXT: NEW YORK" if bool(current.get("chapter_end", false)) else "MISSION PASSED", 5.0)
+	var traffic := _world.get_node_or_null("Traffic") as TrafficSystem
+	if traffic != null:
+		traffic.suspended = false
 	story_mission_completed.emit(id)
 	var old := set_root
 	current = {}
 	manager = null
 	set_root = null
+	var next_scene := String(_md_next_scene)
 	await get_tree().create_timer(4.0).timeout
+	if next_scene != "" and not OS.get_cmdline_user_args().has("--no-chapter-switch") and auto_chapter_switch:
+		get_tree().change_scene_to_file(next_scene)    # chapter hand-over (M05 Wings -> New York)
+		return
 	if old != null and is_instance_valid(old):
 		for n in old.get_children():
 			if n is Vehicle and _world.player != null and _world.player.vehicle == n:
+				n.remove_from_group(&"mission_car")   # no longer this mission's car (next mission resolves its own)
 				n.reparent(_world.vehicles_root)   # keep the car the player is sitting in
 		old.queue_free()
 	_refresh_marker()
@@ -236,6 +267,12 @@ func _build(e: Dictionary) -> void:
 				if bool(e.get("mission_car", false)):
 					car.add_to_group(&"mission_car")
 				set_root.add_child(car)
+		"plane":
+			var plane := Aircraft.new()
+			plane.name = String(e["name"])
+			plane.position = pos
+			plane.rotation.y = float(e.get("rot", 0.0))
+			set_root.add_child(plane)
 		"npc":
 			var hostile := bool(e.get("hostile", false))
 			var npc := (load(GUNMAN if hostile else CIV) as PackedScene).instantiate() as NPCController

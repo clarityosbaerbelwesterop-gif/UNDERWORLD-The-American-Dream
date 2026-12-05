@@ -9,8 +9,23 @@
 class_name WorldLayout
 extends RefCounted
 
-const DATA_PATH := "res://Data/World/LA_EastHollow.json"
+const DATA_PATH := "res://Data/World/LA_EastHollow.json"     # LA (default city)
 const CELL_DIR := "res://Scenes/World/LA/"
+## T-OW-04: the same grid hosts more than one city. WorldRoot sets the city before any system
+## reads the layout; paths, zones and the JSON cache follow it.
+static var city := "LA"
+const CITY_DATA := {"LA": "res://Data/World/LA_EastHollow.json", "NY": "res://Data/World/NY_Brooklyn.json"}
+
+static func set_city(c: String) -> void:
+	if c != city:
+		city = c
+		_data = {}
+
+static func data_path() -> String:
+	return CITY_DATA.get(city, DATA_PATH)
+
+static func cell_dir() -> String:
+	return "res://Scenes/World/%s/" % city
 const ORIGIN := -336.0            # x/z of road 0
 const PITCH := 84.0               # road to road
 const ROADS := 9                  # roads per axis
@@ -29,6 +44,16 @@ const MAX_XZ := ORIGIN + PITCH * (ROADS - 1) + ROAD_HALF + SIDEWALK
 ## San Ardo hills behind it), Harbor industrial to the south, Downtown towers in the east,
 ## East Hollow (mixed commercial / residential) in between.
 static func zone(bx: int, bz: int) -> String:
+	if city == "NY":
+		# fictional Brooklyn: brownstone rows (north), Flatbush mixed, bank / tenement core (east),
+		# the waterfront yards (south)
+		if bz <= 1:
+			return "park_slope"
+		if bz >= 6:
+			return "waterfront"
+		if bx >= 6 and bz <= 4:
+			return "bk_downtown"
+		return "flatbush"
 	if bz <= 1:
 		return "crestmont"
 	if bz >= 6:
@@ -55,7 +80,7 @@ static func cell_center(c: Vector2i) -> Vector3:
 	return Vector3(ORIGIN + (c.x + 0.5) * CELL_SIZE, 0.0, ORIGIN + (c.y + 0.5) * CELL_SIZE)
 
 static func cell_path(c: Vector2i) -> String:
-	return CELL_DIR + "Cell_%d_%d.tscn" % [c.x, c.y]
+	return cell_dir() + "Cell_%d_%d.tscn" % [c.x, c.y]
 
 static func in_district(pos: Vector3, margin := 0.0) -> bool:
 	return pos.x > MIN_XZ - margin and pos.x < MAX_XZ + margin and pos.z > MIN_XZ - margin and pos.z < MAX_XZ + margin
@@ -110,8 +135,8 @@ static var _data: Dictionary = {}
 
 ## The builder's JSON (buildings, props, parking, anchors, side jobs). Cached.
 static func data() -> Dictionary:
-	if _data.is_empty() and FileAccess.file_exists(DATA_PATH):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	if _data.is_empty() and FileAccess.file_exists(data_path()):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(data_path()))
 		if parsed is Dictionary:
 			_data = parsed
 	return _data

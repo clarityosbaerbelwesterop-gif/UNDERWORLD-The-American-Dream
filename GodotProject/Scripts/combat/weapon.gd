@@ -112,22 +112,24 @@ func _apply_data() -> void:
 		model = data.scene.instantiate() as Node3D
 		model.name = "Model"
 		add_child(model)
-		muzzle = _find(model, "SOCKET_Muzzle") as Node3D
-		_flash = _find(model, "PT_MuzzleFlash") as Node3D
-		magazine = _find(model, "Magazine") as Node3D
-		slide = _find(model, "Slide") as Node3D
-		grip = _find(model, "SOCKET_Grip") as Node3D
+		muzzle = _find_name(model, "SOCKET_Muzzle") as Node3D
+		_flash = _find_name(model, "PT_MuzzleFlash") as Node3D
+		magazine = _find_name(model, "Magazine") as Node3D
+		slide = _find_name(model, "Slide") as Node3D
+		grip = _find_name(model, "SOCKET_Grip") as Node3D
 		model_player = _find_class(model, "AnimationPlayer") as AnimationPlayer
 		# T-WPN-02: the imported glb ships its UCX hull as a StaticBody3D on layer 1 (World);
 		# SHOT_MASK includes World, so a held weapon would eat its own shots. A held weapon is
 		# a pure visual - hits resolve on the targets' hitboxes. Drop the collision.
-		var ucx: Array[Node] = []
-		_find_prefix(model, "UCX_", ucx)
-		for body in ucx:
-			var par := body.get_parent()
-			if par != null:
-				par.remove_child(body)
-			body.queue_free()
+		# Negative control UW_WEAPON_SABOTAGE=ucx keeps it -> the collision check goes red.
+		if Weapon.sabotage_mode() != "ucx":
+			var ucx: Array[Node] = []
+			_find_prefix(model, "UCX_", ucx)
+			for body in ucx:
+				var par := body.get_parent()
+				if par != null:
+					par.remove_child(body)
+				body.queue_free()
 	ammo = data.magazine_size
 	reserve = data.reserve_ammo
 	is_reloading = false
@@ -145,6 +147,14 @@ func _find(n: Node, nm: String) -> Node:
 		if r != null:
 			return r
 	return null
+
+## Named-node lookup. Negative control UW_WEAPON_SABOTAGE=lookup (debug builds) searches only
+## the direct children - the pre-T-WPN-02 behaviour - so Magazine/Slide/SOCKET_* under
+## WeaponRig are not found and the setup checks go red.
+func _find_name(n: Node, nm: String) -> Node:
+	if Weapon.sabotage_mode() == "lookup":
+		return n.get_node_or_null(nm)
+	return _find(n, nm)
 
 func _find_prefix(n: Node, prefix: String, acc: Array[Node]) -> void:
 	if String(n.name).begins_with(prefix):
@@ -165,6 +175,10 @@ func _find_class(n: Node, cls: String) -> Node:
 ## (weapon-grammar glbs do, PT_ stand-ins don't) - model anim stays in lockstep with gameplay.
 func _play_model_clip(suffix: String) -> void:
 	if model_player == null or data == null:
+		return
+	# Negative control UW_WEAPON_SABOTAGE=clips (debug builds): the model's own clip is not
+	# played -> the test_model_clips checks go red.
+	if Weapon.sabotage_mode() == "clips":
 		return
 	var clip := "A_%s_%s" % [data.id, suffix]
 	if model_player.has_animation(clip):

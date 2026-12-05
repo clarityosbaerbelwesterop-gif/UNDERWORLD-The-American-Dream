@@ -2,6 +2,9 @@
 # Run via Tests/run_gameplay_tests.sh (fixed 60 fps). Uses the PT_PlayerTestRange shooting lane:
 #   player spawn (25.5, 0, 0); Target_10m (27, 0, -10); Target_35m (24, 0, -35); Backstop z = -38.5.
 # Input is simulated on the real actions (fire, aim, reload, sprint, move_*).
+# Negative control: UW_WEAPON_SABOTAGE=lookup|ucx|clips (debug builds only, see weapon.gd) breaks
+# exactly the T-WPN-02 behaviours (recursive socket lookup / UCX collision strip / model clips)
+# -> the suite must FAIL with rc=1 and the corresponding new check red; a normal run stays PASS.
 extends SceneTree
 
 const TEST_RANGE := "res://Scenes/Test/PT_PlayerTestRange.tscn"

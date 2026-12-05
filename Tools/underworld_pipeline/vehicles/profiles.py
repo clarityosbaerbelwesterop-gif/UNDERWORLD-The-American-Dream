@@ -191,16 +191,19 @@ def build_from_profile(name, repo_root):
     # (T-VEH-04: grille / head / tail lights are real trim units now, see body_hero.trim_details)
 
     # Panels
+    # T-VEH-05: hood / trunk lids sampled from the body top (flush; the boxes read as slabs)
     if P.get("hood"):
-        (c, s, tilt) = P["hood"]
+        (c, s_, tilt) = P["hood"]
         bm = bmesh.new()
-        BV._add_box(bm, c, s, rot=(math.radians(tilt), 0, 0), bevel=0.014, segs=2)
-        BV._make_obj(bm, "Hood", root, m_paint, origin_world=(c[0], c[1] + s[1] / 2, c[2] + 0.03))
+        BH.lid_skin(bm, rings, c[0] - s_[0] / 2, c[0] + s_[0] / 2, c[1] - s_[1] / 2, c[1] + s_[1] / 2)
+        hy = c[1] + s_[1] / 2
+        BV._make_obj(bm, "Hood", root, m_paint, origin_world=(c[0], hy, BH.top_z(rings, hy, 0.0)))
     if P.get("trunk"):
-        (c, s, tilt) = P["trunk"]
+        (c, s_, tilt) = P["trunk"]
         bm = bmesh.new()
-        BV._add_box(bm, c, s, rot=(math.radians(tilt), 0, 0), bevel=0.014, segs=2)
-        BV._make_obj(bm, "Trunk", root, m_paint, origin_world=(c[0], c[1] - s[1] / 2, c[2] + 0.02))
+        BH.lid_skin(bm, rings, c[0] - s_[0] / 2, c[0] + s_[0] / 2, c[1] - s_[1] / 2, c[1] + s_[1] / 2)
+        ty = c[1] - s_[1] / 2
+        BV._make_obj(bm, "Trunk", root, m_paint, origin_world=(c[0], ty, BH.top_z(rings, ty, 0.0)))
     for bname, yb, zb in (("Bumper_F", y0 + 0.10, st[0][3] + 0.10), ("Bumper_R", y1 - 0.10, st[-1][3] + 0.10)):
         bm = bmesh.new()
         BV._add_box(bm, (0.0, yb, zb), (st[1][1] * 1.9, 0.22, 0.21), bevel=0.035, segs=2)
@@ -288,6 +291,9 @@ def build_from_profile(name, repo_root):
             mats.append(m)
         idx[key] = mats.index(m)
     BH.trim_details(bm, P, rings, idx)
+    if m_paint not in mats:
+        mats.append(m_paint)
+    BH.pillars(bm, P, mats.index(m_paint))
     if bm.faces:
         # 'Frame' is an allowed functional name (TD-005): light bar, racks, scoops ride on it
         fr = BV._make_obj(bm, "Frame", root, mats[0], subsurf=0)

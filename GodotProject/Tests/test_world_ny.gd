@@ -34,6 +34,126 @@ func _put(w: WorldRoot, p: Vector3) -> void:
 		w.player.global_position = p + Vector3(0, 0.3, 0)
 		w.player.velocity = Vector3.ZERO
 
+func _kill_group(w: WorldRoot, g: StringName) -> int:
+	var n := 0
+	for f in get_nodes_in_group(g):
+		var hp := f.get_node_or_null("Health") as DamageReceiver
+		if hp != null and not hp.is_dead:
+			var info := DamageInfo.new()
+			info.amount = 999.0
+			info.base_damage = 999.0
+			info.source = w.player
+			hp.apply_damage(info)
+			n += 1
+	return n
+
+func _start(w: WorldRoot, story: StoryMissions, id: String) -> bool:
+	await _wait_until(func(): return String(story.next_mission().get("id", "")) == id and story.marker != null, 8.0)
+	if story.marker == null:
+		return false
+	_put(w, story.marker.global_position)
+	return await _wait_until(func(): return story.is_active() and story.manager != null and story.manager.state == MissionManager.State.RUNNING, 4.0)
+
+func _obj(story: StoryMissions) -> String:
+	return story.manager.objective_text() if story.manager != null else ""
+
+## Puts the car on the nearest N-S road lane next to the player (never inside a block).
+func _car_beside(w: WorldRoot, car: Vehicle) -> void:
+	var p := w.player.global_position
+	var rx := WorldLayout.ORIGIN + roundf((p.x - WorldLayout.ORIGIN) / WorldLayout.PITCH) * WorldLayout.PITCH
+	car.global_transform = Transform3D(Basis.IDENTITY, Vector3(rx + (3.6 if p.x > rx else -3.6), 0.6, p.z))   # kerb side: exit socket within reach
+	car.linear_velocity = Vector3.ZERO
+	car.angular_velocity = Vector3.ZERO
+
+func _exit_car(w: WorldRoot) -> void:
+	var v := w.player.vehicle as Vehicle
+	if v == null:
+		return
+	# park in the middle of an open intersection: a blocked exit socket refuses the exit
+	v.global_transform = Transform3D(Basis.IDENTITY, WorldLayout.node_pos(4, 4) + Vector3(0, 0.6, 0))
+	v.linear_velocity = Vector3.ZERO
+	v.angular_velocity = Vector3.ZERO
+	await seconds(1.5)
+	v.request_exit()
+	var out := await _wait_until(func(): return w.player.vehicle == null, 6.0)
+	check(out, "Jason gets out of the car")
+	await seconds(0.6)
+
+func _story_run(w: WorldRoot, story: StoryMissions, cab: Vehicle) -> void:
+	# M07
+	await _exit_car(w)
+	check(await _start(w, story, "M07_Brooklyn"), "M07 Brooklyn starts on the Flatbush corner")
+	_put(w, Vector3(-76.0, 0.0, -73.5))
+	await _wait_until(func(): return _obj(story).begins_with("Hit the stash"), 14.0)
+	check(_obj(story).begins_with("Hit the stash"), "Dre points at the rival stash: '%s'" % _obj(story))
+	var guards := get_nodes_in_group(&"stash")
+	check(guards.size() == 3 and guards.all(func(g): return (g as Node3D).visible and (not (g is MissionEnemy) or (g as MissionEnemy).active)),
+		"three awake stash guards (%d)" % guards.size())
+	_kill_group(w, &"stash")
+	await _wait_until(func(): return _obj(story).begins_with("Grab the product"), 5.0)
+	var brick := story.set_root.get_node("Pickup_Brick") as CarriedItem
+	_put(w, brick.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return brick.is_carried(), 3.0)
+	cab.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), w.player.global_position + Vector3(0, 0.6, -3.5))
+	cab.linear_velocity = Vector3.ZERO
+	await seconds(1.0)
+	cab.enter(w.player)
+	await _wait_until(func(): return brick.is_loaded(), 6.0)
+	_put(w, Vector3(245.0, 0.0, 20.0))
+	await seconds(3.0)
+	var ok := await _wait_until(func(): return w.story_done.has("M07_Brooklyn"), 16.0)
+	check(ok, "M07 passed: stash hit and sold (cash %d)" % w.cash)
+	# M08
+	await seconds(5.0)
+	await _exit_car(w)
+	check(await _start(w, story, "M08_Production"), "M08 Production starts at the room")
+	var sup := story.set_root.get_node("Pickup_Supplies") as CarriedItem
+	_put(w, sup.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return sup.is_carried(), 3.0)
+	check(sup.is_carried(), "Jason carries the supplies (obj '%s', in car %s)" % [_obj(story), str(w.player.vehicle)])
+	_car_beside(w, cab)
+	await seconds(1.0)
+	cab.enter(w.player)
+	await _wait_until(func(): return sup.is_loaded(), 6.0)
+	check(sup.is_loaded(), "the supplies ride in the cab")
+	_put(w, Vector3(-293.0, 0.0, 170.0))
+	ok = await _wait_until(func(): return w.story_done.has("M08_Production"), 18.0)
+	check(ok, "M08 passed: the Kings cook for Jason, 80/20")
+	# M09
+	await seconds(5.0)
+	await _exit_car(w)
+	check(await _start(w, story, "M09_BankJob"), "M09 The Bank Job starts on Fulton")
+	_put(w, Vector3(197.0, 0.0, -90.5))
+	await _wait_until(func(): return _obj(story).begins_with("Grab the cash"), 14.0)
+	var cash := story.set_root.get_node("Pickup_Cash") as CarriedItem
+	_put(w, cash.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _obj(story).begins_with("Police"), 4.0)
+	var cops := get_nodes_in_group(&"heist_cops")
+	check(cops.size() == 5, "five officers respond (%d)" % cops.size())
+	var crew_b := story.set_root.get_node_or_null("Crew_B")
+	var crew_c := story.set_root.get_node_or_null("Crew_C")
+	var crew_a := story.set_root.get_node_or_null("Crew_A")
+	check(crew_b != null and (crew_b.get_node("Health") as DamageReceiver).is_dead and (crew_c.get_node("Health") as DamageReceiver).is_dead
+		and not (crew_a.get_node("Health") as DamageReceiver).is_dead, "two of the crew die, one survives (canon)")
+	_kill_group(w, &"heist_cops")
+	await _wait_until(func(): return _obj(story).begins_with("Get to the getaway"), 6.0)
+	var gc := story.set_root.get_node("Car_Getaway") as Vehicle
+	_put(w, gc.global_position + Vector3(0, 0, 2.6))
+	await seconds(0.6)
+	gc.enter(w.player)
+	var wanted := w.get_node("Wanted") as WantedSystem
+	await _wait_until(func(): return wanted.stars >= 4, 6.0)
+	check(wanted.stars == 4, "Jason is a wanted man: %d stars" % wanted.stars)
+	_put(w, WorldLayout.node_pos(0, 0) + Vector3(12, 0, 12))
+	ok = await _wait_until(func(): return w.story_done.has("M09_BankJob"), wanted.evade_time() + 45.0)
+	check(ok, "M09 passed: escaped with the money (cash %d)" % w.cash)
+
 func _run() -> void:
 	print("[GPTEST] == Brooklyn + taxi + M06 (T-OW-04)")
 	var w := (load("res://Scenes/World/NY_World.tscn") as PackedScene).instantiate() as WorldRoot
@@ -99,6 +219,9 @@ func _run() -> void:
 	await _wait_until(func(): return not jobs.is_active(), 3.0)
 	check(w.completed_jobs.has(String(tj["id"])) and w.cash >= cash0 + int(tj["fares"]) * int(tj["fare_reward"]),
 		"the shift is complete: $%d earned" % (w.cash - cash0))
+	# --- M07 Brooklyn, M08 Production, M09 The Bank Job ----------------------------------------------
+	var cab2 := cab
+	await _story_run(w, story, cab2)
 	w.queue_free()
 	await seconds(0.5)
 	WorldLayout.set_city("LA")

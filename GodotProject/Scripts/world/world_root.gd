@@ -1,0 +1,71 @@
+# UNDERWORLD - open-world root (T-OW-01): the player's cash, the world save slot and access to
+# the systems (streamer, traffic, pedestrians, wanted, side jobs, barks) for each other and the HUD.
+class_name WorldRoot
+extends Node3D
+
+signal cash_changed(cash: int, delta: int, reason: String)
+signal notice(text: String, seconds: float)
+
+const SAVE_SLOT := "world_la"
+@export var save_slot := SAVE_SLOT
+## T-OW-04: "LA" or "NY" - selects the WorldLayout city (paths, zones, data).
+@export var city := "LA"
+var cash := 0
+var completed_jobs: PackedStringArray = []
+## Story missions finished in the world (T-OW-02) - also written by GameBoot after a level mission.
+var story_done: PackedStringArray = []
+var player: PlayerController
+var vehicles_root: Node3D
+
+static func of(n: Node) -> WorldRoot:
+	return n.get_tree().get_first_node_in_group(&"world_root") as WorldRoot if n != null and n.is_inside_tree() else null
+
+func _enter_tree() -> void:
+	add_to_group(&"world_root")
+	WorldLayout.set_city(city)
+	# children (streamer, traffic, ...) run _ready before this node: everything they reach for
+	# through WorldRoot must exist from _enter_tree on
+	player = get_node_or_null("Player") as PlayerController
+	if vehicles_root == null:
+		vehicles_root = Node3D.new()
+		vehicles_root.name = "Vehicles"
+		add_child(vehicles_root)
+	# T-OW-09: Wasted / Busted - created here so the built world roots need no rebuild for it
+	if get_node_or_null("Respawn") == null:
+		var rs := RespawnSystem.new()
+		rs.name = "Respawn"
+		add_child(rs)
+
+func _ready() -> void:
+	var car := get_node_or_null("PlayerCar")
+	if car != null:
+		car.add_to_group(&"player_owned")
+	var d := SaveGame.read(save_slot) if save_slot != "" and not OS.get_cmdline_user_args().has("--new-game") else {}
+	if not d.is_empty() and String(d.get("kind", "")).begins_with("world_"):
+		cash = int(d.get("cash", 0))
+		completed_jobs = PackedStringArray(d.get("jobs", []))
+		story_done = PackedStringArray(d.get("story", []))
+		if player != null and d.has("player"):
+			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
+
+func add_cash(amount: int, reason: String) -> void:
+	cash = maxi(0, cash + amount)
+	cash_changed.emit(cash, amount, reason)
+	save()
+
+func focus_position() -> Vector3:
+	if player == null:
+		return Vector3.ZERO
+	return player.vehicle.global_position if player.vehicle != null else player.global_position
+
+func show_notice(text: String, seconds := 3.0) -> void:
+	notice.emit(text, seconds)
+
+func save() -> void:
+	if save_slot == "" or player == null:
+		return
+	SaveGame.write(save_slot, {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
+		"player": SaveGame.vec3_to_json(focus_position())})
+
+func system(name: String) -> Node:
+	return get_node_or_null(name)

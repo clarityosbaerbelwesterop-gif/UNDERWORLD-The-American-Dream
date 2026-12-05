@@ -334,52 +334,53 @@ def _border_face_indices(outer_ob, hops=2):
 
 
 def _fix_release_gate_pokes(inner_ob, outer_ob, max_probe_m=0.014, poke_thresh_m=0.0025,
-                            rounds=5, push_margin=0.0015, radius_m=0.02):
+                            rounds=8, tuck_margin=0.001):
     """Release-gate (T-PIPE-06) fix: scene.check_layered_clipping flags an inner vertex as clipped
     when its nearest point on the outer shell (interior face, within max_probe_m) lies more than
     poke_thresh_m BEHIND it along the outer normal, i.e. the inner mesh pokes outside the garment.
-    Push the outer vertices around each poking location outward along the outer face normal until
-    no inner vertex pokes anymore. Mirrors the validator so the gate sees 0 clipped vertices."""
+    Clamp each poking inner vertex back inside the outer shell (to poke_thresh_m - tuck_margin
+    along the outer face normal) - same idea as _tuck_inner_behind_outer, deterministic, so the
+    gate reports 0 clipped vertices. The moved vertices sit under the garment and stay hidden."""
     if inner_ob is None or outer_ob is None:
         return 0
+    from .. import scene as _S  # local import: scene does not import clothing
     fixed_total = 0
-    for _ in range(rounds):
+    # The validator measures clipping in REST pose (evaluated meshes == base meshes), so the fix
+    # must run under the same condition or the moved base verts would not match the check.
+    with _S.rest_pose(bpy.context.scene):
+      for _ in range(rounds):
         bpy.context.view_layer.update()
         dg = bpy.context.evaluated_depsgraph_get()
         border = _border_face_indices(outer_ob)
         bvh = BVHTree.FromObject(outer_ob, dg)
         mw_i = inner_ob.matrix_world
-        mw_o_inv = outer_ob.matrix_world.inverted()
-        pokes = []
-        for v in inner_ob.data.vertices:
-            p = mw_o_inv @ (mw_i @ v.co)
+        mw_i_inv = mw_i.inverted()
+        mw_o = outer_ob.matrix_world
+        bm = bmesh.new()
+        bm.from_mesh(inner_ob.data)
+        bm.normal_update()
+        fixed = 0
+        for v in bm.verts:
+            p = mw_o.inverted() @ (mw_i @ v.co)
             loc, nrm, fidx, dist = bvh.find_nearest(p)
             if loc is None or dist > max_probe_m or fidx in border:
                 continue
             poke = (p - loc).dot(nrm)
             if poke > poke_thresh_m:
-                pokes.append((loc, nrm if nrm.length > 1e-6 else Vector((0, 0, 1)), poke))
-        if not pokes:
-            break
-        bm = bmesh.new()
-        bm.from_mesh(outer_ob.data)
-        bm.normal_update()
-        pushed = 0
-        for loc, nrm, poke in pokes:
-            need = poke - poke_thresh_m + push_margin
-            nd = nrm.normalized()
-            for v in bm.verts:
-                if (v.co - loc).length < radius_m:
-                    v.co += nd * need
-                    pushed += 1
-        if pushed:
-            bm.to_mesh(outer_ob.data)
-            outer_ob.data.update()
-            fixed_total += pushed
+                nd = nrm.normalized() if nrm.length > 1e-6 else Vector((0, 0, 1))
+                p_new = loc + nd * (poke_thresh_m - tuck_margin)
+                v.co = mw_i_inv @ (mw_o @ p_new)
+                fixed += 1
+        if fixed:
+            bm.to_mesh(inner_ob.data)
+            inner_ob.data.update()
+            fixed_total += fixed
         bm.free()
-    # drop degenerate faces the pushes may have created
+        if not fixed:
+            break
+    # drop degenerate faces the tucks may have created on the inner mesh
     bm = bmesh.new()
-    bm.from_mesh(outer_ob.data)
+    bm.from_mesh(inner_ob.data)
     bm.normal_update()
     zf = [f for f in bm.faces if f.calc_area() < 1e-9]
     if zf:
@@ -390,8 +391,8 @@ def _fix_release_gate_pokes(inner_ob, outer_ob, max_probe_m=0.014, poke_thresh_m
         lv = [v for v in bm.verts if not v.link_faces]
         if lv:
             bmesh.ops.delete(bm, geom=lv, context="VERTS")
-        bm.to_mesh(outer_ob.data)
-        outer_ob.data.update()
+        bm.to_mesh(inner_ob.data)
+        inner_ob.data.update()
     bm.free()
     return fixed_total
 

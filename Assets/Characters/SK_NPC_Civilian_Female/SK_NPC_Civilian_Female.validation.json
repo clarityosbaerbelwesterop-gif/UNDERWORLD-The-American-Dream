@@ -1,24 +1,255 @@
 {
   "tool": "underworld_pipeline",
   "version": "1.0.0",
-  "blender": "5.0.1",
-  "timestamp": "2026-11-22T21:03:29+00:00",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T10:35:07+01:00",
   "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [],
+    "lods": [
+      {
+        "object": "SK_NPC_Civilian_Female_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Body",
+            "level": 0,
+            "triangles": 11756
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 5878
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 2350
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 940
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 54
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 95
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 38
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 15
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 184
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 73
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_TShirt",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_TShirt",
+            "level": 0,
+            "triangles": 2328
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_TShirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1163
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_TShirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 465
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 185
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Jeans",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Jeans",
+            "level": 0,
+            "triangles": 1786
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Jeans_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 892
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Jeans_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 357
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Jeans_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 141
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Boots",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Boots",
+            "level": 0,
+            "triangles": 1488
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Boots_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 744
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Boots_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 296
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Boots_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 118
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civilian_Female_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Hair",
+            "level": 0,
+            "triangles": 2076
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1037
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 414
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 166
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "none",
       "generated": [],
       "existing": []
     },
+    "foot_slide": {
+      "report": "/tmp/lanes/l4/Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.glb",
-      "bytes": 5436956
+      "bytes": 6001368
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female_preview_front.png",
@@ -34,50 +265,6 @@
     "verify": {
       "glb": {
         "nodes": [
-          "Head",
-          "Neck",
-          "LeftThumbDistal",
-          "LeftThumbProximal",
-          "LeftThumbMetacarpal",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftHand",
-          "LeftLowerArm",
-          "LeftUpperArm",
-          "LeftShoulder",
-          "RightThumbDistal",
-          "RightThumbProximal",
-          "RightThumbMetacarpal",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "SOCKET_RightHand_Weapon",
-          "RightHand",
-          "RightLowerArm",
-          "RightUpperArm",
-          "RightShoulder",
-          "UpperChest",
-          "Chest",
-          "Spine",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -86,38 +273,318 @@
           "RightFoot",
           "RightLowerLeg",
           "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
           "Hips",
           "Root",
           "SK_NPC_Civilian_Female_Body",
+          "SK_NPC_Civilian_Female_Body_LOD1",
+          "SK_NPC_Civilian_Female_Body_LOD2",
+          "SK_NPC_Civilian_Female_Body_LOD3",
           "SK_NPC_Civilian_Female_Boots",
+          "SK_NPC_Civilian_Female_Boots_LOD1",
+          "SK_NPC_Civilian_Female_Boots_LOD2",
+          "SK_NPC_Civilian_Female_Boots_LOD3",
           "SK_NPC_Civilian_Female_Eyebrows",
-          "SK_NPC_Civilian_Female_Eyelashes_L",
-          "SK_NPC_Civilian_Female_Eyelashes_R",
+          "SK_NPC_Civilian_Female_Eyebrows_LOD1",
+          "SK_NPC_Civilian_Female_Eyebrows_LOD2",
+          "SK_NPC_Civilian_Female_Eyebrows_LOD3",
+          "SK_NPC_Civilian_Female_Eyelashes",
+          "SK_NPC_Civilian_Female_Eyelashes_LOD1",
+          "SK_NPC_Civilian_Female_Eyelashes_LOD2",
+          "SK_NPC_Civilian_Female_Eyelashes_LOD3",
           "SK_NPC_Civilian_Female_Eyes",
+          "SK_NPC_Civilian_Female_Eyes_LOD1",
+          "SK_NPC_Civilian_Female_Eyes_LOD2",
+          "SK_NPC_Civilian_Female_Eyes_LOD3",
           "SK_NPC_Civilian_Female_Hair",
+          "SK_NPC_Civilian_Female_Hair_LOD1",
+          "SK_NPC_Civilian_Female_Hair_LOD2",
+          "SK_NPC_Civilian_Female_Hair_LOD3",
           "SK_NPC_Civilian_Female_Jeans",
+          "SK_NPC_Civilian_Female_Jeans_LOD1",
+          "SK_NPC_Civilian_Female_Jeans_LOD2",
+          "SK_NPC_Civilian_Female_Jeans_LOD3",
           "SK_NPC_Civilian_Female_TShirt",
+          "SK_NPC_Civilian_Female_TShirt_LOD1",
+          "SK_NPC_Civilian_Female_TShirt_LOD2",
+          "SK_NPC_Civilian_Female_TShirt_LOD3",
           "Armature",
           "SK_NPC_Civilian_Female"
         ],
         "node_extras": {
+          "SK_NPC_Civilian_Female_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Boots": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Boots_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Boots_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Boots_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
           "SK_NPC_Civilian_Female_Eyebrows": {
-            "uw_allow_uv_overlap": true
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
           },
-          "SK_NPC_Civilian_Female_Eyelashes_L": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Civilian_Female_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
           },
-          "SK_NPC_Civilian_Female_Eyelashes_R": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Civilian_Female_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Civilian_Female_Hair": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Jeans_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Jeans_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Jeans_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_TShirt_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_TShirt_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Civilian_Female": {
             "uw_character_spec": "Config/Characters/SK_NPC_Civilian_Female.json"
           }
         },
-        "meshes": 9,
+        "meshes": 32,
         "materials": [
           "M_NPC_Civilian_Female_Skin",
           "M_NPC_Civilian_Female_Boots",
@@ -207,22 +674,45 @@
           "A_Humanoid_Sprint",
           "A_Humanoid_Walk"
         ],
-        "asset_generator": "Khronos glTF Blender I/O v5.0.21",
-        "bytes": 5436956
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 6001368
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Civilian_Female",
         "SK_NPC_Civilian_Female_Body",
+        "SK_NPC_Civilian_Female_Body_LOD1",
+        "SK_NPC_Civilian_Female_Body_LOD2",
+        "SK_NPC_Civilian_Female_Body_LOD3",
         "SK_NPC_Civilian_Female_Boots",
+        "SK_NPC_Civilian_Female_Boots_LOD1",
+        "SK_NPC_Civilian_Female_Boots_LOD2",
+        "SK_NPC_Civilian_Female_Boots_LOD3",
         "SK_NPC_Civilian_Female_Eyebrows",
-        "SK_NPC_Civilian_Female_Eyelashes_L",
-        "SK_NPC_Civilian_Female_Eyelashes_R",
+        "SK_NPC_Civilian_Female_Eyebrows_LOD1",
+        "SK_NPC_Civilian_Female_Eyebrows_LOD2",
+        "SK_NPC_Civilian_Female_Eyebrows_LOD3",
+        "SK_NPC_Civilian_Female_Eyelashes",
+        "SK_NPC_Civilian_Female_Eyelashes_LOD1",
+        "SK_NPC_Civilian_Female_Eyelashes_LOD2",
+        "SK_NPC_Civilian_Female_Eyelashes_LOD3",
         "SK_NPC_Civilian_Female_Eyes",
+        "SK_NPC_Civilian_Female_Eyes_LOD1",
+        "SK_NPC_Civilian_Female_Eyes_LOD2",
+        "SK_NPC_Civilian_Female_Eyes_LOD3",
         "SK_NPC_Civilian_Female_Hair",
+        "SK_NPC_Civilian_Female_Hair_LOD1",
+        "SK_NPC_Civilian_Female_Hair_LOD2",
+        "SK_NPC_Civilian_Female_Hair_LOD3",
         "SK_NPC_Civilian_Female_Jeans",
+        "SK_NPC_Civilian_Female_Jeans_LOD1",
+        "SK_NPC_Civilian_Female_Jeans_LOD2",
+        "SK_NPC_Civilian_Female_Jeans_LOD3",
         "SK_NPC_Civilian_Female_TShirt",
+        "SK_NPC_Civilian_Female_TShirt_LOD1",
+        "SK_NPC_Civilian_Female_TShirt_LOD2",
+        "SK_NPC_Civilian_Female_TShirt_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -266,25 +756,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_Female_Eyebrows",
-      "message": "1536 open boundary edges (mesh not closed)"
+      "message": "52 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civilian_Female_Eyelashes_L",
-      "message": "288 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civilian_Female_Eyelashes_R",
-      "message": "288 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Civilian_Female_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_Female_TShirt",
-      "message": "148 open boundary edges (mesh not closed)"
+      "message": "144 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -303,20 +787,14 @@
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_NONE",
-      "object": null,
-      "message": "no LOD ratios configured for Characters"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 10
+    "infos": 8
   },
-  "seconds": 92.37,
+  "seconds": 324.99,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -1,0 +1,930 @@
+{
+  "asset": "SK_NPC_Civilian_C",
+  "status": "READY FOR REVIEW",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "source_blend": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
+  "export_glb": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
+  "preview_png": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview.png",
+  "previews": {
+    "front": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_front.png",
+    "3q": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_3q.png",
+    "side": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_side.png",
+    "back": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_back.png",
+    "face": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_face.png",
+    "face_side": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_face_side.png",
+    "default": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview.png",
+    "aim": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_aim.png"
+  },
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.7885,
+      0.0,
+      -0.1031
+    ],
+    "max": [
+      0.7885,
+      1.6625,
+      0.229
+    ],
+    "size": [
+      1.577,
+      1.6625,
+      0.3321
+    ]
+  },
+  "triangles": {
+    "lod0": 20688,
+    "budget": 25000,
+    "per_lod_total": {
+      "LOD0": 20688,
+      "LOD1": 10339,
+      "LOD2": 4129,
+      "LOD3": 1651
+    }
+  },
+  "lods": [
+    {
+      "object": "SK_NPC_Civilian_C_Body",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Body",
+          "level": 0,
+          "triangles": 11752
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 5876
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 2349
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 940
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Eyes",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 95
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 38
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 184
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_TShirt",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_TShirt",
+          "level": 0,
+          "triangles": 2333
+        },
+        {
+          "name": "SK_NPC_Civilian_C_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1165
+        },
+        {
+          "name": "SK_NPC_Civilian_C_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 466
+        },
+        {
+          "name": "SK_NPC_Civilian_C_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 186
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Jeans",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Jeans",
+          "level": 0,
+          "triangles": 1791
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Jeans_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 894
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Jeans_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 357
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Jeans_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 143
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Boots",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Boots",
+          "level": 0,
+          "triangles": 1488
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Boots_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 744
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Boots_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 296
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Boots_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 118
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civilian_C_Hair",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_C_Hair",
+          "level": 0,
+          "triangles": 2076
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1037
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 414
+        },
+        {
+          "name": "SK_NPC_Civilian_C_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 166
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "none",
+    "generated": [],
+    "existing": []
+  },
+  "materials": [
+    "M_NPC_Civilian_C_Boots",
+    "M_NPC_Civilian_C_BrowsLashes",
+    "M_NPC_Civilian_C_Eyes",
+    "M_NPC_Civilian_C_Hair",
+    "M_NPC_Civilian_C_Jeans",
+    "M_NPC_Civilian_C_Skin",
+    "M_NPC_Civilian_C_TShirt"
+  ],
+  "textures": [
+    {
+      "image": "T_NPC_Civilian_C_Boots_D",
+      "material": "M_NPC_Civilian_C_Boots",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_j4hlg2w3/T_NPC_Civilian_C_Boots_D.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Boots_ORM",
+      "material": "M_NPC_Civilian_C_Boots",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_58b1e_sf/T_NPC_Civilian_C_Boots_ORM.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Boots_N",
+      "material": "M_NPC_Civilian_C_Boots",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_53nfimbg/T_NPC_Civilian_C_Boots_N.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_BrowsLashes_D",
+      "material": "M_NPC_Civilian_C_BrowsLashes",
+      "size": [
+        512,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_iqopgp59/T_NPC_Civilian_C_BrowsLashes_D.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Eyes_D",
+      "material": "M_NPC_Civilian_C_Eyes",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_z73_zov1/T_NPC_Civilian_C_Eyes_D.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Hair_D",
+      "material": "M_NPC_Civilian_C_Hair",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex__sx1w1gn/T_NPC_Civilian_C_Hair_D.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Hair_N",
+      "material": "M_NPC_Civilian_C_Hair",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_7ej_fizh/T_NPC_Civilian_C_Hair_N.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Jeans_D",
+      "material": "M_NPC_Civilian_C_Jeans",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_7rbbvq2x/T_NPC_Civilian_C_Jeans_D.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Jeans_ORM",
+      "material": "M_NPC_Civilian_C_Jeans",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_g81pkk9e/T_NPC_Civilian_C_Jeans_ORM.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Jeans_N",
+      "material": "M_NPC_Civilian_C_Jeans",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_vnf1bw_t/T_NPC_Civilian_C_Jeans_N.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Skin_D",
+      "material": "M_NPC_Civilian_C_Skin",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_85z36o31/T_NPC_Civilian_C_Skin_D.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Skin_ORM",
+      "material": "M_NPC_Civilian_C_Skin",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex__ofh9beq/T_NPC_Civilian_C_Skin_ORM.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_Skin_N",
+      "material": "M_NPC_Civilian_C_Skin",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_duk224lk/T_NPC_Civilian_C_Skin_N.png"
+    },
+    {
+      "image": "T_NPC_Civilian_C_TShirt_D",
+      "material": "M_NPC_Civilian_C_TShirt",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_u9nxrp6x/T_NPC_Civilian_C_TShirt_D.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_TShirt_ORM",
+      "material": "M_NPC_Civilian_C_TShirt",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_i9xhr92e/T_NPC_Civilian_C_TShirt_ORM.jpg"
+    },
+    {
+      "image": "T_NPC_Civilian_C_TShirt_N",
+      "material": "M_NPC_Civilian_C_TShirt",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_4yvdd9d2/T_NPC_Civilian_C_TShirt_N.png"
+    }
+  ],
+  "uv_overlap": {
+    "SK_NPC_Civilian_C_Body": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.3727
+    },
+    "SK_NPC_Civilian_C_Eyes": {
+      "overlap_fraction": 0.0029,
+      "uv_coverage": 0.897
+    },
+    "SK_NPC_Civilian_C_Eyebrows": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0596
+    },
+    "SK_NPC_Civilian_C_Eyelashes": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1407
+    },
+    "SK_NPC_Civilian_C_TShirt": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.3794
+    },
+    "SK_NPC_Civilian_C_Jeans": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.3303
+    },
+    "SK_NPC_Civilian_C_Boots": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.396
+    }
+  },
+  "texel_density": {
+    "SK_NPC_Civilian_C_Body": {
+      "texture_px": 1024,
+      "median_px_per_m": 674.2,
+      "p10_px_per_m": 454.6,
+      "p90_px_per_m": 1217.8
+    },
+    "SK_NPC_Civilian_C_Eyes": {
+      "texture_px": 512,
+      "median_px_per_m": 17250.4,
+      "p10_px_per_m": 7290.6,
+      "p90_px_per_m": 18713.4
+    },
+    "SK_NPC_Civilian_C_Eyebrows": {
+      "texture_px": 1024,
+      "median_px_per_m": 8713.4,
+      "p10_px_per_m": 5901.6,
+      "p90_px_per_m": 10848.8
+    },
+    "SK_NPC_Civilian_C_Eyelashes": {
+      "texture_px": 1024,
+      "median_px_per_m": 13794.1,
+      "p10_px_per_m": 12897.9,
+      "p90_px_per_m": 15123.6
+    },
+    "SK_NPC_Civilian_C_TShirt": {
+      "texture_px": 512,
+      "median_px_per_m": 437.0,
+      "p10_px_per_m": 343.5,
+      "p90_px_per_m": 522.3
+    },
+    "SK_NPC_Civilian_C_Jeans": {
+      "texture_px": 512,
+      "median_px_per_m": 329.5,
+      "p10_px_per_m": 295.8,
+      "p90_px_per_m": 345.4
+    },
+    "SK_NPC_Civilian_C_Boots": {
+      "texture_px": 512,
+      "median_px_per_m": 689.0,
+      "p10_px_per_m": 557.0,
+      "p90_px_per_m": 737.3
+    },
+    "SK_NPC_Civilian_C_Hair": {
+      "texture_px": 512,
+      "median_px_per_m": 807.5,
+      "p10_px_per_m": 380.1,
+      "p90_px_per_m": 17446.1
+    }
+  },
+  "clipping": [
+    {
+      "inner": "SK_NPC_Civilian_C_Body",
+      "outer": "SK_NPC_Civilian_C_TShirt",
+      "tested_vertices": 69,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
+    },
+    {
+      "inner": "SK_NPC_Civilian_C_Body",
+      "outer": "SK_NPC_Civilian_C_Jeans",
+      "tested_vertices": 0,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
+    },
+    {
+      "inner": "SK_NPC_Civilian_C_Body",
+      "outer": "SK_NPC_Civilian_C_Boots",
+      "tested_vertices": 0,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
+    }
+  ],
+  "armatures": {
+    "Armature": {
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "UpperChest",
+        "Neck",
+        "Head",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "LeftThumbMetacarpal",
+        "LeftThumbProximal",
+        "LeftThumbDistal",
+        "LeftIndexProximal",
+        "LeftIndexIntermediate",
+        "LeftIndexDistal",
+        "LeftMiddleProximal",
+        "LeftMiddleIntermediate",
+        "LeftMiddleDistal",
+        "LeftRingProximal",
+        "LeftRingIntermediate",
+        "LeftRingDistal",
+        "LeftLittleProximal",
+        "LeftLittleIntermediate",
+        "LeftLittleDistal",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand",
+        "RightThumbMetacarpal",
+        "RightThumbProximal",
+        "RightThumbDistal",
+        "RightIndexProximal",
+        "RightIndexIntermediate",
+        "RightIndexDistal",
+        "RightMiddleProximal",
+        "RightMiddleIntermediate",
+        "RightMiddleDistal",
+        "RightRingProximal",
+        "RightRingIntermediate",
+        "RightRingDistal",
+        "RightLittleProximal",
+        "RightLittleIntermediate",
+        "RightLittleDistal",
+        "LeftUpperLeg",
+        "LeftLowerLeg",
+        "LeftFoot",
+        "LeftToes",
+        "RightUpperLeg",
+        "RightLowerLeg",
+        "RightFoot",
+        "RightToes"
+      ],
+      "deform_bones": 53
+    }
+  },
+  "blendshapes": [],
+  "animations": [
+    {
+      "name": "A_Humanoid_Aim_Pistol_Idle",
+      "frame_start": 0.0,
+      "frame_end": 60.0,
+      "fps": 30.0,
+      "duration_s": 2.0,
+      "frames": 60,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Aim_Pistol_Walk_B",
+      "frame_start": 0.0,
+      "frame_end": 24.0,
+      "fps": 30.0,
+      "duration_s": 0.8,
+      "frames": 24,
+      "loop": true,
+      "speed_mps": 1.9,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Aim_Pistol_Walk_F",
+      "frame_start": 0.0,
+      "frame_end": 24.0,
+      "fps": 30.0,
+      "duration_s": 0.8,
+      "frames": 24,
+      "loop": true,
+      "speed_mps": 1.8,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Aim_Pistol_Walk_L",
+      "frame_start": 0.0,
+      "frame_end": 24.0,
+      "fps": 30.0,
+      "duration_s": 0.8,
+      "frames": 24,
+      "loop": true,
+      "speed_mps": 1.5,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Aim_Pistol_Walk_R",
+      "frame_start": 0.0,
+      "frame_end": 24.0,
+      "fps": 30.0,
+      "duration_s": 0.8,
+      "frames": 24,
+      "loop": true,
+      "speed_mps": 1.5,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Crouch_Idle",
+      "frame_start": 0.0,
+      "frame_end": 60.0,
+      "fps": 30.0,
+      "duration_s": 2.0,
+      "frames": 60,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Crouch_Walk",
+      "frame_start": 0.0,
+      "frame_end": 36.0,
+      "fps": 30.0,
+      "duration_s": 1.2,
+      "frames": 36,
+      "loop": true,
+      "speed_mps": 1.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Idle",
+      "frame_start": 0.0,
+      "frame_end": 60.0,
+      "fps": 30.0,
+      "duration_s": 2.0,
+      "frames": 60,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Jump_Air",
+      "frame_start": 0.0,
+      "frame_end": 20.0,
+      "fps": 30.0,
+      "duration_s": 0.6667,
+      "frames": 20,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Jump_Start",
+      "frame_start": 0.0,
+      "frame_end": 8.0,
+      "fps": 30.0,
+      "duration_s": 0.2667,
+      "frames": 8,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Land",
+      "frame_start": 0.0,
+      "frame_end": 9.0,
+      "fps": 30.0,
+      "duration_s": 0.3,
+      "frames": 9,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Reload_Pistol",
+      "frame_start": 0.0,
+      "frame_end": 48.0,
+      "fps": 30.0,
+      "duration_s": 1.6,
+      "frames": 48,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Run",
+      "frame_start": 0.0,
+      "frame_end": 20.0,
+      "fps": 30.0,
+      "duration_s": 0.6667,
+      "frames": 20,
+      "loop": true,
+      "speed_mps": 3.5,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Shoot_Pistol",
+      "frame_start": 0.0,
+      "frame_end": 8.0,
+      "fps": 30.0,
+      "duration_s": 0.2667,
+      "frames": 8,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Sprint",
+      "frame_start": 0.0,
+      "frame_end": 16.0,
+      "fps": 30.0,
+      "duration_s": 0.5333,
+      "frames": 16,
+      "loop": true,
+      "speed_mps": 5.8,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Humanoid_Walk",
+      "frame_start": 0.0,
+      "frame_end": 32.0,
+      "fps": 30.0,
+      "duration_s": 1.0667,
+      "frames": 32,
+      "loop": true,
+      "speed_mps": 1.35,
+      "slots": [
+        "OBArmature"
+      ]
+    }
+  ],
+  "sockets": {
+    "SOCKET_RightHand_Weapon": {
+      "parent": "Armature",
+      "parent_bone": "RightHand",
+      "position_godot": [
+        -0.2444,
+        0.7884,
+        0.0846
+      ]
+    }
+  },
+  "silhouette": null,
+  "nodes": [
+    "LeftToes",
+    "LeftFoot",
+    "LeftLowerLeg",
+    "LeftUpperLeg",
+    "RightToes",
+    "RightFoot",
+    "RightLowerLeg",
+    "RightUpperLeg",
+    "LeftIndexDistal",
+    "LeftIndexIntermediate",
+    "LeftIndexProximal",
+    "LeftLittleDistal",
+    "LeftLittleIntermediate",
+    "LeftLittleProximal",
+    "LeftMiddleDistal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleProximal",
+    "LeftRingDistal",
+    "LeftRingIntermediate",
+    "LeftRingProximal",
+    "LeftThumbDistal",
+    "LeftThumbProximal",
+    "LeftThumbMetacarpal",
+    "LeftHand",
+    "LeftLowerArm",
+    "LeftUpperArm",
+    "LeftShoulder",
+    "Head",
+    "Neck",
+    "RightIndexDistal",
+    "RightIndexIntermediate",
+    "RightIndexProximal",
+    "RightLittleDistal",
+    "RightLittleIntermediate",
+    "RightLittleProximal",
+    "RightMiddleDistal",
+    "RightMiddleIntermediate",
+    "RightMiddleProximal",
+    "RightRingDistal",
+    "RightRingIntermediate",
+    "RightRingProximal",
+    "RightThumbDistal",
+    "RightThumbProximal",
+    "RightThumbMetacarpal",
+    "SOCKET_RightHand_Weapon",
+    "RightHand",
+    "RightLowerArm",
+    "RightUpperArm",
+    "RightShoulder",
+    "UpperChest",
+    "Chest",
+    "Spine",
+    "Hips",
+    "Root",
+    "SK_NPC_Civilian_C_Body",
+    "SK_NPC_Civilian_C_Body_LOD1",
+    "SK_NPC_Civilian_C_Body_LOD2",
+    "SK_NPC_Civilian_C_Body_LOD3",
+    "SK_NPC_Civilian_C_Boots",
+    "SK_NPC_Civilian_C_Boots_LOD1",
+    "SK_NPC_Civilian_C_Boots_LOD2",
+    "SK_NPC_Civilian_C_Boots_LOD3",
+    "SK_NPC_Civilian_C_Eyebrows",
+    "SK_NPC_Civilian_C_Eyebrows_LOD1",
+    "SK_NPC_Civilian_C_Eyebrows_LOD2",
+    "SK_NPC_Civilian_C_Eyebrows_LOD3",
+    "SK_NPC_Civilian_C_Eyelashes",
+    "SK_NPC_Civilian_C_Eyelashes_LOD1",
+    "SK_NPC_Civilian_C_Eyelashes_LOD2",
+    "SK_NPC_Civilian_C_Eyelashes_LOD3",
+    "SK_NPC_Civilian_C_Eyes",
+    "SK_NPC_Civilian_C_Eyes_LOD1",
+    "SK_NPC_Civilian_C_Eyes_LOD2",
+    "SK_NPC_Civilian_C_Eyes_LOD3",
+    "SK_NPC_Civilian_C_Hair",
+    "SK_NPC_Civilian_C_Hair_LOD1",
+    "SK_NPC_Civilian_C_Hair_LOD2",
+    "SK_NPC_Civilian_C_Hair_LOD3",
+    "SK_NPC_Civilian_C_Jeans",
+    "SK_NPC_Civilian_C_Jeans_LOD1",
+    "SK_NPC_Civilian_C_Jeans_LOD2",
+    "SK_NPC_Civilian_C_Jeans_LOD3",
+    "SK_NPC_Civilian_C_TShirt",
+    "SK_NPC_Civilian_C_TShirt_LOD1",
+    "SK_NPC_Civilian_C_TShirt_LOD2",
+    "SK_NPC_Civilian_C_TShirt_LOD3",
+    "Armature",
+    "SK_NPC_Civilian_C"
+  ],
+  "glb_bytes": 6073040
+}

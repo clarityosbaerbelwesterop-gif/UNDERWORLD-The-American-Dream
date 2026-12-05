@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T10:18:42+01:00",
+  "timestamp": "2026-12-05T10:31:00+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cartel_A/SK_NPC_Cartel_A.blend",
@@ -130,25 +130,25 @@
           {
             "name": "SK_NPC_Cartel_A_TShirt",
             "level": 0,
-            "triangles": 2178
+            "triangles": 2176
           },
           {
             "name": "SK_NPC_Cartel_A_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1089
+            "triangles": 1088
           },
           {
             "name": "SK_NPC_Cartel_A_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 435
+            "triangles": 434
           },
           {
             "name": "SK_NPC_Cartel_A_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 173
+            "triangles": 174
           }
         ]
       },
@@ -214,7 +214,7 @@
           {
             "name": "SK_NPC_Cartel_A_Jacket",
             "level": 0,
-            "triangles": 2898
+            "triangles": 2897
           },
           {
             "name": "SK_NPC_Cartel_A_Jacket_LOD1",
@@ -226,7 +226,7 @@
             "name": "SK_NPC_Cartel_A_Jacket_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 578
+            "triangles": 579
           },
           {
             "name": "SK_NPC_Cartel_A_Jacket_LOD3",
@@ -305,7 +305,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cartel_A/SK_NPC_Cartel_A.glb",
-      "bytes": 7311696
+      "bytes": 7665372
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Cartel_A/SK_NPC_Cartel_A_preview_front.png",
@@ -797,7 +797,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7311696
+        "bytes": 7665372
       },
       "reimport_objects": [
         "Armature",
@@ -898,7 +898,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_A_TShirt",
-      "message": "174 open boundary edges (mesh not closed)"
+      "message": "176 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -910,7 +910,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_A_Jacket",
-      "message": "184 open boundary edges (mesh not closed)"
+      "message": "181 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -936,7 +936,7 @@
     "warnings": 0,
     "infos": 10
   },
-  "seconds": 166.11,
+  "seconds": 403.39,
   "exit_code": 0,
   "result": "PASS"
 }

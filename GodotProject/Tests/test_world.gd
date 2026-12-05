@@ -1,0 +1,138 @@
+extends SceneTree
+## T-OW-01 - open-world LA, part 1: generated layout, cell streaming, traffic, pedestrians, menus.
+## Negative controls (manual, see Docs/Reports/BERICHT_T-OW-01.md):
+##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
+##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
+##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
+const HZ := 60.0
+var failures: PackedStringArray = []
+
+func check(cond: bool, msg: String) -> void:
+	print("[GPTEST][PASS] " if cond else "[GPTEST][FAIL] ", msg)
+	if not cond:
+		failures.append(msg)
+
+func seconds(s: float) -> void:
+	for i in int(s * HZ):
+		await physics_frame
+
+func _initialize() -> void:
+	_run()
+
+func _teleport(w: WorldRoot, p: Vector3) -> void:
+	w.player.global_position = p + Vector3(0, 0.3, 0)
+	w.player.velocity = Vector3.ZERO
+
+func _run() -> void:
+	print("[GPTEST] == open world LA (T-OW-01) part 1")
+	# --- A. layout data ------------------------------------------------------------------
+	var d := WorldLayout.data()
+	var blds: Array = d.get("buildings", [])
+	check(blds.size() >= 400, "layout: %d buildings placed (>= 400)" % blds.size())
+	var outside := 0
+	var zones := {}
+	for b in blds:
+		var br := WorldLayout.block_rect(int(b["block"][0]), int(b["block"][1])).grow(0.6)
+		var r := Rect2(float(b["rect"][0]), float(b["rect"][1]), float(b["rect"][2]), float(b["rect"][3]))
+		if not br.encloses(r):
+			outside += 1
+		zones[b["zone"]] = int(zones.get(b["zone"], 0)) + 1
+	check(outside == 0, "no building reaches into a road or sidewalk (%d outside their block)" % outside)
+	check(zones.size() == 4, "all four districts are built: %s" % str(zones))
+	check((d.get("side_jobs", []) as Array).size() >= 3 and (d.get("parking", []) as Array).size() >= 60,
+		"side jobs (%d) and kerb parking (%d) recorded" % [(d.get("side_jobs", []) as Array).size(), (d.get("parking", []) as Array).size()])
+	check(WorldLayout.signal_green(1.0, true) and not WorldLayout.signal_green(1.0, false) and WorldLayout.signal_green(16.0, false),
+		"four-way signal: N-S green first, E-W green after amber")
+	# --- B. boot + streaming ---------------------------------------------------------------
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	root.add_child(w)
+	await seconds(4.0)
+	var st := w.get_node("WorldStreamer") as WorldStreamer
+	var spawn_cell := WorldLayout.cell_of(w.player.global_position)
+	check(st.loaded.size() >= 9 and st.loaded.has(spawn_cell), "spawn: %d cells streamed in around cell %s" % [st.loaded.size(), str(spawn_cell)])
+	check(w.player.global_position.y > -0.3 and w.player.global_position.y < 1.5 and w.player.is_on_floor(),
+		"player stands on the street at spawn (y %.2f)" % w.player.global_position.y)
+	_teleport(w, WorldLayout.cell_center(Vector2i(3, 0)) + Vector3(0, 0, 0))
+	await seconds(6.0)
+	check(st.loaded.has(Vector2i(3, 0)) and not st.loaded.has(Vector2i(0, 3)),
+		"moving 500 m north-east streams cell 3,0 in and cell 0,3 out (loaded %s)" % str(st.loaded.keys()))
+	check(st.pending.is_empty(), "no threaded load left pending")
+	check(w.player.global_position.y > -0.5, "player did not fall through the world while streaming (y %.2f)" % w.player.global_position.y)
+	# --- C. traffic -----------------------------------------------------------------------------
+	_teleport(w, WorldLayout.v3(d["anchors"]["spawn"]))
+	await seconds(6.0)
+	var tr := w.get_node("Traffic") as TrafficSystem
+	var speeds := []
+	var lateral := []
+	var peak := 0
+	for i in 40:
+		await seconds(1.0)
+		peak = maxi(peak, tr.drivers.size())
+		for dd in tr.drivers:
+			var car: Vehicle = dd["car"]
+			if not is_instance_valid(car):
+				continue
+			speeds.append(car.forward_speed)
+			var a: Vector2i = dd["a"]
+			var b: Vector2i = dd["b"]
+			var pa := WorldLayout.lane_point(a, b, 0.0)
+			var pb := WorldLayout.lane_point(a, b, 1.0)
+			var seg := pb - pa
+			var t := (car.global_position - pa).dot(seg) / seg.length_squared()
+			if t > 0.25 and t < 0.75 and car.forward_speed > 2.0:
+				var closest := pa + seg * t
+				lateral.append(Vector2(car.global_position.x - closest.x, car.global_position.z - closest.z).length())
+	speeds.sort()
+	lateral.sort()
+	var med_speed: float = speeds[speeds.size() / 2] if not speeds.is_empty() else 0.0
+	var med_lat: float = lateral[lateral.size() / 2] if not lateral.is_empty() else 99.0
+	check(peak >= 5, "traffic: up to %d cars driving around the player (>= 5)" % peak)
+	check(med_speed > 3.0, "traffic moves (median %.1f m/s)" % med_speed)
+	var p90: float = lateral[int(lateral.size() * 0.9)] if not lateral.is_empty() else 99.0
+	check(med_lat < 1.2 and p90 < 2.5, "cars keep their lane mid-block (median %.2f m, p90 %.2f m off the lane centre, %d samples)" % [med_lat, p90, lateral.size()])
+	check(tr.red_light_stops >= 1, "cars stop at red signals (%d stops)" % tr.red_light_stops)
+	# --- D. pedestrians -------------------------------------------------------------------------
+	var ps := w.get_node("Pedestrians") as PedestrianSystem
+	check(ps.alive().size() >= 8, "pedestrians: %d walking near the player (>= 8)" % ps.alive().size())
+	var before := {}
+	for n in ps.alive():
+		before[n] = (n as Node3D).global_position
+	await seconds(8.0)
+	var moved := 0
+	for n in before:
+		if is_instance_valid(n) and (n as Node3D).global_position.distance_to(before[n]) > 2.0:
+			moved += 1
+	check(before.size() > 0 and moved * 2 >= before.size(), "pedestrians walk their sidewalk loops (%d/%d moved > 2 m in 8 s)" % [moved, before.size()])
+	var near: NPCController = null
+	for n in ps.alive():
+		near = n
+		break
+	if near != null:
+		_teleport(w, near.global_position + Vector3(3, 0, 0))
+		await seconds(0.5)
+		AIPerception.emit_noise(self, w.player.global_position, 40.0, w.player, "gunshot")
+		await seconds(1.0)
+		check(is_instance_valid(near) and near.get_state() == "flee", "a pedestrian next to a gunshot flees (state %s)" % (near.get_state() if is_instance_valid(near) else "freed"))
+	# --- E. menus --------------------------------------------------------------------------------
+	var pm := w.get_node("PauseMenu") as PauseMenu
+	pm.toggle()
+	check(paused and pm.panel.visible, "pause menu pauses the game")
+	pm.toggle()
+	check(not paused, "resume unpauses")
+	var mm := (load("res://Scenes/UI/MainMenu.tscn") as PackedScene).instantiate()
+	root.add_child(mm)
+	await process_frame
+	var labels := mm.find_children("*", "Button", true, false).map(func(b): return (b as Button).text)
+	check(labels.any(func(t): return String(t).contains("Free Roam")) and labels.any(func(t): return String(t).contains("Story")),
+		"main menu offers Story and Free Roam (%s)" % str(labels))
+	mm.queue_free()
+	# --- cleanup ---------------------------------------------------------------------------------
+	w.queue_free()
+	await seconds(0.5)
+	if failures.is_empty():
+		print("[GPTEST] RESULT: PASS")
+		quit(0)
+	else:
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
+		quit(1)

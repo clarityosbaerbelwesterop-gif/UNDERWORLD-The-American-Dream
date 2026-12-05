@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:09:48+00:00",
+  "timestamp": "2026-11-30T18:15:41+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Police_01/VH_Police_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Body",
             "level": 0,
-            "triangles": 528
+            "triangles": 3896
           },
           {
             "name": "Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 264
+            "triangles": 1948
           },
           {
             "name": "Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 105
+            "triangles": 778
           }
         ]
       },
@@ -79,24 +79,68 @@
         ]
       },
       {
+        "object": "Hood",
+        "levels": [
+          {
+            "name": "Hood",
+            "level": 0,
+            "triangles": 320
+          },
+          {
+            "name": "Hood_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 160
+          },
+          {
+            "name": "Hood_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 64
+          }
+        ]
+      },
+      {
+        "object": "Trunk",
+        "levels": [
+          {
+            "name": "Trunk",
+            "level": 0,
+            "triangles": 320
+          },
+          {
+            "name": "Trunk_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 160
+          },
+          {
+            "name": "Trunk_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 64
+          }
+        ]
+      },
+      {
         "object": "Door_FL",
         "levels": [
           {
             "name": "Door_FL",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_FL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -106,19 +150,19 @@
           {
             "name": "Door_FR",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_FR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -128,19 +172,19 @@
           {
             "name": "Door_RL",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_RL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -150,19 +194,19 @@
           {
             "name": "Door_RR",
             "level": 0,
-            "triangles": 106
+            "triangles": 394
           },
           {
             "name": "Door_RR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -260,19 +304,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 264
+            "triangles": 2476
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 132
+            "triangles": 1238
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 52
+            "triangles": 494
           }
         ]
       }
@@ -287,7 +331,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Police_01/VH_Police_01.glb",
-      "bytes": 665640
+      "bytes": 1221236
     },
     "preview": "Assets/Vehicles/VH_Police_01/VH_Police_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Police_01/VH_Police_01.manifest.json",
@@ -317,6 +361,8 @@
           "Frame_LOD1",
           "Frame_LOD2",
           "Frame",
+          "Hood_LOD1",
+          "Hood_LOD2",
           "Hood",
           "Interior_LOD1",
           "Interior_LOD2",
@@ -329,6 +375,8 @@
           "SOCKET_Seat_Passenger",
           "SOCKET_Taillight_L",
           "SOCKET_Taillight_R",
+          "Trunk_LOD1",
+          "Trunk_LOD2",
           "Trunk",
           "UCX_VH_Police_01-convcolonly",
           "Wheel_FL_LOD1",
@@ -491,6 +539,28 @@
             ]
           },
           "Frame": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Hood_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Hood_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
+            ]
+          },
+          "Hood": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -512,6 +582,27 @@
             ]
           },
           "Interior": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Trunk_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Trunk_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
+            ]
+          },
+          "Trunk": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -609,28 +700,29 @@
             "uw_track_width_m": 1.58
           }
         },
-        "meshes": 41,
+        "meshes": 45,
         "materials": [
           "M_VH_Police_01_Paint",
           "M_VH_Police_01_Chrome",
-          "M_VH_Police_01_Headlight",
-          "M_VH_Police_01_Taillight",
           "M_VH_Police_01_Trim",
           "M_VH_Police_01_Glass",
           "M_VH_Police_01_DoorPaint",
           "M_VH_Police_01_Livery",
           "M_VH_Police_01_LightRed",
           "M_VH_Police_01_LightBlue",
+          "M_VH_Police_01_Headlight",
+          "M_VH_Police_01_Taillight",
+          "M_VH_Police_01_Plate",
           "M_VH_Police_01_Interior",
           "M_VH_Police_01_Tire",
           "M_VH_Police_01_Rim"
         ],
-        "images": 1,
+        "images": 2,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 665640
+        "bytes": 1221236
       },
       "reimport_objects": [
         "Body",
@@ -657,6 +749,8 @@
         "Frame_LOD1",
         "Frame_LOD2",
         "Hood",
+        "Hood_LOD1",
+        "Hood_LOD2",
         "Interior",
         "Interior_LOD1",
         "Interior_LOD2",
@@ -669,6 +763,8 @@
         "SOCKET_Taillight_L",
         "SOCKET_Taillight_R",
         "Trunk",
+        "Trunk_LOD1",
+        "Trunk_LOD2",
         "UCX_VH_Police_01-convcolonly",
         "VH_Police_01",
         "Wheel_FL",
@@ -696,7 +792,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Body",
-      "message": "12 open boundary edges (mesh not closed)"
+      "message": "56 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -730,15 +826,15 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SMALL",
-      "object": "Hood",
-      "message": "60 tris < lod_min_triangles 64"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SMALL",
-      "object": "Trunk",
-      "message": "60 tris < lod_min_triangles 64"
+      "code": "TEXEL_DENSITY",
+      "object": "Frame",
+      "message": "median texel density 99.0 px/m < target 256.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 99.0,
+        "p10_px_per_m": 87.7,
+        "p90_px_per_m": 115.0
+      }
     },
     {
       "severity": "info",
@@ -762,9 +858,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 11
+    "infos": 10
   },
-  "seconds": 2.32,
+  "seconds": 2.06,
   "exit_code": 0,
   "result": "PASS"
 }

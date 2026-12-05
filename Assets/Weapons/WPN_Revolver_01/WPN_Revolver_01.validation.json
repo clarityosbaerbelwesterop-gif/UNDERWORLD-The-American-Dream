@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:53:01+00:00",
+  "timestamp": "2026-11-30T17:26:21+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Revolver_01/WPN_Revolver_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 224
+            "triangles": 2268
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 112
+            "triangles": 1134
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 56
+            "triangles": 566
           }
         ]
       },
@@ -40,19 +40,85 @@
           {
             "name": "Barrel",
             "level": 0,
-            "triangles": 96
+            "triangles": 812
           },
           {
             "name": "Barrel_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 48
+            "triangles": 406
           },
           {
             "name": "Barrel_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 24
+            "triangles": 202
+          }
+        ]
+      },
+      {
+        "object": "Magazine",
+        "levels": [
+          {
+            "name": "Magazine",
+            "level": 0,
+            "triangles": 552
+          },
+          {
+            "name": "Magazine_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 276
+          },
+          {
+            "name": "Magazine_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 138
+          }
+        ]
+      },
+      {
+        "object": "Hammer",
+        "levels": [
+          {
+            "name": "Hammer",
+            "level": 0,
+            "triangles": 356
+          },
+          {
+            "name": "Hammer_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 178
+          },
+          {
+            "name": "Hammer_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 88
+          }
+        ]
+      },
+      {
+        "object": "Trigger",
+        "levels": [
+          {
+            "name": "Trigger",
+            "level": 0,
+            "triangles": 284
+          },
+          {
+            "name": "Trigger_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 142
+          },
+          {
+            "name": "Trigger_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 70
           }
         ]
       }
@@ -67,7 +133,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Revolver_01/WPN_Revolver_01.glb",
-      "bytes": 771932
+      "bytes": 2313904
     },
     "preview": "Assets/Weapons/WPN_Revolver_01/WPN_Revolver_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Revolver_01/WPN_Revolver_01.manifest.json",
@@ -84,13 +150,19 @@
           "SOCKET_Grip",
           "SOCKET_Muzzle",
           "UCX_WPN_Revolver_01_00-convcolonly",
+          "Hammer_LOD1",
+          "Hammer_LOD2",
+          "Hammer",
           "HammerBone",
+          "Magazine_LOD1",
+          "Magazine_LOD2",
+          "Magazine",
           "MagBone",
+          "Trigger_LOD1",
+          "Trigger_LOD2",
+          "Trigger",
           "TrigBone",
           "WpnRoot",
-          "Hammer",
-          "Magazine",
-          "Trigger",
           "WeaponRig",
           "WPN_Revolver_01"
         ],
@@ -110,7 +182,9 @@
             ]
           },
           "Barrel": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.108,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -132,30 +206,93 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.108,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               10.0
             ]
           },
+          "Hammer_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Hammer_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
+          },
           "Hammer": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.108,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
+          },
+          "Magazine_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Magazine_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
           },
           "Magazine": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.108,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
+          },
+          "Trigger_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Trigger_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.108,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           }
         },
-        "meshes": 10,
+        "meshes": 16,
         "materials": [
-          "M_Prop_SteelBright",
-          "M_Prop_WoodStock",
-          "M_Prop_Gunmetal"
+          "M_WPN_Revolver_01"
         ],
-        "images": 9,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -174,7 +311,7 @@
           "A_WPN_Revolver_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 771932
+        "bytes": 2313904
       },
       "reimport_objects": [
         "Barrel",
@@ -184,12 +321,18 @@
         "Frame_LOD1",
         "Frame_LOD2",
         "Hammer",
+        "Hammer_LOD1",
+        "Hammer_LOD2",
         "Icosphere",
         "Magazine",
+        "Magazine_LOD1",
+        "Magazine_LOD2",
         "SOCKET_Eject",
         "SOCKET_Grip",
         "SOCKET_Muzzle",
         "Trigger",
+        "Trigger_LOD1",
+        "Trigger_LOD2",
         "UCX_WPN_Revolver_01_00-convcolonly",
         "WPN_Revolver_01",
         "WeaponRig"
@@ -208,24 +351,6 @@
   "issues": [
     {
       "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Magazine",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Hammer",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Trigger",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
       "message": "authored collision kept, nothing generated: ['UCX_WPN_Revolver_01_00-convcolonly']"
@@ -234,9 +359,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 4
+    "infos": 1
   },
-  "seconds": 0.64,
+  "seconds": 1.53,
   "exit_code": 0,
   "result": "PASS"
 }

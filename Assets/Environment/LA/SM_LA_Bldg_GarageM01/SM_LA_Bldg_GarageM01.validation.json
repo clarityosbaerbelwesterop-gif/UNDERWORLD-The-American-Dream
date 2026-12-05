@@ -2,8 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T14:31:07+00:00",
+  "timestamp": "2026-12-05T16:50:41+01:00",
   "command": "export",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.blend",
   "steps": {
     "validate": {
@@ -46,9 +47,10 @@
       "existing": [],
       "micro_lips": 0
     },
+    "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.glb",
-      "bytes": 104996
+      "bytes": 1206976
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.manifest.json",
@@ -97,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 104996
+        "bytes": 1206976
       },
       "reimport_objects": [
         "SM_LA_Bldg_GarageM01",
@@ -133,7 +135,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.58,
+  "seconds": 12.32,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -1,0 +1,185 @@
+extends SceneTree
+## T-OW-02 - chapter-1 story missions in the open world: Arrival -> The Route -> (Dead Drop level)
+## -> The Raid, played through the real MissionManager with the player, cars and the stash crate.
+## Negative control (manual): UW_STORY_SABOTAGE=1 -> story missions never start -> FAIL.
+const HZ := 60.0
+var failures: PackedStringArray = []
+
+func check(cond: bool, msg: String) -> void:
+	print("[GPTEST][PASS] " if cond else "[GPTEST][FAIL] ", msg)
+	if not cond:
+		failures.append(msg)
+
+func seconds(s: float) -> void:
+	for i in int(s * HZ):
+		await physics_frame
+
+func _wait_until(cond: Callable, max_s: float) -> bool:
+	for i in int(max_s * HZ):
+		if cond.call():
+			return true
+		await physics_frame
+	return cond.call()
+
+func _initialize() -> void:
+	_run()
+
+func _put(w: WorldRoot, p: Vector3) -> void:
+	if w.player.vehicle != null:
+		var car := w.player.vehicle as Vehicle
+		car.global_transform = Transform3D(car.global_basis, p + Vector3(0, 0.6, 0))
+		car.linear_velocity = Vector3.ZERO
+		car.angular_velocity = Vector3.ZERO
+	else:
+		w.player.global_position = p + Vector3(0, 0.3, 0)
+		w.player.velocity = Vector3.ZERO
+
+func _objective(st: StoryMissions) -> String:
+	return st.manager.objective_text() if st.manager != null else ""
+
+func _run() -> void:
+	print("[GPTEST] == story missions in the open world (T-OW-02)")
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	root.add_child(w)
+	await seconds(3.0)
+	(w.player.get_node("Health") as DamageReceiver).invulnerable = true
+	var st := w.get_node("Story") as StoryMissions
+	check(st.missions.size() >= 4 and String(st.next_mission().get("id", "")) == "M00_Arrival", "chapter 1 data loaded, first mission is Arrival")
+	check(st.marker != null, "a story marker stands at the hangar")
+	# --- M00 Arrival ------------------------------------------------------------------------
+	_put(w, st.marker.global_position)
+	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	check(st.is_active() and _objective(st) == "Meet Sam at the hangar.", "Arrival starts: '%s'" % _objective(st))
+	if not st.is_active():
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())   # nothing below can run (negative control)
+		w.queue_free()
+		await seconds(0.3)
+		quit(1)
+		return
+	var sam := st.set_root.get_node_or_null("Sam") as Node3D
+	check(sam != null, "Sam stands at the hangar")
+	_put(w, sam.global_position + Vector3(1.5, 0, 0))
+	await _wait_until(func(): return st.dialogue_cam != null, 4.0)
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	check(st.dialogue_cam != null and w.get_viewport().get_camera_3d() == st.dialogue_cam and hud.letterbox_on() and not w.player.input_enabled,
+		"Sam's welcome plays as a two-shot with cinema bars, input paused")
+	await _wait_until(func(): return _objective(st) == "Take the car Sam left for you.", 14.0)
+	await seconds(0.3)
+	check(st.dialogue_cam == null and not hud.letterbox_on() and w.player.input_enabled and w.get_viewport().get_camera_3d() != null
+		and String(w.get_viewport().get_camera_3d().name) != "DialogueCam", "after the dialogue the game camera and input are back")
+	check(_objective(st) == "Take the car Sam left for you.", "after Sam's welcome: '%s'" % _objective(st))
+	var car := st.set_root.get_node("Car_Sam") as Vehicle
+	_put(w, car.global_position + Vector3(0, 0, 2.6))
+	await seconds(0.5)
+	check(car.enter(w.player), "Jason gets into Sam's car")
+	await _wait_until(func(): return _objective(st).begins_with("Drive to your new place"), 6.0)
+	_put(w, Vector3(-80.0, 0.0, 22.0))
+	var ok := await _wait_until(func(): return w.story_done.has("M00_Arrival"), 8.0)
+	check(ok and w.cash == 500, "Arrival passed at the safehouse (cash %d)" % w.cash)
+	await seconds(5.0)
+	check(is_instance_valid(car) and w.player.vehicle == car, "the car Jason sits in survives the mission clean-up")
+	# --- M02 The Route ------------------------------------------------------------------------
+	check(String(st.next_mission().get("id", "")) == "M02_TheRoute" and st.marker != null, "The Route is next")
+	_put(w, st.marker.global_position)
+	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	check(_objective(st).begins_with("Pick up the stash"), "The Route starts: '%s'" % _objective(st))
+	car.request_exit()
+	await _wait_until(func(): return w.player.vehicle == null, 6.0)
+	await seconds(0.6)
+	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
+	_put(w, crate.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried(), "Jason carries the stash crate")
+	var car2 := car
+	car2.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), w.player.global_position + Vector3(0, 0.6, -3.5))
+	car2.linear_velocity = Vector3.ZERO
+	await seconds(1.0)
+	car2.enter(w.player)
+	await _wait_until(func(): return crate.is_loaded(), 6.0)
+	check(crate.is_loaded(), "the crate is loaded into the car")
+	_put(w, Vector3(245.0, 0.0, -64.0))
+	await _wait_until(func(): return _objective(st).begins_with("Meet Sam's contact"), 14.0)
+	check(_objective(st).begins_with("Meet Sam's contact"), "delivered Downtown, the buyer paid: '%s'" % _objective(st))
+	_put(w, Vector3(-175.0, 0.0, -222.0))
+	await _wait_until(func(): return _objective(st) == "Head home.", 12.0)
+	_put(w, Vector3(-80.0, 0.0, 22.0))
+	ok = await _wait_until(func(): return w.story_done.has("M02_TheRoute"), 8.0)
+	check(ok and w.cash == 2000, "The Route passed (cash %d)" % w.cash)
+	# --- Dead Drop hand-over (level mission): simulate the return from Game_M01 -------------------
+	await seconds(5.0)
+	check(String(st.next_mission().get("id", "")) == "M01_DeadDrop" and String(st.next_mission().get("type", "")) == "level",
+		"Dead Drop is next and runs as its own level")
+	w.story_done.append("M01_DeadDrop")
+	st._refresh_marker()
+	# --- M04 The Raid ------------------------------------------------------------------------------
+	check(String(st.next_mission().get("id", "")) == "M04_TheRaid" and st.marker != null, "The Raid is next")
+	car.request_exit()
+	await _wait_until(func(): return w.player.vehicle == null, 6.0)
+	await seconds(0.6)
+	_put(w, st.marker.global_position)
+	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	var hp := w.player.get_node("Health") as DamageReceiver
+	check(hp.health < hp.max_health * 0.7, "Jason starts the raid wounded (%.0f / %.0f)" % [hp.health, hp.max_health])
+	var feds := get_nodes_in_group(&"raid")
+	check(feds.size() == 5, "five FBI agents storm the yard")
+	var live := feds.filter(func(f): return (f as Node3D).visible and (not (f is MissionEnemy) or (f as MissionEnemy).active))
+	check(live.size() == 5, "the agents are awake and visible, not dormant ambush waves (%d/5)" % live.size())
+	await seconds(1.0)
+	for f in feds:
+		var info := DamageInfo.new()
+		info.amount = 999.0
+		info.base_damage = 999.0
+		info.source = w.player
+		(f.get_node("Health") as DamageReceiver).apply_damage(info)
+	await _wait_until(func(): return _objective(st) == "Get to the car.", 6.0)
+	check(_objective(st) == "Get to the car.", "raid survived: '%s'" % _objective(st))
+	var esc := st.set_root.get_node("Car_Escape") as Vehicle
+	_put(w, esc.global_position + Vector3(0, 0, 2.6))
+	await seconds(0.5)
+	esc.enter(w.player)
+	var wanted := w.get_node("Wanted") as WantedSystem
+	await _wait_until(func(): return wanted.stars >= 3, 6.0)
+	check(wanted.stars == 3 and _objective(st) == "Lose the feds.", "escape: %d stars, '%s'" % [wanted.stars, _objective(st)])
+	_put(w, WorldLayout.node_pos(8, 0) + Vector3(-12, 0, 12))
+	ok = await _wait_until(func(): return w.story_done.has("M04_TheRaid"), wanted.evade_time() + 40.0)
+	check(ok, "losing the feds ends The Raid (stars %d)" % wanted.stars)
+	# --- M05 Wings ------------------------------------------------------------------------------------
+	await seconds(5.0)
+	check(String(st.next_mission().get("id", "")) == "M05_Wings" and st.marker != null, "Wings is next (harbor strip)")
+	esc.linear_velocity = Vector3.ZERO
+	await seconds(1.0)
+	esc.request_exit()
+	var out := await _wait_until(func(): return w.player.vehicle == null, 8.0)
+	check(out, "Jason leaves the escape car (speed %.1f, wrecked %s)" % [esc.forward_speed, str(esc.is_wrecked())])
+	await seconds(0.6)
+	_put(w, st.marker.global_position)
+	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	var tr := w.get_node("Traffic") as TrafficSystem
+	check(tr.suspended and tr.drivers.is_empty(), "the strip is cleared of traffic")
+	var plane := st.set_root.get_node("Plane") as Aircraft
+	_put(w, plane.get_socket(&"SOCKET_Exit_Left").global_position)
+	await _wait_until(func(): return _objective(st).begins_with("Steal the plane"), 4.0)
+	await seconds(0.3)
+	check(plane.enter(w.player), "Jason boards the plane")
+
+	await _wait_until(func(): return _objective(st).begins_with("Take off"), 3.0)
+	plane.set_controls(1.0, 0.0, 0.0)
+	await seconds(6.0)
+	plane.set_controls(1.0, 0.7, 0.0)
+	await _wait_until(func(): return _objective(st).begins_with("Fly east"), 15.0)
+	check(_objective(st).begins_with("Fly east"), "airborne over the harbor (%.0f m)" % plane.altitude())
+	plane.set_controls(1.0, 0.05, 0.0)
+	ok = await _wait_until(func(): return w.story_done.has("M05_Wings"), 45.0)
+	check(ok and not plane.is_wrecked, "chapter 1 ends in the air, eastbound (x %.0f)" % plane.global_position.x)
+	check(st.next_mission().is_empty(), "no chapter-1 mission left")
+	w.queue_free()
+	await seconds(0.5)
+	if failures.is_empty():
+		print("[GPTEST] RESULT: PASS")
+		quit(0)
+	else:
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
+		quit(1)

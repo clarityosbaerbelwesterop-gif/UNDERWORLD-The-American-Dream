@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:09:46+00:00",
+  "timestamp": "2026-12-05T12:21:52+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend",
   "steps": {
     "validate": {
@@ -265,7 +265,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01.glb",
-      "bytes": 596844
+      "bytes": 628380
     },
     "preview": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01.manifest.json",
@@ -276,7 +276,11 @@
           "Body_LOD2",
           "Body",
           "Bumper_F",
+          "Bumper_F_LOD1",
+          "Bumper_F_LOD2",
           "Bumper_R",
+          "Bumper_R_LOD1",
+          "Bumper_R_LOD2",
           "Cabin_LOD1",
           "Cabin_LOD2",
           "Cabin",
@@ -293,18 +297,25 @@
           "Door_RR_LOD2",
           "Door_RR",
           "Hood",
+          "Hood_LOD1",
+          "Hood_LOD2",
           "Interior_LOD1",
           "Interior_LOD2",
           "Interior",
+          "SOCKET_Enter_Left",
+          "SOCKET_Enter_Right",
           "SOCKET_Exit_Left",
           "SOCKET_Exit_Right",
           "SOCKET_Headlight_L",
           "SOCKET_Headlight_R",
           "SOCKET_Seat_Driver",
           "SOCKET_Seat_Passenger",
+          "SOCKET_SteeringWheel",
           "SOCKET_Taillight_L",
           "SOCKET_Taillight_R",
           "Trunk",
+          "Trunk_LOD1",
+          "Trunk_LOD2",
           "UCX_VH_Sedan_01-convcolonly",
           "Wheel_FL_LOD1",
           "Wheel_FL_LOD2",
@@ -340,6 +351,48 @@
             "uw_visibility_range": [
               0.0,
               25.0
+            ]
+          },
+          "Bumper_F": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Bumper_F_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Bumper_F_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
+            ]
+          },
+          "Bumper_R": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Bumper_R_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Bumper_R_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
             ]
           },
           "Cabin_LOD1": {
@@ -447,6 +500,27 @@
               25.0
             ]
           },
+          "Hood": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Hood_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Hood_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
+            ]
+          },
           "Interior_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -466,6 +540,27 @@
             "uw_visibility_range": [
               0.0,
               25.0
+            ]
+          },
+          "Trunk": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              25.0
+            ]
+          },
+          "Trunk_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              25.0,
+              60.0
+            ]
+          },
+          "Trunk_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              60.0,
+              200.0
             ]
           },
           "Wheel_FL_LOD1": {
@@ -559,7 +654,7 @@
             "uw_track_width_m": 1.58
           }
         },
-        "meshes": 38,
+        "meshes": 46,
         "materials": [
           "M_VH_Sedan_01_Paint",
           "M_VH_Sedan_01_Chrome",
@@ -576,14 +671,18 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 596844
+        "bytes": 628380
       },
       "reimport_objects": [
         "Body",
         "Body_LOD1",
         "Body_LOD2",
         "Bumper_F",
+        "Bumper_F_LOD1",
+        "Bumper_F_LOD2",
         "Bumper_R",
+        "Bumper_R_LOD1",
+        "Bumper_R_LOD2",
         "Cabin",
         "Cabin_LOD1",
         "Cabin_LOD2",
@@ -600,18 +699,25 @@
         "Door_RR_LOD1",
         "Door_RR_LOD2",
         "Hood",
+        "Hood_LOD1",
+        "Hood_LOD2",
         "Interior",
         "Interior_LOD1",
         "Interior_LOD2",
+        "SOCKET_Enter_Left",
+        "SOCKET_Enter_Right",
         "SOCKET_Exit_Left",
         "SOCKET_Exit_Right",
         "SOCKET_Headlight_L",
         "SOCKET_Headlight_R",
         "SOCKET_Seat_Driver",
         "SOCKET_Seat_Passenger",
+        "SOCKET_SteeringWheel",
         "SOCKET_Taillight_L",
         "SOCKET_Taillight_R",
         "Trunk",
+        "Trunk_LOD1",
+        "Trunk_LOD2",
         "UCX_VH_Sedan_01-convcolonly",
         "VH_Sedan_01",
         "Wheel_FL",
@@ -683,7 +789,7 @@
     "warnings": 0,
     "infos": 7
   },
-  "seconds": 2.21,
+  "seconds": 3.72,
   "exit_code": 0,
   "result": "PASS"
 }

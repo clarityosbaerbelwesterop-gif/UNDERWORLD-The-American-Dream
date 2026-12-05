@@ -2,6 +2,8 @@
 extends SceneTree
 
 const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
+const WALL_GAPS := [0.30, 0.40, 0.50]
+const WALL_THICKNESS := 0.20
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -19,10 +21,9 @@ func _run() -> void:
 	var wall := StaticBody3D.new()
 	var ws := CollisionShape3D.new()
 	var wbox := BoxShape3D.new()
-	wbox.size = Vector3(6, 4, 0.2)
+	wbox.size = Vector3(6, 4, WALL_THICKNESS)
 	ws.shape = wbox
 	wall.add_child(ws)
-	wall.position = Vector3(0, 2, 0.4)   # front face at z = +0.30
 	root.add_child(wall)
 
 	var p: PlayerController = (load(PLAYER_SCENE) as PackedScene).instantiate()
@@ -35,66 +36,83 @@ func _run() -> void:
 	Input.action_press("aim")
 	for i in 60:
 		await physics_frame
-	print("[PROBE] --- aiming, back 0.30 m from wall ---")
-	_report(p, rig)
 
-	for d in [0.5, 1.5]:
-		wall.position = Vector3(0, 2, d + 0.1)
+	for gap in WALL_GAPS:
+		# wall front face = player back (root z + capsule radius) + gap
+		wall.position = Vector3(0, 2, p.capsule_radius + gap + WALL_THICKNESS * 0.5)
 		p.global_position = Vector3.ZERO
+		p.velocity = Vector3.ZERO
 		for i in 30:
 			await physics_frame
-		print("[PROBE] --- aiming, back %.2f m from wall ---" % d)
-		_report(p, rig)
+		print("[PROBE] ===== back gap %.2f m =====" % gap)
+		_report(p, rig, wall)
+
+	# Variant scan: spring arm shape radius / margin, aim arm length.
+	for radius in [0.2, 0.1, 0.05]:
+		for margin in [0.1, 0.05, 0.02]:
+			rig.spring_arm.shape = SphereShape3D.new()
+			(rig.spring_arm.shape as SphereShape3D).radius = radius
+			rig.spring_arm.margin = margin
+			wall.position = Vector3(0, 2, p.capsule_radius + 0.30 + WALL_THICKNESS * 0.5)
+			p.global_position = Vector3.ZERO
+			for i in 30:
+				await physics_frame
+			var box := _visual_aabb(p.get_node("Visual"))
+			print("[PROBE] radius=%.2f margin=%.2f -> hit=%.4f cam=%s depth=%.4f inside=%s" % [
+				radius, margin, rig.spring_arm.get_hit_length(), str(rig.camera.global_position),
+				_nearest_depth(rig.camera, box), str(box.has_point(rig.camera.global_position))])
 	quit(0)
 
-func _report(p: PlayerController, rig: CameraRig) -> void:
+func _report(p: PlayerController, rig: CameraRig, wall: StaticBody3D) -> void:
 	var cam := rig.camera
-	print("[PROBE] cam pos      : ", cam.global_position, " near=", cam.near)
-	print("[PROBE] rig pivot    : ", rig.global_position, " hit=", rig.spring_arm.get_hit_length())
-	print("[PROBE] per-mesh (visible):")
+	var box := _visual_aabb(p.get_node("Visual"))
+	var wall_front := wall.global_position.z - WALL_THICKNESS * 0.5
+	print("[PROBE] player root z=%.4f back z=%.4f wall front z=%.4f actual gap=%.4f" % [
+		p.global_position.z, p.global_position.z + p.capsule_radius, wall_front,
+		wall_front - (p.global_position.z + p.capsule_radius)])
+	print("[PROBE] cam pos=%s near=%.3f fov=%.1f aim_blend=%.3f" % [str(cam.global_position), cam.near, cam.fov, rig.aim_blend])
+	print("[PROBE] spring arm: origin=%s spring=%.3f hit=%.4f cam_dist_to_wall=%.4f" % [
+		str(rig.spring_arm.global_position), rig.spring_arm.spring_length,
+		rig.spring_arm.get_hit_length(), cam.global_position.z - wall_front])
+	print("[PROBE] char aabb=%s" % str(box))
+	print("[PROBE] camera inside aabb=%s nearest_depth=%.4f (near=%.3f)" % [
+		str(box.has_point(cam.global_position)), _nearest_depth(cam, box), cam.near])
+	var worst := ""
+	var worst_d := INF
 	for n in _meshes(p.get_node("Visual")):
 		var m := n as MeshInstance3D
 		if not m.visible:
 			continue
 		var a := m.global_transform * m.get_aabb()
-		print("   - %-28s aabb=%s  cam_dist=%.3f" % [String(m.name), str(a), _closest(cam.global_position, a)])
-	print("[PROBE] bone-based current-pose AABB: %s (cam_dist=%.3f)" % [str(_bone_aabb(p)), _closest(cam.global_position, _bone_aabb(p))])
-	print("[PROBE] capsule AABB: %s (cam_dist=%.3f)" % [str(_capsule_aabb(p)), _closest(cam.global_position, _capsule_aabb(p))])
+		var d := _nearest_depth(cam, a)
+		if d < worst_d:
+			worst_d = d
+			worst = String(m.name)
+	print("[PROBE] worst per-mesh: %s depth=%.4f" % [worst, worst_d])
 
-func _bone_aabb(p: PlayerController) -> AABB:
-	var sk: Skeleton3D = null
-	var vis := p.get_node("Visual")
-	for n in vis.find_children("*", "Skeleton3D", true, false):
-		sk = n as Skeleton3D
-		break
-	if sk == null:
-		return AABB()
+func _nearest_depth(camera: Camera3D, world_box: AABB) -> float:
+	var inverse := camera.global_transform.affine_inverse()
+	var closest := INF
+	for x in [world_box.position.x, world_box.end.x]:
+		for y in [world_box.position.y, world_box.end.y]:
+			for z in [world_box.position.z, world_box.end.z]:
+				closest = minf(closest, -(inverse * Vector3(x, y, z)).z)
+	return closest
+
+func _visual_aabb(node: Node) -> AABB:
 	var out := AABB()
 	var first := true
-	for i in sk.get_bone_count():
-		var g := sk.global_transform * sk.get_bone_global_pose(i)
+	for n in _meshes(node):
+		var m := n as MeshInstance3D
+		if not m.visible:
+			continue
+		var a := m.global_transform * m.get_aabb()
 		if first:
-			out = AABB(g.origin, Vector3.ZERO)
+			out = a
 			first = false
 		else:
-			out = out.expand(g.origin)
+			out = out.merge(a)
 	return out
-
-func _capsule_aabb(p: PlayerController) -> AABB:
-	var cs := p.get_node("CollisionShape3D") as CollisionShape3D
-	var cyl := cs.shape as CylinderShape3D
-	var h := cyl.height
-	var r := cyl.radius
-	return AABB(p.global_position + Vector3(-r, 0, -r), Vector3(r * 2, h, r * 2))
-
-func _closest(pt: Vector3, box: AABB) -> float:
-	var c := box.get_center()
-	var e := box.size * 0.5
-	var clamped := Vector3(
-		clampf(pt.x, c.x - e.x, c.x + e.x),
-		clampf(pt.y, c.y - e.y, c.y + e.y),
-		clampf(pt.z, c.z - e.z, c.z + e.z))
-	return pt.distance_to(clamped)
 
 func _meshes(node: Node) -> Array:
 	var out: Array = []

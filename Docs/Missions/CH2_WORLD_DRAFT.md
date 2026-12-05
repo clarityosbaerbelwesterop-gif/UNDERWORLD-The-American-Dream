@@ -32,3 +32,20 @@ Kanon: Master-Prompt §4.3, Station 6. Jason kommt mit etwa 5.000 € an, nimmt 
 - Die Namen der Crew (Marcus, Tee).
 - **Bank-Innenraum:** Gebäude haben keine Innenräume, deshalb wird der Geldtransporter vor der Bank überfallen.
 - Stationen 10–16 sind noch nicht gebaut.
+
+## Stationen 10–16 (T-OW-05) · DRAFT
+| Mission | Kanon (Station) | Umsetzung (Vorschlag) |
+|---|---|---|
+| **M10 The Farm** | 10: Versteck auf einer Farm; die Los Cuervos finden ihn und brennen sie nieder | Farm westlich der Stadt (Villa als Farmhaus, Lagerhalle als Scheune). Ablauf: „Drei Wochen später“, 4 Cuervos, Feuer und Rauch, Rückfahrt |
+| **M11 Revenge** | 11: Vorräte der Rivalen überfallen, Kartell-Operation angreifen, riesige Lieferung stehlen | Hermandad-Vorräte und Cuervos-Lager an der Waterfront ausräumen, Lieferung zu den Kings. 8.000 $ |
+| **M12 Taken** | 12: von La Hermandad entführt (die mit Sam arbeitet); Jason lehnt die Anwerbung ab | Teleport in einen Hof östlich der Stadt, 50 % Gesundheit, Patron-Dialog, Ausbruch gegen 3 Wachen |
+| **M13 Gold Depot** | 13: Gold-Depot, beide Kartelle gegeneinander ausgespielt, Flucht mit dem Gold | Beide Kartelle vor dem Depot (zweite Bank), Gold greifen, zu den Kings, 3 Sterne abhängen. 60.000 $ |
+| **M14 Revelation** | 14: Sam hat Jason ans FBI verkauft | Treffen mit Special Agent Dana Whitlock (Dialog) |
+| **M15 Finale** | 15: Jason zerstört beide Kartelle und stellt Sam | Beide Bosse und ihre Soldaten an der Waterfront, dann die Konfrontation mit Sam; Whitlock verhaftet Sam |
+| **M16 Four Years Later** | 16: Epilog, Jason gründet eine Familie. VIER JAHRE SPÄTER | Brownstone, Partnerin, Dialog über die Tochter; „THE END“ |
+
+**Offen (Kanon-Lücken, die Eigentümerin entscheidet):**
+- Sams Schicksal: hier verhaftet, das ist ein Vorschlag.
+- Ort des Finales: Sam kommt nach NY.
+- Die Partnerin und die Tochter (es gibt keine Kind-Figur); die Dialogtexte.
+- Erscheint Whitlock als Verbündete? Hier ja, ab M14.

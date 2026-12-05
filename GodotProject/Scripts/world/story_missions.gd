@@ -10,6 +10,7 @@ extends Node
 
 signal story_mission_started(id: String)
 signal story_mission_completed(id: String)
+signal game_finished
 
 const DATA := "res://Data/Missions/CH1_World_LA.json"
 const DATA_BY_CITY := {"LA": "res://Data/Missions/CH1_World_LA.json", "NY": "res://Data/Missions/CH2_World_NY.json"}
@@ -166,7 +167,7 @@ func start(m: Dictionary) -> bool:
 		for line in o.get("subtitles", []):
 			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
 		od.subtitles = subs
-		for k in ["wanted", "consume_package", "spawn", "kill"]:
+		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
 		if bool(o.get("require_wanted_clear", false)):
@@ -205,6 +206,25 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
 			wanted.set_level(int(obj.get_meta(&"uw_wanted")), String(current.get("id", "story")))
+	if obj.has_meta(&"uw_notice"):
+		_world.show_notice(String(obj.get_meta(&"uw_notice")), 4.0)
+	if obj.has_meta(&"uw_teleport"):
+		var p := _world.player
+		if p.vehicle != null and p.vehicle.has_method("request_exit"):
+			p.vehicle.request_exit()
+		p.global_position = WorldLayout.v3(obj.get_meta(&"uw_teleport"))
+		p.velocity = Vector3.ZERO
+	if obj.has_meta(&"uw_player_health"):
+		var hp0 := _world.player.get_node_or_null("Health") as DamageReceiver
+		if hp0 != null:
+			hp0.health = hp0.max_health * float(obj.get_meta(&"uw_player_health"))
+			hp0.health_changed.emit(hp0.health, hp0.max_health)
+	if obj.has_meta(&"uw_fx"):
+		for f in obj.get_meta(&"uw_fx"):
+			if ResourceLoader.exists(String(f["scene"])):
+				var fx := (load(String(f["scene"])) as PackedScene).instantiate() as Node3D
+				set_root.add_child(fx)
+				fx.global_position = WorldLayout.v3(f["pos"])
 	if obj.has_meta(&"uw_spawn"):
 		for e in obj.get_meta(&"uw_spawn"):
 			_build(e)
@@ -234,7 +254,13 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 		_world.add_cash(cash, id)
 	else:
 		_world.save()
-	_world.show_notice("CHAPTER 1 COMPLETE - NEXT: NEW YORK" if bool(current.get("chapter_end", false)) else "MISSION PASSED", 5.0)
+	var end_text := "MISSION PASSED"
+	if bool(current.get("chapter_end", false)):
+		end_text = "CHAPTER 1 COMPLETE - NEXT: NEW YORK"
+	if bool(current.get("game_end", false)):
+		end_text = "THE END - thank you for playing UNDERWORLD"
+		game_finished.emit()
+	_world.show_notice(end_text, 6.0)
 	var traffic := _world.get_node_or_null("Traffic") as TrafficSystem
 	if traffic != null:
 		traffic.suspended = false
@@ -281,6 +307,14 @@ func _build(e: Dictionary) -> void:
 				if bool(e.get("mission_car", false)):
 					car.add_to_group(&"mission_car")
 				set_root.add_child(car)
+		"prop":
+			var kp := "res://Assets/Environment/%s/%s/%s.glb" % ["NY" if String(e["kit"]).begins_with("SM_NY_") else "LA", String(e["kit"]), String(e["kit"])]
+			if ResourceLoader.exists(kp):
+				var pr := (load(kp) as PackedScene).instantiate() as Node3D
+				pr.name = String(e["name"])
+				pr.position = pos
+				pr.rotation.y = float(e.get("rot", 0.0))
+				set_root.add_child(pr)
 		"plane":
 			var plane := Aircraft.new()
 			plane.name = String(e["name"])
@@ -299,7 +333,7 @@ func _build(e: Dictionary) -> void:
 			npc.position = pos
 			npc.rotation.y = float(e.get("rot", 0.0))
 			if e.has("group"):
-				npc.add_to_group(StringName(String(e["group"])))
+				npc.add_to_group(StringName(str(e["group"])))
 			if hostile:
 				npc.add_to_group(&"mission_enemies")      # allies (AllyCompanion) only shoot at these
 				if "wave" in npc:

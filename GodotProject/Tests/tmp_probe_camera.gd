@@ -4,7 +4,7 @@ extends SceneTree
 const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
 const WALL_GAPS := [0.30, 0.40, 0.50]
 const WALL_THICKNESS := 0.20
-const PITCHES := [-70.0, -50.0, -12.0, 0.0, 25.0, 50.0]
+const PITCHES := [-50.0, -12.0, 0.0, 25.0, 50.0]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -48,47 +48,51 @@ func _run() -> void:
 			rig._apply_rotation()
 			for i in 30:
 				await physics_frame
-			var box := _visual_aabb(p.get_node("Visual"))
-			var worst := ""
-			var worst_d := INF
-			for n in _meshes(p.get_node("Visual")):
-				var m := n as MeshInstance3D
-				if not m.visible:
-					continue
-				var a := m.global_transform * m.get_aabb()
-				var d := _nearest_depth(rig.camera, a)
-				if d < worst_d:
-					worst_d = d
-					worst = String(m.name)
-			print("[PROBE] gap=%.2f pitch=%+6.1f root_z=%+.4f cam=%s hit=%.4f wallfront=%.3f depth=%.4f worst=%s inside=%s" % [
-				gap, pitch_deg, p.global_position.z, str(rig.camera.global_position),
-				rig.spring_arm.get_hit_length(), wall.position.z - WALL_THICKNESS * 0.5,
-				worst_d, worst, str(box.has_point(rig.camera.global_position))])
+			_report(p, rig, gap, pitch_deg)
 	quit(0)
 
-func _nearest_depth(camera: Camera3D, world_box: AABB) -> float:
-	var inverse := camera.global_transform.affine_inverse()
-	var closest := INF
-	for x in [world_box.position.x, world_box.end.x]:
-		for y in [world_box.position.y, world_box.end.y]:
-			for z in [world_box.position.z, world_box.end.z]:
-				closest = minf(closest, -(inverse * Vector3(x, y, z)).z)
-	return closest
-
-func _visual_aabb(node: Node) -> AABB:
-	var out := AABB()
-	var first := true
-	for n in _meshes(node):
+func _report(p: PlayerController, rig: CameraRig, gap: float, pitch_deg: float) -> void:
+	var cam := rig.camera
+	var inverse := cam.global_transform.affine_inverse()
+	var nearest := INF
+	var nearest_name := ""
+	var cut: Array[String] = []
+	var behind: Array[String] = []
+	for n in _meshes(p.get_node("Visual")):
 		var m := n as MeshInstance3D
 		if not m.visible:
 			continue
 		var a := m.global_transform * m.get_aabb()
-		if first:
-			out = a
-			first = false
-		else:
-			out = out.merge(a)
-	return out
+		var d := _closest_distance(cam.global_position, a)
+		if d < nearest:
+			nearest = d
+			nearest_name = String(m.name)
+		var depths: Array[float] = []
+		for x in [a.position.x, a.end.x]:
+			for y in [a.position.y, a.end.y]:
+				for z in [a.position.z, a.end.z]:
+					depths.append(-(inverse * Vector3(x, y, z)).z)
+		var lo: float = depths[0]
+		var hi: float = depths[0]
+		for v in depths:
+			lo = minf(lo, v)
+			hi = maxf(hi, v)
+		if hi <= 0.0:
+			behind.append(String(m.name))
+		elif lo < cam.near:
+			cut.append("%s[%.3f..%.3f]" % [String(m.name), lo, hi])
+	print("[PROBE] gap=%.2f pitch=%+6.1f cam=%s hit=%.4f nearest=%.4f (%s)" % [
+		gap, pitch_deg, str(cam.global_position), rig.spring_arm.get_hit_length(), nearest, nearest_name])
+	print("[PROBE]    cut=%s behind=%s" % [str(cut), str(behind)])
+
+func _closest_distance(pt: Vector3, box: AABB) -> float:
+	var c := box.get_center()
+	var e := box.size * 0.5
+	var clamped := Vector3(
+		clampf(pt.x, c.x - e.x, c.x + e.x),
+		clampf(pt.y, c.y - e.y, c.y + e.y),
+		clampf(pt.z, c.z - e.z, c.z + e.z))
+	return pt.distance_to(clamped)
 
 func _meshes(node: Node) -> Array:
 	var out: Array = []

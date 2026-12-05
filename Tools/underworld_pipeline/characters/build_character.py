@@ -272,18 +272,19 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     )
     print(f"[CHAR] culled {culled} hidden under-clothing body faces")
 
-    # NPC decimation: apply BEFORE anti-clipping clearance so the clearance pass works on final decimated meshes
+    # NPC decimation: apply SAME ratio to body AND garments so they shrink proportionally, preserving fit
+    # Then clearance pass works on final decimated meshes with minimal adjustment needed
     if npc_dec < 0.99:
-        for ob_d, ratio_d in [(body_ob, npc_dec)] + [(g, min(0.70, npc_dec + 0.08)) for g in garment_objs.values()]:
+        for ob_d in [body_ob] + list(garment_objs.values()):
             if ob_d is not None and not ob_d.data.shape_keys:
                 dm = ob_d.modifiers.new("NPCDecimate", "DECIMATE")
-                dm.ratio = ratio_d
+                dm.ratio = npc_dec
                 bpy.ops.object.select_all(action="DESELECT")
                 ob_d.select_set(True)
                 bpy.context.view_layer.objects.active = ob_d
                 bpy.ops.object.modifier_apply(modifier=dm.name)
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
-        print(f"[CHAR] NPC decimation applied (body_ratio={npc_dec}, garment_ratio={min(0.70, npc_dec + 0.08):.2f})")
+        print(f"[CHAR] NPC decimation applied (unified ratio={npc_dec:.2f} for body and all garments)")
 
     # 8. Cycles High-to-Low Normal & AO Bake + CC0 Poly Haven PBR Compositing for every garment!
     bake_profiles = {
@@ -359,19 +360,35 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     MH.convert_apose_to_tpose(arm, all_meshes)
 
     # Final post-T-pose anti-clipping clearance pass so rest-pose layered garments have 0.0% clipping!
-    # Gate profile requires ZERO clipping - use stronger clearance
+    # With unified decimation ratio, fit is preserved - only light clearance needed
     if tshirt_ob is not None:
-        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.015, passes=5)
+        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.010, passes=6)
+        # Also ensure tshirt clears jacket
+        if jacket_ob is not None:
+            CLOTH._enforce_clearance(tshirt_ob, [jacket_ob], min_clearance=0.010, passes=4)
     if jeans_ob is not None:
-        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.012, passes=4)
+        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.008, passes=4)
     if jacket_ob is not None:
-        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.045, passes=8)
-        # Multiple tuck passes with increasing aggressiveness
-        for _ in range(5):
-            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.025, max_probe=0.050)
-            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.020, max_probe=0.050)
-        if not body_ob.data.shape_keys:
-            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.025, max_probe=0.050)
+        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.015, passes=8)
+        # Multiple tuck passes - ONLY tuck garments behind jacket, NOT body (body tucking creates degenerate faces)
+        for _ in range(6):
+            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.015, max_probe=0.030)
+    # Clean degenerate faces on body after all clearance/tuck operations (tuicking can damage body mesh)
+    import bmesh as _bm
+    bm_body = _bm.new()
+    bm_body.from_mesh(body_ob.data)
+    zf = [f for f in bm_body.faces if f.calc_area() < 1e-9]
+    if zf:
+        _bm.ops.delete(bm_body, geom=zf, context="FACES")
+        le = [e for e in bm_body.edges if not e.link_faces]
+        if le:
+            _bm.ops.delete(bm_body, geom=le, context="EDGES")
+        lv = [v for v in bm_body.verts if not v.link_faces]
+        if lv:
+            _bm.ops.delete(bm_body, geom=lv, context="VERTS")
+        bm_body.to_mesh(body_ob.data)
+        body_ob.data.update()
+    bm_body.free()
 
     # Clean any zero-area degenerate faces on clothing after post-T-pose clearance (0 warnings!)
     for gob in garment_objs.values():

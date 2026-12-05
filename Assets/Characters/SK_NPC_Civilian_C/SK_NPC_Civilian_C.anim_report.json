@@ -8,11 +8,11 @@
     "SK_NPC_Civilian_C_Eyebrows": 192,
     "SK_NPC_Civilian_C_Eyelashes": 368,
     "SK_NPC_Civilian_C_Hair": 2076,
-    "SK_NPC_Civilian_C_TShirt": 2635,
+    "SK_NPC_Civilian_C_TShirt": 2634,
     "SK_NPC_Civilian_C_Jeans": 2023,
     "SK_NPC_Civilian_C_Boots": 1680
   },
-  "triangles_total": 21414,
+  "triangles_total": 21413,
   "materials": [
     "M_NPC_Civilian_C_Boots",
     "M_NPC_Civilian_C_BrowsLashes",
@@ -89,9 +89,9 @@
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
-      "speed": 1.4,
-      "reach_clamp_m": 0.0754,
-      "foot_sliding_m": 0.0342,
+      "speed": 1.35,
+      "reach_clamp_m": 0.0835,
+      "foot_sliding_m": 0.002,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -105,49 +105,49 @@
     "A_Humanoid_Sprint": {
       "frames": 16,
       "loop": true,
-      "speed": 6.0,
-      "reach_clamp_m": 0.0959,
-      "foot_sliding_m": 0.0198,
+      "speed": 5.8,
+      "reach_clamp_m": 0.1177,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
       "frames": 36,
       "loop": true,
-      "speed": 1.2,
+      "speed": 1.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0364,
+      "foot_sliding_m": 0.0019,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0581,
-      "foot_sliding_m": 0.0502,
+      "speed": 1.8,
+      "reach_clamp_m": 0.0709,
+      "foot_sliding_m": 0.0052,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0497,
-      "foot_sliding_m": 0.0043,
+      "speed": 1.9,
+      "reach_clamp_m": 0.0612,
+      "foot_sliding_m": 0.003,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0614,
-      "foot_sliding_m": 0.0082,
+      "speed": 1.5,
+      "reach_clamp_m": 0.0828,
+      "foot_sliding_m": 0.0067,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0614,
-      "foot_sliding_m": 0.0082,
+      "speed": 1.5,
+      "reach_clamp_m": 0.0828,
+      "foot_sliding_m": 0.0067,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -217,6 +217,6 @@
       0.5069
     ]
   },
-  "max_foot_sliding_m": 0.0502,
-  "build_seconds": 18.7
+  "max_foot_sliding_m": 0.0067,
+  "build_seconds": 16.1
 }

@@ -225,7 +225,7 @@ def _add_turned_rim(ob, depth=0.0045, inset=0.0035):
     ob.data.update()
 
 
-def _enforce_clearance(outer_ob, inner_obs, min_clearance=0.003, passes=2):
+def _enforce_clearance(outer_ob, inner_obs, min_clearance=0.003, passes=2, search_dist=0.032):
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     bvhs = [BVHTree.FromObject(iob, dg) for iob in inner_obs if iob is not None]
@@ -244,9 +244,11 @@ def _enforce_clearance(outer_ob, inner_obs, min_clearance=0.003, passes=2):
                 if loc is None:
                     continue
                 signed = (p - loc).dot(nrm)
-                if dist < 0.032 and signed < min_clearance:
+                if dist < search_dist and signed < min_clearance:
                     push_dir = nrm if nrm.length > 1e-6 else v.normal
-                    v.co = loc + push_dir.normalized() * (min_clearance + 0.0006)
+                    # Add small jitter to avoid degenerate faces from exact overlaps
+                    jitter = Vector((0.0001, 0.0001, 0.0001))
+                    v.co = loc + push_dir.normalized() * (min_clearance + 0.0006) + jitter
                     pushed += 1
                     break
         if pushed:
@@ -256,6 +258,22 @@ def _enforce_clearance(outer_ob, inner_obs, min_clearance=0.003, passes=2):
         bm.free()
         if not pushed:
             break
+    # Clean up any degenerate faces created by clearance
+    bm = bmesh.new()
+    bm.from_mesh(outer_ob.data)
+    bm.normal_update()
+    zf = [f for f in bm.faces if f.calc_area() < 1e-9]
+    if zf:
+        bmesh.ops.delete(bm, geom=zf, context="FACES")
+        le = [e for e in bm.edges if not e.link_faces]
+        if le:
+            bmesh.ops.delete(bm, geom=le, context="EDGES")
+        lv = [v for v in bm.verts if not v.link_faces]
+        if lv:
+            bmesh.ops.delete(bm, geom=lv, context="VERTS")
+        bm.to_mesh(outer_ob.data)
+        outer_ob.data.update()
+    bm.free()
     return pushed_total
 
 

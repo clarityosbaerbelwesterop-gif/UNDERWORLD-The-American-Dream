@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Quick check: alle 6 Lane-L4 NPC-GLBs laden, SkeletonProfileHumanoid-Bones + SOCKET_RightHand_Weapon verifizieren.
+# Quick check: alle 8 Lane-L4 NPC-GLBs laden, SkeletonProfileHumanoid-Bones + SOCKET_RightHand_Weapon verifizieren.
 
 const NPCS := [
 	"res://Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb",
@@ -9,6 +9,8 @@ const NPCS := [
 	"res://Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.glb",
 	"res://Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.glb",
 	"res://Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
+	"res://Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.glb",
+	"res://Assets/Characters/SK_NPC_Sam/SK_NPC_Sam.glb",
 ]
 
 var failures := 0
@@ -78,7 +80,7 @@ func _initialize() -> void:
 		print("[NPCCHECK]   animations=", anims)
 		inst.free()
 	if failures == 0:
-		print("[NPCCHECK] RESULT: PASS (all 6 NPCs)")
+		print("[NPCCHECK] RESULT: PASS (all ", NPCS.size(), " NPCs)")
 	else:
 		print("[NPCCHECK] RESULT: FAIL (", failures, " failures)")
 	quit(1 if failures > 0 else 0)

@@ -150,15 +150,22 @@ static func set_wetness(root: Node, amount: float) -> int:
 				break
 		if not hit:
 			continue
-		var mat := m as StandardMaterial3D
-		if not mat.has_meta("uw_dry"):
-			mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular])
-		var dry: Array = mat.get_meta("uw_dry")
-		mat.roughness = lerpf(float(dry[0]), 0.08, amount)
-		mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
-		mat.metallic_specular = lerpf(float(dry[2]), 0.7, amount)
-		if mat.roughness_texture != null:
-			# a roughness map would override the scalar: scale it down instead (wet film)
-			mat.roughness = lerpf(float(dry[0]), 0.15, amount)
+		wet(m as StandardMaterial3D, amount)
 		n += 1
 	return n
+
+## One material's wet film (T-OW-07 weather also wets the open world's shared street materials,
+## which are drawn by MultiMeshes and have no resource name for the key rules above).
+static func wet(mat: StandardMaterial3D, amount: float) -> void:
+	if mat == null or _sabotaged():
+		return
+	amount = clampf(amount, 0.0, 1.0)
+	if not mat.has_meta("uw_dry"):
+		mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular])
+	var dry: Array = mat.get_meta("uw_dry")
+	mat.roughness = lerpf(float(dry[0]), 0.08, amount)
+	mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
+	mat.metallic_specular = lerpf(float(dry[2]), 0.7, amount)
+	if mat.roughness_texture != null:
+		# a roughness map would override the scalar: scale it down instead (wet film)
+		mat.roughness = lerpf(float(dry[0]), 0.15, amount)

@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
+- `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
+## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted
+- `Scripts/world/respawn_system.gd` (created by WorldRoot), `NPCController.arrest_mode`, `WorldHUD.show_title/fade_to/set_hud_hidden`, minimap hospital + police icons. Test `test_respawn.gd` 16/16; capture `Tests/tools/capture_wasted.gd`.
+
+## 2026-12-01 · Claude Code · T-OW-08 dialogue cameras
+- `StoryMissions.start/end_dialogue_cam`, `WorldHUD.set_letterbox` (cinema mode hides combat + world HUD, keeps subtitles), `NPCController.face_toward`, `cam_on` in CH1/CH2 data. `test_story_world` 31/31; capture `Tests/tools/capture_dialogue.gd`.
+
+## 2026-11-30 · Claude Code · T-OW-07 weather
+- `Scripts/world/weather.gd`, `MaterialPass.wet()`, `TimeOfDay.weather_light/_fog`, builder system entry (world roots rebuilt), rain bark lines, capture adds a rainy night. Test `test_weather.gd` 6/6.
+
+## 2026-11-30 · Claude Code · T-OW-06 day/night cycle
+- `Scripts/world/time_of_day.gd` + WorldHUD clock + builder system entry (both world roots rebuilt; cells unchanged). Test `test_time_of_day.gd` 8/8; capture `Tests/tools/capture_daycycle.gd`.
+
+## 2026-11-30 · Claude Code · T-OW-05 chapter 2 stations 10-16 (story complete as a chain)
+- `CH2_World_NY.json` M10-M16 (DRAFT); `story_missions.gd`: `prop` sets, objective `notice` / `teleport` / `player_health` / `fx`, `game_end` + `game_finished`; late enemies spawn with the fight. `Tests/test_story_ny_finale.gd` (generic objective autopilot) 22/22.
+
+## 2026-11-30 · Claude Code · T-OW-04 chapter 2 stations 7-9
+- `CH2_World_NY.json` M07/M08/M09 (DRAFT); `story_missions.gd`: `ally` NPCs (AllyCompanion), objective `spawn` / `kill`, story enemies on wave 0 (MissionManager put waves 1/2 to sleep - M04's FBI were dormant). `test_world_ny.gd` 37/37; story tests assert awake enemies.
+
+## 2026-11-30 · Claude Code · T-OW-03 Wings -> Brooklyn (chapter hand-over)
+- `Scripts/vehicle/aircraft.gd` (arcade flight), M05 Wings in `CH1_World_LA.json` (+ `next_scene`), `WorldLayout.city` + NY zones, builder `UW_WORLD_CITY=NY` -> `Scenes/World/NY_World.tscn` + 16 cells + `Data/World/NY_Brooklyn.json`, taxi job in `SideJobManager`, `Data/Missions/CH2_World_NY.json` (M06), streamer cache + serial loading, MissionManager accepts the player's ride for areas. Tests `test_aircraft`, `test_world_ny`, `test_story_world` (28).
+
+## 2026-11-30 · Claude Code · T-OW-02 chapter-1 story chain in the open world
+- `Scripts/world/story_missions.gd` + `Data/Missions/CH1_World_LA.json` (DRAFT): Arrival, The Route, Dead Drop hand-over, The Raid on the existing MissionManager; `GameBoot.return_scene/return_flag`; MissionManager prefers group `mission_car` and delivers with the car the package is loaded in; WantedSystem `set_level` + last-known-position search; WorldHUD binds mission objectives/subtitles/target blip. Test `test_story_world.gd` 21/21.
+
+## 2026-11-30 · Claude Code · T-OW-01 open world LA (M4 start) + Rockstar method research
+- `Scripts/world/` (layout, root, streamer, traffic, pedestrians, wanted, side jobs, barks, terrain, building variants, street batches), `Scripts/ui/` (world HUD + minimap, pause menu, settings, main menu), builder `Scripts/tools/build_world_la.gd` -> `Scenes/World/LA_World.tscn` + 16 cells + `Data/World/LA_EastHollow.json`.
+- Tests `test_world.gd` (20) + `test_world_systems.gd` (17), five sabotage controls; captures `Tests/tools/capture_world.gd`. TD-038 PROPOSED. Docs: `Docs/Reports/BERICHT_T-OW-01.md`, `Docs/Design/SIDE_JOBS_LA.md` (DRAFT), `Docs/Research/ROCKSTAR_PRODUCTION_METHOD.md`.
+- Session setup: vetted skills re-installed in this container (arjun988/blender-skills @904f095, opengamehq/opengame @70cdbf4, markdown only, per `Docs/SKILLS_AND_TOOLS.md`); toolchain preflight needed `numpy scipy soundfile` for the system python (pip).
+## 2026-11-30 · Claude Code · T-WPN-05 knife + grenade, flat polished steel
+- `props/weapons.py` knife / grenade hero versions; `props/kit.py` `steel_bright` without the metal-plate scan. All weapons rebuilt + baked. Report `Docs/Reports/BERICHT_T-WPN-05.md`.
+
+## 2026-11-30 · Claude Code · T-WPN-04 long guns re-modelled
+- `props/weapons.py`: detail library (`_rail`, `_slotted_handguard`, `_flash_hider`, `_curved_mag`, `_pistol_grip`, `_red_dot`, `_knob`) and new `rifle`, `smg`, `shotgun`, `sniper`; `props/kit.py`: anodized, cerakote_fde/od, blued, parkerized, polymer_grip. Gate 4/4; weapon tests PASS. Report `Docs/Reports/BERICHT_T-WPN-04.md`.
+
+## 2026-11-30 · Claude Code · T-WPN-03 part 2 (hero bake in the pipeline)
+- `Tools/underworld_pipeline/bake/hero_bake.py` (pistol method for every generator: HP bevel copy, shared atlas, edge-wear bake, AO, one D/N/ORM material, 2048 -> 1024), `bake/product_render.py` (auto-framed Cycles review sheets); `build-weapons` bakes every weapon (`UWP_HERO_BAKE=0` off, `UWP_HERO_FAST=1` iteration). Gate 9/9. Long guns remain blockouts -> T-WPN-04.
+
 ## 2026-11-28 · Bot 1 · T-ART-05 review (PR #11 → Bot 1 conflict PR), owner decisions
 - Independent art review `Docs/Reviews/2026-11-28_WPN_Pistol_01_v1_Bot1.md`: **REJECT (art gate not passed)**, registry stays WIP; merged as WIP because all technical gates are green. v1 is a clear step up from v0 (silhouette, proportions, serrations, stipple).
 - Owner decisions (TD-036): optional `Barrel` bone as an additive weapon-rig contract change (weapon tests must stay green); export textures at 1024² (REQ default), keep 2048² sources in the .blend.
@@ -38,6 +77,10 @@
   - Delayed lambdas captured nodes → "Lambda capture was freed". They now capture instance ids.
 - New CI step "Failure digest": on failure, the key log lines become check annotations, because log and artifact hosts are unreachable from the sandbox.
 - Report `Docs/Reports/BERICHT_T-AUD-01.md`.
+## 2026-11-25 · Claude Code · T-WPN-03 part 1 (weapon hero pass: revolver + base fixes)
+- `props/weapons.py`: `_spline`, `_plate`, `_fluted_cylinder`, new revolver; `rig_and_sockets`: bone parenting (+Y bones, roll 0), export at frame 0. `props/kit.py`: `gen:scroll` / `gen:scroll_grip` (procedural scrollwork, metallic map for the gold inlay), `steel_engraved`, `grip_engraved`, steel_bright / gunmetal without the diamond-plate normal.
+- All 9 grammar weapons rebuilt, gate 9/9; test_combat_db / test_weapon / test_fx PASS. Report `Docs/Reports/BERICHT_T-WPN-03.md`.
+
 ## 2026-11-24 · Claude Code · T-VEG-01 (vegetation + scatter)
 - `props/vegetation.py` + `uwp build-vegetation` (kit materials chaparral / oak_leaves / bark_oak), 3 assets gate PASS; catalogue +3 (109).
 - `TerrainTile.scatter()`: MultiMesh per plant type from the tile's splat + height maps (no rock, max slope, preferred layer, bilinear ground height, seeded), points kept as `uw_points` meta (instance buffers read back as zeros under --headless). `test_vegetation.gd` (+ negative control). First test run found 32/169 plants up to 1 m off the slope (nearest-sample height) -> bilinear.

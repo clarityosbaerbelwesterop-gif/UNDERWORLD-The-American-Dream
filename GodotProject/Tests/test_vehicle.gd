@@ -86,6 +86,7 @@ func _run_all() -> void:
 		_sabotage(car)
 	await frames(2)
 	await test_asset_contract()
+	await test_cr1_cr2_sockets()
 	await test_parked_on_floor()
 	await test_door_hinges()
 	await test_enter_too_far()
@@ -166,6 +167,59 @@ func test_asset_contract() -> void:
 	var seat := car.get_socket(&"SOCKET_Seat_Driver")
 	check(seat != null and seat.position.x > 0.0, "driver seat on the left (+X) = LHD, same side as SOCKET_Exit_Left")
 	await frames(1)
+
+# --- 1b. CR-1/CR-2 sockets (T-ART-04 v1: SOCKET_Enter_*, SOCKET_SteeringWheel) ------
+
+func test_cr1_cr2_sockets() -> void:
+	var hx := 0.0
+	if car.collision_shape != null:
+		for pt in (car.collision_shape.shape as ConvexPolygonShape3D).points:
+			hx = maxf(hx, absf(pt.x))
+	for exit_sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
+		var enter_sn: StringName = Vehicle.ENTER_SOCKETS[exit_sn]
+		var s := car.get_socket(enter_sn)
+		check(s != null, "CR-1: socket %s present" % enter_sn)
+		if s == null:
+			continue
+		check(absf(s.global_position.y) < 0.05, "CR-1: %s on the ground (y %.3f m)" % [enter_sn, s.global_position.y])
+		check(absf(s.global_position.x) - car.data.exit_check_radius > hx, "CR-1: %s outside the hull + player radius" % enter_sn)
+		var door := car.doors[Vehicle.EXIT_DOORS[exit_sn]] as Node3D
+		var to_door := door.global_position - s.global_position
+		to_door.y = 0.0
+		to_door = to_door.normalized()
+		check(s.global_position.distance_to(door.global_position) < 1.2, "CR-1: %s in front of the door (%.2f m from the hinge)" % [enter_sn, s.global_position.distance_to(door.global_position)])
+		var pose := car.get_enter_pose(exit_sn)
+		check(pose.origin.distance_to(s.global_position) < 0.001, "CR-1: get_enter_pose(%s) starts at the socket" % exit_sn)
+		var facing := pose.basis.z
+		check(absf(facing.y) < 0.05 and facing.normalized().dot(to_door) > 0.7, "CR-1: get_enter_pose(%s) +Z horizontal, facing the door (%s)" % [exit_sn, facing])
+		check(approx(pose.basis.y.y, 1.0, 0.05), "CR-1: get_enter_pose(%s) Y up" % exit_sn)
+	var sw := car.get_socket(&"SOCKET_SteeringWheel")
+	check(sw != null, "CR-2: SOCKET_SteeringWheel present")
+	var axis := car.get_steering_column_axis()
+	if sw != null:
+		var seat := car.get_socket(&"SOCKET_Seat_Driver")
+		check(sw.global_position.distance_to(seat.global_position) < 0.8, "CR-2: rim centre at the driver seat (%.2f m)" % sw.global_position.distance_to(seat.global_position))
+		check(sw.global_position.y > seat.global_position.y, "CR-2: rim above the seat (%.2f > %.2f m)" % [sw.global_position.y, seat.global_position.y])
+		check(car.get_steering_wheel_pose().origin.distance_to(sw.global_position) < 0.001, "CR-2: get_steering_wheel_pose() returns the socket pose")
+		check(axis.dot((seat.global_position - sw.global_position).normalized()) > 0.99, "CR-2: column axis points from the rim to the driver seat (%s)" % axis)
+	# CR-2 mechanics: a SteeringWheel node turns with steer_angle_deg around the column
+	# axis, pivoting on the rim centre.
+	var dummy := Node3D.new()
+	dummy.name = "SteeringWheel"
+	car.model.add_child(dummy)
+	dummy.global_transform = car.get_steering_wheel_pose()
+	car._steer_wheel = dummy
+	car._steer_wheel_base = dummy.global_transform
+	car.steer_angle_deg = 30.0
+	car._update_steering_wheel()
+	var p: Vector3 = sw.global_position if sw != null else car.global_position
+	var expected := Transform3D(Basis.IDENTITY, p) * Transform3D(Basis(axis, deg_to_rad(30.0)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -p) * car._steer_wheel_base
+	check(dummy.global_transform.basis.x.distance_to(expected.basis.x) < 0.001 and dummy.global_transform.origin.distance_to(expected.origin) < 0.001,
+		"CR-2: SteeringWheel node = base pose rotated by steer_angle_deg=30 around the column axis through the rim")
+	check(dummy.global_position.distance_to(car._steer_wheel_base.origin) < 0.001, "CR-2: wheel pivots on the rim centre (position fixed)")
+	car._steer_wheel = null
+	dummy.queue_free()
+	car.steer_angle_deg = 0.0
 
 # --- 2. parked -------------------------------------------------------------------
 

@@ -24,7 +24,55 @@ static func apply(root: Node) -> int:
 	for m in _materials(root):
 		if _upgrade(m):
 			n += 1
+	n += _terrain(root)
 	return n
+
+
+const TERRAIN_DIR := "res://Assets/Environment/Terrain/Shared/T_Terrain_%s_%s"
+
+## T-TERR-01: surfaces with a *_TerrainSplat material get the splat shader (3 tiled PBR sets
+## blended by vertex colour). The glTF material itself only carries the grass scan.
+static func _terrain(root: Node) -> int:
+	var n := 0
+	var nodes: Array = [root]
+	nodes.append_array(root.find_children("*", "MeshInstance3D", true, false))
+	for c in nodes:
+		var mi := c as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(si)
+			if m != null and m.resource_name.ends_with("_TerrainSplat"):
+				var tid := m.resource_name.trim_prefix("M_").trim_suffix("_TerrainSplat")
+				var tm := terrain_material(tid)
+				if tm != null:
+					mi.set_surface_override_material(si, tm)
+					n += 1
+	return n
+
+
+static var _terrain_mats := {}
+
+## The splat shader for terrain tile `tid` (its splat map sits next to its .glb).
+static func terrain_material(tid: String) -> ShaderMaterial:
+	if _terrain_mats.has(tid):
+		return _terrain_mats[tid]
+	var splat := ""
+	for region in ["LA", "NY"]:
+		var p := "res://Assets/Environment/%s/%s/T_%s_Splat.png" % [region, tid, tid]
+		if ResourceLoader.exists(p):
+			splat = p
+	if splat == "" or not ResourceLoader.exists(TERRAIN_DIR % ["Grass", "D.jpg"]):
+		return null
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_TerrainSplat_Shader"
+	sm.shader = load("res://Scripts/game/terrain_splat.gdshader") as Shader
+	for layer in ["Grass", "Dry", "Rock"]:
+		sm.set_shader_parameter(layer.to_lower() + "_d", load(TERRAIN_DIR % [layer, "D.jpg"]))
+		sm.set_shader_parameter(layer.to_lower() + "_n", load(TERRAIN_DIR % [layer, "N.png"]))
+	sm.set_shader_parameter("splat_map", load(splat))
+	_terrain_mats[tid] = sm
+	return sm
 
 
 static func _sabotaged() -> bool:
@@ -102,15 +150,22 @@ static func set_wetness(root: Node, amount: float) -> int:
 				break
 		if not hit:
 			continue
-		var mat := m as StandardMaterial3D
-		if not mat.has_meta("uw_dry"):
-			mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular])
-		var dry: Array = mat.get_meta("uw_dry")
-		mat.roughness = lerpf(float(dry[0]), 0.08, amount)
-		mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
-		mat.metallic_specular = lerpf(float(dry[2]), 0.7, amount)
-		if mat.roughness_texture != null:
-			# a roughness map would override the scalar: scale it down instead (wet film)
-			mat.roughness = lerpf(float(dry[0]), 0.15, amount)
+		wet(m as StandardMaterial3D, amount)
 		n += 1
 	return n
+
+## One material's wet film (T-OW-07 weather also wets the open world's shared street materials,
+## which are drawn by MultiMeshes and have no resource name for the key rules above).
+static func wet(mat: StandardMaterial3D, amount: float) -> void:
+	if mat == null or _sabotaged():
+		return
+	amount = clampf(amount, 0.0, 1.0)
+	if not mat.has_meta("uw_dry"):
+		mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular])
+	var dry: Array = mat.get_meta("uw_dry")
+	mat.roughness = lerpf(float(dry[0]), 0.08, amount)
+	mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
+	mat.metallic_specular = lerpf(float(dry[2]), 0.7, amount)
+	if mat.roughness_texture != null:
+		# a roughness map would override the scalar: scale it down instead (wet film)
+		mat.roughness = lerpf(float(dry[0]), 0.15, amount)

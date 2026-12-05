@@ -10,6 +10,8 @@ const SAVE_SLOT := "world_la"
 @export var save_slot := SAVE_SLOT
 var cash := 0
 var completed_jobs: PackedStringArray = []
+## Story missions finished in the world (T-OW-02) - also written by GameBoot after a level mission.
+var story_done: PackedStringArray = []
 var player: PlayerController
 var vehicles_root: Node3D
 
@@ -34,6 +36,7 @@ func _ready() -> void:
 	if not d.is_empty() and d.get("kind", "") == "world_la":
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))
+		story_done = PackedStringArray(d.get("story", []))
 		if player != null and d.has("player"):
 			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
 
@@ -53,7 +56,7 @@ func show_notice(text: String, seconds := 3.0) -> void:
 func save() -> void:
 	if save_slot == "" or player == null:
 		return
-	SaveGame.write(save_slot, {"kind": "world_la", "cash": cash, "jobs": Array(completed_jobs),
+	SaveGame.write(save_slot, {"kind": "world_la", "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position())})
 
 func system(name: String) -> Node:

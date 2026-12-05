@@ -1,0 +1,280 @@
+# UNDERWORLD - chapter-1 story missions in the open world (T-OW-02). Data: Data/Missions/
+# CH1_World_LA.json (DRAFT - owner review). The next unfinished mission shows a red marker; walking
+# or driving into it builds the mission set at its place in the world (areas, cast, cars, the
+# stash crate, enemies) and runs the SAME MissionManager as M01 on generated MissionData.
+# Extras per objective (JSON): "wanted" (set the wanted level when it starts),
+# "require_wanted_clear" (completes when the stars are gone), "consume_package" (the buyer keeps
+# the crate). A "level" mission (M01 Dead Drop) switches to its own scene and comes back here.
+class_name StoryMissions
+extends Node
+
+signal story_mission_started(id: String)
+signal story_mission_completed(id: String)
+
+const DATA := "res://Data/Missions/CH1_World_LA.json"
+const CIV := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
+const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
+const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb"
+
+var missions: Array = []
+var marker: Node3D
+var current: Dictionary = {}
+var manager: MissionManager
+var set_root: Node3D
+var _world: WorldRoot
+var _done_handled := false
+
+static func sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_STORY_SABOTAGE").strip_edges() == "1"
+
+func _ready() -> void:
+	_world = WorldRoot.of(self)
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+	if parsed is Dictionary:
+		missions = parsed.get("missions", [])
+	if _world == null:
+		return
+	await get_tree().process_frame
+	_refresh_marker()
+
+func done_ids() -> PackedStringArray:
+	return _world.story_done if _world != null else PackedStringArray()
+
+func next_mission() -> Dictionary:
+	for m in missions:
+		if not done_ids().has(String(m["id"])):
+			return m
+	return {}
+
+func is_active() -> bool:
+	return not current.is_empty()
+
+func _refresh_marker() -> void:
+	if marker != null and is_instance_valid(marker):
+		marker.queue_free()
+	marker = null
+	var m := next_mission()
+	if m.is_empty() or not current.is_empty():
+		return
+	marker = Node3D.new()
+	marker.name = "StoryMarker_" + String(m["id"])
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.3
+	cyl.bottom_radius = 1.3
+	cyl.height = 2.2
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.15, 0.12, 0.35)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cyl.surface_set_material(0, mat)
+	mi.mesh = cyl
+	mi.position.y = 1.1
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.add_child(mi)
+	var lbl := Label3D.new()
+	lbl.text = "%s\n(story)" % String(m["title"])
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 56
+	lbl.pixel_size = 0.006
+	lbl.outline_size = 10
+	lbl.modulate = Color(1, 0.55, 0.5)
+	lbl.position.y = 3.0
+	marker.add_child(lbl)
+	marker.position = WorldLayout.v3(m["start"])
+	_world.add_child(marker)
+
+func _physics_process(_delta: float) -> void:
+	if _world == null or _world.player == null:
+		return
+	if current.is_empty():
+		if marker == null or not is_instance_valid(marker):
+			return
+		var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
+		if jobs != null and jobs.is_active():
+			return
+		var f := _world.focus_position()
+		var r := 4.5 if _world.player.vehicle != null else 2.4
+		if Vector2(f.x - marker.global_position.x, f.z - marker.global_position.z).length() < r:
+			start(next_mission())
+		return
+	if manager == null:
+		return
+	var obj := manager.current_objective()
+	if obj != null and obj.has_meta(&"uw_wanted_clear") and manager.state == MissionManager.State.RUNNING:
+		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+		if wanted != null and wanted.stars == 0 and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
+			manager.debug_complete_current()
+
+func start(m: Dictionary) -> bool:
+	if m.is_empty() or not current.is_empty() or sabotage():
+		return false
+	if String(m.get("type", "")) == "level":
+		_world.save()
+		GameBoot.return_scene = "res://Scenes/World/LA_World.tscn"
+		GameBoot.return_flag = String(m["id"])
+		get_tree().change_scene_to_file.call_deferred(String(m["scene"]))
+		current = m
+		return true
+	current = m
+	if marker != null:
+		marker.queue_free()
+		marker = null
+	set_root = Node3D.new()
+	set_root.name = "MissionSet_" + String(m["id"])
+	_world.add_child(set_root)
+	for e in m.get("set", []):
+		_build(e)
+	var md := MissionData.new()
+	md.id = String(m["id"])
+	md.title = String(m["title"])
+	md.logline = String(m.get("logline", ""))
+	md.reward_cash = int(m.get("reward", 0))
+	md.fail_restart_seconds = 3.0
+	var objs: Array[ObjectiveData] = []
+	for o in m.get("objectives", []):
+		var od := ObjectiveData.new()
+		od.kind = ObjectiveData.Kind.get(String(o.get("kind", "NONE")), ObjectiveData.Kind.NONE)
+		od.text = String(o.get("text", ""))
+		od.target_path = NodePath(String(o.get("target", "")))
+		od.checkpoint = bool(o.get("checkpoint", false))
+		od.auto_seconds = float(o.get("auto", 0.0))
+		od.requires_package = bool(o.get("package", false))
+		if o.has("group"):
+			od.target_group = StringName(String(o["group"]))
+		var subs: Array[Dictionary] = []
+		for line in o.get("subtitles", []):
+			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
+		od.subtitles = subs
+		for k in ["wanted", "consume_package"]:
+			if o.has(k):
+				od.set_meta(StringName("uw_" + k), o[k])
+		if bool(o.get("require_wanted_clear", false)):
+			od.set_meta(&"uw_wanted_clear", true)
+		objs.append(od)
+	md.objectives = objs
+	manager = MissionManager.new()
+	manager.name = "MissionManager"
+	manager.mission = md
+	manager.save_slot = ""
+	set_root.add_child(manager)
+	manager.objective_started.connect(_on_objective_started)
+	manager.mission_completed.connect(_on_completed)
+	if m.has("player_health"):
+		var hp := _world.player.get_node_or_null("Health") as DamageReceiver
+		if hp != null:
+			hp.health = hp.max_health * float(m["player_health"])
+			hp.health_changed.emit(hp.health, hp.max_health)
+	_done_handled = false
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if hud != null:
+		hud.bind_mission(manager)
+	manager.start()
+	_world.show_notice(String(m["title"]).to_upper(), 3.5)
+	story_mission_started.emit(String(m["id"]))
+	return true
+
+func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
+	obj.set_meta(&"uw_started", 1.0)
+	if obj.has_meta(&"uw_wanted"):
+		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+		if wanted != null:
+			wanted.set_level(int(obj.get_meta(&"uw_wanted")), String(current.get("id", "story")))
+	if obj.has_meta(&"uw_consume_package") and manager.package != null:
+		manager.package.queue_free()
+		manager.package = null
+
+func _on_completed(_md: MissionData, cash: int) -> void:
+	if _done_handled:
+		return
+	_done_handled = true
+	var id := String(current["id"])
+	if not _world.story_done.has(id):
+		_world.story_done.append(id)
+	if cash > 0:
+		_world.add_cash(cash, id)
+	else:
+		_world.save()
+	_world.show_notice("MISSION PASSED", 4.0)
+	story_mission_completed.emit(id)
+	var old := set_root
+	current = {}
+	manager = null
+	set_root = null
+	await get_tree().create_timer(4.0).timeout
+	if old != null and is_instance_valid(old):
+		for n in old.get_children():
+			if n is Vehicle and _world.player != null and _world.player.vehicle == n:
+				n.reparent(_world.vehicles_root)   # keep the car the player is sitting in
+		old.queue_free()
+	_refresh_marker()
+
+func _build(e: Dictionary) -> void:
+	var t := String(e["type"])
+	var pos := WorldLayout.v3(e["pos"])
+	match t:
+		"area":
+			var a := Area3D.new()
+			a.name = String(e["name"])
+			a.collision_layer = 0
+			a.collision_mask = (1 << 1) | (1 << 3)
+			a.monitoring = true
+			var cs := CollisionShape3D.new()
+			var sp := SphereShape3D.new()
+			sp.radius = float(e.get("radius", 4.0))
+			cs.shape = sp
+			a.add_child(cs)
+			a.position = pos
+			set_root.add_child(a)
+		"car":
+			var st := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+			var car := st.make_car(String(e.get("car", "VH_Sedan_01")), Transform3D(Basis(Vector3.UP, float(e.get("rot", 0.0))), pos)) if st != null else null
+			if car != null:
+				car.name = String(e["name"])
+				if bool(e.get("mission_car", false)):
+					car.add_to_group(&"mission_car")
+				set_root.add_child(car)
+		"npc":
+			var hostile := bool(e.get("hostile", false))
+			var npc := (load(GUNMAN if hostile else CIV) as PackedScene).instantiate() as NPCController
+			npc.name = String(e["name"])
+			var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
+			var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
+			if cv != null and ResourceLoader.exists(body):
+				cv.set("model_scene", load(body))
+			npc.position = pos
+			npc.rotation.y = float(e.get("rot", 0.0))
+			if e.has("group"):
+				npc.add_to_group(StringName(String(e["group"])))
+			set_root.add_child(npc)
+			if bool(e.get("friendly", false)):
+				var hp := npc.get_node_or_null("Health") as DamageReceiver
+				if hp != null:
+					hp.invulnerable = true
+		"package":
+			var pkg := Node3D.new()
+			pkg.name = String(e["name"])
+			pkg.set_script(load("res://Scripts/mission/carried_item.gd"))
+			pkg.position = pos
+			var dr := Node.new()
+			dr.name = "DamageReceiver"
+			dr.set_script(load("res://Scripts/combat/damage_receiver.gd"))
+			dr.set("max_health", 200.0)
+			pkg.add_child(dr)
+			if ResourceLoader.exists(CRATE):
+				var crate := (load(CRATE) as PackedScene).instantiate()
+				crate.name = "CrateMesh"
+				pkg.add_child(crate)
+			var inter := Area3D.new()
+			inter.name = "Interact"
+			inter.set_script(load("res://Scripts/mission/interactable.gd"))
+			inter.set("prompt", "Pick up the stash")
+			var ics := CollisionShape3D.new()
+			var ib := BoxShape3D.new()
+			ib.size = Vector3(1.4, 1.4, 1.4)
+			ics.shape = ib
+			inter.add_child(ics)
+			pkg.add_child(inter)
+			set_root.add_child(pkg)

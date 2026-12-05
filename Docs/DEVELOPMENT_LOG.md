@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-02 chapter-1 story chain in the open world
+- `Scripts/world/story_missions.gd` + `Data/Missions/CH1_World_LA.json` (DRAFT): Arrival, The Route, Dead Drop hand-over, The Raid on the existing MissionManager; `GameBoot.return_scene/return_flag`; MissionManager prefers group `mission_car` and delivers with the car the package is loaded in; WantedSystem `set_level` + last-known-position search; WorldHUD binds mission objectives/subtitles/target blip. Test `test_story_world.gd` 21/21.
+
 ## 2026-11-30 · Claude Code · T-OW-01 open world LA (M4 start) + Rockstar method research
 - `Scripts/world/` (layout, root, streamer, traffic, pedestrians, wanted, side jobs, barks, terrain, building variants, street batches), `Scripts/ui/` (world HUD + minimap, pause menu, settings, main menu), builder `Scripts/tools/build_world_la.gd` -> `Scenes/World/LA_World.tscn` + 16 cells + `Data/World/LA_EastHollow.json`.
 - Tests `test_world.gd` (20) + `test_world_systems.gd` (17), five sabotage controls; captures `Tests/tools/capture_world.gd`. TD-038 PROPOSED. Docs: `Docs/Reports/BERICHT_T-OW-01.md`, `Docs/Design/SIDE_JOBS_LA.md` (DRAFT), `Docs/Research/ROCKSTAR_PRODUCTION_METHOD.md`.

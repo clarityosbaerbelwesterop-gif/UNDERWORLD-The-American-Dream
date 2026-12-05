@@ -49,6 +49,15 @@ func _ready() -> void:
 	if barks != null:
 		barks.line.connect(show_subtitle)
 
+## T-OW-02: a story mission's MissionManager drives the objective line, subtitles and the target blip.
+var _mission: MissionManager
+func bind_mission(m: MissionManager) -> void:
+	_mission = m
+	m.objective_text_changed.connect(func(t: String): objective_label.text = t)
+	m.subtitle.connect(show_subtitle)
+	m.mission_failed.connect(func(r: String): show_notice("MISSION FAILED - " + r, 3.0))
+	objective_label.text = m.objective_text()
+
 func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -182,6 +191,12 @@ func _process(delta: float) -> void:
 	map.queue_redraw()
 
 func target_blip() -> Variant:
+	if _mission != null and is_instance_valid(_mission) and _mission.state == MissionManager.State.RUNNING:
+		var obj := _mission.current_objective()
+		if obj != null and not obj.target_path.is_empty() and _mission.level != null:
+			var n := _mission.level.get_node_or_null(obj.target_path) as Node3D
+			if n != null:
+				return n.global_position
 	return _target if _has_target else null
 
 
@@ -224,6 +239,9 @@ class Minimap extends Control:
 				var m: Node3D = jobs.markers[id]
 				if m.visible:
 					_blip(to_map.call(m.global_position), Color(1.0, 0.8, 0.15), 6.0, true)
+		var story := w.get_node_or_null("Story") as StoryMissions
+		if story != null and story.marker != null and is_instance_valid(story.marker):
+			_blip(to_map.call(story.marker.global_position), Color(0.95, 0.2, 0.15), 7.0, true)
 		var t = hud.target_blip()
 		if t != null:
 			_blip(to_map.call(t), Color(0.95, 0.3, 0.95), 7.0, true)

@@ -20,6 +20,9 @@ const KEYS := {
 const START := {"LA": 17.6, "NY": 13.0}
 
 var hour := 17.6
+## Set by Weather (T-OW-07): key light multiplier and fog multiplier during rain.
+var weather_light := 1.0
+var weather_fog := 1.0
 var preset_a := ""
 var preset_b := ""
 var blend := 0.0
@@ -105,7 +108,7 @@ func apply() -> void:
 	var pa: Array = SunPreset.PRESETS[preset_a]
 	var pb: Array = SunPreset.PRESETS[preset_b]
 	var elev := lerpf(float(pa[0]), float(pb[0]), blend)
-	var energy := lerpf(float(pa[3]), float(pb[3]), blend)
+	var energy := lerpf(float(pa[3]), float(pb[3]), blend) * weather_light
 	var col := (pa[2] as Color).lerp(pb[2] as Color, blend)
 	# the sun travels east -> south -> west by day; the moon keeps its preset azimuth
 	var day := hour >= 5.5 and hour <= 20.5
@@ -126,7 +129,7 @@ func apply() -> void:
 		if e != null and ea != null and eb != null:
 			e.ambient_light_energy = lerpf(ea.ambient_light_energy, eb.ambient_light_energy, blend)
 			e.tonemap_exposure = lerpf(ea.tonemap_exposure, eb.tonemap_exposure, blend)
-			e.fog_density = lerpf(ea.fog_density, eb.fog_density, blend)
+			e.fog_density = lerpf(ea.fog_density, eb.fog_density, blend) * weather_fog
 
 ## Night practicals: the pool sits on the streetlights nearest to the player (loaded cells only).
 func _place_lamps() -> void:

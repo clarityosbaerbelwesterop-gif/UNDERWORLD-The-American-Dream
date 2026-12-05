@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-07 weather
+- `Scripts/world/weather.gd`, `MaterialPass.wet()`, `TimeOfDay.weather_light/_fog`, builder system entry (world roots rebuilt), rain bark lines, capture adds a rainy night. Test `test_weather.gd` 6/6.
+
 ## 2026-11-30 · Claude Code · T-OW-06 day/night cycle
 - `Scripts/world/time_of_day.gd` + WorldHUD clock + builder system entry (both world roots rebuilt; cells unchanged). Test `test_time_of_day.gd` 8/8; capture `Tests/tools/capture_daycycle.gd`.
 

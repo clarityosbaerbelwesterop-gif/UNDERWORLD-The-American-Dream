@@ -29,10 +29,17 @@ func _run() -> void:
 	cam.global_position = Vector3(-82.0, 1.6, 70.0)
 	cam.look_at(Vector3(-84.0, 4.0, -90.0), Vector3.UP)
 	cam.make_current()
-	for h in [12.0, 18.6, 22.5]:
+	var wx := w.get_node_or_null("Weather") as Weather
+	for h in [12.0, 18.6, 22.5, 21.0]:
+		if h == 21.0 and wx != null:          # rainy night (T-OW-07)
+			wx.ramp_seconds = 0.5
+			wx.set_rain(1.0)
+			await frames(60)
+			wx.apply_wetness()
 		tod.set_hour(h)
 		tod._place_lamps()
 		await frames(30)
-		root.get_viewport().get_texture().get_image().save_png(out.path_join("LA_Street_%02d00.png" % int(h)))
+		var tag := "rain_%02d00" % int(h) if h == 21.0 else "%02d00" % int(h)
+		root.get_viewport().get_texture().get_image().save_png(out.path_join("LA_Street_%s.png" % tag))
 		print("[DAY_SHOT] ", tod.clock_text(), " env ", tod.env_preset, " lamps ", tod.lit_lamps())
 	quit(0)

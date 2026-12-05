@@ -69,15 +69,17 @@ func _run() -> void:
 	floor_body.position = Vector3(0.0, -0.5, 0.0)
 	root.add_child(floor_body)
 
-	# The wall's front face is at z = gap.  The player starts at the origin and
-	# faces -Z while aiming, so the wall is behind the player's back.
+	# The wall's front face sits at z = capsule_radius + gap, so the player's
+	# back (capsule rear, not the root) is exactly `gap` in front of the wall.
+	# The player starts at the origin and faces -Z while aiming, so the wall is
+	# behind the player's back.
 	var wall := StaticBody3D.new()
 	var wall_shape := CollisionShape3D.new()
 	var wall_box := BoxShape3D.new()
 	wall_box.size = Vector3(6.0, 4.0, WALL_THICKNESS_M)
 	wall_shape.shape = wall_box
 	wall.add_child(wall_shape)
-	wall.position = Vector3(0.0, 2.0, WALL_GAPS_M[0] + WALL_THICKNESS_M * 0.5)
+	wall.position = Vector3(0.0, 2.0, 0.35 + WALL_GAPS_M[0] + WALL_THICKNESS_M * 0.5)
 	root.add_child(wall)
 
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as PlayerController
@@ -100,7 +102,7 @@ func _run() -> void:
 	await _physics_frames(60)
 
 	for gap in WALL_GAPS_M:
-		wall.position = Vector3(0.0, 2.0, gap + WALL_THICKNESS_M * 0.5)
+		wall.position = Vector3(0.0, 2.0, player.capsule_radius + gap + WALL_THICKNESS_M * 0.5)
 		player.global_position = Vector3.ZERO
 		player.velocity = Vector3.ZERO
 		await _physics_frames(30)
@@ -132,6 +134,9 @@ func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, r
 
 	_check(not player.is_crouching, "%s player is standing" % label)
 	_check(player.is_aiming and rig.aim_blend > 0.99, "%s aim mode fully active" % label)
+	_check(absf(actual_rear_gap - requested_gap) < 0.01,
+		"%s back-to-wall distance is %.3fm (requested %.3fm, wall must not displace the player)" % [
+			label, actual_rear_gap, requested_gap])
 
 	var worst_name := "<none>"
 	var worst_clearance := INF

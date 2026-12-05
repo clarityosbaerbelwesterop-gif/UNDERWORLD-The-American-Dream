@@ -1,0 +1,259 @@
+# UNDERWORLD - open-world HUD layer (T-OW-01): minimap with roads, blocks and blips (side jobs,
+# job target, police), cash, wanted stars, notices, side-job objective + timer, area name, and the
+# ambient-dialogue subtitles. Built in code (like hud.gd); the combat HUD (health, ammo,
+# crosshair) stays in hud.gd.
+class_name WorldHUD
+extends CanvasLayer
+
+const MAP_SIZE := 230.0
+const MAP_RANGE := 150.0        # metres from the centre to the map edge
+var root_control: Control
+var map: Control
+var cash_label: Label
+var stars_label: Label
+var notice_label: Label
+var objective_label: Label
+var timer_label: Label
+var area_label: Label
+var subtitle_label: Label
+var _world: WorldRoot
+var _notice_t := 0.0
+var _sub_t := 0.0
+var _area_t := 0.0
+var _area := ""
+var _target := Vector3.ZERO
+var _has_target := false
+var _shown_cash := 0
+var stars := 0
+
+func _ready() -> void:
+	layer = 5
+	_build()
+	await get_tree().process_frame
+	_world = WorldRoot.of(self)
+	if _world == null:
+		return
+	_world.cash_changed.connect(func(c: int, d: int, _r: String): _set_cash(c, d))
+	_world.notice.connect(show_notice)
+	_set_cash(_world.cash, 0)
+	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+	if wanted != null:
+		wanted.level_changed.connect(func(s: int, _r: String): stars = s; _update_stars())
+	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
+	if jobs != null:
+		jobs.objective.connect(func(t: String, p: Vector3):
+			objective_label.text = t
+			_target = p
+			_has_target = t != "")
+	var barks := _world.get_node_or_null("Barks") as BarkSystem
+	if barks != null:
+		barks.line.connect(show_subtitle)
+
+func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("outline_size", 6)
+	l.horizontal_alignment = align
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _build() -> void:
+	root_control = Control.new()
+	root_control.name = "WorldHUDRoot"
+	root_control.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root_control)
+	map = Minimap.new()
+	map.name = "Minimap"
+	map.hud = self
+	map.size = Vector2(MAP_SIZE, MAP_SIZE)
+	map.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	map.position = Vector2(24, -MAP_SIZE - 24)
+	map.anchor_top = 1.0
+	map.anchor_bottom = 1.0
+	map.offset_top = -MAP_SIZE - 24
+	map.offset_bottom = -24
+	map.offset_left = 24
+	map.offset_right = 24 + MAP_SIZE
+	root_control.add_child(map)
+	cash_label = _label("$0", 30, Color(0.55, 0.95, 0.55), HORIZONTAL_ALIGNMENT_RIGHT)
+	cash_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	cash_label.offset_left = -320
+	cash_label.offset_right = -24
+	cash_label.offset_top = 18
+	root_control.add_child(cash_label)
+	stars_label = _label("", 30, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_RIGHT)
+	stars_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	stars_label.offset_left = -320
+	stars_label.offset_right = -24
+	stars_label.offset_top = 56
+	root_control.add_child(stars_label)
+	notice_label = _label("", 34, Color(1, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
+	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	notice_label.offset_left = -500
+	notice_label.offset_right = 500
+	notice_label.offset_top = 90
+	root_control.add_child(notice_label)
+	objective_label = _label("", 24, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	objective_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	objective_label.offset_left = -500
+	objective_label.offset_right = 500
+	objective_label.offset_top = -150
+	objective_label.offset_bottom = -118
+	root_control.add_child(objective_label)
+	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
+	timer_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	timer_label.offset_left = -320
+	timer_label.offset_right = -24
+	timer_label.offset_top = 96
+	root_control.add_child(timer_label)
+	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	area_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	area_label.offset_left = -520
+	area_label.offset_right = -28
+	area_label.offset_top = -70
+	area_label.offset_bottom = -30
+	root_control.add_child(area_label)
+	subtitle_label = _label("", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	subtitle_label.offset_left = -560
+	subtitle_label.offset_right = 560
+	subtitle_label.offset_top = -100
+	subtitle_label.offset_bottom = -70
+	root_control.add_child(subtitle_label)
+
+func _set_cash(c: int, d: int) -> void:
+	_shown_cash = c
+	cash_label.text = "$%s" % _thousands(c)
+	if d > 0:
+		show_notice("+$%s" % _thousands(d), 2.0)
+
+static func _thousands(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+func _update_stars() -> void:
+	stars_label.text = "★".repeat(stars) + "☆".repeat(maxi(0, 5 - stars)) if stars > 0 else ""
+
+func show_notice(text: String, seconds := 3.0) -> void:
+	notice_label.text = text
+	_notice_t = seconds
+
+func show_subtitle(speaker: String, text: String) -> void:
+	subtitle_label.text = ("%s: %s" % [speaker, text]) if speaker != "" else text
+	_sub_t = 3.0
+
+func area_name(pos: Vector3) -> String:
+	if pos.z < WorldLayout.MIN_XZ:
+		return "San Ardo Hills"
+	var bx := clampi(int(floor((pos.x - WorldLayout.ORIGIN) / WorldLayout.PITCH)), 0, WorldLayout.BLOCKS - 1)
+	var bz := clampi(int(floor((pos.z - WorldLayout.ORIGIN) / WorldLayout.PITCH)), 0, WorldLayout.BLOCKS - 1)
+	return {"crestmont": "Crestmont Hills", "harbor": "Harbor District", "downtown": "Downtown", "east_hollow": "East Hollow"}[WorldLayout.zone(bx, bz)]
+
+func _process(delta: float) -> void:
+	if _notice_t > 0.0:
+		_notice_t -= delta
+		if _notice_t <= 0.0:
+			notice_label.text = ""
+	if _sub_t > 0.0:
+		_sub_t -= delta
+		if _sub_t <= 0.0:
+			subtitle_label.text = ""
+	if _world == null:
+		return
+	var a := area_name(_world.focus_position())
+	if a != _area:
+		_area = a
+		area_label.text = a
+		_area_t = 4.0
+	if _area_t > 0.0:
+		_area_t -= delta
+		area_label.modulate.a = clampf(_area_t, 0.0, 1.0)
+	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
+	timer_label.text = ("%d:%02d" % [int(jobs.time_left) / 60, int(jobs.time_left) % 60]) \
+		if jobs != null and jobs.is_active() and String(jobs.active.get("type", "")) == "courier" else ""
+	map.queue_redraw()
+
+func target_blip() -> Variant:
+	return _target if _has_target else null
+
+
+## Minimap: north-up circle-ish square, player at the centre, heading arrow.
+class Minimap extends Control:
+	var hud: WorldHUD
+	func _draw() -> void:
+		var w := hud._world if hud != null else null
+		var s := size
+		var c := s * 0.5
+		draw_rect(Rect2(Vector2.ZERO, s), Color(0.06, 0.07, 0.08, 0.82))
+		if w == null:
+			return
+		var focus := w.focus_position()
+		var k := (s.x * 0.5) / WorldHUD.MAP_RANGE
+		var to_map := func(p: Vector3) -> Vector2: return c + Vector2(p.x - focus.x, p.z - focus.z) * k
+		# blocks (lots) and buildings
+		for bz in WorldLayout.BLOCKS:
+			for bx in WorldLayout.BLOCKS:
+				var r := WorldLayout.block_rect(bx, bz)
+				var a: Vector2 = to_map.call(Vector3(r.position.x, 0, r.position.y))
+				var rr := Rect2(a, r.size * k)
+				if rr.intersects(Rect2(Vector2.ZERO, s)):
+					var col: Color = {"crestmont": Color(0.22, 0.30, 0.17), "harbor": Color(0.26, 0.25, 0.24),
+						"downtown": Color(0.25, 0.26, 0.30), "east_hollow": Color(0.28, 0.26, 0.23)}[WorldLayout.zone(bx, bz)]
+					draw_rect(rr.intersection(Rect2(Vector2.ZERO, s)), col)
+		# roads
+		for i in WorldLayout.ROADS:
+			var rc := WorldLayout.road_coord(i)
+			var x0: Vector2 = to_map.call(Vector3(rc, 0, WorldLayout.ORIGIN))
+			var x1: Vector2 = to_map.call(Vector3(rc, 0, WorldLayout.road_coord(WorldLayout.ROADS - 1)))
+			_seg(x0, x1, Color(0.62, 0.62, 0.62), 10.0 * k + 1.0)
+			var z0: Vector2 = to_map.call(Vector3(WorldLayout.ORIGIN, 0, rc))
+			var z1: Vector2 = to_map.call(Vector3(WorldLayout.road_coord(WorldLayout.ROADS - 1), 0, rc))
+			_seg(z0, z1, Color(0.62, 0.62, 0.62), 10.0 * k + 1.0)
+		# side jobs
+		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
+		if jobs != null:
+			for id in jobs.markers:
+				var m: Node3D = jobs.markers[id]
+				if m.visible:
+					_blip(to_map.call(m.global_position), Color(1.0, 0.8, 0.15), 6.0, true)
+		var t = hud.target_blip()
+		if t != null:
+			_blip(to_map.call(t), Color(0.95, 0.3, 0.95), 7.0, true)
+		# police
+		var flash := int(Time.get_ticks_msec() / 250) % 2 == 0
+		for n in w.get_tree().get_nodes_in_group(&"police"):
+			if n is Node3D:
+				_blip(to_map.call((n as Node3D).global_position), Color(1, 0.15, 0.15) if flash else Color(0.2, 0.4, 1.0), 4.5, false)
+		# player arrow (camera / body yaw)
+		var yaw := 0.0
+		if w.player != null:
+			yaw = w.player.facing_yaw if w.player.vehicle == null else (w.player.vehicle as Node3D).global_rotation.y
+		var fwd := Vector2(sin(yaw), cos(yaw))
+		var rgt := Vector2(fwd.y, -fwd.x)
+		draw_colored_polygon(PackedVector2Array([c + fwd * 9.0, c - fwd * 6.0 + rgt * 6.0, c - fwd * 3.0, c - fwd * 6.0 - rgt * 6.0]), Color(1, 1, 1))
+		draw_rect(Rect2(Vector2.ZERO, s), Color(1, 1, 1, 0.35), false, 2.0)
+	func _seg(a: Vector2, b: Vector2, col: Color, wd: float) -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		if not (r.has_point(a) or r.has_point(b) or Geometry2D.segment_intersects_segment(a, b, r.position, Vector2(r.end.x, r.position.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, r.position, Vector2(r.position.x, r.end.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, r.end, Vector2(r.end.x, r.position.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, r.end, Vector2(r.position.x, r.end.y)) != null):
+			return
+		a = a.clamp(Vector2.ZERO, size)
+		b = b.clamp(Vector2.ZERO, size)
+		draw_line(a, b, col, wd)
+	func _blip(p: Vector2, col: Color, r: float, clamp_edge: bool) -> void:
+		if clamp_edge:
+			p = p.clamp(Vector2(r, r), size - Vector2(r, r))
+		elif not Rect2(Vector2.ZERO, size).has_point(p):
+			return
+		draw_circle(p, r, col)
+		draw_arc(p, r, 0, TAU, 16, Color(0, 0, 0, 0.8), 1.5)

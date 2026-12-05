@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-OW-01 open world LA (M4 start) + Rockstar method research
+- `Scripts/world/` (layout, root, streamer, traffic, pedestrians, wanted, side jobs, barks, terrain, building variants, street batches), `Scripts/ui/` (world HUD + minimap, pause menu, settings, main menu), builder `Scripts/tools/build_world_la.gd` -> `Scenes/World/LA_World.tscn` + 16 cells + `Data/World/LA_EastHollow.json`.
+- Tests `test_world.gd` (20) + `test_world_systems.gd` (17), five sabotage controls; captures `Tests/tools/capture_world.gd`. TD-038 PROPOSED. Docs: `Docs/Reports/BERICHT_T-OW-01.md`, `Docs/Design/SIDE_JOBS_LA.md` (DRAFT), `Docs/Research/ROCKSTAR_PRODUCTION_METHOD.md`.
+- Session setup: vetted skills re-installed in this container (arjun988/blender-skills @904f095, opengamehq/opengame @70cdbf4, markdown only, per `Docs/SKILLS_AND_TOOLS.md`); toolchain preflight needed `numpy scipy soundfile` for the system python (pip).
 ## 2026-11-30 · Claude Code · T-WPN-05 knife + grenade, flat polished steel
 - `props/weapons.py` knife / grenade hero versions; `props/kit.py` `steel_bright` without the metal-plate scan. All weapons rebuilt + baked. Report `Docs/Reports/BERICHT_T-WPN-05.md`.
 

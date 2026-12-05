@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:53:03+00:00",
+  "timestamp": "2026-11-30T17:26:25+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.blend",
@@ -18,19 +18,85 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 308
+            "triangles": 1068
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 154
+            "triangles": 534
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 76
+            "triangles": 266
+          }
+        ]
+      },
+      {
+        "object": "Barrel",
+        "levels": [
+          {
+            "name": "Barrel",
+            "level": 0,
+            "triangles": 376
+          },
+          {
+            "name": "Barrel_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 188
+          },
+          {
+            "name": "Barrel_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 94
+          }
+        ]
+      },
+      {
+        "object": "Magazine",
+        "levels": [
+          {
+            "name": "Magazine",
+            "level": 0,
+            "triangles": 156
+          },
+          {
+            "name": "Magazine_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 78
+          },
+          {
+            "name": "Magazine_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 38
+          }
+        ]
+      },
+      {
+        "object": "Slide",
+        "levels": [
+          {
+            "name": "Slide",
+            "level": 0,
+            "triangles": 1104
+          },
+          {
+            "name": "Slide_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 552
+          },
+          {
+            "name": "Slide_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 276
           }
         ]
       }
@@ -45,13 +111,15 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.glb",
-      "bytes": 862824
+      "bytes": 1957292
     },
     "preview": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01_preview.png",
     "manifest": "Assets/Weapons/WPN_Shotgun_01/WPN_Shotgun_01.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "Barrel_LOD1",
+          "Barrel_LOD2",
           "Barrel",
           "Frame_LOD1",
           "Frame_LOD2",
@@ -60,19 +128,44 @@
           "SOCKET_Grip",
           "SOCKET_Muzzle",
           "UCX_WPN_Shotgun_01_00-convcolonly",
+          "Magazine_LOD1",
+          "Magazine_LOD2",
+          "Magazine",
           "MagBone",
+          "Slide_LOD1",
+          "Slide_LOD2",
+          "Slide",
           "SlideBone",
+          "Trigger",
           "TrigBone",
           "WpnRoot",
-          "Magazine",
-          "Slide",
-          "Trigger",
           "WeaponRig",
           "WPN_Shotgun_01"
         ],
         "node_extras": {
+          "Barrel_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Barrel_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
+          },
           "Barrel": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.093,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           },
           "Frame_LOD1": {
             "uw_lod": 1,
@@ -89,31 +182,74 @@
             ]
           },
           "Frame": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.093,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               10.0
             ]
           },
+          "Magazine_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Magazine_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
+          },
           "Magazine": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.093,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
+          },
+          "Slide_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Slide_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
           },
           "Slide": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.093,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           },
           "Trigger": {
-            "uw_allow_uv_overlap": 1
+            "uw_allow_uv_overlap": 0,
+            "uw_below_grade_m": 0.093,
+            "uw_hero_baked": 1
           }
         },
-        "meshes": 8,
+        "meshes": 14,
         "materials": [
-          "M_Prop_Gunmetal",
-          "M_Prop_WoodStock",
-          "M_Prop_Polymer",
-          "M_Prop_SteelBright"
+          "M_WPN_Shotgun_01"
         ],
-        "images": 12,
+        "images": 3,
         "skins": [
           {
             "name": "WeaponRig",
@@ -132,19 +268,25 @@
           "A_WPN_Shotgun_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 862824
+        "bytes": 1957292
       },
       "reimport_objects": [
         "Barrel",
+        "Barrel_LOD1",
+        "Barrel_LOD2",
         "Frame",
         "Frame_LOD1",
         "Frame_LOD2",
         "Icosphere",
         "Magazine",
+        "Magazine_LOD1",
+        "Magazine_LOD2",
         "SOCKET_Eject",
         "SOCKET_Grip",
         "SOCKET_Muzzle",
         "Slide",
+        "Slide_LOD1",
+        "Slide_LOD2",
         "Trigger",
         "UCX_WPN_Shotgun_01_00-convcolonly",
         "WPN_Shotgun_01",
@@ -165,26 +307,8 @@
     {
       "severity": "info",
       "code": "LOD_SKIP_SMALL",
-      "object": "Barrel",
-      "message": "60 tris < lod_min_triangles 64"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Magazine",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
-      "object": "Slide",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SKINNED",
       "object": "Trigger",
-      "message": "skinned mesh: no baked LODs (Godot generates mesh LODs on import)"
+      "message": "56 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -196,9 +320,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 5
+    "infos": 2
   },
-  "seconds": 0.62,
+  "seconds": 1.28,
   "exit_code": 0,
   "result": "PASS"
 }

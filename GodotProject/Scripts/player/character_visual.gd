@@ -40,6 +40,10 @@ const CLIP_NAMES := {
 ## Speeds (m/s) at which the in-place clips were authored; must match the controller
 ## and the SK_Jason manifest "speed_mps" (checked in test_player_controller.gd).
 const CLIP_SPEEDS := {"idle": 0.0, "walk": 1.4, "run": 3.5, "sprint": 6.0, "crouch_idle": 0.0, "crouch_walk": 1.2}
+## T-GP-01b vault one-shot. Deliberately NOT in CLIP_NAMES: until Bot 2 ships it in SK_Jason.glb
+## (REQ-GP01-JASON) the slot would land in missing_clips and fail the model contract test;
+## play_one_shot() no-ops cleanly for a clip the model does not have yet.
+const VAULT_CLIP := "A_Jason_Vault"
 
 ## Emitted before the current model is freed (attachments must leave it) and after a new one is in.
 signal model_changing(old_model: Node3D)

@@ -1,0 +1,207 @@
+# UNDERWORLD - ambient traffic (T-OW-01, M3 P0 "Verkehr"). Real Vehicles (vehicle.gd physics,
+# the catalogue bodies) driven by a lane follower on the WorldLayout grid:
+#   * right-hand lanes, random turn at every intersection (no U-turns, never off the grid)
+#   * four-way signals (WorldLayout.signal_green) - stop at the line on red/amber
+#   * brake for anything in front (cars, the player, pedestrians) with a forward ray fan
+#   * spawn out of the player's near field (70-170 m) on loaded cells only, despawn > 230 m
+# A traffic car the player drives into / shoots is just a Vehicle: it can be entered and stolen.
+class_name TrafficSystem
+extends Node
+
+signal car_spawned(car: Vehicle)
+
+@export var max_cars := 10
+@export var spawn_min := 70.0
+@export var spawn_max := 170.0
+@export var despawn_distance := 230.0
+@export var cruise_speed := 11.0      # m/s (~40 km/h city)
+@export var turn_speed := 6.0
+@export var seed_value := 4242
+
+const BODIES := ["VH_Sedan_01", "VH_Taxi_NY_01", "VH_Pickup_01", "VH_Van_01", "VH_Muscle_01", "VH_Sedan_01"]
+var drivers: Array = []               # Array[Dictionary]
+var clock := 0.0
+var rng := RandomNumberGenerator.new()
+var _world: WorldRoot
+var _streamer: WorldStreamer
+var _spawn_cooldown := 0.0
+var red_light_stops := 0              # stats for tests
+## Story beats that need empty streets (M05: the harbor road is the airstrip): no spawns, and the
+## ambient cars are removed.
+var suspended := false:
+	set(v):
+		suspended = v
+		if v:
+			for d in drivers:
+				if is_instance_valid(d["car"]):
+					(d["car"] as Node).queue_free()
+			drivers.clear()
+
+static func sabotage() -> String:
+	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
+
+func _ready() -> void:
+	rng.seed = seed_value
+	_world = WorldRoot.of(self)
+	if _world != null:
+		_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
+
+func active_cars() -> Array:
+	return drivers.filter(func(d): return is_instance_valid(d["car"])).map(func(d): return d["car"])
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if _world == null or _streamer == null:
+		return
+	var focus := _world.focus_position()
+	for d in drivers.duplicate():
+		var car: Vehicle = d["car"]
+		if not is_instance_valid(car):
+			drivers.erase(d)
+			continue
+		var p := _world.player
+		var hijacked := p != null and p.vehicle == car
+		if hijacked or car.is_wrecked():
+			drivers.erase(d)          # the player took it / it is wrecked: no longer ambient
+			if not hijacked:
+				car.set_controls(0, 1, 0)
+			continue
+		if car.global_position.distance_to(focus) > despawn_distance or not _cell_loaded(car.global_position):
+			drivers.erase(d)
+			car.queue_free()
+			continue
+		_drive(d, delta)
+	_spawn_cooldown -= delta
+	if drivers.size() < max_cars and _spawn_cooldown <= 0.0 and not suspended:
+		_spawn_cooldown = 0.35
+		_try_spawn(focus)
+
+func _cell_loaded(pos: Vector3) -> bool:
+	return _streamer.loaded.has(WorldLayout.cell_of(pos)) and WorldLayout.in_district(pos)
+
+func _try_spawn(focus: Vector3) -> void:
+	for attempt in 8:
+		var a := Vector2i(rng.randi_range(0, WorldLayout.ROADS - 1), rng.randi_range(0, WorldLayout.ROADS - 1))
+		var dir := WorldLayout.DIRS[rng.randi() % 4]
+		var b := a + dir
+		if not WorldLayout.valid_node(b.x, b.y):
+			continue
+		var pos := WorldLayout.lane_point(a, b, 0.5)
+		var dist := pos.distance_to(focus)
+		if dist < spawn_min or dist > spawn_max or not _cell_loaded(pos):
+			continue
+		if _occupied(pos, 12.0):
+			continue
+		var fwd := (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized()
+		var xf := Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0))
+		var car := _streamer.make_car(BODIES[rng.randi() % BODIES.size()], xf)
+		if car == null:
+			return
+		car.add_to_group(&"traffic")
+		_world.vehicles_root.add_child(car)
+		car.linear_velocity = fwd * cruise_speed * 0.8
+		drivers.append({"car": car, "a": a, "b": b, "next": _choose_next(a, b), "stuck": 0.0, "stopped_red": false})
+		car_spawned.emit(car)
+		return
+
+func _occupied(pos: Vector3, r: float) -> bool:
+	for d in drivers:
+		if is_instance_valid(d["car"]) and (d["car"] as Node3D).global_position.distance_to(pos) < r:
+			return true
+	for c in get_tree().get_nodes_in_group(&"vehicles"):
+		if c is Node3D and (c as Node3D).global_position.distance_to(pos) < r:
+			return true
+	return false
+
+func _choose_next(a: Vector2i, b: Vector2i) -> Vector2i:
+	var dir := b - a
+	var opts: Array[Vector2i] = []
+	for dd in WorldLayout.DIRS:
+		if dd == -dir:
+			continue
+		var n := b + dd
+		if WorldLayout.valid_node(n.x, n.y):
+			opts.append(n)
+	if opts.is_empty():
+		return a      # dead end at the map corner: turn around
+	# straight on is twice as likely as a turn
+	if opts.has(b + dir) and rng.randf() < 0.5:
+		return b + dir
+	return opts[rng.randi() % opts.size()]
+
+func _drive(d: Dictionary, delta: float) -> void:
+	var car: Vehicle = d["car"]
+	var a: Vector2i = d["a"]
+	var b: Vector2i = d["b"]
+	var pos := car.global_position
+	var pa := WorldLayout.node_pos(a.x, a.y)
+	var pb := WorldLayout.node_pos(b.x, b.y)
+	var seg := pb - pa
+	var t := clampf((pos - pa).dot(seg) / seg.length_squared(), 0.0, 1.2)
+	var to_node := (1.0 - t) * seg.length()
+	# hand over to the next edge once we are through the intersection centre
+	if to_node < 1.5:
+		var nxt: Vector2i = d["next"]
+		d["a"] = b
+		d["b"] = nxt
+		d["next"] = _choose_next(b, nxt)
+		d["stopped_red"] = false
+		return
+	# look-ahead target: on this lane, or (close to the node) on the next lane
+	var look := 9.0
+	var target: Vector3
+	if to_node - look > WorldLayout.INTERSECTION_HALF:
+		target = WorldLayout.lane_point(a, b, minf(1.0, t + look / seg.length()))
+	else:
+		var nxt2: Vector2i = d["next"]
+		target = WorldLayout.lane_point(b, nxt2, clampf((look - to_node + 4.0) / WorldLayout.PITCH, 0.0, 1.0))
+	var turning: bool = (d["next"] - b) != (b - a)
+	var want := cruise_speed
+	if turning and to_node < 25.0:
+		want = turn_speed
+	# signals: stop line = intersection edge + 1 m
+	var along_z := absi(b.y - a.y) > 0
+	var stop_dist := to_node - WorldLayout.INTERSECTION_HALF - 1.5
+	if sabotage() != "lights" and stop_dist > -0.5 and stop_dist < 22.0 and not WorldLayout.signal_green(clock, along_z):
+		if not d["stopped_red"] and stop_dist < 1.0 and car.forward_speed < 1.0:
+			d["stopped_red"] = true
+			red_light_stops += 1
+		want = minf(want, maxf(0.0, (stop_dist - 0.5) * 0.9))
+	# obstacles ahead
+	var block := _obstacle_distance(car)
+	if block < 16.0:
+		want = minf(want, maxf(0.0, (block - 5.0) * 0.8))
+	var local := car.global_transform.affine_inverse() * target
+	var steer := clampf(atan2(local.x, maxf(local.z, 0.1)) / 0.55, -1.0, 1.0)
+	var speed := car.forward_speed
+	var throttle := 0.0
+	var brake := 0.0
+	if speed < want - 0.5:
+		throttle = clampf((want - speed) * 0.35, 0.15, 0.9)
+	elif speed > want + 0.8:
+		brake = clampf((speed - want) * 0.25, 0.1, 1.0)
+	if want < 0.3 and speed < 1.0:
+		brake = 1.0
+	car.set_controls(throttle, brake, steer)
+	# stuck recovery (wedged after a crash): despawn if not visible-ish
+	if speed < 0.3 and want > 3.0:
+		d["stuck"] = float(d["stuck"]) + delta
+		if d["stuck"] > 12.0 and car.global_position.distance_to(_world.focus_position()) > 45.0:
+			car.queue_free()
+	else:
+		d["stuck"] = 0.0
+
+func _obstacle_distance(car: Vehicle) -> float:
+	var space := car.get_world_3d().direct_space_state
+	var best := INF
+	var fwd := car.global_basis.z
+	var right := -car.global_basis.x
+	for off in [-0.7, 0.0, 0.7]:
+		var from: Vector3 = car.global_position + Vector3(0, 0.8, 0) + fwd * 2.6 + right * float(off)
+		var q := PhysicsRayQueryParameters3D.create(from, from + fwd * 18.0)
+		q.exclude = [car.get_rid()]
+		q.collision_mask = 0b1110          # vehicles, characters, NPCs (not the static world)
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty():
+			best = minf(best, from.distance_to(hit["position"]))
+	return best

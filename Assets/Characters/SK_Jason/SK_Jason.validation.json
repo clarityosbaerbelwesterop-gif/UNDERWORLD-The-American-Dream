@@ -1,278 +1,15 @@
 {
   "tool": "underworld_pipeline",
   "version": "1.0.0",
-  "blender": "5.0.1",
-  "timestamp": "2026-11-22T20:41:27+00:00",
-  "command": "export-all",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T10:09:56+01:00",
+  "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
   "steps": {
     "validate": {
-      "errors": 0,
-      "warnings": 1
-    },
-    "lods": [],
-    "collision": {
-      "mode": "none",
-      "generated": [],
-      "existing": []
-    },
-    "export": {
-      "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 11785052
-    },
-    "preview": {
-      "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
-      "3q": "Assets/Characters/SK_Jason/SK_Jason_preview_3q.png",
-      "side": "Assets/Characters/SK_Jason/SK_Jason_preview_side.png",
-      "back": "Assets/Characters/SK_Jason/SK_Jason_preview_back.png",
-      "face": "Assets/Characters/SK_Jason/SK_Jason_preview_face.png",
-      "face_side": "Assets/Characters/SK_Jason/SK_Jason_preview_face_side.png",
-      "default": "Assets/Characters/SK_Jason/SK_Jason_preview.png",
-      "aim": "Assets/Characters/SK_Jason/SK_Jason_preview_aim.png"
-    },
-    "silhouette": {
-      "skipped": "/home/user/UNDERWORLD-The-American-Dream/Docs/ArtDirection/Concepts/CA_Jason_Turnaround_v01.jpg is an unresolved Git LFS pointer, not an image"
-    },
-    "manifest": "Assets/Characters/SK_Jason/SK_Jason.manifest.json",
-    "verify": {
-      "glb": {
-        "nodes": [
-          "Head",
-          "Neck",
-          "LeftThumbDistal",
-          "LeftThumbProximal",
-          "LeftThumbMetacarpal",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftHand",
-          "LeftLowerArm",
-          "LeftUpperArm",
-          "LeftShoulder",
-          "RightThumbDistal",
-          "RightThumbProximal",
-          "RightThumbMetacarpal",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "SOCKET_RightHand_Weapon",
-          "RightHand",
-          "RightLowerArm",
-          "RightUpperArm",
-          "RightShoulder",
-          "UpperChest",
-          "Chest",
-          "Spine",
-          "LeftToes",
-          "LeftFoot",
-          "LeftLowerLeg",
-          "LeftUpperLeg",
-          "RightToes",
-          "RightFoot",
-          "RightLowerLeg",
-          "RightUpperLeg",
-          "Hips",
-          "Root",
-          "SK_Jason_Beard",
-          "SK_Jason_Body",
-          "SK_Jason_Boots",
-          "SK_Jason_Eyebrows",
-          "SK_Jason_Eyelashes_L",
-          "SK_Jason_Eyelashes_R",
-          "SK_Jason_Eyes",
-          "SK_Jason_Hair",
-          "SK_Jason_Jacket",
-          "SK_Jason_Jeans",
-          "SK_Jason_Teeth",
-          "SK_Jason_TShirt",
-          "SK_Jason_Watch",
-          "Armature",
-          "SK_Jason"
-        ],
-        "node_extras": {
-          "SK_Jason_Beard": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_Jason_Eyebrows": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_Jason_Eyelashes_L": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_Jason_Eyelashes_R": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_Jason_Hair": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_Jason": {
-            "uw_character_spec": "Config/Characters/SK_Jason.json",
-            "uw_concept_turnaround": "Docs/ArtDirection/Concepts/CA_Jason_Turnaround_v01.jpg",
-            "uw_concept_head": "Docs/ArtDirection/Concepts/CA_Jason_Head_v01.jpg"
-          }
-        },
-        "meshes": 13,
-        "materials": [
-          "M_Jason_Hair",
-          "M_Jason_Skin",
-          "M_Jason_Boots",
-          "M_Jason_BrowsLashes",
-          "M_Jason_Eyes",
-          "M_Jason_Jacket",
-          "M_Jason_Jeans",
-          "M_Jason_Teeth",
-          "M_Jason_TShirt",
-          "M_Jason_Watch"
-        ],
-        "images": 22,
-        "skins": [
-          {
-            "name": "Armature",
-            "joints": 53
-          }
-        ],
-        "joint_names": [
-          "Chest",
-          "Head",
-          "Hips",
-          "LeftFoot",
-          "LeftHand",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftLowerArm",
-          "LeftLowerLeg",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftShoulder",
-          "LeftThumbDistal",
-          "LeftThumbMetacarpal",
-          "LeftThumbProximal",
-          "LeftToes",
-          "LeftUpperArm",
-          "LeftUpperLeg",
-          "Neck",
-          "RightFoot",
-          "RightHand",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "RightLowerArm",
-          "RightLowerLeg",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightShoulder",
-          "RightThumbDistal",
-          "RightThumbMetacarpal",
-          "RightThumbProximal",
-          "RightToes",
-          "RightUpperArm",
-          "RightUpperLeg",
-          "Root",
-          "Spine",
-          "UpperChest"
-        ],
-        "animations": [
-          "A_Jason_Aim_Pistol_Idle",
-          "A_Jason_Aim_Pistol_Walk_B",
-          "A_Jason_Aim_Pistol_Walk_F",
-          "A_Jason_Aim_Pistol_Walk_L",
-          "A_Jason_Aim_Pistol_Walk_R",
-          "A_Jason_Car_Enter_L",
-          "A_Jason_Car_Exit_L",
-          "A_Jason_Carry_Idle",
-          "A_Jason_Carry_Walk",
-          "A_Jason_Crouch_Idle",
-          "A_Jason_Crouch_Walk",
-          "A_Jason_Death",
-          "A_Jason_Idle",
-          "A_Jason_Jump_Air",
-          "A_Jason_Jump_Start",
-          "A_Jason_Land",
-          "A_Jason_Reload_Pistol",
-          "A_Jason_Run",
-          "A_Jason_Shoot_Pistol",
-          "A_Jason_Sprint",
-          "A_Jason_Walk"
-        ],
-        "asset_generator": "Khronos glTF Blender I/O v5.0.21",
-        "bytes": 11785052
-      },
-      "reimport_objects": [
-        "Armature",
-        "Icosphere",
-        "SK_Jason",
-        "SK_Jason_Beard",
-        "SK_Jason_Body",
-        "SK_Jason_Boots",
-        "SK_Jason_Eyebrows",
-        "SK_Jason_Eyelashes_L",
-        "SK_Jason_Eyelashes_R",
-        "SK_Jason_Eyes",
-        "SK_Jason_Hair",
-        "SK_Jason_Jacket",
-        "SK_Jason_Jeans",
-        "SK_Jason_TShirt",
-        "SK_Jason_Teeth",
-        "SK_Jason_Watch",
-        "SOCKET_RightHand_Weapon"
-      ],
-      "reimport_actions": [
-        "A_Jason_Aim_Pistol_Idle",
-        "A_Jason_Aim_Pistol_Walk_B",
-        "A_Jason_Aim_Pistol_Walk_F",
-        "A_Jason_Aim_Pistol_Walk_L",
-        "A_Jason_Aim_Pistol_Walk_R",
-        "A_Jason_Car_Enter_L",
-        "A_Jason_Car_Exit_L",
-        "A_Jason_Carry_Idle",
-        "A_Jason_Carry_Walk",
-        "A_Jason_Crouch_Idle",
-        "A_Jason_Crouch_Walk",
-        "A_Jason_Death",
-        "A_Jason_Idle",
-        "A_Jason_Jump_Air",
-        "A_Jason_Jump_Start",
-        "A_Jason_Land",
-        "A_Jason_Reload_Pistol",
-        "A_Jason_Run",
-        "A_Jason_Shoot_Pistol",
-        "A_Jason_Sprint",
-        "A_Jason_Walk"
-      ],
-      "problems": []
+      "errors": 1,
+      "warnings": 0
     }
   },
   "asset": "SK_Jason",
@@ -295,31 +32,25 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Eyebrows",
-      "message": "6300 open boundary edges (mesh not closed)"
+      "message": "52 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyelashes_L",
-      "message": "288 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyelashes_R",
-      "message": "288 open boundary edges (mesh not closed)"
+      "object": "SK_Jason_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Teeth",
-      "message": "80 open boundary edges (mesh not closed)"
+      "message": "342 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_TShirt",
-      "message": "193 open boundary edges (mesh not closed)"
+      "message": "189 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -331,7 +62,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Jacket",
-      "message": "201 open boundary edges (mesh not closed)"
+      "message": "200 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -346,38 +77,16 @@
       "message": "288 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "warning",
-      "code": "UV_OVERLAP",
-      "object": "SK_Jason_Teeth",
-      "message": "UV self-overlap 32.5% > 8%",
-      "data": {
-        "overlap": 0.3252
-      }
-    },
-    {
-      "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_Jason_Body",
-      "message": "SK_Jason_Body vs SK_Jason_Jacket: 1/11 verts (9.09%)",
-      "data": {
-        "inner": "SK_Jason_Body",
-        "outer": "SK_Jason_Jacket",
-        "tested_vertices": 11,
-        "clipped_vertices": 1,
-        "clipped_fraction": 0.0909
-      }
-    },
-    {
-      "severity": "info",
+      "severity": "error",
       "code": "MESH_CLIPPING",
       "object": "SK_Jason_TShirt",
-      "message": "SK_Jason_TShirt vs SK_Jason_Jacket: 1/149 verts (0.67%)",
+      "message": "release gate: SK_Jason_TShirt clips through SK_Jason_Jacket: 4 verts (max 0)",
       "data": {
         "inner": "SK_Jason_TShirt",
         "outer": "SK_Jason_Jacket",
-        "tested_vertices": 149,
-        "clipped_vertices": 1,
-        "clipped_fraction": 0.0067
+        "tested_vertices": 157,
+        "clipped_vertices": 4,
+        "clipped_fraction": 0.0255
       }
     },
     {
@@ -385,26 +94,14 @@
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_NONE",
-      "object": null,
-      "message": "no LOD ratios configured for Characters"
-    },
-    {
-      "severity": "warning",
-      "code": "CONCEPT_UNAVAILABLE",
-      "object": "SK_Jason",
-      "message": "silhouette comparison skipped: /home/user/UNDERWORLD-The-American-Dream/Docs/ArtDirection/Concepts/CA_Jason_Turnaround_v01.jpg is an unresolved Git LFS pointer, not an image (the reference board must be restored before any PRODUCTION-READY claim)"
     }
   ],
   "summary": {
-    "errors": 0,
-    "warnings": 2,
-    "infos": 15
+    "errors": 1,
+    "warnings": 0,
+    "infos": 11
   },
-  "seconds": 95.67,
-  "exit_code": 0,
-  "result": "PASS"
+  "seconds": 9.56,
+  "exit_code": 1,
+  "result": "VALIDATION_FAILED"
 }

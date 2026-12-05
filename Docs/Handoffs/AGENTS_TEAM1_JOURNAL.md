@@ -3,6 +3,14 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-05 14:21 MEZ, Iteration 6 – Lane-Review + Task 3 (T-ART-01b Jason neu), Status: IN PROGRESS.
+  Lane-Review gegen `Docs/QUALITY_GATE.md`: **keine Lane merge-bereit**; daher 0 Merges, kein Merge-Commit und kein Merge-Gate (`RUN_ALL` erst am künftigen Merge-Head).
+  L4: Technik PASS, aber unabhängiges Art-Gate **REJECT** – pro NPC fehlen Referenzboard/`SOURCES.md`, Review-Sheet und Phase-8-Shot; `SK_NPC_Cartel_B` 1,8635 m > 1,85 m. Review-Datei liegt noch uncommitted im Lane-Worktree.
+  L5: nur CR-1..4/B-009-Handoff; echte `body_hero.py`-Karosserie, Glas/Chrom/Reifen/Innenraum, Referenzboard, Art-Gate ≥ 4, Phase 8 und CR-4-Sichtprüfung fehlen; kompletter Lane-Gate fehlt.
+  L8: kein Produktionsfix in `camera_rig.gd`, nur Test/Temp-/ZIP-Artefakte (dazu dirty Test); L9: Task 6 Fassaden/LA-Kit nicht geliefert (Branch-Diff nur zum bereits gemergten T-DOC-01-Handoff); L10: unabhängiges Verdict **REWORK**, Ragdoll-Code dirty; L11: nur Handoff `IN PROGRESS`.
+  Task 3 gestartet: Asset3D + AnimAudio/Hybrid-Pipeline auf getrennten Lane-Branches/Worktrees. Ziel: Jason-Hair-Cards/Skin-Fade, gepflegter Bart, geschlossene Bomberjacke, Jeans-Nähte, geschnürte Stiefel, ≤ 10 Materialien, LOD0–2; 53-Bone-Skelett, `SOCKET_RightHand_Weapon`, 21 Clips und 20 Blendshapes erhalten, ≤ 40k Tris, Clipping 0.
+  Abnahme: `Tools/uwp export --profile gate` PASS, unabhängiges Art-Gate ≥ 4 in allen Kategorien, Nah-/Gameplay-Shot sowie `test_player_controller.gd`, `test_weapon.gd`, `test_mission.gd` grün; kein Push, Regie merged erst nach frischem QA-Gate und unabhängigem Review.
+  Nächster Schritt: Asset3D/AnimAudio liefern getrennte, gezielt committete Lane-Stände; Regie prüft Diff/Gate und integriert nach PASS.
 - 2026-12-05 11:30 MEZ, Task 2 (T-ANIM-01 Teil 2, Master-Prompt §14.2, P0), Status: IN PROGRESS.
   Delegation: Lane 11 (`agents/lane-11-anim-pipeline`) an AnimAudio. Scope: Foot-IK (Treppen/Hänge), Hand-IK (Stützhand Pistolengriff + Lenkrad), Carry-Clips (carry_idle/walk Warnung beseitigen), Fußrutsch-Validator ≤1 cm, Root Motion Ein-/Aussteigen, Sit-Clips Driver/Passenger (`A_Humanoid_Sit_Driver/_Passenger`), `CharacterVisual.set_seated()`. Quelle: CC0/CC-BY/CMU/Keyframes (Lizenz in `Docs/ArtDirection/ANIMATION_SOURCES.md` einzutragen). Übernimmt Defekte 7/8 aus Task 1 (Finger-Wrap, Stützhand). Sabotage-Flags: `UW_FOOT_IK_SABOTAGE`, `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`. Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` in frischem Worktree.
   Nächster Schritt: AnimAudio liefert Commits auf Lane-Branch, Lane-Lead führt Gate-Lauf durch.

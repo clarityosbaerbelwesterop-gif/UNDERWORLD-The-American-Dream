@@ -442,21 +442,21 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 		var extras: Array = []
 		match zone:
 			"east_hollow":
-				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_ParkingMeter", "SM_LA_PhoneBooth", "SM_LA_BusStop"]
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_ParkingMeter", "SM_LA_PhoneBooth", "SM_LA_BusStop", "SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning"]
 			"downtown":
-				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_BusStop", "SM_LA_StreetSign"]
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_BusStop", "SM_LA_StreetSign", "SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning"]
 			"crestmont":
-				extras = ["SM_LA_Hydrant", "SM_LA_Bush", "SM_LA_Bush", "SM_LA_TrashCan"]
+				extras = ["SM_LA_Hydrant", "SM_LA_Bush", "SM_LA_Bush", "SM_LA_TrashCan", "SM_LA_Sign_Wall", "SM_LA_Awning"]
 			"harbor":
-				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_TrashCan"]
+				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_TrashCan", "SM_LA_Sign_Pole"]
 			"park_slope":
-				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_TrashCan", "SM_LA_StreetSign"]
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_TrashCan", "SM_LA_StreetSign", "SM_LA_Sign_Wall", "SM_LA_Awning"]
 			"flatbush":
-				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth", "SM_NY_SubwayEntrance", "SM_LA_BusStop"]
+				extras = ["SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth", "SM_NY_SubwayEntrance", "SM_LA_BusStop", "SM_LA_Sign_Projecting"]
 			"bk_downtown":
-				extras = ["SM_LA_Hydrant", "SM_LA_NewspaperBox", "SM_NY_SubwayEntrance", "SM_LA_StreetSign", "SM_LA_BusStop"]
+				extras = ["SM_LA_Hydrant", "SM_LA_NewspaperBox", "SM_NY_SubwayEntrance", "SM_LA_StreetSign", "SM_LA_BusStop", "SM_LA_Sign_Projecting"]
 			"waterfront":
-				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_PowerPole"]
+				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_PowerPole", "SM_LA_Sign_Pole"]
 		for e in extras:
 			if not kit.has(e) or rng.randf() < 0.35:
 				continue

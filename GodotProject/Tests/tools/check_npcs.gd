@@ -48,6 +48,17 @@ func _initialize() -> void:
 				failures += 1
 			else:
 				print("[NPCCHECK][PASS] ", p.get_file(), " bones=", bones, " all in profile")
+			# Hitbox-Zonen-Bones (humanoid_hitboxes.gd ZONES) + RightHand müssen existieren
+			var hitbox_bones := ["Head", "Chest", "Hips", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg", "RightHand"]
+			var missing: Array = []
+			for bn in hitbox_bones:
+				if sk.find_bone(bn) == -1:
+					missing.append(bn)
+			if not missing.is_empty():
+				print("[NPCCHECK][FAIL] ", p.get_file(), " missing hitbox bones: ", missing)
+				failures += 1
+			else:
+				print("[NPCCHECK][PASS] ", p.get_file(), " hitbox bones Head/Chest/Hips/Arms/Legs/RightHand present")
 		# SOCKET_RightHand_Weapon suchen
 		var sockets: Array = []
 		_collect_name(inst, "SOCKET_RightHand_Weapon", sockets)

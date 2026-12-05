@@ -434,6 +434,25 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                 eb.tail.z -= zmin
         bpy.ops.object.mode_set(mode="OBJECT")
 
+    # Post-T-pose X/Y recentering (ORIGIN_CENTRE gate rule): the bbox centre must sit at the origin
+    # for Characters, so shift all mesh verts (and shape keys) rigidly - the armature stays at the
+    # origin with identity transform, so skinning follows the shift unchanged.
+    if all_meshes:
+        xs = [v.co.x for ob in all_meshes for v in ob.data.vertices]
+        ys = [v.co.y for ob in all_meshes for v in ob.data.vertices]
+        cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+        if abs(cx) > 1e-5 or abs(cy) > 1e-5:
+            for ob in all_meshes:
+                for v in ob.data.vertices:
+                    v.co.x -= cx
+                    v.co.y -= cy
+                if ob.data.shape_keys:
+                    for kb in ob.data.shape_keys.key_blocks:
+                        for pt in kb.data:
+                            pt.co.x -= cx
+                            pt.co.y -= cy
+                ob.data.update()
+
     # Re-verify weight normalization & <=4 influences across all meshes
     for ob in all_meshes:
         MH.MakeHumanBase._clean_normalize_weights(ob, max_inf=4)

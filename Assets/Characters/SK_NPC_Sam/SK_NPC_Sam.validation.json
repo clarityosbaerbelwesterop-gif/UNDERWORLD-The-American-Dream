@@ -1,252 +1,15 @@
 {
   "tool": "underworld_pipeline",
   "version": "1.0.0",
-  "blender": "5.0.1",
-  "timestamp": "2026-11-22T20:50:39+00:00",
-  "command": "export-all",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T11:11:21+01:00",
+  "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Sam/SK_NPC_Sam.blend",
   "steps": {
     "validate": {
-      "errors": 0,
+      "errors": 3,
       "warnings": 0
-    },
-    "lods": [],
-    "collision": {
-      "mode": "none",
-      "generated": [],
-      "existing": []
-    },
-    "export": {
-      "glb": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam.glb",
-      "bytes": 6752368
-    },
-    "preview": {
-      "front": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_front.png",
-      "3q": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_3q.png",
-      "side": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_side.png",
-      "back": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_back.png",
-      "face": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_face.png",
-      "face_side": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_face_side.png",
-      "default": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview.png",
-      "aim": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_aim.png"
-    },
-    "manifest": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam.manifest.json",
-    "verify": {
-      "glb": {
-        "nodes": [
-          "Head",
-          "Neck",
-          "LeftThumbDistal",
-          "LeftThumbProximal",
-          "LeftThumbMetacarpal",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftHand",
-          "LeftLowerArm",
-          "LeftUpperArm",
-          "LeftShoulder",
-          "RightThumbDistal",
-          "RightThumbProximal",
-          "RightThumbMetacarpal",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "SOCKET_RightHand_Weapon",
-          "RightHand",
-          "RightLowerArm",
-          "RightUpperArm",
-          "RightShoulder",
-          "UpperChest",
-          "Chest",
-          "Spine",
-          "LeftToes",
-          "LeftFoot",
-          "LeftLowerLeg",
-          "LeftUpperLeg",
-          "RightToes",
-          "RightFoot",
-          "RightLowerLeg",
-          "RightUpperLeg",
-          "Hips",
-          "Root",
-          "SK_NPC_Sam_Body",
-          "SK_NPC_Sam_Boots",
-          "SK_NPC_Sam_Eyebrows",
-          "SK_NPC_Sam_Eyelashes_L",
-          "SK_NPC_Sam_Eyelashes_R",
-          "SK_NPC_Sam_Eyes",
-          "SK_NPC_Sam_Hair",
-          "SK_NPC_Sam_Jacket",
-          "SK_NPC_Sam_Jeans",
-          "SK_NPC_Sam_TShirt",
-          "Armature",
-          "SK_NPC_Sam"
-        ],
-        "node_extras": {
-          "SK_NPC_Sam_Eyebrows": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_NPC_Sam_Eyelashes_L": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_NPC_Sam_Eyelashes_R": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_NPC_Sam_Hair": {
-            "uw_allow_uv_overlap": true
-          },
-          "SK_NPC_Sam": {
-            "uw_character_spec": "Config/Characters/SK_NPC_Sam.json"
-          }
-        },
-        "meshes": 10,
-        "materials": [
-          "M_NPC_Sam_Skin",
-          "M_NPC_Sam_Boots",
-          "M_NPC_Sam_BrowsLashes",
-          "M_NPC_Sam_Eyes",
-          "M_NPC_Sam_Hair",
-          "M_NPC_Sam_Jacket",
-          "M_NPC_Sam_Jeans",
-          "M_NPC_Sam_TShirt"
-        ],
-        "images": 19,
-        "skins": [
-          {
-            "name": "Armature",
-            "joints": 53
-          }
-        ],
-        "joint_names": [
-          "Chest",
-          "Head",
-          "Hips",
-          "LeftFoot",
-          "LeftHand",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftLowerArm",
-          "LeftLowerLeg",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftShoulder",
-          "LeftThumbDistal",
-          "LeftThumbMetacarpal",
-          "LeftThumbProximal",
-          "LeftToes",
-          "LeftUpperArm",
-          "LeftUpperLeg",
-          "Neck",
-          "RightFoot",
-          "RightHand",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "RightLowerArm",
-          "RightLowerLeg",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightShoulder",
-          "RightThumbDistal",
-          "RightThumbMetacarpal",
-          "RightThumbProximal",
-          "RightToes",
-          "RightUpperArm",
-          "RightUpperLeg",
-          "Root",
-          "Spine",
-          "UpperChest"
-        ],
-        "animations": [
-          "A_Humanoid_Aim_Pistol_Idle",
-          "A_Humanoid_Aim_Pistol_Walk_B",
-          "A_Humanoid_Aim_Pistol_Walk_F",
-          "A_Humanoid_Aim_Pistol_Walk_L",
-          "A_Humanoid_Aim_Pistol_Walk_R",
-          "A_Humanoid_Crouch_Idle",
-          "A_Humanoid_Crouch_Walk",
-          "A_Humanoid_Idle",
-          "A_Humanoid_Jump_Air",
-          "A_Humanoid_Jump_Start",
-          "A_Humanoid_Land",
-          "A_Humanoid_Reload_Pistol",
-          "A_Humanoid_Run",
-          "A_Humanoid_Shoot_Pistol",
-          "A_Humanoid_Sprint",
-          "A_Humanoid_Walk"
-        ],
-        "asset_generator": "Khronos glTF Blender I/O v5.0.21",
-        "bytes": 6752368
-      },
-      "reimport_objects": [
-        "Armature",
-        "Icosphere",
-        "SK_NPC_Sam",
-        "SK_NPC_Sam_Body",
-        "SK_NPC_Sam_Boots",
-        "SK_NPC_Sam_Eyebrows",
-        "SK_NPC_Sam_Eyelashes_L",
-        "SK_NPC_Sam_Eyelashes_R",
-        "SK_NPC_Sam_Eyes",
-        "SK_NPC_Sam_Hair",
-        "SK_NPC_Sam_Jacket",
-        "SK_NPC_Sam_Jeans",
-        "SK_NPC_Sam_TShirt",
-        "SOCKET_RightHand_Weapon"
-      ],
-      "reimport_actions": [
-        "A_Humanoid_Aim_Pistol_Idle",
-        "A_Humanoid_Aim_Pistol_Walk_B",
-        "A_Humanoid_Aim_Pistol_Walk_F",
-        "A_Humanoid_Aim_Pistol_Walk_L",
-        "A_Humanoid_Aim_Pistol_Walk_R",
-        "A_Humanoid_Crouch_Idle",
-        "A_Humanoid_Crouch_Walk",
-        "A_Humanoid_Idle",
-        "A_Humanoid_Jump_Air",
-        "A_Humanoid_Jump_Start",
-        "A_Humanoid_Land",
-        "A_Humanoid_Reload_Pistol",
-        "A_Humanoid_Run",
-        "A_Humanoid_Shoot_Pistol",
-        "A_Humanoid_Sprint",
-        "A_Humanoid_Walk"
-      ],
-      "problems": []
     }
   },
   "asset": "SK_NPC_Sam",
@@ -308,10 +71,10 @@
       "message": "810 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "info",
+      "severity": "error",
       "code": "MESH_CLIPPING",
       "object": "SK_NPC_Sam_Body",
-      "message": "SK_NPC_Sam_Body vs SK_NPC_Sam_TShirt: 1/658 verts (0.15%)",
+      "message": "release gate: SK_NPC_Sam_Body clips through SK_NPC_Sam_TShirt: 1 verts (max 0)",
       "data": {
         "inner": "SK_NPC_Sam_Body",
         "outer": "SK_NPC_Sam_TShirt",
@@ -321,10 +84,10 @@
       }
     },
     {
-      "severity": "info",
+      "severity": "error",
       "code": "MESH_CLIPPING",
       "object": "SK_NPC_Sam_Body",
-      "message": "SK_NPC_Sam_Body vs SK_NPC_Sam_Jacket: 3/18 verts (16.67%)",
+      "message": "release gate: SK_NPC_Sam_Body clips through SK_NPC_Sam_Jacket: 3 verts (max 0)",
       "data": {
         "inner": "SK_NPC_Sam_Body",
         "outer": "SK_NPC_Sam_Jacket",
@@ -334,10 +97,10 @@
       }
     },
     {
-      "severity": "info",
+      "severity": "error",
       "code": "MESH_CLIPPING",
       "object": "SK_NPC_Sam_TShirt",
-      "message": "SK_NPC_Sam_TShirt vs SK_NPC_Sam_Jacket: 2/151 verts (1.32%)",
+      "message": "release gate: SK_NPC_Sam_TShirt clips through SK_NPC_Sam_Jacket: 2 verts (max 0)",
       "data": {
         "inner": "SK_NPC_Sam_TShirt",
         "outer": "SK_NPC_Sam_Jacket",
@@ -351,20 +114,14 @@
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_NONE",
-      "object": null,
-      "message": "no LOD ratios configured for Characters"
     }
   ],
   "summary": {
-    "errors": 0,
+    "errors": 3,
     "warnings": 0,
-    "infos": 14
+    "infos": 10
   },
-  "seconds": 92.58,
-  "exit_code": 0,
-  "result": "PASS"
+  "seconds": 3.46,
+  "exit_code": 1,
+  "result": "VALIDATION_FAILED"
 }

@@ -26,7 +26,7 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-PIPE-04 | P0 | Lead TD → Bot 1 (recovered) | Whole-game asset pipeline v0: NPC/weapon/vehicle/env generators, shared anim library, LA look-dev presets, M01 block greybox | T-PIPE-03 | COMPLETED |
 | T-ART-03 | P1 | Bot 2 / Lead TD | LA street environment kit | T-PIPE-01, T-DES-02 | IN PROGRESS |
 | T-ART-04 | P1 | Bot 2 / Lead TD | Drivable car model | T-PIPE-01 | IN PROGRESS |
-| T-ART-05 | P1 | Bot 2 | Pistol model (quality pass = PR #11 on `bot2/dev`, first titled "T-ART-03" by mistake) | T-PIPE-01 | IN PROGRESS (v1 merged as **WIP** 2026-11-28; Bot 1 art review REJECT – geometry/materials/engine; next v2: 1024² export, barrel bone (TD-036), darker polymer, guard/trigger, real-glb swap with Bot 3) |
+| T-ART-05 | P1 | Bot 2 | Pistol model (quality pass = PR #11 on `bot2/dev`, first titled "T-ART-03" by mistake) | T-PIPE-01 | IN PROGRESS (v1 merged as **WIP** 2026-11-28, Bot 1 art review REJECT; **v2 2026-11-28 Hermes Iteration 5**: REJECT-Defekte 1-6 behoben – charcoal Polymer, gerundeter Guard/Bevel, dickerer Trigger, dunkle Rail-Unterseite, 1024²-Export mit 2048-Bake im .blend (TD-036), BarrelBone+Tilt (TD-036); `uwp export --profile gate` PASS 0/0, 5270 tris, run_all PASS; Defekte 7-8 Hand-Fit/echtes glb = T-WPN-02; erneutes Bot-1-Gate fuer v2 ausstehend) |
 | T-ART-06 | P1 | Bot 2 / Lead TD | 3 NPC models on shared rig | T-ART-01 | IN PROGRESS |
 | T-GP-01 | P0 | Bot 3 | Third-person controller + camera | T-PIPE-00 | COMPLETED |
 | T-GP-01b | P2 | Bot 3 | Vault-lite (low obstacles) | T-GP-01, T-ART-02 | BACKLOG |

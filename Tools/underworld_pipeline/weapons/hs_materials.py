@@ -41,8 +41,10 @@ def _mul(nt, a, b):
 
 
 def make(name, base, rough, metal, wear_col=None, wear_rough=None, wear_metal=None, wear_gain=40.0,
-         grain=0.06, micro=None, stipple=None, ao_dist=0.010):
-    """micro: dict(scale, strength) fine noise bump; stipple: dict(scale, strength, zone=(zmin,zmax,ymin), rough, base)."""
+         grain=0.06, micro=None, stipple=None, ao_dist=0.010, dark_zone=None):
+    """micro: dict(scale, strength) fine noise bump; stipple: dict(scale, strength, zone=(zmin,zmax,ymin), rough, base).
+    dark_zone: dict(ymin, ymax, zmax, factor) object-space box whose albedo is multiplied by factor
+    (v2 REJECT defect 4: rail underside / dust-cover bottom read too light from below)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -100,6 +102,25 @@ def make(name, base, rough, metal, wear_col=None, wear_rough=None, wear_metal=No
     L(wear, alb.inputs["Factor"])
     L(alb_src, alb.inputs[6])
     alb.inputs[7].default_value = (*(wear_col or base), 1.0)
+    if dark_zone is not None:
+        # mask: inside y in [ymin,ymax], below zmax (fades over 2-3 mm)
+        sep = _n(nt, "ShaderNodeSeparateXYZ")
+        L(obj, sep.inputs[0])
+        sub = _n(nt, "ShaderNodeMath", operation="SUBTRACT")
+        sub.inputs[0].default_value = 1.0
+        L(_maprange(nt, sep.outputs["Y"], dark_zone["ymax"] - 0.002, dark_zone["ymax"]), sub.inputs[1])
+        my = _mul(nt, _maprange(nt, sep.outputs["Y"], dark_zone["ymin"], dark_zone["ymin"] + 0.002), sub.outputs[0])
+        mz = _maprange(nt, sep.outputs["Z"], dark_zone["zmax"] - 0.003, dark_zone["zmax"], 1.0, 0.0)
+        mask = _mul(nt, my, mz)
+        scaled = _n(nt, "ShaderNodeVectorMath", operation="SCALE")
+        L(alb.outputs[2], scaled.inputs[0])
+        scaled.inputs[3].default_value = dark_zone["factor"]
+        dm = _n(nt, "ShaderNodeMix", data_type="RGBA")
+        L(mask, dm.inputs["Factor"])
+        L(alb.outputs[2], dm.inputs[6])
+        L(scaled.outputs[0], dm.inputs[7])
+        alb = dm   # relabel downstream use: albedo now carries the darkened zone
+        alb.label = "ALBEDO"
     # ---- roughness
     rbase = _n(nt, "ShaderNodeMath", operation="MULTIPLY")
     rbase.inputs[0].default_value = rough
@@ -180,15 +201,18 @@ def library(spec):
                        wear_col=(0.30, 0.30, 0.31), wear_rough=0.18, wear_gain=22.0),
         "bore": make("HP_Bore", (0.015, 0.015, 0.016), 0.45, 1.0, grain=0.0),
         "magsteel": make("HP_MagSteel", (0.040, 0.040, 0.043), 0.40, 1.0, wear_col=(0.22, 0.22, 0.23), wear_rough=0.24, wear_gain=22.0),
-        # glass-filled polymer frame: matte, very fine noise; grip zone gets raised stipple pyramids
-        "polymer": make("HP_Polymer", g("frame", "base", (0.018, 0.018, 0.020)), g("frame", "rough", 0.62), 0.0,
-                        wear_col=(0.050, 0.050, 0.052), wear_rough=0.42, wear_metal=0.0, wear_gain=22.0,
-                        micro={"scale": 9000.0, "strength": 0.06},
+        # glass-filled polymer frame: matte charcoal (v2 REJECT defect 1: was light-mid grey), fine noise,
+        # grip zone gets raised stipple pyramids, rail underside darkened (defect 4)
+        "polymer": make("HP_Polymer", g("frame", "base", (0.008, 0.0085, 0.010)), g("frame", "rough", 0.62), 0.0,
+                        wear_col=(0.028, 0.028, 0.030), wear_rough=0.42, wear_metal=0.0, wear_gain=22.0,
+                        micro={"scale": 6000.0, "strength": 0.12},
                         stipple={"scale": 1350.0, "strength": 0.85, "zone": stip, "rough": 0.80,
-                                 "base": (0.030, 0.030, 0.032)}),
-        "polymer_plain": make("HP_PolymerPlain", g("frame", "base", (0.024, 0.024, 0.026)), g("frame", "rough", 0.58), 0.0,
-                              wear_col=(0.050, 0.050, 0.052), wear_rough=0.42, wear_metal=0.0, wear_gain=22.0,
-                              micro={"scale": 9000.0, "strength": 0.06}),
+                                 "base": (0.016, 0.016, 0.018)},
+                        dark_zone={"ymin": -0.152, "ymax": -0.100, "zmax": 0.0175, "factor": 0.45}),
+        "polymer_plain": make("HP_PolymerPlain", tuple(min(0.2, c * 1.8 + 0.004) for c in g("frame", "base", (0.008, 0.0085, 0.010))),
+                              g("frame", "rough", 0.58), 0.0,
+                              wear_col=(0.028, 0.028, 0.030), wear_rough=0.42, wear_metal=0.0, wear_gain=22.0,
+                              micro={"scale": 6000.0, "strength": 0.12}),
         "white": make("HP_SightDot", (0.78, 0.78, 0.74), 0.5, 0.0, grain=0.02),
     }
     # game-mesh tag only (never baked from): faces of the grip loft, see baker.unwrap(sheet_material=...)

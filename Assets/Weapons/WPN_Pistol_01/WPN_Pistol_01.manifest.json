@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 5814,
+    "lod0": 5270,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 2926,
-      "LOD1": 1462,
-      "LOD2": 730
+      "LOD0": 1958,
+      "LOD1": 978,
+      "LOD2": 488
     }
   },
   "lods": [
@@ -45,41 +45,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 2502
+          "triangles": 1958
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1250
+          "triangles": 978
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 624
-        }
-      ]
-    },
-    {
-      "object": "Barrel",
-      "levels": [
-        {
-          "name": "Barrel",
-          "level": 0,
-          "triangles": 424
-        },
-        {
-          "name": "Barrel_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 212
-        },
-        {
-          "name": "Barrel_LOD2",
-          "level": 2,
-          "ratio": 0.25,
-          "triangles": 106
+          "triangles": 488
         }
       ]
     }
@@ -103,85 +81,85 @@
       "image": "T_WPN_Pistol_01_D",
       "material": "M_WPN_Pistol_01",
       "size": [
-        2048,
-        2048
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../tmp/uwp_wtex__wihif41/T_WPN_Pistol_01_D.jpg"
+      "filepath": "//../../../../../../tmp/uwp_wtex_b0_9i7q5/T_WPN_Pistol_01_D.jpg"
     },
     {
       "image": "T_WPN_Pistol_01_ORM",
       "material": "M_WPN_Pistol_01",
       "size": [
-        2048,
-        2048
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../tmp/uwp_wtex_4kznxd8x/T_WPN_Pistol_01_ORM.jpg"
+      "filepath": "//../../../../../../tmp/uwp_wtex_xs1ivcqe/T_WPN_Pistol_01_ORM.jpg"
     },
     {
       "image": "T_WPN_Pistol_01_N",
       "material": "M_WPN_Pistol_01",
       "size": [
-        2048,
-        2048
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../tmp/uwp_wtex_db707d9w/T_WPN_Pistol_01_N.png"
+      "filepath": "//../../../../../../tmp/uwp_wtex_rfvv13d5/T_WPN_Pistol_01_N.png"
     }
   ],
   "uv_overlap": {
     "Frame": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.1754
+      "uv_coverage": 0.1916
     },
     "Slide": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.1264
+      "overlap_fraction": 0.0003,
+      "uv_coverage": 0.1434
     },
     "Barrel": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.05
+      "uv_coverage": 0.0544
     },
     "Trigger": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0029
+      "uv_coverage": 0.0044
     },
     "Magazine": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0597
+      "uv_coverage": 0.0662
     }
   },
   "texel_density": {
     "Frame": {
-      "texture_px": 2048,
-      "median_px_per_m": 5011.9,
-      "p10_px_per_m": 1757.5,
-      "p90_px_per_m": 7023.3
+      "texture_px": 1024,
+      "median_px_per_m": 2627.3,
+      "p10_px_per_m": 1046.5,
+      "p90_px_per_m": 4257.7
     },
     "Slide": {
-      "texture_px": 2048,
-      "median_px_per_m": 5012.1,
-      "p10_px_per_m": 4949.8,
-      "p90_px_per_m": 5036.8
+      "texture_px": 1024,
+      "median_px_per_m": 2627.3,
+      "p10_px_per_m": 2594.3,
+      "p90_px_per_m": 2640.4
     },
     "Barrel": {
-      "texture_px": 2048,
-      "median_px_per_m": 5011.9,
-      "p10_px_per_m": 4980.5,
-      "p90_px_per_m": 5053.7
+      "texture_px": 1024,
+      "median_px_per_m": 2627.3,
+      "p10_px_per_m": 2610.8,
+      "p90_px_per_m": 2649.2
     },
     "Trigger": {
-      "texture_px": 2048,
-      "median_px_per_m": 5012.0,
-      "p10_px_per_m": 4981.5,
-      "p90_px_per_m": 5039.0
+      "texture_px": 1024,
+      "median_px_per_m": 2627.3,
+      "p10_px_per_m": 2603.1,
+      "p90_px_per_m": 2641.5
     },
     "Magazine": {
-      "texture_px": 2048,
-      "median_px_per_m": 5012.0,
-      "p10_px_per_m": 4868.3,
-      "p90_px_per_m": 5162.1
+      "texture_px": 1024,
+      "median_px_per_m": 2627.3,
+      "p10_px_per_m": 2552.0,
+      "p90_px_per_m": 2706.0
     }
   },
   "clipping": [],
@@ -190,10 +168,11 @@
       "bones": [
         "WpnRoot",
         "SlideBone",
+        "BarrelBone",
         "MagBone",
         "TrigBone"
       ],
-      "deform_bones": 4
+      "deform_bones": 5
     }
   },
   "blendshapes": [],
@@ -269,9 +248,6 @@
   },
   "silhouette": null,
   "nodes": [
-    "Barrel_LOD1",
-    "Barrel_LOD2",
-    "Barrel",
     "Frame_LOD1",
     "Frame_LOD2",
     "Frame",
@@ -279,15 +255,17 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_Pistol_01-convcolonly",
+    "BarrelBone",
     "MagBone",
     "SlideBone",
     "TrigBone",
     "WpnRoot",
+    "Barrel",
     "Magazine",
     "Slide",
     "Trigger",
     "WeaponRig",
     "WPN_Pistol_01"
   ],
-  "glb_bytes": 5378632
+  "glb_bytes": 2079172
 }

@@ -134,6 +134,7 @@ def frame(hp, M):
     up = [(-0.1545, SL_B), (-0.1552, 0.0190), (-0.1535, 0.0158), (-0.1000, 0.0154), (-0.0938, 0.0150),
           (-0.0952, 0.0030), (-0.0962, -0.0065), (-0.0945, -0.0118), (-0.0900, -0.0142), (-0.0500, -0.0147),
           (-0.0400, -0.0152), (-0.0330, -0.0165), (-0.0300, -0.0040), (-0.0280, SL_B)]
+    up = H.chaikin(up, 1)   # v2 (REJECT defect 2): moulded transitions instead of slab-sided hard corners
     upper = H.prism("Upper", up, "X", -FR_W, FR_W)
     grip = grip_shell(hp)
     if not hp:   # tag the game-mesh grip faces (survives the unions) so the baker unwraps them as one seamless sheet
@@ -146,8 +147,9 @@ def frame(hp, M):
     # trigger guard opening + narrow guard sides
     hole = [(-0.0848, 0.0128), (-0.0862, 0.0020), (-0.0868, -0.0060), (-0.0848, -0.0094), (-0.0800, -0.0102),
             (-0.0490, -0.0102), (-0.0430, -0.0092), (-0.0402, -0.0040), (-0.0404, 0.0040), (-0.0420, 0.0128)]
-    hole = H.chaikin(hole, 2)
+    hole = H.chaikin(hole, 3)   # v2: softer guard opening (was 2)
     side = [(-0.1100, 0.0118), (-0.0420, 0.0118), (-0.0395, 0.0040), (-0.0375, -0.0200), (-0.1100, -0.0200)]
+    side = H.chaikin(side, 1)   # v2: rounded guard sides (no hard slab edge at the frame-to-guard step)
     H.boolean(fr, [H.prism("c_hole", hole, "X", -0.05, 0.05),
                    H.prism("c_gs_l", side, "X", GUARD_W, 0.05), H.prism("c_gs_r", side, "X", -0.05, -GUARD_W)])
     # magazine well (flared opening at the bottom of the grip)
@@ -162,7 +164,7 @@ def frame(hp, M):
     rail = H.box("Rail", -0.0095, 0.0095, -0.1500, -0.1030, 0.0118, 0.0160)
     H.cut_batch(rail, [H.box("c_slot", -0.02, 0.02, y - 0.0021, y + 0.0021, 0.0100, 0.0137) for y in (-0.1420, -0.1315, -0.1210, -0.1105)])
     H.boolean(fr, [rail], op="UNION")
-    fr = H.bevel(fr, 0.0010 if hp else 0.0008, seg, angle=35)
+    fr = H.bevel(fr, 0.0016 if hp else 0.0011, seg, angle=30)   # v2: wider, softer moulding bevel (was 0.0010/0.0008 @35)
     parts = [H.set_mat(fr, M["polymer"]) if hp else fr]   # LP keeps the grip-sheet tag from the union
     # controls (steel): slide stop (left), takedown lever (both sides), polymer magazine release (left)
     ss = H.prism("SlideStop", [(-0.0360, 0.0234), (-0.0205, 0.0234), (-0.0195, 0.0262), (-0.0230, 0.0272),
@@ -188,14 +190,14 @@ def frame(hp, M):
 def trigger(hp, M):
     seg = 3 if hp else 1
     c = H.chaikin([(TRIG_Y + 0.0012, 0.0150), (TRIG_Y + 0.0004, 0.0060), (TRIG_Y - 0.0016, 0.0000), (TRIG_Y - 0.0046, -0.0048)], 2, closed=False)
-    tr = H.sweep("Trigger_blade", c, 0.0040, 0.0029)
-    tr = H.bevel(tr, 0.0008 if hp else 0.0006, seg, angle=35)
+    tr = H.sweep("Trigger_blade", c, 0.0050, 0.0036)   # v2 (defect 3): proper blade thickness/width (was 0.0040/0.0029 thin strip)
+    tr = H.bevel(tr, 0.0010 if hp else 0.0007, seg, angle=35)
     parts = [H.set_mat(tr, M["polymer_plain"])]
     sb = H.sweep("Safety", H.chaikin([(TRIG_Y - 0.0012, 0.0040), (TRIG_Y - 0.0030, -0.0010), (TRIG_Y - 0.0055, -0.0042)], 2, closed=False),
-                 0.0030, 0.0009)
+                 0.0040, 0.0016)   # v2: safety lever with real thickness (was 0.0030/0.0009)
     sb.location.y -= 0.0010
     H.apply_loc(sb)
-    parts.append(H.set_mat(H.bevel(sb, 0.0003, 2 if hp else 1), M["polymer_plain"]))
+    parts.append(H.set_mat(H.bevel(sb, 0.0005, 2 if hp else 1), M["polymer_plain"]))
     return {"Trigger": parts}
 
 

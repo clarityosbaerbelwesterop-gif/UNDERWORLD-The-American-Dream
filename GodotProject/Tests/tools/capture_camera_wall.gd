@@ -17,6 +17,9 @@ func frames(n: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	# Physics warm-up does not need hundreds of expensive CPU-renderer frames.
+	# _shot() enables 3D only for the frames that are actually captured.
+	root.get_viewport().disable_3d = true
 	var out := OS.get_environment("UW_CAPTURE_DIR")
 	if out == "":
 		out = "/tmp/uw_camera_wall"
@@ -100,8 +103,12 @@ func _run() -> void:
 	quit(0)
 
 func _shot(out: String, name: String, p: PlayerController, rig: CameraRig) -> void:
+	var viewport := root.get_viewport()
+	viewport.disable_3d = false
+	await frames(2)
 	var path := out.path_join(name + ".png")
-	root.get_viewport().get_texture().get_image().save_png(path)
+	viewport.get_texture().get_image().save_png(path)
+	viewport.disable_3d = true
 	var box := _visual_aabb(p.get_node("Visual"))
 	var depth := _nearest_depth(rig.camera, box)
 	print("[CAM_WALL] %s cam=%s spring_hit=%.4f nearest_depth=%.4f clearance=%.4f visible_meshes=%d -> %s" % [

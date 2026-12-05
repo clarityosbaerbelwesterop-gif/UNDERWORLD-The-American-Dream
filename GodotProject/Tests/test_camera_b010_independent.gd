@@ -26,6 +26,7 @@
 extends SceneTree
 
 const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
+const WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
 const WALL_GAPS_M := [0.30, 0.40, 0.50]
 # Default framing plus the upward aim angles that reproduce the M01 3:10 defect.
 const PITCHES_DEG := [-12.0, 25.0, 50.0]
@@ -43,15 +44,15 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	_frames += 1
 	if _frames > WATCHDOG_FRAMES and not _done:
-		print("[CAM-B010][FAIL] watchdog: test did not finish in %d frames" % WATCHDOG_FRAMES)
+		print("[GPTEST][FAIL] [CAM-B010] watchdog: test did not finish in %d frames" % WATCHDOG_FRAMES)
 		quit(1)
 	return false
 
 func _check(condition: bool, message: String) -> void:
 	if condition:
-		print("[CAM-B010][PASS] ", message)
+		print("[GPTEST][PASS] [CAM-B010] ", message)
 	else:
-		print("[CAM-B010][FAIL] ", message)
+		print("[GPTEST][FAIL] [CAM-B010] ", message)
 		failures.append(message)
 
 func _physics_frames(count: int) -> void:
@@ -87,7 +88,7 @@ func _run() -> void:
 
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as PlayerController
 	if player == null:
-		print("[CAM-B010][FAIL] Player.tscn did not instantiate")
+		print("[GPTEST][FAIL] [CAM-B010] Player.tscn did not instantiate")
 		quit(1)
 		return
 	root.add_child(player)
@@ -97,7 +98,7 @@ func _run() -> void:
 	await _physics_frames(12)
 	var rig := player.camera_rig
 	if rig == null:
-		print("[CAM-B010][FAIL] Player has no CameraRig")
+		print("[GPTEST][FAIL] [CAM-B010] Player has no CameraRig")
 		quit(1)
 		return
 
@@ -115,15 +116,93 @@ func _run() -> void:
 			await _check_case(player, rig, wall, gap, pitch_deg)
 
 	Input.action_release("aim")
+	player.queue_free()
+	wall.queue_free()
+	floor_body.queue_free()
+	await _physics_frames(2)
+	await _check_open_world()
 	_done = true
 	if failures.is_empty():
-		print("[CAM-B010] RESULT: PASS")
+		print("[GPTEST] RESULT: PASS")
 		quit(0)
 	else:
-		print("[CAM-B010] RESULT: FAIL (%d)" % failures.size())
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
 		for failure in failures:
 			print("[CAM-B010]   - ", failure)
 		quit(1)
+
+func _check_open_world() -> void:
+	print("[GPTEST] [CAM-B010][CASE] loaded LA world + dialogue camera integration")
+	var world := (load(WORLD_SCENE) as PackedScene).instantiate() as WorldRoot
+	if world == null:
+		_check(false, "LA_World.tscn instantiates for camera integration")
+		return
+	world.save_slot = ""
+	root.add_child(world)
+	await _physics_frames(180)
+	var player := world.player
+	if player == null or player.camera_rig == null:
+		_check(false, "open world has a player camera rig")
+		world.queue_free()
+		await _physics_frames(2)
+		return
+	(player.get_node("Health") as DamageReceiver).invulnerable = true
+	var rig := player.camera_rig
+	var visibility_before: Dictionary = {}
+	for node in _mesh_instances(player.visual):
+		var mesh := node as MeshInstance3D
+		visibility_before[mesh] = mesh.visible
+
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(6.0, 4.0, WALL_THICKNESS_M)
+	wall_shape.shape = wall_box
+	wall.add_child(wall_shape)
+	world.add_child(wall)
+	wall.global_position = player.global_position + Vector3(
+		0.0, 2.0, player.capsule_radius + WALL_GAPS_M[0] + WALL_THICKNESS_M * 0.5)
+	player.velocity = Vector3.ZERO
+	rig.pitch = deg_to_rad(PITCHES_DEG[2])
+	rig._apply_rotation()
+	Input.action_press("aim")
+	await _physics_frames(60)
+	await _check_case(player, rig, wall, WALL_GAPS_M[0], PITCHES_DEG[2])
+
+	# Use the real StoryMissions dialogue-camera API. While another camera is
+	# current, every mesh must have the same visibility as before the wall case.
+	var story := world.get_node("Story") as StoryMissions
+	var set_root := Node3D.new()
+	set_root.name = "B010_DialogueSet"
+	world.add_child(set_root)
+	var speaker := Node3D.new()
+	speaker.name = "B010_Speaker"
+	set_root.add_child(speaker)
+	speaker.global_position = player.global_position + Vector3(0.0, 0.0, -2.0)
+	story.set_root = set_root
+	story.start_dialogue_cam(speaker.name)
+	await _physics_frames(2)
+	_check(story.dialogue_cam != null and root.get_camera_3d() == story.dialogue_cam,
+		"StoryMissions dialogue camera becomes current in the open world")
+	_check(not player.input_enabled, "dialogue camera pauses player input")
+	var dialogue_visibility_restored := true
+	for node in visibility_before:
+		var mesh := node as MeshInstance3D
+		if not is_instance_valid(mesh) or mesh.visible != bool(visibility_before[node]):
+			dialogue_visibility_restored = false
+	_check(dialogue_visibility_restored,
+		"dialogue camera restores every character mesh changed by the near-plane guard")
+
+	story.end_dialogue_cam()
+	story.set_root = null
+	set_root.queue_free()
+	await _physics_frames(60)
+	_check(root.get_camera_3d() == rig.camera and player.input_enabled,
+		"ending dialogue restores the player camera and input")
+	await _check_case(player, rig, wall, WALL_GAPS_M[0], PITCHES_DEG[2])
+	Input.action_release("aim")
+	world.queue_free()
+	await _physics_frames(2)
 
 func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, requested_gap: float, pitch_deg: float) -> void:
 	var camera := rig.camera
@@ -132,9 +211,9 @@ func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, r
 	var player_rear_z := player.global_position.z + player.capsule_radius
 	var actual_rear_gap := wall_front_z - player_rear_z
 
-	print("[CAM-B010][CASE] %s wall_front_z=%.4f player_root_z=%.4f actual_rear_gap=%.4f" % [
+	print("[GPTEST] [CAM-B010][CASE] %s wall_front_z=%.4f player_root_z=%.4f actual_rear_gap=%.4f" % [
 		label, wall_front_z, player.global_position.z, actual_rear_gap])
-	print("[CAM-B010][CASE] %s cam_pos=%s spring_hit=%.4f spring_len=%.4f near=%.4f aim_blend=%.4f" % [
+	print("[GPTEST] [CAM-B010][CASE] %s cam_pos=%s spring_hit=%.4f spring_len=%.4f near=%.4f aim_blend=%.4f" % [
 		label, camera.global_position, rig.spring_arm.get_hit_length(),
 		rig.spring_arm.spring_length, camera.near, rig.aim_blend])
 
@@ -178,7 +257,7 @@ func _check_case(player: PlayerController, rig: CameraRig, wall: StaticBody3D, r
 	var collision_box := AABB(
 		player.global_position + Vector3(-cylinder.radius, 0.0, -cylinder.radius),
 		Vector3(cylinder.radius * 2.0, cylinder.height, cylinder.radius * 2.0))
-	print("[CAM-B010][CASE] %s collision_aabb=%s collision_near_clearance=%.4fm" % [
+	print("[GPTEST] [CAM-B010][CASE] %s collision_aabb=%s collision_near_clearance=%.4fm" % [
 		label, collision_box, _nearest_aabb_depth(camera, collision_box)])
 
 # Signed depth of the closest point of a world AABB in front of the camera.

@@ -38,6 +38,15 @@
   - Delayed lambdas captured nodes → "Lambda capture was freed". They now capture instance ids.
 - New CI step "Failure digest": on failure, the key log lines become check annotations, because log and artifact hosts are unreachable from the sandbox.
 - Report `Docs/Reports/BERICHT_T-AUD-01.md`.
+## 2026-11-24 · Claude Code · T-VEG-01 (vegetation + scatter)
+- `props/vegetation.py` + `uwp build-vegetation` (kit materials chaparral / oak_leaves / bark_oak), 3 assets gate PASS; catalogue +3 (109).
+- `TerrainTile.scatter()`: MultiMesh per plant type from the tile's splat + height maps (no rock, max slope, preferred layer, bilinear ground height, seeded), points kept as `uw_points` meta (instance buffers read back as zeros under --headless). `test_vegetation.gd` (+ negative control). First test run found 32/169 plants up to 1 m off the slope (nearest-sample height) -> bilinear.
+- Honest: ~1500 plants is too sparse for real chaparral; denser cover needs LOD/impostors in the MultiMesh; no alpha leaf cards yet (close-ups look blobby).
+
+## 2026-11-24 · Claude Code · T-TERR-01 (terrain)
+- `terrain/build_terrain.py` + `uwp build-terrain`; fetch group `terrain` (Poly Haven CC0: aerial_grass_rock, dry_ground_01, aerial_rocks_02, rocky_terrain_02, forest_ground_04); `Assets/Environment/Terrain/Shared/T_Terrain_*` (1k).
+- `terrain_splat.gdshader`, `MaterialPass._terrain` (per-tile splat map), `TerrainTile.setup()` (HeightMapShape3D from the 16-bit height PNG), `generate.py` per-object `uw_lod_distances_m`, config: prefix `TR_`, budget `Environment/TR`.
+- `test_terrain.gd` (+ negative control), `Tests/tools/capture_terrain.gd`. Report `Docs/Reports/BERICHT_T-TERR-01.md`.
 
 ## 2026-11-24 · Claude Code · T-VEH-03 (light aircraft + motorcycle)
 - `vehicles/motorcycle.py` + `Config/Vehicles/VH_Motorcycle_01.json` (kind motorcycle): Body, Fork (origin on the steering head), Wheel_F/R, rider sockets; validator knows Fork, Wheel_F/R. Gate PASS; first capture showed the forks with the emissive headlight slot -> slot order fixed. Catalogue: all P5 vehicles WIP.

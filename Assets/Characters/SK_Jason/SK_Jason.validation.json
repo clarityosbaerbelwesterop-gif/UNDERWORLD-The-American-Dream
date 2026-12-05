@@ -2,14 +2,25 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:38:03+01:00",
+  "timestamp": "2026-12-05T18:17:26+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
   "steps": {
     "validate": {
-      "errors": 3,
+      "errors": 0,
       "warnings": 0
+    },
+    "lods": [],
+    "collision": {
+      "mode": "none",
+      "generated": [],
+      "existing": []
+    },
+    "foot_slide": {
+      "report": "/tmp/lanes/l12-art/Assets/Characters/SK_Jason/SK_Jason.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
     }
   },
   "asset": "SK_Jason",
@@ -20,7 +31,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Body",
-      "message": "304 open boundary edges (mesh not closed)"
+      "message": "406 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -77,43 +88,124 @@
       "message": "288 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "error",
-      "code": "MESH_CLIPPING",
-      "object": "SK_Jason_Body",
-      "message": "release gate: SK_Jason_Body clips through SK_Jason_TShirt: 8 verts (max 0)",
-      "data": {
-        "inner": "SK_Jason_Body",
-        "outer": "SK_Jason_TShirt",
-        "tested_vertices": 828,
-        "clipped_vertices": 8,
-        "clipped_fraction": 0.0097
-      }
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Beard_LOD1",
+      "message": "256 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "error",
-      "code": "MESH_CLIPPING",
-      "object": "SK_Jason_Body",
-      "message": "release gate: SK_Jason_Body clips through SK_Jason_Jacket: 1 verts (max 0)",
-      "data": {
-        "inner": "SK_Jason_Body",
-        "outer": "SK_Jason_Jacket",
-        "tested_vertices": 10,
-        "clipped_vertices": 1,
-        "clipped_fraction": 0.1
-      }
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Beard_LOD2",
+      "message": "181 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "error",
-      "code": "MESH_CLIPPING",
-      "object": "SK_Jason_TShirt",
-      "message": "release gate: SK_Jason_TShirt clips through SK_Jason_Jacket: 10 verts (max 0)",
-      "data": {
-        "inner": "SK_Jason_TShirt",
-        "outer": "SK_Jason_Jacket",
-        "tested_vertices": 70,
-        "clipped_vertices": 10,
-        "clipped_fraction": 0.1429
-      }
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Body_LOD1",
+      "message": "402 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Body_LOD2",
+      "message": "355 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyebrows_LOD1",
+      "message": "49 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyebrows_LOD2",
+      "message": "30 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyelashes_LOD1",
+      "message": "115 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyelashes_LOD2",
+      "message": "69 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyes_LOD1",
+      "message": "32 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Eyes_LOD2",
+      "message": "18 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Hair_LOD1",
+      "message": "778 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Hair_LOD2",
+      "message": "501 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Jacket_LOD1",
+      "message": "173 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Jacket_LOD2",
+      "message": "117 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Jeans_LOD1",
+      "message": "92 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Jeans_LOD2",
+      "message": "72 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Teeth_LOD1",
+      "message": "254 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_Teeth_LOD2",
+      "message": "144 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_TShirt_LOD1",
+      "message": "173 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_TShirt_LOD2",
+      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -123,17 +215,161 @@
     },
     {
       "severity": "info",
-      "code": "VGROUP_NO_BONE",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Body",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Eyes",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Eyebrows",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Eyelashes",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Teeth",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_TShirt",
-      "message": "vertex groups without bone (ignored for skinning): ['Torso_Clip_Fix']"
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_TShirt",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Jeans",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Jeans",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Boots",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Boots",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Jacket",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Jacket",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Watch",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Watch",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Hair",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_Jason_Beard",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SK_Jason_Beard",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "error",
+      "code": "LOD_MISSING",
+      "object": "SK_Jason",
+      "message": "release gate: LOD1+ required for Characters (TD-012; skipped=False)"
     }
   ],
   "summary": {
-    "errors": 3,
+    "errors": 1,
     "warnings": 0,
-    "infos": 12
+    "infos": 55
   },
-  "seconds": 8.11,
+  "seconds": 4.9,
   "exit_code": 1,
   "result": "VALIDATION_FAILED"
 }

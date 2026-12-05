@@ -318,8 +318,13 @@ def validate(ctx):
         stray = sorted(set(gidx.values()) - {b.name for b in arm.data.bones})
         if stray:
             iss.info("VGROUP_NO_BONE", f"vertex groups without bone (ignored for skinning): {stray[:8]}", ob.name)
+        # Allow LOD meshes (lod_level > 0) to be parented to their LOD0 instead of directly to Armature
         if ob.parent is not arm:
-            iss.warn("SKIN_PARENT", f"skinned mesh should be parented to its armature '{arm.name}'", ob.name)
+            if S.lod_level(ob.name) > 0 and ob.parent and S.lod_level(ob.parent.name) == 0 and ob.parent.parent is arm:
+                # LOD mesh parented to LOD0 which is parented to Armature - valid hierarchy
+                pass
+            else:
+                iss.warn("SKIN_PARENT", f"skinned mesh should be parented to its armature '{arm.name}'", ob.name)
 
     # --- animations
     fps = sc.render.fps / sc.render.fps_base

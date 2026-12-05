@@ -73,6 +73,6 @@ script = ExtResource("5_oxj1d")
 
 [node name="RagdollLite" type="Node" parent="."]
 script = ExtResource("11_ragdoll")
-receiver_path = NodePath("Health")
-skeleton_path = NodePath("Pose/Visual/Model/Armature/Skeleton3D")
-hitboxes_path = NodePath("Pose/Hitboxes")
+receiver_path = NodePath("../Health")
+skeleton_path = NodePath("../Pose/Visual/Model/Armature/Skeleton3D")
+hitboxes_path = NodePath("../Pose/Hitboxes")

@@ -56,44 +56,50 @@ var _flinch_active: bool = false
 
 ## SkeletonModifier3D that applies procedural bone targets on top of the animated pose.
 ## Must be a child of the Skeleton3D it modifies (SkeletonModifier3D only accepts its parent).
-class_name RagdollPoseModifier extends SkeletonModifier3D
+## NOTE: inner classes cannot use `class_name` in Godot 4.
+class RagdollPoseModifier extends SkeletonModifier3D:
+	## Per-bone target: {"pose": Transform3D (local target), "weight": float (0..1)}.
+	## weight = 0 -> pure animated pose; weight = 1 -> fully at target pose.
+	var targets: Dictionary = {}
 
-## Per-bone target: {"pose": Transform3D (local target), "weight": float (0..1)}.
-## weight = 0 -> pure animated pose; weight = 1 -> fully at target pose.
-var targets: Dictionary = {}
+	func set_target(bone_name: String, pose: Transform3D, weight: float = 1.0) -> void:
+		targets[bone_name] = {"pose": pose, "weight": clampf(weight, 0.0, 1.0)}
 
-func set_target(bone_name: String, pose: Transform3D, weight: float = 1.0) -> void:
-	targets[bone_name] = {"pose": pose, "weight": clampf(weight, 0.0, 1.0)}
+	func set_weight(bone_name: String, weight: float) -> void:
+		if targets.has(bone_name):
+			targets[bone_name]["weight"] = clampf(weight, 0.0, 1.0)
 
-func set_weight(bone_name: String, weight: float) -> void:
-	if targets.has(bone_name):
-		targets[bone_name]["weight"] = clampf(weight, 0.0, 1.0)
+	func clear_target(bone_name: String) -> void:
+		targets.erase(bone_name)
 
-func clear_target(bone_name: String) -> void:
-	targets.erase(bone_name)
+	func clear_all() -> void:
+		targets.clear()
 
-func clear_all() -> void:
-	targets.clear()
-
-func _process_modification_with_delta(_delta: float) -> void:
-	var sk := get_skeleton()
-	if sk == null or targets.is_empty():
-		return
-	for bone_name in targets.keys():
-		var entry := targets[bone_name]
-		var idx := sk.find_bone(bone_name)
-		if idx < 0:
-			continue
-		var w := clampf(float(entry["weight"]), 0.0, 1.0)
-		if w <= 0.0:
-			continue
-		var animated := sk.get_bone_pose(idx)
-		var target: Transform3D = entry["pose"]
-		var blended := Transform3D(
-			Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
-			animated.origin.lerp(target.origin, w)
-		)
-		sk.set_bone_pose(idx, blended)
+	var _dbg_count := 0
+	func _process_modification_with_delta(_delta: float) -> void:
+		var sk := get_skeleton()
+		if sk == null or targets.is_empty():
+			return
+		_dbg_count += 1
+		if _dbg_count < 3 or _dbg_count % 60 == 0:
+			print("[MOD] processing, targets: ", targets.keys(), " sk: ", sk.get_path())
+		for bone_name in targets.keys():
+			var entry: Dictionary = targets[bone_name]
+			var idx := sk.find_bone(bone_name)
+			if idx < 0:
+				continue
+			var w := clampf(float(entry["weight"]), 0.0, 1.0)
+			if w <= 0.0:
+				continue
+			var animated := sk.get_bone_pose(idx)
+			var target: Transform3D = entry["pose"]
+			var blended := Transform3D(
+				Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+				animated.origin.lerp(target.origin, w)
+			)
+			sk.set_bone_pose(idx, blended)
+			if _dbg_count < 3 or _dbg_count % 60 == 0:
+				print("[MOD] bone ", bone_name, " w=", w, " animated.y=", animated.origin.y, " target.y=", target.origin.y, " blended.y=", blended.origin.y)
 
 
 func _ready() -> void:
@@ -101,11 +107,18 @@ func _ready() -> void:
 	_skeleton = get_node_or_null(skeleton_path) as Skeleton3D
 	_hitboxes = get_node_or_null(hitboxes_path) as HumanoidHitboxes
 
+	# Fallback: if the skeleton path does not resolve (model name varies per character),
+	# find the CharacterVisual sibling/child and ask it for its skeleton.
+	if _skeleton == null:
+		var visual := _find_character_visual()
+		if visual != null:
+			_skeleton = visual.find_skeleton()
+
 	if _receiver == null:
 		push_error("RagdollLite: no DamageReceiver at ", receiver_path)
 		return
 	if _skeleton == null:
-		push_error("RagdollLite: no Skeleton3D at ", skeleton_path)
+		push_error("RagdollLite: no Skeleton3D at ", skeleton_path, " (and no CharacterVisual fallback)")
 		return
 
 	_bone_mode = _hitboxes != null and _hitboxes.mode == "bone"
@@ -162,6 +175,27 @@ func _on_died(info: DamageInfo) -> void:
 
 	# Collapse to floor (full body settled against floor).
 	_collapse(info.direction)
+
+
+## Finds the CharacterVisual in the same scene (sibling subtree) for skeleton fallback.
+func _find_character_visual() -> CharacterVisual:
+	var parent := get_parent()
+	if parent == null:
+		return null
+	# Player: Visual is a direct child of the parent. NPC: Pose/Visual/CharacterVisual.
+	for path in ["Visual", "Pose/Visual/CharacterVisual", "Pose/Visual"]:
+		var n := parent.get_node_or_null(path)
+		if n is CharacterVisual:
+			return n
+		elif n != null:
+			var cv := n.find_child("*", true, false)
+			for c in n.get_children():
+				if c is CharacterVisual:
+					return c
+	# Last resort: search the whole parent subtree.
+	for c in parent.find_children("*", "CharacterVisual", true, false):
+		return c as CharacterVisual
+	return null
 
 
 ## Reset for revive/checkpoint: clear all pose targets and undeath.
@@ -229,7 +263,7 @@ func _blend_flinch_back(bone_names: Array[String]) -> void:
 	var tween := create_tween()
 	tween.set_parallel(true)
 	for bone_name in bone_names:
-		tween.tween_method(_modifier.set_weight.bind(bone_name, 0.0), 1.0, 0.0, flinch_blend_time)
+		tween.tween_method(func(w: float): _modifier.set_weight(bone_name, w), 1.0, 0.0, flinch_blend_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.finished.connect(func(): _flinch_active = false)
 
@@ -288,15 +322,15 @@ func _collapse(hit_dir: Vector3) -> void:
 	var targets: Dictionary = {}
 
 	# Hips: drop to settle_height above floor, slight forward lean.
-	var hips_orig := originals.get("Hips", _skeleton.get_bone_pose(pelvis_idx))
-	var hips_target := hips_orig
+	var hips_orig: Transform3D = originals.get("Hips", _skeleton.get_bone_pose(pelvis_idx))
+	var hips_target: Transform3D = hips_orig
 	hips_target.origin.y = target_pelvis_y
 	hips_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.15)) * hips_orig.basis).orthonormalized()
 	targets["Hips"] = hips_target
 
 	# Spine / Chest / Neck / Head: fold forward, amount scaled by lean direction.
 	var fold_bones := [
-		("Spine", PI * 0.35), ("Chest", PI * 0.5), ("Neck", PI * 0.6), ("Head", PI * 0.7)
+		["Spine", PI * 0.35], ["Chest", PI * 0.5], ["Neck", PI * 0.6], ["Head", PI * 0.7]
 	]
 	for pair in fold_bones:
 		var bone_name := String(pair[0])
@@ -304,8 +338,8 @@ func _collapse(hit_dir: Vector3) -> void:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
-		var orig := originals.get(bone_name, _skeleton.get_bone_pose(idx))
-		var targ := orig
+		var orig: Transform3D = originals.get(bone_name, _skeleton.get_bone_pose(idx))
+		var targ: Transform3D = orig
 		# Fold around an axis perpendicular to lean_dir and UP (sideways axis).
 		var fold_axis := Vector3.UP.cross(lean_dir)
 		if fold_axis == Vector3.ZERO:
@@ -319,16 +353,16 @@ func _collapse(hit_dir: Vector3) -> void:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
-		var orig := originals.get(bone_name, _skeleton.get_bone_pose(idx))
-		var targ := orig
+		var orig: Transform3D = originals.get(bone_name, _skeleton.get_bone_pose(idx))
+		var targ: Transform3D = orig
 		targ.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.25)) * orig.basis).orthonormalized()
 		targets[bone_name] = targ
 
 	# Legs: fold at knees so feet rest on the floor. Hips at target_pelvis_y, foot at foot_y.
 	# Upper leg angles down from hips, lower leg vertical to the floor.
 	var leg_specs := [
-		("LeftUpperLeg", "LeftLowerLeg", "LeftFoot"),
-		("RightUpperLeg", "RightLowerLeg", "RightFoot"),
+		["LeftUpperLeg", "LeftLowerLeg", "LeftFoot"],
+		["RightUpperLeg", "RightLowerLeg", "RightFoot"],
 	]
 	var hip_origin_y := target_pelvis_y
 	for spec in leg_specs:
@@ -340,11 +374,11 @@ func _collapse(hit_dir: Vector3) -> void:
 		var foot_idx := _skeleton.find_bone(foot_name)
 		if upper_idx < 0 or lower_idx < 0:
 			continue
-		var upper_orig := originals.get(upper_name, _skeleton.get_bone_pose(upper_idx))
-		var lower_orig := originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
+		var upper_orig: Transform3D = originals.get(upper_name, _skeleton.get_bone_pose(upper_idx))
+		var lower_orig: Transform3D = originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
 
 		# Upper leg: angled down and slightly out from the hip.
-		var upper_target := upper_orig
+		var upper_target: Transform3D = upper_orig
 		var knee_angle := PI * 0.6  # bent knee
 		var side := 1.0 if upper_name == "LeftUpperLeg" else -1.0
 		var leg_axis := Vector3(side * 0.3, 1.0, 0.0).normalized()
@@ -352,15 +386,15 @@ func _collapse(hit_dir: Vector3) -> void:
 		targets[upper_name] = upper_target
 
 		# Lower leg: vertical so the foot reaches the floor.
-		var lower_target := lower_orig
+		var lower_target: Transform3D = lower_orig
 		# Bend the lower leg back slightly so the foot plants flat.
 		lower_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.4)) * lower_orig.basis).orthonormalized()
 		targets[lower_name] = lower_target
 
 		# Foot: rest on the floor.
 		if foot_idx >= 0:
-			var foot_orig := originals.get(foot_name, _skeleton.get_bone_pose(foot_idx))
-			var foot_target := foot_orig
+			var foot_orig: Transform3D = originals.get(foot_name, _skeleton.get_bone_pose(foot_idx))
+			var foot_target: Transform3D = foot_orig
 			# Position is local to the lower leg; keep local origin, just flatten rotation.
 			foot_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * foot_orig.basis).orthonormalized()
 			targets[foot_name] = foot_target
@@ -375,7 +409,7 @@ func _collapse(hit_dir: Vector3) -> void:
 	_death_tween = create_tween()
 	_death_tween.set_parallel(true)
 	for bone_name in targets.keys():
-		_death_tween.tween_method(_modifier.set_weight.bind(bone_name, 1.0), 0.0, 1.0, collapse_time)
+		_death_tween.tween_method(func(w: float): _modifier.set_weight(bone_name, w), 0.0, 1.0, collapse_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 

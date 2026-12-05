@@ -92,6 +92,6 @@ scale_npc_damage = true
 
 [node name="RagdollLite" type="Node" parent="."]
 script = ExtResource("10_ragdoll")
-receiver_path = NodePath("Health")
-skeleton_path = NodePath("Visual/Model/Armature/Skeleton3D")
-hitboxes_path = NodePath("Visual/Hitboxes")
+receiver_path = NodePath("../Health")
+skeleton_path = NodePath("../Visual/Model/SK_Jason/Armature/Skeleton3D")
+hitboxes_path = NodePath("../Visual/Hitboxes")

@@ -345,15 +345,17 @@ func _update_wheel_visuals() -> void:
 		(wheel_meshes[wn] as Node3D).global_transform = Transform3D(w.global_basis, centre)
 
 ## How long the enter/exit sequence takes (T-GP-04). The CLIP drives it: SK_Jason's
-## A_Jason_Car_Enter_L / A_Jason_Car_Exit_L lengths are the real timings, and VehicleData only
+## A_Jason_Car_Enter_L/R / A_Jason_Car_Exit_L/R lengths are the real timings, and VehicleData only
 ## supplies a fallback for a driver without a character model. Both are pure lookups (a clip
 ## length does not change while the car is in use), so there is no cached value to go stale.
 func enter_duration() -> float:
-	return _driver_clip_length("car_enter", data.enter_time)
+	var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
+	return _driver_clip_length("car_enter_" + side, data.enter_time)
 
 
 func exit_duration() -> float:
-	return _driver_clip_length("car_exit", data.exit_time)
+	var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
+	return _driver_clip_length("car_exit_" + side, data.exit_time)
 
 
 func _driver_clip_length(slot: String, fallback: float) -> float:
@@ -371,11 +373,12 @@ func _driver_visual() -> CharacterVisual:
 	return driver.get("visual") as CharacterVisual
 
 
-## Plays the driver's enter/exit clip (no-op for drivers without a character model).
-func _play_driver_clip(slot: String) -> void:
+## Plays the driver's enter/exit clip for the correct side (no-op for drivers without a character model).
+func _play_driver_clip(enter: bool) -> void:
 	var vis := _driver_visual()
 	if vis != null:
-		vis.play_one_shot(slot)
+		var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
+		vis.play_car_clip(enter, side)
 
 
 ## Damage entry point for gunfire (T-AI-03). Applies TD-015: the car always takes the hit, the
@@ -518,7 +521,7 @@ func enter(p: Node3D) -> bool:
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
-	_play_driver_clip("car_enter")
+	_play_driver_clip(true)
 	_exit_socket = side
 	open_door(EXIT_DOORS[side])
 	_set_state(State.ENTERING)
@@ -620,7 +623,7 @@ func _set_state(s: State) -> void:
 		_seat_driver_visual(true)
 	elif s == State.EXITING:
 		_seat_driver_visual(false)
-		_play_driver_clip("car_exit")
+		_play_driver_clip(false)
 
 
 ## Shows the driver on SOCKET_Seat_Driver with the sit clip (on) or hides him again (off).

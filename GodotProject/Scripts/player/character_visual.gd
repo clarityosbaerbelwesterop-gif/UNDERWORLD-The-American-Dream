@@ -36,6 +36,11 @@ const CLIP_NAMES := {
 	# B-011: seated loops. Their root is the seat socket (H-point), see set_seated().
 	"sit_driver": "A_Jason_Sit_Driver",
 	"sit_passenger": "A_Jason_Sit_Passenger",
+	# Car enter/exit clips for both sides (root motion adapted to vehicle sockets).
+	"car_enter_left": "A_Jason_Car_Enter_L",
+	"car_exit_left": "A_Jason_Car_Exit_L",
+	"car_enter_right": "A_Jason_Car_Enter_R",
+	"car_exit_right": "A_Jason_Car_Exit_R",
 }
 ## Speeds (m/s) at which the in-place clips were authored; must match the controller
 ## and the SK_Jason manifest "speed_mps" (checked in test_player_controller.gd).
@@ -74,6 +79,10 @@ var _auto_tree := false
 ## Upper-body aim layer (T-GP-04). Created as a child of the Skeleton3D because
 ## SkeletonModifier3D only accepts its parent; it adds the spine twist on top of the tree.
 var aim_modifier: AimSpineModifier
+## Foot-IK for uneven terrain (T-ANIM-01 Teil 2). Child of Skeleton3D.
+var foot_ik: FootIK
+## Hand-IK for pistol support hand and steering wheel (T-ANIM-01 Teil 2). Child of Skeleton3D.
+var hand_ik: HandIK
 ## Clip length of the one-shot currently playing (s), -1 while idle. Used by the vehicle so the
 ## enter/exit timer comes from the CLIP, not from a constant (T-GP-04).
 var one_shot_left := -1.0
@@ -143,11 +152,21 @@ func set_model(scene: PackedScene) -> void:
 			_clip(slot, animation_player)
 	# The aim layer lives on the skeleton, because SkeletonModifier3D only accepts its parent.
 	aim_modifier = null
+	foot_ik = null
+	hand_ik = null
 	var sk := find_skeleton()
 	if sk != null and not sabotage_anim():
 		aim_modifier = AimSpineModifier.new()
 		aim_modifier.name = "AimSpine"
 		sk.add_child(aim_modifier)
+		# Foot-IK (T-ANIM-01 Teil 2): adjusts feet on uneven terrain.
+		foot_ik = FootIK.new()
+		foot_ik.name = "FootIK"
+		sk.add_child(foot_ik)
+		# Hand-IK (T-ANIM-01 Teil 2): pistol support hand + steering wheel.
+		hand_ik = HandIK.new()
+		hand_ik.name = "HandIK"
+		sk.add_child(hand_ik)
 	model_changed.emit(model)
 
 func find_skeleton() -> Skeleton3D:
@@ -369,6 +388,13 @@ func play_one_shot(slot: String) -> float:
 signal one_shot_played(clip: String)
 
 
+## Plays the car enter/exit clip for the given side ("left" or "right").
+## Returns the clip length for the vehicle's timer.
+func play_car_clip(enter: bool, side: String) -> float:
+	var slot := "car_enter_" + side if enter else "car_exit_" + side
+	return play_one_shot(slot)
+
+
 func _tick_one_shots(delta: float) -> void:
 	if one_shot_left > 0.0:
 		one_shot_left = maxf(one_shot_left - delta, 0.0)
@@ -437,6 +463,32 @@ func _sync_aim_modifier(t: float) -> void:
 		aim_modifier.aim_yaw = aim_yaw
 		aim_modifier.weight = lerpf(aim_modifier.weight, _aim, minf(t * 2.0, 1.0))
 
+## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
+func _sync_hand_ik(p: PlayerController, delta: float) -> void:
+	if hand_ik == null:
+		return
+	# Pistol support hand: active when aiming with pistol equipped.
+	var wctrl := p.get_node_or_null("WeaponController") as PlayerWeaponController
+	var weapon := wctrl.weapon if wctrl != null else null
+	var weapon_data := weapon.data if weapon != null else null
+	var is_pistol := weapon_data != null and weapon_data.id.begins_with("WPN_Pistol")
+	if _aim > 0.5 and is_pistol:
+		# Get pistol grip socket from the weapon.
+		var grip_socket: Node3D = weapon.find_socket("SOCKET_Grip") if weapon != null else null
+		if grip_socket != null:
+			hand_ik.set_pistol_mode(grip_socket.global_transform)
+			return
+	# Steering wheel: active when seated as driver.
+	if seated_slot == "sit_driver" and _seat != null:
+		var vehicle := _seat.get_parent() as Vehicle
+		if vehicle != null:
+			var wheel_pose := vehicle.get_steering_wheel_pose()
+			var column_axis := vehicle.get_steering_column_axis()
+			hand_ik.set_steering_mode(wheel_pose, column_axis, vehicle.steer_angle_deg)
+			return
+	# No IK active.
+	hand_ik.clear_ik()
+
 
 func update_from_player(p: PlayerController, delta: float) -> void:
 	if _player != p:
@@ -467,6 +519,7 @@ func update_from_player(p: PlayerController, delta: float) -> void:
 		# Signed angle from the body facing to the look direction (+ = looking left of the body).
 		aim_yaw = wrapf(p.facing_yaw - atan2(fwd.x, fwd.z), -PI, PI)
 	_sync_aim_modifier(t)
+	_sync_hand_ik(p, delta)
 	_carry = lerpf(_carry, 1.0 if carrying else 0.0, t)
 	_tick_one_shots(delta)
 	_shoot_blend(t)

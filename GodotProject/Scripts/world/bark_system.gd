@@ -1,0 +1,114 @@
+# UNDERWORLD - ambient dialogue and reactions ("barks", T-OW-01). People in the world react with
+# a voice: scared lines when they flee, relief when it is over, small talk when the player walks
+# by, officers shouting, and Jason's own dry remarks on wanted levels and jobs. Lines live in
+# Data/World/barks.json (original writing, owner/writer review). A line shows as a speech label
+# above the speaker; lines within `subtitle_range` also go to the HUD subtitle (no VO yet, M8).
+class_name BarkSystem
+extends Node
+
+signal line(speaker: String, text: String)
+
+@export var subtitle_range := 14.0
+@export var chatter_interval := Vector2(5.0, 9.0)
+const DATA := "res://Data/World/barks.json"
+
+var lines: Dictionary = {}
+var spoken := 0
+var rng := RandomNumberGenerator.new()
+var _world: WorldRoot
+var _chatter := 6.0
+var _active_labels := 0
+
+func _ready() -> void:
+	rng.seed = 31337
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+	if parsed is Dictionary:
+		lines = parsed
+	_world = WorldRoot.of(self)
+	if _world == null:
+		return
+	await get_tree().process_frame
+	var peds := _world.get_node_or_null("Pedestrians") as PedestrianSystem
+	if peds != null:
+		peds.npc_spawned.connect(_hook_npc)
+	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+	if wanted != null:
+		wanted.level_changed.connect(func(s: int, why: String):
+			if s > 0 and why != "evaded":
+				say_line("Jason", "wanted"))
+		wanted.evaded.connect(func(): say_line("Jason", "evaded"))
+	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
+	if jobs != null:
+		jobs.job_completed.connect(func(_j, _r): say_line("Jason", "job_done"))
+		jobs.job_failed.connect(func(_j, _r): say_line("Jason", "job_failed"))
+
+func pick(context: String) -> String:
+	var arr: Array = lines.get(context, [])
+	return String(arr[rng.randi() % arr.size()]) if not arr.is_empty() else ""
+
+func _hook_npc(npc: NPCController) -> void:
+	npc.state_changed.connect(func(from: String, to: String, _ev: String):
+		if to == "flee" and rng.randf() < 0.45:
+			say(npc, "scared")
+		elif from == "flee" and to == "idle" and rng.randf() < 0.35:
+			say(npc, "calm_down"))
+
+## A line above `speaker` (Label3D, 2.8 s). Returns the text ("" if none / too many talking).
+func say(speaker: Node3D, context: String) -> String:
+	if speaker == null or not is_instance_valid(speaker) or _active_labels >= 3:
+		return ""
+	var text := pick(context)
+	if text == "":
+		return ""
+	var lbl := Label3D.new()
+	lbl.text = text
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 40
+	lbl.pixel_size = 0.005
+	lbl.outline_size = 8
+	lbl.modulate = Color(1, 1, 0.92)
+	lbl.position = Vector3(0, 2.15, 0)
+	lbl.no_depth_test = false
+	speaker.add_child(lbl)
+	_active_labels += 1
+	spoken += 1
+	# bind the instance id, never the node: the speaker (and its label) may be freed first
+	get_tree().create_timer(2.8).timeout.connect(_label_done.bind(lbl.get_instance_id()))
+	if _world != null and speaker.global_position.distance_to(_world.focus_position()) < subtitle_range:
+		line.emit("", text)
+	return text
+
+func _label_done(id: int) -> void:
+	_active_labels = maxi(0, _active_labels - 1)
+	var o := instance_from_id(id)
+	if o != null and is_instance_valid(o):
+		(o as Node).queue_free()
+
+## Jason / named speaker: subtitle only.
+func say_line(speaker: String, context: String) -> String:
+	var text := pick(speaker + ":" + context)
+	if text != "":
+		spoken += 1
+		line.emit(speaker, text)
+	return text
+
+func _process(delta: float) -> void:
+	if _world == null or _world.player == null:
+		return
+	_chatter -= delta
+	if _chatter > 0.0:
+		return
+	_chatter = rng.randf_range(chatter_interval.x, chatter_interval.y)
+	var focus := _world.focus_position()
+	var best: NPCController = null
+	var bd := 10.0
+	for n in get_tree().get_nodes_in_group(&"pedestrians"):
+		var npc := n as NPCController
+		if npc == null or npc.is_dead() or npc.get_state() != "idle":
+			continue
+		var d := npc.global_position.distance_to(focus)
+		if d < bd:
+			bd = d
+			best = npc
+	if best != null:
+		say(best, "greet" if bd < 3.5 else "chatter")

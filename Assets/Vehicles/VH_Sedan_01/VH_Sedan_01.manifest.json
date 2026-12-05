@@ -440,6 +440,33 @@
         0.72,
         -2.44
       ]
+    },
+    "SOCKET_Enter_Left": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        1.38,
+        0.0,
+        1.2
+      ]
+    },
+    "SOCKET_Enter_Right": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        -1.38,
+        0.0,
+        1.2
+      ]
+    },
+    "SOCKET_SteeringWheel": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        0.35,
+        1.05,
+        0.65
+      ]
     }
   },
   "silhouette": null,
@@ -448,7 +475,11 @@
     "Body_LOD2",
     "Body",
     "Bumper_F",
+    "Bumper_F_LOD1",
+    "Bumper_F_LOD2",
     "Bumper_R",
+    "Bumper_R_LOD1",
+    "Bumper_R_LOD2",
     "Cabin_LOD1",
     "Cabin_LOD2",
     "Cabin",
@@ -465,18 +496,25 @@
     "Door_RR_LOD2",
     "Door_RR",
     "Hood",
+    "Hood_LOD1",
+    "Hood_LOD2",
     "Interior_LOD1",
     "Interior_LOD2",
     "Interior",
+    "SOCKET_Enter_Left",
+    "SOCKET_Enter_Right",
     "SOCKET_Exit_Left",
     "SOCKET_Exit_Right",
     "SOCKET_Headlight_L",
     "SOCKET_Headlight_R",
     "SOCKET_Seat_Driver",
     "SOCKET_Seat_Passenger",
+    "SOCKET_SteeringWheel",
     "SOCKET_Taillight_L",
     "SOCKET_Taillight_R",
     "Trunk",
+    "Trunk_LOD1",
+    "Trunk_LOD2",
     "UCX_VH_Sedan_01-convcolonly",
     "Wheel_FL_LOD1",
     "Wheel_FL_LOD2",
@@ -492,5 +530,5 @@
     "Wheel_RR",
     "VH_Sedan_01"
   ],
-  "glb_bytes": 596844
+  "glb_bytes": 628380
 }

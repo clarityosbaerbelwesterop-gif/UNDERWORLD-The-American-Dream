@@ -11,7 +11,7 @@ Owner: Bot 1 (Story Director). Status: living document. All names, places and ch
 ## 2. Protagonist & cast (original)
 | Name | Role | Notes |
 |---|---|---|
-| **Jason** (surname: open – owner decision, see BLOCKERS B-004) | Protagonist, smuggler/exporter | late 30s, 1.82 m, lean-athletic, short dark hair, stubble, scar over left eyebrow. Wardrobe Ch.1: worn leather jacket, grey henley, dark jeans, work boots. Calm, observant, dry humour. |
+| **Jason** (surname: open – owner decision, see BLOCKERS B-004) | Protagonist, smuggler/exporter | early 30s, 1.82 m, lean-athletic, short dark hair, stubble, scar over left eyebrow. Wardrobe Ch.1: worn leather jacket, grey crew-neck T-shirt, dark jeans, work boots. Calm, observant, dry humour. |
 | **Sam** | Jason's employer, head of a small LA crime family | 60s, heavy-set, expensive suits, warm on the surface. Secretly betrays Jason to the FBI (reveal late Ch.2). |
 | **Marco Ruiz** | Jason's colleague in Ch.1 | 30s, talkative driver, loyal; partner in M01. |
 | **Los Cuervos** | Cartel #1 (antagonists Ch.1/Ch.2) | black/crow iconography (original), murder the delivery team in M01. |

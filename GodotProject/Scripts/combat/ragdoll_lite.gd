@@ -158,41 +158,41 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, zone: int) -> vo
 		# Add the flinch rotation on top of current pose.
 		var flinch_rot := Quaternion(rot_axis, rot_angle)
 		var new_pose := bone_local
-		new_pose.basis = (flinch_rot * bone_local.basis).orthonormalized()
+		new_pose.basis = (Basis(flinch_rot) * bone_local.basis).orthonormalized()
 		
 		_skeleton.set_bone_pose(idx, new_pose)
 	
-	# Hold then blend back to animation.
+	# Hold, then blend back to animation (tween_callback with bound args; tween_method
+	# would call the method with a single interpolated float, which does not fit the
+	# 2-argument blend method).
 	_flinch_tween = create_tween()
-	_flinch_tween.set_parallel(false)
-	_flinch_tween.tween_callback(_blink_flinch_hold).set_delay(flinch_hold_time)
-	_flinch_tween.tween_method(_blend_back_to_animation, bone_names, flinch_blend_time)
+	_flinch_tween.tween_callback(_blend_back_to_animation.bind(bone_names, flinch_blend_time)).set_delay(flinch_hold_time)
 
 
-func _blink_flinch_hold() -> void:
-	# Placeholder for hold duration - the actual hold is via tween delay.
-	pass
-
+## One tween step of a bone-pose lerp. tween_method calls this with the interpolated
+## weight w as first argument, the bound args (idx, from, to) are appended.
+## (Skeleton3D has no tweenable "bone_poses/N:basis" property path, so poses are
+## animated via tween_method + set_bone_pose.)
+func _tween_bone_pose_step(w: float, idx: int, from: Transform3D, to: Transform3D) -> void:
+	var pose := Transform3D(Basis(from.basis.slerp(to.basis, w).orthonormalized()), from.origin.lerp(to.origin, w))
+	_skeleton.set_bone_pose(idx, pose)
 
 func _blend_back_to_animation(bone_names: Array[String], duration: float) -> void:
 	"""Blend bone poses back to their animated state."""
 	if _is_dead:
 		return
-	
+
 	var tween := create_tween()
 	tween.set_parallel(true)
-	
+
 	for bone_name in bone_names:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
 		var original_pose: Transform3D = _original_bone_poses.get(bone_name, Transform3D.IDENTITY)
 		var current_pose := _skeleton.get_bone_pose(idx)
-		
-		# Animate the basis and origin back.
-		tween.tween_property(_skeleton, "bone_poses/" + str(idx) + ":basis", original_pose.basis, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_skeleton, "bone_poses/" + str(idx) + ":origin", original_pose.origin, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	
+		tween.tween_method(_tween_bone_pose_step.bind(idx, current_pose, original_pose), 0.0, 1.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
 	tween.finished.connect(func(): _flinch_active = false)
 
 
@@ -213,7 +213,8 @@ func _collapse() -> void:
 	var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to, floor_layers)
 	var result := space_state.intersect_ray(query)
 	
-	var floor_y: float = ray_from.y - settle_height
+	# No floor under the pelvis (e.g. bare test scene): assume world floor at y = 0.
+	var floor_y: float = settle_height
 	if result:
 		floor_y = result.position.y + settle_height
 	
@@ -239,42 +240,42 @@ func _collapse() -> void:
 	_death_tween = create_tween()
 	_death_tween.set_parallel(true)
 	
-	# Pelvis drops down.
-	var pelvis_orig := _original_bone_poses.get("Hips", _skeleton.get_bone_pose(pelvis_idx))
+	# Pelvis drops down to the floor.
+	var pelvis_orig: Transform3D = _original_bone_poses.get("Hips", _skeleton.get_bone_pose(pelvis_idx))
 	var pelvis_target := pelvis_orig
 	pelvis_target.origin.y -= drop_distance
-	
-	_death_tween.tween_property(_skeleton, "bone_poses/" + str(pelvis_idx) + ":origin", pelvis_target.origin, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	
+
+	_death_tween.tween_method(_tween_bone_pose_step.bind(pelvis_idx, pelvis_orig, pelvis_target), 0.0, 1.0, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 	# Spine/Chest/Neck/Head rotate forward (collapse).
 	var spine_idx := _skeleton.find_bone("Spine")
 	if spine_idx >= 0:
-		var spine_orig := _original_bone_poses.get("Spine", _skeleton.get_bone_pose(spine_idx))
+		var spine_orig: Transform3D = _original_bone_poses.get("Spine", _skeleton.get_bone_pose(spine_idx))
 		var spine_target := spine_orig
-		spine_target.basis = (Quaternion(Vector3.RIGHT, PI * 0.4) * spine_orig.basis).orthonormalized()
-		_death_tween.tween_property(_skeleton, "bone_poses/" + str(spine_idx) + ":basis", spine_target.basis, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	
+		spine_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.4)) * spine_orig.basis).orthonormalized()
+		_death_tween.tween_method(_tween_bone_pose_step.bind(spine_idx, spine_orig, spine_target), 0.0, 1.0, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 	var chest_idx := _skeleton.find_bone("Chest")
 	if chest_idx >= 0:
-		var chest_orig := _original_bone_poses.get("Chest", _skeleton.get_bone_pose(chest_idx))
+		var chest_orig: Transform3D = _original_bone_poses.get("Chest", _skeleton.get_bone_pose(chest_idx))
 		var chest_target := chest_orig
-		chest_target.basis = (Quaternion(Vector3.RIGHT, PI * 0.5) * chest_orig.basis).orthonormalized()
-		_death_tween.tween_property(_skeleton, "bone_poses/" + str(chest_idx) + ":basis", chest_target.basis, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	
+		chest_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.5)) * chest_orig.basis).orthonormalized()
+		_death_tween.tween_method(_tween_bone_pose_step.bind(chest_idx, chest_orig, chest_target), 0.0, 1.0, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 	# Head hangs down.
 	var neck_idx := _skeleton.find_bone("Neck")
 	if neck_idx >= 0:
-		var neck_orig := _original_bone_poses.get("Neck", _skeleton.get_bone_pose(neck_idx))
+		var neck_orig: Transform3D = _original_bone_poses.get("Neck", _skeleton.get_bone_pose(neck_idx))
 		var neck_target := neck_orig
-		neck_target.basis = (Quaternion(Vector3.RIGHT, PI * 0.6) * neck_orig.basis).orthonormalized()
-		_death_tween.tween_property(_skeleton, "bone_poses/" + str(neck_idx) + ":basis", neck_target.basis, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	
+		neck_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.6)) * neck_orig.basis).orthonormalized()
+		_death_tween.tween_method(_tween_bone_pose_step.bind(neck_idx, neck_orig, neck_target), 0.0, 1.0, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 	var head_idx := _skeleton.find_bone("Head")
 	if head_idx >= 0:
-		var head_orig := _original_bone_poses.get("Head", _skeleton.get_bone_pose(head_idx))
+		var head_orig: Transform3D = _original_bone_poses.get("Head", _skeleton.get_bone_pose(head_idx))
 		var head_target := head_orig
-		head_target.basis = (Quaternion(Vector3.RIGHT, PI * 0.7) * head_orig.basis).orthonormalized()
-		_death_tween.tween_property(_skeleton, "bone_poses/" + str(head_idx) + ":basis", head_target.basis, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		head_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.7)) * head_orig.basis).orthonormalized()
+		_death_tween.tween_method(_tween_bone_pose_step.bind(head_idx, head_orig, head_target), 0.0, 1.0, collapse_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
 	# Limbs go limp.
 	_death_tween.tween_callback(_limbs_limp).set_delay(collapse_time * 0.3)
@@ -292,11 +293,11 @@ func _limbs_limp() -> void:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
-		var orig := _original_bone_poses.get(bone_name, _skeleton.get_bone_pose(idx))
+		var orig: Transform3D = _original_bone_poses.get(bone_name, _skeleton.get_bone_pose(idx))
 		# Relax to a slightly bent pose.
 		var target := orig
-		target.basis = (Quaternion(Vector3.RIGHT, PI * 0.2) * orig.basis).orthonormalized()
-		tween.tween_property(_skeleton, "bone_poses/" + str(idx) + ":basis", target.basis, collapse_time * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.2)) * orig.basis).orthonormalized()
+		tween.tween_method(_tween_bone_pose_step.bind(idx, orig, target), 0.0, 1.0, collapse_time * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Sabotage check: UW_RAGDOLL_SABOTAGE=1 in debug builds only.

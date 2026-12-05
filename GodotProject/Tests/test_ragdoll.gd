@@ -26,6 +26,12 @@ func approx(a: float, b: float, tol: float) -> bool:
 func approx_v3(a: Vector3, b: Vector3, tol: float) -> bool:
 	return (a - b).length() <= tol
 
+func approx_basis(a: Basis, b: Basis, tol: float) -> bool:
+	for i in 3:
+		if not approx_v3(a[i], b[i], tol):
+			return false
+	return true
+
 func _initialize() -> void:
 	_run_all()
 
@@ -78,7 +84,7 @@ func _build_test_scene() -> void:
 	
 	var parent_idx := -1
 	for i in range(bone_names.size()):
-		var name := bone_names[i]
+		var name: String = bone_names[i]
 		var idx := _skeleton.add_bone(name)
 		if i == 0:  # Hips is root
 			parent_idx = -1
@@ -201,7 +207,7 @@ func test_flinch_head() -> void:
 	
 	# Check that head bone pose changed (flinch applied).
 	var flinch_pose := _skeleton.get_bone_pose(head_idx)
-	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not approx_basis(flinch_pose.basis, initial_pose.basis, 0.001)
 	check(pose_changed, "Head bone pose changed after head hit (flinch)")
 	
 	# Wait for flinch hold + blend back.
@@ -209,7 +215,7 @@ func test_flinch_head() -> void:
 	
 	# Check that pose blended back to original (approximately).
 	var final_pose := _skeleton.get_bone_pose(head_idx)
-	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and approx_basis(final_pose.basis, initial_pose.basis, 0.02)
 	check(back_to_original, "Head bone blended back to animation after flinch")
 
 func test_flinch_body() -> void:
@@ -229,13 +235,13 @@ func test_flinch_body() -> void:
 	await frames(1)
 	
 	var flinch_pose := _skeleton.get_bone_pose(chest_idx)
-	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not approx_basis(flinch_pose.basis, initial_pose.basis, 0.001)
 	check(pose_changed, "Chest bone pose changed after body hit (flinch)")
 	
 	await seconds(0.5)
 	
 	var final_pose := _skeleton.get_bone_pose(chest_idx)
-	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and approx_basis(final_pose.basis, initial_pose.basis, 0.02)
 	check(back_to_original, "Chest bone blended back to animation after flinch")
 
 func test_flinch_limb() -> void:
@@ -255,13 +261,13 @@ func test_flinch_limb() -> void:
 	await frames(1)
 	
 	var flinch_pose := _skeleton.get_bone_pose(arm_idx)
-	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not approx_basis(flinch_pose.basis, initial_pose.basis, 0.001)
 	check(pose_changed, "LeftUpperArm bone pose changed after limb hit (flinch)")
 	
 	await seconds(0.5)
 	
 	var final_pose := _skeleton.get_bone_pose(arm_idx)
-	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and approx_basis(final_pose.basis, initial_pose.basis, 0.02)
 	check(back_to_original, "LeftUpperArm bone blended back to animation after flinch")
 
 func test_death_collapse() -> void:
@@ -350,7 +356,7 @@ func test_no_flinch_after_death() -> void:
 	
 	# Pose should not change (no flinch on dead).
 	var final_pose := _skeleton.get_bone_pose(head_idx)
-	var pose_unchanged := approx_v3(final_pose.origin, dead_pose.origin, 0.001) and final_pose.basis.is_equal_approx(dead_pose.basis, 0.001)
+	var pose_unchanged := approx_v3(final_pose.origin, dead_pose.origin, 0.001) and approx_basis(final_pose.basis, dead_pose.basis, 0.001)
 	check(pose_unchanged, "No flinch applied after death")
 
 # --- sabotage test ---------------------------------------------------------

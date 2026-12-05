@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.024,
-      -0.075,
-      -0.378
+      -0.0225,
+      -0.0833,
+      -0.379
     ],
     "max": [
-      0.024,
-      0.095,
+      0.0225,
+      0.0956,
       0.72
     ],
     "size": [
-      0.048,
-      0.17,
-      1.098
+      0.045,
+      0.1789,
+      1.099
     ]
   },
   "triangles": {
-    "lod0": 592,
+    "lod0": 2760,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 520,
-      "LOD1": 260,
-      "LOD2": 128
+      "LOD0": 2704,
+      "LOD1": 1352,
+      "LOD2": 674
     }
   },
   "lods": [
@@ -45,19 +45,41 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 308
+          "triangles": 1068
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 154
+          "triangles": 534
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 76
+          "triangles": 266
+        }
+      ]
+    },
+    {
+      "object": "Barrel",
+      "levels": [
+        {
+          "name": "Barrel",
+          "level": 0,
+          "triangles": 376
+        },
+        {
+          "name": "Barrel_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 188
+        },
+        {
+          "name": "Barrel_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 94
         }
       ]
     },
@@ -67,19 +89,19 @@
         {
           "name": "Magazine",
           "level": 0,
-          "triangles": 104
+          "triangles": 156
         },
         {
           "name": "Magazine_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 78
         },
         {
           "name": "Magazine_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 26
+          "triangles": 38
         }
       ]
     },
@@ -89,19 +111,19 @@
         {
           "name": "Slide",
           "level": 0,
-          "triangles": 108
+          "triangles": 1104
         },
         {
           "name": "Slide_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 54
+          "triangles": 552
         },
         {
           "name": "Slide_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 26
+          "triangles": 276
         }
       ]
     }
@@ -125,7 +147,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_70ik9a9l/T_WPN_Shotgun_01_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_5o8d9i82/T_WPN_Shotgun_01_D.jpg"
     },
     {
       "image": "T_WPN_Shotgun_01_ORM",
@@ -135,7 +157,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_8jbizbx5/T_WPN_Shotgun_01_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_cv8eo_am/T_WPN_Shotgun_01_ORM.jpg"
     },
     {
       "image": "T_WPN_Shotgun_01_N",
@@ -145,61 +167,61 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_hb_y3dvb6ds/T_WPN_Shotgun_01_N.png"
+      "filepath": "//../../../../../../uwp_hb_o9g6dqgv/T_WPN_Shotgun_01_N.png"
     }
   ],
   "uv_overlap": {
     "Frame": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3694
+      "uv_coverage": 0.2478
     },
     "Barrel": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.083
+      "uv_coverage": 0.0676
     },
     "Magazine": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0633
+      "uv_coverage": 0.0441
     },
     "Slide": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0587
+      "uv_coverage": 0.0999
     },
     "Trigger": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.002
+      "uv_coverage": 0.0007
     }
   },
   "texel_density": {
     "Frame": {
       "texture_px": 1024,
-      "median_px_per_m": 1506.5,
-      "p10_px_per_m": 1505.3,
-      "p90_px_per_m": 1507.0
+      "median_px_per_m": 1177.6,
+      "p10_px_per_m": 1170.3,
+      "p90_px_per_m": 1182.1
     },
     "Barrel": {
       "texture_px": 1024,
-      "median_px_per_m": 1506.5,
-      "p10_px_per_m": 1476.4,
-      "p90_px_per_m": 1536.1
+      "median_px_per_m": 1177.6,
+      "p10_px_per_m": 1177.6,
+      "p90_px_per_m": 1177.6
     },
     "Magazine": {
       "texture_px": 1024,
-      "median_px_per_m": 1506.5,
-      "p10_px_per_m": 1466.8,
-      "p90_px_per_m": 1545.3
+      "median_px_per_m": 1177.6,
+      "p10_px_per_m": 1158.1,
+      "p90_px_per_m": 1196.8
     },
     "Slide": {
       "texture_px": 1024,
-      "median_px_per_m": 1506.5,
-      "p10_px_per_m": 1450.9,
-      "p90_px_per_m": 1554.6
+      "median_px_per_m": 1177.6,
+      "p10_px_per_m": 1154.1,
+      "p90_px_per_m": 1200.7
     },
     "Trigger": {
       "texture_px": 1024,
-      "median_px_per_m": 1506.5,
-      "p10_px_per_m": 1506.5,
-      "p90_px_per_m": 1506.6
+      "median_px_per_m": 1177.6,
+      "p10_px_per_m": 1172.5,
+      "p90_px_per_m": 1183.9
     }
   },
   "clipping": [],
@@ -271,8 +293,8 @@
       "parent_bone": null,
       "position_godot": [
         0.0,
-        0.074,
-        0.72
+        0.072,
+        0.722
       ]
     },
     "SOCKET_Eject": {
@@ -281,12 +303,14 @@
       "position_godot": [
         0.023,
         0.07,
-        0.1
+        0.09
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "Barrel_LOD1",
+    "Barrel_LOD2",
     "Barrel",
     "Frame_LOD1",
     "Frame_LOD2",
@@ -309,5 +333,5 @@
     "WeaponRig",
     "WPN_Shotgun_01"
   ],
-  "glb_bytes": 1277228
+  "glb_bytes": 1959072
 }

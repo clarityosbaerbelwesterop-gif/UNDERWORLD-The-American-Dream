@@ -91,6 +91,12 @@ MATERIALS = {
     "steel_engraved": ("gen:scroll",        (0.72, 0.74, 0.77), 0.035, 1.00, 0.0, 1.0),
     "grip_engraved":  ("gen:scroll_grip",   (1.00, 1.00, 1.00), 0.045, 0.0, 0.0, 1.0),
     "polymer":        ("rubber_tiles",      (0.055, 0.055, 0.06), 0.12, 0.0, 0.05, 0.4),
+    "anodized":       ("metal_plate",       (0.075, 0.076, 0.08), 0.25, 0.55, "flat:0.40", 0.0),   # T-WPN-04 hard-anodised receivers
+    "cerakote_fde":   ("rubber_tiles",      (0.47, 0.38, 0.27), 0.10, 0.0, "flat:0.62", 0.12),    # flat dark earth furniture (flat albedo: the rubber scan blackened it)
+    "polymer_grip":   ("rubber_tiles",      (0.06, 0.06, 0.065), 0.035, 0.0, 0.12, 1.0),          # fine stipple texture
+    "cerakote_od":    ("rubber_tiles",      (0.27, 0.30, 0.21), 0.10, 0.0, "flat:0.62", 0.12),    # olive drab chassis
+    "blued":          ("metal_plate",       (0.10, 0.11, 0.13), 0.25, 0.9, "flat:0.30", 0.0),      # polished blued shotgun steel
+    "parkerized":     ("metal_plate",       (0.16, 0.165, 0.17), 0.25, 0.8, "flat:0.55", 0.0),     # matte phosphate barrels
     "wood_stock":     ("worn_planks",       (0.62, 0.40, 0.24), 0.35, 0.0, -0.15, 0.6),
     "olive_paint":    ("metal_plate",       (0.20, 0.23, 0.14), 0.20, 0.30, 0.10, 0.5),
     "grip_tape":      ("rubber_tiles",      (0.08, 0.08, 0.085), 0.08, 0.0, 0.10, 0.8),

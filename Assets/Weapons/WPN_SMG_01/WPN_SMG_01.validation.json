@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-30T12:00:10+00:00",
+  "timestamp": "2026-11-30T16:00:19+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_SMG_01/WPN_SMG_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 336
+            "triangles": 3052
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 168
+            "triangles": 1526
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 84
+            "triangles": 762
           }
         ]
       },
@@ -40,19 +40,41 @@
           {
             "name": "Barrel",
             "level": 0,
-            "triangles": 88
+            "triangles": 140
           },
           {
             "name": "Barrel_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 44
+            "triangles": 70
           },
           {
             "name": "Barrel_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 22
+            "triangles": 34
+          }
+        ]
+      },
+      {
+        "object": "Magazine",
+        "levels": [
+          {
+            "name": "Magazine",
+            "level": 0,
+            "triangles": 492
+          },
+          {
+            "name": "Magazine_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 246
+          },
+          {
+            "name": "Magazine_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 122
           }
         ]
       }
@@ -67,7 +89,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.glb",
-      "bytes": 1228544
+      "bytes": 2331984
     },
     "preview": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01_preview.png",
     "manifest": "Assets/Weapons/WPN_SMG_01/WPN_SMG_01.manifest.json",
@@ -84,6 +106,8 @@
           "SOCKET_Grip",
           "SOCKET_Muzzle",
           "UCX_WPN_SMG_01_00-convcolonly",
+          "Magazine_LOD1",
+          "Magazine_LOD2",
           "Magazine",
           "MagBone",
           "Slide",
@@ -111,7 +135,7 @@
           },
           "Barrel": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.172,
+            "uw_below_grade_m": 0.16,
             "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -135,7 +159,7 @@
           },
           "Frame": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.172,
+            "uw_below_grade_m": 0.16,
             "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -143,23 +167,42 @@
               10.0
             ]
           },
+          "Magazine_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              10.0,
+              30.0
+            ]
+          },
+          "Magazine_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              30.0,
+              80.0
+            ]
+          },
           "Magazine": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.172,
-            "uw_hero_baked": 1
+            "uw_below_grade_m": 0.16,
+            "uw_hero_baked": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              10.0
+            ]
           },
           "Slide": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.172,
+            "uw_below_grade_m": 0.16,
             "uw_hero_baked": 1
           },
           "Trigger": {
             "uw_allow_uv_overlap": 0,
-            "uw_below_grade_m": 0.172,
+            "uw_below_grade_m": 0.16,
             "uw_hero_baked": 1
           }
         },
-        "meshes": 10,
+        "meshes": 12,
         "materials": [
           "M_WPN_SMG_01"
         ],
@@ -182,7 +225,7 @@
           "A_WPN_SMG_01_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1228544
+        "bytes": 2331984
       },
       "reimport_objects": [
         "Barrel",
@@ -193,6 +236,8 @@
         "Frame_LOD2",
         "Icosphere",
         "Magazine",
+        "Magazine_LOD1",
+        "Magazine_LOD2",
         "SOCKET_Eject",
         "SOCKET_Grip",
         "SOCKET_Muzzle",
@@ -217,20 +262,14 @@
     {
       "severity": "info",
       "code": "LOD_SKIP_SMALL",
-      "object": "Magazine",
+      "object": "Slide",
       "message": "44 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
       "code": "LOD_SKIP_SMALL",
-      "object": "Slide",
-      "message": "28 tris < lod_min_triangles 64"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SMALL",
       "object": "Trigger",
-      "message": "12 tris < lod_min_triangles 64"
+      "message": "56 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -242,9 +281,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 4
+    "infos": 3
   },
-  "seconds": 1.08,
+  "seconds": 1.22,
   "exit_code": 0,
   "result": "PASS"
 }

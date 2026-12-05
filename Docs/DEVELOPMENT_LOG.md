@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-WPN-04 long guns re-modelled
+- `props/weapons.py`: detail library (`_rail`, `_slotted_handguard`, `_flash_hider`, `_curved_mag`, `_pistol_grip`, `_red_dot`, `_knob`) and new `rifle`, `smg`, `shotgun`, `sniper`; `props/kit.py`: anodized, cerakote_fde/od, blued, parkerized, polymer_grip. Gate 4/4; weapon tests PASS. Report `Docs/Reports/BERICHT_T-WPN-04.md`.
+
 ## 2026-11-30 · Claude Code · T-WPN-03 part 2 (hero bake in the pipeline)
 - `Tools/underworld_pipeline/bake/hero_bake.py` (pistol method for every generator: HP bevel copy, shared atlas, edge-wear bake, AO, one D/N/ORM material, 2048 -> 1024), `bake/product_render.py` (auto-framed Cycles review sheets); `build-weapons` bakes every weapon (`UWP_HERO_BAKE=0` off, `UWP_HERO_FAST=1` iteration). Gate 9/9. Long guns remain blockouts -> T-WPN-04.
 

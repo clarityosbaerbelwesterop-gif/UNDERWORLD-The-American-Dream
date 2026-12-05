@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.0395,
-      -0.035,
-      -0.0315
+      -0.0409,
+      -0.036,
+      -0.0327
     ],
     "max": [
-      0.032,
-      0.0615,
-      0.0315
+      0.0346,
+      0.0639,
+      0.0327
     ],
     "size": [
-      0.0715,
-      0.0965,
-      0.063
+      0.0755,
+      0.0999,
+      0.0654
     ]
   },
   "triangles": {
-    "lod0": 376,
+    "lod0": 770,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 320,
-      "LOD1": 160,
-      "LOD2": 80
+      "LOD0": 714,
+      "LOD1": 356,
+      "LOD2": 178
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 320
+          "triangles": 714
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 160
+          "triangles": 356
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 80
+          "triangles": 178
         }
       ]
     }
@@ -70,84 +70,62 @@
     ]
   },
   "materials": [
-    "M_Prop_OlivePaint",
-    "M_Prop_SteelBright"
+    "M_WPN_Grenade_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_OlivePaint_D",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_D",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3w_yapdb/T_Prop_OlivePaint_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_giewcm6j/T_WPN_Grenade_01_D.jpg"
     },
     {
-      "image": "T_Prop_OlivePaint_ORM",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_ORM",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_47dptgo5/T_Prop_OlivePaint_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_j9gtxgpv/T_WPN_Grenade_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_OlivePaint_N",
-      "material": "M_Prop_OlivePaint",
+      "image": "T_WPN_Grenade_01_N",
+      "material": "M_WPN_Grenade_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ju2xwwxj/T_Prop_OlivePaint_N.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_D",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_u97yl7fn/T_Prop_SteelBright_D.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_ORM",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_bub30zez/T_Prop_SteelBright_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_N",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8unk57c1/T_Prop_SteelBright_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_m069ziiz/T_WPN_Grenade_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 2302.6,
-      "p10_px_per_m": 1670.7,
-      "p90_px_per_m": 2558.1
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.5
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 1803.4,
-      "p10_px_per_m": 587.1,
-      "p90_px_per_m": 2544.3
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0846
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 5716.7,
+      "p10_px_per_m": 5652.6,
+      "p90_px_per_m": 5777.5
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 5716.7,
+      "p10_px_per_m": 5654.9,
+      "p90_px_per_m": 5760.8
     }
   },
   "clipping": [],
@@ -185,5 +163,5 @@
     "UCX_WPN_Grenade_01_00-convcolonly",
     "WPN_Grenade_01"
   ],
-  "glb_bytes": 540844
+  "glb_bytes": 1116588
 }

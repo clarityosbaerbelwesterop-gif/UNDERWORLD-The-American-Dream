@@ -1,5 +1,7 @@
 # Development Log
 
+## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
+- `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
 ## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted
 - `Scripts/world/respawn_system.gd` (created by WorldRoot), `NPCController.arrest_mode`, `WorldHUD.show_title/fade_to/set_hud_hidden`, minimap hospital + police icons. Test `test_respawn.gd` 16/16; capture `Tests/tools/capture_wasted.gd`.
 

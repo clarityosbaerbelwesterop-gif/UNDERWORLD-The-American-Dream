@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:09:57+00:00",
+  "timestamp": "2026-11-30T17:01:15+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Pickup_01/VH_Pickup_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "Body",
             "level": 0,
-            "triangles": 536
+            "triangles": 3992
           },
           {
             "name": "Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 268
+            "triangles": 1996
           },
           {
             "name": "Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 106
+            "triangles": 798
           }
         ]
       },
@@ -84,19 +84,19 @@
           {
             "name": "Door_FL",
             "level": 0,
-            "triangles": 104
+            "triangles": 392
           },
           {
             "name": "Door_FL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -106,19 +106,19 @@
           {
             "name": "Door_FR",
             "level": 0,
-            "triangles": 104
+            "triangles": 392
           },
           {
             "name": "Door_FR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_FR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -128,19 +128,19 @@
           {
             "name": "Door_RL",
             "level": 0,
-            "triangles": 104
+            "triangles": 392
           },
           {
             "name": "Door_RL_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RL_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -150,19 +150,19 @@
           {
             "name": "Door_RR",
             "level": 0,
-            "triangles": 104
+            "triangles": 392
           },
           {
             "name": "Door_RR_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 196
           },
           {
             "name": "Door_RR_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 20
+            "triangles": 78
           }
         ]
       },
@@ -260,19 +260,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 132
+            "triangles": 2128
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 66
+            "triangles": 1064
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 26
+            "triangles": 424
           }
         ]
       }
@@ -287,7 +287,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01.glb",
-      "bytes": 590500
+      "bytes": 1061664
     },
     "preview": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01.manifest.json",
@@ -486,6 +486,7 @@
             ]
           },
           "Frame": {
+            "uw_allow_uv_overlap": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -607,21 +608,22 @@
         "meshes": 40,
         "materials": [
           "M_VH_Pickup_01_Paint",
+          "M_VH_Pickup_01_Trim",
+          "M_VH_Pickup_01_Glass",
           "M_VH_Pickup_01_Chrome",
           "M_VH_Pickup_01_Headlight",
           "M_VH_Pickup_01_Taillight",
-          "M_VH_Pickup_01_Trim",
-          "M_VH_Pickup_01_Glass",
+          "M_VH_Pickup_01_Plate",
           "M_VH_Pickup_01_Interior",
           "M_VH_Pickup_01_Tire",
           "M_VH_Pickup_01_Rim"
         ],
-        "images": 0,
+        "images": 1,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 590500
+        "bytes": 1061664
       },
       "reimport_objects": [
         "Body",
@@ -686,13 +688,25 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Body",
-      "message": "8 open boundary edges (mesh not closed)"
+      "message": "40 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Cabin",
       "message": "24 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "TEXEL_DENSITY",
+      "object": "Frame",
+      "message": "median texel density 128.1 px/m < target 256.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 128.1,
+        "p10_px_per_m": 113.4,
+        "p90_px_per_m": 149.3
+      }
     },
     {
       "severity": "info",
@@ -722,9 +736,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 6
+    "infos": 7
   },
-  "seconds": 2.15,
+  "seconds": 2.11,
   "exit_code": 0,
   "result": "PASS"
 }

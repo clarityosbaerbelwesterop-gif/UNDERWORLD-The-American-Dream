@@ -358,6 +358,10 @@ func _on_state_changed(from: String, to: String, ev: String) -> void:
 	_enter_state(to, from, ev)
 	state_changed.emit(from, to, ev)
 
+## T-OW-08: turn to a point and keep facing it until the next state change (dialogue two-shots).
+func face_toward(p: Vector3) -> void:
+	_face_point = p
+
 func _exit_state(_s: String) -> void:
 	pass  # cover is released by the entered state (engage/search/idle/flee/dead) so engage can blacklist it
 

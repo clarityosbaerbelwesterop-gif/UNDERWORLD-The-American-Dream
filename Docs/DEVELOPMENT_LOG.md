@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-01 · Claude Code · T-OW-08 dialogue cameras
+- `StoryMissions.start/end_dialogue_cam`, `WorldHUD.set_letterbox` (cinema mode hides combat + world HUD, keeps subtitles), `NPCController.face_toward`, `cam_on` in CH1/CH2 data. `test_story_world` 31/31; capture `Tests/tools/capture_dialogue.gd`.
+
 ## 2026-11-30 · Claude Code · T-OW-07 weather
 - `Scripts/world/weather.gd`, `MaterialPass.wet()`, `TimeOfDay.weather_light/_fog`, builder system entry (world roots rebuilt), rain bark lines, capture adds a rainy night. Test `test_weather.gd` 6/6.
 

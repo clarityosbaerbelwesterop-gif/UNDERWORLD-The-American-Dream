@@ -167,7 +167,7 @@ func start(m: Dictionary) -> bool:
 		for line in o.get("subtitles", []):
 			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
 		od.subtitles = subs
-		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx"]:
+		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
 		if bool(o.get("require_wanted_clear", false)):
@@ -183,6 +183,7 @@ func start(m: Dictionary) -> bool:
 	manager.save_slot = ""
 	set_root.add_child(manager)
 	manager.objective_started.connect(_on_objective_started)
+	manager.objective_completed.connect(func(_i, _o): end_dialogue_cam())
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):
 		var hp := _world.player.get_node_or_null("Health") as DamageReceiver
@@ -202,6 +203,8 @@ func start(m: Dictionary) -> bool:
 
 func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 	obj.set_meta(&"uw_started", 1.0)
+	if obj.has_meta(&"uw_cam_on"):
+		start_dialogue_cam.call_deferred(String(obj.get_meta(&"uw_cam_on")))
 	if obj.has_meta(&"uw_wanted"):
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
@@ -242,7 +245,68 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		manager.package.queue_free()
 		manager.package = null
 
+# --- dialogue cameras (T-OW-08): a two-shot of Jason and the speaker, letterbox, input paused ---
+var dialogue_cam: Camera3D
+var _saved_input := true
+
+func start_dialogue_cam(npc_name: String) -> void:
+	end_dialogue_cam()
+	var npc := set_root.get_node_or_null(npc_name) as Node3D if set_root != null else null
+	var p := _world.player
+	if npc == null or p == null:
+		return
+	var a := _world.focus_position()
+	var b := npc.global_position
+	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	if flat.length() < 0.5:
+		flat = Vector3(0, 0, 1)
+	var dir := flat.normalized()
+	var side := dir.cross(Vector3.UP).normalized()
+	var mid := (a + b) * 0.5 + Vector3(0, 1.55, 0)
+	var span := clampf(flat.length(), 1.5, 12.0)
+	# The two face each other for the shot: Jason snaps on the cut, the speaker turns to him.
+	if p.vehicle == null:
+		p.facing_yaw = atan2(dir.x, dir.z)
+		if p.visual != null:
+			p.visual.rotation.y = p.facing_yaw
+	if npc is NPCController:
+		(npc as NPCController).face_toward(a)
+	dialogue_cam = Camera3D.new()
+	dialogue_cam.name = "DialogueCam"
+	dialogue_cam.fov = 45.0
+	_world.add_child(dialogue_cam)
+	dialogue_cam.global_position = mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
+	dialogue_cam.look_at(mid, Vector3.UP)
+	dialogue_cam.make_current()
+	_saved_input = p.input_enabled
+	p.input_enabled = false
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if hud != null:
+		hud.set_letterbox(true)
+
+func end_dialogue_cam() -> void:
+	if dialogue_cam == null or not is_instance_valid(dialogue_cam):
+		dialogue_cam = null
+		return
+	dialogue_cam.queue_free()
+	dialogue_cam = null
+	var p := _world.player
+	if p != null:
+		p.input_enabled = _saved_input or p.vehicle == null
+		var v := p.vehicle
+		var vc: Camera3D = v.get("chase_camera") if v != null and "chase_camera" in v else null
+		if vc == null and v != null:
+			vc = v.get_node_or_null("ChaseCamera") as Camera3D
+		if vc != null:
+			vc.make_current()
+		elif p.camera_rig != null and p.camera_rig.camera != null:
+			p.camera_rig.camera.make_current()
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if hud != null:
+		hud.set_letterbox(false)
+
 func _on_completed(_md: MissionData, cash: int) -> void:
+	end_dialogue_cam()
 	if _done_handled:
 		return
 	_done_handled = true

@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.024,
-      -0.075,
-      -0.378
+      -0.0225,
+      -0.0833,
+      -0.379
     ],
     "max": [
-      0.024,
-      0.095,
+      0.0225,
+      0.0956,
       0.72
     ],
     "size": [
-      0.048,
-      0.17,
-      1.098
+      0.045,
+      0.1789,
+      1.099
     ]
   },
   "triangles": {
-    "lod0": 592,
+    "lod0": 2760,
     "budget": 8000,
     "per_lod_total": {
-      "LOD0": 308,
-      "LOD1": 154,
-      "LOD2": 76
+      "LOD0": 2704,
+      "LOD1": 1352,
+      "LOD2": 674
     }
   },
   "lods": [
@@ -45,19 +45,85 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 308
+          "triangles": 1068
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 154
+          "triangles": 534
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 76
+          "triangles": 266
+        }
+      ]
+    },
+    {
+      "object": "Barrel",
+      "levels": [
+        {
+          "name": "Barrel",
+          "level": 0,
+          "triangles": 376
+        },
+        {
+          "name": "Barrel_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 188
+        },
+        {
+          "name": "Barrel_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 94
+        }
+      ]
+    },
+    {
+      "object": "Magazine",
+      "levels": [
+        {
+          "name": "Magazine",
+          "level": 0,
+          "triangles": 156
+        },
+        {
+          "name": "Magazine_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 78
+        },
+        {
+          "name": "Magazine_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 38
+        }
+      ]
+    },
+    {
+      "object": "Slide",
+      "levels": [
+        {
+          "name": "Slide",
+          "level": 0,
+          "triangles": 1104
+        },
+        {
+          "name": "Slide_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 552
+        },
+        {
+          "name": "Slide_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 276
         }
       ]
     }
@@ -70,164 +136,92 @@
     ]
   },
   "materials": [
-    "M_Prop_Gunmetal",
-    "M_Prop_Polymer",
-    "M_Prop_SteelBright",
-    "M_Prop_WoodStock"
+    "M_WPN_Shotgun_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_Gunmetal_D",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Shotgun_01_D",
+      "material": "M_WPN_Shotgun_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__bov_379/T_Prop_Gunmetal_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_ttz0kfrn/T_WPN_Shotgun_01_D.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_ORM",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Shotgun_01_ORM",
+      "material": "M_WPN_Shotgun_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q9n_d8ed/T_Prop_Gunmetal_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_nf5ihbg7/T_WPN_Shotgun_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_Gunmetal_N",
-      "material": "M_Prop_Gunmetal",
+      "image": "T_WPN_Shotgun_01_N",
+      "material": "M_WPN_Shotgun_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jh2zijbn/T_Prop_Gunmetal_N.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_D",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_muf61224/T_Prop_Polymer_D.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_ORM",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_s20sesj5/T_Prop_Polymer_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Polymer_N",
-      "material": "M_Prop_Polymer",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_81k03mko/T_Prop_Polymer_N.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_D",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_m4jol06x/T_Prop_SteelBright_D.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_ORM",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8r_xk5_6/T_Prop_SteelBright_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_SteelBright_N",
-      "material": "M_Prop_SteelBright",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9bpl7got/T_Prop_SteelBright_N.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_D",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_y_2dgwr_/T_Prop_WoodStock_D.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_ORM",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jijw2uq2/T_Prop_WoodStock_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_N",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_uapzux_8/T_Prop_WoodStock_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_dca499v_/T_WPN_Shotgun_01_N.png"
     }
   ],
-  "uv_overlap": {},
-  "texel_density": {
+  "uv_overlap": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 1893.6,
-      "p10_px_per_m": 1230.1,
-      "p90_px_per_m": 3587.8
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2473
     },
     "Barrel": {
-      "texture_px": 512,
-      "median_px_per_m": 2028.2,
-      "p10_px_per_m": 1867.5,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0663
     },
     "Magazine": {
-      "texture_px": 512,
-      "median_px_per_m": 2155.8,
-      "p10_px_per_m": 1943.9,
-      "p90_px_per_m": 2560.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0445
     },
     "Slide": {
-      "texture_px": 512,
-      "median_px_per_m": 1267.2,
-      "p10_px_per_m": 944.0,
-      "p90_px_per_m": 1441.5
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0993
     },
     "Trigger": {
-      "texture_px": 512,
-      "median_px_per_m": 2048.0,
-      "p10_px_per_m": 2048.0,
-      "p90_px_per_m": 2048.0
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0007
+    }
+  },
+  "texel_density": {
+    "Frame": {
+      "texture_px": 1024,
+      "median_px_per_m": 1182.2,
+      "p10_px_per_m": 1174.8,
+      "p90_px_per_m": 1186.6
+    },
+    "Barrel": {
+      "texture_px": 1024,
+      "median_px_per_m": 1182.2,
+      "p10_px_per_m": 1182.2,
+      "p90_px_per_m": 1182.2
+    },
+    "Magazine": {
+      "texture_px": 1024,
+      "median_px_per_m": 1182.2,
+      "p10_px_per_m": 1162.6,
+      "p90_px_per_m": 1201.5
+    },
+    "Slide": {
+      "texture_px": 1024,
+      "median_px_per_m": 1182.2,
+      "p10_px_per_m": 1158.6,
+      "p90_px_per_m": 1205.3
+    },
+    "Trigger": {
+      "texture_px": 1024,
+      "median_px_per_m": 1182.2,
+      "p10_px_per_m": 1177.0,
+      "p90_px_per_m": 1188.5
     }
   },
   "clipping": [],
@@ -299,8 +293,8 @@
       "parent_bone": null,
       "position_godot": [
         0.0,
-        0.074,
-        0.72
+        0.072,
+        0.722
       ]
     },
     "SOCKET_Eject": {
@@ -309,12 +303,14 @@
       "position_godot": [
         0.023,
         0.07,
-        0.1
+        0.09
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "Barrel_LOD1",
+    "Barrel_LOD2",
     "Barrel",
     "Frame_LOD1",
     "Frame_LOD2",
@@ -323,15 +319,19 @@
     "SOCKET_Grip",
     "SOCKET_Muzzle",
     "UCX_WPN_Shotgun_01_00-convcolonly",
+    "Magazine_LOD1",
+    "Magazine_LOD2",
+    "Magazine",
     "MagBone",
+    "Slide_LOD1",
+    "Slide_LOD2",
+    "Slide",
     "SlideBone",
+    "Trigger",
     "TrigBone",
     "WpnRoot",
-    "Magazine",
-    "Slide",
-    "Trigger",
     "WeaponRig",
     "WPN_Shotgun_01"
   ],
-  "glb_bytes": 862824
+  "glb_bytes": 1957292
 }

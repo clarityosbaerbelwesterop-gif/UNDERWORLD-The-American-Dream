@@ -861,6 +861,35 @@ offene Punkte/Blocker · neue TDs · was der Reviewer gezielt prüfen soll.
 
 ## 14. Offene Aufgaben nach T-WPN-02 – in Priorität, mit Akzeptanzkriterien
 
+### 14.0 Stand 05.12.2026 (nach Merge der PRs #52–#66 in `main`) – gilt vor 14.1/14.2
+
+**Neu in `main` (gemergt 05.12.2026, Gate auf dem kombinierten Stand: `RUN_ALL: PASS`, 1520 Checks):**
+- #52 T-TERR-01/T-VEG-01 Terrain-Tiles + Vegetation · #53 T-WPN-03 Hero-Bake für alle Waffen-Generatoren + Revolver · #55 T-WPN-04 Langwaffen neu ·
+  #61 T-WPN-05 Messer + Granate.
+- #54 T-OW-01 offene Welt LA (565 Gebäude, Streaming, Verkehr, Fußgänger, Fahndung, Nebenjobs, HUD/Menüs) · #56 T-OW-02 Kapitel 1 als Story-Kette ·
+  #57 T-OW-03 Flugzeug/M05 Wings → Brooklyn · #58 T-OW-04 Kapitel 2 St. 7–9 · #60 T-OW-05 Kapitel 2 bis „THE END“ · #62 T-OW-06 Tag/Nacht ·
+  #63 T-OW-07 Wetter · #65 T-OW-08 Dialogkameras · #66 T-OW-09 Wasted/Busted.
+- #59 T-VEH-04 Fahrzeug-Hero-Pass (5 Profil-Autos: Police, Taxi, Muscle, Pickup, Van; `vehicles/body_hero.py`) · #64 T-VEH-05 Säulen/Hauben/Kofferraum.
+
+**Auf `agents/team-1` (Team-Lauf, noch nicht in `main`):** Task 0 Baseline, Task 1 T-WPN-02 READY FOR REVIEW, Lane L10 Vault-lite/Ragdoll-lite (Merge 2e22a6f, Rework nach Review läuft),
+Lane L9 T-DOC-01 (GDD §2), Teile der Animations-Pipeline (Gang-Parameter, `animations.py`).
+
+**Durch die Merges NICHT erledigt (geprüft gegen Dateien der PRs und `Docs/BLOCKERS.md`/`TASK_BOARD.md` auf `main`):**
+B-010 (Kamera clippt beim Zielen – Dialogkameras #65 sind etwas anderes), B-009 (Limousine kippt), T-ART-04 Limousine (die Profil-Autos aus #59/#64 enthalten
+`VH_Sedan_01` nicht – Limousine soll aber jetzt die neue `body_hero.py`-Methode nutzen), T-ART-06 NPCs, T-ART-01b Jason, T-ANIM-01 Teil 2, T-GP-01b/02b,
+T-AI-02/T-MIS-01c (jetzt in der offenen Welt statt nur Calloway Ave), Task 6 LA-Kit/Level-Art (offene Welt nutzt das Kit – Fassaden/Gebäude-Details sind der Engpass).
+
+**Lane-Zuordnung ab 05.12.2026 (Branches `agents/lane-*`, alle auf neuer Basis):**
+| Lane | Task | Bemerkung |
+|---|---|---|
+| Kern (Regie) | Integration aller Lanes; danach Task 3 T-ART-01b Jason neu (Asset3D + AnimAudio) | Regie merged nur nach Gate-PASS |
+| L8 | Task 8 B-010 Kamera beim Zielen | gegen die neue Spielerkamera/Dialogkameras prüfen |
+| L9 | **neu:** Task 6 – Gebäudefassaden/LA-Kit-Lücken für die offene Welt (`building_variant.gd`, `street_batch.gd`, LA-Kit) | T-DOC-01 erledigt |
+| L10 | Task 10 Vault-lite + Ragdoll-lite (Rework) | jetzt in der offenen Welt testen (Zäune, Motorhauben) |
+| L4 | Task 4 NPC-Besetzung | NPCs für `pedestrian_system.gd`/Story-Figuren; Checks nach Merge neu prüfen |
+| L5 | Task 5 Limousine + B-009 | Karosserie nach `vehicles/body_hero.py` (T-VEH-04), nicht doppelt bauen |
+| L11 | Task 2 T-ANIM-01 Teil 2 | Foot-/Hand-IK, Carry-Clips, Fußrutsch |
+
 ### 14.1 Wie diese Liste entstanden ist
 - Quellen: `Docs/TASK_BOARD.md` (Zusammenfassung + Details), `Docs/Prompts/CLAUDE_CODE_MASTER_PROMPT.md` §8 (geordnete Liste),
   `Docs/PRODUCTION_PLAN.md` (P1–P10, ersetzt die M-Reihenfolge für Content), `Docs/BLOCKERS.md`, `Docs/Handoffs/HERMES_CURRENT.md`/`HERMES_JOURNAL.md`,

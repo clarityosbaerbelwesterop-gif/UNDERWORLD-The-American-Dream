@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T16:05:05+01:00",
+  "timestamp": "2026-12-05T16:42:11+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Cartel_B_Body",
             "level": 0,
-            "triangles": 10200
+            "triangles": 10194
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5099
+            "triangles": 5097
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2039
+            "triangles": 2038
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 816
+            "triangles": 815
           }
         ]
       },
@@ -130,25 +130,25 @@
           {
             "name": "SK_NPC_Cartel_B_TShirt",
             "level": 0,
-            "triangles": 2179
+            "triangles": 2173
           },
           {
             "name": "SK_NPC_Cartel_B_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1088
+            "triangles": 1085
           },
           {
             "name": "SK_NPC_Cartel_B_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 435
+            "triangles": 433
           },
           {
             "name": "SK_NPC_Cartel_B_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 174
+            "triangles": 172
           }
         ]
       },
@@ -164,13 +164,13 @@
             "name": "SK_NPC_Cartel_B_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 910
+            "triangles": 909
           },
           {
             "name": "SK_NPC_Cartel_B_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 364
+            "triangles": 363
           },
           {
             "name": "SK_NPC_Cartel_B_Jeans_LOD3",
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Cartel_B_Jacket",
             "level": 0,
-            "triangles": 2890
+            "triangles": 2898
           },
           {
             "name": "SK_NPC_Cartel_B_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1445
+            "triangles": 1448
           },
           {
             "name": "SK_NPC_Cartel_B_Jacket_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 577
+            "triangles": 578
           },
           {
             "name": "SK_NPC_Cartel_B_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 230
+            "triangles": 231
           }
         ]
       },
@@ -254,7 +254,7 @@
             "name": "SK_NPC_Cartel_B_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 370
+            "triangles": 371
           },
           {
             "name": "SK_NPC_Cartel_B_Hair_LOD3",
@@ -270,25 +270,25 @@
           {
             "name": "SK_NPC_Cartel_B_Beard",
             "level": 0,
-            "triangles": 1116
+            "triangles": 1100
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 558
+            "triangles": 550
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 223
+            "triangles": 220
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 89
+            "triangles": 88
           }
         ]
       }
@@ -305,7 +305,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.glb",
-      "bytes": 7735924
+      "bytes": 7705020
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B_preview_front.png",
@@ -797,7 +797,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7735924
+        "bytes": 7705020
       },
       "reimport_objects": [
         "Armature",
@@ -898,7 +898,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_TShirt",
-      "message": "167 open boundary edges (mesh not closed)"
+      "message": "165 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -910,7 +910,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Jacket",
-      "message": "200 open boundary edges (mesh not closed)"
+      "message": "182 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -922,7 +922,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Beard",
-      "message": "282 open boundary edges (mesh not closed)"
+      "message": "286 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -936,7 +936,7 @@
     "warnings": 0,
     "infos": 10
   },
-  "seconds": 150.58,
+  "seconds": 423.23,
   "exit_code": 0,
   "result": "PASS"
 }

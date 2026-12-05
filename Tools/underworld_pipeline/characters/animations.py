@@ -754,7 +754,7 @@ def key_action(rig, name, frames, loop, fn):
     return act, rig.reach_clamp
 
 
-def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None):
+def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None, gait_overrides=None):
     gaits = _build_gaits(mocap_walk)
     clips_p1 = {
         "Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t)),
@@ -781,6 +781,13 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,
                            bob=0.015, sway=0.008, pelv_roll=2.2, twist=2.5, lean=2, offset=0.05, carry=True),
     }
+    if gait_overrides:
+        for gait_name, overrides in gait_overrides.items():
+            if gait_name in gaits:
+                gaits[gait_name].update(overrides)
+            elif gait_name in gaits_p2:
+                gaits_p2[gait_name].update(overrides)
+            # clips_p1 are static poses, not gaits - ignore
 
     out = {}
     gait_lookup = {}

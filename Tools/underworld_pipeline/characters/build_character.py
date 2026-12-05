@@ -271,6 +271,8 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         has_boots=boots_ob is not None,
     )
     print(f"[CHAR] culled {culled} hidden under-clothing body faces")
+
+    # NPC decimation: apply BEFORE anti-clipping clearance so the clearance pass works on final decimated meshes
     if npc_dec < 0.99:
         for ob_d, ratio_d in [(body_ob, npc_dec)] + [(g, min(0.70, npc_dec + 0.08)) for g in garment_objs.values()]:
             if ob_d is not None and not ob_d.data.shape_keys:
@@ -281,6 +283,7 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                 bpy.context.view_layer.objects.active = ob_d
                 bpy.ops.object.modifier_apply(modifier=dm.name)
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
+        print(f"[CHAR] NPC decimation applied (body_ratio={npc_dec}, garment_ratio={min(0.70, npc_dec + 0.08):.2f})")
 
     # 8. Cycles High-to-Low Normal & AO Bake + CC0 Poly Haven PBR Compositing for every garment!
     bake_profiles = {
@@ -356,16 +359,19 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     MH.convert_apose_to_tpose(arm, all_meshes)
 
     # Final post-T-pose anti-clipping clearance pass so rest-pose layered garments have 0.0% clipping!
+    # Gate profile requires ZERO clipping - use stronger clearance
     if tshirt_ob is not None:
-        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.0045, passes=2)
+        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.015, passes=5)
     if jeans_ob is not None:
-        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.0055, passes=2)
+        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.012, passes=4)
     if jacket_ob is not None:
-        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.010, passes=3)
-        CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.0060, max_probe=0.020)
-        CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.0060, max_probe=0.020)
+        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.045, passes=8)
+        # Multiple tuck passes with increasing aggressiveness
+        for _ in range(5):
+            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.025, max_probe=0.050)
+            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.020, max_probe=0.050)
         if not body_ob.data.shape_keys:
-            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.0055, max_probe=0.020)
+            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.025, max_probe=0.050)
 
     # Clean any zero-area degenerate faces on clothing after post-T-pose clearance (0 warnings!)
     for gob in garment_objs.values():
@@ -425,7 +431,8 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     clip_prefix = anim_cfg.get("clip_prefix", f"A_{prefix}_")
     include_p2 = bool(anim_cfg.get("include_p2", True))
-    clips, gait_lookup = ANIM.build_all_actions(rig, k_rig, prefix=clip_prefix, include_p2=include_p2, mocap_walk=mocap_walk)
+    gait_overrides = anim_cfg.get("gait_overrides", {})
+    clips, gait_lookup = ANIM.build_all_actions(rig, k_rig, prefix=clip_prefix, include_p2=include_p2, mocap_walk=mocap_walk, gait_overrides=gait_overrides)
 
     sliding = {}
     for cname, info in clips.items():

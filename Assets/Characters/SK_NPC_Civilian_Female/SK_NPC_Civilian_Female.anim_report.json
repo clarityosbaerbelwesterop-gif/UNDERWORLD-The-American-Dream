@@ -5,15 +5,14 @@
   "triangles": {
     "SK_NPC_Civilian_Female_Body": 11756,
     "SK_NPC_Civilian_Female_Eyes": 688,
-    "SK_NPC_Civilian_Female_Eyebrows": 1024,
-    "SK_NPC_Civilian_Female_Eyelashes_L": 192,
-    "SK_NPC_Civilian_Female_Eyelashes_R": 192,
+    "SK_NPC_Civilian_Female_Eyebrows": 192,
+    "SK_NPC_Civilian_Female_Eyelashes": 368,
     "SK_NPC_Civilian_Female_Hair": 2076,
-    "SK_NPC_Civilian_Female_TShirt": 2630,
+    "SK_NPC_Civilian_Female_TShirt": 2626,
     "SK_NPC_Civilian_Female_Jeans": 2016,
     "SK_NPC_Civilian_Female_Boots": 1680
   },
-  "triangles_total": 22254,
+  "triangles_total": 21402,
   "materials": [
     "M_NPC_Civilian_Female_Boots",
     "M_NPC_Civilian_Female_BrowsLashes",
@@ -84,24 +83,15 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
-      "speed": 1.4,
-      "reach_clamp_m": 0.072,
-      "foot_sliding_m": 0.035,
+      "speed": 1.35,
+      "reach_clamp_m": 0.078,
+      "foot_sliding_m": 0.0149,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -115,49 +105,49 @@
     "A_Humanoid_Sprint": {
       "frames": 16,
       "loop": true,
-      "speed": 6.0,
-      "reach_clamp_m": 0.0898,
-      "foot_sliding_m": 0.0198,
+      "speed": 5.8,
+      "reach_clamp_m": 0.1119,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
       "frames": 36,
       "loop": true,
-      "speed": 1.2,
+      "speed": 1.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0363,
+      "foot_sliding_m": 0.0019,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.052,
-      "foot_sliding_m": 0.0481,
+      "speed": 1.9,
+      "reach_clamp_m": 0.0603,
+      "foot_sliding_m": 0.0063,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0427,
-      "foot_sliding_m": 0.0019,
+      "speed": 1.9,
+      "reach_clamp_m": 0.0556,
+      "foot_sliding_m": 0.0014,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0547,
-      "foot_sliding_m": 0.0075,
+      "speed": 1.5,
+      "reach_clamp_m": 0.077,
+      "foot_sliding_m": 0.0028,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
-      "speed": 2.0,
-      "reach_clamp_m": 0.0547,
-      "foot_sliding_m": 0.0075,
+      "speed": 1.5,
+      "reach_clamp_m": 0.077,
+      "foot_sliding_m": 0.0028,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -227,6 +217,6 @@
       0.5161
     ]
   },
-  "max_foot_sliding_m": 0.0481,
-  "build_seconds": 8.6
+  "max_foot_sliding_m": 0.0149,
+  "build_seconds": 34.2
 }

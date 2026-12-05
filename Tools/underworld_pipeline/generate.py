@@ -46,7 +46,11 @@ def generate_lods(ctx, ratios, distances):
     for ob in S.visible_meshes(sc):
         base, hint = S.split_hint(ob.name)
         if S.is_skinned(ob):
-            ctx.issues.info("LOD_SKIP_SKINNED", "skinned mesh: no baked LODs (Godot generates mesh LODs on import)", ob.name)
+            if ctx.category == "Characters":
+                # Generate LODs for skinned character meshes by decimating + weight transfer
+                _generate_skinned_lods(ctx, ob, base, ratios, distances, made)
+            else:
+                ctx.issues.info("LOD_SKIP_SKINNED", "skinned mesh: no baked LODs (Godot generates mesh LODs on import)", ob.name)
             continue
         if ob.get("uw_no_lod") or any(S.lod_level(c.name) > 0 for c in ob.children):
             ctx.issues.info("LOD_SKIP", "uw_no_lod set or hand-made LODs present", ob.name)
@@ -81,6 +85,69 @@ def generate_lods(ctx, ratios, distances):
         made.append({"object": ob.name, "levels": levels})
         print(f"[UWP] LODs {ob.name}: " + ", ".join(f"LOD{l['level']}={l['triangles']}" for l in levels))
     return made
+
+
+def _generate_skinned_lods(ctx, ob, base, ratios, distances, made):
+    """Generate LODs for skinned character meshes by decimating and transferring weights."""
+    import bpy
+    from mathutils import Matrix
+    
+    # Find the armature parent
+    arm = ob.find_armature()
+    if arm is None:
+        ctx.issues.warn("LOD_SKINNED_NO_ARMATURE", f"skinned mesh {ob.name} has no armature, skipping LODs")
+        return
+    
+    # Find the body mesh (usually the first mesh with "Body" in name) to transfer weights from
+    body_ob = None
+    for child in arm.children:
+        if child.type == "MESH" and "Body" in child.name:
+            body_ob = child
+            break
+    if body_ob is None:
+        body_ob = ob  # fallback to self
+    
+    dg = bpy.context.evaluated_depsgraph_get()
+    base_tris = S.evaluated_mesh_stats(ob, dg, geometry=False)["triangles"]
+    
+    ob["uw_lod"] = 0
+    if distances:
+        ob["uw_visibility_range"] = [0.0, float(distances[0])]
+    levels = [{"name": ob.name, "level": 0, "triangles": base_tris}]
+    
+    for i, r in enumerate(ratios, start=1):
+        # Create decimated copy
+        def add_dec(t, r=r):
+            m = t.modifiers.new("UW_Decimate", "DECIMATE")
+            m.decimate_type = "COLLAPSE"
+            m.ratio = r
+            m.use_collapse_triangulate = True
+        
+        lod_name = f"{base}_LOD{i}"
+        lod = _bake_copy(ob, lod_name, add_dec)
+        
+        # Re-parent to armature and transfer weights from body_ob
+        lod.parent = arm
+        lod.matrix_parent_inverse = Matrix.Identity(4)
+        lod.modifiers.new("Armature", "ARMATURE").object = arm
+        
+        # Transfer weights from body_ob (source of truth for skinning)
+        try:
+            from .characters import clothing as CLOTH
+            CLOTH.transfer_weights_from_body(lod, body_ob, arm, smooth_iters=2)
+        except Exception as e:
+            ctx.issues.warn("LOD_WEIGHT_TRANSFER_FAILED", f"weight transfer failed for {lod_name}: {e}", lod_name)
+        
+        for k in list(lod.keys()):
+            del lod[k]
+        lod["uw_lod"] = i
+        if distances and len(distances) > i:
+            lod["uw_visibility_range"] = [float(distances[i - 1]), float(distances[i])]
+        t = _tris(lod.data)
+        levels.append({"name": lod_name, "level": i, "ratio": r, "triangles": t})
+    
+    made.append({"object": ob.name, "levels": levels})
+    print(f"[UWP] LODs {ob.name}: " + ", ".join(f"LOD{l['level']}={l['triangles']}" for l in levels))
 
 
 def _hull_object(name, points, root, max_verts, issues):

@@ -1,0 +1,42 @@
+{
+  "_doc": "NPC spec: SK_NPC_Civilian_C (third ambient pedestrian: variant of female jogger with ponytail, different outfit colors). Budget: <= 25k tris.",
+  "asset_name": "SK_NPC_Civilian_C",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "height_m": 1.65,
+  "boot_sole_extra_m": 0.020,
+  "npc_decimate_body": 0.62,
+  "macro": {
+    "gender": 0.0,
+    "age": 0.48,
+    "muscle": 0.4,
+    "weight": 0.38,
+    "proportions": 0.7,
+    "height_morph": 0.45,
+    "ethnicity": { "caucasian": 0.55, "asian": 0.3, "african": 0.15 }
+  },
+  "morphs": { "cheek-bones-decr-incr": 0.15 },
+  "skin": {
+    "texture_size": 1024,
+    "base_diffuse": "makehuman_system_assets/skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+    "base_normal": "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
+    "tint_rgb": [0.93, 0.85, 0.78],
+    "hair_color_rgb": [0.35, 0.25, 0.18],
+    "beard_stubble": { "density": 0.0 },
+    "seed": 801
+  },
+  "eyes": { "mhclo": "mh_eyes/low-poly.mhclo", "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png" },
+  "eyebrows": { "mhclo": "makehuman_system_assets/eyebrows/eyebrow004/eyebrow004.mhclo", "texture": "makehuman_system_assets/eyebrows/eyebrow004/eyebrow004.png", "scar_notch": false },
+  "eyelashes": { "mhclo": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.mhclo", "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png" },
+  "teeth": { "enabled": false },
+  "hair": { "style": "long_ponytail", "color_rgb": [0.35, 0.25, 0.18], "seed": 802 },
+  "beard": { "style": "none" },
+  "outfit": {
+    "tshirt": { "enabled": true, "style": "crew_tshirt", "polyhaven_id": "cotton_jersey", "texture_size": 512, "bake_high_to_low": false, "tile": 4.0, "desaturate": 0.3, "tint_rgb": [0.72, 0.55, 0.42] },
+    "jacket": { "enabled": false },
+    "jeans": { "enabled": true, "style": "straight_jeans", "polyhaven_id": "denim_fabric_04", "texture_size": 512, "bake_high_to_low": false, "tile": 5.0, "tint_rgb": [0.4, 0.5, 0.65], "zone_mode": "denim_wash" },
+    "boots": { "enabled": true, "polyhaven_id": "cotton_jersey", "texture_size": 512, "bake_high_to_low": false, "tile": 3.0, "desaturate": 0.85, "tint_rgb": [0.85, 0.75, 0.7], "zone_mode": "boot_sole" },
+    "watch": { "enabled": false }
+  },
+  "animations": { "clip_prefix": "A_Humanoid_", "mocap_walk_bvh": "mocap/makehuman_walk1.bvh", "include_p2": false, "minimal_npc_set": true }
+}

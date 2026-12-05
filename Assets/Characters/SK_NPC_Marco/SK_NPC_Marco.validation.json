@@ -1,24 +1,311 @@
 {
   "tool": "underworld_pipeline",
   "version": "1.0.0",
-  "blender": "5.0.1",
-  "timestamp": "2026-11-22T21:01:53+00:00",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T09:23:16+01:00",
   "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Marco/SK_NPC_Marco.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [],
+    "lods": [
+      {
+        "object": "SK_NPC_Marco_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Body",
+            "level": 0,
+            "triangles": 9286
+          },
+          {
+            "name": "SK_NPC_Marco_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 4642
+          },
+          {
+            "name": "SK_NPC_Marco_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 1857
+          },
+          {
+            "name": "SK_NPC_Marco_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 742
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Marco_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Marco_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Marco_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 54
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Marco_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 95
+          },
+          {
+            "name": "SK_NPC_Marco_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 37
+          },
+          {
+            "name": "SK_NPC_Marco_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 14
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Marco_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 184
+          },
+          {
+            "name": "SK_NPC_Marco_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 73
+          },
+          {
+            "name": "SK_NPC_Marco_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_TShirt",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_TShirt",
+            "level": 0,
+            "triangles": 2224
+          },
+          {
+            "name": "SK_NPC_Marco_TShirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1112
+          },
+          {
+            "name": "SK_NPC_Marco_TShirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 444
+          },
+          {
+            "name": "SK_NPC_Marco_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 176
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Jeans",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Jeans",
+            "level": 0,
+            "triangles": 1847
+          },
+          {
+            "name": "SK_NPC_Marco_Jeans_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 923
+          },
+          {
+            "name": "SK_NPC_Marco_Jeans_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 369
+          },
+          {
+            "name": "SK_NPC_Marco_Jeans_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 147
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Boots",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Boots",
+            "level": 0,
+            "triangles": 1512
+          },
+          {
+            "name": "SK_NPC_Marco_Boots_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 756
+          },
+          {
+            "name": "SK_NPC_Marco_Boots_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 302
+          },
+          {
+            "name": "SK_NPC_Marco_Boots_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 120
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Jacket",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Jacket",
+            "level": 0,
+            "triangles": 2945
+          },
+          {
+            "name": "SK_NPC_Marco_Jacket_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1472
+          },
+          {
+            "name": "SK_NPC_Marco_Jacket_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 588
+          },
+          {
+            "name": "SK_NPC_Marco_Jacket_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 234
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Hair",
+            "level": 0,
+            "triangles": 2076
+          },
+          {
+            "name": "SK_NPC_Marco_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1038
+          },
+          {
+            "name": "SK_NPC_Marco_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 415
+          },
+          {
+            "name": "SK_NPC_Marco_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 166
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Marco_Beard",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Beard",
+            "level": 0,
+            "triangles": 1100
+          },
+          {
+            "name": "SK_NPC_Marco_Beard_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 550
+          },
+          {
+            "name": "SK_NPC_Marco_Beard_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 220
+          },
+          {
+            "name": "SK_NPC_Marco_Beard_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 88
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "none",
       "generated": [],
       "existing": []
     },
+    "foot_slide": {
+      "report": "/tmp/lanes/l4/Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb",
-      "bytes": 7386112
+      "bytes": 7349508
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_front.png",
@@ -34,50 +321,6 @@
     "verify": {
       "glb": {
         "nodes": [
-          "Head",
-          "Neck",
-          "LeftThumbDistal",
-          "LeftThumbProximal",
-          "LeftThumbMetacarpal",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftHand",
-          "LeftLowerArm",
-          "LeftUpperArm",
-          "LeftShoulder",
-          "RightThumbDistal",
-          "RightThumbProximal",
-          "RightThumbMetacarpal",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "SOCKET_RightHand_Weapon",
-          "RightHand",
-          "RightLowerArm",
-          "RightUpperArm",
-          "RightShoulder",
-          "UpperChest",
-          "Chest",
-          "Spine",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -86,43 +329,383 @@
           "RightFoot",
           "RightLowerLeg",
           "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
           "Hips",
           "Root",
           "SK_NPC_Marco_Beard",
+          "SK_NPC_Marco_Beard_LOD1",
+          "SK_NPC_Marco_Beard_LOD2",
+          "SK_NPC_Marco_Beard_LOD3",
           "SK_NPC_Marco_Body",
+          "SK_NPC_Marco_Body_LOD1",
+          "SK_NPC_Marco_Body_LOD2",
+          "SK_NPC_Marco_Body_LOD3",
           "SK_NPC_Marco_Boots",
+          "SK_NPC_Marco_Boots_LOD1",
+          "SK_NPC_Marco_Boots_LOD2",
+          "SK_NPC_Marco_Boots_LOD3",
           "SK_NPC_Marco_Eyebrows",
-          "SK_NPC_Marco_Eyelashes_L",
-          "SK_NPC_Marco_Eyelashes_R",
+          "SK_NPC_Marco_Eyebrows_LOD1",
+          "SK_NPC_Marco_Eyebrows_LOD2",
+          "SK_NPC_Marco_Eyebrows_LOD3",
+          "SK_NPC_Marco_Eyelashes",
+          "SK_NPC_Marco_Eyelashes_LOD1",
+          "SK_NPC_Marco_Eyelashes_LOD2",
+          "SK_NPC_Marco_Eyelashes_LOD3",
           "SK_NPC_Marco_Eyes",
+          "SK_NPC_Marco_Eyes_LOD1",
+          "SK_NPC_Marco_Eyes_LOD2",
+          "SK_NPC_Marco_Eyes_LOD3",
           "SK_NPC_Marco_Hair",
+          "SK_NPC_Marco_Hair_LOD1",
+          "SK_NPC_Marco_Hair_LOD2",
+          "SK_NPC_Marco_Hair_LOD3",
           "SK_NPC_Marco_Jacket",
+          "SK_NPC_Marco_Jacket_LOD1",
+          "SK_NPC_Marco_Jacket_LOD2",
+          "SK_NPC_Marco_Jacket_LOD3",
           "SK_NPC_Marco_Jeans",
+          "SK_NPC_Marco_Jeans_LOD1",
+          "SK_NPC_Marco_Jeans_LOD2",
+          "SK_NPC_Marco_Jeans_LOD3",
           "SK_NPC_Marco_TShirt",
+          "SK_NPC_Marco_TShirt_LOD1",
+          "SK_NPC_Marco_TShirt_LOD2",
+          "SK_NPC_Marco_TShirt_LOD3",
           "Armature",
           "SK_NPC_Marco"
         ],
         "node_extras": {
           "SK_NPC_Marco_Beard": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Beard_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Beard_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Beard_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Boots": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Boots_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Boots_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Boots_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Marco_Eyebrows": {
-            "uw_allow_uv_overlap": true
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
           },
-          "SK_NPC_Marco_Eyelashes_L": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Marco_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
           },
-          "SK_NPC_Marco_Eyelashes_R": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Marco_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Eyes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Marco_Hair": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Jacket": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Jacket_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Jacket_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Jacket_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_Jeans_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Jeans_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Jeans_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Marco_TShirt_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_TShirt_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Marco": {
             "uw_character_spec": "Config/Characters/SK_NPC_Marco.json"
           }
         },
-        "meshes": 11,
+        "meshes": 40,
         "materials": [
           "M_NPC_Marco_Hair",
           "M_NPC_Marco_Skin",
@@ -213,24 +796,53 @@
           "A_Humanoid_Sprint",
           "A_Humanoid_Walk"
         ],
-        "asset_generator": "Khronos glTF Blender I/O v5.0.21",
-        "bytes": 7386112
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 7349508
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Marco",
         "SK_NPC_Marco_Beard",
+        "SK_NPC_Marco_Beard_LOD1",
+        "SK_NPC_Marco_Beard_LOD2",
+        "SK_NPC_Marco_Beard_LOD3",
         "SK_NPC_Marco_Body",
+        "SK_NPC_Marco_Body_LOD1",
+        "SK_NPC_Marco_Body_LOD2",
+        "SK_NPC_Marco_Body_LOD3",
         "SK_NPC_Marco_Boots",
+        "SK_NPC_Marco_Boots_LOD1",
+        "SK_NPC_Marco_Boots_LOD2",
+        "SK_NPC_Marco_Boots_LOD3",
         "SK_NPC_Marco_Eyebrows",
-        "SK_NPC_Marco_Eyelashes_L",
-        "SK_NPC_Marco_Eyelashes_R",
+        "SK_NPC_Marco_Eyebrows_LOD1",
+        "SK_NPC_Marco_Eyebrows_LOD2",
+        "SK_NPC_Marco_Eyebrows_LOD3",
+        "SK_NPC_Marco_Eyelashes",
+        "SK_NPC_Marco_Eyelashes_LOD1",
+        "SK_NPC_Marco_Eyelashes_LOD2",
+        "SK_NPC_Marco_Eyelashes_LOD3",
         "SK_NPC_Marco_Eyes",
+        "SK_NPC_Marco_Eyes_LOD1",
+        "SK_NPC_Marco_Eyes_LOD2",
+        "SK_NPC_Marco_Eyes_LOD3",
         "SK_NPC_Marco_Hair",
+        "SK_NPC_Marco_Hair_LOD1",
+        "SK_NPC_Marco_Hair_LOD2",
+        "SK_NPC_Marco_Hair_LOD3",
         "SK_NPC_Marco_Jacket",
+        "SK_NPC_Marco_Jacket_LOD1",
+        "SK_NPC_Marco_Jacket_LOD2",
+        "SK_NPC_Marco_Jacket_LOD3",
         "SK_NPC_Marco_Jeans",
+        "SK_NPC_Marco_Jeans_LOD1",
+        "SK_NPC_Marco_Jeans_LOD2",
+        "SK_NPC_Marco_Jeans_LOD3",
         "SK_NPC_Marco_TShirt",
+        "SK_NPC_Marco_TShirt_LOD1",
+        "SK_NPC_Marco_TShirt_LOD2",
+        "SK_NPC_Marco_TShirt_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -274,25 +886,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Eyebrows",
-      "message": "1536 open boundary edges (mesh not closed)"
+      "message": "52 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Marco_Eyelashes_L",
-      "message": "288 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Marco_Eyelashes_R",
-      "message": "288 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Marco_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_TShirt",
-      "message": "168 open boundary edges (mesh not closed)"
+      "message": "184 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -304,7 +910,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Jacket",
-      "message": "169 open boundary edges (mesh not closed)"
+      "message": "171 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -320,49 +926,17 @@
     },
     {
       "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_NPC_Marco_Body",
-      "message": "SK_NPC_Marco_Body vs SK_NPC_Marco_TShirt: 1/564 verts (0.18%)",
-      "data": {
-        "inner": "SK_NPC_Marco_Body",
-        "outer": "SK_NPC_Marco_TShirt",
-        "tested_vertices": 564,
-        "clipped_vertices": 1,
-        "clipped_fraction": 0.0018
-      }
-    },
-    {
-      "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_NPC_Marco_TShirt",
-      "message": "SK_NPC_Marco_TShirt vs SK_NPC_Marco_Jacket: 3/116 verts (2.59%)",
-      "data": {
-        "inner": "SK_NPC_Marco_TShirt",
-        "outer": "SK_NPC_Marco_Jacket",
-        "tested_vertices": 116,
-        "clipped_vertices": 3,
-        "clipped_fraction": 0.0259
-      }
-    },
-    {
-      "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_NONE",
-      "object": null,
-      "message": "no LOD ratios configured for Characters"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 14
+    "infos": 10
   },
-  "seconds": 95.1,
+  "seconds": 177.09,
   "exit_code": 0,
   "result": "PASS"
 }

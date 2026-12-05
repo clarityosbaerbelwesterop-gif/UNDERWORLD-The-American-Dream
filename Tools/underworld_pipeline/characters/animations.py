@@ -390,29 +390,29 @@ def _build_gaits(mocap_walk=None):
     walk_roll = mocap_walk["pelvis_roll_deg"] if mocap_walk else 3.4
     walk_twist = mocap_walk["pelvis_yaw_deg"] if mocap_walk else 7.0
     return {
-        "Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=32, lift=0.072, hips_z=0.912,
+        "Walk": dict(frames=32, speed=1.35, stance=0.62, pitch=32, lift=0.072, hips_z=0.93,
                      bob=walk_bob, sway=walk_sway, pelv_roll=walk_roll, twist=walk_twist,
-                     arm_swing=22, elbow=15, lean=3.5, offset=0.06),
+                     arm_swing=22, elbow=15, lean=3.5, offset=0.05),
         "Run": dict(frames=20, speed=3.5, stance=0.36, pitch=40, lift=0.175, hips_z=0.885,
                     bob=0.032, sway=0.014, pelv_roll=4.5, twist=12.5,
                     arm_swing=40, elbow=80, elbow_gain=0.2, lean=10.5, offset=0.06, fist=True, bob_phase=0.18),
-        "Sprint": dict(frames=16, speed=6.0, stance=0.30, pitch=45, lift=0.26, hips_z=0.875,
+        "Sprint": dict(frames=16, speed=5.8, stance=0.32, pitch=45, lift=0.26, hips_z=0.90,
                        bob=0.036, sway=0.012, pelv_roll=5.0, twist=14.5,
-                       arm_swing=56, elbow=90, elbow_gain=0.1, lean=16.5, offset=0.09, fist=True, bob_phase=0.15),
-        "Crouch_Walk": dict(frames=36, speed=1.2, stance=0.65, pitch=22, lift=0.06, hips_z=0.66,
+                       arm_swing=56, elbow=90, elbow_gain=0.1, lean=16.5, offset=0.08, fist=True, bob_phase=0.15),
+        "Crouch_Walk": dict(frames=36, speed=1.0, stance=0.72, pitch=28, lift=0.07, hips_z=0.72,
                             bob=0.012, sway=0.008, pelv_roll=2.0, twist=4.5,
-                            arm_swing=12, elbow=42, lean=24, offset=0.03, foot_dx=0.03),
-        "Aim_Pistol_Walk_F": dict(frames=24, speed=2.0, stance=0.55, pitch=20, lift=0.07, hips_z=0.89,
-                                  bob=0.012, sway=0.007, pelv_roll=2.2, twist=0, lean=4.5, aim=True, offset=0.05),
-        "Aim_Pistol_Walk_B": dict(frames=24, speed=2.0, stance=0.55, pitch=15, lift=0.07, hips_z=0.89,
+                            arm_swing=12, elbow=42, lean=24, offset=0.01, foot_dx=0.03),
+        "Aim_Pistol_Walk_F": dict(frames=24, speed=1.9, stance=0.58, pitch=25, lift=0.07, hips_z=0.91,
+                                  bob=0.012, sway=0.007, pelv_roll=2.2, twist=0, lean=4.5, aim=True, offset=0.04),
+        "Aim_Pistol_Walk_B": dict(frames=24, speed=1.9, stance=0.58, pitch=20, lift=0.07, hips_z=0.91,
                                   bob=0.012, sway=0.007, pelv_roll=2.0, twist=0, lean=4.5, aim=True,
                                   dir=Vector((0, 1, 0)), offset=0.0),
-        "Aim_Pistol_Walk_L": dict(frames=24, speed=2.0, stance=0.55, pitch=6, lift=0.07, hips_z=0.88,
-                                  bob=0.012, sway=0.0, pelv_roll=1.5, twist=0, lean=4.5, aim=True,
-                                  dir=Vector((1, 0, 0)), offset=0.0, lateral_avoid=True, foot_dx=0.03),
-        "Aim_Pistol_Walk_R": dict(frames=24, speed=2.0, stance=0.55, pitch=6, lift=0.07, hips_z=0.88,
-                                  bob=0.012, sway=0.0, pelv_roll=1.5, twist=0, lean=4.5, aim=True,
-                                  dir=Vector((-1, 0, 0)), offset=0.0, lateral_avoid=True, foot_dx=0.03),
+        "Aim_Pistol_Walk_L": dict(frames=24, speed=1.5, stance=0.68, pitch=25, lift=0.07, hips_z=0.92,
+                                  bob=0.012, sway=0.007, pelv_roll=2.2, twist=0, lean=4.5, aim=True,
+                                  dir=Vector((1, 0, 0)), offset=0.04, lateral_avoid=False, foot_dx=0.015),
+        "Aim_Pistol_Walk_R": dict(frames=24, speed=1.5, stance=0.68, pitch=25, lift=0.07, hips_z=0.92,
+                                  bob=0.012, sway=0.007, pelv_roll=2.2, twist=0, lean=4.5, aim=True,
+                                  dir=Vector((-1, 0, 0)), offset=0.04, lateral_avoid=False, foot_dx=0.015),
     }
 
 
@@ -701,8 +701,12 @@ def key_action(rig, name, frames, loop, fn):
     return act, rig.reach_clamp
 
 
-def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None):
+def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None, gait_overrides=None):
     gaits = _build_gaits(mocap_walk)
+    if gait_overrides:
+        for gait_name, overrides in gait_overrides.items():
+            if gait_name in gaits:
+                gaits[gait_name].update(overrides)
     clips_p1 = {
         "Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t)),
         "Crouch_Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t, crouch=True)),

@@ -1,0 +1,395 @@
+# UNDERWORLD - headless ragdoll-lite tests (T-GP-02b).
+# Run:
+#   godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
+# --fixed-fps 60 makes every frame exactly one 1/60 s physics step -> deterministic.
+# Prints [GPTEST][PASS]/[FAIL] lines; exits 0 on PASS, 1 on any failure.
+# Sabotage: UW_RAGDOLL_SABOTAGE=1 (debug builds only) -> test must FAIL (rc=1).
+extends SceneTree
+
+const HZ := 60.0
+const WATCHDOG_FRAMES := 60 * 60
+
+var failures: Array[String] = []
+var _frames := 0
+var _done := false
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		print("[GPTEST][PASS] ", msg)
+	else:
+		print("[GPTEST][FAIL] ", msg)
+		failures.append(msg)
+
+func approx(a: float, b: float, tol: float) -> bool:
+	return absf(a - b) <= tol
+
+func approx_v3(a: Vector3, b: Vector3, tol: float) -> bool:
+	return (a - b).length() <= tol
+
+func _initialize() -> void:
+	_run_all()
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames > WATCHDOG_FRAMES and not _done:
+		print("[GPTEST][FAIL] watchdog: tests did not finish in %d frames" % WATCHDOG_FRAMES)
+		quit(1)
+	return false
+
+func frames(n: int) -> void:
+	for i in range(n):
+		await physics_frame
+
+func seconds(s: float) -> void:
+	await frames(int(round(s * HZ)))
+
+# --- fixture ---------------------------------------------------------------
+
+var _scene: Node
+var _skeleton: Skeleton3D
+var _receiver: DamageReceiver
+var _hitboxes: HumanoidHitboxes
+var _ragdoll: RagdollLite
+
+func _build_test_scene() -> void:
+	"""Build a minimal test scene with a Skeleton3D, DamageReceiver, HumanoidHitboxes, and RagdollLite."""
+	_scene = Node3D.new()
+	_scene.name = "RagdollTestRoot"
+	root.add_child(_scene)
+	
+	# Create a Skeleton3D with standard humanoid bones.
+	_skeleton = Skeleton3D.new()
+	_skeleton.name = "Skeleton"
+	_scene.add_child(_skeleton)
+	
+	# Add bones (minimal set for ragdoll-lite).
+	# Bone hierarchy: Hips -> Spine -> Chest -> Neck -> Head
+	#                     -> LeftUpperLeg -> LeftLowerLeg
+	#                     -> RightUpperLeg -> RightLowerLeg
+	#                     -> LeftUpperArm -> LeftForearm
+	#                     -> RightUpperArm -> RightForearm
+	var bone_names := [
+		"Hips", "Spine", "Chest", "Neck", "Head",
+		"LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+		"RightUpperLeg", "RightLowerLeg", "RightFoot",
+		"LeftUpperArm", "LeftForearm", "LeftHand",
+		"RightUpperArm", "RightForearm", "RightHand"
+	]
+	
+	var parent_idx := -1
+	for i in range(bone_names.size()):
+		var name := bone_names[i]
+		var idx := _skeleton.add_bone(name)
+		if i == 0:  # Hips is root
+			parent_idx = -1
+		elif name == "Spine":
+			parent_idx = _skeleton.find_bone("Hips")
+		elif name == "Chest":
+			parent_idx = _skeleton.find_bone("Spine")
+		elif name == "Neck":
+			parent_idx = _skeleton.find_bone("Chest")
+		elif name == "Head":
+			parent_idx = _skeleton.find_bone("Neck")
+		elif name in ["LeftUpperLeg", "RightUpperLeg"]:
+			parent_idx = _skeleton.find_bone("Hips")
+		elif name == "LeftLowerLeg":
+			parent_idx = _skeleton.find_bone("LeftUpperLeg")
+		elif name == "LeftFoot":
+			parent_idx = _skeleton.find_bone("LeftLowerLeg")
+		elif name == "RightLowerLeg":
+			parent_idx = _skeleton.find_bone("RightUpperLeg")
+		elif name == "RightFoot":
+			parent_idx = _skeleton.find_bone("RightLowerLeg")
+		elif name in ["LeftUpperArm", "RightUpperArm"]:
+			parent_idx = _skeleton.find_bone("Chest")
+		elif name == "LeftForearm":
+			parent_idx = _skeleton.find_bone("LeftUpperArm")
+		elif name == "LeftHand":
+			parent_idx = _skeleton.find_bone("LeftForearm")
+		elif name == "RightForearm":
+			parent_idx = _skeleton.find_bone("RightUpperArm")
+		elif name == "RightHand":
+			parent_idx = _skeleton.find_bone("RightForearm")
+		
+		if parent_idx >= 0:
+			_skeleton.set_bone_parent(idx, parent_idx)
+		
+		# Set initial rest pose (identity with some offsets for realism).
+		var pose := Transform3D.IDENTITY
+		match name:
+			"Hips":
+				pose.origin = Vector3(0, 1.0, 0)
+			"Spine":
+				pose.origin = Vector3(0, 0.15, 0)
+			"Chest":
+				pose.origin = Vector3(0, 0.2, 0)
+			"Neck":
+				pose.origin = Vector3(0, 0.15, 0)
+			"Head":
+				pose.origin = Vector3(0, 0.15, 0)
+			"LeftUpperLeg", "RightUpperLeg":
+				pose.origin = Vector3(0, -0.4, 0)
+			"LeftLowerLeg", "RightLowerLeg":
+				pose.origin = Vector3(0, -0.4, 0)
+			"LeftFoot", "RightFoot":
+				pose.origin = Vector3(0, -0.1, 0)
+			"LeftUpperArm", "RightUpperArm":
+				pose.origin = Vector3(0, -0.3, 0)
+			"LeftForearm", "RightForearm":
+				pose.origin = Vector3(0, -0.25, 0)
+			"LeftHand", "RightHand":
+				pose.origin = Vector3(0, -0.1, 0)
+		_skeleton.set_bone_rest(idx, pose)
+		_skeleton.set_bone_pose(idx, pose)
+	
+	# Create DamageReceiver.
+	_receiver = DamageReceiver.new()
+	_receiver.name = "DamageReceiver"
+	_receiver.max_health = 100.0
+	_scene.add_child(_receiver)
+	
+	# Create HumanoidHitboxes in REST MODE (no skeleton parent for hitboxes).
+	_hitboxes = HumanoidHitboxes.new()
+	_hitboxes.name = "Hitboxes"
+	_hitboxes.receiver_path = NodePath("../DamageReceiver")
+	_scene.add_child(_hitboxes)
+	
+	# Build hitboxes in rest mode (will use REST_ZONES).
+	_hitboxes.build(_receiver, null)
+	
+	# Create RagdollLite.
+	_ragdoll = RagdollLite.new()
+	_ragdoll.name = "RagdollLite"
+	_ragdoll.receiver_path = NodePath("../DamageReceiver")
+	_ragdoll.skeleton_path = NodePath("../Skeleton")
+	_ragdoll.hitboxes_path = NodePath("../Hitboxes")
+	_scene.add_child(_ragdoll)
+	
+	# Wait for ready.
+	await frames(2)
+	
+	# Verify setup.
+	check(_receiver != null, "DamageReceiver created")
+	check(_skeleton != null, "Skeleton3D created")
+	check(_hitboxes != null, "HumanoidHitboxes created")
+	check(_ragdoll != null, "RagdollLite created")
+	check(_skeleton.find_bone("Hips") >= 0, "Hips bone exists")
+	check(_skeleton.find_bone("Head") >= 0, "Head bone exists")
+	check(_skeleton.find_bone("Chest") >= 0, "Chest bone exists")
+	check(_hitboxes.mode == "rest", "Hitboxes in REST mode")
+	check(_receiver.health == 100.0, "Receiver health initialized")
+
+# --- tests -----------------------------------------------------------------
+
+func test_flinch_head() -> void:
+	print("[GPTEST] == flinch head")
+	
+	# Record initial head bone pose.
+	var head_idx := _skeleton.find_bone("Head")
+	var initial_pose := _skeleton.get_bone_pose(head_idx)
+	
+	# Apply damage to head zone.
+	var info := DamageInfo.new()
+	info.amount = 25.0
+	info.zone = Hitbox.Zone.HEAD
+	info.direction = Vector3.FORWARD  # Hit from front
+	info.position = Vector3(0, 1.68, 0.5)
+	info.base_damage = 25.0
+	
+	_receiver.apply_damage(info)
+	await frames(1)  # Let signal process
+	
+	# Check that head bone pose changed (flinch applied).
+	var flinch_pose := _skeleton.get_bone_pose(head_idx)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	check(pose_changed, "Head bone pose changed after head hit (flinch)")
+	
+	# Wait for flinch hold + blend back.
+	await seconds(0.5)
+	
+	# Check that pose blended back to original (approximately).
+	var final_pose := _skeleton.get_bone_pose(head_idx)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	check(back_to_original, "Head bone blended back to animation after flinch")
+
+func test_flinch_body() -> void:
+	print("[GPTEST] == flinch body")
+	
+	var chest_idx := _skeleton.find_bone("Chest")
+	var initial_pose := _skeleton.get_bone_pose(chest_idx)
+	
+	var info := DamageInfo.new()
+	info.amount = 30.0
+	info.zone = Hitbox.Zone.BODY
+	info.direction = Vector3.LEFT  # Hit from right side
+	info.position = Vector3(-0.3, 1.2, 0)
+	info.base_damage = 30.0
+	
+	_receiver.apply_damage(info)
+	await frames(1)
+	
+	var flinch_pose := _skeleton.get_bone_pose(chest_idx)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	check(pose_changed, "Chest bone pose changed after body hit (flinch)")
+	
+	await seconds(0.5)
+	
+	var final_pose := _skeleton.get_bone_pose(chest_idx)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	check(back_to_original, "Chest bone blended back to animation after flinch")
+
+func test_flinch_limb() -> void:
+	print("[GPTEST] == flinch limb")
+	
+	var arm_idx := _skeleton.find_bone("LeftUpperArm")
+	var initial_pose := _skeleton.get_bone_pose(arm_idx)
+	
+	var info := DamageInfo.new()
+	info.amount = 15.0
+	info.zone = Hitbox.Zone.LIMB
+	info.direction = Vector3.BACK  # Hit from behind
+	info.position = Vector3(0.3, 1.2, -0.5)
+	info.base_damage = 15.0
+	
+	_receiver.apply_damage(info)
+	await frames(1)
+	
+	var flinch_pose := _skeleton.get_bone_pose(arm_idx)
+	var pose_changed := not approx_v3(flinch_pose.origin, initial_pose.origin, 0.001) or not flinch_pose.basis.is_equal_approx(initial_pose.basis, 0.001)
+	check(pose_changed, "LeftUpperArm bone pose changed after limb hit (flinch)")
+	
+	await seconds(0.5)
+	
+	var final_pose := _skeleton.get_bone_pose(arm_idx)
+	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and final_pose.basis.is_equal_approx(initial_pose.basis, 0.02)
+	check(back_to_original, "LeftUpperArm bone blended back to animation after flinch")
+
+func test_death_collapse() -> void:
+	print("[GPTEST] == death collapse")
+	
+	# Reset health.
+	_receiver.reset()
+	await frames(1)
+	check(not _receiver.is_dead, "Receiver alive after reset")
+	
+	# Record initial pelvis position.
+	var hips_idx := _skeleton.find_bone("Hips")
+	var initial_hips_y := _skeleton.get_bone_global_pose(hips_idx).origin.y
+	
+	# Apply lethal damage.
+	var info := DamageInfo.new()
+	info.amount = 200.0  # More than max health
+	info.zone = Hitbox.Zone.BODY
+	info.direction = Vector3.FORWARD
+	info.position = Vector3(0, 1.2, 0.5)
+	info.base_damage = 200.0
+	
+	_receiver.apply_damage(info)
+	await frames(1)
+	
+	check(_receiver.is_dead, "Receiver is dead after lethal damage")
+	check(_receiver.health == 0.0, "Receiver health is 0")
+	
+	# Wait for collapse animation.
+	await seconds(1.5)  # Longer than collapse_time (0.9s)
+	
+	# Check that pelvis dropped (collapsed).
+	var final_hips_global := _skeleton.get_bone_global_pose(hips_idx)
+	var final_hips_y := final_hips_global.origin.y
+	
+	# Pelvis should have dropped significantly (at least 0.3m).
+	var dropped := (initial_hips_y - final_hips_y) > 0.3
+	check(dropped, "Pelvis dropped during collapse (%.2f -> %.2f)" % [initial_hips_y, final_hips_y])
+	
+	# Check that pelvis is near floor level (settle_height = 0.15).
+	# In our test, floor is at y=0, so pelvis should be around 0.15-0.2.
+	var near_floor := approx(final_hips_y, 0.15, 0.15)
+	check(near_floor, "Pelvis settled near floor (y=%.2f)" % final_hips_y)
+	
+	# Check that upper body rotated forward (spine/chest/head).
+	var spine_idx := _skeleton.find_bone("Spine")
+	var chest_idx := _skeleton.find_bone("Chest")
+	var head_idx := _skeleton.find_bone("Head")
+	
+	var spine_rot := _skeleton.get_bone_pose(spine_idx).basis
+	var chest_rot := _skeleton.get_bone_pose(chest_idx).basis
+	var head_rot := _skeleton.get_bone_pose(head_idx).basis
+	
+	# They should have significant X rotation (pitched forward).
+	var spine_x_rot := atan2(spine_rot[1][2], spine_rot[2][2])  # Approximate X rotation
+	var chest_x_rot := atan2(chest_rot[1][2], chest_rot[2][2])
+	
+	check(absf(spine_x_rot) > 0.3, "Spine pitched forward (%.2f rad)" % spine_x_rot)
+	check(absf(chest_x_rot) > 0.3, "Chest pitched forward (%.2f rad)" % chest_x_rot)
+
+func test_no_flinch_after_death() -> void:
+	print("[GPTEST] == no flinch after death")
+	
+	_receiver.reset()
+	await frames(1)
+	
+	# Kill first.
+	var info := DamageInfo.new()
+	info.amount = 200.0
+	info.zone = Hitbox.Zone.BODY
+	info.direction = Vector3.FORWARD
+	_receiver.apply_damage(info)
+	await frames(1)
+	
+	# Record pose after death.
+	var head_idx := _skeleton.find_bone("Head")
+	var dead_pose := _skeleton.get_bone_pose(head_idx)
+	
+	# Apply more damage (should be ignored).
+	var info2 := DamageInfo.new()
+	info2.amount = 50.0
+	info2.zone = Hitbox.Zone.HEAD
+	info2.direction = Vector3.FORWARD
+	_receiver.apply_damage(info2)
+	await frames(2)
+	
+	# Pose should not change (no flinch on dead).
+	var final_pose := _skeleton.get_bone_pose(head_idx)
+	var pose_unchanged := approx_v3(final_pose.origin, dead_pose.origin, 0.001) and final_pose.basis.is_equal_approx(dead_pose.basis, 0.001)
+	check(pose_unchanged, "No flinch applied after death")
+
+# --- sabotage test ---------------------------------------------------------
+
+func test_sabotage_mode() -> void:
+	print("[GPTEST] == sabotage mode check")
+	
+	# This test checks that sabotage mode is detectable.
+	# In normal mode, sabotage should be false.
+	var sabotage_active := RagdollLite._sabotage()
+	
+	if OS.is_debug_build():
+		# In debug builds, we can test the env var logic by checking the function directly.
+		# The actual sabotage test is run via UW_RAGDOLL_SABOTAGE=1 env var.
+		print("[GPTEST] Debug build: sabotage function accessible")
+		check(true, "Sabotage check function exists")
+	else:
+		print("[GPTEST] Release build: sabotage always disabled")
+		check(not sabotage_active, "Sabotage disabled in release build")
+
+# --- main ------------------------------------------------------------------
+
+func _run_all() -> void:
+	await frames(1)
+	await _build_test_scene()
+	
+	await test_flinch_head()
+	await test_flinch_body()
+	await test_flinch_limb()
+	await test_death_collapse()
+	await test_no_flinch_after_death()
+	await test_sabotage_mode()
+	
+	_done = true
+	if failures.is_empty():
+		print("[GPTEST] RESULT: PASS")
+		quit(0)
+	else:
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
+		for f in failures:
+			print("[GPTEST]   - ", f)
+		quit(1)

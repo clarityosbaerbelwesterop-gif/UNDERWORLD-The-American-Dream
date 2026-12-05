@@ -91,6 +91,7 @@ func _ready() -> void:
 	can_sleep = true
 	health = data.max_health
 	_assemble()
+	_apply_sabotage()
 	chase_camera = get_node_or_null("ChaseCamera") as Camera3D
 	if chase_camera == null:
 		chase_camera = Camera3D.new()
@@ -104,6 +105,19 @@ func _ready() -> void:
 	_snap_camera()
 
 # --- asset wiring -------------------------------------------------------------
+
+## TD-020 debug-only sabotage: UW_VEHICLE_SABOTAGE=3 puts the car back on the unstable
+## B-009 tuning (centre of mass 0.45 m, no anti-roll) -> the kerb test must FAIL.
+## A release build never honours the switch, the tests run the debug build.
+func _apply_sabotage() -> void:
+	if not OS.is_debug_build():
+		return
+	if OS.get_environment("UW_VEHICLE_SABOTAGE") != "3":
+		return
+	center_of_mass = Vector3(0, 0.45, 0)
+	for wn in wheels:
+		(wheels[wn] as VehicleWheel3D).wheel_roll_influence = 0.1
+	push_warning("Vehicle %s: SABOTAGE UW_VEHICLE_SABOTAGE=3 -> old B-009 tuning" % data.id)
 
 func _assemble() -> void:
 	model = data.model_scene.instantiate() as Node3D

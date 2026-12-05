@@ -70,78 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_GripTape",
-    "M_Prop_WoodStock"
+    "M_WPN_Bat_01"
   ],
   "textures": [
     {
-      "image": "T_Prop_GripTape_D",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Bat_01_D",
+      "material": "M_WPN_Bat_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_b424j8xw/T_Prop_GripTape_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_opsqjy_h/T_WPN_Bat_01_D.jpg"
     },
     {
-      "image": "T_Prop_GripTape_ORM",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Bat_01_ORM",
+      "material": "M_WPN_Bat_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_d7w660kc/T_Prop_GripTape_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_q1sxq_to/T_WPN_Bat_01_ORM.jpg"
     },
     {
-      "image": "T_Prop_GripTape_N",
-      "material": "M_Prop_GripTape",
+      "image": "T_WPN_Bat_01_N",
+      "material": "M_WPN_Bat_01",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_xmm6hfyh/T_Prop_GripTape_N.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_D",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_0jh4b9wu/T_Prop_WoodStock_D.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_ORM",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_il7yb22g/T_Prop_WoodStock_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_WoodStock_N",
-      "material": "M_Prop_WoodStock",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yufd0uts/T_Prop_WoodStock_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_thcw629x/T_WPN_Bat_01_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "Frame": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1792
+    }
+  },
   "texel_density": {
     "Frame": {
-      "texture_px": 512,
-      "median_px_per_m": 1090.3,
-      "p10_px_per_m": 513.7,
-      "p90_px_per_m": 2826.8
+      "texture_px": 1024,
+      "median_px_per_m": 1222.3,
+      "p10_px_per_m": 1197.7,
+      "p90_px_per_m": 1250.3
     }
   },
   "clipping": [],
@@ -178,5 +152,5 @@
     "UCX_WPN_Bat_01_00-convcolonly",
     "WPN_Bat_01"
   ],
-  "glb_bytes": 310412
+  "glb_bytes": 489956
 }

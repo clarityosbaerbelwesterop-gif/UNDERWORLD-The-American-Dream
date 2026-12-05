@@ -1,0 +1,254 @@
+# UNDERWORLD - wanted level + police response (T-OW-01, M3 P0 "Wanted-Level und Polizei").
+# Crimes raise the level (0-5 stars):
+#   shots fired near people (civilians or cops within 40 m) -> >= 1
+#   a civilian killed -> +1 (>= 2) · a cop killed -> +1 (>= 3) · stealing a car with a driver -> >= 1
+# Response: police cruisers (VH_Police_01 on the real vehicle physics) chase the player's position;
+# within 22 m (or when the player is on foot and they stop) two officers dismount and engage with
+# the gunman brain. Evading: no officer / cruiser within the search radius for `evade_time()`
+# seconds clears the level; units far away are recalled.
+class_name WantedSystem
+extends Node
+
+signal level_changed(stars: int, reason: String)
+signal evaded
+
+@export var max_stars := 5
+@export var search_radius := 70.0
+const COP_SCENE := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
+const COP_BODY := "res://Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.glb"
+const COP_PROFILE := "res://Data/AI/AI_Gunman_Cartel.tres"
+
+var stars := 0
+var unseen_time := 0.0
+## Where a unit last saw the player: cruisers search there, not at the live position (evading
+## must be possible - test_story_world found the omniscient chase could never be shaken off).
+var last_known := Vector3.ZERO
+var cruisers: Array = []      # Array[Dictionary] {car, dismounted}
+var cops: Array = []          # Array[NPCController]
+var rng := RandomNumberGenerator.new()
+var _world: WorldRoot
+var _streamer: WorldStreamer
+var _spawn_cool := 0.0
+var _cop_profile: AIProfile
+
+static func sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_WANTED_SABOTAGE").strip_edges() == "1"
+
+func _ready() -> void:
+	rng.seed = 911
+	_world = WorldRoot.of(self)
+	if _world == null:
+		return
+	_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
+	var base := load(COP_PROFILE) as AIProfile
+	if base != null:
+		_cop_profile = base.duplicate() as AIProfile
+		_cop_profile.id = "AI_Cop_LA"
+		_cop_profile.aim_error_deg = base.aim_error_deg * 1.3
+	await get_tree().process_frame
+	var p := _world.player
+	if p != null:
+		var wc := p.get_node_or_null("WeaponController")
+		if wc != null and wc.has_signal("shot_fired"):
+			wc.shot_fired.connect(_on_player_shot)
+	var peds := _world.get_node_or_null("Pedestrians") as PedestrianSystem
+	if peds != null:
+		peds.npc_died.connect(_on_civilian_died)
+
+func _on_civilian_died(_n: NPCController) -> void:
+	report("civilian_killed")
+
+func evade_time() -> float:
+	return 8.0 + 4.0 * stars
+
+func report(crime: String) -> void:
+	if sabotage():
+		return
+	var before := stars
+	match crime:
+		"shots_fired":
+			stars = maxi(stars, 1)
+		"car_jacked":
+			stars = maxi(stars, 1)
+		"civilian_killed":
+			stars = maxi(stars + 1, 2)
+		"cop_killed":
+			stars = maxi(stars + 1, 3)
+		"cop_assaulted":
+			stars = maxi(stars, 2)
+	stars = mini(stars, max_stars)
+	unseen_time = 0.0
+	if _world != null:
+		last_known = _world.focus_position()
+	if stars != before:
+		level_changed.emit(stars, crime)
+
+## Story beats set an exact level (T-OW-02, The Raid = 3 stars).
+func set_level(n: int, reason: String) -> void:
+	if sabotage():
+		return
+	var before := stars
+	stars = clampi(n, 0, max_stars)
+	unseen_time = 0.0
+	if _world != null:
+		last_known = _world.focus_position()
+	if stars != before:
+		level_changed.emit(stars, reason)
+
+func clear() -> void:
+	if stars == 0:
+		return
+	stars = 0
+	level_changed.emit(0, "evaded")
+	evaded.emit()
+
+func _on_player_shot(_shot: Dictionary) -> void:
+	var p := _world.player
+	if p == null:
+		return
+	for g in [&"pedestrians", &"police"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if n is Node3D and (n as Node3D).global_position.distance_to(p.global_position) < 40.0:
+				report("shots_fired")
+				return
+
+func units_wanted() -> int:
+	return [0, 1, 2, 3, 4, 4][clampi(stars, 0, 5)]
+
+func _physics_process(delta: float) -> void:
+	if _world == null or _world.player == null:
+		return
+	var focus := _world.focus_position()
+	cruisers = cruisers.filter(func(d): return is_instance_valid(d["car"]))
+	cops = cops.filter(func(c): return is_instance_valid(c))
+	if stars > 0:
+		# evasion: anybody of ours close to the player?
+		var seen := false
+		for d in cruisers:
+			if (d["car"] as Node3D).global_position.distance_to(focus) < search_radius:
+				seen = true
+		for c in cops:
+			if not (c as NPCController).is_dead() and (c as Node3D).global_position.distance_to(focus) < search_radius:
+				seen = true
+		if seen:
+			last_known = focus
+		unseen_time = 0.0 if seen else unseen_time + delta
+		if unseen_time > evade_time():
+			clear()
+		_spawn_cool -= delta
+		if cruisers.size() < units_wanted() and _spawn_cool <= 0.0:
+			_spawn_cool = 3.0
+			_spawn_cruiser(focus)
+	for d in cruisers:
+		_drive_cruiser(d, last_known if stars > 0 else focus, delta)
+	if stars == 0:
+		for d in cruisers.duplicate():
+			var car: Node3D = d["car"]
+			if car.global_position.distance_to(focus) > 90.0:
+				car.queue_free()
+		for c in cops.duplicate():
+			if (c as Node3D).global_position.distance_to(focus) > 90.0:
+				(c as Node).queue_free()
+
+func _spawn_cruiser(focus: Vector3) -> void:
+	if _streamer == null:
+		return
+	for attempt in 12:
+		var a := Vector2i(rng.randi_range(0, WorldLayout.ROADS - 1), rng.randi_range(0, WorldLayout.ROADS - 1))
+		var b := a + WorldLayout.DIRS[rng.randi() % 4]
+		if not WorldLayout.valid_node(b.x, b.y):
+			continue
+		var pos := WorldLayout.lane_point(a, b, 0.5)
+		var dist := pos.distance_to(focus)
+		if dist < 90.0 or dist > 190.0 or pos.distance_to(last_known) > 260.0 or not _streamer.loaded.has(WorldLayout.cell_of(pos)):
+			continue
+		var fwd := (last_known - pos)
+		fwd.y = 0
+		fwd = fwd.normalized()
+		var car := _streamer.make_car("VH_Police_01", Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0)))
+		if car == null:
+			return
+		car.add_to_group(&"police")
+		car.add_to_group(&"police_cars")
+		_world.vehicles_root.add_child(car)
+		cruisers.append({"car": car, "dismounted": false})
+		return
+
+func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
+	var car: Vehicle = d["car"]
+	if car.is_wrecked():
+		return
+	var p := _world.player
+	if p != null and p.vehicle == car:
+		cruisers.erase(d)        # the player stole the cruiser
+		report("cop_assaulted")
+		return
+	var to := focus - car.global_position
+	to.y = 0
+	var dist := to.length()
+	if stars == 0:
+		car.set_controls(0, 1, 0)
+		return
+	var on_foot := p != null and p.vehicle == null
+	if dist < 22.0 and on_foot:
+		car.set_controls(0, 1, 0)
+		if not d["dismounted"] and car.forward_speed < 2.0:
+			d["dismounted"] = true
+			for side in [-1.0, 1.0]:
+				_spawn_cop(car.global_transform * Vector3(side * 1.9, 0.3, 0.4))
+		return
+	# route over the street grid (cruisers never cut through blocks): nearest intersection,
+	# then along x to the player's column, then along z, then straight at the player
+	var wps: Array = d.get("wps", [])
+	d["replan"] = float(d.get("replan", 0.0)) - _delta
+	if wps.is_empty() or float(d["replan"]) <= 0.0:
+		d["replan"] = 2.5
+		wps = _route(car.global_position, focus)
+		d["wps"] = wps
+	while wps.size() > 1 and Vector2((wps[0] as Vector3).x - car.global_position.x, (wps[0] as Vector3).z - car.global_position.z).length() < 9.0:
+		wps.pop_front()
+	var goal: Vector3 = wps[0] if not wps.is_empty() else focus
+	var local := car.global_transform.affine_inverse() * goal
+	var steer := clampf(atan2(local.x, maxf(local.z, 0.1)) / 0.5, -1, 1)
+	var corner := wps.size() > 1 and car.global_position.distance_to(goal) < 22.0
+	var want := clampf(dist * 0.6, 6.0, 20.0)
+	if corner or absf(steer) > 0.6:
+		want = minf(want, 8.0)
+	var thr := clampf((want - car.forward_speed) * 0.3, 0.0, 1.0)
+	var brk := clampf((car.forward_speed - want) * 0.2, 0.0, 1.0)
+	car.set_controls(thr, brk, steer)
+
+func _node_near(p: Vector3) -> Vector2i:
+	return Vector2i(clampi(roundi((p.x - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1),
+		clampi(roundi((p.z - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1))
+
+func _route(from: Vector3, to: Vector3) -> Array:
+	var a := _node_near(from)
+	var b := _node_near(to)
+	var out: Array = []
+	out.append(WorldLayout.node_pos(a.x, a.y))
+	if a.x != b.x and a.y != b.y:
+		out.append(WorldLayout.node_pos(b.x, a.y))
+	out.append(WorldLayout.node_pos(b.x, b.y))
+	out.append(to)
+	# drop the first node if we are already past it towards the second
+	if out.size() > 1:
+		var v0: Vector3 = out[0] - from
+		var v1: Vector3 = out[1] - from
+		if v0.length() < 9.0 or (v0.dot(v1) < 0.0 and v1.length() < (out[1] - out[0]).length()):
+			out.pop_front()
+	return out
+
+func _spawn_cop(pos: Vector3) -> void:
+	var cop := (load(COP_SCENE) as PackedScene).instantiate() as NPCController
+	var cv := cop.get_node_or_null("Pose/Visual/CharacterVisual")
+	if cv != null and ResourceLoader.exists(COP_BODY):
+		cv.set("model_scene", load(COP_BODY))
+	if _cop_profile != null:
+		cop.profile = _cop_profile
+	cop.position = pos
+	cop.add_to_group(&"police")
+	_world.add_child(cop)
+	cops.append(cop)
+	cop.died.connect(report.bind("cop_killed"))
+	cop.send_event("heard_gunshot")

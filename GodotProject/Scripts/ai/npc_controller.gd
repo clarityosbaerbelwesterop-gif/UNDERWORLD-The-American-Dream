@@ -361,6 +361,10 @@ func _on_state_changed(from: String, to: String, ev: String) -> void:
 	_enter_state(to, from, ev)
 	state_changed.emit(from, to, ev)
 
+## T-OW-08: turn to a point and keep facing it until the next state change (dialogue two-shots).
+func face_toward(p: Vector3) -> void:
+	_face_point = p
+
 func _exit_state(_s: String) -> void:
 	pass  # cover is released by the entered state (engage/search/idle/flee/dead) so engage can blacklist it
 
@@ -473,10 +477,21 @@ func _nearest_route_index() -> int:
 			best = i
 	return best
 
+## T-OW-09: police at 1-2 stars walk up and arrest an unarmed-looking suspect instead of shooting
+## (RespawnSystem sets this every physics frame; Busted needs an officer within arm's reach).
+var arrest_mode := false
+
 func _tick_engage(delta: float) -> void:
 	if target == null:
 		return
 	_face_point = target.global_position if target_visible else last_known_pos
+	if arrest_mode:
+		var d0 := _flat_dist(target.global_position)
+		if d0 > 1.4:
+			_move_to(target.global_position, profile.run_speed if d0 > 6.0 else profile.walk_speed * 1.4)
+		else:
+			_stop()
+		return
 	if profile.use_cover:
 		_cover_retry -= delta
 		if _cover_retry <= 0.0:

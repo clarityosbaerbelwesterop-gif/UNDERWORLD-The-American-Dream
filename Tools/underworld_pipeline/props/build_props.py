@@ -9,6 +9,7 @@ import os
 from . import kit
 from .recipes import RECIPES
 from .buildings import BUILDINGS
+from .vegetation import VEGETATION
 
 
 def build_all(repo_root, only=None, cache_dir=None, registry=None):
@@ -25,6 +26,11 @@ def build_all(repo_root, only=None, cache_dir=None, registry=None):
         fn(P)
         out.append(P.finish(repo_root, ground=not getattr(P, "keep_origin", False)))  # stairwells reach below z=0
     return out
+
+
+def build_vegetation(repo_root, only=None, cache_dir=None):
+    """`Tools/uwp build-vegetation [--only ID]` - vegetation set (props/vegetation.py, T-VEG-01)."""
+    return build_all(repo_root, only=only, cache_dir=cache_dir, registry=VEGETATION)
 
 
 def build_buildings(repo_root, only=None, cache_dir=None):

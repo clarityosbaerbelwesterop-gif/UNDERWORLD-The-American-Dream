@@ -4,15 +4,15 @@ Quelle: `Config/Content/catalog.json` · Werkzeug: `Tools/uwp catalog status`. N
 
 | Status | Anzahl |
 |---|---|
-| PLANNED | 6 |
-| WIP | 101 |
+| PLANNED | 5 |
+| WIP | 105 |
 | PRODUCTION-READY | 0 |
-| **gesamt** | **107** |
+| **gesamt** | **110** |
 
 | Meilenstein | gesamt | PLANNED | WIP | PRODUCTION-READY | Generator vorhanden |
 |---|---|---|---|---|---|
 | P2 | 2 | 1 | 1 | 0 | 1/2 |
-| P3 | 35 | 1 | 34 | 0 | 34/35 |
+| P3 | 38 | 0 | 38 | 0 | 38/38 |
 | P4 | 20 | 0 | 20 | 0 | 20/20 |
 | P5 | 31 | 0 | 31 | 0 | 31/31 |
 | P6 | 19 | 4 | 15 | 0 | 15/15 |
@@ -62,7 +62,10 @@ Quelle: `Config/Content/catalog.json` · Werkzeug: `Tools/uwp catalog status`. N
 | SM_NY_Bldg_Brownstone | environment | WIP | blockout+ | `build-buildings --only SM_NY_Bldg_Brownstone` | ✓ |
 | SM_NY_Bldg_Tenement | environment | WIP | blockout+ | `build-buildings --only SM_NY_Bldg_Tenement` | ✓ |
 | SM_NY_SubwayEntrance | environment | WIP | blockout+ | `build-buildings --only SM_NY_SubwayEntrance` | ✓ |
-| TR_LA_SanArdo | terrain | PLANNED | blockout+ | `build-terrain` (fehlt) | – |
+| SM_Veg_ChaparralBush_01 | environment | WIP | blockout+ | `build-vegetation --only SM_Veg_ChaparralBush_01` | ✓ |
+| SM_Veg_ChaparralBush_02 | environment | WIP | blockout+ | `build-vegetation --only SM_Veg_ChaparralBush_02` | ✓ |
+| SM_Veg_OakTree_01 | environment | WIP | blockout+ | `build-vegetation --only SM_Veg_OakTree_01` | ✓ |
+| TR_LA_SanArdo | terrain | WIP | blockout+ | `build-terrain` | ✓ |
 
 ## P4
 

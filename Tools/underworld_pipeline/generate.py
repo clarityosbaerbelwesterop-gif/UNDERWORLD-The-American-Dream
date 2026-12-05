@@ -57,8 +57,10 @@ def generate_lods(ctx, ratios, distances):
             ctx.issues.info("LOD_SKIP_SMALL", f"{base_tris} tris < lod_min_triangles {min_tris}", ob.name)
             continue
         ob["uw_lod"] = 0
-        if distances:
-            ob["uw_visibility_range"] = [0.0, float(distances[0])]
+        own = ob.get("uw_lod_distances_m")                  # per-object override (terrain: km, T-TERR-01)
+        dists = [float(x) for x in own] if own else distances
+        if dists:
+            ob["uw_visibility_range"] = [0.0, float(dists[0])]
         levels = [{"name": ob.name, "level": 0, "triangles": base_tris}]
         for i, r in enumerate(ratios, start=1):
             def add_dec(t, r=r):
@@ -74,8 +76,8 @@ def generate_lods(ctx, ratios, distances):
             for k in list(lod.keys()):
                 del lod[k]
             lod["uw_lod"] = i
-            if distances and len(distances) > i:
-                lod["uw_visibility_range"] = [float(distances[i - 1]), float(distances[i])]
+            if dists and len(dists) > i:
+                lod["uw_visibility_range"] = [float(dists[i - 1]), float(dists[i])]
             t = _tris(lod.data)
             levels.append({"name": lod_name, "level": i, "ratio": r, "triangles": t})
         made.append({"object": ob.name, "levels": levels})

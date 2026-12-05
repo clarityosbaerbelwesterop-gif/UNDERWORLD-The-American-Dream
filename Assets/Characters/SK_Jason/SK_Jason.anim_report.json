@@ -5,19 +5,18 @@
   "triangles": {
     "SK_Jason_Body": 16318,
     "SK_Jason_Eyes": 688,
-    "SK_Jason_Eyebrows": 4200,
-    "SK_Jason_Eyelashes_L": 192,
-    "SK_Jason_Eyelashes_R": 192,
-    "SK_Jason_Teeth": 200,
+    "SK_Jason_Eyebrows": 192,
+    "SK_Jason_Eyelashes": 368,
+    "SK_Jason_Teeth": 1424,
     "SK_Jason_Hair": 1916,
     "SK_Jason_Beard": 1148,
-    "SK_Jason_TShirt": 3543,
-    "SK_Jason_Jacket": 4665,
+    "SK_Jason_TShirt": 3545,
+    "SK_Jason_Jacket": 4666,
     "SK_Jason_Jeans": 2934,
     "SK_Jason_Boots": 2400,
     "SK_Jason_Watch": 444
   },
-  "triangles_total": 38840,
+  "triangles_total": 36043,
   "materials": [
     "M_Jason_Boots",
     "M_Jason_BrowsLashes",
@@ -90,6 +89,8 @@
     "browDownLeft",
     "browDownRight",
     "browInnerUp",
+    "cheekSquintLeft",
+    "cheekSquintRight",
     "eyeBlinkLeft",
     "eyeBlinkRight",
     "jawOpen",
@@ -99,11 +100,15 @@
     "mouthSmileRight",
     "noseSneerLeft",
     "noseSneerRight",
+    "viseme_E",
+    "viseme_FF",
     "viseme_O",
+    "viseme_PP",
+    "viseme_SS",
     "viseme_U",
     "viseme_aa"
   ],
-  "blendshape_count": 15,
+  "blendshape_count": 21,
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
@@ -124,7 +129,7 @@
       "loop": true,
       "speed": 1.4,
       "reach_clamp_m": 0.0151,
-      "foot_sliding_m": 0.0339,
+      "foot_sliding_m": 0.0002,
       "length_s": 1.0667
     },
     "A_Jason_Run": {
@@ -139,8 +144,8 @@
       "frames": 16,
       "loop": true,
       "speed": 6.0,
-      "reach_clamp_m": 0.0321,
-      "foot_sliding_m": 0.02,
+      "reach_clamp_m": 0.0782,
+      "foot_sliding_m": 0.0001,
       "length_s": 0.5333
     },
     "A_Jason_Crouch_Walk": {
@@ -148,7 +153,7 @@
       "loop": true,
       "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0362,
+      "foot_sliding_m": 0.0002,
       "length_s": 1.2
     },
     "A_Jason_Aim_Pistol_Walk_F": {
@@ -156,7 +161,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.021,
-      "foot_sliding_m": 0.0452,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Jason_Aim_Pistol_Walk_B": {
@@ -164,7 +169,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0207,
-      "foot_sliding_m": 0.0406,
+      "foot_sliding_m": 0.0021,
       "length_s": 0.8
     },
     "A_Jason_Aim_Pistol_Walk_L": {
@@ -172,7 +177,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0187,
-      "foot_sliding_m": 0.0486,
+      "foot_sliding_m": 0.0034,
       "length_s": 0.8
     },
     "A_Jason_Aim_Pistol_Walk_R": {
@@ -180,7 +185,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0187,
-      "foot_sliding_m": 0.0486,
+      "foot_sliding_m": 0.0034,
       "length_s": 0.8
     },
     "A_Jason_Idle": {
@@ -244,7 +249,7 @@
       "loop": true,
       "speed": 1.4,
       "reach_clamp_m": 0.0048,
-      "foot_sliding_m": 0.0372,
+      "foot_sliding_m": 0.0027,
       "length_s": 1.0667
     },
     "A_Jason_Carry_Idle": {
@@ -265,15 +270,43 @@
       "frames": 45,
       "loop": false,
       "speed": 0.0,
-      "reach_clamp_m": 0.0005,
+      "reach_clamp_m": 0.0051,
       "length_s": 1.5
     },
     "A_Jason_Car_Exit_L": {
       "frames": 45,
       "loop": false,
       "speed": 0.0,
-      "reach_clamp_m": 0.0005,
+      "reach_clamp_m": 0.0262,
       "length_s": 1.5
+    },
+    "A_Jason_Car_Enter_R": {
+      "frames": 45,
+      "loop": false,
+      "speed": 0.0,
+      "reach_clamp_m": 0.0419,
+      "length_s": 1.5
+    },
+    "A_Jason_Car_Exit_R": {
+      "frames": 45,
+      "loop": false,
+      "speed": 0.0,
+      "reach_clamp_m": 0.0623,
+      "length_s": 1.5
+    },
+    "A_Jason_Sit_Driver": {
+      "frames": 60,
+      "loop": true,
+      "speed": 0.0,
+      "reach_clamp_m": 0.0,
+      "length_s": 2.0
+    },
+    "A_Jason_Sit_Passenger": {
+      "frames": 60,
+      "loop": true,
+      "speed": 0.0,
+      "reach_clamp_m": 0.0,
+      "length_s": 2.0
     }
   },
   "socket": {
@@ -286,6 +319,6 @@
       0.5592
     ]
   },
-  "max_foot_sliding_m": 0.0486,
-  "build_seconds": 23.7
+  "max_foot_sliding_m": 0.0034,
+  "build_seconds": 49.6
 }

@@ -55,6 +55,7 @@ func _ready() -> void:
 	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
 	v.add_child(settings_box)
+	UISounds.wire(self)
 	Input.joy_connection_changed.connect(_on_joy_changed)
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -84,6 +85,7 @@ func toggle() -> void:
 
 ## One level back: settings -> main list -> resume.
 func back() -> void:
+	UISounds.play("back")
 	if settings_box.visible:
 		_show_main()
 		_settings_btn.grab_focus()

@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-PROP-02 hero bake for 21 props
+- `bake/hero_bake.py` (material index save/restore, `_kept()`), `weapons/baker.py` (`unwrap(correct_aspect=False)` for square atlases), `props/kit.py` (normal_update, uw_wear chips, label uw_keep), `scene.py` (UV overlap per material, label atlases excluded), `props/build_props.py` HERO_PROPS (21), pipeline test for kept label faces. All 21 rebuilt and exported (21/21 PASS). Before/after sheet `Docs/Reports/renders_prop02/`. Report `Docs/Reports/BERICHT_T-PROP-02.md`.
+
 ## 2026-11-30 · Claude Code · T-WPN-05 knife + grenade, flat polished steel
 - `props/weapons.py` knife / grenade hero versions; `props/kit.py` `steel_bright` without the metal-plate scan. All weapons rebuilt + baked. Report `Docs/Reports/BERICHT_T-WPN-05.md`.
 

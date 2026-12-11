@@ -2,9 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-11T06:28:50+00:00",
+  "timestamp": "2026-11-23T14:31:07+00:00",
   "command": "export",
-  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.blend",
   "steps": {
     "validate": {
@@ -18,45 +17,38 @@
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh",
             "level": 0,
-            "triangles": 1526
+            "triangles": 168
           },
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 762
+            "triangles": 84
           },
           {
             "name": "SM_LA_Bldg_GarageM01_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 380
+            "triangles": 42
           }
         ]
       }
     ],
     "collision": {
-      "mode": "authored",
-      "generated": [],
-      "existing": [
-        "UCX_SM_LA_Bldg_GarageM01_00-colonly",
-        "UCX_SM_LA_Bldg_GarageM01_01-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_02-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_03-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_04-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_05-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_06-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_07-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_08-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_09-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_10-convcolonly"
+      "mode": "trimesh",
+      "generated": [
+        {
+          "name": "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
+          "vertices": 112,
+          "triangles": 168
+        }
       ],
+      "existing": [],
       "micro_lips": 0
     },
-    "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.glb",
-      "bytes": 1445284
+      "bytes": 104996
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_GarageM01/SM_LA_Bldg_GarageM01.manifest.json",
@@ -67,17 +59,7 @@
           "SM_LA_Bldg_GarageM01_Mesh_LOD2",
           "SM_LA_Bldg_GarageM01_Mesh",
           "SOCKET_PackageBench",
-          "UCX_SM_LA_Bldg_GarageM01_00-colonly",
-          "UCX_SM_LA_Bldg_GarageM01_01-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_02-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_03-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_04-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_05-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_06-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_07-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_08-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_09-convcolonly",
-          "UCX_SM_LA_Bldg_GarageM01_10-convcolonly",
+          "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
           "SM_LA_Bldg_GarageM01"
         ],
         "node_extras": {
@@ -96,7 +78,6 @@
             ]
           },
           "SM_LA_Bldg_GarageM01_Mesh": {
-            "uw_allow_uv_overlap": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -104,23 +85,19 @@
             ]
           }
         },
-        "meshes": 14,
+        "meshes": 4,
         "materials": [
-          "M_Prop_Concrete",
-          "M_Prop_StuccoSand",
-          "M_Prop_MetalDark",
-          "M_Prop_RollupDoor",
-          "M_Prop_LA_Bldg_GarageM01_Labels",
-          "M_Prop_WindowGlass",
-          "M_Prop_Plywood",
-          "M_Prop_LightPanel"
+          "M_LA_GarageWall",
+          "M_LA_RollupDoor",
+          "M_LA_GarageFloor",
+          "M_LA_Workbench"
         ],
-        "images": 19,
+        "images": 9,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1445284
+        "bytes": 104996
       },
       "reimport_objects": [
         "SM_LA_Bldg_GarageM01",
@@ -128,17 +105,7 @@
         "SM_LA_Bldg_GarageM01_Mesh_LOD1",
         "SM_LA_Bldg_GarageM01_Mesh_LOD2",
         "SOCKET_PackageBench",
-        "UCX_SM_LA_Bldg_GarageM01_00-colonly",
-        "UCX_SM_LA_Bldg_GarageM01_01-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_02-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_03-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_04-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_05-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_06-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_07-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_08-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_09-convcolonly",
-        "UCX_SM_LA_Bldg_GarageM01_10-convcolonly"
+        "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -150,23 +117,23 @@
   "issues": [
     {
       "severity": "info",
-      "code": "OPEN_BOUNDARY",
+      "code": "TEXEL_DENSITY",
       "object": "SM_LA_Bldg_GarageM01_Mesh",
-      "message": "4 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "COLLISION_AUTHORED",
-      "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bldg_GarageM01_00-colonly', 'UCX_SM_LA_Bldg_GarageM01_01-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_02-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_03-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_04-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_05-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_06-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_07-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_08-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_09-convcolonly', 'UCX_SM_LA_Bldg_GarageM01_10-convcolonly']"
+      "message": "median texel density 14.5 px/m < target 128.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 14.5,
+        "p10_px_per_m": 14.5,
+        "p90_px_per_m": 14.5
+      }
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 2
+    "infos": 1
   },
-  "seconds": 1.9,
+  "seconds": 0.58,
   "exit_code": 0,
   "result": "PASS"
 }

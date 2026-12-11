@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -5.18,
+      -5.15,
       0.0,
-      -4.09
+      -4.15
     ],
     "max": [
-      5.18,
-      8.14,
-      5.26
+      5.15,
+      7.57,
+      5.3582
     ],
     "size": [
-      10.36,
-      8.14,
-      9.35
+      10.3,
+      7.57,
+      9.5082
     ]
   },
   "triangles": {
-    "lod0": 1464,
+    "lod0": 240,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 1464,
-      "LOD1": 732,
-      "LOD2": 366
+      "LOD0": 240,
+      "LOD1": 120,
+      "LOD2": 60
     }
   },
   "lods": [
@@ -45,270 +45,116 @@
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh",
           "level": 0,
-          "triangles": 1464
+          "triangles": 240
         },
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 732
+          "triangles": 120
         },
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 366
+          "triangles": 60
         }
       ]
     }
   ],
   "collision": {
-    "mode": "authored",
-    "generated": [],
-    "existing": [
-      "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
+    "mode": "trimesh",
+    "generated": [
+      {
+        "name": "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
+        "vertices": 144,
+        "triangles": 240
+      }
     ],
+    "existing": [],
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Brick",
-    "M_Prop_LA_Bldg_ShopStucco_Labels",
-    "M_Prop_MetalDark",
-    "M_Prop_PaintRed",
-    "M_Prop_PlasterWhite",
-    "M_Prop_RoofGravel",
-    "M_Prop_StuccoCream",
-    "M_Prop_WindowGlass"
+    "M_LA_Awning",
+    "M_LA_SignBoard",
+    "M_LA_StoreGlass",
+    "M_LA_Stucco",
+    "M_LA_TrimBrick"
   ],
   "textures": [
     {
-      "image": "T_Prop_Brick_D",
-      "material": "M_Prop_Brick",
+      "image": "T_LA_Stucco_D",
+      "material": "M_LA_Stucco",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8peiqgbx/T_Prop_Brick_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_7cch2o5p/T_LA_Stucco_D.jpg"
     },
     {
-      "image": "T_Prop_Brick_ORM",
-      "material": "M_Prop_Brick",
+      "image": "T_LA_Stucco_ORM",
+      "material": "M_LA_Stucco",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_uo6rqw6_/T_Prop_Brick_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_t5h3t8uf/T_LA_Stucco_ORM.jpg"
     },
     {
-      "image": "T_Prop_Brick_N",
-      "material": "M_Prop_Brick",
+      "image": "T_LA_Stucco_N",
+      "material": "M_LA_Stucco",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1gg_ymfu/T_Prop_Brick_N.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_fthxxln5/T_LA_Stucco_N.png"
     },
     {
-      "image": "T_Prop_LA_Bldg_ShopStucco_Labels_D",
-      "material": "M_Prop_LA_Bldg_ShopStucco_Labels",
-      "size": [
-        1024,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_b60ef84b/T_Prop_LA_Bldg_ShopStucco_Labels_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_LA_TrimBrick_D",
+      "material": "M_LA_TrimBrick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__iif3okd/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_wuey4gp3/T_LA_TrimBrick_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_LA_TrimBrick_ORM",
+      "material": "M_LA_TrimBrick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jm7pp1tz/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_oi4shg3j/T_LA_TrimBrick_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_LA_TrimBrick_N",
+      "material": "M_LA_TrimBrick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_kt_csy0y/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintRed_D",
-      "material": "M_Prop_PaintRed",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8ji4iuc7/T_Prop_PaintRed_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintRed_ORM",
-      "material": "M_Prop_PaintRed",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hg3eag8v/T_Prop_PaintRed_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintRed_N",
-      "material": "M_Prop_PaintRed",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_66vjslxm/T_Prop_PaintRed_N.jpg"
-    },
-    {
-      "image": "T_Prop_PlasterWhite_D",
-      "material": "M_Prop_PlasterWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_g875_603/T_Prop_PlasterWhite_D.jpg"
-    },
-    {
-      "image": "T_Prop_PlasterWhite_ORM",
-      "material": "M_Prop_PlasterWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_m6j5zwc3/T_Prop_PlasterWhite_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PlasterWhite_N",
-      "material": "M_Prop_PlasterWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2g4rnho4/T_Prop_PlasterWhite_N.jpg"
-    },
-    {
-      "image": "T_Prop_RoofGravel_D",
-      "material": "M_Prop_RoofGravel",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_btp392li/T_Prop_RoofGravel_D.jpg"
-    },
-    {
-      "image": "T_Prop_RoofGravel_ORM",
-      "material": "M_Prop_RoofGravel",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nxxi_dm5/T_Prop_RoofGravel_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_RoofGravel_N",
-      "material": "M_Prop_RoofGravel",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_gch3fw34/T_Prop_RoofGravel_N.jpg"
-    },
-    {
-      "image": "T_Prop_StuccoCream_D",
-      "material": "M_Prop_StuccoCream",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__542xogu/T_Prop_StuccoCream_D.jpg"
-    },
-    {
-      "image": "T_Prop_StuccoCream_ORM",
-      "material": "M_Prop_StuccoCream",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_td7nb0si/T_Prop_StuccoCream_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_StuccoCream_N",
-      "material": "M_Prop_StuccoCream",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_fm9rc_vo/T_Prop_StuccoCream_N.jpg"
-    },
-    {
-      "image": "T_Prop_WindowGlass_D",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9ktb2vsx/T_Prop_WindowGlass_D.jpg"
-    },
-    {
-      "image": "T_Prop_WindowGlass_ORM",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ouigbg1w/T_Prop_WindowGlass_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_WindowGlass_N",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hn0hj_hv/T_Prop_WindowGlass_N.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_yge8i87q/T_LA_TrimBrick_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_Bldg_ShopStucco_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7178
+    }
+  },
   "texel_density": {
     "SM_LA_Bldg_ShopStucco_Mesh": {
-      "texture_px": 1024,
-      "median_px_per_m": 512.0,
-      "p10_px_per_m": 341.3,
-      "p90_px_per_m": 1024.0
+      "texture_px": 512,
+      "median_px_per_m": 16.6,
+      "p10_px_per_m": 14.0,
+      "p90_px_per_m": 16.6
     }
   },
   "clipping": [],
@@ -321,8 +167,8 @@
     "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
     "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
     "SM_LA_Bldg_ShopStucco_Mesh",
-    "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
+    "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
     "SM_LA_Bldg_ShopStucco"
   ],
-  "glb_bytes": 1961784
+  "glb_bytes": 118584
 }

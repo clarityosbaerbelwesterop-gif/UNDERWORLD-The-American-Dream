@@ -170,7 +170,12 @@ def uv_overlap_ratio(ob, grid=256):
     layers = {}
     scale = grid - 1
 
+    # Label atlases (material uw_keep = 1, T-PROP-02) are decals: several text cards stamp the same
+    # atlas cell on purpose (both ends of a gold bar), so their stacking is not a bake conflict.
+    skip = {i for i, m in enumerate(me.materials) if m is not None and int(m.get("uw_keep", 0))}
     for lt in me.loop_triangles:
+        if lt.material_index in skip:
+            continue
         hits = layers.get(lt.material_index)
         if hits is None:
             hits = layers[lt.material_index] = np.zeros((grid, grid), dtype=np.int32)

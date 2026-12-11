@@ -21,7 +21,7 @@ Die 21 Props:
 - **Beute:** Geldbündel, Handy, Goldbarren, Drogenpaket, Sporttasche.
 - **Ausrüstung:** Fass, Palette, Werkzeugkiste, Werkbank, Weste leicht, Weste schwer, Helm.
 
-## Vier Fehler im Werkzeug, gefunden und behoben
+## Fünf Fehler im Werkzeug, gefunden und behoben
 
 Jeder dieser Fehler ließ Assets still kaputtgehen. Die Exportprüfung zeigte nur einen Teil davon.
 
@@ -31,14 +31,57 @@ Jeder dieser Fehler ließ Assets still kaputtgehen. Die Exportprüfung zeigte nu
 | 2 | Etiketten mit zusammengefallenen UVs, Weltprojektion entlang X | `bm.faces.new()` lässt in Blender 5.2 die Flächennormalen auf (0,0,0) | `bm.normal_update()` vor jeder UV-Zuweisung (`kit.py`) |
 | 3 | 11 von 21 Exporten scheiterten mit `UV_OVERLAP`, obwohl nichts überlappte | Die Prüfung verglich Etikett-UVs (eigene Textur) mit Bake-Inseln (andere Textur) | Überlappung wird **pro Material** gemessen (`scene.py`); Lightmaps nutzen UV1 |
 | 4 | Goldbarren: 99,8 % Überlappung, alle 108 Flächen auf einem 0,2 % breiten Streifen | `smart_project(correct_aspect=True)` nimmt das Seitenverhältnis aus irgendeinem Bild im aktiven Material. Hier war es das 256×64-Etikett. | Für quadratische Bake-Ziele `correct_aspect=False` (`baker.py`, `hero_bake.py`). Danach liegen die Inseln auf 0–0,30 × 0–1. Alle 21 neu gebaut, damit Code und Assets übereinstimmen. |
+| 5 | Goldbarren nach dem Neubau trotzdem `UV_OVERLAP` 70,6 % | Beide Barren-Enden tragen dieselbe Prägung und teilen **absichtlich** eine Zelle im Etikett-Atlas. Die Prüfung zählte das als Konflikt. | Etikett-Materialien (`uw_keep = 1`) sind Decals und werden aus der Überlappungsprüfung genommen (`scene.py`). Der Pipeline-Test mit absichtlich gestapelten UVs schlägt weiter fehl. |
 
 ## Ergebnis je Asset
 
-BAKE_TABLE
+| Asset | Dreiecke | Materialslots nach dem Bake | Bake-Zeit (s) | Atlas-Abdeckung |
+|---|---|---|---|---|
+| SM_LA_TrafficLight | 898 | 8 | 101 | 1.00 |
+| SM_LA_Hydrant | 726 | 2 | 141 | 1.00 |
+| SM_LA_TrashCan | 734 | 3 | 123 | 1.00 |
+| SM_LA_BusStop | 496 | 7 | 138 | 0.93 |
+| SM_LA_Dumpster | 442 | 5 | 154 | 0.98 |
+| SM_LA_PhoneBooth | 230 | 5 | 136 | 0.99 |
+| SM_LA_NewspaperBox | 138 | 5 | 144 | 0.99 |
+| SM_LA_ParkingMeter | 154 | 5 | 92 | 1.00 |
+| SM_LA_StreetSign | 178 | 4 | 73 | 1.00 |
+| SM_Prop_CashBundle | 88 | 1 | 120 | 1.00 |
+| SM_Prop_Phone | 92 | 3 | 161 | 1.00 |
+| SM_Prop_GoldBar | 120 | 2 | 70 | 1.00 |
+| SM_Prop_DrugBrick | 220 | 2 | 192 | 1.00 |
+| SM_Prop_Duffel | 348 | 3 | 131 | 1.00 |
+| SM_Prop_Barrel | 794 | 2 | 190 | 1.00 |
+| SM_Prop_Pallet | 880 | 1 | 156 | 0.90 |
+| SM_Prop_Toolbox | 220 | 3 | 210 | 0.89 |
+| SM_Prop_Workbench | 332 | 5 | 182 | 1.00 |
+| SM_Prop_Vest_Light | 418 | 2 | 130 | 1.00 |
+| SM_Prop_Vest_Heavy | 858 | 4 | 140 | 0.99 |
+| SM_Prop_Helmet_Tactical | 508 | 4 | 118 | 0.98 |
 
-Export: `Tools/uwp export --profile gate` → EXPORT_RESULT
+21 Props, Bake-Zeit gesamt 48.4 min
 
-Vorher/Nachher (Cycles, gleiche Kamera): `Docs/Reports/renders_prop02/before_after.jpg`.
+Export: `Tools/uwp export --profile gate` → **21 / 21 PASS**, 0 Fehler, 0 Warnungen (nach Fehler 5).
+
+Vorher/Nachher (Cycles CPU, 32 Samples, gleiche Kamera): `Docs/Reports/renders_prop02/before_after.jpg`
+(8 Props); alle 12 Nachher-Bilder: `Docs/Reports/renders_prop02/after_all.jpg`.
+
+## Ehrlicher Blick auf die Bilder
+
+Bei 600 px Bildbreite ist der Unterschied zwischen Vorher und Nachher **klein**. Der Gewinn dieses Tasks liegt in
+der korrekten, prüfbaren Pipeline: Etiketten bleiben scharf, Lampen leuchten, die UVs sind sauber, alle 21 sind
+exportiert. Ein sichtbarer Qualitätssprung ist es noch nicht.
+
+Auf den Bildern sind Mängel zu sehen, die es **vor und nach** dem Bake gibt. Sie kommen auf die Nacharbeitsliste
+T-QA-05 vor dem Shader-Pass, wie es die Eigentümerin vorgegeben hat:
+
+| Prop | Mangel | Ursache / Ansatz |
+|---|---|---|
+| Hydrant, Mülleimer (auch Container und Werkzeugkiste) | Rautenblech-Muster scheint durch den Lack | Alle `paint_*`-Materialien nutzen den Scan `metal_plate` mit Normalstärke 0,5 (`props/kit.py`). Lack braucht eine eigene, ruhige Normal-Map oder Stärke ≈ 0. |
+| Container | schwarzer, keilförmiger Spalt vorne links | Geometrie oder Normalen der Seitenwand prüfen |
+| Goldbarren | Prägung wirkt wie ein hellgrauer Aufkleber | Prägung als Höhen- und Normal-Detail in Gold statt als helles Etikett |
+| Fass | Rostflecken zu groß und zu gleichmäßig („Tupfen“) | Rost-Maske mit kleinerem Maßstab und Kanten- und Bodenbetonung |
+| Ampel | Lampengehäuse sehr klein zum Mast | Proportionen gegen ein Referenzfoto prüfen |
 
 ## Ehrliche Lücken
 

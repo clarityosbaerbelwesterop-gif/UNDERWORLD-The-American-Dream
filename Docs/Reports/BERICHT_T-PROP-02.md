@@ -1,8 +1,8 @@
 # Bericht T-PROP-02 – Hero-Bake auf 21 Props
 
-**Stand:** 2026-12-11 · **Branch:** `arena/4e4066a9-underworld-the-american-dream` · **Status:** IN PROGRESS / BLOCKED · **Draft-PR:** [#72](https://github.com/clarityosbaerbelwesterop-gif/UNDERWORLD-The-American-Dream/pull/72) · **Merge-Freigabe:** NEIN
+**Stand:** 2026-12-11 · **Branch:** `arena/4e4066a9-underworld-the-american-dream` · **Status:** IN PROGRESS / BLOCKED (visuelle Review offen) · **Draft-PR:** [#72](https://github.com/clarityosbaerbelwesterop-gif/UNDERWORLD-The-American-Dream/pull/72) · **Merge-Freigabe:** NEIN
 
-Dieser Bericht protokolliert eine unvollständige Übernahme. Die Codeänderungen sind noch nicht mit Blender ausgeführt worden; kein Asset wird hiermit als bestanden oder production-ready erklärt.
+Die Gold-Bar-UV-Korrektur und der frische Produktionsauflösungs-Build-/Release-Gate-Lauf für alle 21 Hero-Props bestehen in GitHub-CI. Die unveränderte UV-Overlap-Grenze bleibt 35 %. Das Artefakt `ci-141` enthält die allgemeinen M01-Phase-8-Aufnahmen, aber keine dedizierten Prop-Review-Renders. Deshalb wurden jetzt Vierwinkel-Cycles-Captures für alle 21 frisch gebackenen Props in den CI-Workflow aufgenommen; dieser Nachweis steht noch aus. Menschliche Sichtprüfung und unabhängige Kunstfreigabe bleiben offen; kein Asset wird als production-ready erklärt.
 
 ## Übernommener Umfang
 
@@ -13,9 +13,9 @@ Die Änderungen aus dem WIP `35079cae508668993c6b56c87c5488eba5c4e011` wurden au
 - `weapons/baker.py`: `correct_aspect` für quadratische Bake-Atlanten steuerbar machen; der Hero-Bake fordert `False` an.
 - `kit.py`: `bm.normal_update()` vor UV-Projektion; Lackmaterialien für Kantenabrieb markieren; Labelmaterialien mit `uw_keep` kennzeichnen.
 - `scene.py`: UV-Überlappung materialweise statt über verschieden texturierte Materialslots hinweg messen.
-- `run_tests.sh`: repräsentative Builds/Gates für Hydrant, Straßenschild, Ampel, Goldbarren und Weste; zusätzlich GLB-Prüfungen für Label- und Emissive-Flächen sowie ein eigener UV-Overlap-Regressions- und Sabotage-Test.
+- `run_tests.sh`: schnelle repräsentative Builds/Gates für Hydrant, Straßenschild, Ampel, Goldbarren und Weste; zusätzlich frischer Produktionsauflösungs-Build/Gate für alle 21 Props, Bake-Record-/Quellasset-Assertions, Gold-Bar-UV-/GLB-Prüfungen sowie UV-Overlap-Regression und Sabotage-Test.
 
-Das ist eine Implementierungsbeschreibung, kein Laufzeitnachweis. Die betreffenden Tests und Builds sind in dieser Umgebung nicht ausgeführt worden.
+Die Implementierungsbeschreibung ist für sich kein Laufzeitnachweis. Der aktuelle CI-Lauf `48826330622` auf `9b6c1c8` belegt die Tests und frischen Builds; Ergebnisse und verbleibende Review-Lücken stehen im Abschnitt **Verifikation in dieser Sitzung**.
 
 ## Befund aus den vorhandenen WIP-Sidecars
 
@@ -45,13 +45,16 @@ Die Gate-Berichte wurden ausschließlich aus dem Git-Objekt `35079ca` gelesen. S
 | `SM_Prop_Vest_Heavy` | PASS (alt, nicht frisch verifiziert) |
 | `SM_Prop_Helmet_Tactical` | PASS (alt, nicht frisch verifiziert) |
 
-Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleibt offen, bis ein neuer Build mit dem korrigierten UV-Pfad erzeugt und das Gate bestanden hat. Die 21 Sidecars dürfen nicht als aktueller Gate-Status übernommen werden.
+Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler dieser historischen Sidecars wurde mit dem Rezeptfix behoben; spätere frische CI-Läufe bestehen den Gold-Bar-Gate und Run `48826330622` gated alle 21 Props in Produktionsauflösung. Die alten Sidecars dürfen nicht als aktueller Gate-Status übernommen werden.
 
 ## Verifikation in dieser Sitzung
 
-- **PASS:** `git diff --check`.
-- **PASS:** Bash-Syntaxprüfung für `Tests/run_all.sh`, `Tests/check_toolchain.sh` und `Tools/underworld_pipeline/tests/run_tests.sh`.
-- **PASS:** Python-Bytecode-Kompilierung der geänderten Pipeline-Module.
+- **PASS, aktuell:** GitHub-CI Run `48826330622` auf Commit `9b6c1c8c45bba0d72455d82e93a6a014d51edc4c` endete `success` in 45m25s. `Tests/run_all.sh`, Linux-Export/Boot, Forward-Plus-Review-Shot-Erzeugung und Upload des CI-Artefakts liefen erfolgreich.
+- Der Testpfad baut alle 21 `HERO_GATE_ASSETS` mit `UWP_HERO_BAKE=1 UWP_HERO_FAST=0`, prüft 21 Bake-Records und Quellassets und führt für jedes Asset das Release-Gate aus. Produktionskonfiguration: 1024² Exportauflösung mit 2048² Supersampling/AO-Einstellungen. Die Fast-Mode-Repräsentanten bleiben ergänzende Schnelltests, kein Ersatz für den All-21-Produktionslauf.
+- Gold-Bar-Produktionsprüfungen decken 1024² Bake-Map-Größe, UV-Overlap/Materialslots, Label-/Stempel-Aspect und GLB-Flächenmaterialzuordnung ab. Die bestehende 35%-Overlap-Grenze ist unverändert; weder wurde der Grenzwert angehoben noch ein Gate umgangen.
+- **Prop-Captures noch ausstehend:** `ci-141` (ID `16550227424`) von Run [48826330622](https://github.com/clarityosbaerbelwesterop-gif/UNDERWORLD-The-American-Dream/actions/runs/48826330622) enthält laut Workflow nur die allgemeinen M01-Phase-8-Shots, keine Hero-Prop-Produktansichten. `gh run download` und `gh run view --log` endeten mit EOF an den Actions-Blob-/Log-Hosts. Der aktuelle Patch ergänzt Vierwinkel-Cycles-Review-Renders für alle 21 Produktions-Bakes plus einen Kontaktbogen; die neue CI-Runde muss diese Bilder erst erzeugen.
+- **PASS, statisch vor dem aktuellen Push:** `git diff --check`, Bash-Syntaxprüfung (`Tests/run_all.sh`, `Tests/check_toolchain.sh`, `Tools/underworld_pipeline/tests/run_tests.sh`) und Python-Bytecode-Kompilierung der geänderten Module.
+
 - **FAIL in GitHub-CI:** Run `48811908233` auf Commit `8d1661a` verwendete Blender 5.2.4, Godot 4.7.2 und LFS erfolgreich, bestand den Pipeline-Smoke-Test, scheiterte aber am frisch gebauten Gold Bar: `UV_OVERLAP` **70,56 % > 35 %**.
 - Die Diagnose des echten Hero-Bake-`.blend` lokalisierte den Fehler: Bake-Slot 0 (`M_SM_Prop_GoldBar`) = **0,26 %** Overlap; Keep-Label-Slot 1 (`M_Prop_Prop_GoldBar_Labels`) = **100 %**, 12 Dreiecke. Das alte Rezept legte sechs dünne Boxflächen auf dasselbe Label-Atlas-Rechteck. Die material-scoped Messung arbeitet erwartungsgemäß; das Label-Stacking innerhalb desselben Slots ist der Gate-Fehler.
 - Rezeptfix in `e932ad9`: dünne Stempel-Backing-Box aus gebackenem Gold-Material, nur eine erhöhte Top-Quad-Fläche mit Labeltextur. `inspect_prop_uv.py` prüft den **tatsächlich gebackenen** Gold Bar (Slots/Overlap, quadratische Bake-Maps, 4:1 Stempel-UV- und Label-Texelverhältnis) und hat einen absichtlichen Slot-Merge als Negativkontrolle.
@@ -59,25 +62,24 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - Der frühere ungebakete `test_goldbar_uv_aspect.py`-Test maß für `correct_aspect=True` Overlap **0,0000** und reproduzierte weder das Gate-Problem noch einen Aspect-Fehler; er wurde gelöscht. Er wird nicht als bestandenes Regressionsevidenz gewertet.
 - CI `48818708218` auf `92f418b` erneut **PASS**: `Tests/run_all.sh` baute alle 21 Hero-Props frisch im Fast-Modus (256², 4 AO-Samples), gated alle 21 und bestand auch die Gold-Bar-Negativkontrolle. Linux-Export/Boot und Forward-Plus-Shots ebenfalls **PASS**. Dies ist eine frische technische Fast-Bake-/Gate-Runde, keine Produktionsauflösung.
 - Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Download von `ci-137` scheiterte am Actions-Blob-Host (EOF); `ci-139` ist über die API gelistet, sein Inhalt wurde nicht geöffnet.
-- **NICHT VERIFIZIERT:** Produktionsauflösungs-Bakes/Gates für alle 21, vollständige Produktions-Bake-/Exportdaten und visuelle menschliche Prüfung der Prop-Captures.
-- **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- `Tests/run_all.sh` meldete zuletzt in CI `48818708218` erfolgreich; der lokale Start bleibt wegen fehlender Blender-/Python-Toolchain blockiert. Der Fast-Mode frischte alle 21 Rezept-Builds/Gates auf; finale Auflösungs-Bakes und menschliche Sichtprüfung der Captures bleiben offen.
+- **Noch nicht verifiziert:** persistente Übernahme/Archivierung der erzeugten Produktions-Bake-/Exportdaten außerhalb des CI-Scratch-Verzeichnisses sowie menschliche Sichtprüfung und unabhängige Kunstfreigabe der Captures.
+- **Lokal blockiert:** `./Tests/run_all.sh` stoppt im Toolchain-Preflight vor der Testausführung; Blender, Godot, Git LFS und ein Python mit `numpy + scipy + soundfile` fehlen in dieser Sandbox. Der Runtime-Nachweis stammt daher aus CI.
 
 ## Assets und visuelle Prüfung
 
-- Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Fast-Bake-Test-Builds und Gate-Exporte aller 21 Hero-Props im Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Produktionsassets committed.
+- Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI erzeugte frische Produktionsauflösungs-Builds/Gate-Exporte für alle 21 Hero-Props im Scratch-Verzeichnis; sie wurden nicht als Produktionsassets übernommen oder committed. Die Laufzeit-Prüfung ist belegt, die dauerhafte Asset-Übergabe ist ein separater offener Schritt.
 - Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. CI konnte LFS wiederherstellen und den Generator frisch in einem Scratch-Repo ausführen; der gefixte repräsentative Gold-Bar-Export bestand in `48815361621`.
-- Ein aktuelles Prop-Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Kein Prop-Render wurde von mir angesehen oder visuell abgenommen.
-- Keine GPU-Abnahme. Ich habe keine Prop-Captures angesehen; GPU-Leistung wurde nicht gemessen.
+- Die aktuelle Workflow-Änderung erzeugt für jeden der 21 Produktions-Builds einen Vierwinkel-Cycles-Render und einen Kontaktbogen, lädt sie als `ci_prop_shots/` hoch und stellt Kontaktbogen/Gold Bar zusätzlich als API-lesbare Check-Annotations bereit. Dieser neue Capture-Pfad ist noch nicht in CI gelaufen.
+- `ci-141` war nur der allgemeine M01-Phase-8-Lauf; das Artefakt konnte aus der Sandbox nicht geladen werden. `Docs/Reports/renders_prop02/before_after.jpg` bleibt **nicht verifiziert**. Kein Hero-Prop-Render wurde bislang angesehen oder visuell abgenommen.
+- Keine unabhängige Kunstfreigabe und keine GPU-Abnahme. GPU-Leistung wurde nicht gemessen.
 
 ## Offen vor Review
 
-1. Kompatible Blender-5.2.4-Toolchain, erforderliche Python-Pakete und erreichbare LFS-Assets bereitstellen.
-2. Eine oder mehrere Produktionsauflösungs-Bakes (ausgehend vom Gold Bar) mit voller Konfiguration `out_size=1024`, Supersampling/AO und frischem Gate validieren; dann den realistischen Umfang/Parallelismus für alle 21 festlegen.
-3. Danach alle 21 Props mit der Produktionskonfiguration frisch bauen und einzeln gaten; Gate-Fehler beheben und echte Bake-/Exportdaten sichern.
-4. `Tests/run_all.sh` war nach dem Fast-All-21-Sweep in CI `48818708218` **PASS**; nach Änderungen an Produktions-Bake/Testpfaden erneut ausführen.
-5. Vorher/Nachher-Renders erzeugen und ansehen; anschließend Bericht, echte Bake-/Exportdaten, Renderkontaktblatt sowie `TASK_BOARD.md` und `DEVELOPMENT_LOG.md` aktualisieren.
-6. Unabhängige Kunstbewertung und Phase-8-Aufnahmen bleiben separat offen. Bis dahin bleiben alle Hero-Assets WIP/REJECT; kein `PRODUCTION-READY`-Status.
+1. Den neuen Vierwinkel-Prop-Capture-Pfad in einem frischen CI-Lauf ausführen lassen; den Kontaktbogen und den Gold-Bar-Render über die Check-Annotations-API abrufen und in einem separaten Review-Pass ansehen.
+2. Unabhängige Kunstbewertung dokumentieren (Approve oder konkrete Revisionen). Bis zu dieser Abnahme bleiben alle 21 Hero-Props WIP/REJECT; kein `PRODUCTION-READY`-Status.
+3. Der bisherige CI-Lauf belegt frische Produktionsauflösungs-Builds/Gates, aber deren Dateien lagen im Scratch-Verzeichnis und wurden nicht in Git übernommen. Falls persistente Produktions-Bake-/Exportdaten für die Übergabe verlangt sind, diese gesondert sichern und referenzieren.
+4. Nach visuellen Revisionen die betroffenen Builds/Gates und erforderlichen Captures erneut ausführen. Bis Review und Gates abgeschlossen sind, Draft-PR #72 offen lassen und keine Merge-Freigabe erteilen.
+
 
 ## Scope-Abgrenzung
 

@@ -484,6 +484,39 @@ print("materials with faces:", sorted(used))
 sys.exit(0 if any(name.startswith("M_SM_Prop_GoldBar") for name in used) and any("Labels" in name for name in used) else 1)
 PYEOF
 
+# CI-only visual evidence: render all 21 freshly baked production-resolution .blend files from four
+# standard angles. Keep these images outside the repo/test scratch tree so CI can upload them without
+# committing generated assets. They are review captures, not a substitute for human art approval.
+if [ -n "${UWP_HERO_REVIEW_CAPTURE_DIR:-}" ]; then
+  echo "== [9b] production Hero-Bake review captures (four Cycles angles per prop)"
+  REVIEW_DIR="$UWP_HERO_REVIEW_CAPTURE_DIR"
+  mkdir -p "$REVIEW_DIR"
+  for a in "${HERO_GATE_ASSETS[@]}"; do
+    n="$(basename "$a")"
+    blend="$GOLD_BAR_FULL_REPO/Blender/Source/$a/$n.blend"
+    shot="$REVIEW_DIR/${n}_review.jpg"
+    "$BLENDER" -b --factory-startup --python-exit-code 1 \
+      --python "$REPO/Tools/underworld_pipeline/bake/product_render.py" -- \
+      --blend "$blend" --out "$shot" --res 384 --samples 16 --views right,q3,left,q3back \
+      > "$T/logs/prop_review_$n.log" 2>&1
+    rc=$?
+    expect_rc "four-angle Cycles review capture for $n" 0 "$rc" "$T/logs/prop_review_$n.log"
+    if [ -s "$shot" ] && [ "$(wc -c < "$shot")" -gt 5000 ]; then
+      ok "review capture written for $n"
+    else
+      bad "review capture missing or too small for $n ($shot)"
+    fi
+  done
+  CONTACT_SHEET="$REVIEW_DIR/hero_props_contact.jpg"
+  "$PIL_PY" "$HERE/make_prop_contact_sheet.py" "$REVIEW_DIR" "$CONTACT_SHEET" \
+    > "$T/logs/prop_contact_sheet.log" 2>&1
+  rc=$?
+  expect_rc "21-prop visual contact sheet" 0 "$rc" "$T/logs/prop_contact_sheet.log"
+  [ -s "$CONTACT_SHEET" ] && ok "Hero-Bake contact sheet ready for review" || bad "Hero-Bake contact sheet missing"
+  [ -s "$REVIEW_DIR/hero_props_contact_api.jpg" ] && ok "API contact thumbnail ready" || bad "API contact thumbnail missing"
+  [ -s "$REVIEW_DIR/SM_Prop_GoldBar_review_api.jpg" ] && ok "API Gold Bar detail thumbnail ready" || bad "API Gold Bar detail thumbnail missing"
+fi
+
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1
 expect_rc "uwp build-buildings (liquor store: openings, bars, awning; hangar: barrel vault)" 0 $? "$T/logs/bldg_build.log"
 for n in SM_LA_Bldg_LiquorStore SM_LA_Bldg_Hangar; do

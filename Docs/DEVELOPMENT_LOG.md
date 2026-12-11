@@ -1,5 +1,16 @@
 # Development Log
 
+## 2026-12-11 · Arena Agent · T-PROP-02 – prop review-capture path
+- Workflow inspection showed CI `48826330622`'s `ci-141` only contains the generic M01 Phase-8 capture (`capture_m01_review.gd`), not renders of the 21 baked props. Corrected the report/task status; no prop art review is claimed.
+- Added an opt-in CI capture path in `run_tests.sh`: render all 21 production-resolution scratch `.blend` files from four Cycles angles, compose a labelled contact sheet, upload under ignored `ci_prop_shots/`, and expose the contact sheet + Gold Bar through Base64 check annotations for the sandbox's blocked artifact host.
+- Local static checks and a synthetic 21-image contact-sheet/annotation-chunk smoke test pass. The dedicated capture path still needs a fresh CI run; no art approval or merge readiness claimed.
+
+## 2026-12-11 · Arena Agent · T-PROP-02 – Produktionsauflösungssweep, CI 48826330622
+- GitHub-CI auf `9b6c1c8` **PASS** in 45m25s: `Tests/run_all.sh`, Linux-Export/Boot, Forward-Plus-Review-Shots und Artifact-Upload erfolgreich. Der neue Pfad baut und gated alle 21 Hero-Props bei Produktionsauflösung (1024² Ausgabe, 2048² Supersampling/AO); alle 21 Bake-Records/Quellassets werden geprüft.
+- Die UV-Overlap-Releasegrenze **35 % blieb unverändert**. Gold-Bar-Mapgröße und GLB-Flächenmaterialzuordnung werden zusätzlich geprüft; kein Schwellenwert wurde gelockert oder Gate umgangen.
+- Artifact `ci-141` (ID `16550227424`) enthält die CI-Ausgaben/Captures, ist aber aus der Sandbox nicht abrufbar (EOF am Actions-Blob-Host); auch Logabruf endete mit EOF. Deshalb keine visuelle Abnahme behauptet.
+- T-PROP-02 bleibt **IN PROGRESS / BLOCKED**, Draft-PR #72 bleibt offen: menschliche Sichtprüfung der Captures, unabhängige Kunstfreigabe und ggf. dauerhafte Übergabe der in Scratch erzeugten Produktionsassets stehen aus.
+
 ## 2026-12-11 · Arena Agent · T-PROP-02 – Hero-Bake auf 21 Props (WIP, blockiert; Draft-PR #72)
 - Auf dem aktiven Branch `arena/4e4066a9-underworld-the-american-dream` die T-PROP-02-Änderungen am Bake-/UV-Pfad und Regressionstests übernommen. Draft-PR #72 ist offen, nicht merge-ready. Kein Binärasset erzeugt oder geändert; `T-BLDG-03` bleibt vollständig außerhalb dieses Tasks.
 - Neu: UV-Overlap-Regression mit zwei deckungsgleichen Dreiecken auf verschiedenen bzw. identischen Materialien sowie negativer Sabotage-Lauf; Prop-Integration prüft fünf repräsentative Hero-Bakes (Gold Bar, Label, Emissive, Hydrant, Weste) und deren Gates/GLB-Materialzuordnung.

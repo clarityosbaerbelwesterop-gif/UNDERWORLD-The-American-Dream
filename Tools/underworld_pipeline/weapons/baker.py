@@ -43,8 +43,8 @@ def _sheet_seams(ob, mat_name):
 
 
 def unwrap(lps, angle_deg, margin, sheet_material=None, correct_aspect=True):
-    """correct_aspect=False for square bake targets: Blender takes the aspect from whatever image node the
-    active material holds (the Gold Bar's 512x64 atlas, built from a 256x64 stamp, squeezed its UVs; T-PROP-02)."""
+    """correct_aspect=False for square bake targets: Blender can take the UV projection aspect from an
+    image node on the active material, which is not the aspect of the square bake atlas (T-PROP-02)."""
     bpy.ops.object.select_all(action="DESELECT")
     for ob in lps:
         ob.select_set(True)

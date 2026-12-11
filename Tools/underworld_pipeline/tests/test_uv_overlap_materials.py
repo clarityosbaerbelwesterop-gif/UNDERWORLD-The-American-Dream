@@ -44,8 +44,9 @@ same = overlapping_pair("UW_UVOverlapSameMaterial", (0, 0))
 mixed = overlapping_pair("UW_UVOverlapDifferentMaterials", (0, 1))
 
 same_ratio, same_coverage = uv_overlap_ratio(same, grid=64)
-check_same = check(same_ratio > 0.95 and same_coverage > 0.01,
-                   f"same-material coincident triangles remain an overlap ({same_ratio:.3f})")
+same_slot_ratio, _ = uv_overlap_ratio(same, grid=64, material_index=0)
+check_same = check(same_ratio > 0.95 and same_slot_ratio > 0.95 and same_coverage > 0.01,
+                   f"same-material coincident triangles remain an overlap ({same_ratio:.3f}; slot {same_slot_ratio:.3f})")
 fails += not check_same
 
 # This negative-control mode collapses both faces onto one material slot, reproducing the bug.
@@ -54,8 +55,11 @@ if os.environ.get("UWP_UV_OVERLAP_SABOTAGE") == "1":
     mixed.data.polygons[1].material_index = 0
 
 mixed_ratio, mixed_coverage = uv_overlap_ratio(mixed, grid=64)
-check_mixed = check(mixed_ratio == 0.0 and mixed_coverage > 0.01,
-                    f"different-material coincident triangles do not conflict ({mixed_ratio:.3f})")
+slot0_ratio, slot0_coverage = uv_overlap_ratio(mixed, grid=64, material_index=0)
+slot1_ratio, slot1_coverage = uv_overlap_ratio(mixed, grid=64, material_index=1)
+check_mixed = check(mixed_ratio == 0.0 and mixed_coverage > 0.01 and
+                    slot0_ratio == 0.0 and slot1_ratio == 0.0 and slot0_coverage > 0.01 and slot1_coverage > 0.01,
+                    f"different-material coincident triangles do not conflict ({mixed_ratio:.3f}; slots {slot0_ratio:.3f}/{slot1_ratio:.3f})")
 fails += not check_mixed
 
 sys.exit(1 if fails else 0)

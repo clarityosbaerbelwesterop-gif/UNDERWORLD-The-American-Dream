@@ -382,27 +382,8 @@ for i in ids:
         Image.new("RGB", (16, 16), col).save(os.path.join(d, f"{i}_{ch}_1k.png"))
 print(len(ids), "sets")
 PYEOF
-# T-PROP-02: actual Gold Bar recipe proves the legacy aspect path fails and the square-atlas path passes.
-# A second run intentionally restores the legacy behavior and must fail the same release-threshold assertion.
-echo "== [9a] Gold Bar UV aspect regression + sabotage"
-UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_goldbar_uv_aspect.py" > "$T/logs/goldbar_uv.log" 2>&1
-rc=$?
-expect_rc "Gold Bar: legacy aspect fails, square-atlas aspect passes" 0 "$rc" "$T/logs/goldbar_uv.log"
-grep -F '[TEST][PASS]' "$T/logs/goldbar_uv.log" | tail -4
-if [ "$rc" -ne 0 ]; then
-  details="$(grep -E '^\[TEST\]|^Traceback|^RuntimeError|^Error:' "$T/logs/goldbar_uv.log" | tail -5 | tr '\n' ' ' | cut -c1-230)"
-  echo "[TEST][FAIL] Gold Bar UV regression diagnostics: $details"
-fi
-UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" UWP_UV_ASPECT_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_goldbar_uv_aspect.py" > "$T/logs/goldbar_uv_sabotage.log" 2>&1
-rc=$?
-if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] candidate Gold Bar UVs' "$T/logs/goldbar_uv_sabotage.log"; then
-  ok "Gold Bar UV-aspect sabotage (legacy correct_aspect=True) causes the regression test to fail"
-else
-  details="$(grep -E '^\[TEST\]|^Traceback|^RuntimeError|^Error:' "$T/logs/goldbar_uv_sabotage.log" | tail -5 | tr '\n' ' ' | cut -c1-230)"
-  bad "Gold Bar UV-aspect sabotage did not trigger expected failure (rc=$rc): $details"
-fi
 mkdir -p "$T/proprepo"
-# T-PROP-02: representative hero paths include the known GoldBar aspect-ratio regression,
+# T-PROP-02: representative hero paths include the Gold Bar UV-overlap regression,
 # label materials, emissive traffic-signal lenses, and a plain baked wearable. Fast bake changes
 # only resolution/samples; it still executes the same material/UV and export code paths.
 UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_LA_TrafficLight,SM_Prop_GoldBar,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
@@ -422,9 +403,10 @@ if not os.path.isfile(path):
 else:
     report = json.load(open(path, encoding="utf-8"))
     issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
-    uv = report.get("stats", {}).get("uv_overlap", {})
-    print(f"[TEST][FAIL] Gold Bar gate diagnostic: result={report.get('result')} issues={issues} uv={uv}", flush=True)
+    print(f"[TEST][FAIL] Gold Bar gate diagnostic: result={report.get('result')} issues={issues}", flush=True)
 PYEOF
+    UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$T/proprepo/Blender/Source/$a/$n.blend" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_diag.log" 2>&1
+    grep -F '[TEST][FAIL] Gold Bar UV' "$T/logs/goldbar_uv_mesh_diag.log" | tail -10
   fi
 done
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1

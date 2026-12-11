@@ -5,7 +5,7 @@
 - Neu: UV-Overlap-Regression mit zwei deckungsgleichen Dreiecken auf verschiedenen bzw. identischen Materialien sowie negativer Sabotage-Lauf; Prop-Integration prüft fünf repräsentative Hero-Bakes (Gold Bar, Label, Emissive, Hydrant, Weste) und deren Gates/GLB-Materialzuordnung.
 - Verifiziert: `git diff --check`, Bash-Syntax der Testskripte und Python-Bytecode-Kompilierung der geänderten Module PASS. `./Tests/run_all.sh` wurde gestartet, aber vom Preflight vor der Testausführung abgebrochen – Blender fehlt unter `/workspace/tools/blender/blender`, kein Python mit `numpy + scipy + soundfile`.
 - Auslesen der alten WIP-Sidecars aus Commit `35079ca`: 20/21 `gate` PASS, `SM_Prop_GoldBar` FAIL mit `UV_OVERLAP` 99,8 % (Grenze 35 %). Das sind keine frischen Ergebnisse.
-- PR #72 CI `48805173656` stellte die Toolchain und LFS wieder her, scheiterte aber mit drei Fehlerzeilen: Gold-Bar-Aspect-Regression, nicht erkannter Gold-Bar-Sabotage-Fehler und Gold-Bar-Gate (ein Validierungsfehler). Die Annotation zeigt weder exakten Report-Code noch Quote; der Actions-Blob-Download ist aus dieser Sandbox nicht erreichbar. Testausgaben und Gate-Diagnose für den Folgelauf erweitert.
+- PR #72 CI `48809404336` stellte Toolchain und LFS wieder her, lieferte für den frisch gebauten Gold Bar `UV_OVERLAP` **70,56 % > 35 %**. Ein vorgeschalteter, ungebaketer Aspect-Test ergab für `correct_aspect=True` 0,0000 und reproduzierte den Fehler nicht; den falschen Test entfernt. Per-Material-UV-Diagnose für den gebackenen `.blend` ergänzt, noch nicht ausgeführt.
 - Kein `RUN_ALL: PASS`, keine vollständige 21-Prop-Gate-Tabelle, keine Prop-Captures visuell geprüft; Status bleibt blockiert/WIP.
 
 ## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)

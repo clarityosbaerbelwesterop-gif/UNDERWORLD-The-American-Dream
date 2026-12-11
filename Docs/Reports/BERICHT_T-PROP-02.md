@@ -52,18 +52,19 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - **PASS:** `git diff --check`.
 - **PASS:** Bash-Syntaxprüfung für `Tests/run_all.sh`, `Tests/check_toolchain.sh` und `Tools/underworld_pipeline/tests/run_tests.sh`.
 - **PASS:** Python-Bytecode-Kompilierung der geänderten Pipeline-Module.
-- **FAIL in GitHub-CI:** Blender-basierte Gold-Bar-UV-Regression, ihr Sabotage-Lauf und das frische Gold-Bar-Gate. Die Fehlerdetails sind unten festgehalten.
+- **FAIL in GitHub-CI:** Run `48809404336` auf Commit `9fbcbc4` verwendete erfolgreich Blender 5.2.4, Godot 4.7.2 und LFS, scheiterte aber am frisch gebauten Gold Bar: `UV_OVERLAP` **70,56 % > 35 %**. Das ist ein frischer Gate-Befund und der eigentliche offene Fehler.
+- Der damalige ungebakte Gold-Bar-Aspekt-Test maß für `correct_aspect=True` **0,0000**; er reproduzierte den bekannten Fehler nicht. Diese falsche Regression/Sabotage wurde entfernt, statt als bestanden darzustellen. Die tatsächliche gebackene Mesh-/Slotzuordnung wird jetzt je Material diagnostiziert.
+- Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Rohlog-/Artefakt-Download scheiterte am nicht erreichbaren Actions-Blob-Host.
 - **NICHT VERIFIZIERT:** alle 21 frischen Prop-Gates, eine vollständige Bake-/Exporttabelle und visuelle Prüfung der Prop-Captures.
 - **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- **FAIL in GitHub-CI:** Run `48805173656` auf Commit `05d8f0c` verwendete erfolgreich Blender 5.2.4, Godot 4.7.2 und die CI-Toolchain, endete aber im Pipeline-Test mit drei Fehlerzeilen: Gold-Bar-Aspect-Regression, erwarteter Gold-Bar-Sabotage-Lauf und das frische Gold-Bar-Gate. Das Gate meldet einen Validierungsfehler; der genaue Issue-Code bzw. die gemessene Quote sind aus den verfügbaren Check-Annotationen nicht ersichtlich. Der Artefakt-/Rohlog-Download scheiterte am nicht erreichbaren Actions-Blob-Host. Diagnoseausgaben sind für den nächsten Lauf ergänzt.
-- Der CI-Lauf liefert **kein** `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind damit nicht als bestanden belegt.
+- Es gibt weiterhin kein `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind nicht als bestanden belegt. Die neu ergänzte Per-Material-Diagnose wurde noch nicht erneut in CI ausgeführt.
 
 ## Assets und visuelle Prüfung
 
 - Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Test-Builds der repräsentativen Props in seinem Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Assets committed.
 - Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. Die CI konnte ihre LFS-Assets wiederherstellen, hat den Gold-Bar-Test aber nicht bestanden.
 - Ein aktuelles Prop-Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Kein Prop-Render wurde von mir angesehen oder visuell abgenommen.
-- Keine GPU-Abnahme; Render- und Engine-Bilder sind nicht gehört/gesehen/gemessen worden und werden nicht als geprüft behauptet.
+- Keine GPU-Abnahme. Ich habe keine Prop-Captures angesehen; GPU-Leistung wurde nicht gemessen.
 
 ## Offen vor Review
 

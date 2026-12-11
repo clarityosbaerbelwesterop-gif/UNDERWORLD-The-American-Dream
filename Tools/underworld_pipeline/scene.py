@@ -153,14 +153,14 @@ def vec(v):
     return Vector(v)
 
 
-def uv_overlap_ratio(ob, grid=256):
+def uv_overlap_ratio(ob, grid=256, material_index=None):
     """Estimate fraction of covered UV area that overlaps itself using exact barycentric rasterization.
 
     Returns (overlap_fraction in [0..1], covered_uv_fraction in [0..1]).
     Fast O(N_tris) on a 256x256 grid; ignores shared triangle edges cleanly via strict interior test.
     Overlap is counted per material slot (T-PROP-02): faces with different materials sample different
     textures, so a kept label atlas sharing UV space with the baked islands is no texture conflict.
-    Lightmaps use their own UV1.
+    Pass material_index to inspect one slot; lightmaps use their own UV1.
     """
     me = ob.data
     if not me.uv_layers or not me.polygons:
@@ -171,6 +171,8 @@ def uv_overlap_ratio(ob, grid=256):
     scale = grid - 1
 
     for lt in me.loop_triangles:
+        if material_index is not None and lt.material_index != material_index:
+            continue
         hits = layers.get(lt.material_index)
         if hits is None:
             hits = layers[lt.material_index] = np.zeros((grid, grid), dtype=np.int32)

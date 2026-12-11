@@ -1,5 +1,10 @@
 # Development Log
 
+## 2026-12-11 · Arena Agent · T-PROP-02 – review-capture API fallback hardening
+- Fresh CI `48885478380` on `9f8e118` **PASS**: all 21 production-resolution release gates, Linux export/boot, 21 four-angle Cycles captures, contact-sheet generation and `ci-142` artifact upload succeeded. The sandbox could not download artifact `ci-142` (EOF).
+- API diagnosis: runner persisted only contact chunks `01_OF_12` through `10_OF_12`; each notice was cut to 4096 chars, and the Gold Bar chunk was absent. Therefore no production image was visually approved.
+- Follow-up budget-limits the API JPEGs, emits 3,800-char chunks with a maximum of 10 notices, and adds a capture-path preflight check. Synthetic smoke test: 9/10 notices; both images round-trip byte-for-byte. Fresh CI and visual review are still required; PR #72 remains Draft/WIP and no merge approval is claimed.
+
 ## 2026-12-11 · Arena Agent · T-PROP-02 – prop review-capture path
 - Workflow inspection showed CI `48826330622`'s `ci-141` only contains the generic M01 Phase-8 capture (`capture_m01_review.gd`), not renders of the 21 baked props. Corrected the report/task status; no prop art review is claimed.
 - Added an opt-in CI capture path in `run_tests.sh`: render all 21 production-resolution scratch `.blend` files from four Cycles angles, compose a labelled contact sheet, upload under ignored `ci_prop_shots/`, and expose the contact sheet + Gold Bar through Base64 check annotations for the sandbox's blocked artifact host.

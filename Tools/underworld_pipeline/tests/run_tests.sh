@@ -515,6 +515,10 @@ if [ -n "${UWP_HERO_REVIEW_CAPTURE_DIR:-}" ]; then
   [ -s "$CONTACT_SHEET" ] && ok "Hero-Bake contact sheet ready for review" || bad "Hero-Bake contact sheet missing"
   [ -s "$REVIEW_DIR/hero_props_contact_api.jpg" ] && ok "API contact thumbnail ready" || bad "API contact thumbnail missing"
   [ -s "$REVIEW_DIR/SM_Prop_GoldBar_review_api.jpg" ] && ok "API Gold Bar detail thumbnail ready" || bad "API Gold Bar detail thumbnail missing"
+  "$PIL_PY" "$HERE/publish_prop_review_annotations.py" --check \
+    "$REVIEW_DIR/hero_props_contact_api.jpg" "$REVIEW_DIR/SM_Prop_GoldBar_review_api.jpg" \
+    > "$T/logs/prop_annotation_check.log" 2>&1
+  expect_rc "prop review thumbnails fit the GitHub annotation limits" 0 "$?" "$T/logs/prop_annotation_check.log"
 fi
 
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1

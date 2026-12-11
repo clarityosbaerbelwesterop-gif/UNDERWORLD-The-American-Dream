@@ -389,12 +389,17 @@ UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" "$BLENDER" -b --fact
 rc=$?
 expect_rc "Gold Bar: legacy aspect fails, square-atlas aspect passes" 0 "$rc" "$T/logs/goldbar_uv.log"
 grep -F '[TEST][PASS]' "$T/logs/goldbar_uv.log" | tail -4
+if [ "$rc" -ne 0 ]; then
+  details="$(grep -E '^\[TEST\]|^Traceback|^RuntimeError|^Error:' "$T/logs/goldbar_uv.log" | tail -5 | tr '\n' ' ' | cut -c1-230)"
+  echo "[TEST][FAIL] Gold Bar UV regression diagnostics: $details"
+fi
 UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" UWP_UV_ASPECT_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_goldbar_uv_aspect.py" > "$T/logs/goldbar_uv_sabotage.log" 2>&1
 rc=$?
 if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] candidate Gold Bar UVs' "$T/logs/goldbar_uv_sabotage.log"; then
   ok "Gold Bar UV-aspect sabotage (legacy correct_aspect=True) causes the regression test to fail"
 else
-  bad "Gold Bar UV-aspect sabotage did not trigger the expected failure (rc=$rc)"
+  details="$(grep -E '^\[TEST\]|^Traceback|^RuntimeError|^Error:' "$T/logs/goldbar_uv_sabotage.log" | tail -5 | tr '\n' ' ' | cut -c1-230)"
+  bad "Gold Bar UV-aspect sabotage did not trigger expected failure (rc=$rc): $details"
 fi
 mkdir -p "$T/proprepo"
 # T-PROP-02: representative hero paths include the known GoldBar aspect-ratio regression,
@@ -408,6 +413,19 @@ for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environmen
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
   expect_rc "generated $n passes the release gate (LODs, collision, POT textures, UVs)" 0 "$rc" "$T/logs/props_gate_$n.log"
+  if [ "$n" = "SM_Prop_GoldBar" ] && [ "$rc" -ne 0 ]; then
+    python3 - "$T/out/props/$n/$n.validation.json" <<'PYEOF'
+import json, os, sys
+path = sys.argv[1]
+if not os.path.isfile(path):
+    print("[TEST][FAIL] Gold Bar gate diagnostic: validation report missing", flush=True)
+else:
+    report = json.load(open(path, encoding="utf-8"))
+    issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
+    uv = report.get("stats", {}).get("uv_overlap", {})
+    print(f"[TEST][FAIL] Gold Bar gate diagnostic: result={report.get('result')} issues={issues} uv={uv}", flush=True)
+PYEOF
+  fi
 done
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1
 expect_rc "uwp build-buildings (liquor store: openings, bars, awning; hangar: barrel vault)" 0 $? "$T/logs/bldg_build.log"

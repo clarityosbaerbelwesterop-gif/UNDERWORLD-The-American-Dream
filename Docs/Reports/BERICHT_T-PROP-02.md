@@ -52,15 +52,17 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - **PASS:** `git diff --check`.
 - **PASS:** Bash-Syntaxprüfung für `Tests/run_all.sh`, `Tests/check_toolchain.sh` und `Tools/underworld_pipeline/tests/run_tests.sh`.
 - **PASS:** Python-Bytecode-Kompilierung der geänderten Pipeline-Module.
-- **NICHT VERIFIZIERT:** Blender-basierte UV-Regression, ihr Sabotage-Lauf, fünf repräsentative Prop-Builds/Exports und alle 21 frischen Prop-Gates.
-- **BLOCKIERT:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- **NICHT VERIFIZIERT:** frisches `RUN_ALL: PASS` in einem sauberen Worktree.
+- **FAIL in GitHub-CI:** Blender-basierte Gold-Bar-UV-Regression, ihr Sabotage-Lauf und das frische Gold-Bar-Gate. Die Fehlerdetails sind unten festgehalten.
+- **NICHT VERIFIZIERT:** alle 21 frischen Prop-Gates, eine vollständige Bake-/Exporttabelle und visuelle Prüfung der Prop-Captures.
+- **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
+- **FAIL in GitHub-CI:** Run `48805173656` auf Commit `05d8f0c` verwendete erfolgreich Blender 5.2.4, Godot 4.7.2 und die CI-Toolchain, endete aber im Pipeline-Test mit drei Fehlerzeilen: Gold-Bar-Aspect-Regression, erwarteter Gold-Bar-Sabotage-Lauf und das frische Gold-Bar-Gate. Das Gate meldet einen Validierungsfehler; der genaue Issue-Code bzw. die gemessene Quote sind aus den verfügbaren Check-Annotationen nicht ersichtlich. Der Artefakt-/Rohlog-Download scheiterte am nicht erreichbaren Actions-Blob-Host. Diagnoseausgaben sind für den nächsten Lauf ergänzt.
+- Der CI-Lauf liefert **kein** `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind damit nicht als bestanden belegt.
 
 ## Assets und visuelle Prüfung
 
-- In dieser Sitzung wurden keine `.blend`-, `.glb`- oder Bilddateien erzeugt oder geändert.
-- Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist in der Umgebung nicht verfügbar; die tatsächlichen Quelldaten konnten daher nicht geprüft oder neu gebaut werden.
-- Ein aktuelles Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Es wurde kein neuer Render erstellt oder visuell abgenommen.
+- Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Test-Builds der repräsentativen Props in seinem Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Assets committed.
+- Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. Die CI konnte ihre LFS-Assets wiederherstellen, hat den Gold-Bar-Test aber nicht bestanden.
+- Ein aktuelles Prop-Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Kein Prop-Render wurde von mir angesehen oder visuell abgenommen.
 - Keine GPU-Abnahme; Render- und Engine-Bilder sind nicht gehört/gesehen/gemessen worden und werden nicht als geprüft behauptet.
 
 ## Offen vor Review

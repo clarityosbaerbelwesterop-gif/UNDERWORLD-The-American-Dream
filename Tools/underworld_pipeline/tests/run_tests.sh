@@ -408,15 +408,6 @@ else
   grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_sabotage.log" | tail -16
 fi
 
-# Fresh fast-bake sweep for the remaining 16 of the 21 Hero-Bake props. Fast mode reduces map
-# resolution/samples only; every recipe, material/UV path, generated .blend, and release gate runs.
-UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_TrashCan,SM_LA_BusStop,SM_LA_Dumpster,SM_LA_PhoneBooth,SM_LA_NewspaperBox,SM_LA_ParkingMeter,SM_Prop_CashBundle,SM_Prop_Phone,SM_Prop_DrugBrick,SM_Prop_Duffel,SM_Prop_Barrel,SM_Prop_Pallet,SM_Prop_Toolbox,SM_Prop_Workbench,SM_Prop_Vest_Light,SM_Prop_Helmet_Tactical > "$T/logs/props_build_rest.log" 2>&1
-expect_rc "uwp build-props (remaining sixteen Hero-Bake assets)" 0 $? "$T/logs/props_build_rest.log"
-[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_rest.log")" = "16" ] \
-  && ok "hero bake ran for the remaining sixteen props" || bad "hero bake did not run for every remaining prop"
-asset_count="$(find "$T/proprepo/Blender/Source" -type f -name '*.blend' | wc -l)"
-[ "$asset_count" -eq 21 ] && ok "fresh scratch build contains all 21 Hero-Bake source assets" || bad "fresh scratch build contains $asset_count .blend assets (expected 21)"
-
 HERO_GATE_ASSETS=(
   Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight
   Environment/LA/SM_LA_TrashCan Environment/LA/SM_LA_BusStop Environment/LA/SM_LA_Dumpster
@@ -425,10 +416,14 @@ HERO_GATE_ASSETS=(
   Props/SM_Prop_Duffel Props/SM_Prop_Barrel Props/SM_Prop_Pallet Props/SM_Prop_Toolbox
   Props/SM_Prop_Workbench Props/SM_Prop_Vest_Light Props/SM_Prop_Vest_Heavy Props/SM_Prop_Helmet_Tactical
 )
-for a in "${HERO_GATE_ASSETS[@]}"; do
+REP_GATE_ASSETS=(
+  Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight
+  Props/SM_Prop_GoldBar Props/SM_Prop_Vest_Heavy
+)
+for a in "${REP_GATE_ASSETS[@]}"; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
-  expect_rc "generated $n passes the release gate (LODs, collision, POT textures, UVs)" 0 "$rc" "$T/logs/props_gate_$n.log"
+  expect_rc "generated representative $n passes the fast-mode release gate" 0 "$rc" "$T/logs/props_gate_$n.log"
   if [ "$n" = "SM_Prop_GoldBar" ] && [ "$rc" -ne 0 ]; then
     python3 - "$T/out/props/$n/$n.validation.json" <<'PYEOF'
 import json, os, sys
@@ -444,20 +439,42 @@ PYEOF
   fi
 done
 
-# Production-resolution Gold Bar pass (not UWP_HERO_FAST): proves the 1024² bake and its final GLB
-# after the 21-asset fast functional sweep. The 21 fast gates above remain explicitly non-final.
-GOLD_BAR_FULL_REPO="$T/proprepo_goldbar_fullres"
+# Production-resolution sweep (not UWP_HERO_FAST): build and gate all 21 props with the real
+# 1024² output / 2048² supersampled bake / AO settings. Fast representative checks above stay useful
+# for quick GLB/material assertions; this scratch build is the higher-fidelity release-gate evidence.
+GOLD_BAR_FULL_REPO="$T/proprepo_production"
 mkdir -p "$GOLD_BAR_FULL_REPO"
-UWP_HERO_BAKE=1 UWP_HERO_FAST=0 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$GOLD_BAR_FULL_REPO" --only SM_Prop_GoldBar > "$T/logs/goldbar_build_fullres.log" 2>&1
-expect_rc "production-resolution uwp build-props SM_Prop_GoldBar" 0 $? "$T/logs/goldbar_build_fullres.log"
+HERO_PROP_IDS="$(printf '%s\n' "${HERO_GATE_ASSETS[@]}" | awk -F/ '{print $NF}' | paste -sd, -)"
+UWP_HERO_BAKE=1 UWP_HERO_FAST=0 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$GOLD_BAR_FULL_REPO" --only "$HERO_PROP_IDS" > "$T/logs/props_build_production.log" 2>&1
+expect_rc "production-resolution uwp build-props (all 21 Hero-Bake assets)" 0 $? "$T/logs/props_build_production.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_production.log")" = "21" ] \
+  && ok "production-resolution Hero-Bake ran for all 21 props" || bad "production-resolution Hero-Bake ran for $(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_production.log") props (expected 21)"
+asset_count="$(find "$GOLD_BAR_FULL_REPO/Blender/Source" -type f -name '*.blend' | wc -l)"
+[ "$asset_count" -eq 21 ] && ok "production scratch build contains all 21 source assets" || bad "production scratch build contains $asset_count .blend assets (expected 21)"
 GOLD_BAR_FULL_BLEND="$GOLD_BAR_FULL_REPO/Blender/Source/Props/SM_Prop_GoldBar/SM_Prop_GoldBar.blend"
 UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_FULL_BLEND" UWP_UV_DIAG_EXPECT_SIZE=1024 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_fullres.log" 2>&1
 rc=$?
 expect_rc "production-resolution Gold Bar square-atlas / UV regression" 0 "$rc" "$T/logs/goldbar_uv_fullres.log"
 grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_fullres.log" | tail -16
-rc=$(run_uwp "$T/logs/goldbar_gate_fullres.log" export "$GOLD_BAR_FULL_BLEND" --category Props --profile gate --no-preview --out "$T/out/props_fullres/SM_Prop_GoldBar.glb")
-expect_rc "production-resolution Gold Bar release gate" 0 "$rc" "$T/logs/goldbar_gate_fullres.log"
-python3 - "$T/out/props_fullres/SM_Prop_GoldBar.glb" <<'PYEOF' && ok "production Gold Bar GLB retains both baked-gold and label materials on faces" || bad "production Gold Bar GLB lost a material slot or its faces"
+for a in "${HERO_GATE_ASSETS[@]}"; do
+  n="$(basename "$a")"
+  rc=$(run_uwp "$T/logs/props_gate_production_$n.log" export "$GOLD_BAR_FULL_REPO/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props_production/$n/$n.glb")
+  expect_rc "production-resolution $n passes the release gate" 0 "$rc" "$T/logs/props_gate_production_$n.log"
+  if [ "$n" = "SM_Prop_GoldBar" ] && [ "$rc" -ne 0 ]; then
+    python3 - "$T/out/props_production/$n/$n.validation.json" <<'PYEOF'
+import json, os, sys
+path = sys.argv[1]
+if not os.path.isfile(path):
+    print("[TEST][FAIL] production Gold Bar gate report missing", flush=True)
+else:
+    report = json.load(open(path, encoding="utf-8"))
+    issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
+    print(f"[TEST][FAIL] production Gold Bar gate: result={report.get('result')} issues={issues}", flush=True)
+PYEOF
+    grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_fullres.log" | tail -16
+  fi
+done
+python3 - "$T/out/props_production/SM_Prop_GoldBar/SM_Prop_GoldBar.glb" <<'PYEOF' && ok "production Gold Bar GLB retains both baked-gold and label materials on faces" || bad "production Gold Bar GLB lost a material slot or its faces"
 import json, struct, sys
 raw = open(sys.argv[1], "rb").read()
 n = struct.unpack_from("<I", raw, 12)[0]

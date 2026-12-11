@@ -52,12 +52,14 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - **PASS:** `git diff --check`.
 - **PASS:** Bash-Syntaxprüfung für `Tests/run_all.sh`, `Tests/check_toolchain.sh` und `Tools/underworld_pipeline/tests/run_tests.sh`.
 - **PASS:** Python-Bytecode-Kompilierung der geänderten Pipeline-Module.
-- **FAIL in GitHub-CI:** Run `48809404336` auf Commit `9fbcbc4` verwendete erfolgreich Blender 5.2.4, Godot 4.7.2 und LFS, scheiterte aber am frisch gebauten Gold Bar: `UV_OVERLAP` **70,56 % > 35 %**. Das ist ein frischer Gate-Befund und der eigentliche offene Fehler.
-- Der damalige ungebakte Gold-Bar-Aspekt-Test maß für `correct_aspect=True` **0,0000**; er reproduzierte den bekannten Fehler nicht. Diese falsche Regression/Sabotage wurde entfernt, statt als bestanden darzustellen. Die tatsächliche gebackene Mesh-/Slotzuordnung wird jetzt je Material diagnostiziert.
+- **FAIL in GitHub-CI:** Run `48811908233` auf Commit `8d1661a` verwendete Blender 5.2.4, Godot 4.7.2 und LFS erfolgreich, bestand den Pipeline-Smoke-Test, scheiterte aber am frisch gebauten Gold Bar: `UV_OVERLAP` **70,56 % > 35 %**.
+- Die Diagnose des echten Hero-Bake-`.blend` lokalisierte den Fehler: Bake-Slot 0 (`M_SM_Prop_GoldBar`) = **0,26 %** Overlap; Keep-Label-Slot 1 (`M_Prop_Prop_GoldBar_Labels`) = **100 %**, 12 Dreiecke. Das alte Rezept legte sechs dünne Boxflächen auf dasselbe Label-Atlas-Rechteck. Die material-scoped Messung arbeitet erwartungsgemäß; das Label-Stacking innerhalb desselben Slots ist der Gate-Fehler.
+- Lokaler Rezeptfix: dünne Stempel-Backing-Box aus dem gebackenen Gold-Material, nur eine erhöhte Top-Quad-Fläche mit Labeltextur. Dazu prüft `inspect_prop_uv.py` jetzt den **tatsächlich gebackenen** Gold Bar (Slots/Overlap, quadratische Bake-Maps, 4:1 Stempel-UV- und Label-Texelverhältnis) und bietet einen Slot-Merge-Negativtest. Diese Änderungen sind noch nicht durch Blender/CI gelaufen.
+- Der frühere ungebakete `test_goldbar_uv_aspect.py`-Test maß für `correct_aspect=True` Overlap **0,0000** und reproduzierte weder das Gate-Problem noch einen Aspect-Fehler; er wurde gelöscht. Er wird nicht als bestandenes Regressionsevidenz gewertet.
 - Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Rohlog-/Artefakt-Download scheiterte am nicht erreichbaren Actions-Blob-Host.
 - **NICHT VERIFIZIERT:** alle 21 frischen Prop-Gates, eine vollständige Bake-/Exporttabelle und visuelle Prüfung der Prop-Captures.
 - **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- Es gibt weiterhin kein `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind nicht als bestanden belegt. Die neu ergänzte Per-Material-Diagnose wurde noch nicht erneut in CI ausgeführt.
+- Es gibt weiterhin kein `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind nicht als bestanden belegt. Die CI-Diagnose lief auf dem vorherigen Commit; der neue Rezeptfix und die asset-spezifische Regression warten auf einen frischen Lauf.
 
 ## Assets und visuelle Prüfung
 
@@ -69,8 +71,8 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 ## Offen vor Review
 
 1. Kompatible Blender-5.2.4-Toolchain, erforderliche Python-Pakete und erreichbare LFS-Assets bereitstellen.
-2. UV-Regression einschließlich absichtlich sabotiertem Lauf ausführen; Regression muss ohne Fix fehlschlagen und mit Fix bestehen.
-3. Die fünf repräsentativen Prop-Builds einschließlich GLB-Materialzuordnung ausführen; danach alle 21 Props frisch bauen und einzeln durch das Gate führen. Den Gold-Bar-Fehler beheben, falls er fortbesteht.
+2. Den neuen Test am hero-gebaketen Gold Bar plus absichtlichem Slot-Merge-Sabotage-Lauf in CI ausführen; Normalfall muss bestehen, Negativkontrolle muss am UV-Overlap-Gate scheitern. Quadrat-/4:1-Aspect-Assertions müssen ebenfalls bestehen.
+3. Die fünf repräsentativen Prop-Builds einschließlich GLB-Materialzuordnung ausführen; danach alle 21 Props frisch bauen und einzeln durch das Gate führen. Falls Gold Bar oder weitere Slots/UVs scheitern, die Ursache korrigieren.
 4. Vollständiges `Tests/run_all.sh` in einem **frischen Worktree** ausführen und `RUN_ALL: PASS` belegen.
 5. Vorher/Nachher-Renders erzeugen und ansehen; anschließend Bericht, echte Bake-/Exportdaten, Renderkontaktblatt sowie `TASK_BOARD.md` und `DEVELOPMENT_LOG.md` aktualisieren.
 6. Unabhängige Kunstbewertung und Phase-8-Aufnahmen bleiben separat offen. Bis dahin bleiben alle Hero-Assets WIP/REJECT; kein `PRODUCTION-READY`-Status.

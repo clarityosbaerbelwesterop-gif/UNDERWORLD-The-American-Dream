@@ -390,6 +390,24 @@ UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo"
 expect_rc "uwp build-props (five hero-bake regressions)" 0 $? "$T/logs/props_build.log"
 [ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build.log")" = "5" ] \
   && ok "hero bake ran for all five representative props" || bad "hero bake did not run for every representative prop"
+
+# Check the actual hero-baked Gold Bar (not a recipe-only fixture): the label atlas may keep its
+# own UVs, but it must not overlap itself; the square bake UVs must preserve the stamp's 4:1 shape.
+GOLD_BAR_BLEND="$T/proprepo/Blender/Source/Props/SM_Prop_GoldBar/SM_Prop_GoldBar.blend"
+echo "== [9a] Gold Bar baked UV / square-atlas aspect regression + sabotage"
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_BLEND" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_diag.log" 2>&1
+rc=$?
+expect_rc "generated Gold Bar material-scoped UV and square-atlas aspect regression" 0 "$rc" "$T/logs/goldbar_uv_mesh_diag.log"
+grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_diag.log" | tail -16
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_BLEND" UWP_UV_DIAG_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_sabotage.log" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] Gold Bar overall UV overlap' "$T/logs/goldbar_uv_mesh_sabotage.log"; then
+  ok "Gold Bar UV sabotage (merge label into bake material) trips the overlap gate"
+else
+  bad "Gold Bar UV sabotage did not trip the overlap gate (rc=$rc)"
+  grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_sabotage.log" | tail -16
+fi
+
 for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight Props/SM_Prop_GoldBar Props/SM_Prop_Vest_Heavy; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
@@ -405,8 +423,7 @@ else:
     issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
     print(f"[TEST][FAIL] Gold Bar gate diagnostic: result={report.get('result')} issues={issues}", flush=True)
 PYEOF
-    UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$T/proprepo/Blender/Source/$a/$n.blend" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_diag.log" 2>&1
-    grep -F '[TEST][FAIL] Gold Bar UV' "$T/logs/goldbar_uv_mesh_diag.log" | tail -10
+    grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_diag.log" | tail -16
   fi
 done
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1

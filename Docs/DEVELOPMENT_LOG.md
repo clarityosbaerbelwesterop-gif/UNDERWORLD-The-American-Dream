@@ -1,7 +1,7 @@
 # Development Log
 
-## 2026-12-11 · Arena Agent · T-PROP-02 – Hero-Bake auf 21 Props (WIP, blockiert)
-- Auf dem aktiven Branch `arena/4e4066a9-underworld-the-american-dream` die T-PROP-02-Änderungen am Bake-/UV-Pfad und Regressionstests übernommen. Kein Binärasset erzeugt oder geändert; `T-BLDG-03` bleibt vollständig außerhalb dieses Tasks.
+## 2026-12-11 · Arena Agent · T-PROP-02 – Hero-Bake auf 21 Props (WIP, blockiert; Draft-PR #72)
+- Auf dem aktiven Branch `arena/4e4066a9-underworld-the-american-dream` die T-PROP-02-Änderungen am Bake-/UV-Pfad und Regressionstests übernommen. Draft-PR #72 ist offen, nicht merge-ready. Kein Binärasset erzeugt oder geändert; `T-BLDG-03` bleibt vollständig außerhalb dieses Tasks.
 - Neu: UV-Overlap-Regression mit zwei deckungsgleichen Dreiecken auf verschiedenen bzw. identischen Materialien sowie negativer Sabotage-Lauf; Prop-Integration prüft fünf repräsentative Hero-Bakes (Gold Bar, Label, Emissive, Hydrant, Weste) und deren Gates/GLB-Materialzuordnung.
 - Verifiziert: `git diff --check`, Bash-Syntax der Testskripte und Python-Bytecode-Kompilierung der geänderten Module PASS. `./Tests/run_all.sh` wurde gestartet, aber vom Preflight vor der Testausführung abgebrochen – Blender fehlt unter `/workspace/tools/blender/blender`, kein Python mit `numpy + scipy + soundfile`.
 - Auslesen der alten WIP-Sidecars aus Commit `35079ca`: 20/21 `gate` PASS, `SM_Prop_GoldBar` FAIL mit `UV_OVERLAP` 99,8 % (Grenze 35 %). Das sind keine frischen Ergebnisse. Keine frischen Prop-Gates, Exporte, Renders, Captures oder vollständigen `RUN_ALL`-Ergebnisse; Status bleibt blockiert/WIP.

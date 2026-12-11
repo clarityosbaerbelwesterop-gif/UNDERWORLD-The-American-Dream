@@ -57,15 +57,15 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - Rezeptfix in `e932ad9`: dünne Stempel-Backing-Box aus gebackenem Gold-Material, nur eine erhöhte Top-Quad-Fläche mit Labeltextur. `inspect_prop_uv.py` prüft den **tatsächlich gebackenen** Gold Bar (Slots/Overlap, quadratische Bake-Maps, 4:1 Stempel-UV- und Label-Texelverhältnis) und hat einen absichtlichen Slot-Merge als Negativkontrolle.
 - **PASS in GitHub-CI:** Run `48815361621` auf `e932ad9` meldet den gesamten `Tests/run_all.sh`-Merge-Gate erfolgreich. Damit bestanden der frische Gold-Bar-Build und -Gate, die asset-spezifischen UV-/Aspect-Assertions samt Sabotage, GLB-Prüfungen, Linux-Export/Boot und Forward-Plus-Review-Shots. Das CI-Artefakt `ci-137` wurde gelistet, aber Download scheiterte mit EOF am Actions-Blob-Host; automatisierte Render wurden deshalb nicht visuell abgenommen.
 - Der frühere ungebakete `test_goldbar_uv_aspect.py`-Test maß für `correct_aspect=True` Overlap **0,0000** und reproduzierte weder das Gate-Problem noch einen Aspect-Fehler; er wurde gelöscht. Er wird nicht als bestandenes Regressionsevidenz gewertet.
-- Nach diesem grünen Lauf wurde `run_tests.sh` lokal erweitert: zusätzliches Fast-Bake für die übrigen 16 Props plus frische Gates für alle 21. Dieser neue All-21-Test ist noch nicht ausgeführt; Fast-Bake (256²) belegt keinen finalen Produktions-Bake.
-- Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Rohlog-/Artefakt-Download scheiterte am nicht erreichbaren Actions-Blob-Host.
-- **NICHT VERIFIZIERT:** alle 21 frischen Prop-Gates, eine vollständige Bake-/Exporttabelle und visuelle Prüfung der Prop-Captures.
+- CI `48818708218` auf `92f418b` erneut **PASS**: `Tests/run_all.sh` baute alle 21 Hero-Props frisch im Fast-Modus (256², 4 AO-Samples), gated alle 21 und bestand auch die Gold-Bar-Negativkontrolle. Linux-Export/Boot und Forward-Plus-Shots ebenfalls **PASS**. Dies ist eine frische technische Fast-Bake-/Gate-Runde, keine Produktionsauflösung.
+- Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Download von `ci-137` scheiterte am Actions-Blob-Host (EOF); `ci-139` ist über die API gelistet, sein Inhalt wurde nicht geöffnet.
+- **NICHT VERIFIZIERT:** Produktionsauflösungs-Bakes/Gates für alle 21, vollständige Produktions-Bake-/Exportdaten und visuelle menschliche Prüfung der Prop-Captures.
 - **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- `Tests/run_all.sh` meldete in CI `48815361621` erfolgreich; der lokale Start bleibt wegen fehlender Blender-/Python-Toolchain blockiert. Der CI-Lauf frischte die fünf repräsentativen Hero-Props auf, aber noch nicht alle 21. Der neue All-21-Fast-Bake-/Gate-Sweep und eine menschliche Sichtprüfung der Captures sind offen.
+- `Tests/run_all.sh` meldete zuletzt in CI `48818708218` erfolgreich; der lokale Start bleibt wegen fehlender Blender-/Python-Toolchain blockiert. Der Fast-Mode frischte alle 21 Rezept-Builds/Gates auf; finale Auflösungs-Bakes und menschliche Sichtprüfung der Captures bleiben offen.
 
 ## Assets und visuelle Prüfung
 
-- Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Test-Builds der repräsentativen Props in seinem Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Assets committed.
+- Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Fast-Bake-Test-Builds und Gate-Exporte aller 21 Hero-Props im Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Produktionsassets committed.
 - Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. CI konnte LFS wiederherstellen und den Generator frisch in einem Scratch-Repo ausführen; der gefixte repräsentative Gold-Bar-Export bestand in `48815361621`.
 - Ein aktuelles Prop-Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Kein Prop-Render wurde von mir angesehen oder visuell abgenommen.
 - Keine GPU-Abnahme. Ich habe keine Prop-Captures angesehen; GPU-Leistung wurde nicht gemessen.
@@ -73,9 +73,9 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 ## Offen vor Review
 
 1. Kompatible Blender-5.2.4-Toolchain, erforderliche Python-Pakete und erreichbare LFS-Assets bereitstellen.
-2. Den erweiterten All-21-Fast-Bake-/Gate-Sweep in CI ausführen. Dieser Lauf testet alle Rezepte/UV-Pfade und Gates bei 256², ist aber kein finaler Qualitäts-Bake.
+2. Eine oder mehrere Produktionsauflösungs-Bakes (ausgehend vom Gold Bar) mit voller Konfiguration `out_size=1024`, Supersampling/AO und frischem Gate validieren; dann den realistischen Umfang/Parallelismus für alle 21 festlegen.
 3. Danach alle 21 Props mit der Produktionskonfiguration frisch bauen und einzeln gaten; Gate-Fehler beheben und echte Bake-/Exportdaten sichern.
-4. Vollständiges `Tests/run_all.sh` nach der All-21-Erweiterung erneut in CI ausführen und Pass belegen; ein vorheriger Stand (`48815361621`) war grün.
+4. `Tests/run_all.sh` war nach dem Fast-All-21-Sweep in CI `48818708218` **PASS**; nach Änderungen an Produktions-Bake/Testpfaden erneut ausführen.
 5. Vorher/Nachher-Renders erzeugen und ansehen; anschließend Bericht, echte Bake-/Exportdaten, Renderkontaktblatt sowie `TASK_BOARD.md` und `DEVELOPMENT_LOG.md` aktualisieren.
 6. Unabhängige Kunstbewertung und Phase-8-Aufnahmen bleiben separat offen. Bis dahin bleiben alle Hero-Assets WIP/REJECT; kein `PRODUCTION-READY`-Status.
 

@@ -443,6 +443,30 @@ PYEOF
     grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_diag.log" | tail -16
   fi
 done
+
+# Production-resolution Gold Bar pass (not UWP_HERO_FAST): proves the 1024² bake and its final GLB
+# after the 21-asset fast functional sweep. The 21 fast gates above remain explicitly non-final.
+GOLD_BAR_FULL_REPO="$T/proprepo_goldbar_fullres"
+mkdir -p "$GOLD_BAR_FULL_REPO"
+UWP_HERO_BAKE=1 UWP_HERO_FAST=0 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$GOLD_BAR_FULL_REPO" --only SM_Prop_GoldBar > "$T/logs/goldbar_build_fullres.log" 2>&1
+expect_rc "production-resolution uwp build-props SM_Prop_GoldBar" 0 $? "$T/logs/goldbar_build_fullres.log"
+GOLD_BAR_FULL_BLEND="$GOLD_BAR_FULL_REPO/Blender/Source/Props/SM_Prop_GoldBar/SM_Prop_GoldBar.blend"
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_FULL_BLEND" UWP_UV_DIAG_EXPECT_SIZE=1024 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_fullres.log" 2>&1
+rc=$?
+expect_rc "production-resolution Gold Bar square-atlas / UV regression" 0 "$rc" "$T/logs/goldbar_uv_fullres.log"
+grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_fullres.log" | tail -16
+rc=$(run_uwp "$T/logs/goldbar_gate_fullres.log" export "$GOLD_BAR_FULL_BLEND" --category Props --profile gate --no-preview --out "$T/out/props_fullres/SM_Prop_GoldBar.glb")
+expect_rc "production-resolution Gold Bar release gate" 0 "$rc" "$T/logs/goldbar_gate_fullres.log"
+python3 - "$T/out/props_fullres/SM_Prop_GoldBar.glb" <<'PYEOF' && ok "production Gold Bar GLB retains both baked-gold and label materials on faces" || bad "production Gold Bar GLB lost a material slot or its faces"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {g["materials"][p["material"]]["name"] for m in g["meshes"] for p in m["primitives"] if "material" in p}
+print("materials with faces:", sorted(used))
+sys.exit(0 if any(name.startswith("M_SM_Prop_GoldBar") for name in used) and any("Labels" in name for name in used) else 1)
+PYEOF
+
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1
 expect_rc "uwp build-buildings (liquor store: openings, bars, awning; hangar: barrel vault)" 0 $? "$T/logs/bldg_build.log"
 for n in SM_LA_Bldg_LiquorStore SM_LA_Bldg_Hangar; do

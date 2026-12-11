@@ -78,8 +78,11 @@ for i, mat in enumerate(mesh.materials):
 # The bake target is square even when a retained label atlas is not. Ensure the generated baked
 # material still samples only square maps; this catches accidental use of the label's aspect in the
 # bake-UV path.
+expected_res = int(os.environ.get("UWP_UV_DIAG_EXPECT_SIZE", "0"))
 base_square = bool(base_images) and all(w > 0 and h > 0 and w == h for _, (w, h) in base_images)
-check(base_square, f"Gold Bar baked material maps are square: {base_images}")
+base_size_ok = base_square and (expected_res == 0 or all(w == expected_res for _, (w, h) in base_images))
+size_desc = "square" if not expected_res else f"square {expected_res}x{expected_res}"
+check(base_size_ok, f"Gold Bar baked material maps are {size_desc}: {base_images}")
 label_size = tuple(label_image.size[:2]) if label_image else None
 check(label_size == (512, 64), f"Gold Bar retained label atlas is 512x64: {label_size}")
 

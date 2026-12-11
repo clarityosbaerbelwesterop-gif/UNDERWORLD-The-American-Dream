@@ -37,6 +37,13 @@ var bloom_delay_left := 0.0
 var shots_fired := 0
 var model: Node3D
 var muzzle: Node3D
+## T-WPN-02: found recursively in the model (in the real glb Magazine/Slide live under
+## WeaponRig/Skeleton3D, not as direct children of the root).
+var magazine: Node3D
+var slide: Node3D
+var grip: Node3D
+## AnimationPlayer inside the model (weapon-grammar glbs ship A_<id>_Fire/Reload/Empty).
+var model_player: AnimationPlayer
 var _rng := RandomNumberGenerator.new()
 var _impacts: Node3D
 ## Last spawned effects (P6) - for tests and tools; the effects free themselves.
@@ -67,6 +74,10 @@ func _ready() -> void:
 	_impacts.top_level = true
 	add_child(_impacts)
 	_apply_data()
+	# T-WPN-02: drive the model's own clips (A_<id>_Fire/Reload/Empty) from the gameplay state.
+	fired.connect(func(_s): _play_model_clip("Fire"))
+	reload_started.connect(func(_d): _play_model_clip("Reload"))
+	dry_fired.connect(func(): _play_model_clip("Empty"))
 
 func _apply_data() -> void:
 	if data == null:
@@ -76,12 +87,30 @@ func _apply_data() -> void:
 		model = null
 	muzzle = null
 	_flash = null
+	magazine = null
+	slide = null
+	grip = null
+	model_player = null
 	if data.scene != null:
 		model = data.scene.instantiate() as Node3D
 		model.name = "Model"
 		add_child(model)
 		muzzle = _find(model, "SOCKET_Muzzle") as Node3D
 		_flash = _find(model, "PT_MuzzleFlash") as Node3D
+		magazine = _find(model, "Magazine") as Node3D
+		slide = _find(model, "Slide") as Node3D
+		grip = _find(model, "SOCKET_Grip") as Node3D
+		model_player = _find_class(model, "AnimationPlayer") as AnimationPlayer
+		# T-WPN-02: the imported glb ships its UCX hull as a StaticBody3D on layer 1 (World);
+		# SHOT_MASK includes World, so a held weapon would eat its own shots. A held weapon is
+		# a pure visual - hits resolve on the targets' hitboxes. Drop the collision.
+		var ucx: Array[Node] = []
+		_find_prefix(model, "UCX_", ucx)
+		for body in ucx:
+			var par := body.get_parent()
+			if par != null:
+				par.remove_child(body)
+			body.queue_free()
 	ammo = data.magazine_size
 	reserve = data.reserve_ammo
 	is_reloading = false
@@ -99,6 +128,30 @@ func _find(n: Node, nm: String) -> Node:
 		if r != null:
 			return r
 	return null
+
+func _find_prefix(n: Node, prefix: String, acc: Array[Node]) -> void:
+	if String(n.name).begins_with(prefix):
+		acc.append(n)
+	for c in n.get_children():
+		_find_prefix(c, prefix, acc)
+
+func _find_class(n: Node, cls: String) -> Node:
+	if n.is_class(cls):
+		return n
+	for c in n.get_children():
+		var r := _find_class(c, cls)
+		if r != null:
+			return r
+	return null
+
+## Play A_<data.id>_<suffix> on the model's own AnimationPlayer if it ships the clip
+## (weapon-grammar glbs do, PT_ stand-ins don't) - model anim stays in lockstep with gameplay.
+func _play_model_clip(suffix: String) -> void:
+	if model_player == null or data == null:
+		return
+	var clip := "A_%s_%s" % [data.id, suffix]
+	if model_player.has_animation(clip):
+		model_player.play(clip)
 
 func _physics_process(delta: float) -> void:
 	if data == null:

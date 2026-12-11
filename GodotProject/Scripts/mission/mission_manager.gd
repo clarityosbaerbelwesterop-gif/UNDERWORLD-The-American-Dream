@@ -383,10 +383,16 @@ func _area_occupied(obj: ObjectiveData) -> bool:
 	if obj.kind == ObjectiveData.Kind.DELIVER and obj.requires_package:
 		if package == null or not package.is_loaded():
 			return false
-		if mission_car != null and area.overlaps_body(mission_car):
+		# the car the package is actually loaded in (open world: any car the player takes)
+		var carrier_car: Node3D = package.vehicle if package.vehicle != null else mission_car
+		if carrier_car != null and area.overlaps_body(carrier_car):
 			return true
 		return false
 	if player != null and area.overlaps_body(player):
+		return true
+	# T-OW-02: open world - whatever the player is driving (stolen car, plane) counts
+	var ride = player.get("vehicle") if player != null else null
+	if ride is Node3D and is_instance_valid(ride) and area.overlaps_body(ride):
 		return true
 	# Player may be riding: accept the car he is driving.
 	if mission_car != null and mission_car.driver != null and area.overlaps_body(mission_car):
@@ -766,7 +772,11 @@ func _resolve_cast() -> void:
 		player = players[0] as Node3D
 		if player != null:
 			player_health = player.get_node_or_null("Health") as DamageReceiver
-	var cars := get_tree().get_nodes_in_group(VEHICLE_GROUP)
+	# T-OW-02: in the open world every traffic / parked car is in "vehicles"; a mission that
+	# brings its own car tags it "mission_car" (M01's level has exactly one car, unchanged)
+	var cars := get_tree().get_nodes_in_group(&"mission_car")
+	if cars.is_empty():
+		cars = get_tree().get_nodes_in_group(VEHICLE_GROUP)
 	if not cars.is_empty():
 		mission_car = cars[0] as Vehicle
 	package = _find_package()

@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb_T_LA_Concrete_D.jpg" id="1_xixqf"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb_T_LA_Concrete_N.png" id="2_qum5k"]
+
+[resource]
+albedo_color = Color(1.05, 1.05, 1.05, 1)
+albedo_texture = ExtResource("1_xixqf")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_qum5k")

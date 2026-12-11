@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -1.01,
+      -1.04,
       0.0,
-      -2.43
+      -2.52
     ],
     "max": [
-      1.01,
+      1.04,
       1.72,
-      2.43
+      2.486
     ],
     "size": [
-      2.02,
+      2.08,
       1.72,
-      4.86
+      5.006
     ]
   },
   "triangles": {
-    "lod0": 4746,
+    "lod0": 11998,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 4462,
-      "LOD1": 2226,
-      "LOD2": 879
+      "LOD0": 11878,
+      "LOD1": 5934,
+      "LOD2": 2362
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Body",
           "level": 0,
-          "triangles": 528
+          "triangles": 3896
         },
         {
           "name": "Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 264
+          "triangles": 1948
         },
         {
           "name": "Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 105
+          "triangles": 778
         }
       ]
     },
@@ -106,24 +106,68 @@
       ]
     },
     {
+      "object": "Hood",
+      "levels": [
+        {
+          "name": "Hood",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "Hood_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "Hood_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 64
+        }
+      ]
+    },
+    {
+      "object": "Trunk",
+      "levels": [
+        {
+          "name": "Trunk",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "Trunk_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "Trunk_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 64
+        }
+      ]
+    },
+    {
       "object": "Door_FL",
       "levels": [
         {
           "name": "Door_FL",
           "level": 0,
-          "triangles": 106
+          "triangles": 394
         },
         {
           "name": "Door_FL_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FL_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -133,19 +177,19 @@
         {
           "name": "Door_FR",
           "level": 0,
-          "triangles": 106
+          "triangles": 394
         },
         {
           "name": "Door_FR_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FR_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -155,19 +199,19 @@
         {
           "name": "Door_RL",
           "level": 0,
-          "triangles": 106
+          "triangles": 394
         },
         {
           "name": "Door_RL_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_RL_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -177,19 +221,19 @@
         {
           "name": "Door_RR",
           "level": 0,
-          "triangles": 106
+          "triangles": 394
         },
         {
           "name": "Door_RR_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_RR_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -280,6 +324,28 @@
           "triangles": 100
         }
       ]
+    },
+    {
+      "object": "Frame",
+      "levels": [
+        {
+          "name": "Frame",
+          "level": 0,
+          "triangles": 2256
+        },
+        {
+          "name": "Frame_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1128
+        },
+        {
+          "name": "Frame_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 450
+        }
+      ]
     }
   ],
   "collision": {
@@ -296,6 +362,7 @@
     "M_VH_Taxi_NY_01_Interior",
     "M_VH_Taxi_NY_01_Livery",
     "M_VH_Taxi_NY_01_Paint",
+    "M_VH_Taxi_NY_01_Plate",
     "M_VH_Taxi_NY_01_Rim",
     "M_VH_Taxi_NY_01_RoofSign",
     "M_VH_Taxi_NY_01_Taillight",
@@ -311,7 +378,17 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q7xncivz/T_VH_Taxi_NY_01_Livery_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_sghqdaqp/T_VH_Taxi_NY_01_Livery_D.jpg"
+    },
+    {
+      "image": "T_VH_Taxi_NY_01_Plate_D",
+      "material": "M_VH_Taxi_NY_01_Plate",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_m2_lti6i/T_VH_Taxi_NY_01_Plate_D.jpg"
     },
     {
       "image": "T_VH_Taxi_NY_01_RoofSign_D",
@@ -321,13 +398,13 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_j_mui_mf/T_VH_Taxi_NY_01_RoofSign_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_sbm89u9s/T_VH_Taxi_NY_01_RoofSign_D.jpg"
     }
   ],
   "uv_overlap": {
     "Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.6974
+      "uv_coverage": 0.6956
     },
     "Cabin": {
       "overlap_fraction": 0.0,
@@ -339,11 +416,11 @@
     },
     "Hood": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4859
+      "uv_coverage": 0.522
     },
     "Trunk": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7116
+      "uv_coverage": 0.7634
     },
     "Bumper_F": {
       "overlap_fraction": 0.0,
@@ -373,33 +450,33 @@
   "texel_density": {
     "Door_FL": {
       "texture_px": 512,
-      "median_px_per_m": 317.7,
-      "p10_px_per_m": 317.7,
-      "p90_px_per_m": 377.8
+      "median_px_per_m": 424.3,
+      "p10_px_per_m": 419.1,
+      "p90_px_per_m": 424.9
     },
     "Door_FR": {
       "texture_px": 512,
-      "median_px_per_m": 317.7,
-      "p10_px_per_m": 317.7,
-      "p90_px_per_m": 377.8
+      "median_px_per_m": 424.3,
+      "p10_px_per_m": 419.1,
+      "p90_px_per_m": 424.9
     },
     "Door_RL": {
       "texture_px": 512,
-      "median_px_per_m": 366.8,
-      "p10_px_per_m": 308.4,
-      "p90_px_per_m": 366.8
+      "median_px_per_m": 353.1,
+      "p10_px_per_m": 322.4,
+      "p90_px_per_m": 354.0
     },
     "Door_RR": {
       "texture_px": 512,
-      "median_px_per_m": 366.8,
-      "p10_px_per_m": 308.4,
-      "p90_px_per_m": 366.8
+      "median_px_per_m": 353.1,
+      "p10_px_per_m": 323.9,
+      "p90_px_per_m": 354.0
     },
     "Frame": {
-      "texture_px": 256,
-      "median_px_per_m": 271.4,
-      "p10_px_per_m": 271.4,
-      "p90_px_per_m": 322.8
+      "texture_px": 512,
+      "median_px_per_m": 121.0,
+      "p10_px_per_m": 105.5,
+      "p90_px_per_m": 138.3
     }
   },
   "clipping": [],
@@ -502,7 +579,11 @@
     "Door_RR_LOD1",
     "Door_RR_LOD2",
     "Door_RR",
+    "Frame_LOD1",
+    "Frame_LOD2",
     "Frame",
+    "Hood_LOD1",
+    "Hood_LOD2",
     "Hood",
     "Interior_LOD1",
     "Interior_LOD2",
@@ -515,6 +596,8 @@
     "SOCKET_Seat_Passenger",
     "SOCKET_Taillight_L",
     "SOCKET_Taillight_R",
+    "Trunk_LOD1",
+    "Trunk_LOD2",
     "Trunk",
     "UCX_VH_Taxi_NY_01-convcolonly",
     "Wheel_FL_LOD1",
@@ -531,5 +614,5 @@
     "Wheel_RR",
     "VH_Taxi_NY_01"
   ],
-  "glb_bytes": 648008
+  "glb_bytes": 1211904
 }

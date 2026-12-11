@@ -249,8 +249,10 @@ def finish(ob, hp):
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
         flat = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(1.0) < math.radians(0.5)]
         bmesh.ops.beautify_fill(bm, faces=list({f for e in flat for f in e.link_faces}), edges=flat)
-        bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=bm.edges)
+        # v2 (T-ART-05): chaikin'd boolean cutters leave ~1e-5 m sliver faces; the gate flags area < 1e-10.
+        bmesh.ops.dissolve_degenerate(bm, dist=5e-5, edges=bm.edges)
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+        bmesh.ops.dissolve_degenerate(bm, dist=5e-5, edges=bm.edges)   # slivers the triangulation itself created
     bm.to_mesh(ob.data)
     bm.free()
     for p in ob.data.polygons:

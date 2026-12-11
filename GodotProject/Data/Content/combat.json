@@ -24,7 +24,8 @@
    "recoil_yaw": 0.6,
    "armor_penetration": 0.1,
    "asset": "WPN_Pistol_01",
-   "_scene_note": "the shipped WPN_Pistol_01.tres keeps PT_Pistol.tscn until the pistol .glb meets the gameplay node contract (Magazine as a direct child); see BERICHT_T-WPN-01"
+   "scene": "res://Assets/Weapons/WPN_Pistol_01/WPN_Pistol_01.glb",
+   "_scene_note": "T-WPN-02: shipped WPN_Pistol_01.tres now uses the real glb; runtime lookup is recursive (Magazine/Slide under WeaponRig), imported UCX collision is stripped in Weapon._apply_data"
   },
   "WPN_Revolver_01": {
    "class": "pistol",

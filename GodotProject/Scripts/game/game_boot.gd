@@ -15,6 +15,11 @@ extends Node
 ## game continues from it. "" = no saving. Start with `-- --new-game` to discard it.
 @export var save_slot := "autosave"
 
+## T-OW-02: set by StoryMissions when the open world hands over to this level ("" = normal boot).
+## On MISSION PASSED the world save gets `return_flag` in its story list and the game goes back.
+static var return_scene := ""
+static var return_flag := ""
+
 var level: Node
 var mission: MissionManager
 ## True when this boot continued from a checkpoint on disk instead of starting M01 fresh.
@@ -36,6 +41,8 @@ func _ready() -> void:
 		push_error("GameBoot: level has no MissionManager")
 		return
 	mission.save_slot = save_slot
+	if return_scene != "":
+		mission.mission_completed.connect(_back_to_world)
 	for i in start_delay_frames:
 		await get_tree().physics_frame
 	if sabotage():
@@ -49,3 +56,19 @@ func _ready() -> void:
 		return
 	if not mission.start():
 		push_error("GameBoot: MissionManager.start() failed")
+
+
+func _back_to_world(_m: MissionData, cash: int) -> void:
+	var d := SaveGame.read(WorldRoot.SAVE_SLOT)
+	if d.is_empty():
+		d = {"kind": "world_la", "cash": 0, "jobs": [], "story": []}
+	var story: Array = d.get("story", [])
+	if not story.has(return_flag):
+		story.append(return_flag)
+	d["story"] = story
+	d["cash"] = int(d.get("cash", 0)) + cash
+	SaveGame.write(WorldRoot.SAVE_SLOT, d)
+	var back := return_scene
+	return_scene = ""
+	await get_tree().create_timer(6.0).timeout
+	get_tree().change_scene_to_file(back)

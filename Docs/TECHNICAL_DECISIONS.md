@@ -316,3 +316,33 @@ view drawn from the scene's real AABBs.
 - **Rendering:** `terrain_splat.gdshader`, applied by MaterialPass.
 - **Collision:** a `HeightMapShape3D` built by `TerrainTile.setup()`, exact and cheap. The authored trimesh is only a coarse fallback inside the collision budget.
 - **LOD distances:** an object may override them with `uw_lod_distances_m`; terrain is seen from kilometres away.
+
+## TD-038 – Open world: generated street grid, 4 x 4 streamed cells, systems on the WorldRoot (Claude Code, 2026-11-30, T-OW-01) – PROPOSED
+- **Layout:** `Scripts/world/world_layout.gd` is the single source of the district geometry.
+  - 9 × 9 roads, 84 m pitch (LA kit: 14 m intersection + 5 × 14 m road pieces), 8 × 8 blocks.
+  - Zones: Crestmont (north), East Hollow (centre), Downtown (east), Harbor (south).
+  - Right-hand lanes at ±2.0 m, so kerb-side parking stays clear.
+  - Four-way signal cycle: 11 s green + 2 s amber per axis.
+  - The seeded builder `Scripts/tools/build_world_la.gd` writes three things:
+    - 16 cell scenes `Scenes/World/LA/Cell_x_z.tscn`, each 168 m, with streets, buildings, props, parking spots, kerb/ground collision and a baked navmesh;
+    - `Data/World/LA_EastHollow.json` (buildings, parking, anchors, side jobs) for runtime systems;
+    - the root `Scenes/World/LA_World.tscn`.
+- **Streets as data:** street pieces are MultiMeshes rebuilt at load from saved transforms (`street_batch.gd`). A headless build cannot author MultiMesh buffers: the saved instances came out empty and broke threaded loading.
+- **Streaming:** `WorldStreamer` keeps the 3 × 3 cells around the player and loads new ones with `ResourceLoader.load_threaded_request`, instantiating at most one cell per frame. Cells beyond Chebyshev 2 are unloaded.
+- **Parked cars:** spawned as real `Vehicle`s per cell, with the catalogue body and its wheel radius, as in the fleet test. They unload with the cell unless the player uses them.
+- **Systems:** these are children of `WorldRoot` and reach each other through it:
+  - `TrafficSystem` (real vehicle physics, lane follower, signals, forward ray fan);
+  - `PedestrianSystem` (T-AI-02 civilian brain on the cell navmesh, sidewalk loops);
+  - `WantedSystem` (0–5 stars; cruisers route over the grid; officers dismount);
+  - `SideJobManager`, `BarkSystem`, `WorldHUD` (minimap, cash, stars) and `PauseMenu`.
+  - Cash and side-job completion live in the save slot `world_la` (SaveGame, TD-035).
+- **Main scene:** stays `Game_M01.tscn` (TD-020) until the owner / Bot 1 agree. The proposal is to make `Scenes/UI/MainMenu.tscn` the main scene (Story / Free Roam / Continue / Settings / Quit) and point the export boot test at the menu.
+- **Limits, honestly:**
+  - Kit buildings repeat; per-instance wall/accent tints only soften this.
+  - No interiors, no LOD/HLOD beyond the asset LODs, no occlusion culling.
+  - Traffic does not change lanes and does not react to sirens.
+  - Police cannot shoot from cars.
+- **Addendum 2026-11-30 (T-OW-03):**
+  - **Mehrere Städte auf demselben Raster:** `WorldLayout.city` ("LA"/"NY") wählt Datenpfad, Zellordner und Zonen. `WorldRoot.city` setzt den Wert, bevor ein System liest. Der Builder baut die Stadt mit `UW_WORLD_CITY`.
+  - **Streaming:** Kit-Szenen bleiben für die Lebensdauer der Welt im Cache, und es ist immer nur eine Zelle im Ladevorgang. Zwei parallele Thread-Ladevorgänge derselben `.glb` schlugen mit „Parse Error: Failed“ fehl.
+  - **Kapitelwechsel:** Eine Story-Mission mit `next_scene` lädt nach dem Abschluss die nächste Welt (M05 → `NY_World.tscn`).

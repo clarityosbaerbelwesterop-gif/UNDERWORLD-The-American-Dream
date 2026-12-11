@@ -1,0 +1,170 @@
+# UNDERWORLD - Wasted / Busted (T-OW-09, M3 open-world core loop).
+# Outside story missions (those restart from their checkpoint, MissionManager) the open world needs
+# its own answer to death and arrest - before this, Jason simply stayed dead on the street.
+#   WASTED: Jason dies (on foot or in a car) -> slow motion, the picture drains of colour, big title,
+#           fade to black -> he walks out of the hospital, healed; hospital bill, wanted level cleared.
+#   BUSTED: 1-2 stars, on foot, slow (< 2.5 m/s) and an officer within 2.2 m for 1.6 s -> hands up,
+#           same sequence -> he leaves the police station; bail, wanted level cleared.
+# A side job in progress fails (SideJobManager fails it on death itself; busted fails it here).
+# Negative control (manual): UW_RESPAWN_SABOTAGE=1 -> nothing happens, Jason stays dead -> FAIL.
+class_name RespawnSystem
+extends Node
+
+signal wasted
+signal busted
+signal respawned(kind: String, at: Vector3, fee: int)
+
+const HOSPITAL_BILL := 100
+const BAIL := 250
+const ARREST_RADIUS := 2.2
+const ARREST_TIME := 1.6
+const ARREST_MAX_STARS := 2
+const ARREST_MAX_SPEED := 2.5
+const SLOWMO := 0.45            # x 3.4 s real = the 1.5 s death clip plays out in slow motion
+## Real-time seconds of slow motion and of each fade (vars: captures on slow renderers lengthen them).
+var slowmo_seconds := 3.4
+var fade_seconds := 0.6
+
+var busy := false
+var arrest_time := 0.0
+var last_kind := ""
+var _world: WorldRoot
+var _saved_sat := 1.0
+var _saved_adj := false
+
+static func sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_RESPAWN_SABOTAGE").strip_edges() == "1"
+
+## Hospital and police station exits: mid-block sidewalk in front of the anchor blocks (T-OW-01
+## anchors sit on the block corner, inside the building line - the player has to stand on the walk).
+static func hospital_pos() -> Vector3:
+	return WorldLayout.node_pos(2, 5) + Vector3(WorldLayout.ROAD_HALF + 2.0, 0.2, 20.0)
+
+static func police_pos() -> Vector3:
+	return WorldLayout.node_pos(5, 3) + Vector3(WorldLayout.ROAD_HALF + 2.0, 0.2, 20.0)
+
+var _last_shot_ms := -100000
+
+func _ready() -> void:
+	_world = WorldRoot.of(self)
+	await get_tree().process_frame
+	if _world != null and _world.player != null:
+		var wc := _world.player.get_node_or_null("WeaponController")
+		if wc != null and wc.has_signal("shot_fired"):
+			wc.shot_fired.connect(func(_s): _last_shot_ms = Time.get_ticks_msec())
+
+## Officers try to arrest (walk up, hold fire) while the suspect is on foot, not aiming and has
+## not fired for 5 s at 1-2 stars; otherwise they fight as before.
+func _set_arrest_mode(wanted: WantedSystem, on: bool) -> void:
+	for c in wanted.cops:
+		if is_instance_valid(c):
+			(c as NPCController).arrest_mode = on
+
+func _story_active() -> bool:
+	var st := _world.get_node_or_null("Story") as StoryMissions
+	return st != null and st.is_active()
+
+func _physics_process(delta: float) -> void:
+	if busy or sabotage() or _world == null or _world.player == null:
+		return
+	var p := _world.player
+	if _story_active():
+		arrest_time = 0.0
+		return
+	if p.is_dead():
+		_run("wasted")
+		return
+	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+	if wanted == null:
+		return
+	var low := wanted.stars >= 1 and wanted.stars <= ARREST_MAX_STARS
+	_set_arrest_mode(wanted, low and p.vehicle == null and not p.is_aiming
+		and Time.get_ticks_msec() - _last_shot_ms > 5000)
+	if not low or p.vehicle != null or p.get_planar_speed() > ARREST_MAX_SPEED:
+		arrest_time = maxf(arrest_time - delta * 2.0, 0.0)
+		return
+	var near := false
+	for c in wanted.cops:
+		if is_instance_valid(c) and not (c as NPCController).is_dead() \
+				and (c as Node3D).global_position.distance_to(p.global_position) < ARREST_RADIUS:
+			near = true
+			break
+	arrest_time = arrest_time + delta if near else maxf(arrest_time - delta * 2.0, 0.0)
+	if arrest_time >= ARREST_TIME:
+		_run("busted")
+
+func _run(kind: String) -> void:
+	busy = true
+	last_kind = kind
+	arrest_time = 0.0
+	var p := _world.player
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+	if kind == "busted":
+		p.input_enabled = false
+		p.velocity = Vector3.ZERO
+		if wanted != null:
+			wanted.set_level(0, "busted")     # the officers stand down: no more shots at a man with his hands up
+		busted.emit()
+	else:
+		wasted.emit()
+	if hud != null:
+		hud.show_title("WASTED" if kind == "wasted" else "BUSTED",
+			Color(0.78, 0.12, 0.10) if kind == "wasted" else Color(0.92, 0.92, 0.95))
+	_drain_colour(true)
+	Engine.time_scale = SLOWMO
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(slowmo_seconds * 1000.0):   # real time; re-read every frame
+		await get_tree().process_frame
+	if hud != null:
+		hud.fade_to(1.0, fade_seconds)
+	await get_tree().create_timer(fade_seconds, true, false, true).timeout
+	Engine.time_scale = 1.0
+	_drain_colour(false)
+	# --- behind the black: move, heal, settle the bill -------------------------------------------
+	var v := p.vehicle
+	if v != null and v.has_method("eject_driver"):
+		v.eject_driver()
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
+	if jobs != null and jobs.is_active():
+		jobs.fail("Busted." if kind == "busted" else "You died.")
+	var at := hospital_pos() if kind == "wasted" else police_pos()
+	p.global_position = at
+	p.velocity = Vector3.ZERO
+	var hp := p.get_node_or_null("Health") as DamageReceiver
+	if hp != null:
+		hp.reset()
+	p.revive()
+	if wanted != null:
+		wanted.set_level(0, kind)
+	var fee := mini(_world.cash, HOSPITAL_BILL if kind == "wasted" else BAIL)
+	if fee > 0:
+		_world.add_cash(-fee, "Hospital bill" if kind == "wasted" else "Bail")
+	else:
+		_world.save()
+	for i in 3:
+		await get_tree().physics_frame
+	if hud != null:
+		hud.hide_title()
+		hud.fade_to(0.0, fade_seconds)
+		hud.show_notice(("Hospital bill: $%d" if kind == "wasted" else "Bail: $%d") % fee, 3.0)
+	busy = false
+	respawned.emit(kind, at, fee)
+
+## The picture drains of colour while the title is up (Environment adjustments; LUT kept).
+func _drain_colour(on: bool) -> void:
+	var we := _world.get_node_or_null("Lighting/WorldEnvironment") as WorldEnvironment
+	if we == null or we.environment == null:
+		return
+	var env := we.environment
+	if on:
+		_saved_adj = env.adjustment_enabled
+		_saved_sat = env.adjustment_saturation
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 0.15
+	else:
+		env.adjustment_saturation = _saved_sat
+		env.adjustment_enabled = _saved_adj

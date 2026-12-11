@@ -1,6 +1,6 @@
 # Bericht T-PROP-02 – Hero-Bake für Requisiten (Pistolen-Methode auf 21 Props)
 
-**Stand:** 2026-12-11 · **Branch:** `claude/t-prop-02-hero-bake` · **Status:** WIP / zur Prüfung (Bot 1 merged).
+**Stand:** 2026-12-11 · **Branch:** `claude/t-prop-02-hero-bake` · **Status:** zur Prüfung (Bot 1 merged).
 Kein Asset ist damit PRODUCTION-READY: Das Quality-Gate verlangt eine unabhängige 0–5-Bewertung (≥ 4)
 und eine Phase-8-Aufnahme je Asset. Beides fehlt noch.
 

@@ -408,7 +408,24 @@ else
   grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_sabotage.log" | tail -16
 fi
 
-for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight Props/SM_Prop_GoldBar Props/SM_Prop_Vest_Heavy; do
+# Fresh fast-bake sweep for the remaining 16 of the 21 Hero-Bake props. Fast mode reduces map
+# resolution/samples only; every recipe, material/UV path, generated .blend, and release gate runs.
+UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_TrashCan,SM_LA_BusStop,SM_LA_Dumpster,SM_LA_PhoneBooth,SM_LA_NewspaperBox,SM_LA_ParkingMeter,SM_Prop_CashBundle,SM_Prop_Phone,SM_Prop_DrugBrick,SM_Prop_Duffel,SM_Prop_Barrel,SM_Prop_Pallet,SM_Prop_Toolbox,SM_Prop_Workbench,SM_Prop_Vest_Light,SM_Prop_Helmet_Tactical > "$T/logs/props_build_rest.log" 2>&1
+expect_rc "uwp build-props (remaining sixteen Hero-Bake assets)" 0 $? "$T/logs/props_build_rest.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_rest.log")" = "16" ] \
+  && ok "hero bake ran for the remaining sixteen props" || bad "hero bake did not run for every remaining prop"
+asset_count="$(find "$T/proprepo/Blender/Source" -type f -name '*.blend' | wc -l)"
+[ "$asset_count" -eq 21 ] && ok "fresh scratch build contains all 21 Hero-Bake source assets" || bad "fresh scratch build contains $asset_count .blend assets (expected 21)"
+
+HERO_GATE_ASSETS=(
+  Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight
+  Environment/LA/SM_LA_TrashCan Environment/LA/SM_LA_BusStop Environment/LA/SM_LA_Dumpster
+  Environment/LA/SM_LA_PhoneBooth Environment/LA/SM_LA_NewspaperBox Environment/LA/SM_LA_ParkingMeter
+  Props/SM_Prop_CashBundle Props/SM_Prop_Phone Props/SM_Prop_GoldBar Props/SM_Prop_DrugBrick
+  Props/SM_Prop_Duffel Props/SM_Prop_Barrel Props/SM_Prop_Pallet Props/SM_Prop_Toolbox
+  Props/SM_Prop_Workbench Props/SM_Prop_Vest_Light Props/SM_Prop_Vest_Heavy Props/SM_Prop_Helmet_Tactical
+)
+for a in "${HERO_GATE_ASSETS[@]}"; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
   expect_rc "generated $n passes the release gate (LODs, collision, POT textures, UVs)" 0 "$rc" "$T/logs/props_gate_$n.log"

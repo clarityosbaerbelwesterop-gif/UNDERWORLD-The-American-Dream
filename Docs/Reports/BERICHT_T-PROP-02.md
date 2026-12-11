@@ -54,26 +54,28 @@ Damit sind **20/21 alte Sidecars PASS und 1/21 FAIL**. Der Gold-Bar-Fehler bleib
 - **PASS:** Python-Bytecode-Kompilierung der geänderten Pipeline-Module.
 - **FAIL in GitHub-CI:** Run `48811908233` auf Commit `8d1661a` verwendete Blender 5.2.4, Godot 4.7.2 und LFS erfolgreich, bestand den Pipeline-Smoke-Test, scheiterte aber am frisch gebauten Gold Bar: `UV_OVERLAP` **70,56 % > 35 %**.
 - Die Diagnose des echten Hero-Bake-`.blend` lokalisierte den Fehler: Bake-Slot 0 (`M_SM_Prop_GoldBar`) = **0,26 %** Overlap; Keep-Label-Slot 1 (`M_Prop_Prop_GoldBar_Labels`) = **100 %**, 12 Dreiecke. Das alte Rezept legte sechs dünne Boxflächen auf dasselbe Label-Atlas-Rechteck. Die material-scoped Messung arbeitet erwartungsgemäß; das Label-Stacking innerhalb desselben Slots ist der Gate-Fehler.
-- Lokaler Rezeptfix: dünne Stempel-Backing-Box aus dem gebackenen Gold-Material, nur eine erhöhte Top-Quad-Fläche mit Labeltextur. Dazu prüft `inspect_prop_uv.py` jetzt den **tatsächlich gebackenen** Gold Bar (Slots/Overlap, quadratische Bake-Maps, 4:1 Stempel-UV- und Label-Texelverhältnis) und bietet einen Slot-Merge-Negativtest. Diese Änderungen sind noch nicht durch Blender/CI gelaufen.
+- Rezeptfix in `e932ad9`: dünne Stempel-Backing-Box aus gebackenem Gold-Material, nur eine erhöhte Top-Quad-Fläche mit Labeltextur. `inspect_prop_uv.py` prüft den **tatsächlich gebackenen** Gold Bar (Slots/Overlap, quadratische Bake-Maps, 4:1 Stempel-UV- und Label-Texelverhältnis) und hat einen absichtlichen Slot-Merge als Negativkontrolle.
+- **PASS in GitHub-CI:** Run `48815361621` auf `e932ad9` meldet den gesamten `Tests/run_all.sh`-Merge-Gate erfolgreich. Damit bestanden der frische Gold-Bar-Build und -Gate, die asset-spezifischen UV-/Aspect-Assertions samt Sabotage, GLB-Prüfungen, Linux-Export/Boot und Forward-Plus-Review-Shots. Das CI-Artefakt `ci-137` wurde gelistet, aber Download scheiterte mit EOF am Actions-Blob-Host; automatisierte Render wurden deshalb nicht visuell abgenommen.
 - Der frühere ungebakete `test_goldbar_uv_aspect.py`-Test maß für `correct_aspect=True` Overlap **0,0000** und reproduzierte weder das Gate-Problem noch einen Aspect-Fehler; er wurde gelöscht. Er wird nicht als bestandenes Regressionsevidenz gewertet.
+- Nach diesem grünen Lauf wurde `run_tests.sh` lokal erweitert: zusätzliches Fast-Bake für die übrigen 16 Props plus frische Gates für alle 21. Dieser neue All-21-Test ist noch nicht ausgeführt; Fast-Bake (256²) belegt keinen finalen Produktions-Bake.
 - Run `48805173656` hatte zusätzlich die fehlerhafte alte Regression/Sabotage; er ist durch die nachfolgenden Messungen überholt. Der Rohlog-/Artefakt-Download scheiterte am nicht erreichbaren Actions-Blob-Host.
 - **NICHT VERIFIZIERT:** alle 21 frischen Prop-Gates, eine vollständige Bake-/Exporttabelle und visuelle Prüfung der Prop-Captures.
 - **BLOCKIERT lokal:** `./Tests/run_all.sh` wurde gestartet und im Toolchain-Preflight abgebrochen, bevor Tests starten konnten: Blender fehlt unter `/workspace/tools/blender/blender`; außerdem fehlt ein Python mit `numpy + scipy + soundfile`.
-- Es gibt weiterhin kein `RUN_ALL: PASS`; die Suiten nach dem Pipeline-Tooltest sind nicht als bestanden belegt. Die CI-Diagnose lief auf dem vorherigen Commit; der neue Rezeptfix und die asset-spezifische Regression warten auf einen frischen Lauf.
+- `Tests/run_all.sh` meldete in CI `48815361621` erfolgreich; der lokale Start bleibt wegen fehlender Blender-/Python-Toolchain blockiert. Der CI-Lauf frischte die fünf repräsentativen Hero-Props auf, aber noch nicht alle 21. Der neue All-21-Fast-Bake-/Gate-Sweep und eine menschliche Sichtprüfung der Captures sind offen.
 
 ## Assets und visuelle Prüfung
 
 - Im Arbeitsbaum wurden keine `.blend`-, `.glb`- oder Bilddateien geändert. GitHub-CI hat temporäre Test-Builds der repräsentativen Props in seinem Scratch-Verzeichnis erzeugt; sie wurden nicht übernommen oder als Assets committed.
-- Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. Die CI konnte ihre LFS-Assets wiederherstellen, hat den Gold-Bar-Test aber nicht bestanden.
+- Die Gold-Bar-`.blend`-, `.glb`- und Preview-Dateien im WIP-Commit sind Git-LFS-Pointer. Git LFS ist lokal nicht verfügbar; die tatsächlichen WIP-Quelldaten konnten hier nicht gelesen werden. CI konnte LFS wiederherstellen und den Generator frisch in einem Scratch-Repo ausführen; der gefixte repräsentative Gold-Bar-Export bestand in `48815361621`.
 - Ein aktuelles Prop-Vorher/Nachher-Capture und `Docs/Reports/renders_prop02/before_after.jpg` sind **nicht verifiziert**. Kein Prop-Render wurde von mir angesehen oder visuell abgenommen.
 - Keine GPU-Abnahme. Ich habe keine Prop-Captures angesehen; GPU-Leistung wurde nicht gemessen.
 
 ## Offen vor Review
 
 1. Kompatible Blender-5.2.4-Toolchain, erforderliche Python-Pakete und erreichbare LFS-Assets bereitstellen.
-2. Den neuen Test am hero-gebaketen Gold Bar plus absichtlichem Slot-Merge-Sabotage-Lauf in CI ausführen; Normalfall muss bestehen, Negativkontrolle muss am UV-Overlap-Gate scheitern. Quadrat-/4:1-Aspect-Assertions müssen ebenfalls bestehen.
-3. Die fünf repräsentativen Prop-Builds einschließlich GLB-Materialzuordnung ausführen; danach alle 21 Props frisch bauen und einzeln durch das Gate führen. Falls Gold Bar oder weitere Slots/UVs scheitern, die Ursache korrigieren.
-4. Vollständiges `Tests/run_all.sh` in einem **frischen Worktree** ausführen und `RUN_ALL: PASS` belegen.
+2. Den erweiterten All-21-Fast-Bake-/Gate-Sweep in CI ausführen. Dieser Lauf testet alle Rezepte/UV-Pfade und Gates bei 256², ist aber kein finaler Qualitäts-Bake.
+3. Danach alle 21 Props mit der Produktionskonfiguration frisch bauen und einzeln gaten; Gate-Fehler beheben und echte Bake-/Exportdaten sichern.
+4. Vollständiges `Tests/run_all.sh` nach der All-21-Erweiterung erneut in CI ausführen und Pass belegen; ein vorheriger Stand (`48815361621`) war grün.
 5. Vorher/Nachher-Renders erzeugen und ansehen; anschließend Bericht, echte Bake-/Exportdaten, Renderkontaktblatt sowie `TASK_BOARD.md` und `DEVELOPMENT_LOG.md` aktualisieren.
 6. Unabhängige Kunstbewertung und Phase-8-Aufnahmen bleiben separat offen. Bis dahin bleiben alle Hero-Assets WIP/REJECT; kein `PRODUCTION-READY`-Status.
 

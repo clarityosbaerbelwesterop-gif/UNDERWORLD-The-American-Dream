@@ -70,78 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_PaperBrown",
-    "M_Prop_TapeTan"
+    "M_SM_Prop_DrugBrick"
   ],
   "textures": [
     {
-      "image": "T_Prop_PaperBrown_D",
-      "material": "M_Prop_PaperBrown",
+      "image": "T_SM_Prop_DrugBrick_D",
+      "material": "M_SM_Prop_DrugBrick",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3dvjxrup/T_Prop_PaperBrown_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_ju7otl82/T_SM_Prop_DrugBrick_D.jpg"
     },
     {
-      "image": "T_Prop_PaperBrown_ORM",
-      "material": "M_Prop_PaperBrown",
+      "image": "T_SM_Prop_DrugBrick_ORM",
+      "material": "M_SM_Prop_DrugBrick",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_z9xq9kys/T_Prop_PaperBrown_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_m_n3jccz/T_SM_Prop_DrugBrick_ORM.jpg"
     },
     {
-      "image": "T_Prop_PaperBrown_N",
-      "material": "M_Prop_PaperBrown",
+      "image": "T_SM_Prop_DrugBrick_N",
+      "material": "M_SM_Prop_DrugBrick",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ythki8mn/T_Prop_PaperBrown_N.jpg"
-    },
-    {
-      "image": "T_Prop_TapeTan_D",
-      "material": "M_Prop_TapeTan",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_lad_09on/T_Prop_TapeTan_D.jpg"
-    },
-    {
-      "image": "T_Prop_TapeTan_ORM",
-      "material": "M_Prop_TapeTan",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ski3ji6a/T_Prop_TapeTan_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_TapeTan_N",
-      "material": "M_Prop_TapeTan",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8ftglh05/T_Prop_TapeTan_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_vja3w5r6/T_SM_Prop_DrugBrick_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_DrugBrick_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7184
+    }
+  },
   "texel_density": {
     "SM_Prop_DrugBrick_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 430.5,
-      "p10_px_per_m": 389.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 1427.4,
+      "p10_px_per_m": 1427.4,
+      "p90_px_per_m": 1427.4
     }
   },
   "clipping": [],
@@ -157,5 +131,5 @@
     "UCX_SM_Prop_DrugBrick_00-convcolonly",
     "SM_Prop_DrugBrick"
   ],
-  "glb_bytes": 113164
+  "glb_bytes": 694884
 }

@@ -72,10 +72,7 @@
   },
   "materials": [
     "M_Prop_LA_Dumpster_Labels",
-    "M_Prop_MetalDark",
-    "M_Prop_MetalGreen",
-    "M_Prop_PlasticBlack",
-    "M_Prop_Rubber"
+    "M_SM_LA_Dumpster"
   ],
   "textures": [
     {
@@ -86,136 +83,51 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8hu1nzgi/T_Prop_LA_Dumpster_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_4j51ohfy/T_Prop_LA_Dumpster_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Dumpster_D",
+      "material": "M_SM_LA_Dumpster",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qbbzlu38/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_xjzssizb/T_SM_LA_Dumpster_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Dumpster_ORM",
+      "material": "M_SM_LA_Dumpster",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6dr0vy9o/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_cs9ur2fv/T_SM_LA_Dumpster_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Dumpster_N",
+      "material": "M_SM_LA_Dumpster",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_br0tzib_/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGreen_D",
-      "material": "M_Prop_MetalGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hw_ro80y/T_Prop_MetalGreen_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGreen_ORM",
-      "material": "M_Prop_MetalGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vth7u_ra/T_Prop_MetalGreen_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGreen_N",
-      "material": "M_Prop_MetalGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ft6ltob7/T_Prop_MetalGreen_N.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_D",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v_ogdwch/T_Prop_PlasticBlack_D.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_ORM",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_0ysba5wd/T_Prop_PlasticBlack_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_N",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_b2yi8qv9/T_Prop_PlasticBlack_N.jpg"
-    },
-    {
-      "image": "T_Prop_Rubber_D",
-      "material": "M_Prop_Rubber",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7o164h2_/T_Prop_Rubber_D.jpg"
-    },
-    {
-      "image": "T_Prop_Rubber_ORM",
-      "material": "M_Prop_Rubber",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5wz7j0_w/T_Prop_Rubber_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Rubber_N",
-      "material": "M_Prop_Rubber",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nxgldo5q/T_Prop_Rubber_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_fy6yxkx4/T_SM_LA_Dumpster_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_Dumpster_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.9539
+    }
+  },
   "texel_density": {
     "SM_LA_Dumpster_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 511.5,
-      "p10_px_per_m": 287.0,
-      "p90_px_per_m": 853.3
+      "texture_px": 1024,
+      "median_px_per_m": 208.9,
+      "p10_px_per_m": 208.9,
+      "p90_px_per_m": 208.9
     }
   },
   "clipping": [],
@@ -231,5 +143,5 @@
     "UCX_SM_LA_Dumpster_00-convcolonly",
     "SM_LA_Dumpster"
   ],
-  "glb_bytes": 556576
+  "glb_bytes": 1149208
 }

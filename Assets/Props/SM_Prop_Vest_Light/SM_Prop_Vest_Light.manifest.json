@@ -70,40 +70,10 @@
     ]
   },
   "materials": [
-    "M_Prop_Ballistic",
-    "M_Prop_Prop_Vest_Light_Labels"
+    "M_Prop_Prop_Vest_Light_Labels",
+    "M_SM_Prop_Vest_Light"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Ballistic_D",
-      "material": "M_Prop_Ballistic",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_xj21jcf_/T_Prop_Ballistic_D.jpg"
-    },
-    {
-      "image": "T_Prop_Ballistic_ORM",
-      "material": "M_Prop_Ballistic",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_k_ducsli/T_Prop_Ballistic_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Ballistic_N",
-      "material": "M_Prop_Ballistic",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_cwomgc7l/T_Prop_Ballistic_N.jpg"
-    },
     {
       "image": "T_Prop_Prop_Vest_Light_Labels_D",
       "material": "M_Prop_Prop_Vest_Light_Labels",
@@ -112,16 +82,51 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__o4uuzbt/T_Prop_Prop_Vest_Light_Labels_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_wny3gh2f/T_Prop_Prop_Vest_Light_Labels_D.jpg"
+    },
+    {
+      "image": "T_SM_Prop_Vest_Light_D",
+      "material": "M_SM_Prop_Vest_Light",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_2wu2vwh3/T_SM_Prop_Vest_Light_D.jpg"
+    },
+    {
+      "image": "T_SM_Prop_Vest_Light_ORM",
+      "material": "M_SM_Prop_Vest_Light",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_z0yd7er_/T_SM_Prop_Vest_Light_ORM.jpg"
+    },
+    {
+      "image": "T_SM_Prop_Vest_Light_N",
+      "material": "M_SM_Prop_Vest_Light",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_d_sg1thz/T_SM_Prop_Vest_Light_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_Vest_Light_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7269
+    }
+  },
   "texel_density": {
     "SM_Prop_Vest_Light_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 1417.8,
-      "p10_px_per_m": 559.2,
-      "p90_px_per_m": 2047.9
+      "texture_px": 1024,
+      "median_px_per_m": 853.6,
+      "p10_px_per_m": 848.0,
+      "p90_px_per_m": 860.8
     }
   },
   "clipping": [],
@@ -137,5 +142,5 @@
     "UCX_SM_Prop_Vest_Light_00-convcolonly",
     "SM_Prop_Vest_Light"
   ],
-  "glb_bytes": 245884
+  "glb_bytes": 1766520
 }

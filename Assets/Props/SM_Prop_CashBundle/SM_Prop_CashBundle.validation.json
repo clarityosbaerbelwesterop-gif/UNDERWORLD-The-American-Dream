@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:31:18+00:00",
+  "timestamp": "2026-12-11T07:04:42+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.glb",
-      "bytes": 56428
+      "bytes": 387160
     },
     "preview": "Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle_preview.png",
     "manifest": "Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.manifest.json",
@@ -74,7 +74,8 @@
             ]
           },
           "SM_Prop_CashBundle_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -84,14 +85,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_Prop_CashBundle_Labels"
+          "M_SM_Prop_CashBundle"
         ],
-        "images": 1,
+        "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 56428
+        "bytes": 387160
       },
       "reimport_objects": [
         "SM_Prop_CashBundle",
@@ -120,7 +121,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.49,
+  "seconds": 1.47,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -279,6 +279,8 @@ class Prop:
             b.inputs["Emission Strength"].default_value = strength
         else:
             m = self._pbr_material(key)
+            if key.startswith("paint_") and not key.startswith("paint_road"):
+                m["uw_wear"] = "chip"        # T-PROP-02: paint over steel chips to bare metal on edges
         self.mats.append(m)
         self.mat_index[key] = len(self.mats) - 1
         return self.mat_index[key]
@@ -591,6 +593,7 @@ class Prop:
         self.mats[self.mat_index["__labels__"]] = new
         bpy.data.materials.remove(m)
         new.name = name
+        new["uw_keep"] = 1          # T-PROP-02: text stays a crisp label material, never baked into the atlas
         return rects
 
     # ---------------------------------------------------------------- finish
@@ -616,6 +619,10 @@ class Prop:
             if not bm.faces:
                 bm.free()
                 continue
+            # bm.faces.new() leaves face normals at (0,0,0) in Blender 5.2: labels / quads would get
+            # collapsed fit-UVs (text gone) and world UVs projected along X. Recompute from winding
+            # (no flipping, unlike recalc_face_normals) before any UV is assigned (T-PROP-02).
+            bm.normal_update()
             uv0 = bm.loops.layers.uv.new("UVMap")
             for f in bm.faces:
                 if f[uvl] == 1:

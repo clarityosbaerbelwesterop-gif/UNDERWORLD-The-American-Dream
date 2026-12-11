@@ -70,40 +70,10 @@
     ]
   },
   "materials": [
-    "M_Prop_Gold",
-    "M_Prop_Prop_GoldBar_Labels"
+    "M_Prop_Prop_GoldBar_Labels",
+    "M_SM_Prop_GoldBar"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Gold_D",
-      "material": "M_Prop_Gold",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7dso_7hy/T_Prop_Gold_D.jpg"
-    },
-    {
-      "image": "T_Prop_Gold_ORM",
-      "material": "M_Prop_Gold",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_a53euwij/T_Prop_Gold_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Gold_N",
-      "material": "M_Prop_Gold",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex__k5gj1pe/T_Prop_Gold_N.jpg"
-    },
     {
       "image": "T_Prop_Prop_GoldBar_Labels_D",
       "material": "M_Prop_Prop_GoldBar_Labels",
@@ -112,16 +82,51 @@
         64
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7aeqoxpp/T_Prop_Prop_GoldBar_Labels_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_rcw85wp8/T_Prop_Prop_GoldBar_Labels_D.jpg"
+    },
+    {
+      "image": "T_SM_Prop_GoldBar_D",
+      "material": "M_SM_Prop_GoldBar",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_eascokkh/T_SM_Prop_GoldBar_D.jpg"
+    },
+    {
+      "image": "T_SM_Prop_GoldBar_ORM",
+      "material": "M_SM_Prop_GoldBar",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_nibebmvn/T_SM_Prop_GoldBar_ORM.jpg"
+    },
+    {
+      "image": "T_SM_Prop_GoldBar_N",
+      "material": "M_SM_Prop_GoldBar",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_nemlpq0b/T_SM_Prop_GoldBar_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_GoldBar_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0009
+    }
+  },
   "texel_density": {
     "SM_Prop_GoldBar_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 498.7,
-      "p10_px_per_m": 387.3,
-      "p90_px_per_m": 1058.3
+      "texture_px": 1024,
+      "median_px_per_m": 185.4,
+      "p10_px_per_m": 185.0,
+      "p90_px_per_m": 185.6
     }
   },
   "clipping": [],
@@ -137,5 +142,5 @@
     "UCX_SM_Prop_GoldBar_00-convcolonly",
     "SM_Prop_GoldBar"
   ],
-  "glb_bytes": 69908
+  "glb_bytes": 95812
 }

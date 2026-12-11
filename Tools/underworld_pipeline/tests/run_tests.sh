@@ -367,8 +367,12 @@ for i in ids:
 print(len(ids), "sets")
 PYEOF
 mkdir -p "$T/proprepo"
-UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
+# T-PROP-02: these three are hero-baked; UWP_HERO_FAST=1 (256 px, 4 AO samples) runs the same code
+# path in seconds instead of minutes - the committed assets are baked at full size.
+UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
 expect_rc "uwp build-props (hydrant, street sign with label atlas, plate carrier)" 0 $? "$T/logs/props_build.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build.log")" = "3" ] \
+  && ok "hero bake ran for all three props (one D/N/ORM material each)" || bad "hero bake did not run for every prop"
 for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Props/SM_Prop_Vest_Heavy; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
@@ -392,6 +396,17 @@ grep -q '"A_WPN_Rifle_01_Reload"' "$T/out/wpn/WPN_Rifle_01/WPN_Rifle_01.manifest
   && ok "rifle manifest has SOCKET_Muzzle + A_WPN_Rifle_01_Reload" || bad "rifle manifest misses socket/clip"
 grep -q "T_Prop_LA_StreetSign_Labels_D" "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.manifest.json" 2>/dev/null \
   && ok "street sign labels packed into one atlas texture" || bad "label atlas missing in SM_LA_StreetSign manifest"
+# T-PROP-02: the label material survives the hero bake as its own slot WITH faces (the bake once reset
+# every face to slot 0 - the slot stayed, the text vanished). Count faces per material in the glb.
+python3 - "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.glb" <<'PYEOF' && ok "street sign: baked material + label material both carry faces after the hero bake" || bad "street sign label lost its faces in the hero bake"
+import json, struct, sys
+d = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", d, 12)[0]
+g = json.loads(d[20:20 + n])
+used = {g["materials"][p["material"]]["name"] for m in g["meshes"] for p in m["primitives"] if "material" in p}
+print("materials with faces:", sorted(used))
+sys.exit(0 if any("Labels" in u for u in used) and any(u.startswith("M_SM_LA_StreetSign") for u in used) else 1)
+PYEOF
 # Negative: no texture cache -> loud failure, never silent grey materials.
 UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant > "$T/logs/props_nocache.log" 2>&1
 rc=$?

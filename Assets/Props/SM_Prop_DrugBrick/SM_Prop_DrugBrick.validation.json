@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:31:17+00:00",
+  "timestamp": "2026-12-11T07:04:47+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_DrugBrick/SM_Prop_DrugBrick.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_DrugBrick/SM_Prop_DrugBrick.glb",
-      "bytes": 113164
+      "bytes": 694884
     },
     "preview": "Assets/Props/SM_Prop_DrugBrick/SM_Prop_DrugBrick_preview.png",
     "manifest": "Assets/Props/SM_Prop_DrugBrick/SM_Prop_DrugBrick.manifest.json",
@@ -74,7 +74,8 @@
             ]
           },
           "SM_Prop_DrugBrick_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -84,15 +85,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_PaperBrown",
-          "M_Prop_TapeTan"
+          "M_SM_Prop_DrugBrick"
         ],
-        "images": 6,
+        "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 113164
+        "bytes": 694884
       },
       "reimport_objects": [
         "SM_Prop_DrugBrick",
@@ -121,7 +121,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.56,
+  "seconds": 1.43,
   "exit_code": 0,
   "result": "PASS"
 }

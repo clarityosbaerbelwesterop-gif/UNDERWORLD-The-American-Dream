@@ -72,9 +72,7 @@
   },
   "materials": [
     "M_Prop_LA_StreetSign_Labels",
-    "M_Prop_MetalGalv",
-    "M_Prop_PaintGreen",
-    "M_Prop_PaintWhite"
+    "M_SM_LA_StreetSign"
   ],
   "textures": [
     {
@@ -85,106 +83,51 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_k30fbdo0/T_Prop_LA_StreetSign_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex__g5_gaqc/T_Prop_LA_StreetSign_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_D",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_StreetSign_D",
+      "material": "M_SM_LA_StreetSign",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5jbqoalc/T_Prop_MetalGalv_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_vzt4bn3e/T_SM_LA_StreetSign_D.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_ORM",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_StreetSign_ORM",
+      "material": "M_SM_LA_StreetSign",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__53q_4gx/T_Prop_MetalGalv_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_l9vveekv/T_SM_LA_StreetSign_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_N",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_StreetSign_N",
+      "material": "M_SM_LA_StreetSign",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_427qinwf/T_Prop_MetalGalv_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_D",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_pg1r83vq/T_Prop_PaintGreen_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_ORM",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_xyp6g0bf/T_Prop_PaintGreen_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_N",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_y_atub5p/T_Prop_PaintGreen_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_D",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_62ktty5j/T_Prop_PaintWhite_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_ORM",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cy81bf1w/T_Prop_PaintWhite_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_N",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_d8aecb62/T_Prop_PaintWhite_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_thrk385l/T_SM_LA_StreetSign_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_StreetSign_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.4256
+    }
+  },
   "texel_density": {
     "SM_LA_StreetSign_Mesh": {
       "texture_px": 1024,
-      "median_px_per_m": 861.1,
-      "p10_px_per_m": 778.1,
-      "p90_px_per_m": 1024.0
+      "median_px_per_m": 318.1,
+      "p10_px_per_m": 318.1,
+      "p90_px_per_m": 318.1
     }
   },
   "clipping": [],
@@ -200,5 +143,5 @@
     "UCX_SM_LA_StreetSign_00-convcolonly",
     "SM_LA_StreetSign"
   ],
-  "glb_bytes": 783060
+  "glb_bytes": 797992
 }

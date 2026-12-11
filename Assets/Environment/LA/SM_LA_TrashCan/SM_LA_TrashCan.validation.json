@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:28:11+00:00",
+  "timestamp": "2026-12-11T07:05:53+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_TrashCan/SM_LA_TrashCan.blend",
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_TrashCan/SM_LA_TrashCan.glb",
-      "bytes": 551484
+      "bytes": 2112376
     },
     "preview": "Assets/Environment/LA/SM_LA_TrashCan/SM_LA_TrashCan_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_TrashCan/SM_LA_TrashCan.manifest.json",
@@ -75,7 +75,8 @@
             ]
           },
           "SM_LA_TrashCan_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -85,16 +86,15 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_PaintGreen",
-          "M_Prop_MetalDark",
+          "M_SM_LA_TrashCan",
           "M_Prop_LA_TrashCan_Labels"
         ],
-        "images": 7,
+        "images": 4,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 551484
+        "bytes": 2112376
       },
       "reimport_objects": [
         "SM_LA_TrashCan",
@@ -129,7 +129,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.66,
+  "seconds": 1.51,
   "exit_code": 0,
   "result": "PASS"
 }

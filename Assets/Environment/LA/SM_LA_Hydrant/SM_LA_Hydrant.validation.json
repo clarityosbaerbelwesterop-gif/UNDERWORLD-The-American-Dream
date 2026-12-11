@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:28:10+00:00",
+  "timestamp": "2026-12-11T07:04:34+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Hydrant/SM_LA_Hydrant.blend",
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Hydrant/SM_LA_Hydrant.glb",
-      "bytes": 536780
+      "bytes": 1786184
     },
     "preview": "Assets/Environment/LA/SM_LA_Hydrant/SM_LA_Hydrant_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Hydrant/SM_LA_Hydrant.manifest.json",
@@ -75,7 +75,8 @@
             ]
           },
           "SM_LA_Hydrant_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -85,15 +86,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_PaintYellow",
-          "M_Prop_MetalDark"
+          "M_SM_LA_Hydrant"
         ],
-        "images": 6,
+        "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 536780
+        "bytes": 1786184
       },
       "reimport_objects": [
         "SM_LA_Hydrant",
@@ -122,7 +122,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.5,
+  "seconds": 1.74,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:29:52+00:00",
+  "timestamp": "2026-12-11T07:04:49+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Duffel/SM_Prop_Duffel.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Duffel/SM_Prop_Duffel.glb",
-      "bytes": 838452
+      "bytes": 1880192
     },
     "preview": "Assets/Props/SM_Prop_Duffel/SM_Prop_Duffel_preview.png",
     "manifest": "Assets/Props/SM_Prop_Duffel/SM_Prop_Duffel.manifest.json",
@@ -74,7 +74,8 @@
             ]
           },
           "SM_Prop_Duffel_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -84,16 +85,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_Canvas",
-          "M_Prop_Leather",
-          "M_Prop_MetalDark"
+          "M_SM_Prop_Duffel"
         ],
-        "images": 9,
+        "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 838452
+        "bytes": 1880192
       },
       "reimport_objects": [
         "SM_Prop_Duffel",
@@ -122,7 +121,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.69,
+  "seconds": 1.49,
   "exit_code": 0,
   "result": "PASS"
 }

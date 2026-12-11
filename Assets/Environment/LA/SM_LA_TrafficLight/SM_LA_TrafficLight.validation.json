@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:29:51+00:00",
+  "timestamp": "2026-12-11T07:05:51+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_TrafficLight/SM_LA_TrafficLight.blend",
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_TrafficLight/SM_LA_TrafficLight.glb",
-      "bytes": 1091856
+      "bytes": 1727944
     },
     "preview": "Assets/Environment/LA/SM_LA_TrafficLight/SM_LA_TrafficLight_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_TrafficLight/SM_LA_TrafficLight.manifest.json",
@@ -75,7 +75,8 @@
             ]
           },
           "SM_LA_TrafficLight_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -85,21 +86,18 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_Concrete",
-          "M_Prop_MetalGalv",
-          "M_Prop_PaintYellow",
+          "M_SM_LA_TrafficLight",
           "M_Prop_SignalRed",
-          "M_Prop_PaintBlack",
           "M_Prop_SignalAmber",
           "M_Prop_SignalGreen",
           "M_Prop_LA_TrafficLight_Labels"
         ],
-        "images": 13,
+        "images": 4,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1091856
+        "bytes": 1727944
       },
       "reimport_objects": [
         "SM_LA_TrafficLight",
@@ -134,7 +132,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.62,
+  "seconds": 1.22,
   "exit_code": 0,
   "result": "PASS"
 }

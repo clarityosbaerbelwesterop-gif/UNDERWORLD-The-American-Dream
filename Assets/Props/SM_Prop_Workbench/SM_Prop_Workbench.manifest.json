@@ -70,171 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_Chrome",
-    "M_Prop_MetalDark",
-    "M_Prop_PaintBlue",
-    "M_Prop_Plywood",
-    "M_Prop_Wood"
+    "M_SM_Prop_Workbench"
   ],
   "textures": [
     {
-      "image": "T_Prop_Chrome_D",
-      "material": "M_Prop_Chrome",
+      "image": "T_SM_Prop_Workbench_D",
+      "material": "M_SM_Prop_Workbench",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_c86789jh/T_Prop_Chrome_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_29zj41mr/T_SM_Prop_Workbench_D.jpg"
     },
     {
-      "image": "T_Prop_Chrome_ORM",
-      "material": "M_Prop_Chrome",
+      "image": "T_SM_Prop_Workbench_ORM",
+      "material": "M_SM_Prop_Workbench",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_wescu67z/T_Prop_Chrome_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_6aqdp355/T_SM_Prop_Workbench_ORM.jpg"
     },
     {
-      "image": "T_Prop_Chrome_N",
-      "material": "M_Prop_Chrome",
+      "image": "T_SM_Prop_Workbench_N",
+      "material": "M_SM_Prop_Workbench",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_kylun9ed/T_Prop_Chrome_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_tnnahcxb/T_Prop_MetalDark_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_23nv2nqw/T_Prop_MetalDark_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_67r_1xgw/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlue_D",
-      "material": "M_Prop_PaintBlue",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_541pd4xs/T_Prop_PaintBlue_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlue_ORM",
-      "material": "M_Prop_PaintBlue",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_bbs3uod2/T_Prop_PaintBlue_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlue_N",
-      "material": "M_Prop_PaintBlue",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_dp75ln_f/T_Prop_PaintBlue_N.jpg"
-    },
-    {
-      "image": "T_Prop_Plywood_D",
-      "material": "M_Prop_Plywood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_r5e506bp/T_Prop_Plywood_D.jpg"
-    },
-    {
-      "image": "T_Prop_Plywood_ORM",
-      "material": "M_Prop_Plywood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_66f6ge_0/T_Prop_Plywood_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Plywood_N",
-      "material": "M_Prop_Plywood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_4coc5ill/T_Prop_Plywood_N.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_D",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7lh8bpoc/T_Prop_Wood_D.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_ORM",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_co_1f4__/T_Prop_Wood_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_N",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_vauqjgrf/T_Prop_Wood_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_czdg0o51/T_SM_Prop_Workbench_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_Workbench_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7236
+    }
+  },
   "texel_density": {
     "SM_Prop_Workbench_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 430.5,
-      "p10_px_per_m": 386.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 280.3,
+      "p10_px_per_m": 280.3,
+      "p90_px_per_m": 280.3
     }
   },
   "clipping": [],
@@ -250,5 +131,5 @@
     "UCX_SM_Prop_Workbench_00-convcolonly",
     "SM_Prop_Workbench"
   ],
-  "glb_bytes": 859244
+  "glb_bytes": 1854868
 }

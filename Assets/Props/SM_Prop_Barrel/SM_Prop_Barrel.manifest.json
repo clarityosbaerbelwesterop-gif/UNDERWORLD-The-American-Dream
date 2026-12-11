@@ -70,78 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_MetalDark",
-    "M_Prop_MetalRust"
+    "M_SM_Prop_Barrel"
   ],
   "textures": [
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_Prop_Barrel_D",
+      "material": "M_SM_Prop_Barrel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__mougb98/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../uwp_hb__mwf3ia7/T_SM_Prop_Barrel_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_Prop_Barrel_ORM",
+      "material": "M_SM_Prop_Barrel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_p300b53l/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb__ku2mof1/T_SM_Prop_Barrel_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_Prop_Barrel_N",
+      "material": "M_SM_Prop_Barrel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_4c57wo9k/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalRust_D",
-      "material": "M_Prop_MetalRust",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_aj45tzoh/T_Prop_MetalRust_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalRust_ORM",
-      "material": "M_Prop_MetalRust",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5dmngvxg/T_Prop_MetalRust_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalRust_N",
-      "material": "M_Prop_MetalRust",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_za_4hy93/T_Prop_MetalRust_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_xgm7j0s4/T_SM_Prop_Barrel_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_Barrel_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.6332
+    }
+  },
   "texel_density": {
     "SM_Prop_Barrel_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 482.6,
-      "p10_px_per_m": 430.2,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 550.8,
+      "p10_px_per_m": 547.6,
+      "p90_px_per_m": 557.1
     }
   },
   "clipping": [],
@@ -157,5 +131,5 @@
     "UCX_SM_Prop_Barrel_00-convcolonly",
     "SM_Prop_Barrel"
   ],
-  "glb_bytes": 565996
+  "glb_bytes": 1955756
 }

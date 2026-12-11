@@ -12,6 +12,8 @@ Input: the low-poly game parts a grammar generator built (any Principled materia
   4. ONE glTF material M_<name> (D / N / ORM), baked at 2x and box-filtered to `out_size` (TD-036: weapons
      ship 1024^2), the tiling materials are dropped (fewer draw calls)
 Material custom property `uw_wear` = "chip" marks paint over metal; "none" disables wear for that material.
+Emissive materials (signal lenses, lamps, screens - Emission Strength > 0) and materials with `uw_keep` = 1
+keep their own slot after the bake (T-PROP-02): a baked atlas cannot glow, and the game swaps those materials.
 """
 import math
 import os
@@ -186,9 +188,12 @@ def _bake(pairs, res, samples_ao, cage, max_ray, chains):
     tmat = bpy.data.materials.new("UW_HeroBakeTarget")
     tmat.use_nodes = True
     tex = tmat.node_tree.nodes.new("ShaderNodeTexImage")
-    saved = {}
+    saved, saved_idx = {}, {}
     for nm, (hp, lp) in pairs.items():
         saved[nm] = [s.material for s in lp.material_slots]
+        ix = np.zeros(len(lp.data.polygons), np.int32)
+        lp.data.polygons.foreach_get("material_index", ix)
+        saved_idx[nm] = ix              # materials.clear() resets every face to slot 0
         lp.data.materials.clear()
         lp.data.materials.append(tmat)
     times = {}
@@ -240,10 +245,25 @@ def _bake(pairs, res, samples_ao, cage, max_ray, chains):
         lp.data.materials.clear()
         for m in saved[nm]:
             lp.data.materials.append(m)
+        lp.data.polygons.foreach_set("material_index", saved_idx[nm])   # labels / lamps keep their slot
     for im in ims.values():
         bpy.data.images.remove(im)
     bpy.data.materials.remove(tmat)
     return out, times
+
+
+def _kept(mat, labels=True):
+    """True for materials that must survive the bake as their own slot (emissive or uw_keep).
+    labels=False ignores uw_keep: a label atlas on a tiny object (cash bundle) is better baked than kept."""
+    if mat is None:
+        return False
+    if labels and int(mat.get("uw_keep", 0)):
+        return True
+    b = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat.use_nodes else None
+    if b is None:
+        return False
+    col = b.inputs["Emission Color"].default_value
+    return b.inputs["Emission Strength"].default_value > 0.0 and max(col[0], col[1], col[2]) > 0.0
 
 
 def _down(a, f):
@@ -273,7 +293,7 @@ def _pack(name, rgb, non_color, fmt, quality=92):
 
 
 def hero_bake(name, objs, out_size=1024, supersample=2, bevel_w=0.0008, bevel_segs=3, samples_ao=32,
-              wear=1.0, uv_margin=0.004, fast=None):
+              wear=1.0, uv_margin=0.004, fast=None, keep_labels=True):
     """objs: {part_name: low-poly object}. Replaces every part's materials with one baked M_<name>.
     Returns stats dict. UWP_HERO_FAST=1 -> 256 px / 4 AO samples (iteration only, never commit)."""
     t0 = time.time()
@@ -284,7 +304,7 @@ def hero_bake(name, objs, out_size=1024, supersample=2, bevel_w=0.0008, bevel_se
     hps = {k: _hp_copy(o, bevel_w, bevel_segs) for k, o in parts.items()}
     for o in parts.values():
         _finish_lp(o)
-    BK.unwrap(list(parts.values()), LP_SHARP_DEG + 1, margin=uv_margin)
+    BK.unwrap(list(parts.values()), LP_SHARP_DEG + 1, margin=uv_margin, correct_aspect=False)  # square atlas
     size = max(max(o.dimensions) for o in parts.values())
     chains = {}
     for hp in hps.values():
@@ -307,13 +327,37 @@ def hero_bake(name, objs, out_size=1024, supersample=2, bevel_w=0.0008, bevel_se
         atlas, uv0 = me.uv_layers["UW_Atlas"], me.uv_layers[0]
         buf = np.empty(len(me.loops) * 2, np.float32)
         atlas.data.foreach_get("uv", buf)
+        slots = [s.material for s in lp.material_slots]
+        keep_slot = np.array([_kept(m, keep_labels) for m in slots] or [False], bool)
+        pidx = np.zeros(len(me.polygons), np.int32)
+        me.polygons.foreach_get("material_index", pidx)
+        keep_poly = keep_slot[np.clip(pidx, 0, len(keep_slot) - 1)]
+        if keep_poly.any():          # kept faces (labels, lamps) keep their own UVs - a label atlas needs them
+            tot = np.zeros(len(me.polygons), np.int32)
+            me.polygons.foreach_get("loop_total", tot)
+            start = np.zeros(len(me.polygons), np.int32)
+            me.polygons.foreach_get("loop_start", start)
+            orig = np.empty_like(buf)
+            uv0.data.foreach_get("uv", orig)
+            b2, o2 = buf.reshape(-1, 2), orig.reshape(-1, 2)
+            for pi in np.nonzero(keep_poly)[0]:
+                b2[start[pi]:start[pi] + tot[pi]] = o2[start[pi]:start[pi] + tot[pi]]
         uv0.data.foreach_set("uv", buf)
         me.uv_layers.remove(me.uv_layers["UW_Atlas"])
         me.uv_layers.active = me.uv_layers[0]
         me.uv_layers[0].active_render = True
-        old |= {s.material for s in lp.material_slots if s.material}
+        slots = [s.material for s in lp.material_slots]
+        kept = [m for m in dict.fromkeys(slots) if _kept(m, keep_labels)]
+        idx = np.zeros(len(me.polygons), np.int32)
+        me.polygons.foreach_get("material_index", idx)
+        remap = np.array([1 + kept.index(m) if m in kept else 0 for m in slots] or [0], np.int32)
+        idx = remap[np.clip(idx, 0, len(remap) - 1)]
+        old |= {m for m in slots if m and m not in kept}
         me.materials.clear()
         me.materials.append(mat)
+        for m in kept:
+            me.materials.append(m)
+        me.polygons.foreach_set("material_index", idx)
         lp["uw_allow_uv_overlap"] = 0
         lp["uw_hero_baked"] = 1
     for hp in hps.values():

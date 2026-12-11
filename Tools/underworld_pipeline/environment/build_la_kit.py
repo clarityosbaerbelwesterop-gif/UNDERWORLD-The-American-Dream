@@ -347,8 +347,8 @@ def build_package_crate(repo_root, cache_dir):
 BUILDERS = {
     "SM_LA_Road_Straight": build_road_straight,
     "SM_LA_Sidewalk_Curb": build_sidewalk_curb,
-    "SM_LA_Bldg_ShopStucco": build_shop_stucco,
-    "SM_LA_Bldg_GarageM01": build_garage_m01,
+    # SM_LA_Bldg_ShopStucco / SM_LA_Bldg_GarageM01: rebuilt in the facade grammar (props/buildings.py, T-BLDG-03,
+    # `Tools/uwp build-buildings`); the box versions above stay only as history.
     "SM_LA_Streetlight": build_streetlight,
     "SM_LA_PalmTree": build_palm_tree,
     "SM_Prop_PackageCrate": build_package_crate,

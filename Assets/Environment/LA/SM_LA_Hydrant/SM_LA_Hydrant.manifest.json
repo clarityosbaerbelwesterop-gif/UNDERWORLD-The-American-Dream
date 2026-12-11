@@ -71,78 +71,52 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_MetalDark",
-    "M_Prop_PaintYellow"
+    "M_SM_LA_Hydrant"
   ],
   "textures": [
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Hydrant_D",
+      "material": "M_SM_LA_Hydrant",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_l4vyvgqb/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_uan97eto/T_SM_LA_Hydrant_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Hydrant_ORM",
+      "material": "M_SM_LA_Hydrant",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3p5m2oec/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_q1blco42/T_SM_LA_Hydrant_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_Hydrant_N",
+      "material": "M_SM_LA_Hydrant",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_sza4xgxk/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_D",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ea8t4yvj/T_Prop_PaintYellow_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_ORM",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_zslahtml/T_Prop_PaintYellow_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_N",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_99_wsiao/T_Prop_PaintYellow_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_ee0m2pmd/T_SM_LA_Hydrant_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_Hydrant_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.63
+    }
+  },
   "texel_density": {
     "SM_LA_Hydrant_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 483.6,
-      "p10_px_per_m": 429.2,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 896.3,
+      "p10_px_per_m": 891.9,
+      "p90_px_per_m": 904.1
     }
   },
   "clipping": [],
@@ -158,5 +132,5 @@
     "UCX_SM_LA_Hydrant_00-convcolonly",
     "SM_LA_Hydrant"
   ],
-  "glb_bytes": 536780
+  "glb_bytes": 1786184
 }

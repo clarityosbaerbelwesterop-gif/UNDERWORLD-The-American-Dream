@@ -71,46 +71,13 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Concrete",
     "M_Prop_LA_TrafficLight_Labels",
-    "M_Prop_MetalGalv",
-    "M_Prop_PaintBlack",
-    "M_Prop_PaintYellow",
     "M_Prop_SignalAmber",
     "M_Prop_SignalGreen",
-    "M_Prop_SignalRed"
+    "M_Prop_SignalRed",
+    "M_SM_LA_TrafficLight"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Concrete_D",
-      "material": "M_Prop_Concrete",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1xc2u9vi/T_Prop_Concrete_D.jpg"
-    },
-    {
-      "image": "T_Prop_Concrete_ORM",
-      "material": "M_Prop_Concrete",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_suh5r0e2/T_Prop_Concrete_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Concrete_N",
-      "material": "M_Prop_Concrete",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nutr0nna/T_Prop_Concrete_N.jpg"
-    },
     {
       "image": "T_Prop_LA_TrafficLight_Labels_D",
       "material": "M_Prop_LA_TrafficLight_Labels",
@@ -119,106 +86,51 @@
         256
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_uqdjxi93/T_Prop_LA_TrafficLight_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_nlkn0fae/T_Prop_LA_TrafficLight_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_D",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_TrafficLight_D",
+      "material": "M_SM_LA_TrafficLight",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_z8opfd8c/T_Prop_MetalGalv_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_3jhg2tj3/T_SM_LA_TrafficLight_D.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_ORM",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_TrafficLight_ORM",
+      "material": "M_SM_LA_TrafficLight",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_00zoui7y/T_Prop_MetalGalv_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_nwb8tvbo/T_SM_LA_TrafficLight_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalGalv_N",
-      "material": "M_Prop_MetalGalv",
+      "image": "T_SM_LA_TrafficLight_N",
+      "material": "M_SM_LA_TrafficLight",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ux2vbd4t/T_Prop_MetalGalv_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlack_D",
-      "material": "M_Prop_PaintBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_16infw5e/T_Prop_PaintBlack_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlack_ORM",
-      "material": "M_Prop_PaintBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_z9bskys2/T_Prop_PaintBlack_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintBlack_N",
-      "material": "M_Prop_PaintBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v_7v26qg/T_Prop_PaintBlack_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_D",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ps5eoxdk/T_Prop_PaintYellow_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_ORM",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1k9b6vo1/T_Prop_PaintYellow_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintYellow_N",
-      "material": "M_Prop_PaintYellow",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_pd97lfka/T_Prop_PaintYellow_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_ymz9z_qs/T_SM_LA_TrafficLight_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_TrafficLight_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.5629
+    }
+  },
   "texel_density": {
     "SM_LA_TrafficLight_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 503.2,
-      "p10_px_per_m": 389.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 181.4,
+      "p10_px_per_m": 181.4,
+      "p90_px_per_m": 1024.0
     }
   },
   "clipping": [],
@@ -234,5 +146,5 @@
     "UCX_SM_LA_TrafficLight_00-convcolonly",
     "SM_LA_TrafficLight"
   ],
-  "glb_bytes": 1091856
+  "glb_bytes": 1727944
 }

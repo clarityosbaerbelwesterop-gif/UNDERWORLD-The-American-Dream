@@ -71,73 +71,10 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Chrome",
-    "M_Prop_Glass",
     "M_Prop_LA_NewspaperBox_Labels",
-    "M_Prop_MetalBlue",
-    "M_Prop_MetalDark"
+    "M_SM_LA_NewspaperBox"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Chrome_D",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nmkw_1u1/T_Prop_Chrome_D.jpg"
-    },
-    {
-      "image": "T_Prop_Chrome_ORM",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_k4xf61c9/T_Prop_Chrome_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Chrome_N",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v6dqbea6/T_Prop_Chrome_N.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_D",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v2mzofwp/T_Prop_Glass_D.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_ORM",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1b6thn8g/T_Prop_Glass_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_N",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7h9get6d/T_Prop_Glass_N.jpg"
-    },
     {
       "image": "T_Prop_LA_NewspaperBox_Labels_D",
       "material": "M_Prop_LA_NewspaperBox_Labels",
@@ -146,76 +83,51 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_0897q2a8/T_Prop_LA_NewspaperBox_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_9cop6ylc/T_Prop_LA_NewspaperBox_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalBlue_D",
-      "material": "M_Prop_MetalBlue",
+      "image": "T_SM_LA_NewspaperBox_D",
+      "material": "M_SM_LA_NewspaperBox",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2oy0__sr/T_Prop_MetalBlue_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_zwz3c8fk/T_SM_LA_NewspaperBox_D.jpg"
     },
     {
-      "image": "T_Prop_MetalBlue_ORM",
-      "material": "M_Prop_MetalBlue",
+      "image": "T_SM_LA_NewspaperBox_ORM",
+      "material": "M_SM_LA_NewspaperBox",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_g4zbtcb8/T_Prop_MetalBlue_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_88clbm_y/T_SM_LA_NewspaperBox_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalBlue_N",
-      "material": "M_Prop_MetalBlue",
+      "image": "T_SM_LA_NewspaperBox_N",
+      "material": "M_SM_LA_NewspaperBox",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_xg63z3eb/T_Prop_MetalBlue_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_oddw4ire/T_Prop_MetalDark_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8pbg6025/T_Prop_MetalDark_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_h087xn5r/T_Prop_MetalDark_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_9pkwq900/T_SM_LA_NewspaperBox_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_NewspaperBox_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.9283
+    }
+  },
   "texel_density": {
     "SM_LA_NewspaperBox_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 512.0,
-      "p10_px_per_m": 389.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 556.9,
+      "p10_px_per_m": 556.9,
+      "p90_px_per_m": 556.9
     }
   },
   "clipping": [],
@@ -231,5 +143,5 @@
     "UCX_SM_LA_NewspaperBox_00-convcolonly",
     "SM_LA_NewspaperBox"
   ],
-  "glb_bytes": 426372
+  "glb_bytes": 799836
 }

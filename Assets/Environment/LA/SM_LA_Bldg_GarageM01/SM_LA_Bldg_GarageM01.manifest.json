@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -6.1,
+      -6.13,
       0.0,
-      -5.1
+      -5.13
     ],
     "max": [
-      6.1,
-      4.9,
-      5.1
+      6.13,
+      5.43,
+      5.4134
     ],
     "size": [
-      12.2,
-      4.9,
-      10.2
+      12.26,
+      5.43,
+      10.5434
     ]
   },
   "triangles": {
-    "lod0": 168,
+    "lod0": 1526,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 168,
-      "LOD1": 84,
-      "LOD2": 42
+      "LOD0": 1526,
+      "LOD1": 762,
+      "LOD2": 380
     }
   },
   "lods": [
@@ -45,145 +45,250 @@
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh",
           "level": 0,
-          "triangles": 168
+          "triangles": 1526
         },
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 84
+          "triangles": 762
         },
         {
           "name": "SM_LA_Bldg_GarageM01_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 42
+          "triangles": 380
         }
       ]
     }
   ],
   "collision": {
-    "mode": "trimesh",
-    "generated": [
-      {
-        "name": "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
-        "vertices": 112,
-        "triangles": 168
-      }
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Bldg_GarageM01_00-colonly",
+      "UCX_SM_LA_Bldg_GarageM01_01-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_02-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_03-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_04-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_05-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_06-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_07-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_08-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_09-convcolonly",
+      "UCX_SM_LA_Bldg_GarageM01_10-convcolonly"
     ],
-    "existing": [],
     "micro_lips": 0
   },
   "materials": [
-    "M_LA_GarageFloor",
-    "M_LA_GarageWall",
-    "M_LA_RollupDoor",
-    "M_LA_Workbench"
+    "M_Prop_Concrete",
+    "M_Prop_LA_Bldg_GarageM01_Labels",
+    "M_Prop_LightPanel",
+    "M_Prop_MetalDark",
+    "M_Prop_Plywood",
+    "M_Prop_RollupDoor",
+    "M_Prop_StuccoSand",
+    "M_Prop_WindowGlass"
   ],
   "textures": [
     {
-      "image": "T_LA_GarageFloor_D",
-      "material": "M_LA_GarageFloor",
+      "image": "T_Prop_Concrete_D",
+      "material": "M_Prop_Concrete",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_1s1my_r_/T_LA_GarageFloor_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_37u5bfuk/T_Prop_Concrete_D.jpg"
     },
     {
-      "image": "T_LA_GarageFloor_ORM",
-      "material": "M_LA_GarageFloor",
+      "image": "T_Prop_Concrete_ORM",
+      "material": "M_Prop_Concrete",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_xni5kcts/T_LA_GarageFloor_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_uxla0syc/T_Prop_Concrete_ORM.jpg"
     },
     {
-      "image": "T_LA_GarageFloor_N",
-      "material": "M_LA_GarageFloor",
+      "image": "T_Prop_Concrete_N",
+      "material": "M_Prop_Concrete",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_gida1d_4/T_LA_GarageFloor_N.png"
+      "filepath": "//../../../../../../../uwp_tex_1cuimfpn/T_Prop_Concrete_N.jpg"
     },
     {
-      "image": "T_LA_GarageWall_D",
-      "material": "M_LA_GarageWall",
+      "image": "T_Prop_LA_Bldg_GarageM01_Labels_D",
+      "material": "M_Prop_LA_Bldg_GarageM01_Labels",
       "size": [
-        512,
-        512
+        1024,
+        128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_11y316v1/T_LA_GarageWall_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_fga3b6wy/T_Prop_LA_Bldg_GarageM01_Labels_D.jpg"
     },
     {
-      "image": "T_LA_GarageWall_ORM",
-      "material": "M_LA_GarageWall",
+      "image": "T_Prop_MetalDark_D",
+      "material": "M_Prop_MetalDark",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_sl17khmf/T_LA_GarageWall_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_6rs_knjo/T_Prop_MetalDark_D.jpg"
     },
     {
-      "image": "T_LA_GarageWall_N",
-      "material": "M_LA_GarageWall",
+      "image": "T_Prop_MetalDark_ORM",
+      "material": "M_Prop_MetalDark",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_ax8pd4gi/T_LA_GarageWall_N.png"
+      "filepath": "//../../../../../../../uwp_tex_dn9hxi8v/T_Prop_MetalDark_ORM.jpg"
     },
     {
-      "image": "T_LA_RollupDoor_D",
-      "material": "M_LA_RollupDoor",
+      "image": "T_Prop_MetalDark_N",
+      "material": "M_Prop_MetalDark",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_up0nl2qt/T_LA_RollupDoor_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_p_ckbfyg/T_Prop_MetalDark_N.jpg"
     },
     {
-      "image": "T_LA_RollupDoor_ORM",
-      "material": "M_LA_RollupDoor",
+      "image": "T_Prop_Plywood_D",
+      "material": "M_Prop_Plywood",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_ha2_o5ah/T_LA_RollupDoor_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_mhq1vr_g/T_Prop_Plywood_D.jpg"
     },
     {
-      "image": "T_LA_RollupDoor_N",
-      "material": "M_LA_RollupDoor",
+      "image": "T_Prop_Plywood_ORM",
+      "material": "M_Prop_Plywood",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../../tmp/uwp_tex_81mebf16/T_LA_RollupDoor_N.png"
+      "filepath": "//../../../../../../../uwp_tex_4vmmoc3y/T_Prop_Plywood_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_Plywood_N",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_j97tn_a_/T_Prop_Plywood_N.jpg"
+    },
+    {
+      "image": "T_Prop_RollupDoor_D",
+      "material": "M_Prop_RollupDoor",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_zvosqx5v/T_Prop_RollupDoor_D.jpg"
+    },
+    {
+      "image": "T_Prop_RollupDoor_ORM",
+      "material": "M_Prop_RollupDoor",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_fawdlj1l/T_Prop_RollupDoor_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_RollupDoor_N",
+      "material": "M_Prop_RollupDoor",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_4vr2mjah/T_Prop_RollupDoor_N.jpg"
+    },
+    {
+      "image": "T_Prop_StuccoSand_D",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_i0_v9xt6/T_Prop_StuccoSand_D.jpg"
+    },
+    {
+      "image": "T_Prop_StuccoSand_ORM",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex__bem2yq_/T_Prop_StuccoSand_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_StuccoSand_N",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_5kt395qj/T_Prop_StuccoSand_N.jpg"
+    },
+    {
+      "image": "T_Prop_WindowGlass_D",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_xbxckdbq/T_Prop_WindowGlass_D.jpg"
+    },
+    {
+      "image": "T_Prop_WindowGlass_ORM",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_bx2n1w5m/T_Prop_WindowGlass_ORM.jpg"
+    },
+    {
+      "image": "T_Prop_WindowGlass_N",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../uwp_tex_t7q7oefx/T_Prop_WindowGlass_N.jpg"
     }
   ],
-  "uv_overlap": {
-    "SM_LA_Bldg_GarageM01_Mesh": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.7063
-    }
-  },
+  "uv_overlap": {},
   "texel_density": {
     "SM_LA_Bldg_GarageM01_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 14.5,
-      "p10_px_per_m": 14.5,
-      "p90_px_per_m": 14.5
+      "texture_px": 1024,
+      "median_px_per_m": 1011.1,
+      "p10_px_per_m": 341.3,
+      "p90_px_per_m": 1024.0
     }
   },
   "clipping": [],
@@ -207,8 +312,18 @@
     "SM_LA_Bldg_GarageM01_Mesh_LOD2",
     "SM_LA_Bldg_GarageM01_Mesh",
     "SOCKET_PackageBench",
-    "UCX_SM_LA_Bldg_GarageM01_Mesh-colonly",
+    "UCX_SM_LA_Bldg_GarageM01_00-colonly",
+    "UCX_SM_LA_Bldg_GarageM01_01-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_02-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_03-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_04-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_05-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_06-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_07-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_08-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_09-convcolonly",
+    "UCX_SM_LA_Bldg_GarageM01_10-convcolonly",
     "SM_LA_Bldg_GarageM01"
   ],
-  "glb_bytes": 104996
+  "glb_bytes": 1445284
 }

@@ -2,8 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T14:31:14+00:00",
+  "timestamp": "2026-12-11T06:28:47+00:00",
   "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.blend",
   "steps": {
     "validate": {
@@ -17,38 +18,35 @@
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh",
             "level": 0,
-            "triangles": 240
+            "triangles": 1464
           },
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 120
+            "triangles": 732
           },
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 60
+            "triangles": 366
           }
         ]
       }
     ],
     "collision": {
-      "mode": "trimesh",
-      "generated": [
-        {
-          "name": "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
-          "vertices": 144,
-          "triangles": 240
-        }
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
       ],
-      "existing": [],
       "micro_lips": 0
     },
+    "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.glb",
-      "bytes": 118584
+      "bytes": 1961784
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.manifest.json",
@@ -58,7 +56,7 @@
           "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
           "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
           "SM_LA_Bldg_ShopStucco_Mesh",
-          "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
+          "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
           "SM_LA_Bldg_ShopStucco"
         ],
         "node_extras": {
@@ -77,6 +75,7 @@
             ]
           },
           "SM_LA_Bldg_ShopStucco_Mesh": {
+            "uw_allow_uv_overlap": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -86,25 +85,28 @@
         },
         "meshes": 4,
         "materials": [
-          "M_LA_Stucco",
-          "M_LA_TrimBrick",
-          "M_LA_Awning",
-          "M_LA_StoreGlass",
-          "M_LA_SignBoard"
+          "M_Prop_StuccoCream",
+          "M_Prop_PlasterWhite",
+          "M_Prop_WindowGlass",
+          "M_Prop_MetalDark",
+          "M_Prop_Brick",
+          "M_Prop_PaintRed",
+          "M_Prop_LA_Bldg_ShopStucco_Labels",
+          "M_Prop_RoofGravel"
         ],
-        "images": 6,
+        "images": 22,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 118584
+        "bytes": 1961784
       },
       "reimport_objects": [
         "SM_LA_Bldg_ShopStucco",
         "SM_LA_Bldg_ShopStucco_Mesh",
         "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
         "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
-        "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly"
+        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -116,23 +118,23 @@
   "issues": [
     {
       "severity": "info",
-      "code": "TEXEL_DENSITY",
+      "code": "OPEN_BOUNDARY",
       "object": "SM_LA_Bldg_ShopStucco_Mesh",
-      "message": "median texel density 16.6 px/m < target 128.0 px/m",
-      "data": {
-        "texture_px": 512,
-        "median_px_per_m": 16.6,
-        "p10_px_per_m": 14.0,
-        "p90_px_per_m": 16.6
-      }
+      "message": "688 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bldg_ShopStucco_00-convcolonly']"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 1
+    "infos": 2
   },
-  "seconds": 0.67,
+  "seconds": 2.36,
   "exit_code": 0,
   "result": "PASS"
 }

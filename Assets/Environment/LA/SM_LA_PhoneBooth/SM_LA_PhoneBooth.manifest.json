@@ -71,43 +71,10 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Chrome",
     "M_Prop_LA_PhoneBooth_Labels",
-    "M_Prop_MetalDark",
-    "M_Prop_MetalGalv",
-    "M_Prop_PlasticBlack"
+    "M_SM_LA_PhoneBooth"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Chrome_D",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_h4v50_oh/T_Prop_Chrome_D.jpg"
-    },
-    {
-      "image": "T_Prop_Chrome_ORM",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tvlhollo/T_Prop_Chrome_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Chrome_N",
-      "material": "M_Prop_Chrome",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7i8vu9fj/T_Prop_Chrome_N.jpg"
-    },
     {
       "image": "T_Prop_LA_PhoneBooth_Labels_D",
       "material": "M_Prop_LA_PhoneBooth_Labels",
@@ -116,106 +83,51 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_487h51ca/T_Prop_LA_PhoneBooth_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_xm_i5d74/T_Prop_LA_PhoneBooth_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_PhoneBooth_D",
+      "material": "M_SM_LA_PhoneBooth",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qdg24_xb/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_74xx79w3/T_SM_LA_PhoneBooth_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_PhoneBooth_ORM",
+      "material": "M_SM_LA_PhoneBooth",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7kwayjl9/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_5k7xs9b5/T_SM_LA_PhoneBooth_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_PhoneBooth_N",
+      "material": "M_SM_LA_PhoneBooth",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_fintq80m/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_D",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_e5vpczgb/T_Prop_MetalGalv_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_ORM",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_09c6ax6v/T_Prop_MetalGalv_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_N",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5z4zip12/T_Prop_MetalGalv_N.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_D",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_k6wvptt4/T_Prop_PlasticBlack_D.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_ORM",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_kxx265lp/T_Prop_PlasticBlack_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PlasticBlack_N",
-      "material": "M_Prop_PlasticBlack",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cz2fv29s/T_Prop_PlasticBlack_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_ltlav6no/T_SM_LA_PhoneBooth_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_PhoneBooth_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.9029
+    }
+  },
   "texel_density": {
     "SM_LA_PhoneBooth_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 430.5,
-      "p10_px_per_m": 389.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 489.9,
+      "p10_px_per_m": 489.9,
+      "p90_px_per_m": 489.9
     }
   },
   "clipping": [],
@@ -231,5 +143,5 @@
     "UCX_SM_LA_PhoneBooth_00-convcolonly",
     "SM_LA_PhoneBooth"
   ],
-  "glb_bytes": 631028
+  "glb_bytes": 1842516
 }

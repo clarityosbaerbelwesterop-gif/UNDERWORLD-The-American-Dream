@@ -73,75 +73,10 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Corrugated",
-    "M_Prop_Glass",
     "M_Prop_LA_BusStop_Labels",
-    "M_Prop_MetalDark",
-    "M_Prop_MetalGalv",
-    "M_Prop_PaintWhite",
-    "M_Prop_Wood"
+    "M_SM_LA_BusStop"
   ],
   "textures": [
-    {
-      "image": "T_Prop_Corrugated_D",
-      "material": "M_Prop_Corrugated",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_h8lq8dqc/T_Prop_Corrugated_D.jpg"
-    },
-    {
-      "image": "T_Prop_Corrugated_ORM",
-      "material": "M_Prop_Corrugated",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_abaert5c/T_Prop_Corrugated_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Corrugated_N",
-      "material": "M_Prop_Corrugated",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_btrvwbhd/T_Prop_Corrugated_N.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_D",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rgxl065y/T_Prop_Glass_D.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_ORM",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r_tyfj6p/T_Prop_Glass_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Glass_N",
-      "material": "M_Prop_Glass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_995620ow/T_Prop_Glass_N.jpg"
-    },
     {
       "image": "T_Prop_LA_BusStop_Labels_D",
       "material": "M_Prop_LA_BusStop_Labels",
@@ -150,136 +85,51 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_d3n1lmrt/T_Prop_LA_BusStop_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_5js2bjqy/T_Prop_LA_BusStop_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_BusStop_D",
+      "material": "M_SM_LA_BusStop",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_agf5fjgp/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_vrsk6iv_/T_SM_LA_BusStop_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_BusStop_ORM",
+      "material": "M_SM_LA_BusStop",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_e89rmio0/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_9w5iuabv/T_SM_LA_BusStop_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_BusStop_N",
+      "material": "M_SM_LA_BusStop",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_u1un2eag/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_D",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cf1jsgdc/T_Prop_MetalGalv_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_ORM",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_l13daokx/T_Prop_MetalGalv_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalGalv_N",
-      "material": "M_Prop_MetalGalv",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3ypyc3rr/T_Prop_MetalGalv_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_D",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8v_gcg5x/T_Prop_PaintWhite_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_ORM",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qfpsi_06/T_Prop_PaintWhite_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintWhite_N",
-      "material": "M_Prop_PaintWhite",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8qradod5/T_Prop_PaintWhite_N.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_D",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_c5q6pylv/T_Prop_Wood_D.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_ORM",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_mgd4lct6/T_Prop_Wood_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Wood_N",
-      "material": "M_Prop_Wood",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6nkskr_h/T_Prop_Wood_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_ew9i4u6n/T_SM_LA_BusStop_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_BusStop_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7389
+    }
+  },
   "texel_density": {
     "SM_LA_BusStop_Mesh": {
       "texture_px": 1024,
-      "median_px_per_m": 861.1,
-      "p10_px_per_m": 717.6,
-      "p90_px_per_m": 1024.0
+      "median_px_per_m": 116.6,
+      "p10_px_per_m": 116.6,
+      "p90_px_per_m": 116.6
     }
   },
   "clipping": [],
@@ -297,5 +147,5 @@
     "UCX_SM_LA_BusStop_02-convcolonly",
     "SM_LA_BusStop"
   ],
-  "glb_bytes": 1201080
+  "glb_bytes": 1765152
 }

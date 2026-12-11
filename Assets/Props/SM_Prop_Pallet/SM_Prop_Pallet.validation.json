@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T19:28:28+00:00",
+  "timestamp": "2026-12-11T07:04:53+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Pallet/SM_Prop_Pallet.blend",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet.glb",
-      "bytes": 434120
+      "bytes": 1866252
     },
     "preview": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet_preview.png",
     "manifest": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet.manifest.json",
@@ -74,7 +74,8 @@
             ]
           },
           "SM_Prop_Pallet_Mesh": {
-            "uw_allow_uv_overlap": 1,
+            "uw_allow_uv_overlap": 0,
+            "uw_hero_baked": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -84,14 +85,14 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_WoodWorn"
+          "M_SM_Prop_Pallet"
         ],
         "images": 3,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 434120
+        "bytes": 1866252
       },
       "reimport_objects": [
         "SM_Prop_Pallet",
@@ -120,7 +121,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.56,
+  "seconds": 1.59,
   "exit_code": 0,
   "result": "PASS"
 }

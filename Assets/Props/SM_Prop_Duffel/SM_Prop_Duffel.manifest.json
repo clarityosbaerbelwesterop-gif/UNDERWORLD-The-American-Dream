@@ -70,109 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_Canvas",
-    "M_Prop_Leather",
-    "M_Prop_MetalDark"
+    "M_SM_Prop_Duffel"
   ],
   "textures": [
     {
-      "image": "T_Prop_Canvas_D",
-      "material": "M_Prop_Canvas",
+      "image": "T_SM_Prop_Duffel_D",
+      "material": "M_SM_Prop_Duffel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__n5u_ljx/T_Prop_Canvas_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_jdm_savu/T_SM_Prop_Duffel_D.jpg"
     },
     {
-      "image": "T_Prop_Canvas_ORM",
-      "material": "M_Prop_Canvas",
+      "image": "T_SM_Prop_Duffel_ORM",
+      "material": "M_SM_Prop_Duffel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_rc4rw8rg/T_Prop_Canvas_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_lrwlz7iy/T_SM_Prop_Duffel_ORM.jpg"
     },
     {
-      "image": "T_Prop_Canvas_N",
-      "material": "M_Prop_Canvas",
+      "image": "T_SM_Prop_Duffel_N",
+      "material": "M_SM_Prop_Duffel",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_60qtl8dx/T_Prop_Canvas_N.jpg"
-    },
-    {
-      "image": "T_Prop_Leather_D",
-      "material": "M_Prop_Leather",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_er346dxx/T_Prop_Leather_D.jpg"
-    },
-    {
-      "image": "T_Prop_Leather_ORM",
-      "material": "M_Prop_Leather",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_l46wcz15/T_Prop_Leather_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_Leather_N",
-      "material": "M_Prop_Leather",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3vd3nz3l/T_Prop_Leather_N.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_31c9c8c7/T_Prop_MetalDark_D.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ildq8om_/T_Prop_MetalDark_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qq5zk6ys/T_Prop_MetalDark_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_52vhyhsi/T_SM_Prop_Duffel_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_Duffel_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.5358
+    }
+  },
   "texel_density": {
     "SM_Prop_Duffel_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 700.3,
-      "p10_px_per_m": 166.7,
-      "p90_px_per_m": 1237.9
+      "texture_px": 1024,
+      "median_px_per_m": 854.5,
+      "p10_px_per_m": 841.6,
+      "p90_px_per_m": 873.3
     }
   },
   "clipping": [],
@@ -188,5 +131,5 @@
     "UCX_SM_Prop_Duffel_00-convcolonly",
     "SM_Prop_Duffel"
   ],
-  "glb_bytes": 838452
+  "glb_bytes": 1880192
 }

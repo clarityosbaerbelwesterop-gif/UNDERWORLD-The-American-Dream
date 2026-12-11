@@ -70,27 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_Prop_CashBundle_Labels"
+    "M_SM_Prop_CashBundle"
   ],
   "textures": [
     {
-      "image": "T_Prop_Prop_CashBundle_Labels_D",
-      "material": "M_Prop_Prop_CashBundle_Labels",
+      "image": "T_SM_Prop_CashBundle_D",
+      "material": "M_SM_Prop_CashBundle",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_wda2nfup/T_Prop_Prop_CashBundle_Labels_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_fn5bstq_/T_SM_Prop_CashBundle_D.jpg"
+    },
+    {
+      "image": "T_SM_Prop_CashBundle_ORM",
+      "material": "M_SM_Prop_CashBundle",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_fe25an_c/T_SM_Prop_CashBundle_ORM.jpg"
+    },
+    {
+      "image": "T_SM_Prop_CashBundle_N",
+      "material": "M_SM_Prop_CashBundle",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_hb_peaejs8g/T_SM_Prop_CashBundle_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_CashBundle_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.7559
+    }
+  },
   "texel_density": {
     "SM_Prop_CashBundle_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 28846.3,
-      "p10_px_per_m": 4005.4,
-      "p90_px_per_m": 170923.5
+      "texture_px": 1024,
+      "median_px_per_m": 4368.7,
+      "p10_px_per_m": 4368.7,
+      "p90_px_per_m": 4368.7
     }
   },
   "clipping": [],
@@ -106,5 +131,5 @@
     "UCX_SM_Prop_CashBundle_00-convcolonly",
     "SM_Prop_CashBundle"
   ],
-  "glb_bytes": 56428
+  "glb_bytes": 387160
 }

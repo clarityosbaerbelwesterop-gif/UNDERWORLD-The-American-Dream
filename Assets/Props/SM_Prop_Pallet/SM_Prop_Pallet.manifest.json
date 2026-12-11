@@ -70,47 +70,52 @@
     ]
   },
   "materials": [
-    "M_Prop_WoodWorn"
+    "M_SM_Prop_Pallet"
   ],
   "textures": [
     {
-      "image": "T_Prop_WoodWorn_D",
-      "material": "M_Prop_WoodWorn",
+      "image": "T_SM_Prop_Pallet_D",
+      "material": "M_SM_Prop_Pallet",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1ymdogoy/T_Prop_WoodWorn_D.jpg"
+      "filepath": "//../../../../../../uwp_hb_bfz8w4pn/T_SM_Prop_Pallet_D.jpg"
     },
     {
-      "image": "T_Prop_WoodWorn_ORM",
-      "material": "M_Prop_WoodWorn",
+      "image": "T_SM_Prop_Pallet_ORM",
+      "material": "M_SM_Prop_Pallet",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_aimcfb61/T_Prop_WoodWorn_ORM.jpg"
+      "filepath": "//../../../../../../uwp_hb_tjqf8xzw/T_SM_Prop_Pallet_ORM.jpg"
     },
     {
-      "image": "T_Prop_WoodWorn_N",
-      "material": "M_Prop_WoodWorn",
+      "image": "T_SM_Prop_Pallet_N",
+      "material": "M_SM_Prop_Pallet",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8hp86718/T_Prop_WoodWorn_N.jpg"
+      "filepath": "//../../../../../../uwp_hb_47xp63d0/T_SM_Prop_Pallet_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_Prop_Pallet_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.5395
+    }
+  },
   "texel_density": {
     "SM_Prop_Pallet_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 358.8,
-      "p10_px_per_m": 324.2,
-      "p90_px_per_m": 426.7
+      "texture_px": 1024,
+      "median_px_per_m": 372.6,
+      "p10_px_per_m": 372.6,
+      "p90_px_per_m": 372.6
     }
   },
   "clipping": [],
@@ -126,5 +131,5 @@
     "UCX_SM_Prop_Pallet_00-convcolonly",
     "SM_Prop_Pallet"
   ],
-  "glb_bytes": 434120
+  "glb_bytes": 1866252
 }

@@ -46,7 +46,7 @@ def bays(length, n, win_w, margin=None):
     return [m + win_w / 2 + i * step for i in range(n)] if n > 1 else [length / 2]
 
 
-def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete", sills=True):
+def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete", sills=True, sill_mat="concrete"):
     """openings: [(u0, u1, v0, v1, kind)], kind in glass|door|rollup|store|curtain|dark."""
     origin, normal, length = _frame(side, w, d)
     Pb.wall(origin, normal, length, height, mat, [o[:4] for o in openings], reveal_mat=reveal, depth=depth)
@@ -58,7 +58,7 @@ def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete",
         Pb.quad(P(u0, v0, dd), P(u1, v0, dd), P(u1, v1, dd), P(u0, v1, dd), fills[kind])
         if kind == "glass" and sills:
             c = P((u0 + u1) / 2, v0 - 0.035, -0.04)
-            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), "concrete", rot=(0, 0, _yaw(u)))
+            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), sill_mat, rot=(0, 0, _yaw(u)))
         if kind in ("glass", "store"):                     # mullion
             if u1 - u0 > 1.6:
                 for k in range(1, int((u1 - u0) / 1.2) + 1):
@@ -438,7 +438,160 @@ def liquor_store(Pb):
     Pb.col_box((0, 0, h / 2 + 0.35), (w, d, h + 0.7))
 
 
+# ------------------------------------------------------------------ T-BLDG-03: hero rebuild of the two most
+# repeated LA buildings (ShopStucco x92, GarageM01 x131 in the open world). Same names, footprints, front (-Y),
+# heights and the M01 bench socket as the old build_la_kit boxes, so the built world cells and the Dead Drop
+# level pick them up without a rebuild.
+def window_ac(Pb, P, u, uc, v, mat="metal_dark"):
+    """Window air-conditioner under a sill: housing, louvred face, drip tray."""
+    yaw = _yaw(u)
+    Pb.box(tuple(P(uc, v - 0.26, -0.20)), (0.66, 0.46, 0.42), mat, bevel=0.015, rot=(0, 0, yaw))
+    for k in range(4):
+        Pb.box(tuple(P(uc - 0.18 + k * 0.12, v - 0.26, -0.415)), (0.05, 0.01, 0.30), "plaster_white", rot=(0, 0, yaw))
+    Pb.box(tuple(P(uc, v - 0.52, -0.25)), (0.5, 0.20, 0.03), mat, rot=(0, 0, yaw))
+
+
+def downpipe(Pb, x, y, h, mat="metal_dark"):
+    """Rain-water downpipe with a hopper head and wall brackets, from the parapet to the pavement."""
+    Pb.tube([(x, y, h - 0.3), (x, y, 0.25), (x, y - 0.18, 0.05)], 0.045, mat, segs=8)
+    Pb.box((x, y, h - 0.18), (0.22, 0.22, 0.22), mat)
+    z = 1.0
+    while z < h - 0.5:
+        Pb.box((x, y + 0.04, z), (0.14, 0.06, 0.04), mat)
+        z += 1.8
+
+
+def shop_stucco(Pb):
+    """Two-storey LA stucco storefront, 10 x 8 x 7.2 m (store below, apartment above). Brick bulkheads under
+    aluminium shop windows, recessed glazed door, striped awning, sign band, string course, upper sash
+    windows with sills, lintels and two window ACs, cornice + parapet, downpipe, rooftop unit and vents."""
+    w, d, h, gf = 10.0, 8.0, 7.2, 4.0
+    ops = [(0.55, 3.95, 0.65, 3.15, "store"), (4.35, 5.65, 0.05, 2.75, "door"), (6.05, 9.45, 0.65, 3.15, "store")]
+    ups = [(uc - 0.62, uc + 0.62, gf + 0.75, gf + 2.35, "glass") for uc in (1.45, 3.85, 6.15, 8.55)]
+    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_cream", ops + ups, depth=0.24, reveal="plaster_white",
+                        sill_mat="plaster_white")
+    yaw = _yaw(u)
+    for (u0, u1, v0, v1, k) in ops:
+        if k == "store":                                            # brick bulkhead + shop-window frame
+            Pb.box(tuple(P((u0 + u1) / 2, v0 / 2, -0.04)), (u1 - u0 + 0.2, 0.08, v0), "brick", rot=(0, 0, yaw))
+            Pb.box(tuple(P((u0 + u1) / 2, v0 + 0.03, -0.06)), (u1 - u0 + 0.24, 0.14, 0.06), "plaster_white", rot=(0, 0, yaw))
+        for (a, b, c, e) in ((u0 - 0.04, u0 + 0.0, v0, v1), (u1, u1 + 0.04, v0, v1), (u0 - 0.04, u1 + 0.04, v1, v1 + 0.05)):
+            Pb.box(tuple(P((a + b) / 2, (c + e) / 2, -0.02)), (b - a, 0.06, e - c), "metal_dark", rot=(0, 0, yaw))
+    _lintels(Pb, P, u, ups, "plaster_white", proud=0.06)
+    window_ac(Pb, P, u, 3.85, gf + 0.75)
+    window_ac(Pb, P, u, 8.55, gf + 0.75)
+    Pb.box(tuple(P(w / 2, gf - 0.08, -0.07)), (w + 0.1, 0.14, 0.16), "plaster_white", rot=(0, 0, yaw))   # string course
+    awning(Pb, P, u, 0.4, 9.6, 3.55, depth=1.25, drop=0.42, mat="paint_red")
+    sign(Pb, P, u, w / 2, 3.78, 6.8, 0.38, "label:ShopSign:MERCADO ELENA  -  ABARROTES|fff4d6|1f4b3a|1024x96",
+         proud=0.06, mat="metal_dark")
+    # right flank: upper windows only; left flank: blank party wall with a faded painted ad; back: door + window
+    o2 = [(uc - 0.55, uc + 0.55, gf + 0.75, gf + 2.25, "glass") for uc in (2.2, 5.8)]
+    Pr, ur, nr, Lr = facade(Pb, "right", w, d, h, "stucco_cream", o2, reveal="plaster_white", sill_mat="plaster_white")
+    _lintels(Pb, Pr, ur, o2, "plaster_white", proud=0.06)
+    facade(Pb, "left", w, d, h, "stucco_cream", [], reveal="plaster_white")
+    o3, nrm3, ln3 = _frame("left", w, d)
+    Pl, ul, nl = _P(o3, nrm3)
+    Pb.label(tuple(Pl(ln3 / 2, 5.0, -0.006)), (5.2, 1.6), "label:ShopAd:ICE  -  TORTILLAS  -  PHONE CARDS|f2e3b6|8a2b1c|512x160", rot=(0, 0, _yaw(ul)))
+    facade(Pb, "back", w, d, h, "stucco_cream", [(1.0, 2.1, 0.05, 2.3, "door"), (6.5, 7.7, gf + 0.8, gf + 2.2, "glass")],
+           reveal="plaster_white", sill_mat="plaster_white")
+    Pb.box((0, -d / 2 - 0.09, h - 0.22), (w + 0.36, 0.18, 0.30), "plaster_white")                             # cornice
+    Pb.box((0, -d / 2 - 0.05, h - 0.42), (w + 0.2, 0.10, 0.10), "plaster_white")
+    flat_roof(Pb, w, d, h, parapet=0.55, wall_mat="stucco_cream", cap="plaster_white")
+    downpipe(Pb, w / 2 - 0.25, -d / 2 - 0.08, h + 0.4)
+    rooftop_unit(Pb, 2.0, 1.6, h, 0.9)
+    for (x, y) in ((-2.5, 2.0), (-3.4, 0.8)):
+        Pb.cyl((x, y, h + 0.35), 0.07, 0.7, "metal_dark", segs=8)
+        Pb.cyl((x, y, h + 0.74), 0.12, 0.08, "metal_dark", segs=8)
+    Pb.col_box((0, 0, h / 2 + 0.28), (w, d, h + 0.55))
+
+
+def garage_m01(Pb):
+    """Auto-repair garage 12 x 10 x 4.8 m with a walk-in bay (M01 Dead Drop). Interior kept exactly where the
+    level needs it: 4.8 x 3.48 m open roll-up bay on -Y, workbench on the back wall carrying SOCKET_PackageBench
+    at (0, 3.95, 0.94). New: stucco shell with pilasters and coping, slatted roll-up door rolled into a hood,
+    sign band, side office window with bars, downpipes; inside a pegboard, steel shelving, oil drums, tyre
+    stack and a fluorescent tube - all along the side walls, the path to the bench stays clear."""
+    w, d, h, t = 12.0, 10.0, 4.6, 0.30
+    bay0, bay1, bay_h = -2.4, 2.4, 3.48
+    # shell: no coplanar overlaps anywhere (Cycles renders them black, Godot z-fights) - side walls run the
+    # full depth, front/back walls sit between them, the floor slab is inset, pilasters stand proud
+    Pb.box((0, 0, 0.08), (w - 0.04, d - 0.04, 0.16), "concrete")                       # floor slab (inset)
+    Pb.box((0, 0, h + 0.15), (w + 0.2, d + 0.2, 0.30), "concrete")                      # roof slab (eave)
+    wi = w / 2 - t                                                                      # inner face of the side walls
+    Pb.box((0, d / 2 - t / 2, h / 2), (2 * wi, t, h), "stucco_sand")                    # back wall
+    for sx in (-1, 1):
+        Pb.box((sx * (w / 2 - t / 2), 0, h / 2), (t, d, h), "stucco_sand")              # side walls
+    Pb.box(((-wi + bay0) / 2, -d / 2 + t / 2, h / 2), (bay0 + wi, t, h), "stucco_sand")       # front piers
+    Pb.box(((wi + bay1) / 2, -d / 2 + t / 2, h / 2), (wi - bay1, t, h), "stucco_sand")
+    Pb.box((0, -d / 2 + t / 2, (bay_h + h) / 2), (bay1 - bay0, t, h - bay_h), "stucco_sand")    # header
+    # parapet with a concrete cap on the roof slab
+    pz, ph, pt = h + 0.30, 0.45, 0.2
+    for (cx, cy, sx_, sy_) in ((0, -d / 2 - 0.1 + pt / 2, w + 0.2, pt), (0, d / 2 + 0.1 - pt / 2, w + 0.2, pt),
+                               (-w / 2 - 0.1 + pt / 2, 0, pt, d + 0.2 - 2 * pt), (w / 2 + 0.1 - pt / 2, 0, pt, d + 0.2 - 2 * pt)):
+        Pb.box((cx, cy, pz + ph / 2), (sx_, sy_, ph), "stucco_sand")
+        Pb.box((cx, cy, pz + ph + 0.04), (sx_ + 0.06, sy_ + 0.06, 0.08), "concrete")
+    # pilasters (corner ones wrap 6 cm past the side walls), plinth on three sides
+    for x in (-w / 2 + 0.22, bay0 - 0.25, bay1 + 0.25, w / 2 - 0.22):
+        wd = 0.56 if abs(abs(x) - (w / 2 - 0.22)) < 1e-6 else 0.5
+        Pb.box((x, -d / 2 - 0.06, h / 2), (wd, 0.12, h), "stucco_sand")
+    Pb.box((0, -d / 2 - 0.05, 0.25), (w + 0.08, 0.1, 0.5), "concrete")
+    for sx in (-1, 1):
+        Pb.box((sx * (w / 2 + 0.05), 0.0, 0.25), (0.1, d - 0.2, 0.5), "concrete")
+    # roll-up door: slatted curtain parked in a steel hood above the opening + side guides
+    Pb.box((0, -d / 2 - 0.12, bay_h + 0.32), (bay1 - bay0 + 0.3, 0.42, 0.62), "metal_dark", bevel=0.02)
+    for k in range(4):
+        Pb.box((0, -d / 2 + 0.05, bay_h - 0.05 - k * 0.11), (bay1 - bay0 - 0.04, 0.05, 0.10), "rollup_door")
+    for x in (bay0 + 0.04, bay1 - 0.04):
+        Pb.box((x, -d / 2 + 0.03, bay_h / 2), (0.08, 0.12, bay_h), "metal_dark")
+    sign(Pb, lambda uu, vv, dd=0.0: Vector((uu - w / 2, -d / 2 - 0.12 - dd, vv)), Vector((1, 0, 0)), w / 2, 4.12, 4.4, 0.5,
+         "label:GarageSign:AUTO  -  TIRES  -  BRAKES|f5f5f0|8b1d17|1024x112", proud=0.06, mat="metal_dark")
+    # side office window (left flank) with security bars, a back door, downpipes
+    Pb.box((-w / 2 - 0.02, -1.5, 1.75), (0.04, 1.6, 1.2), "window_glass")
+    Pb.box((-w / 2 - 0.05, -1.5, 1.12), (0.12, 1.75, 0.08), "concrete")
+    for k in range(9):
+        Pb.box((-w / 2 - 0.07, -2.25 + k * 0.19, 1.75), (0.02, 0.02, 1.2), "metal_dark")
+    for x in (-w / 2 + 0.25, w / 2 - 0.25):
+        downpipe(Pb, x, -d / 2 - 0.2, h + 0.3)
+    # interior: workbench (same top + legs as before), pegboard, shelving, drums, tyres, fluorescent tube
+    Pb.box((0.0, 3.95, 0.90), (2.8, 0.90, 0.08), "plywood", bevel=0.01)
+    for lx in (-1.25, 1.25):
+        for ly in (3.60, 4.30):
+            Pb.box((lx, ly, 0.45), (0.08, 0.08, 0.88), "metal_dark")
+    Pb.box((0.0, 4.32, 0.40), (2.6, 0.6, 0.03), "plywood")                             # lower shelf
+    Pb.box((0.0, d / 2 - t - 0.02, 1.85), (2.6, 0.03, 1.1), "plywood")                  # pegboard
+    for k in range(6):
+        Pb.box((-1.0 + k * 0.4, d / 2 - t - 0.06, 1.75 + (k % 2) * 0.25), (0.05, 0.05, 0.32), "metal_dark")
+    for y in (-2.6, -0.6, 1.4):                                                         # steel shelving, right wall
+        Pb.box((w / 2 - t - 0.3, y, 1.0), (0.55, 1.8, 0.04), "metal_dark")
+        Pb.box((w / 2 - t - 0.3, y, 1.8), (0.55, 1.8, 0.04), "metal_dark")
+        for (yy, zz) in ((y - 0.5, 1.12), (y + 0.4, 1.12), (y, 1.92)):
+            Pb.box((w / 2 - t - 0.32, yy, zz), (0.4, 0.45, 0.22), "plywood")   # parts cartons
+        for dy in (-0.88, 0.88):
+            Pb.box((w / 2 - t - 0.3, y + dy, 1.1), (0.5, 0.04, 2.2), "metal_dark")
+    for (x, y) in ((-w / 2 + t + 0.45, 3.9), (-w / 2 + t + 0.45, 3.2), (-w / 2 + t + 1.05, 3.9)):   # oil drums
+        Pb.cyl((x, y, 0.16 + 0.44), 0.29, 0.88, "metal_dark", segs=14)
+    for k in range(4):                                                                  # tyre stack
+        Pb.cyl((-w / 2 + t + 0.5, 1.0, 0.16 + 0.11 + k * 0.22), 0.33, 0.21, "metal_dark", segs=14)
+    Pb.box((0.0, 0.5, h - 0.12), (1.6, 0.16, 0.06), "light_panel")
+    Pb.box((0.0, 0.5, h - 0.07), (1.7, 0.22, 0.05), "metal_dark")
+    # collision: floor slab, walls, piers, header, roof, bench top, shelving, drums (no trimesh soup)
+    Pb.col_slab((w, d), 0.16)
+    Pb.col_box((0, d / 2 - t / 2, h / 2), (w, t, h))
+    for sx in (-1, 1):
+        Pb.col_box((sx * (w / 2 - t / 2), 0, h / 2), (t, d, h))
+    Pb.col_box(((-w / 2 + bay0) / 2, -d / 2 + t / 2, h / 2), (bay0 + w / 2, t, h))
+    Pb.col_box(((w / 2 + bay1) / 2, -d / 2 + t / 2, h / 2), (w / 2 - bay1, t, h))
+    Pb.col_box((0, -d / 2 + t / 2, (bay_h + h) / 2), (bay1 - bay0, t, h - bay_h))
+    Pb.col_box((0, 0, h + 0.4), (w + 0.2, d + 0.2, 0.8))
+    Pb.col_box((0.0, 3.95, 0.47), (2.8, 0.9, 0.94))
+    Pb.col_box((w / 2 - t - 0.3, -0.6, 1.1), (0.55, 5.8, 2.2))
+    Pb.col_box((-w / 2 + t + 0.75, 3.55, 0.6), (1.2, 1.3, 0.9))
+    Pb.sockets = [("SOCKET_PackageBench", (0.0, 3.95, 0.94))]
+
+
 BUILDINGS = {
+    "SM_LA_Bldg_ShopStucco": (shop_stucco, "Environment/LA"),
+    "SM_LA_Bldg_GarageM01": (garage_m01, "Environment/LA"),
     "SM_LA_Bldg_Apartment4F": (apartment_4f, "Environment/LA"),
     "SM_LA_Bldg_Motel": (motel, "Environment/LA"),
     "SM_LA_Bldg_GasStation": (gas_station, "Environment/LA"),

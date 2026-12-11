@@ -72,8 +72,7 @@
   },
   "materials": [
     "M_Prop_LA_TrashCan_Labels",
-    "M_Prop_MetalDark",
-    "M_Prop_PaintGreen"
+    "M_SM_LA_TrashCan"
   ],
   "textures": [
     {
@@ -84,76 +83,51 @@
         256
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9bn4g150/T_Prop_LA_TrashCan_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_1a3fpp28/T_Prop_LA_TrashCan_Labels_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_D",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_TrashCan_D",
+      "material": "M_SM_LA_TrashCan",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ag5pgaab/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_hb_lqbu4051/T_SM_LA_TrashCan_D.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_ORM",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_TrashCan_ORM",
+      "material": "M_SM_LA_TrashCan",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_xlrlsw7j/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_hb_jryjxn9t/T_SM_LA_TrashCan_ORM.jpg"
     },
     {
-      "image": "T_Prop_MetalDark_N",
-      "material": "M_Prop_MetalDark",
+      "image": "T_SM_LA_TrashCan_N",
+      "material": "M_SM_LA_TrashCan",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_n09oj3uc/T_Prop_MetalDark_N.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_D",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jr2707d0/T_Prop_PaintGreen_D.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_ORM",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9nkbprgj/T_Prop_PaintGreen_ORM.jpg"
-    },
-    {
-      "image": "T_Prop_PaintGreen_N",
-      "material": "M_Prop_PaintGreen",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_e2glctz3/T_Prop_PaintGreen_N.jpg"
+      "filepath": "//../../../../../../../uwp_hb_uga6foqs/T_SM_LA_TrashCan_N.png"
     }
   ],
-  "uv_overlap": {},
+  "uv_overlap": {
+    "SM_LA_TrashCan_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.888
+    }
+  },
   "texel_density": {
     "SM_LA_TrashCan_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 492.1,
-      "p10_px_per_m": 448.0,
-      "p90_px_per_m": 512.0
+      "texture_px": 1024,
+      "median_px_per_m": 354.9,
+      "p10_px_per_m": 348.6,
+      "p90_px_per_m": 361.1
     }
   },
   "clipping": [],
@@ -169,5 +143,5 @@
     "UCX_SM_LA_TrashCan_00-convcolonly",
     "SM_LA_TrashCan"
   ],
-  "glb_bytes": 551484
+  "glb_bytes": 2112376
 }

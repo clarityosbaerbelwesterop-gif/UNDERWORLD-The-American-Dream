@@ -42,7 +42,9 @@ def _sheet_seams(ob, mat_name):
     return True
 
 
-def unwrap(lps, angle_deg, margin, sheet_material=None):
+def unwrap(lps, angle_deg, margin, sheet_material=None, correct_aspect=True):
+    """correct_aspect=False for square bake targets: Blender takes the aspect from whatever image node the
+    active material holds (the Gold Bar's 512x64 atlas, built from a 256x64 stamp, squeezed its UVs; T-PROP-02)."""
     bpy.ops.object.select_all(action="DESELECT")
     for ob in lps:
         ob.select_set(True)
@@ -50,7 +52,7 @@ def unwrap(lps, angle_deg, margin, sheet_material=None):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(angle_deg), island_margin=0.0, area_weight=0.0,
-                             correct_aspect=True, scale_to_bounds=False)
+                             correct_aspect=correct_aspect, scale_to_bounds=False)
     if sheet_material:
         for ob in lps:
             bpy.ops.object.mode_set(mode="OBJECT")

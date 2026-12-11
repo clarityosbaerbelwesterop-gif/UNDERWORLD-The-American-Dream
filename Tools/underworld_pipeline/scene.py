@@ -158,16 +158,22 @@ def uv_overlap_ratio(ob, grid=256):
 
     Returns (overlap_fraction in [0..1], covered_uv_fraction in [0..1]).
     Fast O(N_tris) on a 256x256 grid; ignores shared triangle edges cleanly via strict interior test.
+    Overlap is counted per material slot (T-PROP-02): faces with different materials sample different
+    textures, so a kept label atlas sharing UV space with the baked islands is no texture conflict.
+    Lightmaps use their own UV1.
     """
     me = ob.data
     if not me.uv_layers or not me.polygons:
         return 0.0, 0.0
     me.calc_loop_triangles()
     uv_data = me.uv_layers.active.data
-    hits = np.zeros((grid, grid), dtype=np.int32)
+    layers = {}
     scale = grid - 1
 
     for lt in me.loop_triangles:
+        hits = layers.get(lt.material_index)
+        if hits is None:
+            hits = layers[lt.material_index] = np.zeros((grid, grid), dtype=np.int32)
         u0, v0 = uv_data[lt.loops[0]].uv
         u1, v1 = uv_data[lt.loops[1]].uv
         u2, v2 = uv_data[lt.loops[2]].uv
@@ -196,11 +202,16 @@ def uv_overlap_ratio(ob, grid=256):
         if inside.any():
             hits[iy0:iy1 + 1, ix0:ix1 + 1] += inside
 
-    covered = int((hits > 0).sum())
+    if not layers:
+        return 0.0, 0.0
+    covered = sum(int((h > 0).sum()) for h in layers.values())
     if covered == 0:
         return 0.0, 0.0
-    overlapped = int((hits > 1).sum())
-    return round(overlapped / covered, 4), round(covered / (grid * grid), 4)
+    overlapped = sum(int((h > 1).sum()) for h in layers.values())
+    union = np.zeros((grid, grid), dtype=bool)
+    for h in layers.values():
+        union |= h > 0
+    return round(overlapped / covered, 4), round(int(union.sum()) / (grid * grid), 4)
 
 
 def texel_density_stats(ob):

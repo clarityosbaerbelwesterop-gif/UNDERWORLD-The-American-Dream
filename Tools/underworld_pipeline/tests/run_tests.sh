@@ -30,6 +30,22 @@ echo "== [1] build test assets"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/make_test_assets.py" -- --out-dir "$T/src" > "$T/logs/make.log" 2>&1
 expect_rc "make_test_assets.py" 0 $? "$T/logs/make.log"
 
+# T-PROP-02 regression: coincident UVs on two distinct materials are valid, but a true overlap
+# within one material must still be reported. The sabotage run deliberately merges the slots and
+# must make the same assertion fail (guard against a vacuous checker that always returns 0).
+echo "== [1b] UV overlap regression + sabotage (material-aware overlap detection)"
+UWP_REPO="$REPO" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_uv_overlap_materials.py" > "$T/logs/uv_overlap.log" 2>&1
+rc=$?
+expect_rc "UV overlaps are scoped to texture materials" 0 "$rc" "$T/logs/uv_overlap.log"
+grep -F '[TEST][PASS]' "$T/logs/uv_overlap.log" | tail -4
+UWP_REPO="$REPO" UWP_UV_OVERLAP_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_uv_overlap_materials.py" > "$T/logs/uv_overlap_sabotage.log" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] different-material coincident triangles' "$T/logs/uv_overlap_sabotage.log"; then
+  ok "UV overlap sabotage (collapsed material slots) causes the regression test to fail"
+else
+  bad "UV overlap sabotage did not trigger the expected failure (rc=$rc)"
+fi
+
 echo "== [2] export good assets"
 rc=$(run_uwp "$T/logs/barrel.log" export "$T/src/PT_UWP_Barrel.blend" --category Props --out "$T/out/PT_UWP_Barrel/PT_UWP_Barrel.glb")
 expect_rc "export PT_UWP_Barrel (Props: LODs + convex collision + preview)" 0 "$rc" "$T/logs/barrel.log"
@@ -366,13 +382,32 @@ for i in ids:
         Image.new("RGB", (16, 16), col).save(os.path.join(d, f"{i}_{ch}_1k.png"))
 print(len(ids), "sets")
 PYEOF
+# T-PROP-02: actual Gold Bar recipe proves the legacy aspect path fails and the square-atlas path passes.
+# A second run intentionally restores the legacy behavior and must fail the same release-threshold assertion.
+echo "== [9a] Gold Bar UV aspect regression + sabotage"
+UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_goldbar_uv_aspect.py" > "$T/logs/goldbar_uv.log" 2>&1
+rc=$?
+expect_rc "Gold Bar: legacy aspect fails, square-atlas aspect passes" 0 "$rc" "$T/logs/goldbar_uv.log"
+grep -F '[TEST][PASS]' "$T/logs/goldbar_uv.log" | tail -4
+UWP_REPO="$REPO" UWP_CACHE="$T/propcache" UWP_TEST_DIR="$T" UWP_UV_ASPECT_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_goldbar_uv_aspect.py" > "$T/logs/goldbar_uv_sabotage.log" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] candidate Gold Bar UVs' "$T/logs/goldbar_uv_sabotage.log"; then
+  ok "Gold Bar UV-aspect sabotage (legacy correct_aspect=True) causes the regression test to fail"
+else
+  bad "Gold Bar UV-aspect sabotage did not trigger the expected failure (rc=$rc)"
+fi
 mkdir -p "$T/proprepo"
-UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
-expect_rc "uwp build-props (hydrant, street sign with label atlas, plate carrier)" 0 $? "$T/logs/props_build.log"
-for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Props/SM_Prop_Vest_Heavy; do
+# T-PROP-02: representative hero paths include the known GoldBar aspect-ratio regression,
+# label materials, emissive traffic-signal lenses, and a plain baked wearable. Fast bake changes
+# only resolution/samples; it still executes the same material/UV and export code paths.
+UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_LA_TrafficLight,SM_Prop_GoldBar,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
+expect_rc "uwp build-props (five hero-bake regressions)" 0 $? "$T/logs/props_build.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build.log")" = "5" ] \
+  && ok "hero bake ran for all five representative props" || bad "hero bake did not run for every representative prop"
+for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight Props/SM_Prop_GoldBar Props/SM_Prop_Vest_Heavy; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
-  expect_rc "generated $n passes the release gate (LODs, collision, POT textures)" 0 "$rc" "$T/logs/props_gate_$n.log"
+  expect_rc "generated $n passes the release gate (LODs, collision, POT textures, UVs)" 0 "$rc" "$T/logs/props_gate_$n.log"
 done
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1
 expect_rc "uwp build-buildings (liquor store: openings, bars, awning; hangar: barrel vault)" 0 $? "$T/logs/bldg_build.log"
@@ -392,6 +427,28 @@ grep -q '"A_WPN_Rifle_01_Reload"' "$T/out/wpn/WPN_Rifle_01/WPN_Rifle_01.manifest
   && ok "rifle manifest has SOCKET_Muzzle + A_WPN_Rifle_01_Reload" || bad "rifle manifest misses socket/clip"
 grep -q "T_Prop_LA_StreetSign_Labels_D" "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.manifest.json" 2>/dev/null \
   && ok "street sign labels packed into one atlas texture" || bad "label atlas missing in SM_LA_StreetSign manifest"
+# T-PROP-02: the label material survives the hero bake as its own slot WITH faces (the bake once reset
+# every face to slot 0 - the slot stayed, the text vanished). Count materials referenced by primitives.
+python3 - "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.glb" <<'PYEOF' && ok "street sign: baked material + label material both carry faces after the hero bake" || bad "street sign label lost its faces in the hero bake"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {g["materials"][p["material"]]["name"] for m in g["meshes"] for p in m["primitives"] if "material" in p}
+print("materials with faces:", sorted(used))
+sys.exit(0 if any("Labels" in name for name in used) and any(name.startswith("M_SM_LA_StreetSign") for name in used) else 1)
+PYEOF
+# T-PROP-02: emissive traffic-signal material must survive in the exported mesh, not just as a slot.
+python3 - "$T/out/props/SM_LA_TrafficLight/SM_LA_TrafficLight.glb" <<'PYEOF' && ok "traffic light: at least one emissive material is still assigned to faces" || bad "traffic light lost its emissive material faces"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {p.get("material", -1) for mesh in g.get("meshes", []) for p in mesh.get("primitives", [])}
+emissive = [i for i, mat in enumerate(g.get("materials", [])) if any(float(c) > 1e-5 for c in mat.get("emissiveFactor", []))]
+print("emissive material indices used by faces:", sorted(used & set(emissive)))
+sys.exit(0 if used & set(emissive) else 1)
+PYEOF
 # Negative: no texture cache -> loud failure, never silent grey materials.
 UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant > "$T/logs/props_nocache.log" 2>&1
 rc=$?

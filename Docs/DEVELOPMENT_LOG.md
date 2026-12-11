@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-QA-04 world collision audit
+- `Tests/test_world_collision.gd`: every drawn opaque LOD0 face gets a probe trimesh; knee/chest rays from every reachable 4 m grid point compare first drawn face with first World-layer solid. Baseline `Tests/Data/world_collision_baseline.json` (742 walk-through, 4,092 invisible; worst: Bush, OfficeDowntown, Chainlink, Hangar, Villa, Motel). Sabotage FAIL(2). Report `Docs/Reports/BERICHT_T-QA-04.md`.
+
 ## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
 - `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
 ## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted

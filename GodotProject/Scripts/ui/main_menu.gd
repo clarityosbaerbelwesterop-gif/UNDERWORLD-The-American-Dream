@@ -1,11 +1,14 @@
 # UNDERWORLD - main menu (T-OW-01 / M7 P0): Story (M01 Dead Drop), Free Roam Los Angeles,
 # Continue (world save), Settings, Quit. Golden-hour backdrop drawn as a gradient (no 3D load).
+# T-UI-02: Settings swaps the item list for the full options panel (pad/keyboard focus, B/Esc back).
 class_name MainMenu
 extends Control
 
 const STORY := "res://Scenes/Game_M01.tscn"
 const WORLD := "res://Scenes/World/LA_World.tscn"
+var items_box: VBoxContainer
 var settings_box: VBoxContainer
+var _settings_btn: Button
 
 func _ready() -> void:
 	UWSettings.load_and_apply(get_tree())
@@ -47,18 +50,42 @@ func _ready() -> void:
 		["Free Roam - Los Angeles", func(): _world(true)]]
 	if has_save:
 		items.insert(0, ["Continue", func(): _world(false)])
-	items += [["Settings", func(): settings_box.visible = not settings_box.visible], ["Quit", func(): get_tree().quit()]]
+	items += [["Settings", show_settings], ["Quit", func(): get_tree().quit()]]
+	items_box = VBoxContainer.new()
+	items_box.name = "Items"
+	items_box.add_theme_constant_override("separation", 14)
+	v.add_child(items_box)
 	for it in items:
 		var b := Button.new()
+		b.name = String(it[0]).get_slice(" ", 0)
 		b.text = it[0]
 		b.custom_minimum_size = Vector2(380, 48)
 		b.add_theme_font_size_override("font_size", 24)
 		b.pressed.connect(it[1])
-		v.add_child(b)
-	settings_box = UWSettings.build_panel()
+		items_box.add_child(b)
+		if it[0] == "Settings":
+			_settings_btn = b
+	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
+	settings_box.custom_minimum_size = Vector2(560, 0)
 	v.add_child(settings_box)
-	(v.get_child(2) as Button).grab_focus()
+	(items_box.get_child(0) as Button).grab_focus()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if settings_box.visible and e.is_action_pressed("ui_cancel"):
+		back()
+		get_viewport().set_input_as_handled()
+
+func show_settings() -> void:
+	items_box.visible = false
+	settings_box.visible = true
+	UWSettings.refresh(settings_box.get_node("Scroll/List"))     # H may have changed "hud" meanwhile
+	(settings_box.get_node("Back") as Button).grab_focus()
+
+func back() -> void:
+	settings_box.visible = false
+	items_box.visible = true
+	_settings_btn.grab_focus()
 
 func _world(fresh: bool) -> void:
 	if fresh:

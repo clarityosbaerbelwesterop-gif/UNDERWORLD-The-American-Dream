@@ -167,15 +167,28 @@ func get_planar_speed() -> float:
 func get_facing_direction() -> Vector3:
 	return Vector3(sin(facing_yaw), 0.0, cos(facing_yaw))
 
+var _latched := {}
+## Hold mode: pressed now. Toggle mode: each press flips a latch (cleared when input is disabled).
+func _held_or_latched(action: String, setting: String) -> bool:
+	if not bool(UWSettings.values.get(setting, false)):
+		_latched.erase(action)
+		return Input.is_action_pressed(action)
+	if Input.is_action_just_pressed(action):
+		_latched[action] = not _latched.get(action, false)
+	return bool(_latched.get(action, false))
+
 func _physics_process(delta: float) -> void:
 	_jumped_this_frame = false
+	if not input_enabled and not _latched.is_empty():
+		_latched.clear()
 	if input_enabled and Input.is_action_just_pressed("enter_vehicle") and try_enter_vehicle():
 		return
 	# B-M01-01 (T-BUILD-02): the `interact` action (E / gamepad Y) was mapped but never read,
 	# so a player could not pick up the M01 package - only tests calling the API could.
 	if input_enabled and Input.is_action_just_pressed("interact") and not _sabotage_interact():
 		try_interact()
-	var wants_aim := input_enabled and Input.is_action_pressed("aim")
+	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
+	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
 	_set_aiming(wants_aim)
 	if input_enabled and Input.is_action_just_pressed("crouch"):
 		_set_crouching(not is_crouching)
@@ -199,7 +212,9 @@ func _physics_process(delta: float) -> void:
 		air_time += delta
 
 	# --- speed selection -------------------------------------------------
-	var wants_sprint := input_enabled and Input.is_action_pressed("sprint")
+	var wants_sprint := input_enabled and _held_or_latched("sprint", "sprint_toggle")
+	if strength <= walk_stick_threshold:
+		_latched.erase("sprint")	# a toggled sprint ends when the player stops
 	is_sprinting = wants_sprint and can_sprint and not is_aiming and not is_crouching \
 		and strength > walk_stick_threshold
 	var target_speed := run_speed

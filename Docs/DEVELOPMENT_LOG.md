@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-UI-02 options + accessibility, pad-only menus
+- `Scripts/ui/uw_settings.gd` (rewrite) + `rebind_capture.gd`; pause/main menu use the shared panel with focus + B/Esc back; `WorldHUD`/`HUD` zero-HUD + subtitle style (`drawn_elements()`); rig/player/vehicle/audio read the settings; `setup_input_map.gd`: P = pause, H = toggle_hud, pad A/B on ui_accept/ui_cancel. Found: pad B paused, a pad could not press or leave any menu, FOV slider dead, settings only loaded from the main menu. `Tests/test_settings.gd` 49/49 (sabotage 13 FAIL); the captures then showed empty subtitle bands, an off-centre pause panel (pre-existing, 438 px) and value-less sliders - fixed with tests; capture `Tests/tools/capture_settings.gd`; report `Docs/Reports/BERICHT_T-UI-02.md`.
+
 ## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
 - `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
 ## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted

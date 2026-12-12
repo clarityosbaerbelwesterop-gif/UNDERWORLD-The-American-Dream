@@ -136,6 +136,10 @@ var _vault_t := -1.0
 var _vault_from := Vector3.ZERO
 var _vault_to := Vector3.ZERO
 var _vault_dir := Vector3.FORWARD
+## Peak height of the vault arc (world Y): vault_arc_height above the higher of start/ledge top.
+var _vault_apex_y := 0.0
+## Fraction of vault_duration spent rising in place before the horizontal crossing (T-GP-01b rework).
+const VAULT_RISE_FRAC := 0.45
 
 func _ready() -> void:
 	camera_rig = get_node_or_null(camera_rig_path) as CameraRig
@@ -189,8 +193,20 @@ func get_planar_speed() -> float:
 func get_facing_direction() -> Vector3:
 	return Vector3(sin(facing_yaw), 0.0, cos(facing_yaw))
 
+var _latched := {}
+## Hold mode: pressed now. Toggle mode: each press flips a latch (cleared when input is disabled).
+func _held_or_latched(action: String, setting: String) -> bool:
+	if not bool(UWSettings.values.get(setting, false)):
+		_latched.erase(action)
+		return Input.is_action_pressed(action)
+	if Input.is_action_just_pressed(action):
+		_latched[action] = not _latched.get(action, false)
+	return bool(_latched.get(action, false))
+
 func _physics_process(delta: float) -> void:
 	_jumped_this_frame = false
+	if not input_enabled and not _latched.is_empty():
+		_latched.clear()
 	# T-GP-01b: while a vault runs the body is moved kinematically along the arc; input,
 	# gravity and move_and_slide are suspended for its (short) duration.
 	if _vault_t >= 0.0:
@@ -206,7 +222,8 @@ func _physics_process(delta: float) -> void:
 	# so a player could not pick up the M01 package - only tests calling the API could.
 	if input_enabled and Input.is_action_just_pressed("interact") and not _sabotage_interact():
 		try_interact()
-	var wants_aim := input_enabled and Input.is_action_pressed("aim")
+	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
+	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
 	_set_aiming(wants_aim)
 	if input_enabled and Input.is_action_just_pressed("crouch"):
 		_set_crouching(not is_crouching)
@@ -230,7 +247,9 @@ func _physics_process(delta: float) -> void:
 		air_time += delta
 
 	# --- speed selection -------------------------------------------------
-	var wants_sprint := input_enabled and Input.is_action_pressed("sprint")
+	var wants_sprint := input_enabled and _held_or_latched("sprint", "sprint_toggle")
+	if strength <= walk_stick_threshold:
+		_latched.erase("sprint")	# a toggled sprint ends when the player stops
 	is_sprinting = wants_sprint and can_sprint and not is_aiming and not is_crouching \
 		and strength > walk_stick_threshold
 	var target_speed := run_speed
@@ -393,7 +412,17 @@ func _probe_vault_ledge(wish_dir: Vector3) -> Dictionary:
 	var h: float = hit2.position.y - origin.y
 	if h < vault_min_height - 0.02 or h > vault_max_height + 0.02:
 		return {}  # too low (step-up owns it) or too high (wall - jump cannot clear it)
-	var land := Vector3(face.x + d.x * vault_land_offset, hit2.position.y, face.z + d.z * vault_land_offset)
+	var top_y: float = hit2.position.y
+	# Measure the obstacle depth (ray just above the top, past the face, to the far side)
+	# so the landing point is valid for the obstacle depth: always ON the ledge top.
+	var depth_from := Vector3(face.x + d.x * 0.06, top_y + 0.05, face.z + d.z * 0.06)
+	var qd := PhysicsRayQueryParameters3D.create(depth_from, depth_from + d * (vault_probe_distance + 0.6), collision_mask, get_self_rids())
+	var depth_hit := get_world_3d().direct_space_state.intersect_ray(qd)
+	var depth := vault_probe_distance
+	if not depth_hit.is_empty():
+		depth = maxf(0.1, (depth_hit.position as Vector3).distance_to(Vector3(face.x, top_y, face.z)))
+	var land_dist := clampf(minf(vault_land_offset, depth + 0.05), 0.15, depth + 0.05)
+	var land := Vector3(face.x + d.x * land_dist, top_y, face.z + d.z * land_dist)
 	# Head room above the landing spot (a vault under a ceiling is refused).
 	var q3 := PhysicsRayQueryParameters3D.create(land + Vector3(0.0, 0.05, 0.0), land + Vector3(0.0, stand_height, 0.0), collision_mask, get_self_rids())
 	if not get_world_3d().direct_space_state.intersect_ray(q3).is_empty():
@@ -405,17 +434,32 @@ func _start_vault(ledge: Dictionary) -> void:
 	_vault_from = global_position
 	_vault_to = ledge["land"]
 	_vault_dir = ledge["dir"]
+	# Rework (l10-review.md): the apex is vault_arc_height ABOVE the higher of start and
+	# ledge top, so the collision volume is over the obstacle before any horizontal crossing.
+	_vault_apex_y = maxf(_vault_from.y, _vault_to.y) + vault_arc_height
 	velocity = Vector3.ZERO
 	if visual != null:
 		visual.play_one_shot(CharacterVisual.VAULT_CLIP)  # A_Jason_Vault once Bot 2 ships it; no-op until then
 	vaulted.emit(ledge["height"])
 
-## Advances the scripted vault arc (parabola from _vault_from to _vault_to) and lands on the ledge.
+## Advances the scripted vault motion in two phases (rework per l10-review.md):
+## 1) rise in place to the apex (no horizontal motion -> the volume cannot enter the
+##    obstacle while the feet are below its top),
+## 2) glide over the obstacle and down onto the ledge - the feet stay >= ledge top for
+##    the whole horizontal traverse, so the volume never intersects the obstacle.
 func _update_vault(delta: float) -> void:
 	_vault_t += delta
 	var t := clampf(_vault_t / maxf(vault_duration, 0.01), 0.0, 1.0)
-	var pos := _vault_from.lerp(_vault_to, t)
-	pos.y += vault_arc_height * 4.0 * t * (1.0 - t)  # parabola, peak at t = 0.5
+	var pos := _vault_from
+	if t < VAULT_RISE_FRAC:
+		var s := t / VAULT_RISE_FRAC
+		s = s * s * (3.0 - 2.0 * s)  # smoothstep
+		pos.y = lerpf(_vault_from.y, _vault_apex_y, s)
+	else:
+		var s := (t - VAULT_RISE_FRAC) / (1.0 - VAULT_RISE_FRAC)
+		s = s * s * (3.0 - 2.0 * s)  # smoothstep
+		pos = _vault_from.lerp(_vault_to, s)
+		pos.y = lerpf(_vault_apex_y, _vault_to.y, s)
 	global_position = pos
 	velocity = Vector3.ZERO
 	if t >= 1.0:

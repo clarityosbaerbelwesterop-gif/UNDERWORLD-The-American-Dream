@@ -10,6 +10,8 @@
 #   * GPS marker      -> projected world position of the current objective marker
 #   * MISSION PASSED  -> MissionManager.mission_completed
 # Fonts: Godot's built-in default font (no font asset needed).
+# T-UI-02: "No HUD" hides `root_control` (cinema mode keeps using the layer's own visibility, so the
+# two never fight); subtitle size / background / on-off follow UWSettings.
 class_name HUD
 extends CanvasLayer
 
@@ -66,6 +68,8 @@ var _fail_timer := 0.0
 func _ready() -> void:
 	layer = 10
 	_build()
+	add_to_group(UWSettings.GROUP)
+	_on_settings_applied()
 	# The HUD is the FIRST node of the level scene, so at this point the MissionManager has not
 	# run _ready() yet (it joins its group there). Binding deferred - not per frame - keeps the
 	# HUD a pure listener: no polling, no timers.
@@ -126,6 +130,7 @@ func _build() -> void:
 	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_control.add_child(subtitle_label)
+	UWSettings.set_subtitle(subtitle_label, "")
 
 	# Crosshair (centre)
 	crosshair = Control.new()
@@ -266,7 +271,30 @@ func _on_objective_started(_index: int, obj: ObjectiveData) -> void:
 
 
 func _on_subtitle(speaker: String, text: String) -> void:
-	subtitle_label.text = ("%s: %s" % [speaker, text]) if speaker != "" else text
+	if not UWSettings.subtitles_on():
+		UWSettings.set_subtitle(subtitle_label, "")
+		return
+	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
+
+
+## UWSettings listener (see WorldHUD._on_settings_applied).
+func _on_settings_applied() -> void:
+	root_control.visible = bool(UWSettings.values.get("hud", true))
+	UWSettings.style_subtitle(subtitle_label)
+	if not UWSettings.subtitles_on():
+		UWSettings.set_subtitle(subtitle_label, "")
+
+
+## HUD elements actually drawn (zero-HUD proof by count).
+func drawn_elements() -> int:
+	var n := 0
+	for c in [health_bar, health_label, ammo_label, objective_label, subtitle_label, crosshair, marker, center_label, fail_label]:
+		if c == null or not (c as CanvasItem).is_visible_in_tree():
+			continue
+		if c is Label and (c as Label).text.strip_edges() == "":
+			continue
+		n += 1
+	return n
 
 
 func _on_mission_completed(_mission: MissionData, cash: int) -> void:

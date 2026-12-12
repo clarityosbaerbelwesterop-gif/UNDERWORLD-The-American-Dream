@@ -1,0 +1,355 @@
+extends SceneTree
+## T-UI-02 - options and accessibility, proven in play (each option on, off and after a reload):
+## persistence incl. false / 0, legacy migration, per-bus volume, live FOV / invert Y / pad speed on
+## the real camera rig, aim + sprint toggle, subtitle size / background / off, zero HUD counted as 0
+## drawn elements in both HUDs (through a subtitle and a notice), the H key, pause on Esc / P / Start
+## but never on pad B (B = crouch, and "back" inside the menu), every control in the main menu and
+## the settings reachable with the D-pad alone, rebinding that swaps (and moves the shared Y pair
+## together), a rebind made through the UI that the player then really uses, and reset to defaults.
+## Negative control (manual): UW_SETTINGS_SABOTAGE=1 -> nothing is applied -> FAIL.
+const HZ := 60.0
+var failures: PackedStringArray = []
+
+func check(cond: bool, msg: String) -> void:
+	print("[GPTEST][PASS] " if cond else "[GPTEST][FAIL] ", msg)
+	if not cond:
+		failures.append(msg)
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _initialize() -> void:
+	_run()
+
+func _key(code: Key, pressed := true) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = pressed
+	return e
+
+func _pad(button: JoyButton, pressed := true) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	e.pressed = pressed
+	return e
+
+## A real press + release through the viewport (GUI and _unhandled_input see it like a player's).
+func _tap(e: InputEvent) -> void:
+	root.push_input(e)
+	var up := e.duplicate() as InputEvent
+	up.set("pressed", false)
+	root.push_input(up)
+
+func _keys_of(action: String) -> Array:
+	var out := []
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			out.append((e as InputEventKey).physical_keycode)
+	return out
+
+func _pads_of(action: String) -> Array:
+	var out := []
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton:
+			out.append((e as InputEventJoypadButton).button_index)
+	return out
+
+## Walks the focus graph with real D-pad presses (ui_up/down/left/right) from `start` and returns the
+## set of controls reached. Compared against every visible focusable control under `scope`.
+func _dpad_walk(start: Control, scope: Control) -> Array:
+	var vp := start.get_viewport()
+	var seen := {start: true}
+	var todo: Array = [start]
+	var dirs := [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
+	while not todo.is_empty():
+		var c: Control = todo.pop_back()
+		for d in dirs:
+			c.grab_focus()
+			_tap(_pad(d))
+			var f := vp.gui_get_focus_owner()
+			if f != null and scope.is_ancestor_of(f) and not seen.has(f):
+				seen[f] = true
+				todo.append(f)
+	var missing := []
+	for n in scope.find_children("*", "Control", true, false):
+		var k := n as Control
+		if k.focus_mode != Control.FOCUS_NONE and k.is_visible_in_tree() and not seen.has(k):
+			missing.append(String(k.get_path()).get_file() + " (" + k.get_class() + ")")
+	return missing
+
+func _run() -> void:
+	print("[GPTEST] == Settings / accessibility (T-UI-02)")
+	await frames(2)     # autoloads (Audio: buses + boot settings) are ready
+	var b := _pad(JOY_BUTTON_B)
+	var a := _pad(JOY_BUTTON_A)
+	check(b.is_action_pressed("ui_cancel") and a.is_action_pressed("ui_accept"),
+		"pad A = accept and pad B = back in every menu (Godot's built-in ui_* are keyboard-only)")
+	await _persistence()
+	await _main_menu()
+	await _in_world()
+	await _rebinding()
+	print("[GPTEST] RESULT: ", "PASS" if failures.is_empty() else "FAIL (%d)" % failures.size())
+	quit(0 if failures.is_empty() else 1)
+
+# --- 1. file round trip --------------------------------------------------------------------------
+func _persistence() -> void:
+	UWSettings.load_and_apply(self)
+	check(UWSettings.values["hud"] == true and is_equal_approx(float(UWSettings.values["fov"]), 70.0),
+		"a fresh profile starts on the defaults (HUD on, FOV 70)")
+	var want := {"hud": false, "master": 0.0, "effects": 50.0, "invert_y": true, "subtitle_size": 2,
+		"fov": 90.0, "aim_toggle": true, "subtitles": false, "pad_sens": 7.0}
+	for k in want:
+		UWSettings.values[k] = want[k]
+	UWSettings.save()
+	UWSettings.values = UWSettings.DEFAULTS.duplicate(true)
+	UWSettings.load_and_apply(self)
+	var same := true
+	for k in want:
+		if UWSettings.values[k] != want[k]:
+			same = false
+			print("   mismatch ", k, ": ", UWSettings.values[k], " != ", want[k])
+	check(same, "every value survives save + reload, including false and 0 (%d keys)" % want.size())
+	var sfx := AudioServer.get_bus_index("SFX")
+	var master := AudioServer.get_bus_index("Master")
+	check(sfx != -1 and absf(AudioServer.get_bus_volume_db(sfx) - linear_to_db(0.5)) < 0.05,
+		"Effects 50 %% -> SFX bus at %.2f dB (-6.02 expected)" % (AudioServer.get_bus_volume_db(sfx) if sfx != -1 else 99.0))
+	check(AudioServer.is_bus_mute(master), "Master 0 %% mutes the master bus")
+	# legacy file: one master volume in dB (pre T-UI-02)
+	var cf := ConfigFile.new()
+	cf.set_value("settings", "volume_db", linear_to_db(0.5))
+	cf.save(UWSettings.path())
+	UWSettings.load_and_apply(self)
+	check(absf(float(UWSettings.values["master"]) - 50.0) < 0.5 and UWSettings.values["hud"] == true,
+		"an old settings file (volume_db) migrates to master %.1f %%, the rest defaults" % float(UWSettings.values["master"]))
+	UWSettings.reset_to_defaults(self)
+	check(not AudioServer.is_bus_mute(master) and absf(AudioServer.get_bus_volume_db(sfx)) < 0.05,
+		"restore defaults: master unmuted, SFX back to 0 dB")
+
+# --- 2. main menu: D-pad reaches everything, B goes back -----------------------------------------
+func _main_menu() -> void:
+	var mm := (load("res://Scenes/UI/MainMenu.tscn") as PackedScene).instantiate() as MainMenu
+	root.add_child(mm)
+	await frames(3)
+	var vp := mm.get_viewport()
+	var first := mm.items_box.get_child(0) as Control
+	check(vp.gui_get_focus_owner() == first, "the main menu opens with focus on its first item (%s)" % first.name)
+	var miss := _dpad_walk(first, mm.items_box)
+	check(miss.is_empty(), "D-pad reaches every main-menu item %s" % str(miss))
+	mm.show_settings()
+	await frames(2)
+	var back := mm.settings_box.get_node("Back") as Control
+	check(vp.gui_get_focus_owner() == back, "Settings opens with focus on Back")
+	miss = _dpad_walk(back, mm.settings_box)
+	check(miss.is_empty(), "D-pad reaches every control in Settings (rebind buttons, sliders, checks) %s" % str(miss))
+	back.grab_focus()
+	_tap(_pad(JOY_BUTTON_B))
+	await frames(1)
+	check(not mm.settings_box.visible and mm.items_box.visible and vp.gui_get_focus_owner() == mm._settings_btn,
+		"pad B leaves Settings and puts focus back on the Settings item")
+	mm.queue_free()
+	await frames(2)
+
+# --- 3. in the world ------------------------------------------------------------------------------
+func _in_world() -> void:
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	root.add_child(w)
+	await frames(int(2.5 * HZ))
+	var rig := w.player.camera_rig
+	var cam := rig.get_node("Pitch/SpringArm3D/Camera3D") as Camera3D
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	var combat := w.get_node("HUD") as HUD
+	var menu := w.get_node("PauseMenu") as PauseMenu
+	# FOV: live on the camera the player sees through (the rig owns it, the slider used to be overwritten)
+	UWSettings.values["fov"] = 90.0
+	UWSettings.apply(self)
+	await frames(30)
+	check(absf(cam.fov - 90.0) < 0.5, "FOV 90 reaches the gameplay camera live (%.1f)" % cam.fov)
+	UWSettings.values["fov"] = 70.0
+	UWSettings.apply(self)
+	await frames(30)
+	check(absf(cam.fov - 70.0) < 0.5, "and back to 70 (%.1f)" % cam.fov)
+	# invert Y: same mouse motion, opposite pitch
+	rig.require_mouse_capture = false
+	var dp := []
+	for inv in [false, true]:
+		UWSettings.values["invert_y"] = inv
+		UWSettings.apply(self)
+		var p0: float = rig.pitch
+		var mm := InputEventMouseMotion.new()
+		mm.relative = Vector2(0, 40)
+		root.push_input(mm)
+		await frames(2)
+		dp.append(rig.pitch - p0)
+	check(absf(dp[0]) > 0.01 and signf(dp[0]) == -signf(dp[1]),
+		"invert Y flips the pitch for the same mouse motion (%.3f vs %.3f rad)" % [dp[0], dp[1]])
+	UWSettings.values["invert_y"] = false
+	UWSettings.values["pad_sens"] = 8.0
+	UWSettings.apply(self)
+	check(is_equal_approx(rig.stick_look_speed, 6.0), "pad look sensitivity 8 -> 6.0 rad/s on the rig (%.2f)" % rig.stick_look_speed)
+	UWSettings.values["pad_sens"] = 4.0
+	UWSettings.apply(self)
+	check(is_equal_approx(rig.stick_look_speed, 3.0), "pad sensitivity 4 = 3.0 rad/s = 172 deg/s (the tuned default)")
+	# aim: toggle vs hold
+	UWSettings.values["aim_toggle"] = true
+	Input.action_press("aim")
+	await frames(2)
+	Input.action_release("aim")
+	await frames(4)
+	var latched := w.player.is_aiming
+	Input.action_press("aim")
+	await frames(2)
+	Input.action_release("aim")
+	await frames(4)
+	check(latched and not w.player.is_aiming, "aim toggle: one tap aims and stays, the next tap stops")
+	UWSettings.values["aim_toggle"] = false
+	Input.action_press("aim")
+	await frames(3)
+	var held := w.player.is_aiming
+	Input.action_release("aim")
+	await frames(3)
+	check(held and not w.player.is_aiming, "aim hold: aims only while held")
+	# sliders say their value (capture: a bare FOV bar told the player nothing)
+	var pnl := UWSettings.build_panel()
+	root.add_child(pnl)
+	var fsl: HSlider = null
+	for n in pnl.find_children("*", "HSlider", true, false):
+		if String(n.get_meta("uw_key", "")) == "fov":
+			fsl = n
+	fsl.value = 85.0
+	var fl := fsl.get_meta("uw_label") as Label
+	check(fl.text.ends_with(" 85"), "a slider shows its value as it moves (%s)" % fl.text)
+	UWSettings.values["fov"] = 70.0
+	UWSettings.refresh(pnl.get_node("Scroll/List"))
+	check(fl.text.ends_with(" 70"), "refresh rewrites the readout too (%s)" % fl.text)
+	UWSettings.apply(self)
+	pnl.queue_free()
+	# subtitles
+	UWSettings.values["subtitle_size"] = 2
+	UWSettings.values["subtitle_bg"] = 80.0
+	UWSettings.apply(self)
+	hud.show_subtitle("Sam", "You hear me? Package is in the garage.")
+	var sb := hud.subtitle_label.get_theme_stylebox("normal") as StyleBoxFlat
+	check(hud.subtitle_label.text.begins_with("Sam: ") and hud.subtitle_label.get_theme_font_size("font_size") == 40
+		and sb != null and absf(sb.bg_color.a - 0.8) < 0.01,
+		"subtitles: speaker name, Large = 40 px, background 80 %% (%d px)" % hud.subtitle_label.get_theme_font_size("font_size"))
+	check(UWSettings.subtitle_seconds("a".repeat(84)) >= 7.0 and UWSettings.subtitle_seconds("Hi") == 2.5,
+		"a subtitle stays as long as it takes to read (84 chars %.1f s, short 2.5 s)" % UWSettings.subtitle_seconds("a".repeat(84)))
+	UWSettings.values["subtitles"] = false
+	UWSettings.apply(self)
+	hud.show_subtitle("Sam", "Still there?")
+	combat._on_subtitle("Sam", "Still there?")
+	check(hud.subtitle_label.text == "" and combat.subtitle_label.text == "", "subtitles off: neither HUD writes a line")
+	check(not hud.subtitle_label.visible and not combat.subtitle_label.visible,
+		"an empty subtitle hides its label, so no empty dark band is drawn (capture showed two)")
+	UWSettings.values["subtitles"] = true
+	UWSettings.values["subtitle_size"] = 1
+	UWSettings.apply(self)
+	# zero HUD - counted, not eyeballed
+	hud.show_notice("Test notice", 3.0)
+	await frames(3)
+	var on_count := hud.drawn_elements() + combat.drawn_elements()
+	check(on_count >= 6, "with the HUD on, %d HUD elements are drawn" % on_count)
+	UWSettings.values["hud"] = false
+	UWSettings.apply(self)
+	hud.show_subtitle("Sam", "Nobody sees this.")
+	hud.show_notice("Nor this.", 3.0)
+	combat._on_subtitle("Sam", "Nor this.")
+	w.cash += 50     # a cash toast
+	await frames(10)
+	check(hud.drawn_elements() == 0 and combat.drawn_elements() == 0,
+		"No HUD: 0 elements drawn in both HUDs through a subtitle, notices and a cash change (%d + %d)" % [hud.drawn_elements(), combat.drawn_elements()])
+	hud.fade_to(0.5, 0.01)
+	await frames(3)
+	check(hud.fade_alpha() > 0.4 and hud.drawn_elements() == 0, "the screen fade still works with the HUD off (it is not HUD)")
+	hud.fade_to(0.0, 0.01)
+	_tap(_key(KEY_H))
+	await frames(2)
+	check(UWSettings.values["hud"] == true and hud.drawn_elements() > 0, "H brings the HUD back in play")
+	_tap(_key(KEY_H))
+	await frames(2)
+	var cf := ConfigFile.new()
+	check(UWSettings.values["hud"] == false and cf.load(UWSettings.path()) == OK and cf.get_value("settings", "hud") == false,
+		"H again hides it, and the choice is saved")
+	_tap(_key(KEY_H))
+	await frames(2)
+	# pause: never pad B
+	_tap(_pad(JOY_BUTTON_B))
+	await frames(2)
+	check(not menu.open and not paused, "pad B (crouch) does not open the pause menu")
+	_tap(_pad(JOY_BUTTON_START))
+	await frames(1)
+	check(menu.open and paused, "pad Start pauses")
+	check(menu.get_viewport().gui_get_focus_owner() == menu.main_box.get_child(0), "focus sits on Resume")
+	var miss := _dpad_walk(menu.main_box.get_child(0) as Control, menu.main_box)
+	check(miss.is_empty(), "D-pad reaches every pause-menu item %s" % str(miss))
+	(menu.main_box.get_node("Settings") as Control).grab_focus()
+	_tap(_pad(JOY_BUTTON_A))
+	await frames(1)
+	check(menu.settings_box.visible and menu.get_viewport().gui_get_focus_owner() == menu.settings_box.get_node("Back"),
+		"pad A presses the focused item (Settings opens, focus on Back)")
+	_tap(_pad(JOY_BUTTON_B))
+	await frames(1)
+	check(menu.open and menu.main_box.visible and not menu.settings_box.visible, "B in Settings goes back to the pause list")
+	_tap(_pad(JOY_BUTTON_B))
+	await frames(1)
+	check(not menu.open and not paused, "B on the pause list resumes")
+	_tap(_key(KEY_P))
+	await frames(1)
+	check(menu.open and paused, "P is a second pause key")
+	_tap(_key(KEY_ESCAPE))
+	await frames(1)
+	check(not menu.open and not paused, "Esc closes it again")
+	paused = false
+	w.queue_free()
+	await frames(3)
+
+# --- 4. rebinding ---------------------------------------------------------------------------------
+func _rebinding() -> void:
+	UWSettings.reset_to_defaults(self)
+	var swapped := UWSettings.rebind("jump", _key(KEY_C, true), self)
+	check(KEY_C in _keys_of("jump") and KEY_SPACE in _keys_of("crouch") and not (KEY_C in _keys_of("crouch")),
+		"jump -> C takes C from crouch and gives crouch Space (a swap, never two on one key) %s" % str(swapped))
+	check(not _keys_of("jump").is_empty() and not _keys_of("crouch").is_empty(), "no action is left unbound")
+	UWSettings.rebind("interact", _pad(JOY_BUTTON_X), self)
+	check(JOY_BUTTON_X in _pads_of("interact") and JOY_BUTTON_X in _pads_of("enter_vehicle") and JOY_BUTTON_Y in _pads_of("reload"),
+		"pad: interact -> X moves its shared partner (enter vehicle) too, reload gets Y")
+	check(_keys_of("vehicle_accelerate") == [KEY_W], "foot and vehicle contexts do not steal from each other (W still accelerates)")
+	UWSettings.load_and_apply(self)
+	check(KEY_C in _keys_of("jump") and JOY_BUTTON_X in _pads_of("interact"), "bindings survive a reload")
+	# through the UI, then used in play
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	root.add_child(w)
+	await frames(int(2.0 * HZ))
+	var menu := w.get_node("PauseMenu") as PauseMenu
+	menu.toggle()
+	menu.show_settings()
+	await frames(3)
+	var pc := menu.panel.get_global_rect().get_center()
+	var vc := root.get_visible_rect().get_center()
+	check(pc.distance_to(vc) < 4.0, "the pause panel is centred on screen (off by %.0f px)" % pc.distance_to(vc))
+	menu.toggle()
+	await frames(1)
+	var list := menu.settings_box.get_node("Scroll/List")
+	var btn := list.get_node("Bind_jump/Kb") as Button
+	check(btn.text == "C", "the settings list shows the saved binding (jump = %s)" % btn.text)
+	btn.pressed.emit()
+	root.push_input(_key(KEY_K))
+	root.push_input(_key(KEY_K, false))
+	await frames(1)
+	check(KEY_K in _keys_of("jump") and btn.text == "K", "rebinding from the menu: press the button, press K -> jump = K")
+	await frames(30)
+	var y0 := w.player.global_position.y
+	Input.parse_input_event(_key(KEY_K))
+	await frames(8)
+	Input.parse_input_event(_key(KEY_K, false))
+	var rose := w.player.global_position.y - y0
+	check(rose > 0.1, "the player jumps on the new key K (rose %.2f m)" % rose)
+	UWSettings.reset_to_defaults(self)
+	check(_keys_of("jump") == [KEY_SPACE] and _keys_of("crouch") == [KEY_C] and JOY_BUTTON_Y in _pads_of("interact"),
+		"restore defaults puts every binding back")
+	w.queue_free()
+	await frames(2)

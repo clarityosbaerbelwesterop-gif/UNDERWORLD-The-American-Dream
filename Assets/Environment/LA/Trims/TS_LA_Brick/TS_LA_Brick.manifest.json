@@ -1,0 +1,137 @@
+{
+  "asset": "TS_LA_Brick",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.blend",
+  "export_glb": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.glb",
+  "preview_png": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -4.95,
+      0.0,
+      0.365
+    ],
+    "max": [
+      4.95,
+      2.9,
+      0.8
+    ],
+    "size": [
+      9.9,
+      2.9,
+      0.435
+    ]
+  },
+  "triangles": {
+    "lod0": 1100,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 1100,
+      "LOD1": 550,
+      "LOD2": 274
+    }
+  },
+  "lods": [
+    {
+      "object": "TS_LA_Brick_Mesh",
+      "levels": [
+        {
+          "name": "TS_LA_Brick_Mesh",
+          "level": 0,
+          "triangles": 1100
+        },
+        {
+          "name": "TS_LA_Brick_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 550
+        },
+        {
+          "name": "TS_LA_Brick_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 274
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_TS_LA_Brick-colonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Trim_Brick",
+    "M_Trim_Mortar"
+  ],
+  "textures": [
+    {
+      "image": "T_Trim_Brick_D",
+      "material": "M_Trim_Brick",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../../uwp_tex_m7zt_ch4/T_Trim_Brick_D.jpg"
+    },
+    {
+      "image": "T_Trim_Brick_ORM",
+      "material": "M_Trim_Brick",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../../uwp_tex_3_6e1qiz/T_Trim_Brick_ORM.jpg"
+    },
+    {
+      "image": "T_Trim_Brick_N",
+      "material": "M_Trim_Brick",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../../uwp_tex_u2n5bxhb/T_Trim_Brick_N.png"
+    }
+  ],
+  "uv_overlap": {
+    "TS_LA_Brick_Mesh": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2072
+    }
+  },
+  "texel_density": {
+    "TS_LA_Brick_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 45.1,
+      "p10_px_per_m": 45.1,
+      "p90_px_per_m": 45.1
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "TS_LA_Brick_Mesh_LOD1",
+    "TS_LA_Brick_Mesh_LOD2",
+    "TS_LA_Brick_Mesh",
+    "UCX_TS_LA_Brick-colonly",
+    "TS_LA_Brick"
+  ],
+  "glb_bytes": 268724
+}

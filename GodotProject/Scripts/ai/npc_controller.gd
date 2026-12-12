@@ -132,7 +132,10 @@ func revive() -> void:
 	collision_layer = 1 << 2               # 3 Characters
 	if hitboxes != null:
 		hitboxes.set_enabled(true)
-	pose.rotation_degrees.x = 0.0
+	# RagdollLite collapse is cleared on revive (T-GP-02b).
+	var ragdoll = get_node_or_null("RagdollLite")
+	if ragdoll != null:
+		ragdoll.reset()
 	add_to_group(AIPerception.HEARING_GROUP)
 	awareness = 0.0
 	target_visible = false
@@ -418,7 +421,7 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			collision_layer = 0
 			if hitboxes != null:
 				hitboxes.set_enabled(false)
-			pose.rotation_degrees.x = -80.0   # ragdoll-lite placeholder (T-GP-02b)
+			# Death collapse is driven by RagdollLite (T-GP-02b) via the died signal.
 			remove_from_group(AIPerception.HEARING_GROUP)
 			died.emit()
 

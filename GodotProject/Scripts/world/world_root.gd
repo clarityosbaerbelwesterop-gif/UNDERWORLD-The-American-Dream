@@ -35,6 +35,11 @@ func _enter_tree() -> void:
 		var rs := RespawnSystem.new()
 		rs.name = "Respawn"
 		add_child(rs)
+	# T-AUD-02: street bed, rain layer, sirens, chase score, UI cues - same pattern, no rebuild
+	if get_node_or_null("WorldAudio") == null:
+		var wa := WorldAudio.new()
+		wa.name = "WorldAudio"
+		add_child(wa)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

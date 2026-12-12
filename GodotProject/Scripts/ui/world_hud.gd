@@ -2,12 +2,19 @@
 # job target, police), cash, wanted stars, notices, side-job objective + timer, area name, and the
 # ambient-dialogue subtitles. Built in code (like hud.gd); the combat HUD (health, ammo,
 # crosshair) stays in hud.gd.
+# T-UI-02: the read-outs live under `info_root` (and the WASTED title under `top_root`), so the
+# player's "No HUD" setting hides them in one switch, independent of cinema mode; only the fade and
+# the letterbox bars (they belong to the camera) stay. Subtitle size/background/on-off come from
+# UWSettings and every subtitle stays up long enough to read.
 class_name WorldHUD
 extends CanvasLayer
 
 const MAP_SIZE := 230.0
 const MAP_RANGE := 150.0        # metres from the centre to the map edge
 var root_control: Control
+var info_root: Control
+var top_root: Control
+var map_holder: Control
 var map: Control
 var cash_label: Label
 var stars_label: Label
@@ -30,6 +37,8 @@ var stars := 0
 func _ready() -> void:
 	layer = 5
 	_build()
+	add_to_group(UWSettings.GROUP)
+	_on_settings_applied()
 	await get_tree().process_frame
 	_world = WorldRoot.of(self)
 	if _world == null:
@@ -104,7 +113,7 @@ func show_title(text: String, col: Color) -> void:
 		_title.offset_bottom = 80
 		_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_title.add_theme_constant_override("outline_size", 14)
-		root_control.add_child(_title)
+		top_root.add_child(_title)
 	_title.add_theme_color_override("font_color", col)
 	_title.text = text
 	_title.visible = true
@@ -130,8 +139,7 @@ func fade_to(alpha: float, seconds: float) -> void:
 		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 		root_control.add_child(_fade)
 	root_control.move_child(_fade, root_control.get_child_count() - 1)
-	if _title != null:
-		root_control.move_child(_title, root_control.get_child_count() - 1)
+	root_control.move_child(top_root, root_control.get_child_count() - 1)
 	var tw := create_tween().set_ignore_time_scale(true)
 	tw.tween_property(_fade, "color:a", alpha, seconds)
 
@@ -167,6 +175,9 @@ func _build() -> void:
 	root_control.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_control)
+	info_root = _layer("Info")
+	map_holder = _layer("MapHolder")
+	info_root.add_child(map_holder)
 	map = Minimap.new()
 	map.name = "Minimap"
 	map.hud = self
@@ -179,58 +190,97 @@ func _build() -> void:
 	map.offset_bottom = -24
 	map.offset_left = 24
 	map.offset_right = 24 + MAP_SIZE
-	root_control.add_child(map)
+	map_holder.add_child(map)
 	cash_label = _label("$0", 30, Color(0.55, 0.95, 0.55), HORIZONTAL_ALIGNMENT_RIGHT)
 	cash_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	cash_label.offset_left = -320
 	cash_label.offset_right = -24
 	cash_label.offset_top = 18
-	root_control.add_child(cash_label)
+	info_root.add_child(cash_label)
 	stars_label = _label("", 30, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_RIGHT)
 	stars_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	stars_label.offset_left = -320
 	stars_label.offset_right = -24
 	stars_label.offset_top = 56
-	root_control.add_child(stars_label)
+	info_root.add_child(stars_label)
 	notice_label = _label("", 34, Color(1, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
 	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	notice_label.offset_left = -500
 	notice_label.offset_right = 500
 	notice_label.offset_top = 90
-	root_control.add_child(notice_label)
+	info_root.add_child(notice_label)
 	objective_label = _label("", 24, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
 	objective_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	objective_label.offset_left = -500
 	objective_label.offset_right = 500
 	objective_label.offset_top = -150
 	objective_label.offset_bottom = -118
-	root_control.add_child(objective_label)
+	info_root.add_child(objective_label)
 	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
 	timer_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	timer_label.offset_left = -320
 	timer_label.offset_right = -24
 	timer_label.offset_top = 96
-	root_control.add_child(timer_label)
+	info_root.add_child(timer_label)
 	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
 	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	clock_label.offset_left = -320
 	clock_label.offset_right = -24
 	clock_label.offset_top = 128
-	root_control.add_child(clock_label)
+	info_root.add_child(clock_label)
 	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
 	area_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	area_label.offset_left = -520
 	area_label.offset_right = -28
 	area_label.offset_top = -70
 	area_label.offset_bottom = -30
-	root_control.add_child(area_label)
+	info_root.add_child(area_label)
 	subtitle_label = _label("", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
 	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	subtitle_label.offset_left = -560
 	subtitle_label.offset_right = 560
 	subtitle_label.offset_top = -100
 	subtitle_label.offset_bottom = -70
-	root_control.add_child(subtitle_label)
+	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_root.add_child(subtitle_label)
+	UWSettings.set_subtitle(subtitle_label, "")
+	top_root = _layer("Top")
+
+func _layer(n: String) -> Control:
+	var c := Control.new()
+	c.name = n
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if n != "MapHolder":
+		root_control.add_child(c)
+	return c
+
+## UWSettings listener: "No HUD", minimap, subtitle size / background / on-off. The fade and the
+## letterbox bars stay, they are part of the camera, not the HUD.
+func _on_settings_applied() -> void:
+	var v := UWSettings.values
+	var on := bool(v.get("hud", true))
+	info_root.visible = on
+	top_root.visible = on
+	map_holder.visible = bool(v.get("minimap", true))
+	UWSettings.style_subtitle(subtitle_label)
+	if not on or not bool(v.get("subtitles", true)):
+		UWSettings.set_subtitle(subtitle_label, "")
+	if not on:
+		notice_label.text = ""
+
+## Number of HUD elements actually drawn (visible in the tree with something to show): the
+## zero-HUD proof counts this, not pixels by eye. Fade and letterbox bars are not HUD.
+func drawn_elements() -> int:
+	var n := 0
+	for c in [map, cash_label, stars_label, notice_label, objective_label, timer_label, area_label, clock_label, subtitle_label, _title]:
+		if c == null or not (c as CanvasItem).is_visible_in_tree():
+			continue
+		if c is Label and (c as Label).text.strip_edges() == "":
+			continue
+		n += 1
+	return n
 
 func _set_cash(c: int, d: int) -> void:
 	_shown_cash = c
@@ -250,12 +300,17 @@ func _update_stars() -> void:
 	stars_label.text = "★".repeat(stars) + "☆".repeat(maxi(0, 5 - stars)) if stars > 0 else ""
 
 func show_notice(text: String, seconds := 3.0) -> void:
+	if not bool(UWSettings.values.get("hud", true)):
+		return		# zero HUD raises no toasts
 	notice_label.text = text
 	_notice_t = seconds
 
 func show_subtitle(speaker: String, text: String) -> void:
-	subtitle_label.text = ("%s: %s" % [speaker, text]) if speaker != "" else text
-	_sub_t = 3.0
+	if not UWSettings.subtitles_on():
+		UWSettings.set_subtitle(subtitle_label, "")
+		return
+	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
+	_sub_t = UWSettings.subtitle_seconds(subtitle_label.text)
 
 func area_name(pos: Vector3) -> String:
 	if pos.z < WorldLayout.MIN_XZ:
@@ -273,7 +328,7 @@ func _process(delta: float) -> void:
 	if _sub_t > 0.0:
 		_sub_t -= delta
 		if _sub_t <= 0.0:
-			subtitle_label.text = ""
+			UWSettings.set_subtitle(subtitle_label, "")
 	if _world == null:
 		return
 	var a := area_name(_world.focus_position())

@@ -112,7 +112,7 @@ func _ready() -> void:
 		add_child(chase_camera)
 	chase_camera.top_level = true
 	chase_camera.current = false
-	chase_camera.fov = data.cam_fov
+	chase_camera.fov = data.cam_fov + UWSettings.fov_offset()
 	_engine_audio = get_node_or_null("EngineAudio") as AudioStreamPlayer3D
 	_prev_velocity = linear_velocity
 	_snap_camera()
@@ -694,7 +694,7 @@ func _snap_camera() -> void:
 func _update_camera(delta: float) -> void:
 	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-data.cam_follow_rate * delta))
 	var t := clampf(absf(forward_speed) / maxf(data.top_speed, 0.1), 0.0, 1.0)
-	chase_camera.fov = lerpf(data.cam_fov, data.cam_fov_at_top_speed, t)
+	chase_camera.fov = lerpf(data.cam_fov, data.cam_fov_at_top_speed, t) + UWSettings.fov_offset()
 	_place_camera()
 
 func _place_camera() -> void:

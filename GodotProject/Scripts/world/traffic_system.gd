@@ -54,11 +54,12 @@ func _physics_process(delta: float) -> void:
 	if _world == null or _streamer == null:
 		return
 	var focus := _world.focus_position()
+	# T-OW-10: drop cars freed from outside (cell unload, a script) FIRST - assigning a freed object to
+	# a typed `var car: Vehicle` aborts this function before any validity check, every frame, and the
+	# whole traffic system stops driving and spawning
+	drivers = drivers.filter(func(dd): return is_instance_valid(dd["car"]))
 	for d in drivers.duplicate():
 		var car: Vehicle = d["car"]
-		if not is_instance_valid(car):
-			drivers.erase(d)
-			continue
 		var p := _world.player
 		var hijacked := p != null and p.vehicle == car
 		if hijacked or car.is_wrecked():

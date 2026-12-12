@@ -58,7 +58,14 @@ static func bindings() -> Dictionary:
 		"vehicle_brake": [key(KEY_S), joy_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"vehicle_handbrake": [key(KEY_SPACE), joy_button(JOY_BUTTON_RIGHT_SHOULDER)],
 		"shoulder_swap": [key(KEY_Q), joy_button(JOY_BUTTON_RIGHT_STICK)],
-		"pause": [key(KEY_ESCAPE), joy_button(JOY_BUTTON_START)],
+		# T-UI-02: P is a second pause key (a host in fullscreen can eat Esc); pad B is crouch and
+		# never pauses. H toggles the HUD (also in Settings, first row).
+		"pause": [key(KEY_ESCAPE), key(KEY_P), joy_button(JOY_BUTTON_START)],
+		"toggle_hud": [key(KEY_H)],
+		# T-UI-02: Godot 4.7's built-in ui_accept / ui_cancel are keyboard-only, so a pad could move
+		# focus in every menu but never press or leave anything. Pad A = accept, pad B = back.
+		"ui_accept": [key(KEY_ENTER), key(KEY_KP_ENTER), key(KEY_SPACE), joy_button(JOY_BUTTON_A)],
+		"ui_cancel": [key(KEY_ESCAPE), joy_button(JOY_BUTTON_B)],
 	}
 
 func _initialize() -> void:

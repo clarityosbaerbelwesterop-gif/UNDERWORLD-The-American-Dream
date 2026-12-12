@@ -402,31 +402,41 @@ func _collapse(hit_dir: Vector3) -> void:
 		lower_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.4)) * lower_orig.basis).orthonormalized()
 		targets[lower_name] = lower_target
 
-		# Foot: rest on the floor - adjust local Y to bring foot bone to floor_y.
+		# Compute TARGET global poses for the leg chain (hip -> upper -> lower -> foot -> toes)
+		# to correctly position foot and toes on the floor.
+		# Hips global target:
+		var upper_global_target := Transform3D(
+			(hips_target.basis * upper_target.basis).orthonormalized(),
+			hips_target.origin + (hips_target.basis * upper_target.origin)
+		)
+		# Lower leg global target from upper leg target
+		var lower_global_target := Transform3D(
+			(upper_global_target.basis * lower_target.basis).orthonormalized(),
+			upper_global_target.origin + (upper_global_target.basis * lower_target.origin)
+		)
+
+		# Foot: rest on the floor - compute local transform that places foot at floor_y in global space.
 		if foot_idx >= 0:
 			var foot_orig: Transform3D = originals.get(foot_name, _skeleton.get_bone_pose(foot_idx))
-			# The foot's global Y should be at floor_y.
-			# Foot position in global space: lower_leg_global.origin.y + lower_leg_basis.y * foot_orig.origin.y
-			# We need to compute this and adjust foot_orig.origin.y to achieve floor_y.
-			var lower_global: Transform3D = originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
-			var current_foot_global_y := lower_global.origin.y + lower_global.basis.y.dot(Vector3.UP) * foot_orig.origin.y
-			var y_delta := floor_y - current_foot_global_y
-			var foot_target: Transform3D = foot_orig
-			foot_target.origin = foot_orig.origin + Vector3.UP * y_delta
+			# Foot global position using target lower leg pose and original foot local pose:
+			var foot_global := lower_global_target * foot_orig
+			# Adjust global Y to floor level, keep X/Z from the chain.
+			foot_global.origin.y = floor_y
+			# Convert back to local space (relative to lower leg target).
+			var foot_target: Transform3D = lower_global_target.inverse() * foot_global
 			# Flatten foot rotation to plant flat on the floor.
 			foot_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * foot_orig.basis).orthonormalized()
 			targets[foot_name] = foot_target
 
-		# Toes: also rest on the floor, slightly below the foot.
+		# Toes: also rest on the floor.
 		if toes_idx >= 0:
 			var toes_orig: Transform3D = originals.get(toes_name, _skeleton.get_bone_pose(toes_idx))
-			# Toes are typically below the foot in local space; adjust Y to sit at floor_y.
-			# Use lower_global which was computed earlier for the foot.
-			var lower_global: Transform3D = originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
-			var current_toes_global_y := lower_global.origin.y + lower_global.basis.y.dot(Vector3.UP) * toes_orig.origin.y
-			var toes_y_delta := floor_y - current_toes_global_y
-			var toes_target: Transform3D = toes_orig
-			toes_target.origin = toes_orig.origin + Vector3.UP * toes_y_delta
+			# Toes global position using target lower leg pose and original toes local pose:
+			var toes_global := lower_global_target * toes_orig
+			# Adjust global Y to floor level.
+			toes_global.origin.y = floor_y
+			# Convert back to local space.
+			var toes_target: Transform3D = lower_global_target.inverse() * toes_global
 			# Flatten toes rotation slightly.
 			toes_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * toes_orig.basis).orthonormalized()
 			targets[toes_name] = toes_target

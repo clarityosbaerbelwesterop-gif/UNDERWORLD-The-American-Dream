@@ -137,12 +137,14 @@ func _count_penetrations(p: PlayerController, box: Dictionary) -> Dictionary:
 	var h: float = p.stand_height
 	var x_overlap: float = minf(c.x + r, box["x"][1]) - maxf(c.x - r, box["x"][0])
 	var z_overlap: float = minf(c.z + r, box["z"][1]) - maxf(c.z - r, box["z"][0])
+	# Capsule origin is at feet (TD-004), so capsule spans [c.y, c.y + h].
+	# Feet are at c.y, head at c.y + h.
 	var y_overlap: float = minf(c.y + h, box["y"][1]) - maxf(c.y, box["y"][0])
 	var res := {"violations": 0, "min_feet": 99.0}
 	if x_overlap > 0.02 and z_overlap > 0.02 and y_overlap > 0.02:
 		res["violations"] = 1
-		# Feet are at c.y + h (top of the capsule). Check if feet are above obstacle top.
-		res["min_feet"] = c.y + h
+		# Feet are at c.y (capsule origin = feet). Check if feet are above obstacle top.
+		res["min_feet"] = c.y
 	return res
 
 ## Acceptance: the 1.0 m fence is crossed with a jump input.

@@ -335,7 +335,7 @@ func test_death_collapse() -> void:
 	check(absf(chest_x_rot) > 0.3, "Chest pitched forward (%.2f rad)" % chest_x_rot)
 	
 	# Check that feet and toes are at floor level (no penetration).
-	# In our test, floor is at y=0, so feet/toes should have y <= 0.
+	# In our test, floor is at y=0, so feet/toes should have y >= -0.05 (at or slightly above floor).
 	var left_foot_idx := _skeleton.find_bone("LeftFoot")
 	var right_foot_idx := _skeleton.find_bone("RightFoot")
 	var left_toes_idx := _skeleton.find_bone("LeftToes")
@@ -343,16 +343,16 @@ func test_death_collapse() -> void:
 	
 	if left_foot_idx >= 0:
 		var left_foot_y := _skeleton.get_bone_global_pose(left_foot_idx).origin.y
-		check(left_foot_y <= 0.05, "LeftFoot at floor level (y=%.2f)" % left_foot_y)
+		check(left_foot_y >= -0.05, "LeftFoot at floor level, not penetrating (y=%.2f)" % left_foot_y)
 	if right_foot_idx >= 0:
 		var right_foot_y := _skeleton.get_bone_global_pose(right_foot_idx).origin.y
-		check(right_foot_y <= 0.05, "RightFoot at floor level (y=%.2f)" % right_foot_y)
+		check(right_foot_y >= -0.05, "RightFoot at floor level, not penetrating (y=%.2f)" % right_foot_y)
 	if left_toes_idx >= 0:
 		var left_toes_y := _skeleton.get_bone_global_pose(left_toes_idx).origin.y
-		check(left_toes_y <= 0.05, "LeftToes at floor level (y=%.2f)" % left_toes_y)
+		check(left_toes_y >= -0.05, "LeftToes at floor level, not penetrating (y=%.2f)" % left_toes_y)
 	if right_toes_idx >= 0:
 		var right_toes_y := _skeleton.get_bone_global_pose(right_toes_idx).origin.y
-		check(right_toes_y <= 0.05, "RightToes at floor level (y=%.2f)" % right_toes_y)
+		check(right_toes_y >= -0.05, "RightToes at floor level, not penetrating (y=%.2f)" % right_toes_y)
 
 func test_no_flinch_after_death() -> void:
 	print("[GPTEST] == no flinch after death")

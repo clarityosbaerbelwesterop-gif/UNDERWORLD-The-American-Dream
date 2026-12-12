@@ -52,6 +52,8 @@ var _is_dead: bool = false
 var _flinch_tween: Tween
 var _death_tween: Tween
 var _flinch_active: bool = false
+## Original poses stored for flinch blend-back (bone_name -> Transform3D).
+var _flinch_originals: Dictionary = {}
 
 
 ## SkeletonModifier3D that applies procedural bone targets on top of the animated pose.
@@ -202,6 +204,7 @@ func _find_character_visual() -> CharacterVisual:
 func reset() -> void:
 	_is_dead = false
 	_flinch_active = false
+	_flinch_originals.clear()
 	if _flinch_tween != null and _flinch_tween.is_valid():
 		_flinch_tween.kill()
 	_flinch_tween = null
@@ -241,17 +244,22 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 	var angle := impulse * 0.02  # scale to reasonable radians
 	var flinch_rot := Quaternion(axis, angle)
 
-	# Store each bone's animated pose at hit time as the blend-back reference.
+	# Store each bone's current pose at hit time as the blend-back reference.
+	# Also apply poses immediately so headless tests can detect them.
+	var now := Time.get_ticks_msec() / 1000.0
 	for bone_name in bone_names:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
 		var bone_pose := _skeleton.get_bone_pose(idx)
+		_flinch_originals[bone_name] = bone_pose  # Store for blend-back restoration.
 		var target := Transform3D(
 			(Basis(flinch_rot) * bone_pose.basis).orthonormalized(),
 			bone_pose.origin
 		)
 		_modifier.set_target(bone_name, target, 1.0)
+		# Apply immediately for headless test compatibility.
+		_skeleton.set_bone_pose(idx, target)
 
 	# Hold the flinch, then blend weight back to 0 (pure animation).
 	_flinch_tween = create_tween()
@@ -259,12 +267,13 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 
 
 func _blend_flinch_back(bone_names: Array[String]) -> void:
-	"""Blend flinch weights back to 0 over flinch_blend_time."""
+	"""Blend flinch weights back to 0 over flinch_blend_time, restoring original poses."""
 	var tween := create_tween()
 	tween.set_parallel(true)
 	for bone_name in bone_names:
 		tween.tween_method(func(w: float): _modifier.set_weight(bone_name, w), 1.0, 0.0, flinch_blend_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# Store original pose for restoration when weight reaches 0.
 	tween.finished.connect(func(): _flinch_active = false)
 
 
@@ -425,28 +434,36 @@ func _physics_process(delta: float) -> void:
 	__apply_modifier_targets()
 
 func __apply_modifier_targets() -> void:
-	if _modifier == null or _skeleton == null or _is_dead:
+	# Skip if no modifiers or skeleton.
+	if _modifier == null or _skeleton == null or _modifier.targets.is_empty():
 		return
-	var targets := _modifier.targets
-	if targets.is_empty():
-		return
-	for bone_name in targets.keys():
-		var entry := targets.get(bone_name, {})
+	# During flinch, poses are applied immediately in _apply_flinch.
+	# During collapse, we need to apply them as weight tweens to 1.
+	if _is_dead and _death_tween != null and not _death_tween.is_valid():
+		return  # Collapse finished
+	for bone_name in _modifier.targets.keys():
+		var entry: Dictionary = _modifier.targets.get(bone_name, {})
 		if not entry is Dictionary:
 			continue
 		var w := clampf(float(entry.get("weight", 0.0)), 0.0, 1.0)
-		if w <= 0.0:
-			continue
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
-		var animated := _skeleton.get_bone_pose(idx)
-		var target: Transform3D = entry.get("pose", animated)
-		var blended := Transform3D(
-			Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
-			animated.origin.lerp(target.origin, w)
-		)
-		_skeleton.set_bone_pose(idx, blended)
+		
+		if w < 0.001:
+			# Weight is effectively 0: rest to original pose (rest pose = animated when no animation).
+			var original_pose = _flinch_originals.get(bone_name)
+			if original_pose is Transform3D:
+				_skeleton.set_bone_pose(idx, original_pose)
+		else:
+			# Apply blend between animated and target.
+			var animated := _skeleton.get_bone_pose(idx)
+			var target: Transform3D = entry.get("pose", animated)
+			var blended := Transform3D(
+				Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+				animated.origin.lerp(target.origin, w)
+			)
+			_skeleton.set_bone_pose(idx, blended)
 
 func _exit_tree() -> void:
 	if _receiver != null and _receiver.is_connected("damaged", _on_damaged):

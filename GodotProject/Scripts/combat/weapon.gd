@@ -62,6 +62,16 @@ static func replay_seed() -> int:
 	var v := OS.get_environment("UW_RNG_SEED").strip_edges()
 	return int(v) if v.is_valid_int() else 0
 
+## Negative control (UW_WEAPON_SABOTAGE, debug builds only, TD-020). Each mode breaks exactly
+## one T-WPN-02 behaviour, so Tests/test_weapon.gd must FAIL (rc=1):
+##   lookup - sockets/parts are searched only among the direct children (pre-T-WPN-02)
+##   ucx    - the imported UCX_ collision is NOT stripped from the held weapon
+##   clips  - the model's own A_<id>_Fire/Reload/Empty clips are not played
+static func sabotage_mode() -> String:
+	if not OS.is_debug_build():
+		return ""
+	return OS.get_environment("UW_WEAPON_SABOTAGE").strip_edges()
+
 func _ready() -> void:
 	if spread_seed != 0:
 		_rng.seed = spread_seed
@@ -69,6 +79,13 @@ func _ready() -> void:
 		_rng.seed = Weapon.replay_seed() + hash(str(get_path()))
 	else:
 		_rng.randomize()
+	var sab := Weapon.sabotage_mode()
+	if sab != "":
+		print("[GPTEST] SABOTAGE MODE %s: %s" % [sab, {
+			"lookup": "socket/part lookup limited to direct children of the model",
+			"ucx": "imported UCX_ collision kept on the held weapon",
+			"clips": "model clips A_<id>_Fire/Reload/Empty not played",
+		}.get(sab, "unknown mode")])
 	_impacts = Node3D.new()
 	_impacts.name = "PT_Impacts"
 	_impacts.top_level = true
@@ -95,22 +112,24 @@ func _apply_data() -> void:
 		model = data.scene.instantiate() as Node3D
 		model.name = "Model"
 		add_child(model)
-		muzzle = _find(model, "SOCKET_Muzzle") as Node3D
-		_flash = _find(model, "PT_MuzzleFlash") as Node3D
-		magazine = _find(model, "Magazine") as Node3D
-		slide = _find(model, "Slide") as Node3D
-		grip = _find(model, "SOCKET_Grip") as Node3D
+		muzzle = _find_name(model, "SOCKET_Muzzle") as Node3D
+		_flash = _find_name(model, "PT_MuzzleFlash") as Node3D
+		magazine = _find_name(model, "Magazine") as Node3D
+		slide = _find_name(model, "Slide") as Node3D
+		grip = _find_name(model, "SOCKET_Grip") as Node3D
 		model_player = _find_class(model, "AnimationPlayer") as AnimationPlayer
 		# T-WPN-02: the imported glb ships its UCX hull as a StaticBody3D on layer 1 (World);
 		# SHOT_MASK includes World, so a held weapon would eat its own shots. A held weapon is
 		# a pure visual - hits resolve on the targets' hitboxes. Drop the collision.
-		var ucx: Array[Node] = []
-		_find_prefix(model, "UCX_", ucx)
-		for body in ucx:
-			var par := body.get_parent()
-			if par != null:
-				par.remove_child(body)
-			body.queue_free()
+		# Negative control UW_WEAPON_SABOTAGE=ucx keeps it -> the collision check goes red.
+		if Weapon.sabotage_mode() != "ucx":
+			var ucx: Array[Node] = []
+			_find_prefix(model, "UCX_", ucx)
+			for body in ucx:
+				var par := body.get_parent()
+				if par != null:
+					par.remove_child(body)
+				body.queue_free()
 	ammo = data.magazine_size
 	reserve = data.reserve_ammo
 	is_reloading = false
@@ -128,6 +147,14 @@ func _find(n: Node, nm: String) -> Node:
 		if r != null:
 			return r
 	return null
+
+## Named-node lookup. Negative control UW_WEAPON_SABOTAGE=lookup (debug builds) searches only
+## the direct children - the pre-T-WPN-02 behaviour - so Magazine/Slide/SOCKET_* under
+## WeaponRig are not found and the setup checks go red.
+func _find_name(n: Node, nm: String) -> Node:
+	if Weapon.sabotage_mode() == "lookup":
+		return n.get_node_or_null(nm)
+	return _find(n, nm)
 
 func _find_prefix(n: Node, prefix: String, acc: Array[Node]) -> void:
 	if String(n.name).begins_with(prefix):
@@ -148,6 +175,10 @@ func _find_class(n: Node, cls: String) -> Node:
 ## (weapon-grammar glbs do, PT_ stand-ins don't) - model anim stays in lockstep with gameplay.
 func _play_model_clip(suffix: String) -> void:
 	if model_player == null or data == null:
+		return
+	# Negative control UW_WEAPON_SABOTAGE=clips (debug builds): the model's own clip is not
+	# played -> the test_model_clips checks go red.
+	if Weapon.sabotage_mode() == "clips":
 		return
 	var clip := "A_%s_%s" % [data.id, suffix]
 	if model_player.has_animation(clip):
@@ -321,7 +352,18 @@ func _resolve_hit(hit: Dictionary, origin: Vector3, dir: Vector3, shooter: Node)
 	var recv := box.get_receiver()
 	if recv == null:
 		return null
+	# Propagate the exact hit bone: in BONE MODE each Hitbox sits on a BoneAttachment3D
+	# whose bone_name identifies the struck bone. In REST MODE (no skeleton) this stays
+	# empty and RagdollLite falls back to zone-based reactions.
+	var hit_bone_name := ""
+	var parent := box.get_parent()
+	while parent != null:
+		if parent is BoneAttachment3D:
+			hit_bone_name = (parent as BoneAttachment3D).bone_name
+			break
+		parent = parent.get_parent()
 	var info := DamageInfo.new()
+	info.hit_bone_name = hit_bone_name
 	info.distance = origin.distance_to(hit.position)
 	info.base_damage = data.damage
 	info.falloff = data.falloff_multiplier(info.distance)

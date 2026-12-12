@@ -510,13 +510,19 @@ func test_step_and_ledge() -> void:
 	Input.action_release("sprint")
 	check(max_y < 0.05 and steps.is_empty(), "0.5 m ledge blocks (max y=%.3f, steps %d)" % [max_y, steps.size()])
 	check(p.global_position.z > -2.0 + p.capsule_radius - 0.03, "stopped at the ledge face (z=%.2f)" % p.global_position.z)
-	# Jumping onto the ledge still works (jump apex 1.0 m > 0.5 m).
+	# T-GP-01b: a jump at the ledge now vaults over it (0.5 m is inside the vault range 0.5-1.1 m).
+	var vaults := []
+	p.vaulted.connect(func(h): vaults.append(h))
 	Input.action_press("move_forward")
 	await tap("jump")
+	await seconds(0.7)
+	check(vaults.size() == 1 and approx(vaults[0], 0.5, 0.05), "jump at the 0.5 m ledge vaults onto it (vaults %s)" % [vaults])
+	check(approx(p.global_position.y, 0.5, 0.05), "on top of the 0.5 m ledge after the vault (y=%.2f)" % p.global_position.y)
 	await seconds(1.0)
 	Input.action_release("move_forward")
 	await frames(20)
-	check(approx(p.global_position.y, 0.5, 0.03), "can jump onto the 0.5 m ledge (y=%.2f)" % p.global_position.y)
+	check(p.global_position.z < -4.0 - p.capsule_radius + 0.05 and p.global_position.y < 0.05,
+		"over the ledge: walked off the far side to the floor (z=%.2f, y=%.2f)" % [p.global_position.z, p.global_position.y])
 	# Walls are never climbed: run into the 3 m pillar and the 1.5 m crate.
 	steps.clear()
 	await teleport(p, Vector3(6, 0, 7))

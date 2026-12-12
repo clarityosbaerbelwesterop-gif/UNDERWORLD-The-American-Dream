@@ -305,6 +305,12 @@ func _apply_drive(delta: float) -> void:
 			engine = -data.reverse_force * brake_input
 	if engine == 0.0 and brake_v == 0.0:
 		brake_v = data.idle_brake
+	# Reduce brake force when steering input is significant - keeps cornering grip and
+	# prevents wheel lockup in turns. Straight-line braking (steer_input ≈ 0) is unaffected.
+	# M01 Ziel-2-Finish: full brake while steering stalls the car in the corner (T-GP-03).
+	if brake_v > 0.0 and absf(steer_input) > 0.15:
+		var reduction := clampf(absf(steer_input), 0.15, 1.0) * 0.5
+		brake_v = brake_v * (1.0 - reduction)
 	# Rolling resistance + aero drag on the planar velocity.
 	var v := linear_velocity
 	v.y = 0.0

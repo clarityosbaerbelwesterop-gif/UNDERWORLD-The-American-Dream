@@ -1,19 +1,21 @@
 # UNDERWORLD - Sit clips validator (T-ANIM-01 Teil 2).
-# Gate requirement: A_Humanoid_Sit_Driver / Sit_Passenger clips exist with Root = Seat Socket.
-# Tests that seated animations are played when character sits in vehicle.
-# Tests CharacterVisual.set_seated() positions character at seat sockets.
-# Sabotage: UW_ANIM_SABOTAGE=1 disables IK/modifiers (tests must FAIL).
+# Gate requirement: A_Humanoid_Sit_Driver / Sit_Passenger clips exist (shared library, borrowed
+# on demand) with Root = Seat Socket; CharacterVisual.set_seated() pins the character to the
+# SOCKET_Seat_* and Vehicle drives the sit clip on enter/exit.
+# Sabotage: UW_ANIM_SABOTAGE=noshared disables the shared-library borrow (tests must FAIL).
 
 extends SceneTree
 
 class_name SitClipsTest
 
 const HZ := 60.0
-const WATCHDOG_FRAMES := 60 * 60
+const WATCHDOG_FRAMES := 60 * 90
+const SHARED_LIBRARY := "res://Assets/Characters/Shared/A_Humanoid_Locomotion.glb"
 
 var failures: Array[String] = []
 var _frames := 0
 var _done := false
+var _car: Vehicle
 
 func check(cond: bool, msg: String) -> void:
 	if cond:
@@ -40,30 +42,30 @@ func seconds(s: float) -> void:
 	await frames(int(round(s * HZ)))
 
 func _run_all() -> void:
-	var scene := _spawn_test_scene()
-	var p: Node = scene.get_node("Player")
+	var scene := await _spawn_test_scene()
+	var p := scene.get_node("Player") as PlayerController
 	await frames(5)
 
-	var vis: Node = p.visual
+	var vis := p.visual as CharacterVisual
 	check(vis != null, "CharacterVisual found")
 
-	var sabotaged := OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "1"
+	var sabotaged := OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "noshared"
 
-	# Test 1: Sit clips exist in model or shared library.
-	print("[SIT] Test 1: Sit clips exist")
-	_test_sit_clips_exist(p, vis, sabotaged)
+	# Test 1: Sit clips exist in the shared humanoid library.
+	print("[SIT] Test 1: Sit clips exist in shared library")
+	await _test_sit_clips_exist(vis, sabotaged)
 
-	# Test 2: Driver sit clip positions character at seat.
+	# Test 2: Driver seat positioning via set_seated().
 	print("[SIT] Test 2: Driver seat positioning")
-	_test_driver_seat(p, vis, sabotaged)
+	await _test_driver_seat(vis, sabotaged)
 
-	# Test 3: Passenger sit clip positions character at passenger seat.
+	# Test 3: Passenger seat positioning via set_seated().
 	print("[SIT] Test 3: Passenger seat positioning")
-	_test_passenger_seat(p, vis, sabotaged)
+	await _test_passenger_seat(vis, sabotaged)
 
-	# Test 4: Enter car triggers sit clip.
-	print("[SIT] Test 4: Enter vehicle triggers sit")
-	_test_enter_sit(p, vis, sabotaged)
+	# Test 4: Vehicle enter seats the driver, exit stands him up.
+	print("[SIT] Test 4: Enter/exit drives sit state")
+	await _test_enter_exit_sit(p, vis, sabotaged)
 
 	scene.queue_free()
 	await frames(2)
@@ -79,7 +81,7 @@ func _run_all() -> void:
 		quit(1)
 
 
-func _spawn_test_scene() -> Node:
+func _spawn_test_scene() -> Node3D:
 	var scene := Node3D.new()
 	scene.name = "SitClipsTest"
 
@@ -95,9 +97,9 @@ func _spawn_test_scene() -> Node:
 
 	# Vehicle.
 	var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
-	var car := car_scene.instantiate() as Vehicle
-	car.global_position = Vector3(0, 0, 5)
-	scene.add_child(car)
+	_car = car_scene.instantiate() as Vehicle
+	_car.global_position = Vector3(0, 0, 5)
+	scene.add_child(_car)
 	await frames(2)
 
 	# Player.
@@ -116,123 +118,96 @@ func teleport(p: PlayerController, pos: Vector3) -> void:
 	await frames(2)
 
 
-func _test_sit_clips_exist(p: Node, vis: Node, sabotaged: bool) -> void:
-	var v := vis as CharacterVisual
-	var driver_clip: float = v.clip_length("sit_driver")
-	var passenger_clip: float = v.clip_length("sit_passenger")
+## True if the shared library glb has an AnimationPlayer with `clip_name`.
+func _shared_lib_has(clip_name: String) -> bool:
+	var ps := load(SHARED_LIBRARY) as PackedScene
+	if ps == null:
+		return false
+	var inst := ps.instantiate()
+	var found := inst.find_children("*", "AnimationPlayer", true, false)
+	var ok := false
+	for apn in found:
+		if (apn as AnimationPlayer).has_animation(clip_name):
+			ok = true
+			break
+	inst.free()
+	return ok
 
-	check(driver_clip > 0.0, "sit_driver clip exists (%.2f s)" % driver_clip)
-	check(passenger_clip > 0.0, "sit_passenger clip exists (%.2f s)" % passenger_clip)
 
+func _test_sit_clips_exist(vis: CharacterVisual, sabotaged: bool) -> void:
+	check(_shared_lib_has("A_Humanoid_Sit_Driver"), "shared library has A_Humanoid_Sit_Driver")
+	check(_shared_lib_has("A_Humanoid_Sit_Passenger"), "shared library has A_Humanoid_Sit_Passenger")
 	if sabotaged:
-		print("[SIT] SABOTAGE mode: sit clips would be missing or wrong")
+		print("[SIT] SABOTAGE noshared: borrow disabled, set_seated must fail below")
 
 
-func _test_driver_seat(p: Node, vis: Node, sabotaged: bool) -> void:
-	var v := vis as CharacterVisual
-	var car := p.get_parent().find_child("*", "Vehicle", true, false)[0] as Vehicle
-	var seat_socket := car.get_socket(&"SOCKET_Seat_Driver")
-
-	if seat_socket == null:
-		check(false, "SOCKET_Seat_Driver missing")
+func _test_driver_seat(vis: CharacterVisual, sabotaged: bool) -> void:
+	var seat := _car.get_socket(&"SOCKET_Seat_Driver")
+	check(seat != null, "SOCKET_Seat_Driver exists")
+	if seat == null:
 		return
+	check(seat.global_position.y > 0.3, "Seat socket above ground (y=%.2f)" % seat.global_position.y)
 
-	# Check seat socket position.
-	check(seat_socket.global_position.y > 0.0, "Seat socket at y=%.2f" % seat_socket.global_position.y)
-
-	# Test set_seated.
-	var result: bool = v.set_seated("sit_driver", seat_socket)
+	var result: bool = vis.set_seated("sit_driver", seat)
 	check(result, "set_seated(sit_driver) succeeded")
-
 	await frames(10)
 
-	# Check character is positioned at seat.
-	var char_pos := v.global_position
-	var seat_pos := seat_socket.global_position
-	check(char_pos.distance_to(seat_pos) < 0.05,
-		"Character at seat socket (dist=%.3f)" % char_pos.distance_to(seat_pos))
+	var dist := vis.global_position.distance_to(seat.global_position)
+	check(dist < 0.05, "Character pinned at seat socket (dist=%.3f m)" % dist)
+	check(vis.is_seated(), "is_seated() true")
+	check(vis.seated_slot == "sit_driver", "seated_slot = sit_driver")
+	check(vis.animation_tree != null and not vis.animation_tree.active, "AnimationTree paused while seated")
+	check(vis.clip_length("sit_driver") > 0.0, "sit_driver clip borrowed into model (len=%.2f s)" % vis.clip_length("sit_driver"))
 
-	# Check seated state.
-	check(v.is_seated(), "is_seated() returns true")
-	check(v.seated_slot == "sit_driver", "seated_slot = sit_driver")
-
-	# Check animation is playing.
-	var tree: AnimationTree = v.animation_tree
-	if tree != null:
-		var tree_active: bool = float(tree.get("parameters/air/blend_amount")) < 0.01
-		check(tree_active, "AnimationTree paused while seated")
-
-	if sabotaged:
-		print("[SIT] SABOTAGE mode: driver seat test would fail")
-
-	v.set_seated("")  # Stand up.
-	await frames(10)
+	vis.set_seated("")
+	await frames(5)
+	check(not vis.is_seated(), "set_seated(\"\") stands up")
+	check(vis.animation_tree != null and vis.animation_tree.active, "AnimationTree active again on foot")
 
 
-func _test_passenger_seat(p: Node, vis: Node, sabotaged: bool) -> void:
-	var v := vis as CharacterVisual
-	var car := p.get_parent().find_child("*", "Vehicle", true, false)[0] as Vehicle
-	var seat_socket := car.get_socket(&"SOCKET_Seat_Passenger")
-
-	if seat_socket == null:
-		check(false, "SOCKET_Seat_Passenger missing")
+func _test_passenger_seat(vis: CharacterVisual, sabotaged: bool) -> void:
+	var seat := _car.get_socket(&"SOCKET_Seat_Passenger")
+	check(seat != null, "SOCKET_Seat_Passenger exists")
+	if seat == null:
 		return
 
-	# Test set_seated for passenger.
-	var result: bool = v.set_seated("sit_passenger", seat_socket)
+	var result: bool = vis.set_seated("sit_passenger", seat)
 	check(result, "set_seated(sit_passenger) succeeded")
-
 	await frames(10)
 
-	# Check character is positioned at passenger seat.
-	var char_pos := v.global_position
-	var seat_pos := seat_socket.global_position
-	check(char_pos.distance_to(seat_pos) < 0.05,
-		"Character at passenger seat (dist=%.3f)" % char_pos.distance_to(seat_pos))
+	var dist := vis.global_position.distance_to(seat.global_position)
+	check(dist < 0.05, "Character pinned at passenger seat (dist=%.3f m)" % dist)
+	check(vis.is_seated() and vis.seated_slot == "sit_passenger", "seated_slot = sit_passenger")
 
-	check(v.is_seated(), "is_seated() returns true (passenger)")
-	check(v.seated_slot == "sit_passenger", "seated_slot = sit_passenger")
-
-	if sabotaged:
-		print("[SIT] SABOTAGE mode: passenger seat test would fail")
-
-	v.set_seated("")  # Stand up.
-	await frames(10)
+	vis.set_seated("")
+	await frames(5)
+	check(not vis.is_seated(), "set_seated(\"\") stands up (passenger)")
 
 
-func _test_enter_sit(p: Node, vis: Node, sabotaged: bool) -> void:
-	var v := vis as CharacterVisual
-	var car := p.get_parent().find_child("*", "Vehicle", true, false)[0] as Vehicle
+func _test_enter_exit_sit(p: PlayerController, vis: CharacterVisual, sabotaged: bool) -> void:
+	# Stand at the left enter probe (SOCKET_Enter_Left, falls back to the exit socket).
+	var probe := _car.get_socket(&"SOCKET_Enter_Left")
+	if probe == null:
+		probe = _car.get_socket(&"SOCKET_Exit_Left")
+	check(probe != null, "Enter probe socket exists")
+	if probe == null:
+		return
+	teleport(p, probe.global_position + Vector3(0.3, 0, 0))
 
-	# Position player near enter socket.
-	var enter_socket := car.get_socket(&"SOCKET_Exit_Left")
-	if enter_socket == null:
-		# Fallback to exit socket.
-		enter_socket = car.get_socket(&"SOCKET_Exit_Right")
-	check(enter_socket != null, "Enter/Exit socket exists")
-
-	teleport(p as PlayerController, enter_socket.global_position + Vector3(0, 0, -1))
-	await frames(2)
-
-	# Enter vehicle.
-	var entered: bool = car.enter(p as PlayerController)
+	var entered := _car.enter(p)
 	check(entered, "Player entered vehicle")
-	await frames(30)
+	check(_car.state == Vehicle.State.ENTERING, "State ENTERING after enter (state=%d)" % _car.state)
+	check(vis.one_shot_name.contains("Car_Enter"), "Enter one-shot clip playing (%s)" % vis.one_shot_name)
 
-	check(v.is_seated(), "Seated after enter")
-	check(v.seated_slot == "sit_driver", "Driver after enter (slot=%s)" % v.seated_slot)
+	await seconds(_car.enter_duration() + 0.5)
+	check(_car.state == Vehicle.State.DRIVING, "State DRIVING after enter clip (state=%d)" % _car.state)
+	check(vis.is_seated(), "Seated after enter")
+	check(vis.seated_slot == "sit_driver", "Driver slot after enter (slot=%s)" % vis.seated_slot)
+	check(vis.visible, "Driver visible in seat (sit clip served)")
 
-	# Animation should be playing.
-	var tree: AnimationTree = v.animation_tree
-	check(tree != null, "AnimationTree exists")
-	check(tree.active == false, "AnimationTree paused while seated")
-
-	if sabotaged:
-		print("[SIT] SABOTAGE mode: enter sit test would fail")
-
-	# Exit vehicle.
-	car.request_exit()
-	await frames(50)
-
-	check(not v.is_seated(), "No longer seated after exit")
-	check(p.get_parent().find_children("*", "Vehicle", true, false).size() > 0, "Vehicle still in scene")
+	var exit_requested := _car.request_exit()
+	check(exit_requested, "Exit request accepted")
+	await seconds(_car.exit_duration() + 0.5)
+	check(_car.driver == null, "Driver cleared after exit")
+	check(_car.state == Vehicle.State.IDLE, "State IDLE after exit (state=%d)" % _car.state)
+	check(not vis.is_seated(), "No longer seated after exit")

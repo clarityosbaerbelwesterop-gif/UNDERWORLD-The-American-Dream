@@ -292,6 +292,11 @@ func test_real_drive() -> void:
 	var arrived := false
 	var max_off_road := 0.0
 	var idx := 0
+	# Stall guard: only abort if the car stays below 0.5 m/s for a sustained
+	# stretch. A momentary dip during the brake -> throttle transition in a
+	# corner is normal and recovers on its own (throttle = 0.9 kicks in below
+	# 6 m/s). Aborting on the first sub-0.5 frame made M01 Ziel-2-Finish flaky.
+	var stall_since := -1.0
 	# Drive with the real input map, exactly like a player would.
 	while t < 60.0 and not arrived:
 		var target: Vector3 = waypoints[min(idx, waypoints.size() - 1)]
@@ -327,9 +332,14 @@ func test_real_drive() -> void:
 		max_off_road = maxf(max_off_road, _off_road_distance(car.global_position))
 		if _off_road_distance(car.global_position) > 6.0:
 			break   # runaway: stop the loop, the checks below report why
-		if t > 8.0 and absf(car.forward_speed) < 0.5:
-			print("[GPTEST] DRIVE STALLED at t=%.1f s pos=%s waypoint=%s dist=%.1f speed=%.2f" % [t, car.global_position, waypoints[min(idx, waypoints.size()-1)], dist, car.forward_speed])
-			break
+		if absf(car.forward_speed) < 0.5:
+			if stall_since < 0.0:
+				stall_since = t
+			elif t - stall_since > 2.0:
+				print("[GPTEST] DRIVE STALLED (%.1f s below 0.5 m/s) at t=%.1f s pos=%s waypoint=%s dist=%.1f speed=%.2f" % [t - stall_since, t, car.global_position, waypoints[min(idx, waypoints.size()-1)], dist, car.forward_speed])
+				break
+		else:
+			stall_since = -1.0
 		if mm.current_index >= 3:
 			arrived = true
 	car.set_controls(0.0, 1.0, 0.0)

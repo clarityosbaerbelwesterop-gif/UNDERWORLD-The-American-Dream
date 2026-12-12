@@ -418,6 +418,36 @@ static func _sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_RAGDOLL_SABOTAGE").strip_edges() == "1"
 
 
+func _physics_process(delta: float) -> void:
+	# In headless mode with --fixed-fps 60, SkeletonModifier3D's _process_modification_with_delta
+	# may not run or run at an unpredictable time. We manually apply the modifier targets
+	# at the start of each physics step to ensure pose changes are visible immediately.
+	__apply_modifier_targets()
+
+func __apply_modifier_targets() -> void:
+	if _modifier == null or _skeleton == null or _is_dead:
+		return
+	var targets := _modifier.targets
+	if targets.is_empty():
+		return
+	for bone_name in targets.keys():
+		var entry := targets.get(bone_name, {})
+		if not entry is Dictionary:
+			continue
+		var w := clampf(float(entry.get("weight", 0.0)), 0.0, 1.0)
+		if w <= 0.0:
+			continue
+		var idx := _skeleton.find_bone(bone_name)
+		if idx < 0:
+			continue
+		var animated := _skeleton.get_bone_pose(idx)
+		var target: Transform3D = entry.get("pose", animated)
+		var blended := Transform3D(
+			Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+			animated.origin.lerp(target.origin, w)
+		)
+		_skeleton.set_bone_pose(idx, blended)
+
 func _exit_tree() -> void:
 	if _receiver != null and _receiver.is_connected("damaged", _on_damaged):
 		_receiver.damaged.disconnect(_on_damaged)

@@ -302,11 +302,11 @@ func _collapse(hit_dir: Vector3) -> void:
 	var current_pelvis_y := pelvis_global.origin.y
 	var drop_distance := current_pelvis_y - target_pelvis_y
 
-	# Build target poses for every major bone. Limbs are posed so feet rest on the floor.
+	# Build target poses for every major bone. Limbs are posed so feet/toes rest on the floor.
 	var major_bones := ["Hips", "Spine", "Chest", "Neck", "Head",
-		"LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm",
+		"LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
 		"LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg",
-		"LeftFoot", "RightFoot"]
+		"LeftFoot", "RightFoot", "LeftToes", "RightToes"]
 
 	# Cache original (animated) poses.
 	var originals: Dictionary = {}
@@ -357,8 +357,8 @@ func _collapse(hit_dir: Vector3) -> void:
 		targ.basis = (Basis(Quaternion(fold_axis, fold_angle)) * orig.basis).orthonormalized()
 		targets[bone_name] = targ
 
-	# Arms go limp.
-	for bone_name in ["LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm"]:
+	# Arms go limp (LeftLowerArm/RightLowerArm = forearms in SK_Jason naming convention).
+	for bone_name in ["LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm"]:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
@@ -368,19 +368,21 @@ func _collapse(hit_dir: Vector3) -> void:
 		targets[bone_name] = targ
 
 	# Legs: fold at knees so feet rest on the floor. Hips at target_pelvis_y, foot at foot_y.
-	# Upper leg angles down from hips, lower leg vertical to the floor.
+	# Upper leg angles down from hips, lower leg vertical to the floor, toes also settled.
 	var leg_specs := [
-		["LeftUpperLeg", "LeftLowerLeg", "LeftFoot"],
-		["RightUpperLeg", "RightLowerLeg", "RightFoot"],
+		["LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftToes"],
+		["RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"],
 	]
 	var hip_origin_y := target_pelvis_y
 	for spec in leg_specs:
 		var upper_name := String(spec[0])
 		var lower_name := String(spec[1])
 		var foot_name := String(spec[2])
+		var toes_name := String(spec[3])
 		var upper_idx := _skeleton.find_bone(upper_name)
 		var lower_idx := _skeleton.find_bone(lower_name)
 		var foot_idx := _skeleton.find_bone(foot_name)
+		var toes_idx := _skeleton.find_bone(toes_name)
 		if upper_idx < 0 or lower_idx < 0:
 			continue
 		var upper_orig: Transform3D = originals.get(upper_name, _skeleton.get_bone_pose(upper_idx))
@@ -396,17 +398,38 @@ func _collapse(hit_dir: Vector3) -> void:
 
 		# Lower leg: vertical so the foot reaches the floor.
 		var lower_target: Transform3D = lower_orig
-		# Bend the lower leg back slightly so the foot plants flat.
+		# Bend the lower leg slightly so the foot plants flat.
 		lower_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.4)) * lower_orig.basis).orthonormalized()
 		targets[lower_name] = lower_target
 
-		# Foot: rest on the floor.
+		# Foot: rest on the floor - adjust local Y to bring foot bone to floor_y.
 		if foot_idx >= 0:
 			var foot_orig: Transform3D = originals.get(foot_name, _skeleton.get_bone_pose(foot_idx))
+			# The foot's global Y should be at floor_y.
+			# Foot position in global space: lower_leg_global.origin.y + lower_leg_basis.y * foot_orig.origin.y
+			# We need to compute this and adjust foot_orig.origin.y to achieve floor_y.
+			var lower_global: Transform3D = originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
+			var current_foot_global_y := lower_global.origin.y + lower_global.basis.y.dot(Vector3.UP) * foot_orig.origin.y
+			var y_delta := floor_y - current_foot_global_y
 			var foot_target: Transform3D = foot_orig
-			# Position is local to the lower leg; keep local origin, just flatten rotation.
+			foot_target.origin = foot_orig.origin + Vector3.UP * y_delta
+			# Flatten foot rotation to plant flat on the floor.
 			foot_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * foot_orig.basis).orthonormalized()
 			targets[foot_name] = foot_target
+
+		# Toes: also rest on the floor, slightly below the foot.
+		if toes_idx >= 0:
+			var toes_orig: Transform3D = originals.get(toes_name, _skeleton.get_bone_pose(toes_idx))
+			# Toes are typically below the foot in local space; adjust Y to sit at floor_y.
+			# Use lower_global which was computed earlier for the foot.
+			var lower_global: Transform3D = originals.get(lower_name, _skeleton.get_bone_pose(lower_idx))
+			var current_toes_global_y := lower_global.origin.y + lower_global.basis.y.dot(Vector3.UP) * toes_orig.origin.y
+			var toes_y_delta := floor_y - current_toes_global_y
+			var toes_target: Transform3D = toes_orig
+			toes_target.origin = toes_orig.origin + Vector3.UP * toes_y_delta
+			# Flatten toes rotation slightly.
+			toes_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * toes_orig.basis).orthonormalized()
+			targets[toes_name] = toes_target
 
 	# Store originals and apply targets with weight 0 -> tween to 1 over collapse_time.
 	for bone_name in targets.keys():

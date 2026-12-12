@@ -87,7 +87,7 @@ def build_awning(repo_root, cache_dir):
     # Canvas material (Poly Haven fabric_pattern_07) - default green, can be tinted via material override
     m_canvas = _ph_mat(cache_dir, "LA_AwningCanvas", "fabric_pattern_07", tint=(0.20, 0.35, 0.18), tile=0.8, rough_bias=0.05)
     m_metal = _ph_mat(cache_dir, "LA_AwningFrame", "metal_plate", tint=(0.45, 0.45, 0.48), tile=1.5, metallic=0.75)
-    m_valance = _flat_mat("LA_AwningValance", (0.18, 0.30, 0.14, 1.0), rough=0.85)
+    m_valance = m_canvas  # textured (9/9 surfaces): valance shares M_LA_AwningCanvas
 
     bm = bmesh.new()
 

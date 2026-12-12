@@ -124,7 +124,7 @@ func teleport(p: PlayerController, pos: Vector3) -> void:
 
 ## Raycasts the ground height straight below `x`/`z` (metres, y of the highest hit top).
 func ground_height_at(sk: Skeleton3D, x: float, z: float) -> float:
-	var space_state := get_world_3d().direct_space_state
+	var space_state := sk.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.new()
 	query.collision_mask = 1  # World
 	query.from = Vector3(x, 5.0, z)

@@ -17,6 +17,11 @@ const OUT := "res://Scenes/Levels/LA_CallowayAve.tscn"
 const KIT_DIR := "res://Assets/Environment/LA/"
 const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb"
 
+# Load classes with class_name that aren't autoloaded in headless script runs
+const GradedWorld := preload("res://Scripts/game/graded_world.gd")
+const VisualOnly := preload("res://Scripts/game/visual_only.gd")
+const SunPreset := preload("res://Scripts/game/sun_preset.gd")
+
 # Layout constants (Docs/LevelDesign/LA_CallowayAve_Layout.md §3)
 const ROAD_W := 10.0
 const ROAD_LEN := 14.0

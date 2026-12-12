@@ -30,6 +30,22 @@ echo "== [1] build test assets"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/make_test_assets.py" -- --out-dir "$T/src" > "$T/logs/make.log" 2>&1
 expect_rc "make_test_assets.py" 0 $? "$T/logs/make.log"
 
+# T-PROP-02 regression: coincident UVs on two distinct materials are valid, but a true overlap
+# within one material must still be reported. The sabotage run deliberately merges the slots and
+# must make the same assertion fail (guard against a vacuous checker that always returns 0).
+echo "== [1b] UV overlap regression + sabotage (material-aware overlap detection)"
+UWP_REPO="$REPO" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_uv_overlap_materials.py" > "$T/logs/uv_overlap.log" 2>&1
+rc=$?
+expect_rc "UV overlaps are scoped to texture materials" 0 "$rc" "$T/logs/uv_overlap.log"
+grep -F '[TEST][PASS]' "$T/logs/uv_overlap.log" | tail -4
+UWP_REPO="$REPO" UWP_UV_OVERLAP_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_uv_overlap_materials.py" > "$T/logs/uv_overlap_sabotage.log" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] different-material coincident triangles' "$T/logs/uv_overlap_sabotage.log"; then
+  ok "UV overlap sabotage (collapsed material slots) causes the regression test to fail"
+else
+  bad "UV overlap sabotage did not trigger the expected failure (rc=$rc)"
+fi
+
 echo "== [2] export good assets"
 rc=$(run_uwp "$T/logs/barrel.log" export "$T/src/PT_UWP_Barrel.blend" --category Props --out "$T/out/PT_UWP_Barrel/PT_UWP_Barrel.glb")
 expect_rc "export PT_UWP_Barrel (Props: LODs + convex collision + preview)" 0 "$rc" "$T/logs/barrel.log"
@@ -367,13 +383,144 @@ for i in ids:
 print(len(ids), "sets")
 PYEOF
 mkdir -p "$T/proprepo"
-UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
-expect_rc "uwp build-props (hydrant, street sign with label atlas, plate carrier)" 0 $? "$T/logs/props_build.log"
-for a in Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Props/SM_Prop_Vest_Heavy; do
+# T-PROP-02: representative hero paths include the Gold Bar UV-overlap regression,
+# label materials, emissive traffic-signal lenses, and a plain baked wearable. Fast bake changes
+# only resolution/samples; it still executes the same material/UV and export code paths.
+UWP_HERO_FAST=1 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant,SM_LA_StreetSign,SM_LA_TrafficLight,SM_Prop_GoldBar,SM_Prop_Vest_Heavy > "$T/logs/props_build.log" 2>&1
+expect_rc "uwp build-props (five hero-bake regressions)" 0 $? "$T/logs/props_build.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build.log")" = "5" ] \
+  && ok "hero bake ran for all five representative props" || bad "hero bake did not run for every representative prop"
+
+# Check the actual hero-baked Gold Bar (not a recipe-only fixture): the label atlas may keep its
+# own UVs, but it must not overlap itself; the square bake UVs must preserve the stamp's 4:1 shape.
+GOLD_BAR_BLEND="$T/proprepo/Blender/Source/Props/SM_Prop_GoldBar/SM_Prop_GoldBar.blend"
+echo "== [9a] Gold Bar baked UV / square-atlas aspect regression + sabotage"
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_BLEND" "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_diag.log" 2>&1
+rc=$?
+expect_rc "generated Gold Bar material-scoped UV and square-atlas aspect regression" 0 "$rc" "$T/logs/goldbar_uv_mesh_diag.log"
+grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_diag.log" | tail -16
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_BLEND" UWP_UV_DIAG_SABOTAGE=1 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_mesh_sabotage.log" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ] && grep -Fq '[TEST][FAIL] Gold Bar overall UV overlap' "$T/logs/goldbar_uv_mesh_sabotage.log"; then
+  ok "Gold Bar UV sabotage (merge label into bake material) trips the overlap gate"
+else
+  bad "Gold Bar UV sabotage did not trip the overlap gate (rc=$rc)"
+  grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_sabotage.log" | tail -16
+fi
+
+HERO_GATE_ASSETS=(
+  Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight
+  Environment/LA/SM_LA_TrashCan Environment/LA/SM_LA_BusStop Environment/LA/SM_LA_Dumpster
+  Environment/LA/SM_LA_PhoneBooth Environment/LA/SM_LA_NewspaperBox Environment/LA/SM_LA_ParkingMeter
+  Props/SM_Prop_CashBundle Props/SM_Prop_Phone Props/SM_Prop_GoldBar Props/SM_Prop_DrugBrick
+  Props/SM_Prop_Duffel Props/SM_Prop_Barrel Props/SM_Prop_Pallet Props/SM_Prop_Toolbox
+  Props/SM_Prop_Workbench Props/SM_Prop_Vest_Light Props/SM_Prop_Vest_Heavy Props/SM_Prop_Helmet_Tactical
+)
+REP_GATE_ASSETS=(
+  Environment/LA/SM_LA_Hydrant Environment/LA/SM_LA_StreetSign Environment/LA/SM_LA_TrafficLight
+  Props/SM_Prop_GoldBar Props/SM_Prop_Vest_Heavy
+)
+for a in "${REP_GATE_ASSETS[@]}"; do
   n="$(basename "$a")"
   rc=$(run_uwp "$T/logs/props_gate_$n.log" export "$T/proprepo/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props/$n/$n.glb")
-  expect_rc "generated $n passes the release gate (LODs, collision, POT textures)" 0 "$rc" "$T/logs/props_gate_$n.log"
+  expect_rc "generated representative $n passes the fast-mode release gate" 0 "$rc" "$T/logs/props_gate_$n.log"
+  if [ "$n" = "SM_Prop_GoldBar" ] && [ "$rc" -ne 0 ]; then
+    python3 - "$T/out/props/$n/$n.validation.json" <<'PYEOF'
+import json, os, sys
+path = sys.argv[1]
+if not os.path.isfile(path):
+    print("[TEST][FAIL] Gold Bar gate diagnostic: validation report missing", flush=True)
+else:
+    report = json.load(open(path, encoding="utf-8"))
+    issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
+    print(f"[TEST][FAIL] Gold Bar gate diagnostic: result={report.get('result')} issues={issues}", flush=True)
+PYEOF
+    grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_mesh_diag.log" | tail -16
+  fi
 done
+
+# Production-resolution sweep (not UWP_HERO_FAST): build and gate all 21 props with the real
+# 1024² output / 2048² supersampled bake / AO settings. Fast representative checks above stay useful
+# for quick GLB/material assertions; this scratch build is the higher-fidelity release-gate evidence.
+GOLD_BAR_FULL_REPO="$T/proprepo_production"
+mkdir -p "$GOLD_BAR_FULL_REPO"
+HERO_PROP_IDS="$(printf '%s\n' "${HERO_GATE_ASSETS[@]}" | awk -F/ '{print $NF}' | paste -sd, -)"
+UWP_HERO_BAKE=1 UWP_HERO_FAST=0 UWP_CACHE="$T/propcache" "$UWP" build-props --repo "$GOLD_BAR_FULL_REPO" --only "$HERO_PROP_IDS" > "$T/logs/props_build_production.log" 2>&1
+expect_rc "production-resolution uwp build-props (all 21 Hero-Bake assets)" 0 $? "$T/logs/props_build_production.log"
+[ "$(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_production.log")" = "21" ] \
+  && ok "production-resolution Hero-Bake ran for all 21 props" || bad "production-resolution Hero-Bake ran for $(grep -c '^\[HERO-BAKE\] SM_' "$T/logs/props_build_production.log") props (expected 21)"
+asset_count="$(find "$GOLD_BAR_FULL_REPO/Blender/Source" -type f -name '*.blend' | wc -l)"
+[ "$asset_count" -eq 21 ] && ok "production scratch build contains all 21 source assets" || bad "production scratch build contains $asset_count .blend assets (expected 21)"
+GOLD_BAR_FULL_BLEND="$GOLD_BAR_FULL_REPO/Blender/Source/Props/SM_Prop_GoldBar/SM_Prop_GoldBar.blend"
+UWP_REPO="$REPO" UWP_UV_DIAG_BLEND="$GOLD_BAR_FULL_BLEND" UWP_UV_DIAG_EXPECT_SIZE=1024 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/inspect_prop_uv.py" > "$T/logs/goldbar_uv_fullres.log" 2>&1
+rc=$?
+expect_rc "production-resolution Gold Bar square-atlas / UV regression" 0 "$rc" "$T/logs/goldbar_uv_fullres.log"
+grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_fullres.log" | tail -16
+for a in "${HERO_GATE_ASSETS[@]}"; do
+  n="$(basename "$a")"
+  rc=$(run_uwp "$T/logs/props_gate_production_$n.log" export "$GOLD_BAR_FULL_REPO/Blender/Source/$a/$n.blend" --category "${a%/*}" --profile gate --no-preview --out "$T/out/props_production/$n/$n.glb")
+  expect_rc "production-resolution $n passes the release gate" 0 "$rc" "$T/logs/props_gate_production_$n.log"
+  if [ "$n" = "SM_Prop_GoldBar" ] && [ "$rc" -ne 0 ]; then
+    python3 - "$T/out/props_production/$n/$n.validation.json" <<'PYEOF'
+import json, os, sys
+path = sys.argv[1]
+if not os.path.isfile(path):
+    print("[TEST][FAIL] production Gold Bar gate report missing", flush=True)
+else:
+    report = json.load(open(path, encoding="utf-8"))
+    issues = [f"{i.get('code')} {i.get('message')} {i.get('data', {})}" for i in report.get("issues", [])]
+    print(f"[TEST][FAIL] production Gold Bar gate: result={report.get('result')} issues={issues}", flush=True)
+PYEOF
+    grep -E '^\[TEST\]\[(PASS|FAIL|INFO)\]' "$T/logs/goldbar_uv_fullres.log" | tail -16
+  fi
+done
+python3 - "$T/out/props_production/SM_Prop_GoldBar/SM_Prop_GoldBar.glb" <<'PYEOF' && ok "production Gold Bar GLB retains both baked-gold and label materials on faces" || bad "production Gold Bar GLB lost a material slot or its faces"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {g["materials"][p["material"]]["name"] for m in g["meshes"] for p in m["primitives"] if "material" in p}
+print("materials with faces:", sorted(used))
+sys.exit(0 if any(name.startswith("M_SM_Prop_GoldBar") for name in used) and any("Labels" in name for name in used) else 1)
+PYEOF
+
+# CI-only visual evidence: render all 21 freshly baked production-resolution .blend files from four
+# standard angles. Keep these images outside the repo/test scratch tree so CI can upload them without
+# committing generated assets. They are review captures, not a substitute for human art approval.
+if [ -n "${UWP_HERO_REVIEW_CAPTURE_DIR:-}" ]; then
+  echo "== [9b] production Hero-Bake review captures (four Cycles angles per prop)"
+  REVIEW_DIR="$UWP_HERO_REVIEW_CAPTURE_DIR"
+  mkdir -p "$REVIEW_DIR"
+  for a in "${HERO_GATE_ASSETS[@]}"; do
+    n="$(basename "$a")"
+    blend="$GOLD_BAR_FULL_REPO/Blender/Source/$a/$n.blend"
+    shot="$REVIEW_DIR/${n}_review.jpg"
+    "$BLENDER" -b --factory-startup --python-exit-code 1 \
+      --python "$REPO/Tools/underworld_pipeline/bake/product_render.py" -- \
+      --blend "$blend" --out "$shot" --res 384 --samples 16 --views right,q3,left,q3back \
+      > "$T/logs/prop_review_$n.log" 2>&1
+    rc=$?
+    expect_rc "four-angle Cycles review capture for $n" 0 "$rc" "$T/logs/prop_review_$n.log"
+    if [ -s "$shot" ] && [ "$(wc -c < "$shot")" -gt 5000 ]; then
+      ok "review capture written for $n"
+    else
+      bad "review capture missing or too small for $n ($shot)"
+    fi
+  done
+  CONTACT_SHEET="$REVIEW_DIR/hero_props_contact.jpg"
+  "$PIL_PY" "$HERE/make_prop_contact_sheet.py" "$REVIEW_DIR" "$CONTACT_SHEET" \
+    > "$T/logs/prop_contact_sheet.log" 2>&1
+  rc=$?
+  expect_rc "21-prop visual contact sheet" 0 "$rc" "$T/logs/prop_contact_sheet.log"
+  [ -s "$CONTACT_SHEET" ] && ok "Hero-Bake contact sheet ready for review" || bad "Hero-Bake contact sheet missing"
+  [ -s "$REVIEW_DIR/hero_props_contact_api.jpg" ] && ok "API contact thumbnail ready" || bad "API contact thumbnail missing"
+  [ -s "$REVIEW_DIR/SM_Prop_GoldBar_review_api.jpg" ] && ok "API Gold Bar detail thumbnail ready" || bad "API Gold Bar detail thumbnail missing"
+  "$PIL_PY" "$HERE/publish_prop_review_annotations.py" --check \
+    "$REVIEW_DIR/hero_props_contact_api.jpg" "$REVIEW_DIR/SM_Prop_GoldBar_review_api.jpg" \
+    > "$T/logs/prop_annotation_check.log" 2>&1
+  expect_rc "prop review thumbnails fit the GitHub annotation limits" 0 "$?" "$T/logs/prop_annotation_check.log"
+fi
+
 UWP_CACHE="$T/propcache" "$UWP" build-buildings --repo "$T/proprepo" --only SM_LA_Bldg_LiquorStore,SM_LA_Bldg_Hangar > "$T/logs/bldg_build.log" 2>&1
 expect_rc "uwp build-buildings (liquor store: openings, bars, awning; hangar: barrel vault)" 0 $? "$T/logs/bldg_build.log"
 for n in SM_LA_Bldg_LiquorStore SM_LA_Bldg_Hangar; do
@@ -392,6 +539,28 @@ grep -q '"A_WPN_Rifle_01_Reload"' "$T/out/wpn/WPN_Rifle_01/WPN_Rifle_01.manifest
   && ok "rifle manifest has SOCKET_Muzzle + A_WPN_Rifle_01_Reload" || bad "rifle manifest misses socket/clip"
 grep -q "T_Prop_LA_StreetSign_Labels_D" "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.manifest.json" 2>/dev/null \
   && ok "street sign labels packed into one atlas texture" || bad "label atlas missing in SM_LA_StreetSign manifest"
+# T-PROP-02: the label material survives the hero bake as its own slot WITH faces (the bake once reset
+# every face to slot 0 - the slot stayed, the text vanished). Count materials referenced by primitives.
+python3 - "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.glb" <<'PYEOF' && ok "street sign: baked material + label material both carry faces after the hero bake" || bad "street sign label lost its faces in the hero bake"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {g["materials"][p["material"]]["name"] for m in g["meshes"] for p in m["primitives"] if "material" in p}
+print("materials with faces:", sorted(used))
+sys.exit(0 if any("Labels" in name for name in used) and any(name.startswith("M_SM_LA_StreetSign") for name in used) else 1)
+PYEOF
+# T-PROP-02: emissive traffic-signal material must survive in the exported mesh, not just as a slot.
+python3 - "$T/out/props/SM_LA_TrafficLight/SM_LA_TrafficLight.glb" <<'PYEOF' && ok "traffic light: at least one emissive material is still assigned to faces" || bad "traffic light lost its emissive material faces"
+import json, struct, sys
+raw = open(sys.argv[1], "rb").read()
+n = struct.unpack_from("<I", raw, 12)[0]
+g = json.loads(raw[20:20 + n])
+used = {p.get("material", -1) for mesh in g.get("meshes", []) for p in mesh.get("primitives", [])}
+emissive = [i for i, mat in enumerate(g.get("materials", [])) if any(float(c) > 1e-5 for c in mat.get("emissiveFactor", []))]
+print("emissive material indices used by faces:", sorted(used & set(emissive)))
+sys.exit(0 if used & set(emissive) else 1)
+PYEOF
 # Negative: no texture cache -> loud failure, never silent grey materials.
 UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant > "$T/logs/props_nocache.log" 2>&1
 rc=$?

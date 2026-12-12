@@ -272,7 +272,11 @@ def gold_bar(P):
     edges = list({e for f in new for e in f.edges})
     _bm.ops.bevel(P.bm, geom=edges, offset=0.003, segments=2, affect="EDGES", clamp_overlap=True)
     P._tag([f for f in P.bm.faces if f not in before], "gold", smooth=False)
-    P.box((0, 0, 0.0452), (0.12, 0.03, 0.0008), "label:GoldStamp:999.9  1 KG|5a3d05|e3b24a|256x64", uv="fit")
+    # Keep the shallow foil stamp as baked gold geometry, but map the label atlas only to its top.
+    # A label-textured P.box() maps the same atlas rectangle onto all six faces (100% self-overlap).
+    P.box((0, 0, 0.0452), (0.12, 0.03, 0.0008), "gold")
+    P.quad((-0.06, -0.015, 0.0457), (0.06, -0.015, 0.0457), (0.06, 0.015, 0.0457), (-0.06, 0.015, 0.0457),
+           "label:GoldStamp:999.9  1 KG|5a3d05|e3b24a|256x64", uvmode=1)
     P.col_box((0, 0, 0.0225), (0.25, 0.07, 0.045))
 
 

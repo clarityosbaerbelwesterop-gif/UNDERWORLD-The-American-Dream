@@ -43,3 +43,6 @@ Docs/Reports/plan_calloway_ave.png
 # (Git LFS, ~10 MB) since Bot 1's review of #43 - an export without them ships silent.
 # Regenerate with `Tools/uwp build-audio`; note that re-encoding changes the bytes (Vorbis stream
 # serial) even though the samples are identical, so only commit a re-render when sounds changed.
+
+# T-PROP-02 CI review renders/contact sheet are temporary build outputs, uploaded as an Actions artifact.
+ci_prop_shots/

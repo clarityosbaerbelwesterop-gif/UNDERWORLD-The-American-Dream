@@ -109,6 +109,8 @@ jobs:
           fi
 
       - name: Merge gate - Tests/run_all.sh
+        env:
+          UWP_HERO_REVIEW_CAPTURE_DIR: ${{ github.workspace }}/ci_prop_shots
         run: |
           set -o pipefail
           ./Tests/run_all.sh 2>&1 | tee run_all.log
@@ -149,4 +151,12 @@ jobs:
             Tests/logs/
             Builds/linux/smoke.log
             ci_shots/
+            ci_prop_shots/
           retention-days: 14
+
+      - name: Prop review images via API-readable check annotations
+        if: ${{ success() }}
+        run: |
+          python3 Tools/underworld_pipeline/tests/publish_prop_review_annotations.py \
+            ci_prop_shots/hero_props_contact_api.jpg \
+            ci_prop_shots/SM_Prop_GoldBar_review_api.jpg

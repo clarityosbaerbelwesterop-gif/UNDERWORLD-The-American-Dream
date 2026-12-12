@@ -1,5 +1,37 @@
 # Development Log
 
+## 2026-12-11 · Arena Agent · T-PROP-02 – CI 48893176020, API images recovered
+- Run on `96c1a92` **PASS** in 35m12s: all-21 production-resolution gates, export/boot, Forward Plus, four-angle captures, the annotation-limit preflight and artifact upload.
+- Check-run annotations contain 8/8 contact-sheet chunks and 2/2 Gold Bar chunks (max 3,800 chars each). Both JPEGs were decoded byte-for-byte and verified: contact 384x693 (21,491 B), Gold Bar 504x350 (5,676 B). Artifact `ci-143` is uploaded but the sandbox blob download still ends with EOF.
+- Thumbnail sanity inspection: 21 props are present and no obvious render/material failure; Gold Bar base and top label area are visible. This is not independent art approval and the full-resolution artifact was not reviewed. PR remains Draft/WIP.
+
+## 2026-12-11 · Arena Agent · T-PROP-02 – review-capture API fallback hardening
+- Fresh CI `48885478380` on `9f8e118` **PASS**: all 21 production-resolution release gates, Linux export/boot, 21 four-angle Cycles captures, contact-sheet generation and `ci-142` artifact upload succeeded. The sandbox could not download artifact `ci-142` (EOF).
+- API diagnosis: runner persisted only contact chunks `01_OF_12` through `10_OF_12`; each notice was cut to 4096 chars, and the Gold Bar chunk was absent. Therefore no production image was visually approved.
+- Follow-up budget-limits the API JPEGs, emits 3,800-char chunks with a maximum of 10 notices, and adds a capture-path preflight check. Synthetic smoke test: 9/10 notices; both images round-trip byte-for-byte. Fresh CI and visual review are still required; PR #72 remains Draft/WIP and no merge approval is claimed.
+
+## 2026-12-11 · Arena Agent · T-PROP-02 – prop review-capture path
+- Workflow inspection showed CI `48826330622`'s `ci-141` only contains the generic M01 Phase-8 capture (`capture_m01_review.gd`), not renders of the 21 baked props. Corrected the report/task status; no prop art review is claimed.
+- Added an opt-in CI capture path in `run_tests.sh`: render all 21 production-resolution scratch `.blend` files from four Cycles angles, compose a labelled contact sheet, upload under ignored `ci_prop_shots/`, and expose the contact sheet + Gold Bar through Base64 check annotations for the sandbox's blocked artifact host.
+- Local static checks and a synthetic 21-image contact-sheet/annotation-chunk smoke test pass. The dedicated capture path still needs a fresh CI run; no art approval or merge readiness claimed.
+
+## 2026-12-11 · Arena Agent · T-PROP-02 – Produktionsauflösungssweep, CI 48826330622
+- GitHub-CI auf `9b6c1c8` **PASS** in 45m25s: `Tests/run_all.sh`, Linux-Export/Boot, Forward-Plus-Review-Shots und Artifact-Upload erfolgreich. Der neue Pfad baut und gated alle 21 Hero-Props bei Produktionsauflösung (1024² Ausgabe, 2048² Supersampling/AO); alle 21 Bake-Records/Quellassets werden geprüft.
+- Die UV-Overlap-Releasegrenze **35 % blieb unverändert**. Gold-Bar-Mapgröße und GLB-Flächenmaterialzuordnung werden zusätzlich geprüft; kein Schwellenwert wurde gelockert oder Gate umgangen.
+- Artifact `ci-141` (ID `16550227424`) enthält die CI-Ausgaben/Captures, ist aber aus der Sandbox nicht abrufbar (EOF am Actions-Blob-Host); auch Logabruf endete mit EOF. Deshalb keine visuelle Abnahme behauptet.
+- T-PROP-02 bleibt **IN PROGRESS / BLOCKED**, Draft-PR #72 bleibt offen: menschliche Sichtprüfung der Captures, unabhängige Kunstfreigabe und ggf. dauerhafte Übergabe der in Scratch erzeugten Produktionsassets stehen aus.
+
+## 2026-12-11 · Arena Agent · T-PROP-02 – Hero-Bake auf 21 Props (WIP, blockiert; Draft-PR #72)
+- Auf dem aktiven Branch `arena/4e4066a9-underworld-the-american-dream` die T-PROP-02-Änderungen am Bake-/UV-Pfad und Regressionstests übernommen. Draft-PR #72 ist offen, nicht merge-ready. Kein Binärasset erzeugt oder geändert; `T-BLDG-03` bleibt vollständig außerhalb dieses Tasks.
+- Neu: UV-Overlap-Regression mit zwei deckungsgleichen Dreiecken auf verschiedenen bzw. identischen Materialien sowie negativer Sabotage-Lauf; Prop-Integration prüft fünf repräsentative Hero-Bakes (Gold Bar, Label, Emissive, Hydrant, Weste) und deren Gates/GLB-Materialzuordnung.
+- Verifiziert: `git diff --check`, Bash-Syntax der Testskripte und Python-Bytecode-Kompilierung der geänderten Module PASS. `./Tests/run_all.sh` wurde gestartet, aber vom Preflight vor der Testausführung abgebrochen – Blender fehlt unter `/workspace/tools/blender/blender`, kein Python mit `numpy + scipy + soundfile`.
+- Auslesen der alten WIP-Sidecars aus Commit `35079ca`: 20/21 `gate` PASS, `SM_Prop_GoldBar` FAIL mit `UV_OVERLAP` 99,8 % (Grenze 35 %). Das sind keine frischen Ergebnisse.
+- CI `48811908233` auf `8d1661a` stellte Toolchain/LFS bereit und führte die Per-Material-Diagnose am echten Hero-Bake aus. Ursache: Base-Slot 0 hatte nur 0,26 % Überlappung; der Keep-Label-Slot 1 enthielt 12 Dreiecke (sechs `P.box`-Flächen), die dieselbe Atlas-UV-Fläche belegten (**100 %** Slot-Überlappung; gesamt 70,56 %). Damit ist das Gate-Problem identifiziert, der Build blieb erwartungsgemäß FAIL.
+- Fix committed als `e932ad9`: Gold-Stempel bleibt als gebackene Gold-Backing-Box erhalten; nur eine obere Quad-Fläche nutzt den Keep-Label-Atlas. Der Test prüft den echten gebackenen `.blend` (Materialslots/Overlap, quadratische Bake-Maps, 4:1-Stempel- und Label-Texelverhältnis) sowie einen absichtlichen Slot-Merge als Negativkontrolle.
+- CI `48815361621` auf `e932ad9`: kompletter `Tests/run_all.sh`-Merge-Gate **PASS**; damit bestanden auch der frische Gold-Bar-Build/Gate, der gebackene UV-/Aspect-Test, der Slot-Merge-Sabotage-Lauf, GLB-Checks, Linux-Export/Boot und die automatischen Forward-Plus-Review-Shots. Das Actions-Artefakt `ci-137` ließ sich wegen EOF am Blob-Host nicht laden; die Shots wurden daher nicht visuell abgenommen.
+- CI `48818708218` auf `92f418b`: `Tests/run_all.sh` erneut **PASS**; der erweiterte Test baute alle 21 Hero-Props frisch im Fast-Modus und führte für alle 21 das Release-Gate aus. Alle weiteren Workflow-Schritte (Linux-Export/Boot, Forward-Plus-Shots) ebenfalls **PASS**. Fast-Modus testet Pfad/UVs bei 256² und 4 AO-Samples, ist kein Produktions-Bake-/finaler Auflösungs- oder Art-Review-Nachweis.
+- Noch offen: Produktionsauflösung für den finalen Gold-Bar-/Prop-Build sowie menschliche Sichtprüfung der CI-Render. Der Download von `ci-137` scheiterte mit EOF am Blob-Host; `ci-139` ist gelistet, aber nicht geöffnet. Keine visuelle Abnahme behauptet.
+
 ## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
 - `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.
 ## 2026-12-01 · Claude Code · T-OW-09 Wasted / Busted

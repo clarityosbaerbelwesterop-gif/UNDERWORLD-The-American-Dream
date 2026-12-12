@@ -177,6 +177,8 @@ def build_road_straight(repo_root, cache_dir):
     for sx in (-4.3, 4.3):
         _box(bm, (sx, 0, 0.043), (0.12, 13.9, 0.004), mat_idx=2)
     base_ob = _finalize_mesh(bm, f"{name}_Mesh", root, [m_asp, m_yel, m_wht])
+    base_ob["uw_lod"] = 0
+    base_ob["uw_visibility_range"] = [0.0, 40.0]
     
     # Hand-made LODs (road is flat slab; LOD1 = asphalt only, LOD2 = single quad)
     # LOD1: 0.5 ratio -> remove stripes, keep slab
@@ -188,6 +190,7 @@ def build_road_straight(repo_root, cache_dir):
     lod1_ob.matrix_parent_inverse = Matrix.Identity(4)
     lod1_ob.matrix_basis = Matrix.Identity(4)
     lod1_ob["uw_lod"] = 1
+    lod1_ob["uw_visibility_range"] = [40.0, 100.0]
     lod1_ob.hide_render = True
     
     # LOD2: 0.25 ratio -> single quad
@@ -201,6 +204,7 @@ def build_road_straight(repo_root, cache_dir):
     lod2_ob.matrix_parent_inverse = Matrix.Identity(4)
     lod2_ob.matrix_basis = Matrix.Identity(4)
     lod2_ob["uw_lod"] = 2
+    lod2_ob["uw_visibility_range"] = [100.0, 300.0]
     lod2_ob.hide_render = True
 
     # Authored collision (T-BUILD-02, B-PT-01): ONE flat slab, top exactly at the asphalt
@@ -233,6 +237,8 @@ def build_sidewalk_curb(repo_root, cache_dir):
     # 10 m along street (Y) x 4 m deep (X), 0.16 m high curb + sidewalk slab
     _box(bm, (0, 0, 0.08), (4.0, 10.0, 0.16), mat_idx=0, bevel=0.018)
     base_ob = _finalize_mesh(bm, f"{name}_Mesh", root, [m_con])
+    base_ob["uw_lod"] = 0
+    base_ob["uw_visibility_range"] = [0.0, 40.0]
     
     # Hand-made LODs
     # LOD1: 0.5 ratio - remove bevel, simple box
@@ -244,6 +250,7 @@ def build_sidewalk_curb(repo_root, cache_dir):
     lod1_ob.matrix_parent_inverse = Matrix.Identity(4)
     lod1_ob.matrix_basis = Matrix.Identity(4)
     lod1_ob["uw_lod"] = 1
+    lod1_ob["uw_visibility_range"] = [40.0, 100.0]
     lod1_ob.hide_render = True
     
     # LOD2: 0.25 ratio - flat slab (no curb height)
@@ -255,6 +262,7 @@ def build_sidewalk_curb(repo_root, cache_dir):
     lod2_ob.matrix_parent_inverse = Matrix.Identity(4)
     lod2_ob.matrix_basis = Matrix.Identity(4)
     lod2_ob["uw_lod"] = 2
+    lod2_ob["uw_visibility_range"] = [100.0, 300.0]
     lod2_ob.hide_render = True
 
     # Authored collision (T-BUILD-02): curb top at z=0.16, full height 0.16

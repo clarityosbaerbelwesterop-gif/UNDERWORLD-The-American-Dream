@@ -88,6 +88,9 @@ func _ready() -> void:
 		_rng.randomize()
 	load_table()
 	ensure_buses()
+	# T-UI-02: the player's settings (volumes per bus, bindings, camera, HUD) load at boot, so a game
+	# started straight into a level (main scene Game_M01) honours them too, not only the main menu.
+	UWSettings.load_and_apply(get_tree())
 	_build_pools()
 	get_tree().node_added.connect(_on_node_added)
 	_scan(get_tree().root)

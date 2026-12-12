@@ -1,43 +1,73 @@
-# UNDERWORLD - pause menu (T-OW-01 / M7): Esc pauses the tree; Resume, Save, Settings (volume,
-# mouse sensitivity, field of view, graphics quality), Main Menu, Quit. Settings persist in
-# user://settings.cfg (UWSettings).
+# UNDERWORLD - pause menu (T-OW-01 / M7, T-UI-02): Resume, Save, Settings, Main Menu, Quit.
+# Opens on `pause` only (Esc, P, pad Start). Pad B is crouch in play, so B never opens the menu;
+# inside the menu B / Esc (`ui_cancel`) go back one level. Focus always sits on a control, so the
+# whole menu - settings and rebinding included - works with the pad alone. Unplugging a pad pauses.
+# `toggle_hud` (H) switches the HUD off/on from anywhere. Settings: UWSettings (settings.cfg).
 class_name PauseMenu
 extends CanvasLayer
 
 const MAIN_MENU := "res://Scenes/UI/MainMenu.tscn"
 var panel: PanelContainer
+var main_box: VBoxContainer
 var settings_box: VBoxContainer
 var open := false
+var _settings_btn: Button
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH     # centred: without this the top-left corner
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH       # sat at the screen centre (T-UI-02 capture)
 	panel.custom_minimum_size = Vector2(420, 0)
+	var bg := StyleBoxFlat.new()                            # text over the street must stay readable
+	bg.bg_color = Color(0.05, 0.05, 0.07, 0.92)
+	bg.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", bg)
 	panel.visible = false
 	add_child(panel)
+	var pad := MarginContainer.new()              # the list must not touch the panel edge
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 18)
+	panel.add_child(pad)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	panel.add_child(v)
+	pad.add_child(v)
 	var title := Label.new()
 	title.text = "PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
 	v.add_child(title)
-	for b in [["Resume", toggle], ["Save", _save], ["Settings", _toggle_settings], ["Main Menu", _main_menu], ["Quit", func(): get_tree().quit()]]:
+	main_box = VBoxContainer.new()
+	main_box.name = "Main"
+	main_box.add_theme_constant_override("separation", 10)
+	v.add_child(main_box)
+	for b in [["Resume", toggle], ["Save", _save], ["Settings", show_settings], ["Main Menu", _main_menu], ["Quit", func(): get_tree().quit()]]:
 		var btn := Button.new()
+		btn.name = String(b[0]).replace(" ", "")
 		btn.text = b[0]
 		btn.custom_minimum_size = Vector2(0, 44)
 		btn.pressed.connect(b[1])
-		v.add_child(btn)
-	settings_box = UWSettings.build_panel()
+		main_box.add_child(btn)
+		if b[0] == "Settings":
+			_settings_btn = btn
+	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
 	v.add_child(settings_box)
+	Input.joy_connection_changed.connect(_on_joy_changed)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("ui_cancel"):
-		toggle()
+	if e.is_action_pressed("toggle_hud"):
+		UWSettings.values["hud"] = not bool(UWSettings.values["hud"])
+		UWSettings.apply(get_tree())
+		UWSettings.save()
+		get_viewport().set_input_as_handled()
+	elif open and e.is_action_pressed("ui_cancel"):
+		back()          # Esc / pad B: one level back (settings -> list -> resume)
+		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("pause"):
+		toggle()        # Esc / P / pad Start
 		get_viewport().set_input_as_handled()
 
 func toggle() -> void:
@@ -45,15 +75,41 @@ func toggle() -> void:
 	panel.visible = open
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	if open:
+		_show_main()
+	else:
+		var f := panel.get_viewport().gui_get_focus_owner()
+		if f != null:
+			f.release_focus()
+
+## One level back: settings -> main list -> resume.
+func back() -> void:
+	if settings_box.visible:
+		_show_main()
+		_settings_btn.grab_focus()
+	elif open:
+		toggle()
+
+func show_settings() -> void:
+	main_box.visible = false
+	settings_box.visible = true
+	UWSettings.refresh(settings_box.get_node("Scroll/List"))     # H may have changed "hud" meanwhile
+	(settings_box.get_node("Back") as Button).grab_focus()
+
+func _show_main() -> void:
+	settings_box.visible = false
+	main_box.visible = true
+	(main_box.get_child(0) as Button).grab_focus()
+
+func _on_joy_changed(_device: int, connected: bool) -> void:
+	if not connected and not open and is_inside_tree():
+		toggle()
 
 func _save() -> void:
 	var w := WorldRoot.of(self)
 	if w != null:
 		w.save()
 		w.show_notice("Game saved.", 2.0)
-
-func _toggle_settings() -> void:
-	settings_box.visible = not settings_box.visible
 
 func _main_menu() -> void:
 	var w := WorldRoot.of(self)

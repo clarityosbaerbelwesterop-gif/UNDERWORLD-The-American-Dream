@@ -67,6 +67,7 @@ var _pivot := Vector3.ZERO
 
 func _ready() -> void:
 	top_level = true
+	UWSettings.apply_to_rig(self)	# T-UI-02: sensitivity, pad speed, invert Y, FOV from settings.cfg
 	_apply_framing()
 
 func attach(p: PlayerController) -> void:

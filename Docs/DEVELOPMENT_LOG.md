@@ -1,5 +1,7 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-UI-02 options + accessibility, pad-only menus
+- `Scripts/ui/uw_settings.gd` (rewrite) + `rebind_capture.gd`; pause/main menu use the shared panel with focus + B/Esc back; `WorldHUD`/`HUD` zero-HUD + subtitle style (`drawn_elements()`); rig/player/vehicle/audio read the settings; `setup_input_map.gd`: P = pause, H = toggle_hud, pad A/B on ui_accept/ui_cancel. Found: pad B paused, a pad could not press or leave any menu, FOV slider dead, settings only loaded from the main menu. `Tests/test_settings.gd` 49/49 (sabotage 13 FAIL); the captures then showed empty subtitle bands, an off-centre pause panel (pre-existing, 438 px) and value-less sliders - fixed with tests; capture `Tests/tools/capture_settings.gd`; report `Docs/Reports/BERICHT_T-UI-02.md`.
 ## 2026-12-11 · Claude Code · T-QA-04 world collision audit
 - `Tests/test_world_collision.gd`: every drawn opaque LOD0 face gets a probe trimesh; knee/chest rays from every reachable 4 m grid point compare first drawn face with first World-layer solid. Baseline `Tests/Data/world_collision_baseline.json` (742 walk-through, 4,092 invisible; worst: Bush, OfficeDowntown, Chainlink, Hangar, Villa, Motel). Sabotage FAIL(2). Report `Docs/Reports/BERICHT_T-QA-04.md`.
 ## 2026-12-11 · Claude Code · T-OW-10 traffic froze after a car was freed from outside

@@ -2,6 +2,8 @@
 
 ## 2026-12-11 · Claude Code · T-QA-04 world collision audit
 - `Tests/test_world_collision.gd`: every drawn opaque LOD0 face gets a probe trimesh; knee/chest rays from every reachable 4 m grid point compare first drawn face with first World-layer solid. Baseline `Tests/Data/world_collision_baseline.json` (742 walk-through, 4,092 invisible; worst: Bush, OfficeDowntown, Chainlink, Hangar, Villa, Motel). Sabotage FAIL(2). Report `Docs/Reports/BERICHT_T-QA-04.md`.
+## 2026-12-11 · Claude Code · T-OW-10 traffic froze after a car was freed from outside
+- Found while testing T-AUD-02: 7034 x "Trying to assign invalid previously freed instance" at `traffic_system.gd:58`. A typed `var car: Vehicle = d["car"]` errors on a freed object BEFORE the `is_instance_valid` check below it, the function aborts every frame and the stale entry is never erased - ambient traffic stops driving and spawning for the rest of the session. Fix: filter freed cars out of `drivers` at the top (as `WantedSystem` already does for cruisers). `test_world.gd`: frees one car from outside and checks no stale entry remains and traffic keeps running; the same loop in the test no longer assigns before checking. Report `Docs/Reports/BERICHT_T-OW-10.md`.
 
 ## 2026-11-30 · Claude Code · T-VEH-04 vehicle hero pass (profile cars)
 - `Tools/underworld_pipeline/vehicles/body_hero.py` + `profiles.py`: dense body, wheel wells, flush doors, light units / grille / plates / mirrors / strips / exhaust; validator findings fixed (loose roof verts, over-wide bevels, 14-material budget). Gate 5/5; vehicle tests PASS. Report `Docs/Reports/BERICHT_T-VEH-04.md`.

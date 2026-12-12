@@ -318,9 +318,10 @@ func test_real_drive() -> void:
 		var throttle := 0.0
 		var brake := 0.0
 		if want_slow and speed > 6.0:
-			brake = 1.0
-		elif speed < 14.0:
-			throttle = 0.9
+			brake = 0.4
+			throttle = 0.1  # Low throttle while braking prevents complete stall
+		if speed < 14.0 and not (want_slow and speed > 6.0):
+			throttle = max(throttle, 0.7)  # Moderate throttle when not actively braking
 		car.set_controls(throttle, brake, steer)
 		await physics_frame
 		t += 1.0 / HZ

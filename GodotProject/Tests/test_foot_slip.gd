@@ -1,6 +1,7 @@
 # UNDERWORLD - Foot slip validator (T-ANIM-01 Teil 2).
 # Gate requirement: foot sliding ≤ 1 cm per frame during locomotion on flat ground.
-# Sabotage: UW_FOOT_SLIP_SABOTAGE=1 injects 2 cm slip to force test failure.
+# Sabotage (debug builds only): UW_FOOT_SLIP_SABOTAGE=1 makes FootIK inject 2 cm of
+# artificial slip -> the same checks below must FAIL with rc=1; a normal run stays PASS.
 
 extends SceneTree
 
@@ -50,10 +51,6 @@ func _run() -> void:
 	var foot_ik: Node = sk.get_node_or_null("FootIK")
 	check(foot_ik != null, "FootIK modifier attached")
 
-	# Disable sabotage for this test (we want the IK active to validate slip).
-	# The sabotage flag is only checked if UW_FOOT_IK_SABOTAGE=1, which is NOT set here.
-	# UW_FOOT_SLIP_SABOTAGE injects artificial slip - we test BOTH modes.
-
 	var sabotaged_slip := OS.is_debug_build() and OS.get_environment("UW_FOOT_SLIP_SABOTAGE").strip_edges() == "1"
 
 	# Walk forward on flat ground for 2 seconds.
@@ -76,18 +73,10 @@ func _run() -> void:
 	print("[FOOTSLIP] frames=%d, max_left=%.6f m, max_right=%.6f m, sabotaged=%s" %
 		[frames_checked, max_left_slip, max_right_slip, sabotaged_slip])
 
-	# Gate check: slip must be ≤ 1 cm.
-	var left_ok := max_left_slip <= SLIP_THRESHOLD
-	var right_ok := max_right_slip <= SLIP_THRESHOLD
-
-	if sabotaged_slip:
-		# In sabotage mode, we EXPECT the test to fail (slip > 1 cm).
-		check(not left_ok or not right_ok, "SABOTAGE: foot slip correctly exceeds 1 cm (left=%.4f, right=%.4f)" % [max_left_slip, max_right_slip])
-		print("[FOOTSLIP] SABOTAGE mode: test correctly FAILS as expected")
-	else:
-		# Normal mode: slip must be ≤ 1 cm.
-		check(left_ok, "Left foot slip %.6f m exceeds 1 cm threshold" % max_left_slip)
-		check(right_ok, "Right foot slip %.6f m exceeds 1 cm threshold" % max_right_slip)
+	# Gate check: slip must be ≤ 1 cm. In sabotage mode the injected 2 cm makes these FAIL.
+	check(max_left_slip <= SLIP_THRESHOLD, "Left foot slip %.6f m exceeds 1 cm threshold (sabotaged=%s)" % [max_left_slip, sabotaged_slip])
+	check(max_right_slip <= SLIP_THRESHOLD, "Right foot slip %.6f m exceeds 1 cm threshold (sabotaged=%s)" % [max_right_slip, sabotaged_slip])
+	if not sabotaged_slip:
 		print("[FOOTSLIP] PASS: foot slip within 1 cm threshold")
 
 	scene.queue_free()
@@ -106,8 +95,11 @@ func _run() -> void:
 
 func _spawn_test_scene() -> Node:
 	# Minimal test scene: flat ground + player.
+	# The scene joins the tree FIRST - setting global_position on a node that is not
+	# inside the tree logs engine errors, and the gate fails on any ERROR line.
 	var scene := Node3D.new()
 	scene.name = "FootSlipTest"
+	root.add_child(scene)
 
 	# Ground plane.
 	var ground := StaticBody3D.new()
@@ -116,14 +108,13 @@ func _spawn_test_scene() -> Node:
 	box_shape.size = Vector3(50.0, 0.1, 50.0)
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
-	ground.global_position = Vector3.DOWN * 0.05
 	scene.add_child(ground)
+	ground.global_position = Vector3.DOWN * 0.05
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
-	player.global_position = Vector3.UP * 1.0
 	scene.add_child(player)
+	player.global_position = Vector3.UP * 1.0
 
-	root.add_child(scene)
 	return scene

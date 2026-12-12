@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-AUD-02 open world audio wired
+- `Scripts/world/world_audio.gd` (new, created by `WorldRoot._enter_tree` like Respawn): bed by city + darkness (hysteresis), rain layer from `Weather.intensity`, sirens per `police_cars`, chase score via `AudioDirector.chase_music()`, wanted / cash / WASTED cues. `AudioDirector`: bed crossfade, `RainBed`, `set_rain_bed`, `chase_music` (returns to the score that played before the chase - a mission's "explore" is no longer cut to silence), siren mode meta + rename before free. `Scripts/ui/ui_sounds.gd` + menu theme in `MainMenu`. Before: `start_ambience` / `set_siren` / open-world music had no caller. `Tests/test_world_audio.gd`; report `Docs/Reports/BERICHT_T-AUD-02.md`. Nobody has heard any of it.
+
 ## 2026-12-11 · Claude Code · T-UI-02 options + accessibility, pad-only menus
 - `Scripts/ui/uw_settings.gd` (rewrite) + `rebind_capture.gd`; pause/main menu use the shared panel with focus + B/Esc back; `WorldHUD`/`HUD` zero-HUD + subtitle style (`drawn_elements()`); rig/player/vehicle/audio read the settings; `setup_input_map.gd`: P = pause, H = toggle_hud, pad A/B on ui_accept/ui_cancel. Found: pad B paused, a pad could not press or leave any menu, FOV slider dead, settings only loaded from the main menu. `Tests/test_settings.gd` 49/49 (sabotage 13 FAIL); the captures then showed empty subtitle bands, an off-centre pause panel (pre-existing, 438 px) and value-less sliders - fixed with tests; capture `Tests/tools/capture_settings.gd`; report `Docs/Reports/BERICHT_T-UI-02.md`.
 ## 2026-12-11 · Claude Code · T-QA-04 world collision audit

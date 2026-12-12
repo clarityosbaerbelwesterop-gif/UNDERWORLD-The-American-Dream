@@ -70,6 +70,13 @@ func _ready() -> void:
 	settings_box.custom_minimum_size = Vector2(560, 0)
 	v.add_child(settings_box)
 	(items_box.get_child(0) as Button).grab_focus()
+	UISounds.wire(self)                               # after the first focus: no hover tick at boot
+	if AudioDirector.instance != null:
+		AudioDirector.instance.set_music("menu")
+
+func _exit_tree() -> void:
+	if AudioDirector.instance != null and AudioDirector.instance.music_state == "menu":
+		AudioDirector.instance.set_music("")      # the theme never runs on into the game
 
 func _unhandled_input(e: InputEvent) -> void:
 	if settings_box.visible and e.is_action_pressed("ui_cancel"):
@@ -83,6 +90,7 @@ func show_settings() -> void:
 	(settings_box.get_node("Back") as Button).grab_focus()
 
 func back() -> void:
+	UISounds.play("back")
 	settings_box.visible = false
 	items_box.visible = true
 	_settings_btn.grab_focus()

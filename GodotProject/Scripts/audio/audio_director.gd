@@ -55,7 +55,12 @@ var _music: Array[AudioStreamPlayer] = []
 var _music_active := 0
 var _music_fade := 0.0
 var _combat_left := 0.0
+var _chase_rest := false
+var _pre_chase := ""                   ## T-AUD-02: score to return to after a chase ("" or a mission's "explore")
 var _amb: AudioStreamPlayer
+var _amb_old: AudioStreamPlayer        ## T-AUD-02: the bed that fades out under a new one
+var _rain: AudioStreamPlayer           ## T-AUD-02: rain layer over the street bed
+var rain_amount := 0.0
 var _amb_os_left := 0.0
 var _chars: Array[Dictionary] = []
 var _vehicles: Array[Dictionary] = []
@@ -159,6 +164,15 @@ func _build_pools() -> void:
 	_amb.name = "AmbienceBed"
 	_amb.bus = &"Ambience"
 	add_child(_amb)
+	_amb_old = AudioStreamPlayer.new()
+	_amb_old.name = "AmbienceBedB"
+	_amb_old.bus = &"Ambience"
+	add_child(_amb_old)
+	_rain = AudioStreamPlayer.new()
+	_rain.name = "RainBed"
+	_rain.bus = &"Ambience"
+	_rain.volume_db = -80.0
+	add_child(_rain)
 
 # --- event playback --------------------------------------------------------------
 
@@ -661,11 +675,13 @@ func _drive_loop(p, gain: float, pitch: float) -> void:
 func set_siren(v: Vehicle, on: bool, mode := "Wail") -> void:
 	var existing := v.get_node_or_null("UW_Siren") as AudioStreamPlayer3D
 	if existing != null:
+		existing.name = "UW_Siren_Old"     # free the name now: queue_free() keeps it until frame end
 		existing.queue_free()
 	if on:
 		var p := attach("SFX_VEH_Siren_" + mode, v)
 		if p != null:
 			p.name = "UW_Siren"
+			p.set_meta(&"mode", mode)
 
 # --- mission / UI / music ------------------------------------------------------------
 
@@ -718,7 +734,8 @@ func _update_music(delta: float) -> void:
 	if _combat_left > 0.0:
 		_combat_left -= delta
 		if _combat_left <= 0.0 and music_state == "combat":
-			set_music("explore")
+			set_music(_pre_chase if _chase_rest else "explore")    # back to what played before the chase
+			_chase_rest = false
 	var rate := 40.0 / maxf(_music_fade, 0.1)
 	for i in _music.size():
 		var m := _music[i]
@@ -736,12 +753,19 @@ func start_ambience(key: String) -> void:
 		key = "NY" if scene != null and String(scene.name).contains("NY") else "LA"
 	if not amb.has(key):
 		return
+	if key == ambience_key and (_amb.playing or not output):
+		return
 	ambience_key = key
 	var id := _resolve(String(amb[key]))
+	var ev: Dictionary = events.get(id, {})
+	if _amb.playing:                       # T-AUD-02: fade the old bed out over 3 s
+		var t := _amb_old
+		_amb_old = _amb
+		_amb = t
 	_amb.stream = pick_stream(id)
 	_record(id)
-	var ev: Dictionary = events.get(id, {})
-	_amb.volume_db = float(ev.get("volume_db", 0.0))
+	_amb.set_meta(&"target_db", float(ev.get("volume_db", 0.0)))
+	_amb.volume_db = -40.0 if _amb_old.playing else float(ev.get("volume_db", 0.0))
 	if _amb.stream != null and enabled:
 		_play(_amb)
 	var iv: Array = amb.get("oneshot_interval_s", [9.0, 26.0])
@@ -750,8 +774,53 @@ func start_ambience(key: String) -> void:
 func stop_ambience() -> void:
 	ambience_key = ""
 	_amb.stop()
+	_amb_old.stop()
+
+## T-AUD-02: rain layer (0 = off). Light rain under 0.7, heavy above; follows Weather.intensity.
+func set_rain_bed(amount: float) -> void:
+	var amb: Dictionary = bindings.get("ambience", {})
+	var was := rain_amount
+	rain_amount = clampf(amount, 0.0, 1.0)
+	if rain_amount <= 0.0:
+		return                             # _update_ambience fades it out
+	var id := _resolve(String(amb.get("rain_heavy", "AMB_Rain_Heavy")) if rain_amount > 0.7 else String(amb.get("rain", "AMB_Rain_Light")))
+	if was <= 0.0 or String(_rain.get_meta(&"id", "")) != id:
+		_rain.set_meta(&"id", id)
+		_rain.stream = pick_stream(id)
+		_record(id)
+		if _rain.stream != null and enabled:
+			_play(_rain)
+
+func rain_bed_id() -> String:
+	return String(_rain.get_meta(&"id", "")) if rain_amount > 0.0 else ""
+
+## T-AUD-02: chase score while wanted; rests combat_hold_s after the chase ends (never cuts a
+## story mission's own score: only "", "explore" and "combat" are touched).
+func chase_music(on: bool) -> void:
+	if on:
+		_combat_left = 1.0e9
+		if music_state in ["", "explore"]:
+			_pre_chase = music_state
+			set_music("combat")
+	elif music_state == "combat":
+		_combat_left = float(bindings.get("music", {}).get("combat_hold_s", 9.0))
+		_chase_rest = true
 
 func _update_ambience(delta: float) -> void:
+	# T-AUD-02: bed crossfade (3 s) and the rain layer following the weather
+	if _amb_old.playing:
+		_amb_old.volume_db = move_toward(_amb_old.volume_db, -60.0, 20.0 * delta)
+		if _amb_old.volume_db <= -59.0:
+			_amb_old.stop()
+	if _amb.has_meta(&"target_db"):
+		_amb.volume_db = move_toward(_amb.volume_db, float(_amb.get_meta(&"target_db")), 20.0 * delta)
+	var rain_target := -80.0
+	if rain_amount > 0.0:
+		var ev: Dictionary = events.get(String(_rain.get_meta(&"id", "")), {})
+		rain_target = float(ev.get("volume_db", 0.0)) + linear_to_db(lerpf(0.35, 1.0, rain_amount))
+	_rain.volume_db = move_toward(_rain.volume_db, rain_target, 15.0 * delta)
+	if _rain.playing and rain_amount <= 0.0 and _rain.volume_db <= -79.0:
+		_rain.stop()
 	if ambience_key.is_empty():
 		return
 	_amb_os_left -= delta

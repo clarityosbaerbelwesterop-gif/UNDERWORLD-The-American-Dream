@@ -1,5 +1,10 @@
 # Development Log
 
+## 2026-12-11 · Arena Agent · T-PROP-02 – CI 48893176020, API images recovered
+- Run on `96c1a92` **PASS** in 35m12s: all-21 production-resolution gates, export/boot, Forward Plus, four-angle captures, the annotation-limit preflight and artifact upload.
+- Check-run annotations contain 8/8 contact-sheet chunks and 2/2 Gold Bar chunks (max 3,800 chars each). Both JPEGs were decoded byte-for-byte and verified: contact 384x693 (21,491 B), Gold Bar 504x350 (5,676 B). Artifact `ci-143` is uploaded but the sandbox blob download still ends with EOF.
+- Thumbnail sanity inspection: 21 props are present and no obvious render/material failure; Gold Bar base and top label area are visible. This is not independent art approval and the full-resolution artifact was not reviewed. PR remains Draft/WIP.
+
 ## 2026-12-11 · Arena Agent · T-PROP-02 – review-capture API fallback hardening
 - Fresh CI `48885478380` on `9f8e118` **PASS**: all 21 production-resolution release gates, Linux export/boot, 21 four-angle Cycles captures, contact-sheet generation and `ci-142` artifact upload succeeded. The sandbox could not download artifact `ci-142` (EOF).
 - API diagnosis: runner persisted only contact chunks `01_OF_12` through `10_OF_12`; each notice was cut to 4096 chars, and the Gold Bar chunk was absent. Therefore no production image was visually approved.

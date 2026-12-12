@@ -1,6 +1,8 @@
 # UNDERWORLD - Hand-IK validator (T-ANIM-01 Teil 2).
-# Gate requirement: Hand IK position error < 2 cm for pistol support hand and steering wheel.
-# Sabotage: UW_HAND_IK_SABOTAGE=1 disables the modifier (tests must FAIL).
+# Gate requirement: Hand IK position error < 2 cm for the pistol support hand and for both
+# hands on the steering wheel (which follows steer_angle_deg).
+# Sabotage (debug builds only): UW_HAND_IK_SABOTAGE=1 disables the modifier -> the steering
+# checks at non-zero angles must FAIL with rc=1; a normal run stays PASS.
 
 extends SceneTree
 
@@ -47,18 +49,16 @@ func _run() -> void:
 	var sk: Skeleton3D = vis.find_skeleton()
 	check(sk != null, "Skeleton3D found")
 
-	var hand_ik: Node = sk.get_node_or_null("HandIK")
+	var hand_ik: Node = sk.get_node_or_null("HandIK") if sk != null else null
 	check(hand_ik != null, "HandIK modifier attached")
-
-	var sabotaged := OS.is_debug_build() and OS.get_environment("UW_HAND_IK_SABOTAGE").strip_edges() == "1"
 
 	# Test 1: Pistol support hand IK (aiming with pistol).
 	print("[HANDIK] Test 1: Pistol support hand")
-	_test_pistol_ik(p, vis, hand_ik, sabotaged)
+	await _test_pistol_ik(p, vis, hand_ik)
 
 	# Test 2: Steering wheel IK (seated as driver).
 	print("[HANDIK] Test 2: Steering wheel")
-	_test_steering_ik(p, vis, hand_ik, sabotaged)
+	await _test_steering_ik(p, vis, hand_ik)
 
 	scene.queue_free()
 	await frames(2)
@@ -74,39 +74,31 @@ func _run() -> void:
 		quit(1)
 
 
-func _test_pistol_ik(p, vis, hand_ik, sabotaged) -> void:
+func _test_pistol_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	# Pistol is already equipped in Player.tscn (Weapon node under PT_SOCKET_RightHand_Weapon).
 	# Enable aim.
 	Input.action_press("aim")
 	await frames(10)  # Let IK converge.
 
 	var errors: Vector2 = hand_ik.get_position_errors()
-	var left_error: float = errors.x
-	var right_error: float = errors.y
+	print("[HANDIK] Pistol: left_error=%.6f m, right_error=%.6f m" % [errors.x, errors.y])
 
-	print("[HANDIK] Pistol: left_error=%.6f m, right_error=%.6f m, sabotaged=%s" % [left_error, right_error, sabotaged])
-
-	if sabotaged:
-		# In sabotage mode, IK is disabled - error should be large.
-		check(left_error > POSITION_ERROR_THRESHOLD or right_error > POSITION_ERROR_THRESHOLD,
-			"SABOTAGE: Hand IK correctly disabled (left_error=%.4f, right_error=%.4f)" % [left_error, right_error])
-		print("[HANDIK] SABOTAGE mode: pistol test correctly FAILS as expected")
-	else:
-		# Support hand (left) should be within threshold.
-		check(left_error <= POSITION_ERROR_THRESHOLD,
-			"Pistol support hand error %.6f m exceeds 2 cm threshold" % left_error)
-		print("[HANDIK] PASS: pistol support hand within 2 cm threshold")
+	# Support hand (left) must sit on the grip within the threshold.
+	check(errors.x <= POSITION_ERROR_THRESHOLD,
+		"Pistol support hand error %.6f m exceeds 2 cm threshold" % errors.x)
+	check(errors.y <= POSITION_ERROR_THRESHOLD,
+		"Pistol primary hand error %.6f m exceeds 2 cm threshold" % errors.y)
 
 	Input.action_release("aim")
 	await frames(2)
 
 
-func _test_steering_ik(p, vis, hand_ik, sabotaged) -> void:
+func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	# Create a vehicle and seat the player as driver.
 	var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
 	var car: Vehicle = car_scene.instantiate()
-	car.global_position = Vector3(0.0, 0.5, 5.0)
 	root.add_child(car)
+	car.global_position = Vector3(0.0, 0.5, 5.0)
 	await frames(2)
 
 	# Enter vehicle.
@@ -118,33 +110,20 @@ func _test_steering_ik(p, vis, hand_ik, sabotaged) -> void:
 	check(vis.is_seated(), "Player seated")
 	check(vis.seated_slot == "sit_driver", "Player in driver seat")
 
-	# Simulate steering.
+	# Simulate steering: the wheel (and with it the IK hand targets) rotates.
 	var steer_angles := [0.0, 45.0, -45.0, 90.0, -90.0, 0.0]
 	for angle in steer_angles:
 		car.steer_angle_deg = angle
 		await frames(5)  # Let IK converge.
 
 		var errors: Vector2 = hand_ik.get_position_errors()
-		var left_error: float = errors.x
-		var right_error: float = errors.y
+		print("[HANDIK] Steering %.0f deg: left_error=%.6f m, right_error=%.6f m" %
+			[angle, errors.x, errors.y])
 
-		print("[HANDIK] Steering %.0f deg: left_error=%.6f m, right_error=%.6f m, sabotaged=%s" %
-			[angle, left_error, right_error, sabotaged])
-
-		if sabotaged:
-			# In sabotage mode, IK is disabled.
-			check(left_error > POSITION_ERROR_THRESHOLD or right_error > POSITION_ERROR_THRESHOLD,
-				"SABOTAGE: Steering IK correctly disabled at %.0f deg (left=%.4f, right=%.4f)" % [angle, left_error, right_error])
-		else:
-			check(left_error <= POSITION_ERROR_THRESHOLD,
-				"Steering left hand error %.6f m exceeds 2 cm at %.0f deg" % [left_error, angle])
-			check(right_error <= POSITION_ERROR_THRESHOLD,
-				"Steering right hand error %.6f m exceeds 2 cm at %.0f deg" % [right_error, angle])
-
-	if sabotaged:
-		print("[HANDIK] SABOTAGE mode: steering test correctly FAILS as expected")
-	else:
-		print("[HANDIK] PASS: steering wheel hands within 2 cm threshold")
+		check(errors.x <= POSITION_ERROR_THRESHOLD,
+			"Steering left hand error %.6f m exceeds 2 cm at %.0f deg" % [errors.x, angle])
+		check(errors.y <= POSITION_ERROR_THRESHOLD,
+			"Steering right hand error %.6f m exceeds 2 cm at %.0f deg" % [errors.y, angle])
 
 	# Exit vehicle.
 	car.request_exit()
@@ -154,8 +133,11 @@ func _test_steering_ik(p, vis, hand_ik, sabotaged) -> void:
 
 
 func _spawn_test_scene() -> Node:
+	# The scene joins the tree FIRST - setting global_position on a node that is not
+	# inside the tree logs engine errors, and the gate fails on any ERROR line.
 	var scene := Node3D.new()
 	scene.name = "HandIKTest"
+	root.add_child(scene)
 
 	# Ground plane.
 	var ground := StaticBody3D.new()
@@ -164,14 +146,13 @@ func _spawn_test_scene() -> Node:
 	box_shape.size = Vector3(50.0, 0.1, 50.0)
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
-	ground.global_position = Vector3.DOWN * 0.05
 	scene.add_child(ground)
+	ground.global_position = Vector3.DOWN * 0.05
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
-	player.global_position = Vector3.UP * 1.0
 	scene.add_child(player)
+	player.global_position = Vector3.UP * 1.0
 
-	root.add_child(scene)
 	return scene

@@ -1,7 +1,8 @@
 # UNDERWORLD - Carry clips validator (T-ANIM-01 Teil 2).
-# Gate requirement: carry_idle, carry_walk clips exist and blend correctly.
-# Tests that the two-handed carry animation replaces locomotion blend while carrying.
-# Sabotage: UW_ANIM_SABOTAGE=1 maps clips to wrong slots (tests must FAIL).
+# Gate requirement: carry_idle, carry_walk clips exist, are wired into the carry_loco blend
+# and replace locomotion while carrying.
+# Sabotage (debug builds only): UW_ANIM_SABOTAGE=carry maps the carry slots to idle
+# (negative control in CharacterVisual) -> the clip-identity checks must FAIL with rc=1.
 
 extends SceneTree
 
@@ -46,19 +47,21 @@ func _run_all() -> void:
 	var vis: Node = p.visual
 	check(vis != null, "CharacterVisual found")
 
-	var sabotaged := OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "1"
+	# Test 0: the carry_loco blend points must reference the Carry clips (not idle).
+	print("[CARRY] Test 0: carry_loco clip wiring")
+	_test_carry_clip_wiring(vis)
 
 	# Test 1: carry_idle clip exists and plays.
 	print("[CARRY] Test 1: carry_idle clip")
-	_test_carry_idle(p, vis, sabotaged)
+	_test_carry_idle(p, vis)
 
 	# Test 2: carry_walk clip exists and blends correctly.
 	print("[CARRY] Test 2: carry_walk clip")
-	_test_carry_walk(p, vis, sabotaged)
+	_test_carry_walk(p, vis)
 
 	# Test 3: carry blend replaces locomotion.
 	print("[CARRY] Test 3: carry blend overrides locomotion")
-	_test_carry_blend_override(p, vis, sabotaged)
+	_test_carry_blend_override(p, vis)
 
 	scene.queue_free()
 	await frames(2)
@@ -75,8 +78,11 @@ func _run_all() -> void:
 
 
 func _spawn_test_scene() -> Node:
+	# The scene joins the tree FIRST - setting global_position on a node that is not
+	# inside the tree logs engine errors, and the gate fails on any ERROR line.
 	var scene := Node3D.new()
 	scene.name = "CarryClipsTest"
+	root.add_child(scene)
 
 	# Ground plane.
 	var ground := StaticBody3D.new()
@@ -85,16 +91,15 @@ func _spawn_test_scene() -> Node:
 	box_shape.size = Vector3(50.0, 0.1, 50.0)
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
-	ground.global_position = Vector3.DOWN * 0.05
 	scene.add_child(ground)
+	ground.global_position = Vector3.DOWN * 0.05
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
-	player.global_position = Vector3(0, 0, 0)
 	scene.add_child(player)
+	player.global_position = Vector3(0, 0, 0)
 
-	root.add_child(scene)
 	return scene
 
 

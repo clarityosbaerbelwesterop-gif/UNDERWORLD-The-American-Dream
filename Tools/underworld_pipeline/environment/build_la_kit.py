@@ -118,6 +118,38 @@ def _finalize_mesh(bm, name, root, mats, smooth=False):
     return ob
 
 
+def _add_lod_mesh(root, base_ob, lod_level, decimate_ratio, mats):
+    """Create a hand-made LOD mesh as child of base_ob, named <base>_LOD<n>."""
+    # Copy the base mesh and decimate
+    me = base_ob.data.copy()
+    lod_name = f"{base_ob.name}_LOD{lod_level}"
+    me.name = lod_name
+    
+    # Apply decimate modifier
+    mod = me.modifiers.new("DecimateLOD", "DECIMATE")
+    mod.ratio = decimate_ratio
+    mod.use_collapse_triangulate = True
+    
+    # Apply modifier
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    eval_ob = base_ob.evaluated_get(depsgraph)
+    me = eval_ob.to_mesh()
+    me.name = lod_name
+    
+    lod_ob = bpy.data.objects.new(lod_name, me)
+    bpy.context.scene.collection.objects.link(lod_ob)
+    lod_ob.parent = base_ob
+    lod_ob.matrix_parent_inverse = Matrix.Identity(4)
+    lod_ob.matrix_basis = Matrix.Identity(4)
+    for m in mats:
+        lod_ob.data.materials.append(m)
+    # Mark as LOD
+    lod_ob["uw_lod"] = lod_level
+    # Hide from renders (pipeline does this but explicit is clearer)
+    lod_ob.hide_render = True
+    return lod_ob
+
+
 def _save(repo_root, rel_cat, name):
     p = os.path.join(repo_root, "Blender", "Source", rel_cat, name, f"{name}.blend")
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -144,7 +176,33 @@ def build_road_straight(repo_root, cache_dir):
     # Outer white lane edge stripes
     for sx in (-4.3, 4.3):
         _box(bm, (sx, 0, 0.043), (0.12, 13.9, 0.004), mat_idx=2)
-    _finalize_mesh(bm, f"{name}_Mesh", root, [m_asp, m_yel, m_wht])
+    base_ob = _finalize_mesh(bm, f"{name}_Mesh", root, [m_asp, m_yel, m_wht])
+    
+    # Hand-made LODs (road is flat slab; LOD1 = asphalt only, LOD2 = single quad)
+    # LOD1: 0.5 ratio -> remove stripes, keep slab
+    bm1 = bmesh.new()
+    _box(bm1, (0, 0, 0.02), (10.0, 14.0, 0.04), mat_idx=0)
+    _finalize_mesh(bm1, f"{name}_Mesh_LOD1", root, [m_asp])
+    lod1_ob = bpy.data.objects.get(f"{name}_Mesh_LOD1")
+    lod1_ob.parent = base_ob
+    lod1_ob.matrix_parent_inverse = Matrix.Identity(4)
+    lod1_ob.matrix_basis = Matrix.Identity(4)
+    lod1_ob["uw_lod"] = 1
+    lod1_ob.hide_render = True
+    
+    # LOD2: 0.25 ratio -> single quad
+    bm2 = bmesh.new()
+    _box(bm2, (0, 0, 0.02), (10.0, 14.0, 0.04), mat_idx=0)
+    # Subdivide less - just 2x2 quads = 8 tris
+    bmesh.ops.subdivide_edges(bm2, edges=bm2.edges, cuts=1)
+    _finalize_mesh(bm2, f"{name}_Mesh_LOD2", root, [m_asp])
+    lod2_ob = bpy.data.objects.get(f"{name}_Mesh_LOD2")
+    lod2_ob.parent = base_ob
+    lod2_ob.matrix_parent_inverse = Matrix.Identity(4)
+    lod2_ob.matrix_basis = Matrix.Identity(4)
+    lod2_ob["uw_lod"] = 2
+    lod2_ob.hide_render = True
+
     # Authored collision (T-BUILD-02, B-PT-01): ONE flat slab, top exactly at the asphalt
     # (z = 0.04). The 4 mm paint stripes are render-only; in the old trimesh collision every
     # stripe was a 4 mm wall the player's cylinder snagged on. Adjacent/overlapping road tiles
@@ -174,7 +232,33 @@ def build_sidewalk_curb(repo_root, cache_dir):
     bm = bmesh.new()
     # 10 m along street (Y) x 4 m deep (X), 0.16 m high curb + sidewalk slab
     _box(bm, (0, 0, 0.08), (4.0, 10.0, 0.16), mat_idx=0, bevel=0.018)
-    _finalize_mesh(bm, f"{name}_Mesh", root, [m_con])
+    base_ob = _finalize_mesh(bm, f"{name}_Mesh", root, [m_con])
+    
+    # Hand-made LODs
+    # LOD1: 0.5 ratio - remove bevel, simple box
+    bm1 = bmesh.new()
+    _box(bm1, (0, 0, 0.08), (4.0, 10.0, 0.16), mat_idx=0)
+    _finalize_mesh(bm1, f"{name}_Mesh_LOD1", root, [m_con])
+    lod1_ob = bpy.data.objects.get(f"{name}_Mesh_LOD1")
+    lod1_ob.parent = base_ob
+    lod1_ob.matrix_parent_inverse = Matrix.Identity(4)
+    lod1_ob.matrix_basis = Matrix.Identity(4)
+    lod1_ob["uw_lod"] = 1
+    lod1_ob.hide_render = True
+    
+    # LOD2: 0.25 ratio - flat slab (no curb height)
+    bm2 = bmesh.new()
+    _box(bm2, (0, 0, 0.01), (4.0, 10.0, 0.02), mat_idx=0)
+    _finalize_mesh(bm2, f"{name}_Mesh_LOD2", root, [m_con])
+    lod2_ob = bpy.data.objects.get(f"{name}_Mesh_LOD2")
+    lod2_ob.parent = base_ob
+    lod2_ob.matrix_parent_inverse = Matrix.Identity(4)
+    lod2_ob.matrix_basis = Matrix.Identity(4)
+    lod2_ob["uw_lod"] = 2
+    lod2_ob.hide_render = True
+
+    # Authored collision (T-BUILD-02): curb top at z=0.16, full height 0.16
+    _flat_collision_slab(root, name, (4.0, 10.0), 0.16)
     return _save(repo_root, "Environment/LA", name)
 
 

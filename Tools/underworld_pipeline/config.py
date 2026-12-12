@@ -19,7 +19,7 @@ CATEGORY_PREFIXES = {
     "Characters": ("SK_",),
     "Vehicles": ("VH_",),
     "Weapons": ("WPN_",),
-    "Environment": ("SM_", "TR_"),          # TR_ = terrain tiles (T-TERR-01)
+    "Environment": ("SM_", "TR_", "TS_"),   # TR_ = terrain tiles (T-TERR-01), TS_ = trim sheets (T-ART-03)
     "Props": ("SM_",),
     "Test": ("PT_",),
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:49:20+00:00",
+  "timestamp": "2026-12-05T17:28:21+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.blend",
@@ -23,19 +23,28 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.glb",
-      "bytes": 937848
+      "bytes": 942340
     },
     "preview": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "SM_LA_Road_Straight_Mesh_LOD1",
+          "SM_LA_Road_Straight_Mesh_LOD2",
           "SM_LA_Road_Straight_Mesh",
           "UCX_SM_LA_Road_Straight-colonly",
           "SM_LA_Road_Straight"
         ],
-        "node_extras": {},
-        "meshes": 2,
+        "node_extras": {
+          "SM_LA_Road_Straight_Mesh_LOD1": {
+            "uw_lod": 1
+          },
+          "SM_LA_Road_Straight_Mesh_LOD2": {
+            "uw_lod": 2
+          }
+        },
+        "meshes": 4,
         "materials": [
           "M_LA_Asphalt",
           "M_LA_RoadLineYellow",
@@ -46,11 +55,13 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 937848
+        "bytes": 942340
       },
       "reimport_objects": [
         "SM_LA_Road_Straight",
         "SM_LA_Road_Straight_Mesh",
+        "SM_LA_Road_Straight_Mesh_LOD1",
+        "SM_LA_Road_Straight_Mesh_LOD2",
         "UCX_SM_LA_Road_Straight-colonly"
       ],
       "reimport_actions": [],
@@ -75,9 +86,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SMALL",
+      "code": "LOD_SKIP",
       "object": "SM_LA_Road_Straight_Mesh",
-      "message": "60 tris < lod_min_triangles 64"
+      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -91,7 +102,7 @@
     "warnings": 0,
     "infos": 3
   },
-  "seconds": 0.98,
+  "seconds": 4.88,
   "exit_code": 0,
   "result": "PASS"
 }

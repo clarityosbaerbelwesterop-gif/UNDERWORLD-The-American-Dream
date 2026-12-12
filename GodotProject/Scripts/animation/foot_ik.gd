@@ -149,4 +149,4 @@ func reset_slip() -> void:
 
 ## Returns true if foot sliding exceeds threshold (gate check).
 func exceeds_slip_threshold() -> bool:
-	return _left_slip_accum > slip_threshold or _right_slip_accum > slip_threshold
+	return _left_slip_accum >= slip_threshold or _right_slip_accum >= slip_threshold

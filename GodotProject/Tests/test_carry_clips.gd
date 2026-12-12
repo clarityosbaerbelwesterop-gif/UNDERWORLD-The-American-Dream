@@ -109,7 +109,40 @@ func teleport(p: PlayerController, pos: Vector3) -> void:
 	await frames(2)
 
 
-func _test_carry_idle(p: Node, vis: Node, sabotaged: bool) -> void:
+## Test 0 helper: the carry_loco BlendSpace1D must reference the Carry clips by name.
+## This is the clip-identity check - a negative control that maps the carry slots to
+## idle (UW_ANIM_SABOTAGE=carry in CharacterVisual) must FAIL here with rc=1.
+func _test_carry_clip_wiring(vis: Node) -> void:
+	var v := vis as CharacterVisual
+	var tree: AnimationTree = v.animation_tree
+	if tree == null:
+		check(false, "carry_loco wiring: no animation tree")
+		return
+	var root_node := tree.tree_root as AnimationNodeBlendTree
+	check(root_node != null, "carry_loco wiring: tree root is a BlendTree")
+	if root_node == null:
+		return
+	var cloco := root_node.get_node("carry_loco") as AnimationNodeBlendSpace1D
+	check(cloco != null, "carry_loco wiring: carry_loco node is a BlendSpace1D")
+	if cloco == null:
+		return
+	var ap := v.animation_player
+	var expected_idle := v.resolve_clip("carry_idle", ap)
+	var expected_walk := v.resolve_clip("carry_walk", ap)
+	var idle_clip := v.resolve_clip("idle", ap)
+	var found := {}
+	for i in cloco.get_blend_point_count():
+		var bp := cloco.get_blend_point_node(i)
+		if bp is AnimationNodeAnimation:
+			found[bp.animation] = cloco.get_blend_point_position(i)
+	print("[CARRY] carry_loco blend points: %s (expect %s + %s, not %s)" %
+		[found.keys(), expected_idle, expected_walk, idle_clip])
+	check(found.has(expected_idle), "carry_loco blend point references carry_idle clip %s" % expected_idle)
+	check(found.has(expected_walk), "carry_loco blend point references carry_walk clip %s" % expected_walk)
+	check(not found.has(idle_clip), "carry_loco blend points do not reference the idle clip %s" % idle_clip)
+
+
+func _test_carry_idle(p: Node, vis: Node) -> void:
 	var v := vis as CharacterVisual
 	var tree: AnimationTree = v.animation_tree
 	if tree == null:
@@ -131,13 +164,11 @@ func _test_carry_idle(p: Node, vis: Node, sabotaged: bool) -> void:
 	var loco_blend: float = float(tree.get("parameters/loco/blend_position"))
 	check(loco_blend < 0.1, "loco blend 0 when carrying (got %.2f)" % loco_blend)
 
-	if sabotaged:
-		print("[CARRY] SABOTAGE mode: carry idle test would fail with wrong clip mapping")
 	v.carrying = false
 	await frames(10)
 
 
-func _test_carry_walk(p: Node, vis: Node, sabotaged: bool) -> void:
+func _test_carry_walk(p: Node, vis: Node) -> void:
 	var v := vis as CharacterVisual
 	var tree: AnimationTree = v.animation_tree
 	if tree == null:
@@ -161,14 +192,11 @@ func _test_carry_walk(p: Node, vis: Node, sabotaged: bool) -> void:
 	var state: float = float(tree.get("parameters/carry_loco/blend_position"))
 	check(state > 0.0, "carry_loco blend driven by movement (got %.2f)" % state)
 
-	if sabotaged:
-		print("[CARRY] SABOTAGE mode: carry walk test would fail with wrong clip mapping")
-
 	v.carrying = false
 	await frames(10)
 
 
-func _test_carry_blend_override(p: Node, vis: Node, sabotaged: bool) -> void:
+func _test_carry_blend_override(p: Node, vis: Node) -> void:
 	var v := vis as CharacterVisual
 	var tree: AnimationTree = v.animation_tree
 	if tree == null:

@@ -186,6 +186,16 @@ static func sabotage_anim() -> bool:
 		_sabotage_anim = 1 if OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "1" else 0
 	return _sabotage_anim == 1
 
+static var _sabotage_carry: int = -1
+
+## Negative control (UW_ANIM_SABOTAGE=carry): the carry slots are mapped to the idle clip.
+## test_carry_clips.gd checks clip identity in the carry_loco blend, so this must turn
+## the test red (rc=1); a normal run is unaffected.
+static func sabotage_carry() -> bool:
+	if _sabotage_carry < 0:
+		_sabotage_carry = 1 if OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "carry" else 0
+	return _sabotage_carry == 1
+
 
 func _find_animation_player(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
@@ -209,6 +219,8 @@ func resolve_clip(slot: String, ap: AnimationPlayer) -> String:
 	return logical
 
 func _clip(slot: String, ap: AnimationPlayer) -> String:
+	if sabotage_carry() and (slot == "carry_idle" or slot == "carry_walk"):
+		return resolve_clip("idle", ap)
 	var name := resolve_clip(slot, ap)
 	if ap.has_animation(name):
 		return name

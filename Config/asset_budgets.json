@@ -46,6 +46,7 @@
       "Test": 5000
     }
   },
+  "lod_min_triangles": 32,
   "gate_profile": {
     "_doc": "uwp --profile gate = the release gate a PRODUCTION-READY asset must pass (QUALITY_GATE phase 7). Warnings become errors; these extra rules apply.",
     "lod_required": [

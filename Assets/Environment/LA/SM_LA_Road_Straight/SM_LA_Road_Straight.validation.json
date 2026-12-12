@@ -2,16 +2,39 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:49:20+00:00",
+  "timestamp": "2026-12-12T12:34:26+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [],
+    "lods": [
+      {
+        "object": "SM_LA_Road_Straight_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Road_Straight_Mesh",
+            "level": 0,
+            "triangles": 60
+          },
+          {
+            "name": "SM_LA_Road_Straight_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 30
+          },
+          {
+            "name": "SM_LA_Road_Straight_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 14
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "authored",
       "generated": [],
@@ -23,19 +46,43 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.glb",
-      "bytes": 937848
+      "bytes": 948828
     },
     "preview": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "SM_LA_Road_Straight_Mesh_LOD1",
+          "SM_LA_Road_Straight_Mesh_LOD2",
           "SM_LA_Road_Straight_Mesh",
           "UCX_SM_LA_Road_Straight-colonly",
           "SM_LA_Road_Straight"
         ],
-        "node_extras": {},
-        "meshes": 2,
+        "node_extras": {
+          "SM_LA_Road_Straight_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Road_Straight_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Road_Straight_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
         "materials": [
           "M_LA_Asphalt",
           "M_LA_RoadLineYellow",
@@ -46,11 +93,13 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 937848
+        "bytes": 948828
       },
       "reimport_objects": [
         "SM_LA_Road_Straight",
         "SM_LA_Road_Straight_Mesh",
+        "SM_LA_Road_Straight_Mesh_LOD1",
+        "SM_LA_Road_Straight_Mesh_LOD2",
         "UCX_SM_LA_Road_Straight-colonly"
       ],
       "reimport_actions": [],
@@ -75,12 +124,6 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP_SMALL",
-      "object": "SM_LA_Road_Straight_Mesh",
-      "message": "60 tris < lod_min_triangles 64"
-    },
-    {
-      "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
       "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Road_Straight-colonly']"
@@ -89,9 +132,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 3
+    "infos": 2
   },
-  "seconds": 0.98,
+  "seconds": 1.15,
   "exit_code": 0,
   "result": "PASS"
 }

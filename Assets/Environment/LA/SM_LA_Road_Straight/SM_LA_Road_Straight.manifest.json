@@ -32,9 +32,36 @@
   "triangles": {
     "lod0": 60,
     "budget": 10000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 60,
+      "LOD1": 30,
+      "LOD2": 14
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SM_LA_Road_Straight_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Road_Straight_Mesh",
+          "level": 0,
+          "triangles": 60
+        },
+        {
+          "name": "SM_LA_Road_Straight_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 30
+        },
+        {
+          "name": "SM_LA_Road_Straight_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 14
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -101,9 +128,11 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
+    "SM_LA_Road_Straight_Mesh_LOD1",
+    "SM_LA_Road_Straight_Mesh_LOD2",
     "SM_LA_Road_Straight_Mesh",
     "UCX_SM_LA_Road_Straight-colonly",
     "SM_LA_Road_Straight"
   ],
-  "glb_bytes": 937848
+  "glb_bytes": 948828
 }

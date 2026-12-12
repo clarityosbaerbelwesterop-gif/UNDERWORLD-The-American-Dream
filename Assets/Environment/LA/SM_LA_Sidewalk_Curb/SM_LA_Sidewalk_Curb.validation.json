@@ -2,16 +2,39 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T11:49:24+00:00",
+  "timestamp": "2026-12-12T12:34:30+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [],
+    "lods": [
+      {
+        "object": "SM_LA_Sidewalk_Curb_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Sidewalk_Curb_Mesh",
+            "level": 0,
+            "triangles": 44
+          },
+          {
+            "name": "SM_LA_Sidewalk_Curb_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 22
+          },
+          {
+            "name": "SM_LA_Sidewalk_Curb_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 10
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "trimesh",
       "generated": [
@@ -27,19 +50,43 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.glb",
-      "bytes": 874584
+      "bytes": 881504
     },
     "preview": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "SM_LA_Sidewalk_Curb_Mesh_LOD1",
+          "SM_LA_Sidewalk_Curb_Mesh_LOD2",
           "SM_LA_Sidewalk_Curb_Mesh",
           "UCX_SM_LA_Sidewalk_Curb_Mesh-colonly",
           "SM_LA_Sidewalk_Curb"
         ],
-        "node_extras": {},
-        "meshes": 2,
+        "node_extras": {
+          "SM_LA_Sidewalk_Curb_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Sidewalk_Curb_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Sidewalk_Curb_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
         "materials": [
           "M_LA_Concrete"
         ],
@@ -48,11 +95,13 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 874584
+        "bytes": 881504
       },
       "reimport_objects": [
         "SM_LA_Sidewalk_Curb",
         "SM_LA_Sidewalk_Curb_Mesh",
+        "SM_LA_Sidewalk_Curb_Mesh_LOD1",
+        "SM_LA_Sidewalk_Curb_Mesh_LOD2",
         "UCX_SM_LA_Sidewalk_Curb_Mesh-colonly"
       ],
       "reimport_actions": [],
@@ -74,20 +123,14 @@
         "p10_px_per_m": 46.6,
         "p90_px_per_m": 55.4
       }
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP_SMALL",
-      "object": "SM_LA_Sidewalk_Curb_Mesh",
-      "message": "44 tris < lod_min_triangles 64"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 2
+    "infos": 1
   },
-  "seconds": 0.96,
+  "seconds": 1.05,
   "exit_code": 0,
   "result": "PASS"
 }

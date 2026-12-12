@@ -33,6 +33,14 @@ def _scaled(stations, ys=1.0, dz_bot=0.0, dz_belt=0.0, dw=0.0):
 
 
 PROFILES = {
+    "VH_Sedan_01": dict(
+        doc="Late-90s American full-size crime-drama sedan (original): base model for Police/Taxi variants.",
+        paint=(0.09, 0.14, 0.22, 1.0),
+        stations=SEDAN_STATIONS, gh=SEDAN_GH, doors=SEDAN_DOORS,
+        wheel_r=0.34, wheel_w=0.24, wheelbase=2.86, track=1.58, y_front=-1.42,
+        hood=((0.0, -1.56, 0.83), (1.42, 1.24, 0.045), 4.5), trunk=((0.0, 1.84, 0.85), (1.40, 0.82, 0.045), -3.0),
+        extras=[], livery=None,
+        seat=(0.42, -0.10, 0.52), col=((1.82, 4.92, 0.64, 0.66), (1.42, 2.05, 0.48, 1.18, 0.22))),
     "VH_Police_01": dict(
         doc="Police cruiser (fictional 'HOLLOW PD' livery): sedan body, black/white two-tone, light bar, push bar.",
         paint=(0.02, 0.02, 0.025, 1.0), door_paint=(0.86, 0.86, 0.84, 1.0),
@@ -341,6 +349,8 @@ def build_from_profile(name, repo_root):
     half_w = st[3][2]
     for sname, loc in (("SOCKET_Seat_Driver", (sx_, sy_, sz_)), ("SOCKET_Seat_Passenger", (-sx_, sy_, sz_)),
                        ("SOCKET_Exit_Left", (half_w + 0.45, sy_ - 0.08, 0.0)), ("SOCKET_Exit_Right", (-half_w - 0.45, sy_ - 0.08, 0.0)),
+                       ("SOCKET_Enter_Left", (half_w + 0.55, sy_ - 0.25, 0.0)), ("SOCKET_Enter_Right", (-half_w - 0.55, sy_ - 0.25, 0.0)),
+                       ("SOCKET_SteeringWheel", (0.0, sy_ + 0.35, sz_ + 0.30)),
                        ("SOCKET_Headlight_L", (0.68, y0 - 0.02, st[0][4] - 0.07)), ("SOCKET_Headlight_R", (-0.68, y0 - 0.02, st[0][4] - 0.07)),
                        ("SOCKET_Taillight_L", (0.68, y1 + 0.02, st[-1][4] - 0.12)), ("SOCKET_Taillight_R", (-0.68, y1 + 0.02, st[-1][4] - 0.12))):
         s = bpy.data.objects.new(sname, None)

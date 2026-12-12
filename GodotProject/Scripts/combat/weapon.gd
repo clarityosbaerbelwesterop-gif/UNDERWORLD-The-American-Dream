@@ -352,7 +352,18 @@ func _resolve_hit(hit: Dictionary, origin: Vector3, dir: Vector3, shooter: Node)
 	var recv := box.get_receiver()
 	if recv == null:
 		return null
+	# Propagate the exact hit bone: in BONE MODE each Hitbox sits on a BoneAttachment3D
+	# whose bone_name identifies the struck bone. In REST MODE (no skeleton) this stays
+	# empty and RagdollLite falls back to zone-based reactions.
+	var hit_bone_name := ""
+	var parent := box.get_parent()
+	while parent != null:
+		if parent is BoneAttachment3D:
+			hit_bone_name = (parent as BoneAttachment3D).bone_name
+			break
+		parent = parent.get_parent()
 	var info := DamageInfo.new()
+	info.hit_bone_name = hit_bone_name
 	info.distance = origin.distance_to(hit.position)
 	info.base_damage = data.damage
 	info.falloff = data.falloff_multiplier(info.distance)

@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T16:50:13+00:00",
+  "timestamp": "2026-12-05T17:14:16+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.blend",
   "steps": {
     "validate": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.glb",
-      "bytes": 1132904
+      "bytes": 1133072
     },
     "preview": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01_preview.png",
     "manifest": "Assets/Environment/Vegetation/SM_Veg_ChaparralBush_01/SM_Veg_ChaparralBush_01.manifest.json",
@@ -93,7 +93,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1132904
+        "bytes": 1133072
       },
       "reimport_objects": [
         "SM_Veg_ChaparralBush_01",
@@ -128,7 +128,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 1.95,
+  "seconds": 5.9,
   "exit_code": 0,
   "result": "PASS"
 }

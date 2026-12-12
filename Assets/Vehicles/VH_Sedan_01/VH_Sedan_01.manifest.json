@@ -5,7 +5,7 @@
   "budget_key": "Vehicles",
   "source_blend": "Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend",
   "export_glb": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01.glb",
-  "preview_png": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -1.01,
+      -1.04,
       0.0,
-      -2.43
+      -2.52
     ],
     "max": [
-      1.01,
-      1.455,
-      2.43
+      1.04,
+      1.4703,
+      2.486
     ],
     "size": [
-      2.02,
-      1.455,
-      4.86
+      2.08,
+      1.4703,
+      5.006
     ]
   },
   "triangles": {
-    "lod0": 4694,
+    "lod0": 11946,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 4454,
-      "LOD1": 2226,
-      "LOD2": 879
+      "LOD0": 11826,
+      "LOD1": 5912,
+      "LOD2": 2354
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "Body",
           "level": 0,
-          "triangles": 528
+          "triangles": 3896
         },
         {
           "name": "Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 264
+          "triangles": 1948
         },
         {
           "name": "Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 105
+          "triangles": 778
         }
       ]
     },
@@ -106,24 +106,68 @@
       ]
     },
     {
+      "object": "Hood",
+      "levels": [
+        {
+          "name": "Hood",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "Hood_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "Hood_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 64
+        }
+      ]
+    },
+    {
+      "object": "Trunk",
+      "levels": [
+        {
+          "name": "Trunk",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "Trunk_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "Trunk_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 64
+        }
+      ]
+    },
+    {
       "object": "Door_FL",
       "levels": [
         {
           "name": "Door_FL",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_FL_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FL_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -133,19 +177,19 @@
         {
           "name": "Door_FR",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_FR_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_FR_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -155,19 +199,19 @@
         {
           "name": "Door_RL",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_RL_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_RL_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -177,19 +221,19 @@
         {
           "name": "Door_RR",
           "level": 0,
-          "triangles": 104
+          "triangles": 392
         },
         {
           "name": "Door_RR_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 196
         },
         {
           "name": "Door_RR_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 20
+          "triangles": 78
         }
       ]
     },
@@ -280,6 +324,28 @@
           "triangles": 100
         }
       ]
+    },
+    {
+      "object": "Frame",
+      "levels": [
+        {
+          "name": "Frame",
+          "level": 0,
+          "triangles": 2212
+        },
+        {
+          "name": "Frame_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1106
+        },
+        {
+          "name": "Frame_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 442
+        }
+      ]
     }
   ],
   "collision": {
@@ -295,16 +361,28 @@
     "M_VH_Sedan_01_Headlight",
     "M_VH_Sedan_01_Interior",
     "M_VH_Sedan_01_Paint",
+    "M_VH_Sedan_01_Plate",
     "M_VH_Sedan_01_Rim",
     "M_VH_Sedan_01_Taillight",
     "M_VH_Sedan_01_Tire",
     "M_VH_Sedan_01_Trim"
   ],
-  "textures": [],
+  "textures": [
+    {
+      "image": "T_VH_Sedan_01_Plate_D",
+      "material": "M_VH_Sedan_01_Plate",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../uwp_tex_live9xyy/T_VH_Sedan_01_Plate_D.jpg"
+    }
+  ],
   "uv_overlap": {
     "Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.6974
+      "uv_coverage": 0.6956
     },
     "Cabin": {
       "overlap_fraction": 0.0,
@@ -312,15 +390,15 @@
     },
     "Interior": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.295
+      "uv_coverage": 0.2949
     },
     "Hood": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4859
+      "uv_coverage": 0.522
     },
     "Trunk": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.7116
+      "uv_coverage": 0.7634
     },
     "Bumper_F": {
       "overlap_fraction": 0.0,
@@ -332,19 +410,19 @@
     },
     "Door_FL": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.6864
+      "uv_coverage": 0.791
     },
     "Door_FR": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.6864
+      "uv_coverage": 0.791
     },
     "Door_RL": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.616
+      "uv_coverage": 0.4932
     },
     "Door_RR": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.6159
+      "uv_coverage": 0.4953
     },
     "Wheel_FL": {
       "overlap_fraction": 0.0,
@@ -363,7 +441,14 @@
       "uv_coverage": 0.6965
     }
   },
-  "texel_density": {},
+  "texel_density": {
+    "Frame": {
+      "texture_px": 512,
+      "median_px_per_m": 128.8,
+      "p10_px_per_m": 112.2,
+      "p90_px_per_m": 147.2
+    }
+  },
   "clipping": [],
   "armatures": {},
   "blendshapes": [],
@@ -405,6 +490,33 @@
         0.18
       ]
     },
+    "SOCKET_Enter_Left": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_Enter_Right": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        -1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_SteeringWheel": {
+      "parent": "VH_Sedan_01",
+      "parent_bone": null,
+      "position_godot": [
+        0.0,
+        0.82,
+        -0.25
+      ]
+    },
     "SOCKET_Headlight_L": {
       "parent": "VH_Sedan_01",
       "parent_bone": null,
@@ -440,33 +552,6 @@
         0.72,
         -2.44
       ]
-    },
-    "SOCKET_Enter_Left": {
-      "parent": "VH_Sedan_01",
-      "parent_bone": null,
-      "position_godot": [
-        1.38,
-        0.0,
-        1.2
-      ]
-    },
-    "SOCKET_Enter_Right": {
-      "parent": "VH_Sedan_01",
-      "parent_bone": null,
-      "position_godot": [
-        -1.38,
-        0.0,
-        1.2
-      ]
-    },
-    "SOCKET_SteeringWheel": {
-      "parent": "VH_Sedan_01",
-      "parent_bone": null,
-      "position_godot": [
-        0.35,
-        1.05,
-        0.65
-      ]
     }
   },
   "silhouette": null,
@@ -475,11 +560,7 @@
     "Body_LOD2",
     "Body",
     "Bumper_F",
-    "Bumper_F_LOD1",
-    "Bumper_F_LOD2",
     "Bumper_R",
-    "Bumper_R_LOD1",
-    "Bumper_R_LOD2",
     "Cabin_LOD1",
     "Cabin_LOD2",
     "Cabin",
@@ -495,9 +576,12 @@
     "Door_RR_LOD1",
     "Door_RR_LOD2",
     "Door_RR",
-    "Hood",
+    "Frame_LOD1",
+    "Frame_LOD2",
+    "Frame",
     "Hood_LOD1",
     "Hood_LOD2",
+    "Hood",
     "Interior_LOD1",
     "Interior_LOD2",
     "Interior",
@@ -512,9 +596,9 @@
     "SOCKET_SteeringWheel",
     "SOCKET_Taillight_L",
     "SOCKET_Taillight_R",
-    "Trunk",
     "Trunk_LOD1",
     "Trunk_LOD2",
+    "Trunk",
     "UCX_VH_Sedan_01-convcolonly",
     "Wheel_FL_LOD1",
     "Wheel_FL_LOD2",
@@ -530,5 +614,5 @@
     "Wheel_RR",
     "VH_Sedan_01"
   ],
-  "glb_bytes": 628380
+  "glb_bytes": 1162064
 }

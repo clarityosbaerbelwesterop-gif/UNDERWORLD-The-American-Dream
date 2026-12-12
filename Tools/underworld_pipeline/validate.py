@@ -76,8 +76,8 @@ def validate(ctx):
                 iss.warn("COLLISION_PREFIX", "collision-only mesh should start with UCX_", ob.name)
             # Functional part names are a CONTRACT with the Godot runtime (Vehicle assembles
             # Wheel_FL/Door_FL by name, the weapon animates Slide/Magazine) - not a naming slip.
-            if not base.startswith(("SM_", "SK_", "UCX_", "PT_")) and not _FUNCTIONAL_PART.match(base):
-                iss.warn("NAME_MESH_PREFIX", "mesh objects should start with SM_/SK_/UCX_ (TD-005); allowed for named parts like Body/Wheel_FL", ob.name)
+            if not base.startswith(("SM_", "SK_", "UCX_", "PT_", "TS_")) and not _FUNCTIONAL_PART.match(base):
+                iss.warn("NAME_MESH_PREFIX", "mesh objects should start with SM_/SK_/UCX_/TS_ (TD-005); allowed for named parts like Body/Wheel_FL", ob.name)
         if ob.type == "EMPTY" and ob is not root and not base.startswith("SOCKET_"):
             iss.warn("NAME_EMPTY", "empties other than the root should be sockets named SOCKET_<Name>", ob.name)
         is_socket = ob.type == "EMPTY" and base.startswith("SOCKET_")

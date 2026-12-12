@@ -1,0 +1,149 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T17:26:59+01:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_Container/SM_LA_Container.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_Container_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Container_Mesh",
+            "level": 0,
+            "triangles": 104
+          },
+          {
+            "name": "SM_LA_Container_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 52
+          },
+          {
+            "name": "SM_LA_Container_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 26
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Container_00-convcolonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.glb",
+      "bytes": 36148
+    },
+    "preview": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Container_Mesh_LOD1.001",
+          "SM_LA_Container_Mesh_LOD2.001",
+          "SM_LA_Container_Mesh",
+          "SM_LA_Container_Mesh_LOD1",
+          "SM_LA_Container_Mesh_LOD2",
+          "UCX_SM_LA_Container_00-convcolonly",
+          "SM_LA_Container"
+        ],
+        "node_extras": {
+          "SM_LA_Container_Mesh_LOD1.001": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Container_Mesh_LOD2.001": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Container_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 6,
+        "materials": [
+          "M_LA_Container_Paint",
+          "M_LA_Container_Floor"
+        ],
+        "images": 0,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 36148
+      },
+      "reimport_objects": [
+        "SM_LA_Container",
+        "SM_LA_Container_Mesh",
+        "SM_LA_Container_Mesh_LOD1",
+        "SM_LA_Container_Mesh_LOD1.001",
+        "SM_LA_Container_Mesh_LOD2",
+        "SM_LA_Container_Mesh_LOD2.001",
+        "UCX_SM_LA_Container_00-convcolonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_Container",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_Container_Mesh",
+      "message": "112 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_Container_Mesh_LOD1",
+      "message": "90 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_Container_Mesh_LOD2",
+      "message": "36 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Container_00-convcolonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 4
+  },
+  "seconds": 7.66,
+  "exit_code": 0,
+  "result": "PASS"
+}

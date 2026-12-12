@@ -1,0 +1,139 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-05T17:39:42+01:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "TS_LA_Brick_Mesh",
+        "levels": [
+          {
+            "name": "TS_LA_Brick_Mesh",
+            "level": 0,
+            "triangles": 1100
+          },
+          {
+            "name": "TS_LA_Brick_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 550
+          },
+          {
+            "name": "TS_LA_Brick_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 274
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_TS_LA_Brick-colonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.glb",
+      "bytes": 268724
+    },
+    "preview": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick_preview.png",
+    "manifest": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "TS_LA_Brick_Mesh_LOD1",
+          "TS_LA_Brick_Mesh_LOD2",
+          "TS_LA_Brick_Mesh",
+          "UCX_TS_LA_Brick-colonly",
+          "TS_LA_Brick"
+        ],
+        "node_extras": {
+          "TS_LA_Brick_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "TS_LA_Brick_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "TS_LA_Brick_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
+        "materials": [
+          "M_Trim_Brick",
+          "M_Trim_Mortar"
+        ],
+        "images": 3,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 268724
+      },
+      "reimport_objects": [
+        "TS_LA_Brick",
+        "TS_LA_Brick_Mesh",
+        "TS_LA_Brick_Mesh_LOD1",
+        "TS_LA_Brick_Mesh_LOD2",
+        "UCX_TS_LA_Brick-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "TS_LA_Brick",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "TEXEL_DENSITY",
+      "object": "TS_LA_Brick_Mesh",
+      "message": "median texel density 45.1 px/m < target 128.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 45.1,
+        "p10_px_per_m": 45.1,
+        "p90_px_per_m": 45.1
+      }
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_TS_LA_Brick-colonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+  },
+  "seconds": 5.32,
+  "exit_code": 0,
+  "result": "PASS"
+}

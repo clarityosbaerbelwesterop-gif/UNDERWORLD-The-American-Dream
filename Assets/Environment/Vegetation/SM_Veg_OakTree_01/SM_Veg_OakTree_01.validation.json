@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-24T16:50:19+00:00",
+  "timestamp": "2026-12-05T17:14:38+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01.blend",
   "steps": {
     "validate": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01.glb",
-      "bytes": 1163956
+      "bytes": 1165060
     },
     "preview": "Assets/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01_preview.png",
     "manifest": "Assets/Environment/Vegetation/SM_Veg_OakTree_01/SM_Veg_OakTree_01.manifest.json",
@@ -93,7 +93,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1163956
+        "bytes": 1165060
       },
       "reimport_objects": [
         "SM_Veg_OakTree_01",
@@ -122,7 +122,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 1.96,
+  "seconds": 5.97,
   "exit_code": 0,
   "result": "PASS"
 }

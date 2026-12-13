@@ -123,13 +123,7 @@ func _apply_data() -> void:
 		# a pure visual - hits resolve on the targets' hitboxes. Drop the collision.
 		# Negative control UW_WEAPON_SABOTAGE=ucx keeps it -> the collision check goes red.
 		if Weapon.sabotage_mode() != "ucx":
-			var ucx: Array[Node] = []
-			_find_prefix(model, "UCX_", ucx)
-			for body in ucx:
-				var par := body.get_parent()
-				if par != null:
-					par.remove_child(body)
-				body.queue_free()
+			Weapon.strip_collision(model)
 	ammo = data.magazine_size
 	reserve = data.reserve_ammo
 	is_reloading = false
@@ -137,6 +131,31 @@ func _apply_data() -> void:
 	bloom = 0.0
 	bloom_delay_left = 0.0
 	_pattern_index = 0
+	ammo_changed.emit(ammo, reserve)
+
+## Removes the imported UCX hull (StaticBody3D on World) from a weapon model: a held or thrown
+## weapon is a visual, its own collision would eat shots or block its own throw.
+static func strip_collision(root: Node) -> void:
+	var ucx: Array[Node] = []
+	_collect_prefix(root, "UCX_", ucx)
+	for body in ucx:
+		var par := body.get_parent()
+		if par != null:
+			par.remove_child(body)
+		body.queue_free()
+
+static func _collect_prefix(n: Node, prefix: String, acc: Array[Node]) -> void:
+	if String(n.name).begins_with(prefix):
+		acc.append(n)
+	for c in n.get_children():
+		_collect_prefix(c, prefix, acc)
+
+## T-WPN-06: restore a weapon's rounds after a switch (the data setter refills the magazine).
+func set_ammo(magazine: int, reserve_rounds: int) -> void:
+	ammo = maxi(magazine, 0)
+	reserve = maxi(reserve_rounds, 0)
+	if model != null and data != null and data.is_thrown():
+		model.visible = ammo > 0
 	ammo_changed.emit(ammo, reserve)
 
 func _find(n: Node, nm: String) -> Node:
@@ -236,6 +255,8 @@ func _finish_reload() -> void:
 	var take := mini(data.magazine_size - ammo, reserve)
 	ammo += take
 	reserve -= take
+	if model != null and data.is_thrown():
+		model.visible = ammo > 0
 	reload_finished.emit()
 	ammo_changed.emit(ammo, reserve)
 
@@ -273,6 +294,10 @@ func trigger(just_pressed: bool, held: bool, aim_origin: Vector3, aim_dir: Vecto
 	var wants := just_pressed if data.fire_mode == WeaponData.FireMode.SEMI else (held or just_pressed)
 	if not wants:
 		return {}
+	if data.is_melee():  # T-WPN-06: a swing needs no rounds and never reloads
+		if cooldown > 0.0:
+			return {}
+		return _swing(aim_dir.normalized(), shooter, exclude)
 	if is_reloading:
 		if ammo > 0 and data.reload_interruptible:
 			cancel_reload()
@@ -293,16 +318,63 @@ func _fire(origin: Vector3, aim_dir: Vector3, stance: Dictionary, shooter: Node,
 	ammo -= 1
 	shots_fired += 1
 	cooldown = data.get_fire_interval()
+	if data.is_thrown():
+		return _throw(origin, aim_dir, shooter)
 	var spread := get_spread_deg(stance)
-	var dir := _spread_dir(aim_dir, spread)
 	var space := get_world_3d().direct_space_state
+	# T-WPN-06: a shotgun shell is `pellets` rays, each with its own spread and full `damage`;
+	# one round, one kick, one noise. The shot reports the first pellet that hit something.
+	var pellet_list: Array = []
+	var first := {}
+	for i in (1 if WeaponData.arsenal_sabotage() else maxi(data.pellets, 1)):
+		var dir := _spread_dir(aim_dir, spread)
+		var r := _cast(space, origin, dir, exclude)
+		var hit: Dictionary = r["hit"]
+		var p := {"direction": dir, "end": r["end"], "hit": not hit.is_empty(), "damage": null,
+			"collider": hit.get("collider"), "normal": hit.get("normal")}
+		if not hit.is_empty():
+			p["damage"] = _resolve_hit(hit, origin, dir, shooter)
+			impact.emit(hit.position, hit.normal, hit.collider)
+			_spawn_impact(hit.position, hit.normal)
+			if i < 3:  # P6 (T-FX-01) impact effect; a full shell would spawn 8 of them
+				var n := hit.normal as Vector3
+				var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.FORWARD
+				last_fx = FXEffect.spawn(FXEffect.impact_id_for(hit.collider), self, Transform3D(Basis.looking_at(-n, up), hit.position + n * 0.02))
+			if first.is_empty():
+				first = p
+		pellet_list.append(p)
+	if first.is_empty():
+		first = pellet_list[0]
+	var kick := _next_kick(stance.get("aiming", false))
+	bloom = minf(bloom + data.bloom_per_shot, data.bloom_max)
+	bloom_delay_left = data.bloom_recovery_delay
+	var shot := {"origin": origin, "direction": first["direction"], "end": first["end"], "spread_deg": spread, "kick_deg": kick,
+		"hit": first["hit"], "collider": first["collider"], "damage": first["damage"],
+		# T-AI-03: callers need to know WHAT and WHERE it hit (vehicle damage is separate).
+		"hit_body": first["collider"], "hit_position": first["end"], "hit_normal": first["normal"]}
+	if data.pellets > 1:
+		shot["pellets"] = pellet_list
+	if _flash != null:
+		_flash.visible = true
+		_flash_left = 0.05
+	if muzzle != null and muzzle.is_inside_tree():
+		last_muzzle_fx = FXEffect.spawn("FX_MuzzleFlash", self, muzzle.global_transform)
+	ammo_changed.emit(ammo, reserve)
+	AIPerception.emit_noise(get_tree(), origin, data.noise_radius, shooter, "gunshot")
+	fired.emit(shot)
+	if ammo == 0 and data.auto_reload_on_empty:
+		start_reload()
+	return shot
+
+## One ray from the crosshair, then the muzzle correction: the bullet really leaves the muzzle; if
+## something sits between the muzzle and the crosshair point (a wall corner next to the shoulder),
+## it is hit instead. Returns {hit: Dictionary (empty = miss), end: Vector3}.
+func _cast(space: PhysicsDirectSpaceState3D, origin: Vector3, dir: Vector3, exclude: Array[RID]) -> Dictionary:
 	var to := origin + dir * data.max_range
 	var q := PhysicsRayQueryParameters3D.create(origin, to, SHOT_MASK, exclude)
 	q.collide_with_areas = true
 	var hit := space.intersect_ray(q)
 	var end := to if hit.is_empty() else hit.position as Vector3
-	# Muzzle correction: the bullet really leaves the muzzle; if something sits between the
-	# muzzle and the crosshair point (e.g. a wall corner next to the shoulder), it is hit instead.
 	if muzzle != null and muzzle.is_inside_tree():
 		var m := muzzle.global_position
 		var seg := end - m
@@ -313,30 +385,88 @@ func _fire(origin: Vector3, aim_dir: Vector3, stance: Dictionary, shooter: Node,
 			if not hit2.is_empty():
 				hit = hit2
 				end = hit2.position
-	var kick := _next_kick(stance.get("aiming", false))
-	bloom = minf(bloom + data.bloom_per_shot, data.bloom_max)
-	bloom_delay_left = data.bloom_recovery_delay
-	var shot := {"origin": origin, "direction": dir, "end": end, "spread_deg": spread, "kick_deg": kick,
-		"hit": not hit.is_empty(), "collider": hit.get("collider"), "damage": null,
-		# T-AI-03: callers need to know WHAT and WHERE it hit (vehicle damage is separate).
-		"hit_body": hit.get("collider"), "hit_position": end, "hit_normal": hit.get("normal")}
-	if not hit.is_empty():
-		var info := _resolve_hit(hit, origin, dir, shooter)
-		shot["damage"] = info
-		impact.emit(hit.position, hit.normal, hit.collider)
-		_spawn_impact(hit.position, hit.normal)
-		# P6 (T-FX-01): surface-dependent impact effect (blood / metal sparks / concrete dust ...);
-		# emitters point along +Z = the surface normal.
-		var n := hit.normal as Vector3
+	return {"hit": hit, "end": end}
+
+# --- melee (T-WPN-06) ---------------------------------------------------------
+
+## Melee reach is measured from the attacker's chest, not from the camera 3 m behind him. Three
+## rays (centre, +-14 deg) forgive a slightly off swing; a hitbox beats a wall.
+const MELEE_CHEST := 1.25
+const MELEE_FAN_DEG := 14.0
+
+func _swing(aim_dir: Vector3, shooter: Node, exclude: Array[RID]) -> Dictionary:
+	last_fx = null
+	shots_fired += 1
+	cooldown = data.get_fire_interval()
+	var origin := global_position
+	if shooter is Node3D:
+		origin = (shooter as Node3D).global_position + Vector3(0.0, MELEE_CHEST, 0.0)
+	var flat := Vector3(aim_dir.x, clampf(aim_dir.y, -0.5, 0.5), aim_dir.z).normalized()
+	var space := get_world_3d().direct_space_state
+	var best := {}
+	var best_dir := flat
+	for deg in [0.0, MELEE_FAN_DEG, -MELEE_FAN_DEG]:
+		var dir := flat.rotated(Vector3.UP, deg_to_rad(deg))
+		var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * data.max_range, SHOT_MASK, exclude)
+		q.collide_with_areas = true
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		if hit.collider is Hitbox:
+			best = hit
+			best_dir = dir
+			break
+		if best.is_empty():
+			best = hit
+			best_dir = dir
+	var end: Vector3 = origin + best_dir * data.max_range if best.is_empty() else best.position
+	var shot := {"origin": origin, "direction": best_dir, "end": end, "spread_deg": 0.0, "kick_deg": Vector2.ZERO,
+		"hit": not best.is_empty(), "collider": best.get("collider"), "damage": null, "melee": true,
+		"hit_body": best.get("collider"), "hit_position": end, "hit_normal": best.get("normal")}
+	if not best.is_empty():
+		shot["damage"] = _resolve_hit(best, origin, best_dir, shooter)
+		impact.emit(best.position, best.normal, best.collider)
+		var n := best.normal as Vector3
 		var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.FORWARD
-		last_fx = FXEffect.spawn(FXEffect.impact_id_for(hit.collider), self, Transform3D(Basis.looking_at(-n, up), hit.position + n * 0.02))
-	if _flash != null:
-		_flash.visible = true
-		_flash_left = 0.05
-	if muzzle != null and muzzle.is_inside_tree():
-		last_muzzle_fx = FXEffect.spawn("FX_MuzzleFlash", self, muzzle.global_transform)
+		last_fx = FXEffect.spawn(FXEffect.impact_id_for(best.collider), self, Transform3D(Basis.looking_at(-n, up), best.position + n * 0.02))
+	AIPerception.emit_noise(get_tree(), origin, data.noise_radius, shooter, "melee")
+	fired.emit(shot)
+	return shot
+
+# --- thrown (T-WPN-06) --------------------------------------------------------
+
+## Throw speed from the weapon's range: a 45 deg throw on flat ground lands at max_range.
+func throw_speed() -> float:
+	return clampf(sqrt(maxf(data.max_range, 1.0) * 9.8), 8.0, 24.0)
+
+var last_thrown: ThrownExplosive
+
+func _throw(origin: Vector3, aim_dir: Vector3, shooter: Node) -> Dictionary:
+	var from := global_position
+	var flat := Vector3(aim_dir.x, 0.0, aim_dir.z)
+	if shooter is Node3D:
+		from = (shooter as Node3D).global_position + Vector3(0.0, 1.6, 0.0)
+		if flat.length() > 0.01:
+			from += flat.normalized() * 0.45
+	# aim a little above the crosshair so the arc lands near it at mid range
+	var right := aim_dir.cross(Vector3.UP)
+	var dir := aim_dir if right.length() < 0.01 else aim_dir.rotated(right.normalized(), deg_to_rad(12.0))
+	var t := ThrownExplosive.new()
+	t.setup(data, shooter)
+	var host: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	host.add_child(t)
+	t.global_position = from
+	t.linear_velocity = dir.normalized() * throw_speed()
+	t.angular_velocity = Vector3(_rng.randf_range(-6.0, 6.0), _rng.randf_range(-3.0, 3.0), _rng.randf_range(-6.0, 6.0))
+	if shooter is PhysicsBody3D:
+		t.add_collision_exception_with(shooter)
+	last_thrown = t
+	if model != null:
+		model.visible = ammo > 0
+	var shot := {"origin": origin, "direction": dir, "end": from, "spread_deg": 0.0, "kick_deg": Vector2.ZERO,
+		"hit": false, "collider": null, "damage": null, "thrown": t,
+		"hit_body": null, "hit_position": from, "hit_normal": null}
 	ammo_changed.emit(ammo, reserve)
-	AIPerception.emit_noise(get_tree(), origin, data.noise_radius, shooter, "gunshot")
 	fired.emit(shot)
 	if ammo == 0 and data.auto_reload_on_empty:
 		start_reload()

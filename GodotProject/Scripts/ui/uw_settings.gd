@@ -31,6 +31,11 @@ const ACTIONS := [
 	["jump", "Jump", "foot"], ["aim", "Aim", "foot"], ["fire", "Fire", "foot"], ["reload", "Reload", "foot"],
 	["interact", "Interact", "foot"], ["enter_vehicle", "Enter / exit vehicle", "foot"],
 	["shoulder_swap", "Swap shoulder", "foot"],
+	["weapon_next", "Next weapon", "foot"], ["weapon_prev", "Previous weapon", "foot"],
+	["weapon_slot_1", "Weapon slot 1 (melee)", "foot"], ["weapon_slot_2", "Weapon slot 2 (pistol)", "foot"],
+	["weapon_slot_3", "Weapon slot 3 (SMG)", "foot"], ["weapon_slot_4", "Weapon slot 4 (shotgun)", "foot"],
+	["weapon_slot_5", "Weapon slot 5 (rifle)", "foot"], ["weapon_slot_6", "Weapon slot 6 (sniper)", "foot"],
+	["weapon_slot_7", "Weapon slot 7 (thrown)", "foot"],
 	["vehicle_accelerate", "Accelerate", "vehicle"], ["vehicle_brake", "Brake / reverse", "vehicle"],
 	["vehicle_handbrake", "Handbrake", "vehicle"], ["toggle_hud", "Show / hide HUD", "any"],
 ]

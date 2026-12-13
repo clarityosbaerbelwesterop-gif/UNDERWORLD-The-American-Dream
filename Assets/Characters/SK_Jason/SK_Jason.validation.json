@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T12:39:13+01:00",
+  "timestamp": "2026-12-13T13:15:04+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -265,7 +265,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 15717380
+      "bytes": 15764292
     },
     "preview": {
       "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
@@ -661,10 +661,11 @@
           "A_Jason_Sit_Driver",
           "A_Jason_Sit_Passenger",
           "A_Jason_Sprint",
+          "A_Jason_Vault",
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 15717380
+        "bytes": 15764292
       },
       "reimport_objects": [
         "Armature",
@@ -733,6 +734,7 @@
         "A_Jason_Sit_Driver",
         "A_Jason_Sit_Passenger",
         "A_Jason_Sprint",
+        "A_Jason_Vault",
         "A_Jason_Walk"
       ],
       "problems": []
@@ -1090,7 +1092,7 @@
     "warnings": 0,
     "infos": 56
   },
-  "seconds": 61.29,
+  "seconds": 36.61,
   "exit_code": 0,
   "result": "PASS"
 }

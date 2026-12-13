@@ -3,6 +3,11 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 12:50 MEZ, Iteration 23 – Lane L5 Review + QA Gate auf agents/team-1 HEAD (447c0dc), Status: DONE.
+  Lane L5 (Vehicle-Physics, agents/lane-5-sedan HEAD fb66c40) bereits in agents/team-1 gemerged (2053a2e), L5-Einzeltests grün (test_vehicle 115 Checks, test_vehicle_kerb 10 Checks, B-009 verifiziert: CoM 0.30 m, roll_influence 0.5). Keine offenen L5-Aufgaben.
+  Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf agents/team-1 HEAD (447c0dc): **RUN_ALL: FAIL (gameplay)** – `test_ragdoll.gd` FAIL (7): Flinch (Head/Chest/LeftUpperArm bone pose changed) + Death Collapse (Pelvis dropped/settled, Spine/Chest pitch 0.00 rad). Sabotage-Check PASS.
+  **test_playthrough.gd PASS** (Mission Completed, reward $2500, 206.5 s, 0 deaths) – vorheriger Blocker L5/GP nun RESOLVED.
+  Nächster Schritt: **Ragdoll-Dev** (L10, Lane `agents/lane-10-vault-ragdoll`) delegieren – 7 Ragdoll-Fehler fixen (Flinch + Death Collapse), dann Gate erneut. 0 Merges diese Iteration.
 - 2026-12-13 12:45 MEZ, Iteration 22 – Lane-Review + QA Gate + Task 3, Status: DONE.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 447c0dc): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
   L9 (`agents/lane-9-docs` HEAD 2100274): 51 Assets technisch gate-pass, test_level.gd PASS auf Lane (Garage-Cover-Fix: Cover_Garage_Crate_A 41.5→40.5/3.55→4.0), **aber QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für 51 Assets. Catalog: 30/33 Kit-Pieces weiter WIP. **Nicht merge-fähig**.

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const PLAYER := "res://Scenes/Player/Player.tscn"
+const FLOOR_TOP := 0.75
 
 func _initialize() -> void:
 	_run()
@@ -19,10 +20,10 @@ func _run() -> void:
 	box.size = Vector3(20, 1, 20)
 	fcs.shape = box
 	floor_body.add_child(fcs)
-	floor_body.position.y = -0.5
+	floor_body.position.y = FLOOR_TOP - 0.5
 	root.add_child(floor_body)
 	var player := (load(PLAYER) as PackedScene).instantiate() as PlayerController
-	player.position = Vector3(0, 0.05, 0)
+	player.position = Vector3(0, FLOOR_TOP + 0.05, 0)
 	root.add_child(player)
 	await frames(15)
 	var sk := player.visual.find_skeleton()

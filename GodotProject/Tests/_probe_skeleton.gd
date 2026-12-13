@@ -24,6 +24,9 @@ func _run() -> void:
 	await frames(15)
 	var sk := player.visual.find_skeleton()
 	print("SKELETON global=", sk.global_transform, " bone_count=", sk.get_bone_count())
+	var wc := player.get_node("WeaponController") as PlayerWeaponController
+	print("WEAPON=", wc.weapon, " data=", wc.weapon.data if wc.weapon else null)
+	print("HITBOXES mode=", player.hitboxes.mode, " leftbone=", player.hitboxes.bone_of("Hitbox_Arm_L"), " rightbone=", player.hitboxes.bone_of("Hitbox_Arm_R"))
 	for i in sk.get_bone_count():
 		var parent := sk.get_bone_parent(i)
 		var rest := sk.get_bone_rest(i)

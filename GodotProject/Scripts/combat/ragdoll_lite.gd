@@ -54,6 +54,10 @@ var _death_tween: Tween
 var _flinch_active: bool = false
 ## Original poses stored for flinch blend-back (bone_name -> Transform3D).
 var _flinch_originals: Dictionary = {}
+## Original animated poses stored when the death collapse starts. Clearing the modifier
+## targets is not enough: the last modified pose would otherwise remain on the skeleton
+## until the animation tree happened to pose that bone again.
+var _collapse_originals: Dictionary = {}
 
 
 ## SkeletonModifier3D that applies procedural bone targets on top of the animated pose.
@@ -204,7 +208,6 @@ func _find_character_visual() -> CharacterVisual:
 func reset() -> void:
 	_is_dead = false
 	_flinch_active = false
-	_flinch_originals.clear()
 	if _flinch_tween != null and _flinch_tween.is_valid():
 		_flinch_tween.kill()
 	_flinch_tween = null
@@ -213,6 +216,22 @@ func reset() -> void:
 	_death_tween = null
 	if _modifier != null:
 		_modifier.clear_all()
+	# Restore the poses that were current before the procedural reactions. The active
+	# AnimationTree may not rewrite an untouched bone every frame, so clearing the
+	# targets alone can leave a visibly collapsed body after a respawn.
+	_restore_bone_poses(_collapse_originals)
+	_restore_bone_poses(_flinch_originals)
+	_collapse_originals.clear()
+	_flinch_originals.clear()
+
+
+func _restore_bone_poses(poses: Dictionary) -> void:
+	if _skeleton == null:
+		return
+	for bone_name in poses.keys():
+		var idx := _skeleton.find_bone(String(bone_name))
+		if idx >= 0 and poses[bone_name] is Transform3D:
+			_skeleton.set_bone_pose(idx, poses[bone_name])
 
 
 func _zone_to_bones(zone: int) -> Array[String]:
@@ -285,8 +304,11 @@ func _collapse(hit_dir: Vector3) -> void:
 	if pelvis_idx < 0:
 		return
 
+	# Skeleton global poses are relative to the Skeleton3D, not to world space. The
+	# physics query and floor height are world-space values, so convert at the boundary.
 	var pelvis_global := _skeleton.get_bone_global_pose(pelvis_idx)
-	var ray_from := pelvis_global.origin
+	var pelvis_world := _skeleton.global_transform * pelvis_global.origin
+	var ray_from := pelvis_world
 	var ray_to := ray_from + Vector3.DOWN * floor_ray_distance
 
 	var space_state := _skeleton.get_world_3d().direct_space_state
@@ -299,8 +321,6 @@ func _collapse(hit_dir: Vector3) -> void:
 		floor_y = result.position.y as float
 
 	var target_pelvis_y := floor_y + settle_height
-	var current_pelvis_y := pelvis_global.origin.y
-	var drop_distance := current_pelvis_y - target_pelvis_y
 
 	# Build target poses for every major bone. Limbs are posed so feet/toes rest on the floor.
 	var major_bones := ["Hips", "Spine", "Chest", "Neck", "Head",

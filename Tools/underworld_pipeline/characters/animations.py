@@ -21,6 +21,19 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 FWD = Vector((0, -1, 0))  # Blender -Y = Godot +Z (TD-004)
 
 
+def scene_fps():
+    """Actual fps of the current scene (Blender factory default is 24, the build scripts set 30).
+
+    The glTF exporter converts frame -> seconds with the scene fps, so every frame->time
+    conversion (world-space correction in measure_sliding, cycle duration in locomotion_pose)
+    must use the scene's fps, not the FPS constant.
+    """
+    sc = bpy.context.scene
+    base = sc.render.fps_base if sc.render.fps_base else 1.0
+    fps = sc.render.fps / base
+    return fps if fps > 0 else FPS
+
+
 def q(axis, deg):
     return Quaternion(axis, math.radians(deg))
 
@@ -339,7 +352,7 @@ def foot_track(rig, phase, speed, T, stance, move_dir, pitch_amp, lift, offset_f
 
 
 def locomotion_pose(rig, k, phase, P):
-    T = P["frames"] / FPS
+    T = P["frames"] / scene_fps()
     d = P.get("dir", FWD)
     r, ik = {}, {}
     st = P["stance"]
@@ -878,6 +891,19 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
     return out, gait_lookup
 
 
+def dir_for_clip(name):
+    """Movement direction of a locomotion clip, derived from its gait suffix.
+
+    Only gaits carry a direction suffix (_F/_B/_L/_R); everything else (incl.
+    Car_Enter_L/Car_Exit_L, which have speed 0 and are never measured) is FWD.
+    Matches _build_gaits(): B = (0,1,0), L = (1,0,0), R = (-1,0,0) (TD-004 axes).
+    """
+    if "Walk" not in name and "Run" not in name and "Sprint" not in name:
+        return FWD
+    suf = name.rsplit("_", 1)[-1]
+    return {"F": FWD, "B": -FWD, "L": Vector((1, 0, 0)), "R": Vector((-1, 0, 0))}.get(suf, FWD)
+
+
 def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
     arm = rig.arm
     act = bpy.data.actions[name]
@@ -885,6 +911,7 @@ def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
     if act.slots:
         arm.animation_data.action_slot = act.slots[0]
     sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base  # scene fps, not the FPS constant: correct for re-imported glbs too
     f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
     d = move_dir.normalized()
     worst = 0.0
@@ -898,7 +925,7 @@ def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
                 R = pb.bone.matrix_local
                 local = R.inverted() @ (Vector(pb.bone.head_local) + off)
                 p = M @ local
-                world = p + d * speed * ((f - f0) / FPS)
+                world = p + d * speed * ((f - f0) / fps)
                 if p.z < thresh:
                     cur.append(world)
                 elif cur:

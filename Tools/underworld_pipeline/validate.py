@@ -375,7 +375,7 @@ def validate(ctx):
                     if speed and speed > 0:
                         # Only check locomotion clips (have speed > 0)
                         try:
-                            sl = ANIM.measure_sliding(rig, an["name"], speed, ANIM.FWD)
+                            sl = ANIM.measure_sliding(rig, an["name"], speed, ANIM.dir_for_clip(an["name"]))
                             sliding_results[an["name"]] = round(sl, 4)
                             if sl > foot_slide_limit:
                                 gate = getattr(ctx.opts, "profile", "dev") == "gate"

@@ -30,6 +30,11 @@ static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_BOOT_SABOTAGE").strip_edges() == "1"
 
 func _ready() -> void:
+	if PerfBench.requested():
+		# T-PERF-01: `-- --uw-bench` runs the frame-rate benchmark instead of M01 (and quits)
+		print("UNDERWORLD: GameBoot -> benchmark (--uw-bench)")
+		add_child(PerfBench.new())
+		return
 	print("UNDERWORLD: GameBoot -> M01 Dead Drop")
 	if level_scene == null:
 		push_error("GameBoot: no level_scene")

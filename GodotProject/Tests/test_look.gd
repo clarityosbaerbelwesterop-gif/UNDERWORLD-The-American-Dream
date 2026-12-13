@@ -88,9 +88,19 @@ func _materials() -> void:
 			var a := mats[0] as StandardMaterial3D
 			var r0 := a.roughness
 			var c0 := a.albedo_color
+			var n0 := a.normal_scale
 			var wet := MaterialPass.set_wetness(tile, 1.0)
 			check(wet > 0 and a.roughness < r0 - 0.2 and a.albedo_color.v < c0.v - 0.1, "wet asphalt: roughness %.2f -> %.2f, value %.2f -> %.2f" % [r0, a.roughness, c0.v, a.albedo_color.v])
+			# GPU acceptance shot 05: a mirror film (roughness 0.08) over the full asphalt grain normal map
+			# turned every street lamp into golden glitter. Water fills the grain: flatter normals, a
+			# film that is glossy but not a mirror, water's F0 (specular 0.5 = 4 %), not 0.7.
+			check(a.normal_scale <= n0 * 0.4 + 0.001, "wet asphalt: water fills the grain, normal scale %.2f -> %.2f (<= 40 %%)" % [n0, a.normal_scale])
+			# with a roughness map the scalar multiplies the map (~0.6-0.9): the floor is higher
+			var floor_r := 0.25 if a.roughness_texture != null else 0.15
+			check(a.roughness >= floor_r, "wet asphalt is glossy, not a sparkling mirror (roughness %.2f >= %.2f)" % [a.roughness, floor_r])
+			check(a.metallic_specular <= 0.5 + 0.001, "wet film reflects like water, specular %.2f <= 0.5" % a.metallic_specular)
 			MaterialPass.set_wetness(tile, 0.0)
-			check(is_equal_approx(a.roughness, r0) and a.albedo_color.is_equal_approx(c0), "dry again after set_wetness(0)")
+			check(is_equal_approx(a.roughness, r0) and a.albedo_color.is_equal_approx(c0) and is_equal_approx(a.normal_scale, n0),
+					"dry again after set_wetness(0) (roughness, colour, normal scale)")
 	world.queue_free()
 	await frames(2)

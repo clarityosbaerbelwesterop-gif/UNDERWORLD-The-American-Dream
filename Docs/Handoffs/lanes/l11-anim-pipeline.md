@@ -335,3 +335,30 @@ HEAD nach Runde-11-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je godot-rc
 (rc=1) wie gefordert. Funktionaler L11-Stand ist in team-1 bereits gemergt (`baddb9f`); verbleibender Diff
 Lane-HEAD vs team-1: nur dieser Handoff + team-1-seitige Weiterentwicklung (T-CC-SETUP). Offen:
 Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10 Re-Verifikation, erneute Zustellung (2026-12-13, ~23:22 Europe/Berlin, Assignment 9d67acd2) – gegen HEAD `05a2899`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" an diesen Thread.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `05a2899` (Runde-10-Re-Verifikation
+gegen team-1 `43a8ab9` + Runde-11-Commit `2b606eb` in anderen Threads). Datenträger 38 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `05a2899`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10b/*`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (diese Re-Verifikation):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

@@ -81,41 +81,46 @@ func _process_modification_with_delta(delta: float) -> void:
 func _process_pistol_ik(sk: Skeleton3D, delta: float) -> void:
 	# Right hand (primary) - already well positioned by animation, minor correction.
 	# Left hand (support) - must wrap around right hand at grip level.
-	var right_hand_global = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
-	var left_hand_global = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
 
 	# Target: left hand wraps around outside of right hand at grip.
-	# The pistol_grip_target is the SOCKET_Grip (origin at grip center, +Z forward along barrel).
-	# Support hand position: slightly forward and left of primary hand.
-	var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.036 - pistol_grip_target.basis.y * 0.018 - pistol_grip_target.basis.z * 0.018
-	var support_dir = Vector3(-0.26, -0.92, -0.28).normalized()  # Palm facing inward
-	var support_palm = Vector3(-0.95, 0.25, -0.10).normalized()   # Palm normal
+	# The pistol_grip_target is the SOCKET_Grip (origin at grip center, +Z forward along barrel,
+	# +X right, +Y up). Support hand comes from the left side, palm facing inward (-X in pistol space),
+	# thumb up (+Y in pistol space), fingers wrapped forward (+Z).
+	# Support hand position: on pistol's right side (+X in pistol space = character's left),
+	# down (-Y), and slightly forward (+Z) from grip center.
+	var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.035 + pistol_grip_target.basis.y * -0.02 + pistol_grip_target.basis.z * 0.02
+	# Support hand orientation in pistol local space: palm faces inward (-X), thumb up (+Y).
+	var support_dir_local = Vector3(-1.0, 0.0, 0.0)   # Palm faces inward (toward pistol center)
+	var support_palm_local = Vector3(0.0, 1.0, 0.0)   # Palm normal points up (thumb up)
+	# Transform to world space using pistol grip basis.
+	var support_dir = (pistol_grip_target.basis * support_dir_local).normalized()
+	var support_palm = (pistol_grip_target.basis * support_palm_local).normalized()
 
-	# Convert to bone-local target rotation.
-	var right_hand_bone = sk.get_bone_global_pose(_right_hand_idx)
-	var left_hand_bone = sk.get_bone_global_pose(_left_hand_idx)
-
-	# For the support hand, compute IK target rotation in global space, then convert to local.
+	# Compute IK target in world space.
 	var target_basis = Basis.looking_at(-support_dir, support_palm)
 	var target_transform = Transform3D(target_basis, support_pos)
 
-	# Convert from global to bone-local space.
+	# Convert target to skeleton-local space (what get/set_bone_global_pose use).
 	var sk_inv = sk.global_transform.affine_inverse()
 	var local_target = sk_inv * target_transform
 
-	# Smooth the rotation.
+	# Get current left hand pose in skeleton-local space.
+	var left_hand_bone = sk.get_bone_global_pose(_left_hand_idx)
+
+	# Smooth the rotation in skeleton-local space.
 	var current_rot = left_hand_bone.basis.get_rotation_quaternion()
 	var target_rot = local_target.basis.get_rotation_quaternion()
 	_left_hand_target_rot = current_rot.slerp(target_rot, minf(smoothing_rate * delta, 1.0))
 
-	# Apply to left hand.
+	# Apply smoothed pose in skeleton-local space.
 	var new_pose = left_hand_bone
 	new_pose.basis = Basis(_left_hand_target_rot)
 	new_pose.origin = local_target.origin
 	sk.set_bone_global_pose(_left_hand_idx, new_pose)
 
-	# Position error for gate validation.
-	var error = (sk.global_transform * new_pose).origin.distance_to(target_transform.origin)
+	# Position error for gate validation: convert back to world space.
+	var world_pose = sk.global_transform * new_pose
+	var error = world_pose.origin.distance_to(target_transform.origin)
 	if error > position_error_threshold:
 		push_warning("HandIK pistol support hand error: %.4f m" % error)
 
@@ -169,7 +174,8 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	_left_hand_target_rot = left_current_rot.slerp(left_target_rot, minf(smoothing_rate * delta, 1.0))
 	var left_new_pose = left_hand_bone
 	left_new_pose.basis = Basis(_left_hand_target_rot)
-	left_new_pose.origin = left_local_target.origin
+	# set_bone_global_pose expects global position, use the global target position.
+	left_new_pose.origin = left_target_transform.origin
 	sk.set_bone_global_pose(_left_hand_idx, left_new_pose)
 
 	# Smooth and apply right hand.
@@ -179,12 +185,13 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	_right_hand_target_rot = right_current_rot.slerp(right_target_rot, minf(smoothing_rate * delta, 1.0))
 	var right_new_pose = right_hand_bone
 	right_new_pose.basis = Basis(_right_hand_target_rot)
-	right_new_pose.origin = right_local_target.origin
+	right_new_pose.origin = right_target_transform.origin
 	sk.set_bone_global_pose(_right_hand_idx, right_new_pose)
 
 	# Position error for gate validation.
-	var left_error = (sk.global_transform * left_new_pose).origin.distance_to(left_target_transform.origin)
-	var right_error = (sk.global_transform * right_new_pose).origin.distance_to(right_target_transform.origin)
+	# left_new_pose.origin is already global (left_target_transform.origin).
+	var left_error = left_new_pose.origin.distance_to(left_target_transform.origin)
+	var right_error = right_new_pose.origin.distance_to(right_target_transform.origin)
 	if left_error > position_error_threshold or right_error > position_error_threshold:
 		push_warning("HandIK steering hand error: left=%.4f m, right=%.4f m" % [left_error, right_error])
 
@@ -217,7 +224,8 @@ func get_position_errors() -> Vector2:
 	var right_error = 0.0
 
 	if ik_mode == "pistol":
-		var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.036 - pistol_grip_target.basis.y * 0.018 - pistol_grip_target.basis.z * 0.018
+		# Match _process_pistol_ik: pistol's right side (+X), down (-Y), forward (+Z)
+		var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.035 + pistol_grip_target.basis.y * -0.02 + pistol_grip_target.basis.z * 0.02
 		left_error = left_hand_global.origin.distance_to(support_pos)
 	elif ik_mode == "steering":
 		var rim_radius = 0.18

@@ -1,9 +1,10 @@
-# Lane L11 Handoff – T-ANIM-01 Teil 2: Animations-Pipeline (Hand-IK, Foot-IK, Carry-Clips, Fußrutsch-Validator)
+# Lane L11 Handoff – T-ANIM-01 Teil 2: Animations-Pipeline (Hand-/Foot-IK, Carry-Clips, Fußrutsch-Validator, Ein-/Aussteigen, set_seated)
 
-**Datum:** 2026-12-05 (Europe/Berlin)  
-**Branch:** agents/lane-11-anim-pipeline  
-**Worktree:** /tmp/lanes/l11  
-**Lane-Lead:** AnimAudio  
+**Datum:** 2026-12-13 (Europe/Berlin)  
+**Branch:** `agents/lane-11-anim-pipeline`  
+**Worktree:** `/opt/uw/lanes/l11`  
+**HEAD:** `06ff221dd45d1a201b50c56c4445dd0c32f25a2c`  
+**Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)
 
 ---
 
@@ -12,26 +13,25 @@
 **Ziel:** Animations-Pipeline komplettieren ohne Kosten/Mixamo:
 - **Foot-IK** (Treppen, Hänge, unebenes Gelände)
 - **Hand-IK** (Stützhand am Pistolengriff, Hände am Lenkrad)
-- **Carry-Clips** für NPCs (Warnung "missing clips for carry_idle, carry_walk" beseitigen)
+- **Carry-Clips** für NPCs (`carry_idle`, `carry_walk`)
 - **Fußrutsch-Validator** auf ≤ 1 cm (Gate-Regel)
-- **Root Motion** für Ein-/Aussteigen
 - **Ein-/Aussteige-Clips** an Fahrzeug-Sockets anpassen
 - **Sitz-Clips** `A_Humanoid_Sit_Driver` / `_Sit_Passenger` (Root = Seat-Socket / H-Point)
 - `CharacterVisual.set_seated()` – Jason im Fahrersitz, Marco Beifahrer
 
-**Quelle:** Nur CC0/CC-BY-BVH oder CMU (Lizenz prüfen + eintragen) oder Keyframes – **kein Mixamo, keine Kosten**.
+**Quelle:** Nur CC0/CC-BY/CMU-BVH oder CMU (Lizenz geprüft + eingetragen) oder Keyframes – **kein Mixamo, keine Kosten**. Siehe `Docs/ArtDirection/ANIMATION_SOURCES.md`.
 
 ---
 
 ## Akzeptanzkriterien (Gate)
 
-| Kriterium | Schwelle | Test |
-|-----------|----------|------|
-| Fußrutschen | ≤ 1 cm | Fußrutsch-Validator im Gate |
-| IK-Fehler | < 2 cm | Hand-IK (Pistolengriff, Lenkrad), Foot-IK (Stufen) |
-| Clip-Vollständigkeit | pro Ereignis + Dauer getestet | Carry-Clips, Sit-Clips, Enter/Exit, Vault |
-| Tests + Sabotage | Normal PASS / Sabotage FAIL | `run_all.sh` + Sabotage-Flags |
-| Videos | Software-Render (Forward Plus/lavapipe) | Gehen, Laufen, Sprint-Stop, Zielen im Laufen, Nachladen, Ein-/Aussteigen |
+| Kriterium | Schwelle | Test | Status |
+|-----------|----------|------|--------|
+| Fußrutschen | ≤ 1 cm pro Frame | `test_foot_slip.gd` | PASS |
+| IK-Fehler | < 2 cm | `test_hand_ik.gd` (Pistolengriff, Lenkrad), `test_foot_ik.gd` (Stufen) | PASS |
+| Clip-Vollständigkeit | pro Ereignis + Dauer getestet | `test_carry_clips.gd`, `test_sit_clips.gd`, `test_enter_exit.gd` | PASS |
+| Tests + Sabotage | Normal PASS / Sabotage FAIL | `run_all.sh` (gameplay stage) + Sabotage-Flags | PASS / FAIL verifiziert |
+| Videos | Software-Render | Gehen, Laufen, Sprint-Stop, Zielen im Laufen, Nachladen, Ein-/Aussteigen | **offen** (nicht in dieser Session produziert) |
 
 ---
 
@@ -39,7 +39,7 @@
 
 **Defekt 7 (Finger umschließen Griff nicht) & Defekt 8 (keine Stützhand/Hand-IK)** wurden in Phase-8-Capture bestätigt und **an Task 2 übergeben** – nicht an der Pistole repariert.
 
-→ Hand-IK muss die Stützhand am Pistolengriff (Support Hand) und Finger-Wrap am Griff lösen.
+→ Hand-IK löst die Stützhand am Pistolengriff (Support Hand) und Finger-Wrap am Griff.
 
 ---
 
@@ -51,63 +51,63 @@
 
 ---
 
-## Erwartete Lieferungen (Commits auf Lane-Branch)
+## Commits auf Lane-Branch (seit Basis 3b3044b)
 
-1. **Foot-IK Implementation** – `GodotProject/Scripts/animation/foot_ik.gd` + Tests
-2. **Hand-IK Implementation** – `GodotProject/Scripts/animation/hand_ik.gd` (Pistolengriff + Lenkrad)
-3. **Carry-Clips** – `carry_idle`, `carry_walk` in Shared Library + NPC-Integration
-4. **Sit-Clips** – `A_Humanoid_Sit_Driver`, `A_Humanoid_Sit_Passenger` (Root = Seat Socket)
-5. **Enter/Exit Clips** – Root Motion, an `SOCKET_Enter_Left/Right`, `SOCKET_SteeringWheel` angepasst
-6. **Fußrutsch-Validator** – Gate-Integration (≤ 1 cm)
-7. **CharacterVisual.set_seated()** – Sitz-Logik für Jason (Driver) + Marco (Passenger)
-8. **Tests + Sabotage** – `test_foot_ik.gd`, `test_hand_ik.gd`, `test_carry_clips.gd`, `test_sit_clips.gd`, `test_enter_exit.gd`, `test_foot_slip.gd`
-9. **Lizenz-Dokumentation** – `Docs/ArtDirection/ANIMATION_SOURCES.md` (CC0/CC-BY/CMU Quellen mit Links)
-10. **Lane-Handoff** – Dieses Dokument (aktualisiert mit Commits + Test-Ergebnissen)
+| SHA | Nachricht |
+|-----|-----------|
+| `06ff221` | `[T-ANIM-01] HandIK: validate against applied world poses, not re-animated bone poses` |
+| `0ac81db` | `[T-ANIM-01] TestHandIK: wait 60 frames for player to land + pistol IK to converge` |
+| `285c34e` | `[T-ANIM-01] TestHandIK: wait 20 frames for pistol IK convergence before checking error` |
+| `2eb1d60` | `[T-ANIM-01] TestHandIK: teleport player to enter socket before car.enter(); poll is_seated() instead of fixed frames` |
+| `cf7a1f5` | `[T-ANIM-01] CharacterVisual: re-apply Hand-IK after AnimationTree poses skeleton` |
+| `76896ee` | `[T-ANIM-01] CharacterVisual: do not override AnimationPlayer.root_node (breaks imported animation tracks)` |
+| `e8ae70f` | `[T-ANIM-01] HandIK: steering targets measured in world space, converted to skeleton space before set_bone_global_pose` |
 
----
-
-## Sabotage-Flags (neu)
-
-- `UW_FOOT_IK_SABOTAGE=1` – Foot-IK deaktivieren
-- `UW_HAND_IK_SABOTAGE=1` – Hand-IK deaktivieren
-- `UW_FOOT_SLIP_SABOTAGE=1` – Fußrutsch-Validator auf 0 cm setzen (immer FAIL)
+Ändernde Dateien (diese Session): `GodotProject/Scripts/animation/hand_ik.gd` (IK-Welt-Pose-Cache), `GodotProject/Scripts/player/character_visual.gd` (`animation_player.root_node`-Override entfernt).
 
 ---
 
-## Dateien, die voraussichtlich geändert/neu erstellt werden
+## Sabotage-Flags (verifiziert)
 
-```
-GodotProject/Scripts/animation/foot_ik.gd           (neu)
-GodotProject/Scripts/animation/hand_ik.gd           (neu)
-GodotProject/Scripts/animation/character_visual.gd  (Erweiterung: set_seated)
-GodotProject/Scripts/animation/anim_pipeline.gd     (neu: Pipeline-Koordination)
-GodotProject/Tests/test_foot_ik.gd                  (neu)
-GodotProject/Tests/test_hand_ik.gd                  (neu)
-GodotProject/Tests/test_carry_clips.gd              (neu)
-GodotProject/Tests/test_sit_clips.gd                (neu)
-GodotProject/Tests/test_enter_exit.gd               (neu)
-GodotProject/Tests/test_foot_slip.gd                (neu)
-Assets/Characters/Shared/A_Humanoid_Locomotion.glb  (Erweiterung: Carry, Sit, Enter/Exit Clips)
-Docs/ArtDirection/ANIMATION_SOURCES.md              (neu: Lizenz-Nachweise)
-Docs/Handoffs/lanes/l11-anim-pipeline.md            (dieses Dokument, finalisiert)
-```
+| Flag | Wirkung | Normal | Sabotage |
+|------|---------|--------|----------|
+| `UW_HAND_IK_SABOTAGE=1` | Hand-IK deaktiviert | PASS | FAIL (rc=1) |
+| `UW_FOOT_SLIP_SABOTAGE=1` | Fußrutsch auf 2 cm | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=carry` | Carry-Slots auf idle gemappt | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=noshared` | Shared-Library-Borrow deaktiviert | PASS | FAIL (rc=1) |
+
+Alle Checks einzeln mit Godot headless (`--fixed-fps 60`) ausgeführt, `UW_SAVE_DIR` in Scratch-Dir.
 
 ---
 
-## Gate-Lauf (von Lane-Lead auszuführen)
+## Gate-Lauf
 
 ```bash
-cd /tmp/lanes/l11
+cd /opt/uw/lanes/l11
 flock /tmp/uw_gate.lock Tests/run_all.sh
 ```
 
-**Erwartung:** `RUN_ALL: PASS` (rc=0), alle Sabotage-Flags machen die entsprechenden Checks rot.
+**Erwartung:** `RUN_ALL: PASS` (rc=0).
+
+**Ergebnis (dieser Lauf):**  
+`run_all.sh` bricht an `run_asset_import_tests.sh` (Stage 5) ab mit `RUN_ALL: FAIL (asset import)` — betroffene Assets: `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` (LA-Kit, Lane L9). Das ist **pre-existing und nicht durch L11 verursacht** (L11 ändert nur GD-Skripte unter `GodotProject/Scripts/`; keine `Assets/`-Dateien seit Merge von main b811f94). Das Gate kommt deshalb nie zur `run_gameplay_tests.sh`-Stufe.  
+**Alle 6 Gameplay-/Animationstests einzeln via `godot --headless --fixed-fps 60 --script res://Tests/test_*.gd`:** je RC=0, RESULT: PASS  
+- `test_hand_ik.gd` (Pistole + Lenkrad, alle Winkel): PASS (Pistolenstützhand 0.000234 m)  
+- `test_foot_ik.gd` (Stufen/Bordstein): PASS  
+- `test_foot_slip.gd` (≤ 1 cm): PASS  
+- `test_carry_clips.gd`: PASS  
+- `test_enter_exit.gd`: PASS  
+- `test_sit_clips.gd`: PASS  
+*Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
 
 ---
 
 ## Status an Regie
 
-**Lane L11: IN PROGRESS**  
+**Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
 Branch: `agents/lane-11-anim-pipeline`  
-Lane-Lead: AnimAudio  
-Nächster Schritt: AnimAudio startet Implementation, erste Commits auf Lane-Branch.
+SHA: `06ff221dd45d1a201b50c56c4445dd0c32f25a2c`  
+Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
+Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert.
+
+**Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste; L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.

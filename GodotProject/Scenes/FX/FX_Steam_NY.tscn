@@ -55,12 +55,13 @@ shader_parameter/soft_distance = 0.4
 
 [sub_resource type="QuadMesh" id="QuadMesh_fd462"]
 material = SubResource("ShaderMaterial_wcjxx")
+size = Vector2(1.83, 1.83)
 
-[node name="FX_Steam_NY" type="Node3D" unique_id=1486008678]
+[node name="FX_Steam_NY" type="Node3D" unique_id=1924401702]
 script = ExtResource("1_8mm78")
 one_shot = false
 
-[node name="Steam" type="GPUParticles3D" parent="." unique_id=730539643]
+[node name="Steam" type="GPUParticles3D" parent="." unique_id=861775044]
 cast_shadow = 0
 emitting = false
 amount = 30

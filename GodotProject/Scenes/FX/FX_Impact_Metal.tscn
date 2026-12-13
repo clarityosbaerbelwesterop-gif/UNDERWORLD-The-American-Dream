@@ -50,13 +50,13 @@ shader_parameter/soft_distance = 0.0
 material = SubResource("ShaderMaterial_pdsdo")
 size = Vector2(1, 4)
 
-[node name="FX_Impact_Metal" type="Node3D" unique_id=736179758]
+[node name="FX_Impact_Metal" type="Node3D" unique_id=1327899374]
 script = ExtResource("1_p8bk3")
 lifetime = 0.6
 light_energy = 2.0
 light_fade = 0.05
 
-[node name="Sparks" type="GPUParticles3D" parent="." unique_id=668130174]
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=646746483]
 cast_shadow = 0
 emitting = false
 amount = 22
@@ -68,7 +68,7 @@ transform_align = 3
 process_material = SubResource("ParticleProcessMaterial_0doui")
 draw_pass_1 = SubResource("QuadMesh_ra5qy")
 
-[node name="Flash" type="OmniLight3D" parent="." unique_id=931737808]
+[node name="Flash" type="OmniLight3D" parent="." unique_id=1377887954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 light_color = Color(1, 0.75, 0.4, 1)
 light_energy = 2.0

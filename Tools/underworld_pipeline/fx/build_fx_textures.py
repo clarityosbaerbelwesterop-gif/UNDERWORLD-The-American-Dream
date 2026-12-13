@@ -249,8 +249,10 @@ def muzzle_2x2(n, seed=41):
             th = np.arctan2(v, u)
             k = 5 if i == 0 else 4
             ph = rng.uniform(0, math.tau)
-            spikes = np.abs(np.cos(k * 0.5 * (th + ph))) ** 18 * np.exp(-r / (0.55 + 0.15 * i))
-            spikes2 = np.abs(np.cos(k * (th + ph * 0.7))) ** 40 * np.exp(-r / 0.35) * 0.6
+            # spikes taper (sharper angular falloff further out) and die before the cell border
+            window = smoothstep(0.95, 0.55, r)
+            spikes = np.abs(np.cos(k * 0.5 * (th + ph))) ** (14 + 90 * r) * np.exp(-r / (0.45 + 0.1 * i)) * window
+            spikes2 = np.abs(np.cos(k * (th + ph * 0.7))) ** (30 + 120 * r) * np.exp(-r / 0.3) * 0.6 * window
             nz = fbm(P, u * 6 + i * 9, v * 6, i * 2.0, 4) / 0.7 * 0.5 + 0.5
             core = np.exp(-(r / 0.16) ** 2)
             val = np.clip(core * 1.2 + (spikes + spikes2) * (0.55 + 0.6 * nz) + 0.35 * np.exp(-(r / 0.42) ** 2) * nz, 0, 1.2)
@@ -344,9 +346,83 @@ TEXTURES = {
                     "note": "spark / tracer, head at the top; velocity-aligned quads"}),
     "T_FX_Chips_4x4": (lambda n: chips_4x4(n // 2), {"frames_h": 4, "frames_v": 4, "blend": "mix", "baked_color": False, "loop": False,
                        "note": "16 debris chips, random frame per particle"}),
+    "T_FX_BulletHole_01": (lambda n: bullet_hole(n, 71)[0], {"frames_h": 1, "frames_v": 1, "blend": "decal", "kind": "decal_albedo",
+                           "baked_color": False, "loop": False, "note": "Decal albedo: core, spalled crater, cracks, halo"}),
+    "T_FX_BulletHole_01_N": (lambda n: normal_from_height(bullet_hole(n, 71)[1]), {"frames_h": 1, "frames_v": 1, "blend": "decal",
+                             "kind": "decal_normal", "baked_color": False, "loop": False, "note": "Decal normal map (OpenGL +Y)"}),
+    "T_FX_BulletHole_02": (lambda n: bullet_hole(n, 89)[0], {"frames_h": 1, "frames_v": 1, "blend": "decal", "kind": "decal_albedo",
+                           "baked_color": False, "loop": False, "note": "Decal albedo, second variant"}),
+    "T_FX_BulletHole_02_N": (lambda n: normal_from_height(bullet_hole(n, 89)[1]), {"frames_h": 1, "frames_v": 1, "blend": "decal",
+                             "kind": "decal_normal", "baked_color": False, "loop": False, "note": "Decal normal map, second variant"}),
     "T_FX_Blood_2x2": (lambda n: blood_2x2(n), {"frames_h": 2, "frames_v": 2, "blend": "mix", "baked_color": False, "loop": False,
                        "note": "0/1 droplet clusters, 2/3 mist"}),
 }
+
+
+def bullet_hole(n, seed):
+    """Bullet impact in masonry / concrete for a Godot Decal: black core, irregular spalled crater
+    of fresh (lighter) material, radial hairline cracks, faint soot/dust halo. Returns
+    (rgba albedo, height in [-1, 0]); the decal tints it per surface (modulate)."""
+    rng = np.random.default_rng(seed)
+    P = Perlin3(seed)
+    u, v = grid(n)
+    r = np.sqrt(u * u + v * v)
+    th = np.arctan2(v, u)
+    wob = 1.0 + 0.3 * fbm(P, np.cos(th) * 3.0 + seed, np.sin(th) * 3.0 + r * 2.0, 0.3, 4)
+    rn = r / wob                                             # noisy radius: ragged crater edge
+    core = smoothstep(0.13, 0.08, rn)
+    crater = smoothstep(0.48, 0.3, rn)
+    cracks = np.zeros_like(u)
+    for _ in range(rng.integers(3, 6)):
+        a = rng.uniform(0, math.tau)
+        length = rng.uniform(0.35, 0.65)
+        d_ang = np.angle(np.exp(1j * (th - a)))               # wrapped angle difference
+        width = 0.004 + 0.01 * np.clip(1 - r / length, 0, 1)
+        line = np.exp(-((d_ang * r) / np.maximum(width, 1e-3)) ** 2) * smoothstep(length, length * 0.6, r)
+        cracks = np.maximum(cracks, line * smoothstep(0.1, 0.2, r))
+    halo = smoothstep(0.95, 0.35, r) * 0.32
+    grain = fbm(P, u * 9, v * 9, 1.7, 4) * 0.5 + 0.5
+    # albedo: the spalled crater exposes fresh, LIGHT material (reads on any wall); the steep inner
+    # wall right around the hole is in shadow; dust/soot halo and cracks are darker than the wall
+    fresh = 0.84 * (0.82 + 0.18 * grain)
+    shade = 0.36 + (fresh - 0.36) * crater
+    shade = shade * (1 - 0.55 * smoothstep(0.2, 0.11, rn))
+    shade = shade * (1 - 0.55 * cracks) * (1 - 0.95 * core)
+    alpha = np.clip(np.maximum.reduce([core, crater * (0.7 + 0.3 * grain), cracks * 0.55, halo * grain]), 0, 1)
+    height = -(0.9 * core + 0.55 * crater * smoothstep(0.42, 0.12, rn) + 0.15 * cracks) - 0.05 * grain * crater
+    rgba = np.dstack([shade, shade * 0.98, shade * 0.95, edge_fade(alpha, n)])
+    return rgba, np.clip(height, -1, 0)
+
+
+def normal_from_height(h, strength=6.0):
+    """Tangent-space normal map (OpenGL convention, +Y up, which Godot uses) from a height field."""
+    gy, gx = np.gradient(h)
+    nx, ny, nz = -gx * strength, gy * strength, np.ones_like(h)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    return np.dstack([nx / ln * 0.5 + 0.5, ny / ln * 0.5 + 0.5, nz / ln * 0.5 + 0.5, np.ones_like(h)])
+
+
+# 95 % alpha-mass radius (fraction of the half cell) of the T-FX-01 gradient discs that the particle
+# scales in build_fx.gd were tuned for; a sheet whose sprite fills less of its cell gets a bigger quad.
+DISC_R95 = 0.87
+
+
+def r95(img, frames_h, frames_v):
+    """Mean radius (fraction of the half cell) that holds 95 % of each frame's alpha mass."""
+    a = img[..., 3]
+    ch, cw = a.shape[0] // frames_v, a.shape[1] // frames_h
+    yy, xx = np.mgrid[0:ch, 0:cw]
+    rr = np.hypot((xx + 0.5) / cw * 2 - 1, (yy + 0.5) / ch * 2 - 1).ravel()
+    order = np.argsort(rr)
+    out = []
+    for r in range(frames_v):
+        for c in range(frames_h):
+            w = a[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].ravel()[order]
+            if w.sum() <= 0:
+                continue
+            cum = np.cumsum(w)
+            out.append(rr[order][np.searchsorted(cum, 0.95 * cum[-1])])
+    return float(np.mean(out)) if out else 1.0
 
 
 def save(img, path):
@@ -370,8 +446,10 @@ def main(argv=None):
         p = os.path.join(OUT, tid + ".png")
         save(img, p)
         alpha = img[..., 3]
+        fill = r95(img, meta["frames_h"], meta["frames_v"])
         manifest[tid] = dict(meta, size=[int(img.shape[1]), int(img.shape[0])],
-                             coverage=round(float((alpha > 0.05).mean()), 3))
+                             coverage=round(float((alpha > 0.05).mean()), 3), r95=round(fill, 3),
+                             quad_scale=round(float(np.clip(DISC_R95 / fill, 1.0, 2.0)), 2))
         print("[FXTEX] %-20s %4dx%-4d coverage %.3f -> %s" % (tid, img.shape[1], img.shape[0],
                                                              manifest[tid]["coverage"], os.path.relpath(p, REPO)))
     with open(manifest_path, "w") as f:

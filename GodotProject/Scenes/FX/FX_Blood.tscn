@@ -49,6 +49,7 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_qty2u"]
 material = SubResource("ShaderMaterial_686p2")
+size = Vector2(1.06, 1.06)
 
 [sub_resource type="Gradient" id="Gradient_my6hy"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -99,12 +100,13 @@ shader_parameter/soft_distance = 0.2
 
 [sub_resource type="QuadMesh" id="QuadMesh_uf8je"]
 material = SubResource("ShaderMaterial_i72tm")
+size = Vector2(1.06, 1.06)
 
-[node name="FX_Blood" type="Node3D" unique_id=1412209900]
+[node name="FX_Blood" type="Node3D" unique_id=1233972566]
 script = ExtResource("1_j41dg")
 lifetime = 0.8
 
-[node name="Droplets" type="GPUParticles3D" parent="." unique_id=1388417800]
+[node name="Droplets" type="GPUParticles3D" parent="." unique_id=1710186087]
 cast_shadow = 0
 emitting = false
 amount = 18
@@ -116,7 +118,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_mlpad")
 draw_pass_1 = SubResource("QuadMesh_qty2u")
 
-[node name="Mist" type="GPUParticles3D" parent="." unique_id=1411772554]
+[node name="Mist" type="GPUParticles3D" parent="." unique_id=1062431768]
 cast_shadow = 0
 emitting = false
 amount = 6

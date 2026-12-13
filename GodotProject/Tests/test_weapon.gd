@@ -181,7 +181,8 @@ func test_fire_reduces_ammo_and_feedback() -> void:
 	check(shot.get("origin", Vector3.ZERO).distance_to(ray[0]) < 0.05 and (shot.get("direction", Vector3.ZERO) as Vector3).dot(ray[1]) > 0.9999, "shot follows the crosshair ray (zero-spread data)")
 	check(shot.get("collider") is Hitbox and (shot["collider"] as Hitbox).zone == Hitbox.Zone.BODY, "hitscan hits Target_10m body hitbox")
 	check(marks.size() == 1 and ctrl.last_hitmarker.get("amount", 0.0) > 0.0, "hitmarker signal + last_hitmarker data (%s)" % [ctrl.last_hitmarker])
-	check(w.get_impact_count() == impacts0 + 1, "impact decal placeholder spawned (%d)" % w.get_impact_count())
+	# T-FX-02: a body hit draws blood (FX_Blood), never a bullet hole; world hits get one (below)
+	check(w.get_impact_count() == impacts0, "body hit leaves no bullet hole (%d -> %d)" % [impacts0, w.get_impact_count()])
 	check(p.get_facing_direction().dot(-rig.get_planar_basis().z) > 0.99, "character faces the shot direction")
 	await teardown()
 

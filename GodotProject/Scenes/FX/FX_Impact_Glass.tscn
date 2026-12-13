@@ -49,11 +49,12 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_8deoi"]
 material = SubResource("ShaderMaterial_xlv1n")
+size = Vector2(1.3, 1.3)
 
-[node name="FX_Impact_Glass" type="Node3D" unique_id=1575594695]
+[node name="FX_Impact_Glass" type="Node3D" unique_id=1532183474]
 script = ExtResource("1_usoay")
 
-[node name="Shards" type="GPUParticles3D" parent="." unique_id=1934047702]
+[node name="Shards" type="GPUParticles3D" parent="." unique_id=6582185]
 cast_shadow = 0
 emitting = false
 amount = 16

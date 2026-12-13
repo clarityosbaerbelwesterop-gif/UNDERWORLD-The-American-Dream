@@ -49,6 +49,7 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_mn08u"]
 material = SubResource("ShaderMaterial_eebnk")
+size = Vector2(1.3, 1.3)
 
 [sub_resource type="Gradient" id="Gradient_5rk7c"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -99,11 +100,12 @@ shader_parameter/soft_distance = 0.3
 
 [sub_resource type="QuadMesh" id="QuadMesh_hr0tx"]
 material = SubResource("ShaderMaterial_xq3xj")
+size = Vector2(1.83, 1.83)
 
-[node name="FX_Impact_Wood" type="Node3D" unique_id=1832998614]
+[node name="FX_Impact_Wood" type="Node3D" unique_id=1461154854]
 script = ExtResource("1_mqj8l")
 
-[node name="Splinters" type="GPUParticles3D" parent="." unique_id=1485088255]
+[node name="Splinters" type="GPUParticles3D" parent="." unique_id=853121422]
 cast_shadow = 0
 emitting = false
 amount = 12
@@ -115,7 +117,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_qifoh")
 draw_pass_1 = SubResource("QuadMesh_mn08u")
 
-[node name="Dust" type="GPUParticles3D" parent="." unique_id=263428380]
+[node name="Dust" type="GPUParticles3D" parent="." unique_id=939763059]
 cast_shadow = 0
 emitting = false
 amount = 6

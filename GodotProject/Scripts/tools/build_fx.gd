@@ -26,8 +26,8 @@ var _tex_meta: Dictionary = {}
 #         scale (start,end), colors [start, mid, end], emissive energy, extra]
 const FX := {
 	"FX_MuzzleFlash": {"one_shot": true, "lifetime": 0.25, "light": [Color(1.0, 0.7, 0.35), 4.0, 3.5, 0.06], "layers": [
-		["Flash", 6, 0.06, 1.0, Vector2(1.5, 3.5), 18.0, 0.0, Vector2(0.16, 0.05), [Color(1, 0.95, 0.7, 1), Color(1, 0.6, 0.15, 0.9), Color(1, 0.3, 0.05, 0)], 6.0, {"tex": "T_FX_Muzzle_2x2", "frames": [0.0, 0.49]}],
-		["Cone", 2, 0.05, 1.0, Vector2(0.6, 1.0), 4.0, 0.0, Vector2(0.24, 0.2), [Color(1, 0.95, 0.75, 1), Color(1, 0.7, 0.3, 0.9), Color(1, 0.4, 0.1, 0)], 6.0, {"hard": true, "tex": "T_FX_Muzzle_2x2", "frames": [0.5, 0.99], "align": true, "offset": 0.12}],
+		["Flash", 3, 0.06, 1.0, Vector2(1.5, 3.5), 18.0, 0.0, Vector2(0.26, 0.08), [Color(1, 0.95, 0.7, 1), Color(1, 0.6, 0.15, 0.9), Color(1, 0.3, 0.05, 0)], 4.0, {"tex": "T_FX_Muzzle_2x2", "frames": [0.0, 0.49]}],
+		["Cone", 2, 0.05, 1.0, Vector2(0.6, 1.0), 4.0, 0.0, Vector2(0.3, 0.25), [Color(1, 0.95, 0.75, 1), Color(1, 0.7, 0.3, 0.9), Color(1, 0.4, 0.1, 0)], 6.0, {"hard": true, "tex": "T_FX_Muzzle_2x2", "frames": [0.5, 0.99], "align": true, "offset": 0.15}],
 		["Smoke", 5, 0.6, 0.9, Vector2(0.4, 1.0), 25.0, 0.4, Vector2(0.06, 0.3), [Color(0.6, 0.6, 0.6, 0.35), Color(0.6, 0.6, 0.6, 0.2), Color(0.6, 0.6, 0.6, 0)], 0.0, {"tex": "T_FX_Smoke_8x8", "soft": 0.2}]]},
 	"FX_Impact_Concrete": {"one_shot": true, "lifetime": 1.0, "layers": [
 		["Dust", 12, 0.8, 0.95, Vector2(0.6, 2.0), 40.0, -0.6, Vector2(0.08, 0.45), [Color(0.72, 0.68, 0.6, 0.6), Color(0.7, 0.66, 0.58, 0.35), Color(0.7, 0.66, 0.58, 0)], 0.0, {"tex": "T_FX_Smoke_8x8", "soft": 0.3}],
@@ -53,7 +53,7 @@ const FX := {
 		["Embers", 12, 1.5, 0.0, Vector2(0.8, 2.0), 25.0, 0.6, Vector2(0.02, 0.01), [Color(1, 0.7, 0.3, 1), Color(1, 0.4, 0.1, 1), Color(1, 0.3, 0.05, 0)], 6.0, {"hard": true, "tex": "T_FX_Streak", "align": true, "tint": 1.0}],
 		["Smoke", 10, 3.0, 0.0, Vector2(0.6, 1.0), 10.0, 0.4, Vector2(0.6, 2.0), [Color(0.15, 0.15, 0.15, 0.0), Color(0.18, 0.18, 0.18, 0.45), Color(0.25, 0.25, 0.25, 0)], 0.0, {"noise": true, "tex": "T_FX_Smoke_8x8", "soft": 0.5}]]},
 	"FX_Explosion": {"one_shot": true, "lifetime": 4.0, "light": [Color(1.0, 0.6, 0.25), 16.0, 14.0, 0.45], "layers": [
-		["Fireball", 28, 1.4, 1.0, Vector2(2.0, 6.0), 180.0, 0.5, Vector2(1.2, 2.8), [Color(1, 0.9, 0.55, 1), Color(1, 0.45, 0.1, 0.9), Color(0.3, 0.08, 0.02, 0)], 7.0, {"noise": true, "tex": "T_FX_Explosion_8x8", "soft": 0.6}],
+		["Fireball", 28, 1.4, 1.0, Vector2(2.0, 6.0), 180.0, 0.5, Vector2(1.2, 2.8), [Color(1, 0.9, 0.55, 1), Color(1, 0.45, 0.1, 0.9), Color(0.3, 0.08, 0.02, 0)], 4.0, {"noise": true, "tex": "T_FX_Explosion_8x8", "soft": 0.6}],
 		["Smoke", 24, 3.5, 0.9, Vector2(1.0, 3.0), 180.0, 0.6, Vector2(1.5, 4.5), [Color(0.12, 0.12, 0.12, 0.8), Color(0.2, 0.2, 0.2, 0.55), Color(0.3, 0.3, 0.3, 0)], 0.0, {"noise": true, "tex": "T_FX_Smoke_8x8", "soft": 0.6}],
 		["Debris", 30, 1.6, 1.0, Vector2(5.0, 12.0), 180.0, -9.8, Vector2(0.06, 0.05), [Color(0.2, 0.18, 0.16, 1), Color(0.2, 0.18, 0.16, 1), Color(0.2, 0.18, 0.16, 0)], 0.0, {"hard": true, "tex": "T_FX_Chips_4x4", "frames": [0.0, 1.0]}]]},
 	"FX_Rain": {"one_shot": false, "lifetime": 1.0, "layers": [
@@ -228,7 +228,9 @@ func _textured(p: GPUParticles3D, pm: ParticleProcessMaterial, L: Array, extra: 
 	var mesh := QuadMesh.new()
 	var size: Array = meta.get("size", [1, 1])
 	var aspect := (float(size[1]) / fv) / maxf(float(size[0]) / fh, 1.0)
-	mesh.size = Vector2(1.0, aspect)          # streak sheet 64x256 -> 1:4 quad along the velocity
+	# streak sheet 64x256 -> 1:4 quad along the velocity; quad_scale (fx_textures.json) enlarges sheets
+	# whose sprite fills less of its cell than the T-FX-01 discs did, so the tuned scales still hold
+	mesh.size = Vector2(1.0, aspect) * float(meta.get("quad_scale", 1.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(SHADER_ADD if add else SHADER_MIX)
 	mat.set_shader_parameter("sheet_texture", load(TEX_DIR + tex_id + ".png"))

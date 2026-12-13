@@ -49,12 +49,13 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_swcbj"]
 material = SubResource("ShaderMaterial_vqsdp")
+size = Vector2(1.3, 1.3)
 
-[node name="FX_GlassShatter" type="Node3D" unique_id=1461854603]
+[node name="FX_GlassShatter" type="Node3D" unique_id=120449533]
 script = ExtResource("1_66y36")
 lifetime = 1.6
 
-[node name="Shards" type="GPUParticles3D" parent="." unique_id=1838531255]
+[node name="Shards" type="GPUParticles3D" parent="." unique_id=2038221328]
 cast_shadow = 0
 emitting = false
 amount = 48

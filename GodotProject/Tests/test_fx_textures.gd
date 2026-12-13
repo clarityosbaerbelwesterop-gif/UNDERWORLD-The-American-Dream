@@ -33,7 +33,7 @@ func _initialize() -> void:
 func _run() -> void:
 	print("[GPTEST] == FX flipbooks (T-FX-02)")
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(TEX_DIR + "fx_textures.json"))
-	check(parsed is Dictionary and (parsed as Dictionary).size() >= 7, "fx_textures.json lists the 7 sheets")
+	check(parsed is Dictionary and (parsed as Dictionary).size() >= 11, "fx_textures.json lists the 7 particle sheets + 4 bullet-hole decal maps")
 	if not parsed is Dictionary:
 		_finish()
 		return
@@ -129,6 +129,8 @@ func _sheets() -> void:
 		check(img != null and img.get_width() == int(size[0]) and img.get_height() == int(size[1])
 				and img.get_width() % int(m["frames_h"]) == 0 and img.get_height() % int(m["frames_v"]) == 0,
 				"%s: %dx%d sheet, %dx%d frames" % [id, int(size[0]), int(size[1]), int(m["frames_h"]), int(m["frames_v"])])
+		if String(m.get("kind", "")) == "decal_normal":
+			continue                       # a normal map is opaque by design (alpha 1)
 		var worst := 0.0
 		var empty := 0
 		var cells := _cells(id)
@@ -169,6 +171,36 @@ func _sheets() -> void:
 		var s := _stats(mz[i])
 		check(s["side"] < 0.03 and absf(s["cx"] - 0.5) < 0.06 and s["bottom"] > s["top"],
 				"muzzle cone %d points up from a bright base (side alpha %.3f, x %.2f, base %.1f > tip %.1f)" % [i, s["side"], s["cx"], s["bottom"], s["top"]])
+	# bullet holes read on concrete: black core, a LIGHT ring of freshly spalled material, darker dust halo
+	# (first version: the crater was darker than the wall, so holes read as tiny black dots in engine)
+	for id in meta:
+		if String(meta[id].get("kind", "")) != "decal_albedo":
+			continue
+		var img := _img(id)
+		var core := _radial(img, 0.0, 0.06)
+		var ring := _radial(img, 0.18, 0.3)
+		var halo := _radial(img, 0.55, 0.8)
+		check(core["lum"] < 0.12 and core["a"] > 0.9, "%s: opaque black core (lum %.2f, alpha %.2f)" % [id, core["lum"], core["a"]])
+		check(ring["lum"] > 0.6 and ring["a"] > 0.6, "%s: light spalled ring (lum %.2f > 0.6, alpha %.2f)" % [id, ring["lum"], ring["a"]])
+		check(halo["lum"] < ring["lum"] - 0.2, "%s: dust halo darker than the ring (%.2f vs %.2f)" % [id, halo["lum"], ring["lum"]])
+
+## alpha-weighted mean colour luminance and mean alpha in the annulus r0..r1 (fractions of the half size)
+func _radial(img: Image, r0: float, r1: float) -> Dictionary:
+	var w := img.get_width()
+	var h := img.get_height()
+	var lum := 0.0
+	var asum := 0.0
+	var n := 0
+	for y in h:
+		for x in w:
+			var r := Vector2((x + 0.5) / w * 2.0 - 1.0, (y + 0.5) / h * 2.0 - 1.0).length()
+			if r < r0 or r >= r1:
+				continue
+			var p := img.get_pixel(x, y)
+			lum += p.a * (p.r + p.g + p.b) / 3.0
+			asum += p.a
+			n += 1
+	return {"lum": lum / maxf(asum, 1e-6), "a": asum / maxi(n, 1)}
 
 # ---------------------------------------------------------------- scenes
 
@@ -236,3 +268,8 @@ func _layer(id: String, p: GPUParticles3D, mat: Material, L: Array, extra: Dicti
 	if String(m.get("blend", "")) == "add":
 		check(float(sm.get_shader_parameter("intensity")) >= 1.0, "%s additive HDR intensity %.1f >= 1" % [name, float(sm.get_shader_parameter("intensity"))])
 	check(p.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s casts no shadow" % name)
+	# a sheet whose sprite fills less of its cell than the old disc gets a bigger quad (same apparent size)
+	var q := p.draw_pass_1 as QuadMesh
+	var qs := float(m.get("quad_scale", 0.0))
+	check(q != null and qs >= 1.0 and is_equal_approx(q.size.x, qs),
+			"%s quad width %.2f = sheet quad_scale %.2f" % [name, q.size.x if q != null else -1.0, qs])

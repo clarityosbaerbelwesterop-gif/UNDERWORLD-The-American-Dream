@@ -14,7 +14,7 @@ colors = PackedColorArray(1, 0.95, 0.7, 1, 1, 0.3, 0.05, 0, 1, 0.6, 0.15, 0.9)
 gradient = SubResource("Gradient_2q5l2")
 
 [sub_resource type="Curve" id="Curve_iufpt"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3125), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.30769232), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_jfd8c"]
@@ -32,8 +32,8 @@ angular_velocity_max = 40.0
 gravity = Vector3(0, 0, 0)
 damping_min = 0.5
 damping_max = 1.5
-scale_min = 0.16
-scale_max = 0.19999999
+scale_min = 0.26
+scale_max = 0.325
 scale_curve = SubResource("CurveTexture_jfd8c")
 color_ramp = SubResource("GradientTexture1D_fqqrn")
 anim_offset_max = 0.49
@@ -48,11 +48,12 @@ shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
 shader_parameter/tint_amount = 0.0
-shader_parameter/intensity = 3.0
+shader_parameter/intensity = 2.0
 shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_ch62q"]
 material = SubResource("ShaderMaterial_nftim")
+size = Vector2(1.15, 1.15)
 
 [sub_resource type="Gradient" id="Gradient_0364r"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -62,14 +63,14 @@ colors = PackedColorArray(1, 0.95, 0.75, 1, 1, 0.4, 0.1, 0, 1, 0.7, 0.3, 0.9)
 gradient = SubResource("Gradient_0364r")
 
 [sub_resource type="Curve" id="Curve_qu7ds"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.8333334), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.8333333), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_j5iv4"]
 curve = SubResource("Curve_qu7ds")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ym73y"]
-emission_shape_offset = Vector3(0, 0, 0.12)
+emission_shape_offset = Vector3(0, 0, 0.15)
 angle_min = -180.0
 angle_max = 180.0
 direction = Vector3(0, 0, 1)
@@ -80,8 +81,8 @@ angular_velocity_min = -40.0
 angular_velocity_max = 40.0
 gravity = Vector3(0, 0, 0)
 damping_max = 0.2
-scale_min = 0.24
-scale_max = 0.29999998
+scale_min = 0.3
+scale_max = 0.375
 scale_curve = SubResource("CurveTexture_j5iv4")
 color_ramp = SubResource("GradientTexture1D_51cj5")
 anim_offset_min = 0.5
@@ -102,6 +103,7 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_kwihn"]
 material = SubResource("ShaderMaterial_tds62")
+size = Vector2(1.15, 1.15)
 
 [sub_resource type="Gradient" id="Gradient_4iemw"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -152,17 +154,18 @@ shader_parameter/soft_distance = 0.2
 
 [sub_resource type="QuadMesh" id="QuadMesh_4j3oi"]
 material = SubResource("ShaderMaterial_i6ouu")
+size = Vector2(1.83, 1.83)
 
-[node name="FX_MuzzleFlash" type="Node3D" unique_id=375432917]
+[node name="FX_MuzzleFlash" type="Node3D" unique_id=1065653479]
 script = ExtResource("1_5qm6w")
 lifetime = 0.25
 light_energy = 4.0
 light_fade = 0.06
 
-[node name="Flash" type="GPUParticles3D" parent="." unique_id=1472023198]
+[node name="Flash" type="GPUParticles3D" parent="." unique_id=953390147]
 cast_shadow = 0
 emitting = false
-amount = 6
+amount = 3
 lifetime = 0.06
 one_shot = true
 explosiveness = 1.0
@@ -170,7 +173,7 @@ visibility_aabb = AABB(-6, -6, -6, 12, 12, 12)
 process_material = SubResource("ParticleProcessMaterial_2l1al")
 draw_pass_1 = SubResource("QuadMesh_ch62q")
 
-[node name="Cone" type="GPUParticles3D" parent="." unique_id=856636044]
+[node name="Cone" type="GPUParticles3D" parent="." unique_id=107503131]
 cast_shadow = 0
 emitting = false
 amount = 2
@@ -182,7 +185,7 @@ transform_align = 3
 process_material = SubResource("ParticleProcessMaterial_ym73y")
 draw_pass_1 = SubResource("QuadMesh_kwihn")
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=2113575370]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1192404713]
 cast_shadow = 0
 emitting = false
 amount = 5
@@ -194,7 +197,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_qqyx1")
 draw_pass_1 = SubResource("QuadMesh_4j3oi")
 
-[node name="@OmniLight3D@2" type="OmniLight3D" parent="." unique_id=1368475958]
+[node name="@OmniLight3D@2" type="OmniLight3D" parent="." unique_id=1780457394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 light_color = Color(1, 0.7, 0.35, 1)
 light_energy = 4.0

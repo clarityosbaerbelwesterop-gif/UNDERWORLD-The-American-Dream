@@ -53,12 +53,13 @@ shader_parameter/soft_distance = 0.5
 
 [sub_resource type="QuadMesh" id="QuadMesh_t6m4i"]
 material = SubResource("ShaderMaterial_igkgp")
+size = Vector2(1.83, 1.83)
 
-[node name="FX_Smoke" type="Node3D" unique_id=1672249406]
+[node name="FX_Smoke" type="Node3D" unique_id=1573085454]
 script = ExtResource("1_jf8ij")
 one_shot = false
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=730171906]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=417505877]
 cast_shadow = 0
 emitting = false
 amount = 28

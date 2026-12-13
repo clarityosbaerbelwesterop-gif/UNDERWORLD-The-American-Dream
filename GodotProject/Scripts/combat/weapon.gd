@@ -42,6 +42,7 @@ var muzzle: Node3D
 var magazine: Node3D
 var slide: Node3D
 var grip: Node3D
+var eject: Node3D          # SOCKET_Eject: casings leave here (T-FX-02)
 ## AnimationPlayer inside the model (weapon-grammar glbs ship A_<id>_Fire/Reload/Empty).
 var model_player: AnimationPlayer
 var _rng := RandomNumberGenerator.new()
@@ -49,6 +50,9 @@ var _impacts: Node3D
 ## Last spawned effects (P6) - for tests and tools; the effects free themselves.
 var last_fx: FXEffect
 var last_muzzle_fx: FXEffect
+var last_tracer: FXTracer       # T-FX-02: the last shot's tracer / casing (null when none)
+var last_casing: FXCasing
+var _holes: Array = []          # live bullet-hole Decals, oldest first
 var _flash: Node3D
 var _flash_left := 0.0
 var _pattern_index := 0
@@ -87,7 +91,7 @@ func _ready() -> void:
 			"clips": "model clips A_<id>_Fire/Reload/Empty not played",
 		}.get(sab, "unknown mode")])
 	_impacts = Node3D.new()
-	_impacts.name = "PT_Impacts"
+	_impacts.name = "ShotMarks"           # bullet holes, tracers, casings (top level)
 	_impacts.top_level = true
 	add_child(_impacts)
 	_apply_data()
@@ -107,6 +111,7 @@ func _apply_data() -> void:
 	magazine = null
 	slide = null
 	grip = null
+	eject = null
 	model_player = null
 	if data.scene != null:
 		model = data.scene.instantiate() as Node3D
@@ -117,6 +122,7 @@ func _apply_data() -> void:
 		magazine = _find_name(model, "Magazine") as Node3D
 		slide = _find_name(model, "Slide") as Node3D
 		grip = _find_name(model, "SOCKET_Grip") as Node3D
+		eject = _find_name(model, "SOCKET_Eject") as Node3D
 		model_player = _find_class(model, "AnimationPlayer") as AnimationPlayer
 		# T-WPN-02: the imported glb ships its UCX hull as a StaticBody3D on layer 1 (World);
 		# SHOT_MASK includes World, so a held weapon would eat its own shots. A held weapon is
@@ -335,7 +341,7 @@ func _fire(origin: Vector3, aim_dir: Vector3, stance: Dictionary, shooter: Node,
 		if not hit.is_empty():
 			p["damage"] = _resolve_hit(hit, origin, dir, shooter)
 			impact.emit(hit.position, hit.normal, hit.collider)
-			_spawn_impact(hit.position, hit.normal)
+			_spawn_impact(hit.position, hit.normal, hit.collider)
 			if i < 3:  # P6 (T-FX-01) impact effect; a full shell would spawn 8 of them
 				var n := hit.normal as Vector3
 				var up := Vector3.UP if absf(n.y) < 0.99 else Vector3.FORWARD
@@ -359,6 +365,13 @@ func _fire(origin: Vector3, aim_dir: Vector3, stance: Dictionary, shooter: Node,
 		_flash_left = 0.05
 	if muzzle != null and muzzle.is_inside_tree():
 		last_muzzle_fx = FXEffect.spawn("FX_MuzzleFlash", self, muzzle.global_transform)
+	# T-FX-02: tracer every Nth round (weapon class), casing out of SOCKET_Eject
+	last_tracer = null
+	if ShotFX.wants_tracer(data.weapon_class, shots_fired):
+		var from := muzzle.global_position if muzzle != null and muzzle.is_inside_tree() else origin
+		last_tracer = ShotFX.tracer(_impacts, from, first["end"])
+	var ex := eject if eject != null and eject.is_inside_tree() else (muzzle if muzzle != null and muzzle.is_inside_tree() else null)
+	last_casing = ShotFX.casing(_impacts, ex.global_transform, data.weapon_class, data.id) if ex != null else null
 	ammo_changed.emit(ammo, reserve)
 	AIPerception.emit_noise(get_tree(), origin, data.noise_radius, shooter, "gunshot")
 	fired.emit(shot)
@@ -516,20 +529,26 @@ func _resolve_hit(hit: Dictionary, origin: Vector3, dir: Vector3, shooter: Node)
 	hit_confirmed.emit(info)
 	return info
 
-## Placeholder impact decal (thin dark quad aligned to the surface). Pooled, max MAX_IMPACTS.
-func _spawn_impact(pos: Vector3, normal: Vector3) -> void:
-	if _impacts.get_child_count() >= MAX_IMPACTS:
-		var old := _impacts.get_child(0)
-		_impacts.remove_child(old)
-		old.free()
-	var mi := MeshInstance3D.new()
-	mi.name = "PT_ImpactDecal"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.06, 0.06, 0.004)
-	mi.mesh = bm
-	_impacts.add_child(mi)
-	var up := Vector3.UP if absf(normal.y) < 0.99 else Vector3.FORWARD
-	mi.global_transform = Transform3D(Basis.looking_at(-normal, up), pos + normal * 0.003)
+## T-FX-02: projected bullet hole (ShotFX.bullet_hole) on what a round hit; replaces the T-FX-01
+## PT_ImpactDecal box. Flesh and characters get FX_Blood only, never a hole. On a moving body (car,
+## rigid prop) the hole is parented to it and rides along. At most MAX_IMPACTS per weapon (oldest goes).
+func _spawn_impact(pos: Vector3, normal: Vector3, collider: Object = null) -> void:
+	if collider is Hitbox or collider is CharacterBody3D:
+		return
+	var parent: Node = _impacts
+	if collider is PhysicsBody3D and not (collider is StaticBody3D):
+		parent = collider as Node
+	var d := ShotFX.bullet_hole(parent, pos, normal, collider)
+	if d == null:
+		return
+	_holes.append(d)
+	get_impact_count()
+	while _holes.size() > MAX_IMPACTS:
+		var old: Variant = _holes.pop_front()
+		if is_instance_valid(old):
+			(old as Node).queue_free()
 
+## Live bullet holes of this weapon.
 func get_impact_count() -> int:
-	return _impacts.get_child_count()
+	_holes = _holes.filter(func(h): return is_instance_valid(h) and not (h as Node).is_queued_for_deletion())
+	return _holes.size()

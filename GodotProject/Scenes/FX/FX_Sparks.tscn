@@ -50,11 +50,11 @@ shader_parameter/soft_distance = 0.0
 material = SubResource("ShaderMaterial_bgwgw")
 size = Vector2(1, 4)
 
-[node name="FX_Sparks" type="Node3D" unique_id=1186527274]
+[node name="FX_Sparks" type="Node3D" unique_id=954024076]
 script = ExtResource("1_3y43t")
 one_shot = false
 
-[node name="Sparks" type="GPUParticles3D" parent="." unique_id=400221979]
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=724918628]
 cast_shadow = 0
 emitting = false
 amount = 24

@@ -54,6 +54,7 @@ shader_parameter/soft_distance = 0.3
 
 [sub_resource type="QuadMesh" id="QuadMesh_ve52n"]
 material = SubResource("ShaderMaterial_sp0di")
+size = Vector2(1.83, 1.83)
 
 [sub_resource type="Gradient" id="Gradient_qdgn8"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -99,11 +100,12 @@ shader_parameter/soft_distance = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_1kica"]
 material = SubResource("ShaderMaterial_vm1tw")
+size = Vector2(1.3, 1.3)
 
-[node name="FX_Impact_Concrete" type="Node3D" unique_id=1696121400]
+[node name="FX_Impact_Concrete" type="Node3D" unique_id=1986714322]
 script = ExtResource("1_gekcq")
 
-[node name="Dust" type="GPUParticles3D" parent="." unique_id=1999029059]
+[node name="Dust" type="GPUParticles3D" parent="." unique_id=1909472108]
 cast_shadow = 0
 emitting = false
 amount = 12
@@ -115,7 +117,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_qrf7t")
 draw_pass_1 = SubResource("QuadMesh_ve52n")
 
-[node name="Chips" type="GPUParticles3D" parent="." unique_id=1003003278]
+[node name="Chips" type="GPUParticles3D" parent="." unique_id=2018518704]
 cast_shadow = 0
 emitting = false
 amount = 10

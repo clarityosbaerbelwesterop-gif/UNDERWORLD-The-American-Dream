@@ -569,25 +569,25 @@ size = Vector3(12, 6, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_m7dnb"]
 size = Vector3(1.2, 1.2, 1.2)
 
-[node name="LA_CallowayAve" type="Node3D" unique_id=759426823]
+[node name="LA_CallowayAve" type="Node3D" unique_id=930717338]
 
-[node name="Ground" type="Node3D" parent="." unique_id=154543099]
+[node name="Ground" type="Node3D" parent="." unique_id=1722253053]
 
-[node name="GroundMesh" type="MeshInstance3D" parent="Ground" unique_id=746364409]
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground" unique_id=455534445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
 material_override = SubResource("StandardMaterial3D_oby8d")
 mesh = SubResource("PlaneMesh_cqt1a")
 
-[node name="GroundBody" type="StaticBody3D" parent="Ground" unique_id=1322356415]
+[node name="GroundBody" type="StaticBody3D" parent="Ground" unique_id=1416972355]
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape3D" parent="Ground/GroundBody" unique_id=775129006]
+[node name="Collision" type="CollisionShape3D" parent="Ground/GroundBody" unique_id=2017324406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 shape = SubResource("BoxShape3D_8cmfu")
 
-[node name="Streets" type="Node3D" parent="." unique_id=376957887]
+[node name="Streets" type="Node3D" parent="." unique_id=158794567]
 
-[node name="Road_Straight_01" type="Node3D" parent="Streets" unique_id=935427513 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_01" type="Node3D" parent="Streets" unique_id=1232277414 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -599,12 +599,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_01_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=482063136]
+[node name="Road_Straight_01_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=233986437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_02" type="Node3D" parent="Streets" unique_id=1653739692 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_02" type="Node3D" parent="Streets" unique_id=955339020 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -616,12 +616,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_02_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=620524318]
+[node name="Road_Straight_02_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=736131270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_03" type="Node3D" parent="Streets" unique_id=1538111368 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_03" type="Node3D" parent="Streets" unique_id=24767451 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -65)
 visible = false
 metadata/uw_post_import = {
@@ -633,12 +633,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_03_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=226186006]
+[node name="Road_Straight_03_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=715456264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -65)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_04" type="Node3D" parent="Streets" unique_id=394224354 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_04" type="Node3D" parent="Streets" unique_id=2067321896 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -65)
 visible = false
 metadata/uw_post_import = {
@@ -650,12 +650,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_04_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=549068106]
+[node name="Road_Straight_04_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=149755305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -65)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_05" type="Node3D" parent="Streets" unique_id=1468226862 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_05" type="Node3D" parent="Streets" unique_id=307810994 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -51)
 visible = false
 metadata/uw_post_import = {
@@ -667,12 +667,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_05_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=732793546]
+[node name="Road_Straight_05_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1051830161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -51)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_06" type="Node3D" parent="Streets" unique_id=1164368553 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_06" type="Node3D" parent="Streets" unique_id=1250698207 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -51)
 visible = false
 metadata/uw_post_import = {
@@ -684,12 +684,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_06_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1370502197]
+[node name="Road_Straight_06_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=589668924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -51)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_07" type="Node3D" parent="Streets" unique_id=776960536 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_07" type="Node3D" parent="Streets" unique_id=1218100365 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -37)
 visible = false
 metadata/uw_post_import = {
@@ -701,12 +701,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_07_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=438515767]
+[node name="Road_Straight_07_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1128112650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -37)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_08" type="Node3D" parent="Streets" unique_id=1983774121 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_08" type="Node3D" parent="Streets" unique_id=874379860 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -37)
 visible = false
 metadata/uw_post_import = {
@@ -718,12 +718,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_08_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=702533198]
+[node name="Road_Straight_08_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=267342001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -37)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_09" type="Node3D" parent="Streets" unique_id=678353524 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_09" type="Node3D" parent="Streets" unique_id=2061171947 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -23)
 visible = false
 metadata/uw_post_import = {
@@ -735,12 +735,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_09_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1444876858]
+[node name="Road_Straight_09_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1047898470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -23)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_10" type="Node3D" parent="Streets" unique_id=1886014516 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_10" type="Node3D" parent="Streets" unique_id=225826344 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -23)
 visible = false
 metadata/uw_post_import = {
@@ -752,12 +752,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_10_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1572149860]
+[node name="Road_Straight_10_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=892664970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -23)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_11" type="Node3D" parent="Streets" unique_id=623403923 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_11" type="Node3D" parent="Streets" unique_id=1950667845 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -9)
 visible = false
 metadata/uw_post_import = {
@@ -769,12 +769,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_11_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=248716640]
+[node name="Road_Straight_11_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=670703207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -9)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_12" type="Node3D" parent="Streets" unique_id=1179534392 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_12" type="Node3D" parent="Streets" unique_id=1510670863 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -9)
 visible = false
 metadata/uw_post_import = {
@@ -786,12 +786,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_12_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=2109467946]
+[node name="Road_Straight_12_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1070113554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -9)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_13" type="Node3D" parent="Streets" unique_id=1744426892 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_13" type="Node3D" parent="Streets" unique_id=1015383741 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 5)
 visible = false
 metadata/uw_post_import = {
@@ -803,12 +803,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_13_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=760699576]
+[node name="Road_Straight_13_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=166874051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 5)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_14" type="Node3D" parent="Streets" unique_id=1337496855 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_14" type="Node3D" parent="Streets" unique_id=608392476 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 5)
 visible = false
 metadata/uw_post_import = {
@@ -820,12 +820,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_14_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1250387368]
+[node name="Road_Straight_14_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=610332189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 5)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_15" type="Node3D" parent="Streets" unique_id=2130469955 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_15" type="Node3D" parent="Streets" unique_id=1108761823 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 19)
 visible = false
 metadata/uw_post_import = {
@@ -837,12 +837,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_15_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1520922753]
+[node name="Road_Straight_15_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1524839768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 19)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_16" type="Node3D" parent="Streets" unique_id=410995288 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_16" type="Node3D" parent="Streets" unique_id=693652413 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 19)
 visible = false
 metadata/uw_post_import = {
@@ -854,12 +854,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_16_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1762087867]
+[node name="Road_Straight_16_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=252375102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 19)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_17" type="Node3D" parent="Streets" unique_id=1236029039 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_17" type="Node3D" parent="Streets" unique_id=991485465 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 33)
 visible = false
 metadata/uw_post_import = {
@@ -871,12 +871,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_17_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1861448919]
+[node name="Road_Straight_17_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1934006389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 33)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_18" type="Node3D" parent="Streets" unique_id=134549558 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_18" type="Node3D" parent="Streets" unique_id=698238343 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 33)
 visible = false
 metadata/uw_post_import = {
@@ -888,12 +888,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_18_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1003727474]
+[node name="Road_Straight_18_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1467090094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 33)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_19" type="Node3D" parent="Streets" unique_id=1985583275 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_19" type="Node3D" parent="Streets" unique_id=363969608 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 47)
 visible = false
 metadata/uw_post_import = {
@@ -905,12 +905,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_19_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=499420629]
+[node name="Road_Straight_19_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=482065964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 47)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_20" type="Node3D" parent="Streets" unique_id=1884520894 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_20" type="Node3D" parent="Streets" unique_id=347013758 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 47)
 visible = false
 metadata/uw_post_import = {
@@ -922,12 +922,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_20_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1453024162]
+[node name="Road_Straight_20_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=351528325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 47)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_21" type="Node3D" parent="Streets" unique_id=969920898 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_21" type="Node3D" parent="Streets" unique_id=1895506543 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 61)
 visible = false
 metadata/uw_post_import = {
@@ -939,12 +939,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_21_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=964214186]
+[node name="Road_Straight_21_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1493224350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 61)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_22" type="Node3D" parent="Streets" unique_id=1219238003 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_22" type="Node3D" parent="Streets" unique_id=1001756554 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 61)
 visible = false
 metadata/uw_post_import = {
@@ -956,12 +956,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_22_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=126045602]
+[node name="Road_Straight_22_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=591341990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 61)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_23" type="Node3D" parent="Streets" unique_id=1084408194 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_23" type="Node3D" parent="Streets" unique_id=1872992325 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 75)
 visible = false
 metadata/uw_post_import = {
@@ -973,12 +973,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_23_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=2013626928]
+[node name="Road_Straight_23_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1036158766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 75)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_24" type="Node3D" parent="Streets" unique_id=1388883636 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_24" type="Node3D" parent="Streets" unique_id=650968914 instance=ExtResource("1_pceqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 75)
 visible = false
 metadata/uw_post_import = {
@@ -990,12 +990,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_24_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=160351816]
+[node name="Road_Straight_24_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1003766707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 75)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Sidewalk_Curb_01" type="Node3D" parent="Streets" unique_id=1057321262 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_01" type="Node3D" parent="Streets" unique_id=1086795817 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -80)
 visible = false
 metadata/uw_post_import = {
@@ -1007,12 +1007,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_01_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1344055961]
+[node name="Sidewalk_Curb_01_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=307036238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_02" type="Node3D" parent="Streets" unique_id=987201565 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_02" type="Node3D" parent="Streets" unique_id=118014156 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -80)
 visible = false
 metadata/uw_post_import = {
@@ -1024,12 +1024,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_02_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1857769895]
+[node name="Sidewalk_Curb_02_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1918978420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_03" type="Node3D" parent="Streets" unique_id=240708267 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_03" type="Node3D" parent="Streets" unique_id=1271840788 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -80)
 visible = false
 metadata/uw_post_import = {
@@ -1041,12 +1041,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_03_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=245587325]
+[node name="Sidewalk_Curb_03_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1305256409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_04" type="Node3D" parent="Streets" unique_id=1149950294 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_04" type="Node3D" parent="Streets" unique_id=645066249 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -80)
 visible = false
 metadata/uw_post_import = {
@@ -1058,12 +1058,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_04_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=254556387]
+[node name="Sidewalk_Curb_04_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1870175191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_05" type="Node3D" parent="Streets" unique_id=1915285983 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_05" type="Node3D" parent="Streets" unique_id=1945040949 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -70)
 visible = false
 metadata/uw_post_import = {
@@ -1075,12 +1075,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_05_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=849779271]
+[node name="Sidewalk_Curb_05_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1600688859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_06" type="Node3D" parent="Streets" unique_id=1280588897 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_06" type="Node3D" parent="Streets" unique_id=129158884 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -70)
 visible = false
 metadata/uw_post_import = {
@@ -1092,12 +1092,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_06_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1726359810]
+[node name="Sidewalk_Curb_06_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1340999422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_07" type="Node3D" parent="Streets" unique_id=969680160 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_07" type="Node3D" parent="Streets" unique_id=1213143863 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -70)
 visible = false
 metadata/uw_post_import = {
@@ -1109,12 +1109,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_07_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1531079548]
+[node name="Sidewalk_Curb_07_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1473254078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_08" type="Node3D" parent="Streets" unique_id=971509957 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_08" type="Node3D" parent="Streets" unique_id=1215647896 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -70)
 visible = false
 metadata/uw_post_import = {
@@ -1126,12 +1126,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_08_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=367217614]
+[node name="Sidewalk_Curb_08_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=46972345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_09" type="Node3D" parent="Streets" unique_id=1607131123 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_09" type="Node3D" parent="Streets" unique_id=1734489567 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -60)
 visible = false
 metadata/uw_post_import = {
@@ -1143,12 +1143,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_09_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=310146437]
+[node name="Sidewalk_Curb_09_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=809501013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_10" type="Node3D" parent="Streets" unique_id=734522542 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_10" type="Node3D" parent="Streets" unique_id=653097091 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -60)
 visible = false
 metadata/uw_post_import = {
@@ -1160,12 +1160,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_10_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1201418884]
+[node name="Sidewalk_Curb_10_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1287702484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_11" type="Node3D" parent="Streets" unique_id=1793685366 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_11" type="Node3D" parent="Streets" unique_id=616959428 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -60)
 visible = false
 metadata/uw_post_import = {
@@ -1177,12 +1177,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_11_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=741898018]
+[node name="Sidewalk_Curb_11_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1054423568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_12" type="Node3D" parent="Streets" unique_id=787164586 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_12" type="Node3D" parent="Streets" unique_id=1873033467 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -60)
 visible = false
 metadata/uw_post_import = {
@@ -1194,12 +1194,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_12_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=741843419]
+[node name="Sidewalk_Curb_12_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1134952901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_13" type="Node3D" parent="Streets" unique_id=233894950 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_13" type="Node3D" parent="Streets" unique_id=2021695504 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -50)
 visible = false
 metadata/uw_post_import = {
@@ -1211,12 +1211,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_13_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1982098867]
+[node name="Sidewalk_Curb_13_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=857049108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_14" type="Node3D" parent="Streets" unique_id=995946787 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_14" type="Node3D" parent="Streets" unique_id=1216739440 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -50)
 visible = false
 metadata/uw_post_import = {
@@ -1228,12 +1228,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_14_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1252490440]
+[node name="Sidewalk_Curb_14_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=718276161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_15" type="Node3D" parent="Streets" unique_id=818910919 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_15" type="Node3D" parent="Streets" unique_id=1875784354 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -50)
 visible = false
 metadata/uw_post_import = {
@@ -1245,12 +1245,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_15_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=930469078]
+[node name="Sidewalk_Curb_15_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1483731568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_16" type="Node3D" parent="Streets" unique_id=63648528 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_16" type="Node3D" parent="Streets" unique_id=755596772 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -50)
 visible = false
 metadata/uw_post_import = {
@@ -1262,12 +1262,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_16_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1252349534]
+[node name="Sidewalk_Curb_16_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2049300881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_17" type="Node3D" parent="Streets" unique_id=1243601333 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_17" type="Node3D" parent="Streets" unique_id=964461921 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -40)
 visible = false
 metadata/uw_post_import = {
@@ -1279,12 +1279,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_17_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=987688117]
+[node name="Sidewalk_Curb_17_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=292930944]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_18" type="Node3D" parent="Streets" unique_id=1124219399 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_18" type="Node3D" parent="Streets" unique_id=1253771926 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -40)
 visible = false
 metadata/uw_post_import = {
@@ -1296,12 +1296,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_18_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1309217540]
+[node name="Sidewalk_Curb_18_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1927398298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_19" type="Node3D" parent="Streets" unique_id=28811203 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_19" type="Node3D" parent="Streets" unique_id=1706262196 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -40)
 visible = false
 metadata/uw_post_import = {
@@ -1313,12 +1313,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_19_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1431885705]
+[node name="Sidewalk_Curb_19_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=917457970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_20" type="Node3D" parent="Streets" unique_id=1616816187 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_20" type="Node3D" parent="Streets" unique_id=1502021301 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -40)
 visible = false
 metadata/uw_post_import = {
@@ -1330,12 +1330,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_20_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=466542232]
+[node name="Sidewalk_Curb_20_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1638985112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_21" type="Node3D" parent="Streets" unique_id=1468900132 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_21" type="Node3D" parent="Streets" unique_id=1688339552 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -30)
 visible = false
 metadata/uw_post_import = {
@@ -1347,12 +1347,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_21_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=181834181]
+[node name="Sidewalk_Curb_21_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2012473454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_22" type="Node3D" parent="Streets" unique_id=1102714601 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_22" type="Node3D" parent="Streets" unique_id=806877112 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -30)
 visible = false
 metadata/uw_post_import = {
@@ -1364,12 +1364,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_22_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1733760594]
+[node name="Sidewalk_Curb_22_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=153331576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_23" type="Node3D" parent="Streets" unique_id=1895173760 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_23" type="Node3D" parent="Streets" unique_id=299872620 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -30)
 visible = false
 metadata/uw_post_import = {
@@ -1381,12 +1381,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_23_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=84240519]
+[node name="Sidewalk_Curb_23_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=456736902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_24" type="Node3D" parent="Streets" unique_id=2033551431 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_24" type="Node3D" parent="Streets" unique_id=222802286 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -30)
 visible = false
 metadata/uw_post_import = {
@@ -1398,12 +1398,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_24_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1916285810]
+[node name="Sidewalk_Curb_24_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=334764032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_25" type="Node3D" parent="Streets" unique_id=326538306 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_25" type="Node3D" parent="Streets" unique_id=1863609310 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -20)
 visible = false
 metadata/uw_post_import = {
@@ -1415,12 +1415,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_25_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1543909075]
+[node name="Sidewalk_Curb_25_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1262215869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_26" type="Node3D" parent="Streets" unique_id=2143128719 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_26" type="Node3D" parent="Streets" unique_id=1119623250 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -20)
 visible = false
 metadata/uw_post_import = {
@@ -1432,12 +1432,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_26_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=309528163]
+[node name="Sidewalk_Curb_26_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2014832225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_27" type="Node3D" parent="Streets" unique_id=184073688 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_27" type="Node3D" parent="Streets" unique_id=1575409209 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -20)
 visible = false
 metadata/uw_post_import = {
@@ -1449,12 +1449,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_27_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1727779474]
+[node name="Sidewalk_Curb_27_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=412846805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_28" type="Node3D" parent="Streets" unique_id=1386305633 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_28" type="Node3D" parent="Streets" unique_id=294478405 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -20)
 visible = false
 metadata/uw_post_import = {
@@ -1466,12 +1466,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_28_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1563849908]
+[node name="Sidewalk_Curb_28_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=10653628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_29" type="Node3D" parent="Streets" unique_id=1337297825 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_29" type="Node3D" parent="Streets" unique_id=1896393774 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -10)
 visible = false
 metadata/uw_post_import = {
@@ -1483,12 +1483,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_29_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1731492940]
+[node name="Sidewalk_Curb_29_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=84983755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_30" type="Node3D" parent="Streets" unique_id=1177691370 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_30" type="Node3D" parent="Streets" unique_id=712832091 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -10)
 visible = false
 metadata/uw_post_import = {
@@ -1500,12 +1500,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_30_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=67183924]
+[node name="Sidewalk_Curb_30_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=961096785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, -10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_31" type="Node3D" parent="Streets" unique_id=477321956 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_31" type="Node3D" parent="Streets" unique_id=2015284179 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -10)
 visible = false
 metadata/uw_post_import = {
@@ -1517,12 +1517,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_31_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1867690273]
+[node name="Sidewalk_Curb_31_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1590617030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_32" type="Node3D" parent="Streets" unique_id=1208727763 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_32" type="Node3D" parent="Streets" unique_id=319777511 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -10)
 visible = false
 metadata/uw_post_import = {
@@ -1534,12 +1534,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_32_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=441556992]
+[node name="Sidewalk_Curb_32_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=17678725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_33" type="Node3D" parent="Streets" unique_id=95561640 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_33" type="Node3D" parent="Streets" unique_id=1810861019 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 0)
 visible = false
 metadata/uw_post_import = {
@@ -1551,12 +1551,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_33_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=133955660]
+[node name="Sidewalk_Curb_33_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1851832083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 0)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_34" type="Node3D" parent="Streets" unique_id=248665062 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_34" type="Node3D" parent="Streets" unique_id=100336124 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 0)
 visible = false
 metadata/uw_post_import = {
@@ -1568,12 +1568,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_34_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=341147882]
+[node name="Sidewalk_Curb_34_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1576203982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 0)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_35" type="Node3D" parent="Streets" unique_id=1874957050 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_35" type="Node3D" parent="Streets" unique_id=1093641012 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 0)
 visible = false
 metadata/uw_post_import = {
@@ -1585,12 +1585,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_35_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1096279340]
+[node name="Sidewalk_Curb_35_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=480685834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 0)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_36" type="Node3D" parent="Streets" unique_id=124676816 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_36" type="Node3D" parent="Streets" unique_id=851814466 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 0)
 visible = false
 metadata/uw_post_import = {
@@ -1602,12 +1602,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_36_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1816540820]
+[node name="Sidewalk_Curb_36_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=91119637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 0)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_37" type="Node3D" parent="Streets" unique_id=489482546 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_37" type="Node3D" parent="Streets" unique_id=162339354 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 10)
 visible = false
 metadata/uw_post_import = {
@@ -1619,12 +1619,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_37_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=76091381]
+[node name="Sidewalk_Curb_37_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=442422224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_38" type="Node3D" parent="Streets" unique_id=1586699242 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_38" type="Node3D" parent="Streets" unique_id=1840467253 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 10)
 visible = false
 metadata/uw_post_import = {
@@ -1636,12 +1636,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_38_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1076725307]
+[node name="Sidewalk_Curb_38_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1006877652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_39" type="Node3D" parent="Streets" unique_id=717566720 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_39" type="Node3D" parent="Streets" unique_id=2147123129 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 10)
 visible = false
 metadata/uw_post_import = {
@@ -1653,12 +1653,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_39_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=348881607]
+[node name="Sidewalk_Curb_39_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=220117053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_40" type="Node3D" parent="Streets" unique_id=943523990 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_40" type="Node3D" parent="Streets" unique_id=2115136215 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 10)
 visible = false
 metadata/uw_post_import = {
@@ -1670,12 +1670,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_40_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=854069362]
+[node name="Sidewalk_Curb_40_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1965338462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 10)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_41" type="Node3D" parent="Streets" unique_id=896512100 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_41" type="Node3D" parent="Streets" unique_id=459815796 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 20)
 visible = false
 metadata/uw_post_import = {
@@ -1687,12 +1687,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_41_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1517246618]
+[node name="Sidewalk_Curb_41_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1109137880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_42" type="Node3D" parent="Streets" unique_id=1954687116 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_42" type="Node3D" parent="Streets" unique_id=873772520 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 20)
 visible = false
 metadata/uw_post_import = {
@@ -1704,12 +1704,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_42_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1944522907]
+[node name="Sidewalk_Curb_42_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=693616015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_43" type="Node3D" parent="Streets" unique_id=1242127774 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_43" type="Node3D" parent="Streets" unique_id=1525092434 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 20)
 visible = false
 metadata/uw_post_import = {
@@ -1721,12 +1721,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_43_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1715107666]
+[node name="Sidewalk_Curb_43_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=540934785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_44" type="Node3D" parent="Streets" unique_id=516527604 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_44" type="Node3D" parent="Streets" unique_id=1538516782 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 20)
 visible = false
 metadata/uw_post_import = {
@@ -1738,12 +1738,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_44_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=792599323]
+[node name="Sidewalk_Curb_44_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=558373529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 20)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_45" type="Node3D" parent="Streets" unique_id=1896898697 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_45" type="Node3D" parent="Streets" unique_id=451800886 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 30)
 visible = false
 metadata/uw_post_import = {
@@ -1755,12 +1755,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_45_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2112501088]
+[node name="Sidewalk_Curb_45_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=428041199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_46" type="Node3D" parent="Streets" unique_id=827820364 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_46" type="Node3D" parent="Streets" unique_id=1045926904 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 30)
 visible = false
 metadata/uw_post_import = {
@@ -1772,12 +1772,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_46_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=182359504]
+[node name="Sidewalk_Curb_46_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=983212995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_47" type="Node3D" parent="Streets" unique_id=1261930280 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_47" type="Node3D" parent="Streets" unique_id=1998919368 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 30)
 visible = false
 metadata/uw_post_import = {
@@ -1789,12 +1789,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_47_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1517880484]
+[node name="Sidewalk_Curb_47_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1592799043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_48" type="Node3D" parent="Streets" unique_id=985373030 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_48" type="Node3D" parent="Streets" unique_id=2133804012 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 30)
 visible = false
 metadata/uw_post_import = {
@@ -1806,12 +1806,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_48_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1976649390]
+[node name="Sidewalk_Curb_48_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=86938328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 30)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_49" type="Node3D" parent="Streets" unique_id=503979939 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_49" type="Node3D" parent="Streets" unique_id=2059915079 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 40)
 visible = false
 metadata/uw_post_import = {
@@ -1823,12 +1823,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_49_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2058738639]
+[node name="Sidewalk_Curb_49_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1792097709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_50" type="Node3D" parent="Streets" unique_id=1438753348 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_50" type="Node3D" parent="Streets" unique_id=952611295 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 40)
 visible = false
 metadata/uw_post_import = {
@@ -1840,12 +1840,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_50_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2764387]
+[node name="Sidewalk_Curb_50_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2103755015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_51" type="Node3D" parent="Streets" unique_id=690465369 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_51" type="Node3D" parent="Streets" unique_id=1192569139 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 40)
 visible = false
 metadata/uw_post_import = {
@@ -1857,12 +1857,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_51_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=322699036]
+[node name="Sidewalk_Curb_51_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=445271420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_52" type="Node3D" parent="Streets" unique_id=953516570 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_52" type="Node3D" parent="Streets" unique_id=2134661283 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 40)
 visible = false
 metadata/uw_post_import = {
@@ -1874,12 +1874,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_52_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=337751305]
+[node name="Sidewalk_Curb_52_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=306265738]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 40)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_53" type="Node3D" parent="Streets" unique_id=933682883 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_53" type="Node3D" parent="Streets" unique_id=99454682 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 50)
 visible = false
 metadata/uw_post_import = {
@@ -1891,12 +1891,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_53_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=833059605]
+[node name="Sidewalk_Curb_53_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=914228330]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_54" type="Node3D" parent="Streets" unique_id=44709391 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_54" type="Node3D" parent="Streets" unique_id=31083411 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 50)
 visible = false
 metadata/uw_post_import = {
@@ -1908,12 +1908,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_54_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=720112276]
+[node name="Sidewalk_Curb_54_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1334323174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_55" type="Node3D" parent="Streets" unique_id=1156057604 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_55" type="Node3D" parent="Streets" unique_id=1014986378 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 50)
 visible = false
 metadata/uw_post_import = {
@@ -1925,12 +1925,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_55_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1846234713]
+[node name="Sidewalk_Curb_55_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=271376067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_56" type="Node3D" parent="Streets" unique_id=909263279 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_56" type="Node3D" parent="Streets" unique_id=990878005 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 50)
 visible = false
 metadata/uw_post_import = {
@@ -1942,12 +1942,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_56_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=709254021]
+[node name="Sidewalk_Curb_56_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2140850973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 50)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_57" type="Node3D" parent="Streets" unique_id=1793433505 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_57" type="Node3D" parent="Streets" unique_id=44596840 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 60)
 visible = false
 metadata/uw_post_import = {
@@ -1959,12 +1959,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_57_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1445091058]
+[node name="Sidewalk_Curb_57_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1707708312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_58" type="Node3D" parent="Streets" unique_id=737544306 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_58" type="Node3D" parent="Streets" unique_id=1130227942 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 60)
 visible = false
 metadata/uw_post_import = {
@@ -1976,12 +1976,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_58_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=307100416]
+[node name="Sidewalk_Curb_58_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=559522742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_59" type="Node3D" parent="Streets" unique_id=1336386 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_59" type="Node3D" parent="Streets" unique_id=192180989 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 60)
 visible = false
 metadata/uw_post_import = {
@@ -1993,12 +1993,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_59_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=30053279]
+[node name="Sidewalk_Curb_59_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=310070794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_60" type="Node3D" parent="Streets" unique_id=1699770526 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_60" type="Node3D" parent="Streets" unique_id=264178127 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 60)
 visible = false
 metadata/uw_post_import = {
@@ -2010,12 +2010,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_60_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=40413005]
+[node name="Sidewalk_Curb_60_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2064577446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 60)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_61" type="Node3D" parent="Streets" unique_id=473218158 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_61" type="Node3D" parent="Streets" unique_id=1375104765 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 70)
 visible = false
 metadata/uw_post_import = {
@@ -2027,12 +2027,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_61_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=863752509]
+[node name="Sidewalk_Curb_61_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=430711545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_62" type="Node3D" parent="Streets" unique_id=1436314054 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_62" type="Node3D" parent="Streets" unique_id=441500142 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 70)
 visible = false
 metadata/uw_post_import = {
@@ -2044,12 +2044,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_62_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1887089120]
+[node name="Sidewalk_Curb_62_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=829478521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_63" type="Node3D" parent="Streets" unique_id=183245311 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_63" type="Node3D" parent="Streets" unique_id=433626104 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 70)
 visible = false
 metadata/uw_post_import = {
@@ -2061,12 +2061,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_63_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=891664774]
+[node name="Sidewalk_Curb_63_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=175502574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_64" type="Node3D" parent="Streets" unique_id=1704027606 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_64" type="Node3D" parent="Streets" unique_id=1290533528 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 70)
 visible = false
 metadata/uw_post_import = {
@@ -2078,12 +2078,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_64_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1457605171]
+[node name="Sidewalk_Curb_64_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=383537931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 70)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_65" type="Node3D" parent="Streets" unique_id=971727010 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_65" type="Node3D" parent="Streets" unique_id=1428858300 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 80)
 visible = false
 metadata/uw_post_import = {
@@ -2095,12 +2095,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_65_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=738393295]
+[node name="Sidewalk_Curb_65_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2020838020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_66" type="Node3D" parent="Streets" unique_id=80527841 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_66" type="Node3D" parent="Streets" unique_id=345443305 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 80)
 visible = false
 metadata/uw_post_import = {
@@ -2112,12 +2112,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_66_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=831027700]
+[node name="Sidewalk_Curb_66_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=605307933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_67" type="Node3D" parent="Streets" unique_id=780190138 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_67" type="Node3D" parent="Streets" unique_id=50970598 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 80)
 visible = false
 metadata/uw_post_import = {
@@ -2129,12 +2129,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_67_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=371899110]
+[node name="Sidewalk_Curb_67_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=359793175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_68" type="Node3D" parent="Streets" unique_id=1876842853 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_68" type="Node3D" parent="Streets" unique_id=945648496 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 80)
 visible = false
 metadata/uw_post_import = {
@@ -2146,48 +2146,48 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_68_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=271911848]
+[node name="Sidewalk_Curb_68_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1713033866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 80)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Kerb_Line_-18_9" type="MeshInstance3D" parent="Streets" unique_id=1706305962]
+[node name="Kerb_Line_-18_9" type="MeshInstance3D" parent="Streets" unique_id=760122169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.91, 0.16, 0)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_6xu21")
 
-[node name="Kerb_Line_-29_1" type="MeshInstance3D" parent="Streets" unique_id=807066240]
+[node name="Kerb_Line_-29_1" type="MeshInstance3D" parent="Streets" unique_id=1204145394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.09, 0.16, 0)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_asm4w")
 
-[node name="Kerb_Line_+18_9" type="MeshInstance3D" parent="Streets" unique_id=589142580]
+[node name="Kerb_Line_+18_9" type="MeshInstance3D" parent="Streets" unique_id=1755902374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.91, 0.16, 0)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_daqkl")
 
-[node name="Kerb_Line_+29_1" type="MeshInstance3D" parent="Streets" unique_id=518122777]
+[node name="Kerb_Line_+29_1" type="MeshInstance3D" parent="Streets" unique_id=238840760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.09, 0.16, 0)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gv58k")
 
-[node name="Kerb_Line_z-82_1" type="MeshInstance3D" parent="Streets" unique_id=1532231252]
+[node name="Kerb_Line_z-82_1" type="MeshInstance3D" parent="Streets" unique_id=72581829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -82.09)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mtaq8")
 
-[node name="Kerb_Line_z+82_1" type="MeshInstance3D" parent="Streets" unique_id=1329794723]
+[node name="Kerb_Line_z+82_1" type="MeshInstance3D" parent="Streets" unique_id=550124671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 82.09)
 material_override = SubResource("StandardMaterial3D_vu4nj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_eib7i")
 
-[node name="Sidewalk_Curb_69" type="Node3D" parent="Streets" unique_id=1432200047 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_69" type="Node3D" parent="Streets" unique_id=676275280 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2199,12 +2199,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_69_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=546080552]
+[node name="Sidewalk_Curb_69_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=76162317]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_70" type="Node3D" parent="Streets" unique_id=1144312078 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_70" type="Node3D" parent="Streets" unique_id=1157128444 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2216,12 +2216,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_70_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=914740352]
+[node name="Sidewalk_Curb_70_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1004143356]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_71" type="Node3D" parent="Streets" unique_id=712529127 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_71" type="Node3D" parent="Streets" unique_id=833968800 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2233,12 +2233,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_71_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=789325750]
+[node name="Sidewalk_Curb_71_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1915649497]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_72" type="Node3D" parent="Streets" unique_id=1808706985 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_72" type="Node3D" parent="Streets" unique_id=2120532899 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2250,12 +2250,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_72_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1029541901]
+[node name="Sidewalk_Curb_72_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1338143433]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -23, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_73" type="Node3D" parent="Streets" unique_id=21026620 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_73" type="Node3D" parent="Streets" unique_id=1022749445 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2267,12 +2267,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_73_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=930547357]
+[node name="Sidewalk_Curb_73_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1102608509]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_74" type="Node3D" parent="Streets" unique_id=244830348 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_74" type="Node3D" parent="Streets" unique_id=1816006613 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2284,12 +2284,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_74_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1245785131]
+[node name="Sidewalk_Curb_74_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1155175887]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_75" type="Node3D" parent="Streets" unique_id=1667191945 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_75" type="Node3D" parent="Streets" unique_id=972011797 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2301,12 +2301,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_75_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1793442065]
+[node name="Sidewalk_Curb_75_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1220502487]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_76" type="Node3D" parent="Streets" unique_id=1981932816 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_76" type="Node3D" parent="Streets" unique_id=630304486 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2318,12 +2318,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_76_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1273975507]
+[node name="Sidewalk_Curb_76_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1689693732]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_77" type="Node3D" parent="Streets" unique_id=1943205245 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_77" type="Node3D" parent="Streets" unique_id=890589333 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2335,12 +2335,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_77_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=790303359]
+[node name="Sidewalk_Curb_77_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2099596474]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_78" type="Node3D" parent="Streets" unique_id=395875755 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_78" type="Node3D" parent="Streets" unique_id=743295500 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2352,12 +2352,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_78_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1833149656]
+[node name="Sidewalk_Curb_78_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=756553350]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_79" type="Node3D" parent="Streets" unique_id=1080784969 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_79" type="Node3D" parent="Streets" unique_id=2107532931 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2369,12 +2369,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_79_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=972137987]
+[node name="Sidewalk_Curb_79_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1719217917]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_80" type="Node3D" parent="Streets" unique_id=1070332970 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_80" type="Node3D" parent="Streets" unique_id=1613431735 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2386,12 +2386,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_80_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=2117662250]
+[node name="Sidewalk_Curb_80_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=939655330]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_81" type="Node3D" parent="Streets" unique_id=1562307600 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_81" type="Node3D" parent="Streets" unique_id=846712275 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27, 0, -84)
 visible = false
 metadata/uw_post_import = {
@@ -2403,12 +2403,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_81_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=975569738]
+[node name="Sidewalk_Curb_81_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=202936118]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27, 0, -84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Sidewalk_Curb_82" type="Node3D" parent="Streets" unique_id=2046432988 instance=ExtResource("5_jrjbl")]
+[node name="Sidewalk_Curb_82" type="Node3D" parent="Streets" unique_id=471067448 instance=ExtResource("5_jrjbl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27, 0, 84)
 visible = false
 metadata/uw_post_import = {
@@ -2420,12 +2420,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sidewalk_Curb_82_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=309466792]
+[node name="Sidewalk_Curb_82_SM_LA_Sidewalk_Curb" type="MeshInstance3D" parent="Streets" unique_id=1584797713]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27, 0, 84)
 mesh = SubResource("ArrayMesh_6jdfj")
 surface_material_override/0 = SubResource("StandardMaterial3D_htrpx")
 
-[node name="Road_Straight_25" type="Node3D" parent="Streets" unique_id=657483661 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_25" type="Node3D" parent="Streets" unique_id=1114539893 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, 79)
 visible = false
 metadata/uw_post_import = {
@@ -2437,12 +2437,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_25_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=294271341]
+[node name="Road_Straight_25_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=862859964]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, 79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_26" type="Node3D" parent="Streets" unique_id=253920403 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_26" type="Node3D" parent="Streets" unique_id=1272905400 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -2454,12 +2454,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_26_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1871696709]
+[node name="Road_Straight_26_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1390944267]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_27" type="Node3D" parent="Streets" unique_id=1157252957 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_27" type="Node3D" parent="Streets" unique_id=427186983 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14, 0, 79)
 visible = false
 metadata/uw_post_import = {
@@ -2471,12 +2471,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_27_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1758905255]
+[node name="Road_Straight_27_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1128215780]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14, 0, 79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_28" type="Node3D" parent="Streets" unique_id=343911853 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_28" type="Node3D" parent="Streets" unique_id=1262664219 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -2488,12 +2488,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_28_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=150080460]
+[node name="Road_Straight_28_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=659650010]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_29" type="Node3D" parent="Streets" unique_id=1715671832 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_29" type="Node3D" parent="Streets" unique_id=754268280 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 79)
 visible = false
 metadata/uw_post_import = {
@@ -2505,12 +2505,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_29_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=409889725]
+[node name="Road_Straight_29_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1007754460]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_30" type="Node3D" parent="Streets" unique_id=1522062644 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_30" type="Node3D" parent="Streets" unique_id=2049552108 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -2522,12 +2522,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_30_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1076356381]
+[node name="Road_Straight_30_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=426857267]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_31" type="Node3D" parent="Streets" unique_id=649436704 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_31" type="Node3D" parent="Streets" unique_id=2022764830 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14, 0, 79)
 visible = false
 metadata/uw_post_import = {
@@ -2539,12 +2539,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_31_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=405222585]
+[node name="Road_Straight_31_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=192101051]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14, 0, 79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_32" type="Node3D" parent="Streets" unique_id=1429693844 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_32" type="Node3D" parent="Streets" unique_id=768162326 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -2556,12 +2556,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_32_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=574491068]
+[node name="Road_Straight_32_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1011624059]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_33" type="Node3D" parent="Streets" unique_id=1339521353 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_33" type="Node3D" parent="Streets" unique_id=1666693174 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28, 0, 79)
 visible = false
 metadata/uw_post_import = {
@@ -2573,12 +2573,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_33_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=256322857]
+[node name="Road_Straight_33_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1964146519]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28, 0, 79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_34" type="Node3D" parent="Streets" unique_id=1620282256 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_34" type="Node3D" parent="Streets" unique_id=921730839 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28, 0, -79)
 visible = false
 metadata/uw_post_import = {
@@ -2590,12 +2590,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_34_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1714020306]
+[node name="Road_Straight_34_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1121139365]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28, 0, -79)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_4rnm4")
 
-[node name="Road_Straight_35" type="Node3D" parent="Streets" unique_id=1012054886 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_35" type="Node3D" parent="Streets" unique_id=341437730 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -42, 0, -4)
 visible = false
 metadata/uw_post_import = {
@@ -2607,12 +2607,12 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_35_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1405414845]
+[node name="Road_Straight_35_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=34565000]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -42, 0, -4)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_y4nu1")
 
-[node name="Road_Straight_36" type="Node3D" parent="Streets" unique_id=1285042018 instance=ExtResource("1_pceqa")]
+[node name="Road_Straight_36" type="Node3D" parent="Streets" unique_id=1662133011 instance=ExtResource("1_pceqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -42, 0, 4)
 visible = false
 metadata/uw_post_import = {
@@ -2624,16 +2624,16 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Road_Straight_36_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1890608544]
+[node name="Road_Straight_36_SM_LA_Road_Straight" type="MeshInstance3D" parent="Streets" unique_id=1100593074]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -42, 0, 4)
 mesh = SubResource("ArrayMesh_onkqk")
 surface_material_override/0 = SubResource("StandardMaterial3D_go527")
 
-[node name="BlockBuildings" type="Node3D" parent="." unique_id=555704612]
+[node name="BlockBuildings" type="Node3D" parent="." unique_id=2069146038]
 
-[node name="Bldg_Shop_01_Block" type="Node3D" parent="BlockBuildings" unique_id=69504694]
+[node name="Bldg_Shop_01_Block" type="Node3D" parent="BlockBuildings" unique_id=568824156]
 
-[node name="Bldg_LiquorStore_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_01_Block" unique_id=961497285 instance=ExtResource("9_j6ncm")]
+[node name="Bldg_LiquorStore_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_01_Block" unique_id=517626372 instance=ExtResource("9_j6ncm")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -39.03, 0, -60)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2644,9 +2644,9 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Bldg_Shop_02_Block" type="Node3D" parent="BlockBuildings" unique_id=1027369863]
+[node name="Bldg_Shop_02_Block" type="Node3D" parent="BlockBuildings" unique_id=1694394927]
 
-[node name="Bldg_OfficeDowntown_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_02_Block" unique_id=786895506 instance=ExtResource("10_av7h0")]
+[node name="Bldg_OfficeDowntown_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_02_Block" unique_id=354618354 instance=ExtResource("10_av7h0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -43.12, 0, -38)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2657,9 +2657,9 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Bldg_Shop_03_Block" type="Node3D" parent="BlockBuildings" unique_id=1358410207]
+[node name="Bldg_Shop_03_Block" type="Node3D" parent="BlockBuildings" unique_id=2086565564]
 
-[node name="Bldg_ShopStucco_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_03_Block" unique_id=1182944731 instance=ExtResource("11_nft0b")]
+[node name="Bldg_ShopStucco_01" type="Node3D" parent="BlockBuildings/Bldg_Shop_03_Block" unique_id=1064472140 instance=ExtResource("11_nft0b")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -38.15, 0, 20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2670,9 +2670,9 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Bldg_Apartment_A_Block" type="Node3D" parent="BlockBuildings" unique_id=806298408]
+[node name="Bldg_Apartment_A_Block" type="Node3D" parent="BlockBuildings" unique_id=1800913993]
 
-[node name="Bldg_Apartment4F_01" type="Node3D" parent="BlockBuildings/Bldg_Apartment_A_Block" unique_id=1341545160 instance=ExtResource("12_ndhgl")]
+[node name="Bldg_Apartment4F_01" type="Node3D" parent="BlockBuildings/Bldg_Apartment_A_Block" unique_id=653782000 instance=ExtResource("12_ndhgl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -41.18, 0, 52)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2683,57 +2683,57 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Bldg_Industrial_01_Block" type="Node3D" parent="BlockBuildings" unique_id=620492631]
+[node name="Bldg_Industrial_01_Block" type="Node3D" parent="BlockBuildings" unique_id=671790061]
 
-[node name="Bldg_Industrial_01_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Industrial_01_Block" unique_id=699651983]
+[node name="Bldg_Industrial_01_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Industrial_01_Block" unique_id=662522484]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 38, 0, -50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Industrial_01_Block/Bldg_Industrial_01_01" unique_id=2050834949]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Industrial_01_Block/Bldg_Industrial_01_01" unique_id=316551398]
 material_override = SubResource("StandardMaterial3D_1is5h")
 mesh = SubResource("BoxMesh_x01uo")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Industrial_01_Block/Bldg_Industrial_01_01" unique_id=1647041270]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Industrial_01_Block/Bldg_Industrial_01_01" unique_id=1102969846]
 shape = SubResource("BoxShape3D_nqdix")
 
-[node name="Bldg_Warehouse_Block" type="Node3D" parent="BlockBuildings" unique_id=1181033016]
+[node name="Bldg_Warehouse_Block" type="Node3D" parent="BlockBuildings" unique_id=1973743823]
 
-[node name="Bldg_Warehouse_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Warehouse_Block" unique_id=202912168]
+[node name="Bldg_Warehouse_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Warehouse_Block" unique_id=1824481896]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 38, 0, 78)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Warehouse_Block/Bldg_Warehouse_01" unique_id=1822755798]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Warehouse_Block/Bldg_Warehouse_01" unique_id=185983727]
 material_override = SubResource("StandardMaterial3D_1is5h")
 mesh = SubResource("BoxMesh_oy7s2")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Warehouse_Block/Bldg_Warehouse_01" unique_id=396962784]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Warehouse_Block/Bldg_Warehouse_01" unique_id=901411298]
 shape = SubResource("BoxShape3D_oj55o")
 
-[node name="Bldg_Shop_04_Block" type="Node3D" parent="BlockBuildings" unique_id=130166118]
+[node name="Bldg_Shop_04_Block" type="Node3D" parent="BlockBuildings" unique_id=1226217734]
 
-[node name="Bldg_Shop_04_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Shop_04_Block" unique_id=732786869]
+[node name="Bldg_Shop_04_01" type="StaticBody3D" parent="BlockBuildings/Bldg_Shop_04_Block" unique_id=1605304598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Shop_04_Block/Bldg_Shop_04_01" unique_id=884841163]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Bldg_Shop_04_Block/Bldg_Shop_04_01" unique_id=1264344059]
 material_override = SubResource("StandardMaterial3D_6ytp7")
 mesh = SubResource("BoxMesh_uksex")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Shop_04_Block/Bldg_Shop_04_01" unique_id=542711534]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Bldg_Shop_04_Block/Bldg_Shop_04_01" unique_id=1512713197]
 shape = SubResource("BoxShape3D_6o0yb")
 
-[node name="Warehouse_Door" type="StaticBody3D" parent="BlockBuildings" unique_id=764010049]
+[node name="Warehouse_Door" type="StaticBody3D" parent="BlockBuildings" unique_id=335140447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.85, 2.1, 78)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Warehouse_Door" unique_id=912271967]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Warehouse_Door" unique_id=748590648]
 material_override = SubResource("StandardMaterial3D_jneqb")
 mesh = SubResource("BoxMesh_gw8t7")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Warehouse_Door" unique_id=688931151]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Warehouse_Door" unique_id=315470140]
 shape = SubResource("BoxShape3D_dor4m")
 
-[node name="Bldg_GarageM01" type="Node3D" parent="BlockBuildings" unique_id=198505540 instance=ExtResource("13_6drup")]
+[node name="Bldg_GarageM01" type="Node3D" parent="BlockBuildings" unique_id=1771429014 instance=ExtResource("13_6drup")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 38, 0, 6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2744,220 +2744,220 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Garage_Floor" type="StaticBody3D" parent="BlockBuildings" unique_id=136890111]
+[node name="Garage_Floor" type="StaticBody3D" parent="BlockBuildings" unique_id=1563891053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -0.1, 6)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Floor" unique_id=2048635005]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Floor" unique_id=1639222575]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_r1oyp")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Floor" unique_id=1754625672]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Floor" unique_id=136770095]
 shape = SubResource("BoxShape3D_b8dn2")
 
-[node name="Garage_Wall_N" type="StaticBody3D" parent="BlockBuildings" unique_id=344835132]
+[node name="Garage_Wall_N" type="StaticBody3D" parent="BlockBuildings" unique_id=1604922893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.3, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N" unique_id=1704530129]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N" unique_id=1814949387]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_ef61p")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N" unique_id=44183123]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N" unique_id=2128771158]
 shape = SubResource("BoxShape3D_oduas")
 
-[node name="Garage_Wall_S" type="StaticBody3D" parent="BlockBuildings" unique_id=212581276]
+[node name="Garage_Wall_S" type="StaticBody3D" parent="BlockBuildings" unique_id=1531502915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.3, 2)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_S" unique_id=1825081045]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_S" unique_id=1419172739]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_ed2bl")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_S" unique_id=1452284095]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_S" unique_id=1426298413]
 shape = SubResource("BoxShape3D_j208u")
 
-[node name="Garage_Wall_E" type="StaticBody3D" parent="BlockBuildings" unique_id=1191999304]
+[node name="Garage_Wall_E" type="StaticBody3D" parent="BlockBuildings" unique_id=1734191638]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 2.3, 6)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_E" unique_id=1128549919]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_E" unique_id=926835479]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_l85mo")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_E" unique_id=1874592131]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_E" unique_id=1514234981]
 shape = SubResource("BoxShape3D_04bfc")
 
-[node name="Garage_Wall_W_N" type="StaticBody3D" parent="BlockBuildings" unique_id=2105698761]
+[node name="Garage_Wall_W_N" type="StaticBody3D" parent="BlockBuildings" unique_id=414375789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 2.3, 8.75)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_N" unique_id=401068481]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_N" unique_id=1571288502]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_66xjr")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_N" unique_id=1000083055]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_N" unique_id=892198631]
 shape = SubResource("BoxShape3D_5buaj")
 
-[node name="Garage_Wall_W_S" type="StaticBody3D" parent="BlockBuildings" unique_id=1845295166]
+[node name="Garage_Wall_W_S" type="StaticBody3D" parent="BlockBuildings" unique_id=1677145162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 2.3, 3.25)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_S" unique_id=1555055360]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_S" unique_id=1753668389]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_2764j")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_S" unique_id=1033050111]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_S" unique_id=190944401]
 shape = SubResource("BoxShape3D_tgi0e")
 
-[node name="Garage_Wall_W_Lintel" type="StaticBody3D" parent="BlockBuildings" unique_id=1100421629]
+[node name="Garage_Wall_W_Lintel" type="StaticBody3D" parent="BlockBuildings" unique_id=286364992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 3.8, 6)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_Lintel" unique_id=773682503]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_W_Lintel" unique_id=542925662]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_1rnv5")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_Lintel" unique_id=1918833833]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_W_Lintel" unique_id=20761447]
 shape = SubResource("BoxShape3D_uil1b")
 
-[node name="Garage_Wall_N_W" type="StaticBody3D" parent="BlockBuildings" unique_id=1798655306]
+[node name="Garage_Wall_N_W" type="StaticBody3D" parent="BlockBuildings" unique_id=904631765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.3, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_W" unique_id=791638245]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_W" unique_id=870309806]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_8gfgp")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_W" unique_id=806818559]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_W" unique_id=179379634]
 shape = SubResource("BoxShape3D_1da6k")
 
-[node name="Garage_Wall_N_E" type="StaticBody3D" parent="BlockBuildings" unique_id=1894028952]
+[node name="Garage_Wall_N_E" type="StaticBody3D" parent="BlockBuildings" unique_id=1431685257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 2.3, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_E" unique_id=1304947811]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_E" unique_id=1666640855]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_3n50x")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_E" unique_id=880354671]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_E" unique_id=300924313]
 shape = SubResource("BoxShape3D_y2akd")
 
-[node name="Garage_Wall_N_Lintel" type="StaticBody3D" parent="BlockBuildings" unique_id=1512035457]
+[node name="Garage_Wall_N_Lintel" type="StaticBody3D" parent="BlockBuildings" unique_id=751189367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 3.4, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_Lintel" unique_id=773784984]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Wall_N_Lintel" unique_id=1279831984]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_xt7m4")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_Lintel" unique_id=418334419]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Wall_N_Lintel" unique_id=1877071372]
 shape = SubResource("BoxShape3D_6glpd")
 
-[node name="Garage_Bench" type="StaticBody3D" parent="BlockBuildings" unique_id=973345992]
+[node name="Garage_Bench" type="StaticBody3D" parent="BlockBuildings" unique_id=677826680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0.48, 8.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Bench" unique_id=495104723]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Bench" unique_id=118639908]
 material_override = SubResource("StandardMaterial3D_2vb4y")
 mesh = SubResource("BoxMesh_rty8x")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Bench" unique_id=955587409]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Bench" unique_id=1782897224]
 shape = SubResource("BoxShape3D_as4n2")
 
-[node name="Garage_WreckCar" type="StaticBody3D" parent="BlockBuildings" unique_id=1415330270]
+[node name="Garage_WreckCar" type="StaticBody3D" parent="BlockBuildings" unique_id=1012884092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0.55, 4)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_WreckCar" unique_id=657903052]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_WreckCar" unique_id=870808849]
 material_override = SubResource("StandardMaterial3D_rtgug")
 mesh = SubResource("BoxMesh_4m2qo")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_WreckCar" unique_id=535555255]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_WreckCar" unique_id=581857971]
 shape = SubResource("BoxShape3D_gesr7")
 
-[node name="Garage_Crate_A" type="StaticBody3D" parent="BlockBuildings" unique_id=370806666]
+[node name="Garage_Crate_A" type="StaticBody3D" parent="BlockBuildings" unique_id=701646405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0.6, 5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Crate_A" unique_id=1622196145]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Crate_A" unique_id=1136915239]
 material_override = SubResource("StandardMaterial3D_ke1dm")
 mesh = SubResource("BoxMesh_7wxse")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Crate_A" unique_id=314334013]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Crate_A" unique_id=121167229]
 shape = SubResource("BoxShape3D_4dc8j")
 
-[node name="Garage_Crate_B" type="StaticBody3D" parent="BlockBuildings" unique_id=490941415]
+[node name="Garage_Crate_B" type="StaticBody3D" parent="BlockBuildings" unique_id=1002967074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 1.7, 5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Crate_B" unique_id=1849143574]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Crate_B" unique_id=819058422]
 material_override = SubResource("StandardMaterial3D_fi5ml")
 mesh = SubResource("BoxMesh_dbayu")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Crate_B" unique_id=387636478]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Crate_B" unique_id=1826996571]
 shape = SubResource("BoxShape3D_qikp6")
 
-[node name="Garage_Pillar_N" type="StaticBody3D" parent="BlockBuildings" unique_id=911463545]
+[node name="Garage_Pillar_N" type="StaticBody3D" parent="BlockBuildings" unique_id=892613461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.3, 9.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Pillar_N" unique_id=2031507685]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Pillar_N" unique_id=1319036876]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_pd4x7")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Pillar_N" unique_id=157169952]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Pillar_N" unique_id=2104381612]
 shape = SubResource("BoxShape3D_ow2yp")
 
-[node name="Garage_Pillar_S" type="StaticBody3D" parent="BlockBuildings" unique_id=118657362]
+[node name="Garage_Pillar_S" type="StaticBody3D" parent="BlockBuildings" unique_id=280435604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 2.3, 4.5)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Pillar_S" unique_id=403770399]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Garage_Pillar_S" unique_id=34595643]
 material_override = SubResource("StandardMaterial3D_rwi3r")
 mesh = SubResource("BoxMesh_u6uxj")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Pillar_S" unique_id=2021567625]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Garage_Pillar_S" unique_id=1050873561]
 shape = SubResource("BoxShape3D_wpo1k")
 
-[node name="Forecourt_Dumpster" type="StaticBody3D" parent="BlockBuildings" unique_id=1891563508]
+[node name="Forecourt_Dumpster" type="StaticBody3D" parent="BlockBuildings" unique_id=2133768349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.65, -2)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Forecourt_Dumpster" unique_id=1044744440]
+[node name="Mesh" type="MeshInstance3D" parent="BlockBuildings/Forecourt_Dumpster" unique_id=1160311735]
 material_override = SubResource("StandardMaterial3D_1w8bc")
 mesh = SubResource("BoxMesh_g8d33")
 
-[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Forecourt_Dumpster" unique_id=200935802]
+[node name="Collision" type="CollisionShape3D" parent="BlockBuildings/Forecourt_Dumpster" unique_id=1542300112]
 shape = SubResource("BoxShape3D_fdybu")
 
-[node name="Cover_Garage_Car_L" type="Marker3D" parent="BlockBuildings" unique_id=2105944076]
+[node name="Cover_Garage_Car_L" type="Marker3D" parent="BlockBuildings" unique_id=940592747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.55, 0.16, 4)
 script = ExtResource("14_rrvjv")
 
-[node name="Cover_Garage_Crate_A" type="Marker3D" parent="BlockBuildings" unique_id=1025424492]
+[node name="Cover_Garage_Crate_A" type="Marker3D" parent="BlockBuildings" unique_id=1143662473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0.16, 3.55)
 script = ExtResource("14_rrvjv")
 
-[node name="Cover_Garage_Bench" type="Marker3D" parent="BlockBuildings" unique_id=1550284637]
+[node name="Cover_Garage_Bench" type="Marker3D" parent="BlockBuildings" unique_id=850750073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0.16, 7.5)
 script = ExtResource("14_rrvjv")
 
-[node name="Cover_Garage_Pillar_N" type="Marker3D" parent="BlockBuildings" unique_id=1062969830]
+[node name="Cover_Garage_Pillar_N" type="Marker3D" parent="BlockBuildings" unique_id=1943440422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 0.16, 9.2)
 script = ExtResource("14_rrvjv")
 
-[node name="Cover_Garage_Pillar_S" type="Marker3D" parent="BlockBuildings" unique_id=454601780]
+[node name="Cover_Garage_Pillar_S" type="Marker3D" parent="BlockBuildings" unique_id=155815022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.16, 3.7)
 script = ExtResource("14_rrvjv")
 
-[node name="Cover_Forecourt_Dumpster" type="Marker3D" parent="BlockBuildings" unique_id=216730431]
+[node name="Cover_Forecourt_Dumpster" type="Marker3D" parent="BlockBuildings" unique_id=686882168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.16, -0.8)
 script = ExtResource("14_rrvjv")
 
-[node name="Props" type="Node3D" parent="." unique_id=865089323]
+[node name="Props" type="Node3D" parent="." unique_id=1393836084]
 
-[node name="Streetlight_01" type="Node3D" parent="Props" unique_id=1892563584 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_01" type="Node3D" parent="Props" unique_id=282704102 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, -70)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2968,7 +2968,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_01" type="Node3D" parent="Props" unique_id=1867710409 instance=ExtResource("16_po70p")]
+[node name="PalmTree_01" type="Node3D" parent="Props" unique_id=416360794 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, -60)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2979,7 +2979,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_02" type="Node3D" parent="Props" unique_id=755260775 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_02" type="Node3D" parent="Props" unique_id=726576607 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, -50)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2990,7 +2990,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_02" type="Node3D" parent="Props" unique_id=363089836 instance=ExtResource("16_po70p")]
+[node name="PalmTree_02" type="Node3D" parent="Props" unique_id=714424147 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, -40)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3001,7 +3001,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_03" type="Node3D" parent="Props" unique_id=668577913 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_03" type="Node3D" parent="Props" unique_id=1950280197 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, -30)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3012,7 +3012,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_03" type="Node3D" parent="Props" unique_id=1335924761 instance=ExtResource("16_po70p")]
+[node name="PalmTree_03" type="Node3D" parent="Props" unique_id=1598866465 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, -20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3023,7 +3023,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_04" type="Node3D" parent="Props" unique_id=481795392 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_04" type="Node3D" parent="Props" unique_id=546736863 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, -10)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3034,7 +3034,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_04" type="Node3D" parent="Props" unique_id=177958597 instance=ExtResource("16_po70p")]
+[node name="PalmTree_04" type="Node3D" parent="Props" unique_id=1591542276 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, 0)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3045,7 +3045,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_05" type="Node3D" parent="Props" unique_id=1165366874 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_05" type="Node3D" parent="Props" unique_id=2029745037 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, 10)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3056,7 +3056,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_05" type="Node3D" parent="Props" unique_id=1888622806 instance=ExtResource("16_po70p")]
+[node name="PalmTree_05" type="Node3D" parent="Props" unique_id=1108515279 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, 20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3067,7 +3067,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_06" type="Node3D" parent="Props" unique_id=1403714533 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_06" type="Node3D" parent="Props" unique_id=1336037893 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, 30)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3078,7 +3078,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_06" type="Node3D" parent="Props" unique_id=759661270 instance=ExtResource("16_po70p")]
+[node name="PalmTree_06" type="Node3D" parent="Props" unique_id=104261115 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, 40)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3089,7 +3089,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_07" type="Node3D" parent="Props" unique_id=1747617227 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_07" type="Node3D" parent="Props" unique_id=28922225 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, 50)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3100,7 +3100,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_07" type="Node3D" parent="Props" unique_id=674029113 instance=ExtResource("16_po70p")]
+[node name="PalmTree_07" type="Node3D" parent="Props" unique_id=1992941055 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, 60)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3111,7 +3111,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight_08" type="Node3D" parent="Props" unique_id=1704407270 instance=ExtResource("15_ia05j")]
+[node name="Streetlight_08" type="Node3D" parent="Props" unique_id=927393634 instance=ExtResource("15_ia05j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -29.8, 0.16, 70)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3122,7 +3122,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree_08" type="Node3D" parent="Props" unique_id=866659410 instance=ExtResource("16_po70p")]
+[node name="PalmTree_08" type="Node3D" parent="Props" unique_id=1799006340 instance=ExtResource("16_po70p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.16, 80)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3133,25 +3133,25 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Prop_ParkedCar" type="StaticBody3D" parent="Props" unique_id=673908092]
+[node name="Prop_ParkedCar" type="StaticBody3D" parent="Props" unique_id=1901528591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0.77000004, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Prop_ParkedCar" unique_id=1343739092]
+[node name="Mesh" type="MeshInstance3D" parent="Props/Prop_ParkedCar" unique_id=326374589]
 visible = false
 material_override = SubResource("StandardMaterial3D_sqvmx")
 mesh = SubResource("BoxMesh_5hyqy")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Prop_ParkedCar" unique_id=482167264]
+[node name="Collision" type="CollisionShape3D" parent="Props/Prop_ParkedCar" unique_id=600549803]
 shape = SubResource("BoxShape3D_jepqm")
 
-[node name="Visual_VH_Muscle_01" type="Node3D" parent="Props/Prop_ParkedCar" unique_id=1386648221]
+[node name="Visual_VH_Muscle_01" type="Node3D" parent="Props/Prop_ParkedCar" unique_id=172362397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73, 0)
 script = ExtResource("17_aco1l")
 
-[node name="VH_Muscle_012" type="Node3D" parent="Props/Prop_ParkedCar/Visual_VH_Muscle_01" unique_id=938336302 instance=ExtResource("18_kionu")]
+[node name="VH_Muscle_012" type="Node3D" parent="Props/Prop_ParkedCar/Visual_VH_Muscle_01" unique_id=878833725 instance=ExtResource("18_kionu")]
 metadata/uw_post_import = {
-"lod_nodes": 30,
+"lod_nodes": 36,
 "loops_set": 0,
 "manifest": "res://Assets/Vehicles/VH_Muscle_01/VH_Muscle_01.manifest.json",
 "missing_animations": PackedStringArray(),
@@ -3159,25 +3159,25 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Prop" type="StaticBody3D" parent="Props" unique_id=1057343153]
+[node name="Prop" type="StaticBody3D" parent="Props" unique_id=115987730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0.77000004, 34)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Prop" unique_id=180952179]
+[node name="Mesh" type="MeshInstance3D" parent="Props/Prop" unique_id=1891644848]
 visible = false
 material_override = SubResource("StandardMaterial3D_tsgfh")
 mesh = SubResource("BoxMesh_lnqws")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Prop" unique_id=165689104]
+[node name="Collision" type="CollisionShape3D" parent="Props/Prop" unique_id=151065214]
 shape = SubResource("BoxShape3D_biyo7")
 
-[node name="Visual_VH_Taxi_NY_01" type="Node3D" parent="Props/Prop" unique_id=1931434852]
+[node name="Visual_VH_Taxi_NY_01" type="Node3D" parent="Props/Prop" unique_id=744218590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73, 0)
 script = ExtResource("17_aco1l")
 
-[node name="VH_Taxi_NY_012" type="Node3D" parent="Props/Prop/Visual_VH_Taxi_NY_01" unique_id=635713700 instance=ExtResource("19_hntnv")]
+[node name="VH_Taxi_NY_012" type="Node3D" parent="Props/Prop/Visual_VH_Taxi_NY_01" unique_id=607300020 instance=ExtResource("19_hntnv")]
 metadata/uw_post_import = {
-"lod_nodes": 33,
+"lod_nodes": 42,
 "loops_set": 0,
 "manifest": "res://Assets/Vehicles/VH_Taxi_NY_01/VH_Taxi_NY_01.manifest.json",
 "missing_animations": PackedStringArray(),
@@ -3185,25 +3185,25 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Prop2" type="StaticBody3D" parent="Props" unique_id=1017230159]
+[node name="Prop2" type="StaticBody3D" parent="Props" unique_id=1577706362]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19, 0.77000004, -22)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Props/Prop2" unique_id=1477708312]
+[node name="Mesh" type="MeshInstance3D" parent="Props/Prop2" unique_id=112826222]
 visible = false
 material_override = SubResource("StandardMaterial3D_xj3q2")
 mesh = SubResource("BoxMesh_hthmb")
 
-[node name="Collision" type="CollisionShape3D" parent="Props/Prop2" unique_id=400003181]
+[node name="Collision" type="CollisionShape3D" parent="Props/Prop2" unique_id=1251322575]
 shape = SubResource("BoxShape3D_rhrxb")
 
-[node name="Visual_VH_Police_01" type="Node3D" parent="Props/Prop2" unique_id=609482664]
+[node name="Visual_VH_Police_01" type="Node3D" parent="Props/Prop2" unique_id=2070441649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73, 0)
 script = ExtResource("17_aco1l")
 
-[node name="VH_Police_012" type="Node3D" parent="Props/Prop2/Visual_VH_Police_01" unique_id=1800584001 instance=ExtResource("20_klfcr")]
+[node name="VH_Police_012" type="Node3D" parent="Props/Prop2/Visual_VH_Police_01" unique_id=2142795769 instance=ExtResource("20_klfcr")]
 metadata/uw_post_import = {
-"lod_nodes": 36,
+"lod_nodes": 42,
 "loops_set": 0,
 "manifest": "res://Assets/Vehicles/VH_Police_01/VH_Police_01.manifest.json",
 "missing_animations": PackedStringArray(),
@@ -3211,7 +3211,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrafficLight_01" type="Node3D" parent="Props" unique_id=686973015 instance=ExtResource("21_rxchn")]
+[node name="TrafficLight_01" type="Node3D" parent="Props" unique_id=1015238612 instance=ExtResource("21_rxchn")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -17.5, 0.16, 70)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3222,7 +3222,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="StreetSign_01" type="Node3D" parent="Props" unique_id=407419300 instance=ExtResource("22_clxg6")]
+[node name="StreetSign_01" type="Node3D" parent="Props" unique_id=788465413 instance=ExtResource("22_clxg6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.16, 66.8)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3233,7 +3233,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrashCan_01" type="Node3D" parent="Props" unique_id=876236946 instance=ExtResource("23_wp1nx")]
+[node name="TrashCan_01" type="Node3D" parent="Props" unique_id=1857621034 instance=ExtResource("23_wp1nx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.3, 0.16, -66)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3244,7 +3244,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="NewspaperBox_01" type="Node3D" parent="Props" unique_id=1113227410 instance=ExtResource("24_fc0go")]
+[node name="NewspaperBox_01" type="Node3D" parent="Props" unique_id=491104365 instance=ExtResource("24_fc0go")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -32.3, 0.16, -55)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3255,7 +3255,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PhoneBooth_01" type="Node3D" parent="Props" unique_id=1900897724 instance=ExtResource("25_dgws4")]
+[node name="PhoneBooth_01" type="Node3D" parent="Props" unique_id=258139915 instance=ExtResource("25_dgws4")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -32.2, 0.16, -44)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3266,7 +3266,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrashCan_02" type="Node3D" parent="Props" unique_id=1444186969 instance=ExtResource("23_wp1nx")]
+[node name="TrashCan_02" type="Node3D" parent="Props" unique_id=263250085 instance=ExtResource("23_wp1nx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.3, 0.16, -30)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3277,7 +3277,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrashCan_03" type="Node3D" parent="Props" unique_id=1677461408 instance=ExtResource("23_wp1nx")]
+[node name="TrashCan_03" type="Node3D" parent="Props" unique_id=163390674 instance=ExtResource("23_wp1nx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.3, 0.16, 13)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3288,7 +3288,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="NewspaperBox_02" type="Node3D" parent="Props" unique_id=2109288176 instance=ExtResource("24_fc0go")]
+[node name="NewspaperBox_02" type="Node3D" parent="Props" unique_id=128424727 instance=ExtResource("24_fc0go")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -32.3, 0.16, 27)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3299,7 +3299,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrashCan_04" type="Node3D" parent="Props" unique_id=999128067 instance=ExtResource("23_wp1nx")]
+[node name="TrashCan_04" type="Node3D" parent="Props" unique_id=1393308654 instance=ExtResource("23_wp1nx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.3, 0.16, 40)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3310,7 +3310,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Hydrant_01" type="Node3D" parent="Props" unique_id=1658872508 instance=ExtResource("26_wvaaw")]
+[node name="Hydrant_01" type="Node3D" parent="Props" unique_id=1983838572 instance=ExtResource("26_wvaaw")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.7, 0.16, -45)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3321,7 +3321,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Hydrant_02" type="Node3D" parent="Props" unique_id=84391071 instance=ExtResource("26_wvaaw")]
+[node name="Hydrant_02" type="Node3D" parent="Props" unique_id=1879432378 instance=ExtResource("26_wvaaw")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.7, 0.16, 5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3332,7 +3332,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Hydrant_03" type="Node3D" parent="Props" unique_id=1554791834 instance=ExtResource("26_wvaaw")]
+[node name="Hydrant_03" type="Node3D" parent="Props" unique_id=347310742 instance=ExtResource("26_wvaaw")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.7, 0.16, 45)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3343,7 +3343,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="ParkingMeter_01" type="Node3D" parent="Props" unique_id=2070018588 instance=ExtResource("27_yern4")]
+[node name="ParkingMeter_01" type="Node3D" parent="Props" unique_id=1591547017 instance=ExtResource("27_yern4")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18.6, 0.16, -33)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3354,7 +3354,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="ParkingMeter_02" type="Node3D" parent="Props" unique_id=963426209 instance=ExtResource("27_yern4")]
+[node name="ParkingMeter_02" type="Node3D" parent="Props" unique_id=513460400 instance=ExtResource("27_yern4")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18.6, 0.16, -27)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3365,7 +3365,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="ParkingMeter_03" type="Node3D" parent="Props" unique_id=391208693 instance=ExtResource("27_yern4")]
+[node name="ParkingMeter_03" type="Node3D" parent="Props" unique_id=993851803 instance=ExtResource("27_yern4")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18.6, 0.16, 31)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3376,7 +3376,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="ParkingMeter_04" type="Node3D" parent="Props" unique_id=568663993 instance=ExtResource("27_yern4")]
+[node name="ParkingMeter_04" type="Node3D" parent="Props" unique_id=1331885038 instance=ExtResource("27_yern4")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18.6, 0.16, 37)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3387,33 +3387,33 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Prop_CrosswalkStripe_0" type="MeshInstance3D" parent="Props" unique_id=1208987200]
+[node name="Prop_CrosswalkStripe_0" type="MeshInstance3D" parent="Props" unique_id=1741135156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.6, 0.042, 68)
 material_override = SubResource("StandardMaterial3D_eqf25")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hyuhm")
 
-[node name="Prop_CrosswalkStripe_1" type="MeshInstance3D" parent="Props" unique_id=1534343133]
+[node name="Prop_CrosswalkStripe_1" type="MeshInstance3D" parent="Props" unique_id=1900984921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.2, 0.042, 68)
 material_override = SubResource("StandardMaterial3D_p3gj1")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5coag")
 
-[node name="Prop_CrosswalkStripe_2" type="MeshInstance3D" parent="Props" unique_id=433970603]
+[node name="Prop_CrosswalkStripe_2" type="MeshInstance3D" parent="Props" unique_id=630473243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0.042, 68)
 material_override = SubResource("StandardMaterial3D_wq5we")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_6jk0w")
 
-[node name="Prop_CrosswalkStripe_3" type="MeshInstance3D" parent="Props" unique_id=308725317]
+[node name="Prop_CrosswalkStripe_3" type="MeshInstance3D" parent="Props" unique_id=1315813306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 0.042, 68)
 material_override = SubResource("StandardMaterial3D_p8bmn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_bcjus")
 
-[node name="Lighting" type="Node3D" parent="." unique_id=750064062]
+[node name="Lighting" type="Node3D" parent="." unique_id=611363061]
 
-[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=1818620242]
+[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=1980999008]
 transform = Transform3D(-0.34202006, 0.290381, -0.89370084, 0, 0.95105654, 0.309017, 0.9396927, 0.10569002, -0.32528043, 0, 0, 0)
 light_color = Color(1, 0.8, 0.58, 1)
 light_energy = 1.6
@@ -3423,75 +3423,75 @@ shadow_normal_bias = 1.0
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 150.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=858001319]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=102676676]
 environment = ExtResource("28_h02t7")
 script = ExtResource("29_qf5lh")
 
-[node name="GarageLamp_0" type="OmniLight3D" parent="Lighting" unique_id=1577334272]
+[node name="GarageLamp_0" type="OmniLight3D" parent="Lighting" unique_id=402695628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8, 4.1, 4)
 light_color = Color(1, 0.72, 0.36, 1)
 light_energy = 2.6
 omni_range = 11.0
 
-[node name="GarageLamp_1" type="OmniLight3D" parent="Lighting" unique_id=666604356]
+[node name="GarageLamp_1" type="OmniLight3D" parent="Lighting" unique_id=1784685370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 4.1, 8)
 light_color = Color(1, 0.72, 0.36, 1)
 light_energy = 2.6
 omni_range = 11.0
 
-[node name="StreetLamp_E_-70" type="OmniLight3D" parent="Lighting" unique_id=1030918778]
+[node name="StreetLamp_E_-70" type="OmniLight3D" parent="Lighting" unique_id=152987710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.2, -70)
 light_color = Color(1, 0.86, 0.62, 1)
 light_energy = 1.6
 omni_range = 14.0
 
-[node name="StreetLamp_E_+0" type="OmniLight3D" parent="Lighting" unique_id=2070493132]
+[node name="StreetLamp_E_+0" type="OmniLight3D" parent="Lighting" unique_id=1051811972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.2, 0)
 light_color = Color(1, 0.86, 0.62, 1)
 light_energy = 1.6
 omni_range = 14.0
 
-[node name="StreetLamp_E_+70" type="OmniLight3D" parent="Lighting" unique_id=1721833343]
+[node name="StreetLamp_E_+70" type="OmniLight3D" parent="Lighting" unique_id=1417576123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.2, 70)
 light_color = Color(1, 0.86, 0.62, 1)
 light_energy = 1.6
 omni_range = 14.0
 
-[node name="NavRegion_Block" type="NavigationRegion3D" parent="." unique_id=1904818372]
+[node name="NavRegion_Block" type="NavigationRegion3D" parent="." unique_id=672928590]
 navigation_mesh = SubResource("NavigationMesh_g15ry")
 
-[node name="AI" type="Node3D" parent="." unique_id=373843325]
+[node name="AI" type="Node3D" parent="." unique_id=1866667189]
 
-[node name="Spawn_Wave1_A" type="Marker3D" parent="AI" unique_id=1357567551]
+[node name="Spawn_Wave1_A" type="Marker3D" parent="AI" unique_id=341406089]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.16, 22)
 
-[node name="Spawn_Wave1_B" type="Marker3D" parent="AI" unique_id=618844664]
+[node name="Spawn_Wave1_B" type="Marker3D" parent="AI" unique_id=542996677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.16, -6)
 
-[node name="Spawn_Wave1_C" type="Marker3D" parent="AI" unique_id=2011008525]
+[node name="Spawn_Wave1_C" type="Marker3D" parent="AI" unique_id=1846294376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.16, 12)
 
-[node name="Spawn_Wave2_Van" type="Marker3D" parent="AI" unique_id=350275114]
+[node name="Spawn_Wave2_Van" type="Marker3D" parent="AI" unique_id=43342299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.16, -8)
 
-[node name="Spawn_Wave2_Roof" type="Marker3D" parent="AI" unique_id=1033618596]
+[node name="Spawn_Wave2_Roof" type="Marker3D" parent="AI" unique_id=701681239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.6, 5.1099997, 4.5)
 
-[node name="Routes" type="Node3D" parent="AI" unique_id=1365747803]
+[node name="Routes" type="Node3D" parent="AI" unique_id=690170075]
 
-[node name="Route_WestSidewalk" type="Node3D" parent="AI/Routes" unique_id=964522497]
+[node name="Route_WestSidewalk" type="Node3D" parent="AI/Routes" unique_id=1292727795]
 script = ExtResource("30_yj15w")
 
-[node name="P0" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=31348392]
+[node name="P0" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=856225900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0.16, -60)
 
-[node name="P1" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=281015854]
+[node name="P1" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=285941656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0.16, -20)
 
-[node name="P2" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=1441921801]
+[node name="P2" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=1413972187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0.16, 20)
 
-[node name="P3" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=687317676]
+[node name="P3" type="Marker3D" parent="AI/Routes/Route_WestSidewalk" unique_id=1668850198]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0.16, 60)
 
 [node name="Civilian_1" type="CharacterBody3D" parent="AI" unique_id=186352765 instance=ExtResource("31_kibt5")]
@@ -3502,8 +3502,9 @@ floor_snap_length = 0.4
 script = ExtResource("32_5kvn2")
 profile = ExtResource("33_aygfr")
 route_path = NodePath("../Routes/Route_WestSidewalk")
+metadata/uw_audio = true
 
-[node name="Civilian_2" type="CharacterBody3D" parent="AI" unique_id=475110595 instance=ExtResource("31_kibt5")]
+[node name="Civilian_2" type="CharacterBody3D" parent="AI" unique_id=29591775 instance=ExtResource("31_kibt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0.16, -20)
 collision_layer = 4
 collision_mask = 15
@@ -3512,8 +3513,9 @@ script = ExtResource("32_5kvn2")
 profile = ExtResource("33_aygfr")
 route_path = NodePath("../Routes/Route_WestSidewalk")
 route_start_index = 1
+metadata/uw_audio = true
 
-[node name="Civilian_3" type="CharacterBody3D" parent="AI" unique_id=970596931 instance=ExtResource("31_kibt5")]
+[node name="Civilian_3" type="CharacterBody3D" parent="AI" unique_id=1263985216 instance=ExtResource("31_kibt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0.16, 20)
 collision_layer = 4
 collision_mask = 15
@@ -3522,6 +3524,7 @@ script = ExtResource("32_5kvn2")
 profile = ExtResource("33_aygfr")
 route_path = NodePath("../Routes/Route_WestSidewalk")
 route_start_index = 2
+metadata/uw_audio = true
 
 [node name="Enemy_Wave1_1" type="CharacterBody3D" parent="AI" unique_id=1630895009 groups=["mission_enemies", "wave1"] instance=ExtResource("34_bitn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.16, 22)
@@ -3532,8 +3535,9 @@ floor_snap_length = 0.4
 script = ExtResource("35_rv0f5")
 active = false
 profile = ExtResource("36_gkxwk")
+metadata/uw_audio = true
 
-[node name="Enemy_Wave1_2" type="CharacterBody3D" parent="AI" unique_id=1566808607 groups=["mission_enemies", "wave1"] instance=ExtResource("34_bitn0")]
+[node name="Enemy_Wave1_2" type="CharacterBody3D" parent="AI" unique_id=1571567359 groups=["mission_enemies", "wave1"] instance=ExtResource("34_bitn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.16, -6)
 visible = false
 collision_layer = 0
@@ -3542,8 +3546,9 @@ floor_snap_length = 0.4
 script = ExtResource("35_rv0f5")
 active = false
 profile = ExtResource("36_gkxwk")
+metadata/uw_audio = true
 
-[node name="Enemy_Wave1_3" type="CharacterBody3D" parent="AI" unique_id=1370109388 groups=["mission_enemies", "wave1"] instance=ExtResource("34_bitn0")]
+[node name="Enemy_Wave1_3" type="CharacterBody3D" parent="AI" unique_id=191170514 groups=["mission_enemies", "wave1"] instance=ExtResource("34_bitn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.16, 12)
 visible = false
 collision_layer = 0
@@ -3552,8 +3557,9 @@ floor_snap_length = 0.4
 script = ExtResource("35_rv0f5")
 active = false
 profile = ExtResource("36_gkxwk")
+metadata/uw_audio = true
 
-[node name="Enemy_Wave2_1" type="CharacterBody3D" parent="AI" unique_id=1971800202 groups=["mission_enemies", "wave2"] instance=ExtResource("34_bitn0")]
+[node name="Enemy_Wave2_1" type="CharacterBody3D" parent="AI" unique_id=618135417 groups=["mission_enemies", "wave2"] instance=ExtResource("34_bitn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.16, -8)
 visible = false
 collision_layer = 0
@@ -3563,8 +3569,9 @@ script = ExtResource("35_rv0f5")
 wave = 2
 active = false
 profile = ExtResource("36_gkxwk")
+metadata/uw_audio = true
 
-[node name="Enemy_Wave2_2" type="CharacterBody3D" parent="AI" unique_id=1257088667 groups=["mission_enemies", "wave2"] instance=ExtResource("34_bitn0")]
+[node name="Enemy_Wave2_2" type="CharacterBody3D" parent="AI" unique_id=1853089728 groups=["mission_enemies", "wave2"] instance=ExtResource("34_bitn0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.6, 5.1099997, 4.5)
 visible = false
 collision_layer = 0
@@ -3574,8 +3581,9 @@ script = ExtResource("35_rv0f5")
 wave = 2
 active = false
 profile = SubResource("Resource_ahysk")
+metadata/uw_audio = true
 
-[node name="Ally_Marco" type="CharacterBody3D" parent="AI" unique_id=1104717051 instance=ExtResource("39_uapw3")]
+[node name="Ally_Marco" type="CharacterBody3D" parent="AI" unique_id=509863063 instance=ExtResource("39_uapw3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.6, 0.2, -72)
 collision_layer = 4
 collision_mask = 15
@@ -3583,50 +3591,52 @@ floor_snap_length = 0.4
 script = ExtResource("40_bnixe")
 profile = ExtResource("41_gaolx")
 rng_seed = 7717
+metadata/uw_audio = true
 
-[node name="Mission" type="Node3D" parent="." unique_id=1376645369]
+[node name="Mission" type="Node3D" parent="." unique_id=1139454201]
 
-[node name="PlayerSpawn" type="Marker3D" parent="Mission" unique_id=456226242]
+[node name="PlayerSpawn" type="Marker3D" parent="Mission" unique_id=769073304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.2, -78)
 
-[node name="CarSpawn" type="Marker3D" parent="Mission" unique_id=1790416325]
+[node name="CarSpawn" type="Marker3D" parent="Mission" unique_id=984477521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.1, -72)
 
-[node name="Marco_Seat" type="Marker3D" parent="Mission" unique_id=1204998633]
+[node name="Marco_Seat" type="Marker3D" parent="Mission" unique_id=1256739344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.6, 0.2, -72)
 
-[node name="Area_GarageArrival" type="Area3D" parent="Mission" unique_id=2123296352]
+[node name="Area_GarageArrival" type="Area3D" parent="Mission" unique_id=1408025644]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0.16, 6)
 collision_layer = 0
 collision_mask = 10
 
-[node name="Collision" type="CollisionShape3D" parent="Mission/Area_GarageArrival" unique_id=1914362109]
+[node name="Collision" type="CollisionShape3D" parent="Mission/Area_GarageArrival" unique_id=1096736184]
 shape = SubResource("SphereShape3D_ydg5u")
 
-[node name="Area_GarageInside" type="Area3D" parent="Mission" unique_id=1979440318]
+[node name="Area_GarageInside" type="Area3D" parent="Mission" unique_id=1816527609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 1.5, 6)
 collision_layer = 0
 collision_mask = 10
 
-[node name="Collision" type="CollisionShape3D" parent="Mission/Area_GarageInside" unique_id=1150474664]
+[node name="Collision" type="CollisionShape3D" parent="Mission/Area_GarageInside" unique_id=1137468454]
 shape = SubResource("BoxShape3D_ekl0k")
 
-[node name="Area_Warehouse" type="Area3D" parent="Mission" unique_id=1046583602]
+[node name="Area_Warehouse" type="Area3D" parent="Mission" unique_id=637252959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3, 78)
 collision_layer = 0
 collision_mask = 10
 
-[node name="Collision" type="CollisionShape3D" parent="Mission/Area_Warehouse" unique_id=468038277]
+[node name="Collision" type="CollisionShape3D" parent="Mission/Area_Warehouse" unique_id=1517639214]
 shape = SubResource("BoxShape3D_yvsjd")
 
-[node name="Marker_GarageDoor" type="Marker3D" parent="Mission" unique_id=1669830022]
+[node name="Marker_GarageDoor" type="Marker3D" parent="Mission" unique_id=1867275741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.8, 0.16, 6)
 
-[node name="Pickup_Package" type="Node3D" parent="Mission" unique_id=204308101 groups=["interactables"]]
+[node name="Pickup_Package" type="Node3D" parent="Mission" unique_id=794191328 groups=["interactables"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 1.35, 8.5)
 script = ExtResource("42_ymlwy")
+metadata/uw_audio = true
 
-[node name="CrateMesh" type="Node3D" parent="Mission/Pickup_Package" unique_id=1308264883 instance=ExtResource("43_5tqbe")]
+[node name="CrateMesh" type="Node3D" parent="Mission/Pickup_Package" unique_id=1991487928 instance=ExtResource("43_5tqbe")]
 metadata/uw_post_import = {
 "lod_nodes": 3,
 "loops_set": 0,
@@ -3636,21 +3646,22 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Interact" type="Area3D" parent="Mission/Pickup_Package" unique_id=1534577646]
+[node name="Interact" type="Area3D" parent="Mission/Pickup_Package" unique_id=134955697]
 collision_layer = 16
 collision_mask = 2
 monitoring = false
 script = ExtResource("44_jd5gc")
 prompt = "Pick up the package"
 
-[node name="Collision" type="CollisionShape3D" parent="Mission/Pickup_Package/Interact" unique_id=913511963]
+[node name="Collision" type="CollisionShape3D" parent="Mission/Pickup_Package/Interact" unique_id=1555338136]
 shape = SubResource("BoxShape3D_m7dnb")
 
-[node name="DamageReceiver" type="Node" parent="Mission/Pickup_Package" unique_id=1033545772]
+[node name="DamageReceiver" type="Node" parent="Mission/Pickup_Package" unique_id=658487357]
 script = ExtResource("45_qhvjt")
 max_health = 200.0
+metadata/uw_audio = true
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1205224460 groups=["player"] instance=ExtResource("46_2yjdy")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1009879587 groups=["player"] instance=ExtResource("46_2yjdy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.2, -78)
 collision_layer = 2
 collision_mask = 13
@@ -3658,26 +3669,29 @@ floor_constant_speed = true
 floor_max_angle = 0.80285144
 floor_snap_length = 0.4
 script = ExtResource("47_dbvmq")
+metadata/uw_audio = true
 
-[node name="VH_Sedan_01" type="VehicleBody3D" parent="." unique_id=1249818301 instance=ExtResource("48_nnxfn")]
+[node name="VH_Sedan_01" type="VehicleBody3D" parent="." unique_id=995672331 instance=ExtResource("48_nnxfn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.1, -72)
 collision_layer = 8
 collision_mask = 15
 mass = 1450.0
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0.45, 0)
+center_of_mass = Vector3(0, 0.3, -0.1)
 contact_monitor = true
 max_contacts_reported = 4
 script = ExtResource("49_mp0mg")
 data = ExtResource("50_86uix")
+metadata/uw_audio = true
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1216397387]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=979206885]
 layer = 10
 script = ExtResource("51_r8ma2")
 metadata/uw_runtime_children = true
 
-[node name="MissionManager" type="Node" parent="." unique_id=1709643003]
+[node name="MissionManager" type="Node" parent="." unique_id=919288978]
 script = ExtResource("52_iqeu1")
 mission = ExtResource("53_oyovn")
+metadata/uw_audio = true
 
 [node name="Decals" type="Node3D" parent="." unique_id=613177746 instance=ExtResource("54_6lr8u")]

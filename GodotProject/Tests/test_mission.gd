@@ -317,10 +317,15 @@ func test_real_drive() -> void:
 		var want_slow := absf(err) > deg_to_rad(20.0) or dist < 12.0
 		var throttle := 0.0
 		var brake := 0.0
-		if want_slow and speed > 6.0:
+		# Full brake only when we are at the waypoint but still misaligned - otherwise the car
+		# drives circles around it. Through a corner, scrub speed gently so momentum carries the
+		# car around the bend instead of braking to a dead stop (the stall at the garage corner).
+		if dist < 6.0 and absf(err) > deg_to_rad(20.0):
 			brake = 1.0
-		elif speed < 14.0:
-			throttle = 0.9
+		elif want_slow and speed > 9.0:
+			brake = 0.35
+		elif speed < 13.0:
+			throttle = 0.8
 		car.set_controls(throttle, brake, steer)
 		await physics_frame
 		t += 1.0 / HZ

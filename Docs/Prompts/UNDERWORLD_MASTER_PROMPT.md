@@ -861,7 +861,30 @@ offene Punkte/Blocker · neue TDs · was der Reviewer gezielt prüfen soll.
 
 ## 14. Offene Aufgaben nach T-WPN-02 – in Priorität, mit Akzeptanzkriterien
 
-### 14.0 Stand 05.12.2026 (nach Merge der PRs #52–#66 in `main`) – gilt vor 14.1/14.2
+### 14.0 Stand 12.12.2026 (Team läuft jetzt auf dem Box-Rechner unter /opt/uw) – gilt vor allem Folgenden
+
+**Neu in `main` (gemergt 12.12.2026, Gate auf dem kombinierten Stand: `RUN_ALL: PASS`):**
+- #70 T-OW-10 Verkehr friert nach von außen freigegebenem Auto nicht mehr ein.
+- #71 T-QA-04 Welt-Kollisions-Audit (`Tests/test_world_collision.gd`, Baseline `Tests/Data/world_collision_baseline.json`: 742 durchlaufbar, 4092 unsichtbare Wand – darf nur sinken).
+- #68 T-UI-02 Optionen + Barrierefreiheit, Pad-Menüs, Pad-B pausiert nicht mehr.
+- #69 T-AUD-02 Welt-Audio (Straßen-Atmo, Regen, Sirenen, Verfolgungsmusik, Menü-Sounds) – Verdrahtung bewiesen, Klang von keinem Menschen gehört.
+- Nicht in `main`: #72 T-PROP-02 (WIP, Kunstfreigabe offen), #67 = dieser Team-Branch.
+
+**Laufzeit:** OpenMausBot + OpenCode auf dem Box-Rechner (8 Kerne). Modelle über den lokalen FreeLLMAPI-Router (`freellm/auto`, 127.0.0.1:3001) mit NVIDIA NIM direkt als Fallback.
+Repo-Worktree `/opt/uw/team1`, Lanes `/opt/uw/lanes/<lane>`, Toolchain `/opt/uw/tools` (Godot 4.7.2, Blender 5.2.4). Gate nur über `flock /tmp/uw_gate.lock Tests/run_all.sh`.
+
+**Lane-Zuordnung ab 12.12.2026:**
+| Lane | Task | Bemerkung |
+|---|---|---|
+| Kern (Regie) | Integriert Lanes nach Gate-PASS in `agents/team-1`, koordiniert Art-/Tech-Gates, leitet Jason-Neubau T-ART-01b | nie rebase/force |
+| L8 | B-010 Kamera clippt beim Zielen | gegen Spielerkamera, Dialogkameras (#65) und offene Welt testen |
+| L9 | T-QA-04b Kollisions-Fixes (Baseline aus #71 senken: Busch, Bürohaus, Maschendrahtzaun, Hangar, Villa, Motel, Telefonzelle) + LA-Kit/Level-Polish | Baseline nur senken, mit `UW_COLLISION_WRITE_BASELINE=1` neu schreiben und begründen |
+| L10 | Vault-Prüfung + Ragdoll-Polish | in der offenen Welt testen (Zäune, Motorhauben) |
+| L4 | NPC-Art-Gate-Fixes | alle 8 NPCs technisch PASS; Kunstabnahme war abgelehnt |
+| L5 | Limousine-Polish + B-009-Verifikation | `vehicles/body_hero.py`-Methode, nicht doppelt bauen |
+| L11 | T-ANIM-01 Teil 2 Animations-Pipeline | Foot-/Hand-IK, Carry-Clips, Fußrutsch; Mixamo verboten |
+
+### 14.0a (historisch) Stand 05.12.2026 (nach Merge der PRs #52–#66 in `main`) – gilt vor 14.1/14.2
 
 **Neu in `main` (gemergt 05.12.2026, Gate auf dem kombinierten Stand: `RUN_ALL: PASS`, 1520 Checks):**
 - #52 T-TERR-01/T-VEG-01 Terrain-Tiles + Vegetation · #53 T-WPN-03 Hero-Bake für alle Waffen-Generatoren + Revolver · #55 T-WPN-04 Langwaffen neu ·

@@ -70,9 +70,9 @@ func _run() -> void:
 		await seconds(1.0)
 		peak = maxi(peak, tr.drivers.size())
 		for dd in tr.drivers:
-			var car: Vehicle = dd["car"]
-			if not is_instance_valid(car):
+			if not is_instance_valid(dd["car"]):
 				continue
+			var car: Vehicle = dd["car"]
 			speeds.append(car.forward_speed)
 			var a: Vector2i = dd["a"]
 			var b: Vector2i = dd["b"]
@@ -92,6 +92,21 @@ func _run() -> void:
 	var p90: float = lateral[int(lateral.size() * 0.9)] if not lateral.is_empty() else 99.0
 	check(med_lat < 1.2 and p90 < 2.5, "cars keep their lane mid-block (median %.2f m, p90 %.2f m off the lane centre, %d samples)" % [med_lat, p90, lateral.size()])
 	check(tr.red_light_stops >= 1, "cars stop at red signals (%d stops)" % tr.red_light_stops)
+	# T-OW-10: a car freed from outside must leave the list; before the fix the typed assignment
+	# aborted TrafficSystem._physics_process every frame and traffic stopped for good
+	var victim: Node = null
+	for dd in tr.drivers:
+		if is_instance_valid(dd["car"]):
+			victim = dd["car"]
+			break
+	var freed := victim != null           # a freed Object compares equal to null afterwards: keep a flag
+	if freed:
+		victim.free()
+	var spawns0 := tr.drivers.size()
+	await seconds(3.0)
+	var stale := tr.drivers.filter(func(dd): return not is_instance_valid(dd["car"])).size()
+	check(freed and stale == 0 and tr.drivers.size() >= 1,
+		"a car freed from outside leaves the traffic list and traffic keeps running (%d stale, %d -> %d cars)" % [stale, spawns0, tr.drivers.size()])
 	# --- D. pedestrians -------------------------------------------------------------------------
 	var ps := w.get_node("Pedestrians") as PedestrianSystem
 	check(ps.alive().size() >= 8, "pedestrians: %d walking near the player (>= 8)" % ps.alive().size())

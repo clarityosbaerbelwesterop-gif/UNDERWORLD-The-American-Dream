@@ -45,6 +45,16 @@ var _right_hand_target_rot := Quaternion()
 var _left_wrist_target_rot := Quaternion()
 var _right_wrist_target_rot := Quaternion()
 
+## Internal: world poses actually applied by this modifier.
+## Godot 4.7 re-evaluates the animation tracks after SkeletonModifier3D runs, so
+## get_bone_global_pose() returns the animated pose, not the IK-applied one. We
+## therefore validate against the pose we actually set (sk.global_transform *
+## set_bone_global_pose argument), measured in world space.
+var _applied_left_world_pose := Transform3D.IDENTITY
+var _applied_right_world_pose := Transform3D.IDENTITY
+var _applied_left_valid := false
+var _applied_right_valid := false
+
 ## Sabotage flag cache.
 static var _sabotage_hand_ik: int = -1
 
@@ -55,6 +65,8 @@ static func _is_sabotaged() -> bool:
 
 func _process_modification_with_delta(delta: float) -> void:
 	if _is_sabotaged() or ik_mode == "none":
+		_applied_left_valid = false
+		_applied_right_valid = false
 		return
 
 	var sk := get_skeleton()
@@ -118,8 +130,11 @@ func _process_pistol_ik(sk: Skeleton3D, delta: float) -> void:
 	new_pose.origin = local_target.origin
 	sk.set_bone_global_pose(_left_hand_idx, new_pose)
 
-	# Position error for gate validation: convert back to world space.
+	# Position error for gate validation: measure the pose we actually applied,
+	# in world space (animation tracks overwrite get_bone_global_pose after this frame).
 	var world_pose = sk.global_transform * new_pose
+	_applied_left_world_pose = world_pose
+	_applied_left_valid = true
 	var error = world_pose.origin.distance_to(target_transform.origin)
 	if error > position_error_threshold:
 		push_warning("HandIK pistol support hand error: %.4f m" % error)
@@ -188,9 +203,14 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	right_new_pose.origin = right_local_target.origin
 	sk.set_bone_global_pose(_right_hand_idx, right_new_pose)
 
-	# Measure the resulting skeleton pose in world space, not the requested target pose.
-	var left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
-	var right_world = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+	# Measure the poses we actually applied, in world space (get_bone_global_pose
+	# returns the re-animated pose after this frame).
+	var left_world = sk.global_transform * left_new_pose
+	var right_world = sk.global_transform * right_new_pose
+	_applied_left_world_pose = left_world
+	_applied_right_world_pose = right_world
+	_applied_left_valid = true
+	_applied_right_valid = true
 	var left_error = left_world.origin.distance_to(left_target_transform.origin)
 	var right_error = right_world.origin.distance_to(right_target_transform.origin)
 	if left_error > position_error_threshold or right_error > position_error_threshold:
@@ -218,8 +238,10 @@ func get_position_errors() -> Vector2:
 	if sk == null or _left_hand_idx < 0 or _right_hand_idx < 0:
 		return Vector2()
 
-	var left_hand_global = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
-	var right_hand_global = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+	# Prefer the poses this modifier actually applied; fall back to the live skeleton
+	# pose if no IK frame has run yet (e.g. before the first _process_modification).
+	var left_hand_global = _applied_left_world_pose if _applied_left_valid else sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+	var right_hand_global = _applied_right_world_pose if _applied_right_valid else sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
 
 	var left_error = 0.0
 	var right_error = 0.0

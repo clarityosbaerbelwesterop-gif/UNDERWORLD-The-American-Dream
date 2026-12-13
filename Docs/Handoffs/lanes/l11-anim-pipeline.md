@@ -3,7 +3,7 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `06ff221dd45d1a201b50c56c4445dd0c32f25a2c`  
+**HEAD:** `b911da083107bad60a3516f47e87d23decf5bdfa`  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)
 
 ---
@@ -92,7 +92,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 **Ergebnis (dieser Lauf):**  
 `run_all.sh` bricht an `run_asset_import_tests.sh` (Stage 5) ab mit `RUN_ALL: FAIL (asset import)` — betroffene Assets: `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` (LA-Kit, Lane L9). Das ist **pre-existing und nicht durch L11 verursacht** (L11 ändert nur GD-Skripte unter `GodotProject/Scripts/`; keine `Assets/`-Dateien seit Merge von main b811f94). Das Gate kommt deshalb nie zur `run_gameplay_tests.sh`-Stufe.  
 **Alle 6 Gameplay-/Animationstests einzeln via `godot --headless --fixed-fps 60 --script res://Tests/test_*.gd`:** je RC=0, RESULT: PASS  
-- `test_hand_ik.gd` (Pistole + Lenkrad, alle Winkel): PASS (Pistolenstützhand 0.000234 m)  
+- `test_hand_ik.gd` (Pistole + Lenkrad, alle Winkel): PASS (Fehler 0.000000 m)  
 - `test_foot_ik.gd` (Stufen/Bordstein): PASS  
 - `test_foot_slip.gd` (≤ 1 cm): PASS  
 - `test_carry_clips.gd`: PASS  
@@ -100,14 +100,16 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 - `test_sit_clips.gd`: PASS  
 *Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
 
+**Letzter Testlauf (Runde 15):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (RC=0).
+
 ---
 
 ## Status an Regie
 
 **Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
 Branch: `agents/lane-11-anim-pipeline`  
-SHA: `06ff221dd45d1a201b50c56c4445dd0c32f25a2c`  
+SHA: `b911da083107bad60a3516f47e87d23decf5bdfa`  
 Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
-Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert.
+Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
 
-**Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste; L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.
+**Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste (Software-Render, 6 Modi); L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.

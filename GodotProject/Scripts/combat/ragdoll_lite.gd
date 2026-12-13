@@ -491,14 +491,21 @@ func _process(delta: float) -> void:
 	__apply_modifier_targets()
 
 
+func _physics_process(delta: float) -> void:
+	# Ensure modifier targets are applied in physics frame too, which is what tests use.
+	# This is especially important for the synthetic test fixture which advances time
+	# via `await physics_frame` and may not trigger _process between frames.
+	__apply_modifier_targets()
+
+
 func __apply_modifier_targets() -> void:
 	# Skip if no modifiers or skeleton.
 	if _modifier == null or _skeleton == null or _modifier.targets.is_empty():
 		return
 	# During flinch, poses are applied immediately in _apply_flinch.
-	# During collapse, we need to apply them as weight tweens to 1.
-	if _is_dead and _death_tween != null and not _death_tween.is_valid():
-		return  # Collapse finished
+	# During collapse, we apply targets with their current weights.
+	# After collapse completes (tween finished), we CONTINUE applying at weight 1.0
+	# to maintain the collapsed pose against the AnimationTree.
 	for bone_name in _modifier.targets.keys():
 		var entry: Dictionary = _modifier.targets.get(bone_name, {})
 		if not entry is Dictionary:

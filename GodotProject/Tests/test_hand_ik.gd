@@ -77,7 +77,7 @@ func _test_pistol_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	# Pistol is already equipped in Player.tscn (Weapon node under PT_SOCKET_RightHand_Weapon).
 	# Enable aim.
 	Input.action_press("aim")
-	await frames(20)  # Let IK converge to the moving grip target (< 2 cm).
+	await frames(60)  # Let player land + IK converge to the grip target (< 2 cm).
 
 	var errors: Vector2 = hand_ik.get_position_errors()
 	print("[HANDIK] Pistol: left_error=%.6f m, right_error=%.6f m" % [errors.x, errors.y])

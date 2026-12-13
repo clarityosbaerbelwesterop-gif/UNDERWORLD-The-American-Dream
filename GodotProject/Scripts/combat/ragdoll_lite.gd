@@ -56,6 +56,8 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 	var collapse_pelvis := -1
 	var collapse_axis := Vector3.RIGHT
 	var original_global: Array[Transform3D] = []
+	var _debug_last_w := -1.0
+	var _debug_last_py := -1.0
 
 	func set_target(bone_name: String, pose: Transform3D, weight: float = 1.0) -> void:
 		targets[bone_name] = {"pose": pose, "weight": clampf(weight, 0.0, 1.0)}
@@ -86,12 +88,16 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 		collapse_settle = settle
 		collapse_weight = 0.0
 		collapse_active = true
+		print("[RAGDOLL-DEBUG] begin_collapse: active=", collapse_active, " floor_y=", collapse_floor_y, " settle=", collapse_settle, " pelvis=", collapse_pelvis)
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
 			return
 		if collapse_active:
+			if absf(collapse_weight - _debug_last_w) > 0.05:
+				print("[RAGDOLL-DEBUG] process_mod: collapse_active weight=", collapse_weight)
+				_debug_last_w = collapse_weight
 			_apply_collapse(sk)
 			return
 		_apply_flinch_targets(sk)
@@ -134,6 +140,10 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 		var pelvis_target := Vector3(
 			pelvis_original.x, maxf(tweened_pelvis_y, safe_pelvis_y), pelvis_original.z
 		)
+		if absf(weight - _debug_last_w) > 0.05 or absf(pelvis_target.y - _debug_last_py) > 0.01:
+			print("[RAGDOLL-DEBUG] apply_collapse: weight=", weight, " pelvis_target.y=", pelvis_target.y, " safe_pelvis_y=", safe_pelvis_y, " lowest_offset=", lowest_offset)
+			_debug_last_w = weight
+			_debug_last_py = pelvis_target.y
 
 		# Build all target global poses first; Skeleton3D global poses are skeleton-local,
 		# not world-space. Convert each one back against its TARGET parent global pose.
@@ -149,6 +159,8 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 			var parent_idx := sk.get_bone_parent(idx)
 			var parent_global := Transform3D.IDENTITY if parent_idx < 0 else desired_global[parent_idx]
 			sk.set_bone_pose(idx, parent_global.affine_inverse() * desired_global[idx])
+			if idx == collapse_pelvis and weight > 0.99:
+				print("[RAGDOLL-DEBUG] set_bone_pose pelvis(weight=1) -> local y=", sk.get_bone_pose(idx).origin.y, " global y=", sk.get_bone_global_pose(idx).origin.y)
 
 
 func _ready() -> void:
@@ -203,6 +215,7 @@ func _on_damaged(info: DamageInfo) -> void:
 func _on_died(info: DamageInfo) -> void:
 	if _is_dead or _sabotage():
 		return
+	print("[RAGDOLL-DEBUG] _on_died called dir=", info.direction)
 	_is_dead = true
 	if _flinch_tween != null and _flinch_tween.is_valid():
 		_flinch_tween.kill()
@@ -363,6 +376,7 @@ func _collapse(hit_dir: Vector3) -> void:
 	var axis_skeleton := (_skeleton.global_transform.basis.inverse() * axis_world).normalized()
 
 	_modifier.begin_collapse(_skeleton, pelvis_idx, floor_y_skeleton, axis_skeleton, settle_height)
+	print("[RAGDOLL-DEBUG] _collapse: pelvis_idx=", pelvis_idx, " floor_y_skeleton=", floor_y_skeleton, " axis=", axis_skeleton, " collapse_active=", _modifier.collapse_active)
 	_death_tween = create_tween()
 	_death_tween.tween_method(
 		func(weight: float): _modifier.collapse_weight = weight,

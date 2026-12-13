@@ -306,7 +306,9 @@ func test_death_collapse() -> void:
 	
 	# Wait for collapse animation.
 	await seconds(1.5)  # Longer than collapse_time (0.9s)
-	
+	await frames(3)
+	print("[RAGDOLL-TEST] hips_idx=", hips_idx, " get_bone_global_pose.y=", _skeleton.get_bone_global_pose(hips_idx).origin.y, " get_bone_pose.y=", _skeleton.get_bone_pose(hips_idx).origin.y)
+
 	# Check that pelvis dropped (collapsed).
 	var final_hips_global := _skeleton.get_bone_global_pose(hips_idx)
 	var final_hips_y := final_hips_global.origin.y

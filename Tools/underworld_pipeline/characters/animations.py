@@ -607,6 +607,69 @@ def clip_death(rig, k, t):
     return {"hips": Vector((0, 0.35 * k * v, hz)), "rot": r, "ik": ik}
 
 
+def clip_vault(rig, k, t):
+    """~0.5-0.6 s vault over low obstacle (0.5–1.1 m): hands plant on ledge, hips pop up and over, land forward.
+    One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
+    18 frames @ 30fps = 0.6s."""
+    r, ik = {}, {}
+    if t < 0.15:
+        # Plant hands on ledge, crouch slightly to prepare
+        u = smooth(t / 0.15)
+        hz = -0.08 * k * u
+        for s, sx in (("Left", 1), ("Right", -1)):
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.05 * k * u, rig.ankle_h))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1)), q(X, 12 * u))
+        r["Hips"] = q(X, 8 * u)
+        r["Spine"] = q(X, 6 * u)
+        # Hands plant on ledge at ~chest height forward
+        ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.45 * k, ledge_h))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.15)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.8)), hq)
+            fist_grip(r, s, 80)
+        return {"hips": Vector((0, 0, hz)), "rot": r, "ik": ik}
+    elif t < 0.55:
+        # Swing up and over - hips pop up, legs tuck, arms push
+        u = smooth((t - 0.15) / 0.40)
+        hz = -0.08 * k + 0.45 * k * u  # hips rise ~45cm
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs tuck tight under hips
+            a = Vector((sx * (rig.hip_x + 0.03 * k), 0.02 * k * u, rig.ankle_h + 0.35 * k * u))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.05, -0.3, 1.0)), q(X, 12 + 40 * u))
+        r["Hips"] = q(X, 8 - 50 * u)
+        r["Spine"] = q(X, 6 - 30 * u)
+        r["Chest"] = q(X, -10 * u)
+        # Arms push down on ledge to vault
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.20 * k, -0.35 * k * (1 - u), ledge_h - 0.15 * k * u))
+            hq = hand_world_q(rig, s, Vector((0, -0.5, -0.8)), Vector((-sx * 0.3, 0, -0.95)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.6, 0.5, -0.5)), hq)
+            fist_grip(r, s, 90)
+        return {"hips": Vector((0, 0.3 * k * u, hz)), "rot": r, "ik": ik}
+    else:
+        # Land and absorb - extend legs forward, touch down past ledge
+        u = smooth((t - 0.55) / 0.45)
+        hz = 0.37 * k - 0.45 * k * u  # drop from peak to ground
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs extend forward to land ~0.45m past ledge
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.55 * k * u, rig.ankle_h + 0.05 * k * (1 - u)))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1 * (1 - u))), q(X, 52 * (1 - u)))
+        r["Hips"] = q(X, -42 * (1 - u))
+        r["Spine"] = q(X, -24 * (1 - u))
+        r["Chest"] = q(X, -10 * (1 - u))
+        # Arms come down, transition to relaxed
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.30 * k, rig.ankle_h + 0.4 * k * (1 - u)))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.3)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.6)), hq)
+            if u > 0.5:
+                relaxed_fingers(r, 25, side=(s,))
+            else:
+                fist_grip(r, s, 90 - 65 * u)
+        return {"hips": Vector((0, 0.45 * k * u, hz)), "rot": r, "ik": ik}
+
+
 def clip_car(rig, k, t, enter=True, side="L"):
     """Car enter/exit clips aligned to VH_Sedan_01 sockets (CR-1).
     
@@ -776,6 +839,8 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
         # B-011: seated loops - the root is the seat socket (H-point), see sit_pose().
         "Sit_Driver": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, True)),
         "Sit_Passenger": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, False)),
+        # T-GP-01b: vault-lite over 0.5–1.1 m obstacles, ~0.6 s one-shot
+        "Vault": (18, False, clip_vault),
     }
     gaits_p2 = {
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,

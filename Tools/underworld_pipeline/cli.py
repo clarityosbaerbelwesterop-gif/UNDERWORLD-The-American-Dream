@@ -100,6 +100,10 @@ def build_parser():
     sp_be.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_be.add_argument("--only", default=None)
 
+    sp_btrim = sub.add_parser("build-trims", help="Build LA trim sheet .blend sources (environment/build_trims.py, T-ART-03)")
+    sp_btrim.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_btrim.add_argument("--only", choices=["TS_LA_Stucco", "TS_LA_Brick", "TS_LA_Metal", "TS_LA_Concrete", "TS_LA_Asphalt"], default=None)
+
     sp_bp = sub.add_parser("build-props", help="Build prop/street-furniture/armor .blend sources (props/recipes.py, P2 T-PROP-01)")
     sp_bp.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bp.add_argument("--only", default=None, help="comma list of prop ids (default: all)")
@@ -381,6 +385,10 @@ def main(argv):
     if args.command == "build-env":
         from underworld_pipeline.environment import build_la_kit as BLA
         BLA.build_all(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
+    if args.command == "build-trims":
+        from underworld_pipeline.environment import build_trims as BT
+        BT.build_all(repo_root=args.repo, only=args.only)
         return C.EXIT_OK
     if args.command == "build-props":
         from underworld_pipeline.props import build_props as BP

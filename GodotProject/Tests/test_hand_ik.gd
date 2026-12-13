@@ -130,12 +130,20 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	car.sockets["SOCKET_Seat_Driver"] = seat
 	await frames(2)
 
+	# Move the player to the enter socket so get_enter_distance() is within range.
+	p.global_position = enter_l.global_position
+	p.velocity = Vector3.ZERO
+	await frames(2)
+
 	# Enter vehicle.
 	var entered: bool = car.enter(p)
 	check(entered, "Player entered vehicle")
-	await frames(30)  # Wait for enter clip + seated state.
 
-	# Verify seated as driver.
+	# Wait for enter sequence: ENTERING -> DRIVING -> set_seated (called on state change).
+	var wait := 0
+	while not vis.is_seated() and wait < 180:
+		await frames(1)
+		wait += 1
 	check(vis.is_seated(), "Player seated")
 	check(vis.seated_slot == "sit_driver", "Player in driver seat")
 

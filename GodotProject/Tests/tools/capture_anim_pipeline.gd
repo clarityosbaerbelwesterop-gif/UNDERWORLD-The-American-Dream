@@ -10,6 +10,7 @@ extends SceneTree
 ## gl_compatibility/llvmpipe zur\u00fcck). UW_CAPTURE_RENDERER zeigt den Renderer
 ## (von Tools/godot_phase8_capture.sh gesetzt: fwdplus/lavapipe oder compat/llvmpipe).
 ## Jedes Video muss mit dem Renderer beschriftet werden; FPS werden bei Software-Render nicht zitiert.
+const SUN := preload("res://Scripts/game/sun_preset.gd")
 const HZ := 30.0
 
 var _frame := 0
@@ -49,18 +50,11 @@ func _build_stage() -> void:
 	root.add_child(stage)
 	_stage = stage
 
-	var light := DirectionalLight3D.new()
-	light.rotation = Vector3(0.6, 1.0, 0.4)
-	_stage.add_child(light)
-
-	# Festes Exposure damit die Helligkeit ueber die Aufnahme stabil bleibt.
-	# Godot 4.7 Environment hat kein Auto-Exposure-Property mehr; tonemap_exposure
-	# ist damit fix und ohne Tone-Mapping-Jagd zwischen den Frames.
-	var env := Environment.new()
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 2.0
+	# Midday-Look-Preset (wie capture_pistol.gd): statisches Environment mit festem
+	# Exposure - die Helligkeit bleibt ueber die ganze Aufnahme stabil.
+	_stage.add_child(SUN.make_sun("midday"))
 	var we := WorldEnvironment.new()
-	we.environment = env
+	we.environment = (SUN.environment("midday") as Environment).duplicate()
 	_stage.add_child(we)
 
 	var ground := MeshInstance3D.new()
@@ -68,7 +62,7 @@ func _build_stage() -> void:
 	pm.size = Vector2(80.0, 80.0)
 	ground.mesh = pm
 	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.30, 0.32, 0.28)
+	gm.albedo_color = Color(0.42, 0.41, 0.39)
 	gm.roughness = 0.9
 	ground.material_override = gm
 	ground.position = Vector3.DOWN * 0.05
@@ -159,7 +153,6 @@ func _tick_enter_exit(delta: float) -> void:
 		var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
 		_car = car_scene.instantiate() as Vehicle
 		_car.position = Vector3(0.0, 0.0, 5.0)
-		_car.input_enabled = false
 		_stage.add_child(_car)
 		return  # warten, bis _ready die Sockets gebaut hat
 	if _ee_state == 0:
@@ -182,11 +175,15 @@ func _tick_enter_exit(delta: float) -> void:
 		_ee_state = 3
 	_player.velocity = Vector3.ZERO
 	_visual.update_from_player(_player, delta)
+	# Absolute Kamera (nicht spielerrelativ): Ein-/Aussteigen am Auto bildfuellend.
+	var focus := _car.global_position + Vector3(0.0, 0.9, 0.0)
 	if _ee_state == 0:
-		# noch nicht eingestiegen: Kamera wartet an der Fahrertuer
+		# noch nicht eingestiegen: Kamera an der Fahrertuer, Auto im Bild
 		var door := _car.get_socket(&"SOCKET_Exit_Left")
-		var at := door.global_position + Vector3(1.8, 1.4, 0.6) if door != null else _car.global_position + Vector3(1.8, 1.4, 0.6)
-		_cam.global_position = at
-		_cam.look_at(_car.global_position + Vector3(0.0, 0.8, 0.5), Vector3.UP)
-	elif _ee_state >= 1:
-		_set_camera(Vector3(1.8, 1.4, 0.6), _car.global_position + Vector3(0.0, 0.8, 0.5))
+		var base: Vector3 = door.global_position if door != null else _car.global_position
+		_cam.global_position = base + Vector3(2.4, 1.7, 1.4)
+		_cam.look_at(focus, Vector3.UP)
+	else:
+		# eingestiegen/ausgestiegen: 3/4-Ansicht auf Auto + Spieler
+		_cam.global_position = _car.global_position + Vector3(3.4, 2.1, 2.6)
+		_cam.look_at(focus, Vector3.UP)

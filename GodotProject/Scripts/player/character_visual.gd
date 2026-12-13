@@ -141,21 +141,15 @@ func set_model(scene: PackedScene) -> void:
 			if c != self and c is MeshInstance3D and String(c.name).begins_with("PT_"):
 				(c as MeshInstance3D).visible = false
 	animation_player = _find_animation_player(model)
-	if animation_player != null and animation_tree == null:
-		animation_tree = build_default_tree(animation_player)
-		_auto_tree = true
-	# The tree only references locomotion/one-shot clips. The remaining slots (death, car enter/
-	# exit, reload) are resolved on demand by play_one_shot(), so probe them here: a model that
-	# cannot serve them must report it up front, not at the first death.
-	if animation_player != null:
-		for slot in clip_names:
-			_clip(slot, animation_player)
 	# The aim layer lives on the skeleton, because SkeletonModifier3D only accepts its parent.
 	aim_modifier = null
 	foot_ik = null
 	hand_ik = null
 	var sk := find_skeleton()
 	if sk != null and not sabotage_anim():
+		# Connect AnimationPlayer to the skeleton so AnimationTree drives it and modifiers run.
+		if animation_player != null:
+			animation_player.root_node = get_path_to(sk)
 		aim_modifier = AimSpineModifier.new()
 		aim_modifier.name = "AimSpine"
 		sk.add_child(aim_modifier)
@@ -167,6 +161,15 @@ func set_model(scene: PackedScene) -> void:
 		hand_ik = HandIK.new()
 		hand_ik.name = "HandIK"
 		sk.add_child(hand_ik)
+	if animation_player != null and animation_tree == null:
+		animation_tree = build_default_tree(animation_player)
+		_auto_tree = true
+	# The tree only references locomotion/one-shot clips. The remaining slots (death, car enter/
+	# exit, reload) are resolved on demand by play_one_shot(), so probe them here: a model that
+	# cannot serve them must report it up front, not at the first death.
+	if animation_player != null:
+		for slot in clip_names:
+			_clip(slot, animation_player)
 	model_changed.emit(model)
 
 func find_skeleton() -> Skeleton3D:

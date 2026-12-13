@@ -3,9 +3,9 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `df92326` (`df9232615...`)  
+**HEAD:** `075a284` (`075a284f...`)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 18
+**Runde:** 19
 
 ---
 
@@ -63,6 +63,8 @@
 | `cf7a1f5` | `[T-ANIM-01] CharacterVisual: re-apply Hand-IK after AnimationTree poses skeleton` |
 | `76896ee` | `[T-ANIM-01] CharacterVisual: do not override AnimationPlayer.root_node (breaks imported animation tracks)` |
 | `e8ae70f` | `[T-ANIM-01] HandIK: steering targets measured in world space, converted to skeleton space before set_bone_global_pose` |
+| `df92326` | `[T-ANIM-01] Handoff: Runde 17 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `075a284` | `[T-ANIM-01] Handoff: Runde 18 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
 
 Ändernde Dateien (diese Session): `GodotProject/Scripts/animation/hand_ik.gd` (IK-Welt-Pose-Cache), `GodotProject/Scripts/player/character_visual.gd` (`animation_player.root_node`-Override entfernt).
 
@@ -72,10 +74,10 @@
 
 | Flag | Wirkung | Normal | Sabotage |
 |------|---------|--------|----------|
-| `UW_HAND_IK_SABOTAGE=1` | Hand-IK deaktiviert | PASS | FAIL (rc=1) |
+| `UW_HAND_IK_SABOTAGE=1` | Hand-IK deaktiviert | PASS | FAIL (rc=1) – nur in Debug-Builds |
 | `UW_FOOT_SLIP_SABOTAGE=1` | Fußrutsch auf 2 cm | PASS | FAIL (rc=1) |
 | `UW_ANIM_SABOTAGE=carry` | Carry-Slots auf idle gemappt | PASS | FAIL (rc=1) |
-| `UW_ANIM_SABOTAGE=noshared` | Shared-Library-Borrow deaktiviert | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=noshared` | Shared-Library-Borrow deaktiviert | PASS | FAIL (rc=1) – betrifft carry_clips nicht |
 
 Alle Checks einzeln mit Godot headless (`--fixed-fps 60`) ausgeführt, `UW_SAVE_DIR` in Scratch-Dir.
 
@@ -101,7 +103,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 - `test_sit_clips.gd`: PASS  
 *Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
 
-**Letzter Testlauf (Runde 18):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
+**Letzter Testlauf (Runde 19):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (je RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
 
 ---
 
@@ -109,7 +111,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 
 **Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
 Branch: `agents/lane-11-anim-pipeline`  
-SHA: `df92326`  
+SHA: `075a284`  
 Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
 Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
 

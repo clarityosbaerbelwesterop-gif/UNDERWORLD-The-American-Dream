@@ -3,9 +3,9 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `016f001` (`016f001f...`)  
+**HEAD:** `51d8a15` (Runde 3: neue Commits oben auf `51d8a15`, siehe Abschnitt „Runde 3")  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 25
+**Runde:** 3 (letzter Handoff-Stand: Runde 25)
 
 ---
 
@@ -120,3 +120,39 @@ Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset impor
 Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
 
 **Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste (Software-Render, 6 Modi); L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.
+---
+
+## Runde 3 (2026-12-13, ~14:10–16:30 Europe/Berlin) – Verifikation des Blender-seitigen Fußrutsch-Checks (autosave 0c530ad) + Fixes
+
+**Auslöser:** autosave `0c530ad` hatte ohne Validierung in `validate.py` einen Fußrutsch-Check ergänzt
+(`FOOT_SLIDING`, Limit aus `Config/asset_budgets.json` `animation.foot_slide_max_m` = 0.01 m) sowie
+`measure_sliding`-Aufrufe in `build_shared_anims.py` und `clip_vault` (T-GP-01b) in `animations.py`.
+
+**Verifikation an echtem Asset** (`Assets/Characters/SK_Jason/SK_Jason.glb`, Blender headless, Speeds aus
+`SK_Jason.manifest.json`) – 3 Defekte gefunden und gefixt:
+
+| # | Defekt | Symptom | Fix |
+|---|--------|---------|-----|
+| 1 | Alle Locomotion-Clips wurden mit `FWD` gemessen, auch `_B`/`_L`/`_R` | Falsch 107–147 cm „Sliding" bei `Aim_Pistol_Walk_B/L/R` | neue `ANIM.dir_for_clip(name)` (Suffix → Richtung wie in `_build_gaits`), in `validate.py` verwendet |
+| 2 | `measure_sliding` rechnete Zeit mit festem `FPS=30`, nicht mit der Szenen-fps | Falsch bei Szenen ≠ 30 fps (z. B. re-importiertes glb mit 24 fps) | Zeit jetzt über `sc.render.fps / fps_base` (Pipeline-Szenen sind immer 30 fps, `build_character.py`/`build_shared_anims.py`) |
+| 3 | Plant-Test `thresh=0.010` hielt Grenzframes (~1 cm Fußhöhe, schon in Bewegung) für „gepflanzt" | Spurious ~2 cm bei `Sprint`/`Crouch_Walk` auf dem committeten GLB | `thresh` default jetzt 0.005 (5 mm) |
+
+**Ergebnis nach Fix (SK_Jason.glb, 30 fps, je Clip korrekte Richtung, Modul-Defaults):**
+alle 9 Locomotion-Clips ≤ 1 cm – Worst: `A_Jason_Carry_Walk` 0.254 cm, `Walk`/`Sprint` 0.000 cm → **PASS**.
+Hinweis: bei 24-fps-Re-Import bleibt ein Wrap-Artefakt (kein Gate-Pfad; Gate validiert Source-.blend @ 30 fps).
+
+**Geänderte Dateien (diese Runde):** `Tools/underworld_pipeline/characters/animations.py`
+(`dir_for_clip`, `measure_sliding` Szenen-fps + thresh 0.005), `Tools/underworld_pipeline/validate.py`
+(`dir_for_clip` statt `FWD`).
+
+**Tests (Runde 3, nach den Fixes):** alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60`,
+je RC=0, RESULT: PASS – `test_hand_ik` (19 Checks), `test_foot_ik` (12), `test_foot_slip` (4),
+`test_carry_clips` (6), `test_enter_exit` (36), `test_sit_clips` (30).
+Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` FAIL (rc=1),
+`UW_ANIM_SABOTAGE=carry` → `test_carry_clips` FAIL (rc=1).
+`python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`, `mh_loader.py`: OK.
+
+**Status an Regie (Runde 3):** Lane L11 weiterhin READY FOR MERGE – Branch `agents/lane-11-anim-pipeline`,
+Basis `51d8a15` + Runde-3-Commit (siehe git log, `[T-ANIM-01] Runde 3 …`). Gate-Gesamtlauf unverändert durch
+pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos
+(Software-Render, 6 Modi) – bleiben Task-11-/GPU-Thema bzw. offen notiert.

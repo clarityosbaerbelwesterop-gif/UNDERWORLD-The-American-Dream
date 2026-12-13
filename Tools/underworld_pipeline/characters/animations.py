@@ -904,7 +904,10 @@ def dir_for_clip(name):
     return {"F": FWD, "B": -FWD, "L": Vector((1, 0, 0)), "R": Vector((-1, 0, 0))}.get(suf, FWD)
 
 
-def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
+def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.005):
+    # thresh = plant test: a foot more than 5 mm above ground is already in motion
+    # (lift-off/heel-strike boundary frames sit ~1 cm up and move at full speed);
+    # counting them as planted produced spurious ~2 cm "sliding" on Sprint/Crouch_Walk.
     arm = rig.arm
     act = bpy.data.actions[name]
     arm.animation_data.action = act

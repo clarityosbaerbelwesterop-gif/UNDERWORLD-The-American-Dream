@@ -118,16 +118,29 @@ func _run() -> void:
 	fire(p, Vector3.FORWARD)
 	await snap("03_muzzle_flash_side_night", "")
 	await secs(0.5)
+	# 3b) the same flash from the player's camera position (behind, over the right shoulder)
+	cam.fov = 55
+	cam.global_position = GUN_POS + Vector3(0.45, 0.3, 1.3)
+	cam.look_at(mz + Vector3(0, 0, -3.0), Vector3.UP)
+	fire(p, Vector3.FORWARD)
+	await snap("03b_muzzle_flash_shoulder_night", "")
+	await secs(0.5)
 
-	# 4) tracer in flight: shooter's-shoulder view at night, sniper round over the wall
+	# 4) tracer in flight, night, seen from beside the trajectory (how a bystander / the 3rd-person camera
+	#    sees a tracer cross the frame); the sniper fires over the wall (top 3.5 m) into the night
 	var s := gun("WPN_Sniper_01")
 	await secs(0.2)
+	var dir := Vector3(0, 1.0, -1).normalized()    # 45 deg: clears the 6 m wall 6 m ahead
+	var m0 := s.muzzle.global_position
+	# the grabbed image is the frame rendered after the shot's own frame: the head is one frame of flight
+	# (SPEED / 30 fps = 12.7 m) out of the muzzle, so frame the trajectory there
+	var aim_pt := m0 + dir * (FXTracer.SPEED / 30.0)
 	cam.fov = 50
-	cam.global_position = GUN_POS + Vector3(0.5, 0.3, 1.4)
-	cam.look_at(GUN_POS + Vector3(0, 6.0, -14), Vector3.UP)
-	fire(s, Vector3(0, 0.45, -1))                 # over the wall (top 3.5 m): a long shot into the night
-	var has := s.last_tracer != null
-	await snap("04_tracer_night", "tracer=%s" % has)
+	cam.global_position = aim_pt + Vector3(6.0, -1.0, 3.0)
+	cam.look_at(aim_pt, Vector3.UP)
+	fire(s, dir)
+	var tr := s.last_tracer
+	await snap("04_tracer_night", "tracer=%s expected head=%s screen=%s" % [tr != null, aim_pt, cam.unproject_position(aim_pt)])
 	s.queue_free()
 	p.queue_free()
 

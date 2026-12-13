@@ -257,14 +257,25 @@ def muzzle_2x2(n, seed=41):
             core = np.exp(-(r / 0.16) ** 2)
             val = np.clip(core * 1.2 + (spikes + spikes2) * (0.55 + 0.6 * nz) + 0.35 * np.exp(-(r / 0.42) ** 2) * nz, 0, 1.2)
         else:
-            x = (1.0 - v) / 2.0                              # 0 at the muzzle (bottom) .. 1 forward (top)
-            width = 0.09 + 0.36 * x ** 0.8                   # top = +Y of a velocity-aligned quad
-            nz = fbm(P, x * 7 + i * 4, u * 5, i * 1.7, 4) / 0.7 * 0.5 + 0.5
-            cone = smoothstep(1.0, 0.2, np.abs(u) / width) * smoothstep(1.0, 0.55, x)
-            diamonds = 0.65 + 0.35 * np.cos(x * math.tau * (3.0 + i))
-            petal = np.exp(-((np.abs(u) - 0.18 - 0.15 * x) / 0.06) ** 2) * smoothstep(0.75, 0.2, x) * 0.6
-            core = np.exp(-((x - 0.05) / 0.12) ** 2 - (u / 0.12) ** 2)
-            val = np.clip((cone * diamonds * (0.45 + 0.75 * nz) + petal * nz + core * 1.2), 0, 1.2)
+            # side view: a ragged teardrop flame plume (widest just ahead of the muzzle, tongues along the
+            # flow, tapering tip) plus two short muzzle-brake petals; base kept off the cell edge
+            base_v = 0.76                                     # the muzzle, near the cell bottom
+            x = (base_v - v) / (base_v + 0.9)                 # 0 at the muzzle .. 1 near the top (+Y)
+            xc = np.clip(x, 0.0, 1.0)
+            ragged = fbm(P, xc * 4.0 + i * 5.0, i * 1.3, 0.5, 3) / 0.7 * 0.5 + 0.5
+            env = 0.3 * np.sin(np.pi * xc ** 0.55) ** 0.9 * (0.75 + 0.5 * ragged) + 1e-3
+            tongues = fbm(P, u * 9.0 + i * 7.0, xc * 2.2, i * 0.9, 4) / 0.7 * 0.5 + 0.5
+            plume = smoothstep(1.0, 0.3, np.abs(u) / env) * smoothstep(-0.03, 0.05, x) * smoothstep(1.0, 0.55, x)
+            plume = plume * (0.5 + 0.7 * tongues) * (1.0 - xc) ** 0.6
+            petal = np.zeros_like(u)
+            for side in (-1.0, 1.0):
+                a = math.radians(38.0 + 6.0 * i)
+                py = base_v - v
+                along = u * side * math.sin(a) + py * math.cos(a)
+                across = u * side * math.cos(a) - py * math.sin(a)
+                petal = np.maximum(petal, np.exp(-(across / 0.035) ** 2) * smoothstep(0.0, 0.05, along) * smoothstep(0.36, 0.1, along))
+            core = np.exp(-((x - 0.04) / 0.055) ** 2 - (u / 0.08) ** 2)
+            val = np.clip(plume * 1.15 + petal * (0.4 + 0.5 * tongues) + core * 1.3, 0, 1.2)
         c = ramp(np.clip(val, 0, 1), [(0.0, (1.0, 0.35, 0.05, 0.0)), (0.25, (1.0, 0.45, 0.08, 0.6)),
                                      (0.55, (1.0, 0.72, 0.25, 1.0)), (0.85, (1.0, 0.92, 0.65, 1.0)), (1.0, (1.0, 1.0, 0.95, 1.0))])
         c[..., 3] = edge_fade(c[..., 3] * smoothstep(0.02, 0.2, val), n)

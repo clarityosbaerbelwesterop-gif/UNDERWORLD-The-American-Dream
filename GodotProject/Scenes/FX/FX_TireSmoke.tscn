@@ -47,19 +47,21 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.4
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_6sykw"]
 material = SubResource("ShaderMaterial_luqhl")
 size = Vector2(1.83, 1.83)
 
-[node name="FX_TireSmoke" type="Node3D" unique_id=209993474]
+[node name="FX_TireSmoke" type="Node3D" unique_id=366011722]
 script = ExtResource("1_ugcxo")
 one_shot = false
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1634486380]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1885746366]
 cast_shadow = 0
 emitting = false
 amount = 26

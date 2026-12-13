@@ -25,8 +25,8 @@ angle_min = -180.0
 angle_max = 180.0
 direction = Vector3(0, 0, 1)
 spread = 18.0
-initial_velocity_min = 1.5
-initial_velocity_max = 3.5
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
 angular_velocity_min = -40.0
 angular_velocity_max = 40.0
 gravity = Vector3(0, 0, 0)
@@ -47,13 +47,15 @@ shader_parameter/frames_v = 2
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 0.0
 shader_parameter/intensity = 2.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 1.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_ch62q"]
 material = SubResource("ShaderMaterial_nftim")
-size = Vector2(1.15, 1.15)
+size = Vector2(1.32, 1.32)
 
 [sub_resource type="Gradient" id="Gradient_0364r"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -97,13 +99,15 @@ shader_parameter/frames_v = 2
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = false
+shader_parameter/axis_billboard = true
 shader_parameter/tint_amount = 0.0
 shader_parameter/intensity = 3.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_kwihn"]
 material = SubResource("ShaderMaterial_tds62")
-size = Vector2(1.15, 1.15)
+size = Vector2(1.32, 1.32)
 
 [sub_resource type="Gradient" id="Gradient_4iemw"]
 offsets = PackedFloat32Array(0, 1, 0.4)
@@ -148,21 +152,23 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.2
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_4j3oi"]
 material = SubResource("ShaderMaterial_i6ouu")
 size = Vector2(1.83, 1.83)
 
-[node name="FX_MuzzleFlash" type="Node3D" unique_id=1065653479]
+[node name="FX_MuzzleFlash" type="Node3D" unique_id=1300679132]
 script = ExtResource("1_5qm6w")
 lifetime = 0.25
 light_energy = 4.0
 light_fade = 0.06
 
-[node name="Flash" type="GPUParticles3D" parent="." unique_id=953390147]
+[node name="Flash" type="GPUParticles3D" parent="." unique_id=1359610864]
 cast_shadow = 0
 emitting = false
 amount = 3
@@ -173,7 +179,7 @@ visibility_aabb = AABB(-6, -6, -6, 12, 12, 12)
 process_material = SubResource("ParticleProcessMaterial_2l1al")
 draw_pass_1 = SubResource("QuadMesh_ch62q")
 
-[node name="Cone" type="GPUParticles3D" parent="." unique_id=107503131]
+[node name="Cone" type="GPUParticles3D" parent="." unique_id=770393979]
 cast_shadow = 0
 emitting = false
 amount = 2
@@ -181,11 +187,10 @@ lifetime = 0.05
 one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-6, -6, -6, 12, 12, 12)
-transform_align = 3
 process_material = SubResource("ParticleProcessMaterial_ym73y")
 draw_pass_1 = SubResource("QuadMesh_kwihn")
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1192404713]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=82643505]
 cast_shadow = 0
 emitting = false
 amount = 5
@@ -197,7 +202,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_qqyx1")
 draw_pass_1 = SubResource("QuadMesh_4j3oi")
 
-[node name="@OmniLight3D@2" type="OmniLight3D" parent="." unique_id=1780457394]
+[node name="@OmniLight3D@2" type="OmniLight3D" parent="." unique_id=1238197025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 light_color = Color(1, 0.7, 0.35, 1)
 light_energy = 4.0

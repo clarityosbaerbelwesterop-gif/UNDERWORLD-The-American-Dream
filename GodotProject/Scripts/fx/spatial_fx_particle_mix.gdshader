@@ -17,5 +17,5 @@ void fragment() {
 	ALBEDO = rgb;
 	ROUGHNESS = 1.0;
 	EMISSION = rgb * smoothstep(HEAT_KEY_START, HEAT_KEY_FULL, c.r - c.b) * intensity;
-	ALPHA = c.a * COLOR.a * soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX);
+	ALPHA = c.a * COLOR.a * axis_alpha * soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX);
 }

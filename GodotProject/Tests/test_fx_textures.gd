@@ -171,6 +171,12 @@ func _sheets() -> void:
 		var s := _stats(mz[i])
 		check(s["side"] < 0.03 and absf(s["cx"] - 0.5) < 0.06 and s["bottom"] > s["top"],
 				"muzzle cone %d points up from a bright base (side alpha %.3f, x %.2f, base %.1f > tip %.1f)" % [i, s["side"], s["cx"], s["bottom"], s["top"]])
+	# side cones are a flame plume, not a column: widest just ahead of the muzzle, ragged tapering tip,
+	# base off the cell edge (first version: straight-sided columns of rings cut flat at the cell bottom)
+	for i in [2, 3]:
+		var prof := _row_widths(mz[i])
+		check(prof["bottom"] < 0.02, "muzzle cone %d starts off the cell bottom (bottom rows width %.3f)" % [i, prof["bottom"]])
+		check(prof["tip"] < prof["max"] * 0.45 and prof["argmax"] > 0.45, "muzzle cone %d tapers to the tip (tip %.3f < 0.45 x max %.3f, widest at %.2f from the top)" % [i, prof["tip"], prof["max"], prof["argmax"]])
 	# bullet holes read on concrete: black core, a LIGHT ring of freshly spalled material, darker dust halo
 	# (first version: the crater was darker than the wall, so holes read as tiny black dots in engine)
 	for id in meta:
@@ -183,6 +189,32 @@ func _sheets() -> void:
 		check(core["lum"] < 0.12 and core["a"] > 0.9, "%s: opaque black core (lum %.2f, alpha %.2f)" % [id, core["lum"], core["a"]])
 		check(ring["lum"] > 0.6 and ring["a"] > 0.6, "%s: light spalled ring (lum %.2f > 0.6, alpha %.2f)" % [id, ring["lum"], ring["a"]])
 		check(halo["lum"] < ring["lum"] - 0.2, "%s: dust halo darker than the ring (%.2f vs %.2f)" % [id, halo["lum"], ring["lum"]])
+
+## Width profile of a sprite: fraction of each row with alpha > 0.15. bottom = mean of the last 6 % of
+## rows, tip = mean of rows 8-25 % from the top, max/argmax (0 top .. 1 bottom) over all rows.
+func _row_widths(cell: Image) -> Dictionary:
+	var w := cell.get_width()
+	var h := cell.get_height()
+	var rows: Array[float] = []
+	for y in h:
+		var c := 0
+		for x in w:
+			if cell.get_pixel(x, y).a > 0.15:
+				c += 1
+		rows.append(float(c) / w)
+	var mx := 0.0
+	var arg := 0
+	for y in h:
+		if rows[y] > mx:
+			mx = rows[y]
+			arg = y
+	var bottom := 0.0
+	for y in range(int(h * 0.94), h):
+		bottom += rows[y]
+	var tip := 0.0
+	for y in range(int(h * 0.08), int(h * 0.25)):
+		tip += rows[y]
+	return {"bottom": bottom / (h - int(h * 0.94)), "tip": tip / (int(h * 0.25) - int(h * 0.08)), "max": mx, "argmax": float(arg) / h}
 
 ## alpha-weighted mean colour luminance and mean alpha in the annulus r0..r1 (fractions of the half size)
 func _radial(img: Image, r0: float, r1: float) -> Dictionary:
@@ -232,6 +264,17 @@ func _scenes() -> void:
 		check(discs == 0 or id == "FX_Rain", "%s: %d untextured gradient-disc layer(s) left (only FX_Rain may keep its streaks)" % [id, discs])
 		fx.free()
 	check(textured >= 22, "%d textured layers checked (>= 22)" % textured)
+	# the muzzle star is the gas disc at the muzzle plane: seen from behind/front, gone from the side
+	# (from the side a flash reads as the forward plume = the Cone layer). First version: a radial
+	# star billboard from every angle, 15 cm in front of the muzzle.
+	var flash: Array = (table["FX_MuzzleFlash"]["layers"] as Array).filter(func(L): return L[0] == "Flash")
+	check(flash.size() == 1 and float(flash[0][10].get("axis_fade", 0.0)) >= 0.9, "FX_MuzzleFlash/Flash fades out when seen from the side (axis_fade)")
+	# the side plume must be drawn from the first frame: a velocity-aligned quad has no direction until the
+	# particle has moved (first version: the plume appeared one frame after the shot, i.e. never at 30 fps)
+	var cone: Array = (table["FX_MuzzleFlash"]["layers"] as Array).filter(func(L): return L[0] == "Cone")
+	check(cone.size() == 1 and bool(cone[0][10].get("axis", false)) and not bool(cone[0][10].get("align", false)),
+			"FX_MuzzleFlash/Cone is an axis billboard along the barrel, not velocity-aligned")
+	check(flash.size() == 1 and (flash[0][4] as Vector2).y <= 1.0, "FX_MuzzleFlash/Flash stays at the muzzle (max speed %.1f m/s <= 1)" % (flash[0][4] as Vector2).y if flash.size() == 1 else "FX_MuzzleFlash/Flash exists")
 	holder.queue_free()
 
 func _layer(id: String, p: GPUParticles3D, mat: Material, L: Array, extra: Dictionary) -> void:
@@ -257,14 +300,23 @@ func _layer(id: String, p: GPUParticles3D, mat: Material, L: Array, extra: Dicti
 	elif int(m.get("frames_h", 1)) * int(m.get("frames_v", 1)) > 1:
 		check(pm.anim_speed_min > 0.0 and bool(sm.get_shader_parameter("frame_blend")),
 				"%s plays its flipbook (speed %.2f, cross-faded)" % [name, pm.anim_speed_min])
+	var ab: Variant = sm.get_shader_parameter("axis_billboard")
+	if extra.get("axis", false):
+		check(ab == true and not bool(sm.get_shader_parameter("billboard")) and p.transform_align == GPUParticles3D.TRANSFORM_ALIGN_DISABLED,
+				"%s quads lie along the emitter axis, turned to the camera (axis billboard, no velocity dependency)" % name)
+	else:
+		check(ab == false, "%s is not an axis billboard" % name)
 	if extra.get("align", false):
 		check(p.transform_align == GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY and not bool(sm.get_shader_parameter("billboard")),
 				"%s quads follow the velocity" % name)
-	else:
+	elif not extra.get("axis", false):
 		check(bool(sm.get_shader_parameter("billboard")), "%s faces the camera" % name)
 	if extra.has("soft"):
 		check(is_equal_approx(float(sm.get_shader_parameter("soft_distance")), float(extra["soft"])) and float(extra["soft"]) > 0.0,
 				"%s soft particle fade %.2f m" % [name, float(extra["soft"])])
+	var af: Variant = sm.get_shader_parameter("axis_fade")
+	check(af != null and is_equal_approx(float(af), float(extra.get("axis_fade", 0.0))),
+			"%s axis fade %.1f wired to the shader" % [name, float(extra.get("axis_fade", 0.0))])
 	if String(m.get("blend", "")) == "add":
 		check(float(sm.get_shader_parameter("intensity")) >= 1.0, "%s additive HDR intensity %.1f >= 1" % [name, float(sm.get_shader_parameter("intensity"))])
 	check(p.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s casts no shadow" % name)

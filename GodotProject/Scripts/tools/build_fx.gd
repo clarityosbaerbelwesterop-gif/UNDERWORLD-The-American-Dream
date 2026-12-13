@@ -26,8 +26,8 @@ var _tex_meta: Dictionary = {}
 #         scale (start,end), colors [start, mid, end], emissive energy, extra]
 const FX := {
 	"FX_MuzzleFlash": {"one_shot": true, "lifetime": 0.25, "light": [Color(1.0, 0.7, 0.35), 4.0, 3.5, 0.06], "layers": [
-		["Flash", 3, 0.06, 1.0, Vector2(1.5, 3.5), 18.0, 0.0, Vector2(0.26, 0.08), [Color(1, 0.95, 0.7, 1), Color(1, 0.6, 0.15, 0.9), Color(1, 0.3, 0.05, 0)], 4.0, {"tex": "T_FX_Muzzle_2x2", "frames": [0.0, 0.49]}],
-		["Cone", 2, 0.05, 1.0, Vector2(0.6, 1.0), 4.0, 0.0, Vector2(0.3, 0.25), [Color(1, 0.95, 0.75, 1), Color(1, 0.7, 0.3, 0.9), Color(1, 0.4, 0.1, 0)], 6.0, {"hard": true, "tex": "T_FX_Muzzle_2x2", "frames": [0.5, 0.99], "align": true, "offset": 0.15}],
+		["Flash", 3, 0.06, 1.0, Vector2(0.2, 0.6), 18.0, 0.0, Vector2(0.26, 0.08), [Color(1, 0.95, 0.7, 1), Color(1, 0.6, 0.15, 0.9), Color(1, 0.3, 0.05, 0)], 4.0, {"tex": "T_FX_Muzzle_2x2", "frames": [0.0, 0.49], "axis_fade": 1.0}],
+		["Cone", 2, 0.05, 1.0, Vector2(0.6, 1.0), 4.0, 0.0, Vector2(0.3, 0.25), [Color(1, 0.95, 0.75, 1), Color(1, 0.7, 0.3, 0.9), Color(1, 0.4, 0.1, 0)], 6.0, {"hard": true, "tex": "T_FX_Muzzle_2x2", "frames": [0.5, 0.99], "axis": true, "offset": 0.15}],
 		["Smoke", 5, 0.6, 0.9, Vector2(0.4, 1.0), 25.0, 0.4, Vector2(0.06, 0.3), [Color(0.6, 0.6, 0.6, 0.35), Color(0.6, 0.6, 0.6, 0.2), Color(0.6, 0.6, 0.6, 0)], 0.0, {"tex": "T_FX_Smoke_8x8", "soft": 0.2}]]},
 	"FX_Impact_Concrete": {"one_shot": true, "lifetime": 1.0, "layers": [
 		["Dust", 12, 0.8, 0.95, Vector2(0.6, 2.0), 40.0, -0.6, Vector2(0.08, 0.45), [Color(0.72, 0.68, 0.6, 0.6), Color(0.7, 0.66, 0.58, 0.35), Color(0.7, 0.66, 0.58, 0)], 0.0, {"tex": "T_FX_Smoke_8x8", "soft": 0.3}],
@@ -191,6 +191,8 @@ func _layer(L: Array, one_shot: bool) -> GPUParticles3D:
 ##   "align" -> quad Y follows the velocity (sparks, embers, muzzle cones); "offset" moves the emitter
 ##     forward by that many metres so a cone starts at the muzzle; "soft" = depth fade in metres;
 ##   "upright" -> no roll (flames); "tint" overrides how much the colour ramp tints the sheet.
+##   "axis_fade" -> fades out when the camera looks across the emitter axis (muzzle star).
+##   "axis" -> axis billboard along the emitter +Z (muzzle plume): drawn from the first frame.
 func _textured(p: GPUParticles3D, pm: ParticleProcessMaterial, L: Array, extra: Dictionary) -> void:
 	var tex_id: String = extra["tex"]
 	var meta: Dictionary = _tex_meta.get(tex_id, {})
@@ -219,6 +221,7 @@ func _textured(p: GPUParticles3D, pm: ParticleProcessMaterial, L: Array, extra: 
 		pm.angular_velocity_min = 0.0
 		pm.angular_velocity_max = 0.0
 	var align: bool = extra.get("align", false)
+	var axis: bool = extra.get("axis", false)
 	if align:
 		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	if extra.has("offset"):
@@ -238,11 +241,13 @@ func _textured(p: GPUParticles3D, pm: ParticleProcessMaterial, L: Array, extra: 
 	mat.set_shader_parameter("frames_v", fv)
 	mat.set_shader_parameter("frame_loop", bool(meta.get("loop", false)))
 	mat.set_shader_parameter("frame_blend", animated)
-	mat.set_shader_parameter("billboard", not align)
+	mat.set_shader_parameter("billboard", not align and not axis)
+	mat.set_shader_parameter("axis_billboard", axis)
 	mat.set_shader_parameter("tint_amount", float(extra.get("tint", 0.0 if bool(meta.get("baked_color", false)) else 1.0)))
 	var energy := float(L[9])
 	mat.set_shader_parameter("intensity", maxf(energy * ADD_INTENSITY_PER_ENERGY, 1.0) if add else energy * ADD_INTENSITY_PER_ENERGY)
 	mat.set_shader_parameter("soft_distance", float(extra.get("soft", 0.0)))
+	mat.set_shader_parameter("axis_fade", float(extra.get("axis_fade", 0.0)))
 	mesh.material = mat
 	p.draw_pass_1 = mesh
 

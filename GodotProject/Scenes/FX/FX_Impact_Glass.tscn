@@ -43,18 +43,20 @@ shader_parameter/frames_v = 4
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_8deoi"]
 material = SubResource("ShaderMaterial_xlv1n")
 size = Vector2(1.3, 1.3)
 
-[node name="FX_Impact_Glass" type="Node3D" unique_id=1532183474]
+[node name="FX_Impact_Glass" type="Node3D" unique_id=403549534]
 script = ExtResource("1_usoay")
 
-[node name="Shards" type="GPUParticles3D" parent="." unique_id=6582185]
+[node name="Shards" type="GPUParticles3D" parent="." unique_id=387435277]
 cast_shadow = 0
 emitting = false
 amount = 16

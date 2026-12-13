@@ -9,6 +9,7 @@ extends SceneTree
 const HZ := 60.0
 const MUZZLE_POS := Vector3(0, 1.2, 0)
 const WALL_Z := -5.9
+const TRACER_MIN_RAD := 0.0018
 const FIREARMS := ["WPN_Pistol_01", "WPN_Revolver_01", "WPN_SMG_01", "WPN_Shotgun_01", "WPN_Rifle_01", "WPN_Sniper_01"]
 
 var failures: Array[String] = []
@@ -218,6 +219,18 @@ func _test_tracer_flies_to_target_and_frees() -> void:
 	check(d1 >= 0.0 and d1 < d0 - 10.0, "tracer head advances toward the target (%.1f -> %.1f m)" % [d0, d1])
 	check(is_instance_valid(t) and t.global_basis.y.normalized().dot((target - start).normalized()) > 0.999,
 			"tracer streak points along the shot")
+	# a 5 cm streak is sub-pixel beyond ~15 m (first capture: no tracer visible at 25 m); it keeps a
+	# minimum apparent width of TRACER_MIN_RAD (~2 px at 1080p) at any range
+	var cam := root.get_viewport().get_camera_3d()
+	t.travelled = 60.0
+	t._place()
+	var dist := cam.global_position.distance_to(t.global_position)
+	var width_rad := t.global_basis.x.length() * FXTracer.WIDTH / dist
+	check(width_rad >= TRACER_MIN_RAD, "tracer at %.0f m keeps >= %.4f rad apparent width (%.4f)" % [dist, TRACER_MIN_RAD, width_rad])
+	t.travelled = 3.0
+	t._place()
+	var near_w := t.global_basis.x.length() * FXTracer.WIDTH
+	check(near_w <= FXTracer.WIDTH * 1.01, "tracer near the gun stays %.0f mm thin (%.0f mm)" % [FXTracer.WIDTH * 1000.0, near_w * 1000.0])
 	var life := (start.distance_to(target) + FXTracer.LENGTH) / FXTracer.SPEED
 	await seconds(life + 0.1)
 	check(not is_instance_valid(t), "tracer frees itself once its tail reaches the target (%.2f s)" % life)

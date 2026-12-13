@@ -49,9 +49,11 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 0.0
 shader_parameter/intensity = 2.0
 shader_parameter/soft_distance = 0.6
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_37h31"]
 material = SubResource("ShaderMaterial_jtwd1")
@@ -100,9 +102,11 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.6
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_7xb7u"]
 material = SubResource("ShaderMaterial_yd8jt")
@@ -147,21 +151,23 @@ shader_parameter/frames_v = 4
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_moywu"]
 material = SubResource("ShaderMaterial_yx1vh")
 size = Vector2(1.3, 1.3)
 
-[node name="FX_Explosion" type="Node3D" unique_id=1154140336]
+[node name="FX_Explosion" type="Node3D" unique_id=605894476]
 script = ExtResource("1_wpcnd")
 lifetime = 4.0
 light_energy = 16.0
 light_fade = 0.45
 
-[node name="Fireball" type="GPUParticles3D" parent="." unique_id=1356194091]
+[node name="Fireball" type="GPUParticles3D" parent="." unique_id=688375826]
 cast_shadow = 0
 emitting = false
 amount = 28
@@ -173,7 +179,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_gwu73")
 draw_pass_1 = SubResource("QuadMesh_37h31")
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1519085522]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=2007449119]
 cast_shadow = 0
 emitting = false
 amount = 24
@@ -185,7 +191,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_cujdf")
 draw_pass_1 = SubResource("QuadMesh_7xb7u")
 
-[node name="Debris" type="GPUParticles3D" parent="." unique_id=157270689]
+[node name="Debris" type="GPUParticles3D" parent="." unique_id=387301958]
 cast_shadow = 0
 emitting = false
 amount = 30
@@ -197,7 +203,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_mht1c")
 draw_pass_1 = SubResource("QuadMesh_moywu")
 
-[node name="Flash" type="OmniLight3D" parent="." unique_id=1295848567]
+[node name="Flash" type="OmniLight3D" parent="." unique_id=1616391560]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
 light_color = Color(1, 0.6, 0.25, 1)
 light_energy = 16.0

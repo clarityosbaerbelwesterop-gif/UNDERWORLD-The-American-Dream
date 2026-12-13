@@ -47,19 +47,21 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.5
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_t6m4i"]
 material = SubResource("ShaderMaterial_igkgp")
 size = Vector2(1.83, 1.83)
 
-[node name="FX_Smoke" type="Node3D" unique_id=1573085454]
+[node name="FX_Smoke" type="Node3D" unique_id=1231764090]
 script = ExtResource("1_jf8ij")
 one_shot = false
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=417505877]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=5988802]
 cast_shadow = 0
 emitting = false
 amount = 28

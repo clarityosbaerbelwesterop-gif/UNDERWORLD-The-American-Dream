@@ -43,9 +43,11 @@ shader_parameter/frames_v = 2
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_qty2u"]
 material = SubResource("ShaderMaterial_686p2")
@@ -94,19 +96,21 @@ shader_parameter/frames_v = 2
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.2
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_uf8je"]
 material = SubResource("ShaderMaterial_i72tm")
 size = Vector2(1.06, 1.06)
 
-[node name="FX_Blood" type="Node3D" unique_id=1233972566]
+[node name="FX_Blood" type="Node3D" unique_id=1883391434]
 script = ExtResource("1_j41dg")
 lifetime = 0.8
 
-[node name="Droplets" type="GPUParticles3D" parent="." unique_id=1710186087]
+[node name="Droplets" type="GPUParticles3D" parent="." unique_id=2027111389]
 cast_shadow = 0
 emitting = false
 amount = 18
@@ -118,7 +122,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_mlpad")
 draw_pass_1 = SubResource("QuadMesh_qty2u")
 
-[node name="Mist" type="GPUParticles3D" parent="." unique_id=1062431768]
+[node name="Mist" type="GPUParticles3D" parent="." unique_id=952618967]
 cast_shadow = 0
 emitting = false
 amount = 6

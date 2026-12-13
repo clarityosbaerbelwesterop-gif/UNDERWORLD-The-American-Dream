@@ -43,9 +43,11 @@ shader_parameter/frames_v = 4
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_mn08u"]
 material = SubResource("ShaderMaterial_eebnk")
@@ -94,18 +96,20 @@ shader_parameter/frames_v = 8
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = true
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.3
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_hr0tx"]
 material = SubResource("ShaderMaterial_xq3xj")
 size = Vector2(1.83, 1.83)
 
-[node name="FX_Impact_Wood" type="Node3D" unique_id=1461154854]
+[node name="FX_Impact_Wood" type="Node3D" unique_id=716849175]
 script = ExtResource("1_mqj8l")
 
-[node name="Splinters" type="GPUParticles3D" parent="." unique_id=853121422]
+[node name="Splinters" type="GPUParticles3D" parent="." unique_id=312110183]
 cast_shadow = 0
 emitting = false
 amount = 12
@@ -117,7 +121,7 @@ draw_order = 3
 process_material = SubResource("ParticleProcessMaterial_qifoh")
 draw_pass_1 = SubResource("QuadMesh_mn08u")
 
-[node name="Dust" type="GPUParticles3D" parent="." unique_id=939763059]
+[node name="Dust" type="GPUParticles3D" parent="." unique_id=1092260506]
 cast_shadow = 0
 emitting = false
 amount = 6

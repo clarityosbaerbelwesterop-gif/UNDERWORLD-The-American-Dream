@@ -8,6 +8,9 @@ const SPEED := 380.0          # m/s, readable at 60 fps (6 m per frame)
 const LENGTH := 2.4           # streak length in metres (reads as motion blur)
 const WIDTH := 0.05
 const INTENSITY := 6.0        # HDR, feeds the glow
+## Minimum apparent width in radians (~2 px at 1080p): a 5 cm streak is sub-pixel beyond ~15 m, so far
+## away the quad widens with distance instead (tracers read as glowing lines at any range).
+const MIN_WIDTH_RAD := 0.002
 const SHADER := "res://Scripts/fx/spatial_fx_particle_add.gdshader"
 const SHEET := "res://Assets/FX/Textures/T_FX_Streak.png"
 
@@ -63,4 +66,7 @@ func _place() -> void:
 	var z := x.cross(y).normalized()
 	# never draw the tail behind the muzzle: shrink the streak while it leaves the barrel
 	var len_now := clampf(travelled, 0.05, LENGTH)
-	global_transform = Transform3D(Basis(x, y * (len_now / LENGTH), z), head)
+	var w := 1.0
+	if cam != null:
+		w = maxf(1.0, cam.global_position.distance_to(head) * MIN_WIDTH_RAD / WIDTH)
+	global_transform = Transform3D(Basis(x * w, y * (len_now / LENGTH), z), head)

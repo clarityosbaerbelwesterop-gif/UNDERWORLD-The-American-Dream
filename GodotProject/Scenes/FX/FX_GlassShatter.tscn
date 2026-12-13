@@ -43,19 +43,21 @@ shader_parameter/frames_v = 4
 shader_parameter/frame_loop = false
 shader_parameter/frame_blend = false
 shader_parameter/billboard = true
+shader_parameter/axis_billboard = false
 shader_parameter/tint_amount = 1.0
 shader_parameter/intensity = 0.0
 shader_parameter/soft_distance = 0.0
+shader_parameter/axis_fade = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_swcbj"]
 material = SubResource("ShaderMaterial_vqsdp")
 size = Vector2(1.3, 1.3)
 
-[node name="FX_GlassShatter" type="Node3D" unique_id=120449533]
+[node name="FX_GlassShatter" type="Node3D" unique_id=2116557839]
 script = ExtResource("1_66y36")
 lifetime = 1.6
 
-[node name="Shards" type="GPUParticles3D" parent="." unique_id=2038221328]
+[node name="Shards" type="GPUParticles3D" parent="." unique_id=803061532]
 cast_shadow = 0
 emitting = false
 amount = 48

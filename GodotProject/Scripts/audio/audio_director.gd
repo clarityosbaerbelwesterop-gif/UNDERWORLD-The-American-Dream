@@ -422,6 +422,11 @@ func _hook_weapon(w: Weapon) -> void:
 	w.fired.connect(_on_weapon_fired.bind(w))
 	w.dry_fired.connect(func() -> void: play_at(String(bindings.get("dry_fire", "SFX_WPN_DryFire")), w.global_position))
 	w.reload_started.connect(_on_reload_started.bind(w))
+	# T-WPN-06: a melee weapon's "hit" sound where the swing connects
+	w.hit_confirmed.connect(func(info: DamageInfo) -> void:
+		var hb := weapon_binding(w)
+		if w.data != null and w.data.is_melee() and hb.has("hit"):
+			play_at(String(hb["hit"]), info.position))
 	w.reload_cancelled.connect(func() -> void: _reload_gen[w.get_instance_id()] = int(_reload_gen.get(w.get_instance_id(), 0)) + 1)
 
 func _on_weapon_fired(shot: Dictionary, w: Weapon) -> void:

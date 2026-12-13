@@ -30,6 +30,7 @@ var root_control: Control
 var health_bar: ProgressBar
 var health_label: Label
 var ammo_label: Label
+var weapon_label: Label
 var objective_label: Label
 var subtitle_label: Label
 var crosshair: Control
@@ -114,6 +115,13 @@ func _build() -> void:
 	ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ammo_label.custom_minimum_size = Vector2(180, 40)
 	root_control.add_child(ammo_label)
+	# T-WPN-06: the held weapon's name above the rounds
+	weapon_label = _label("WeaponLabel", "", 20, C_TEXT)
+	weapon_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	weapon_label.position = Vector2(-220, -138)
+	weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	weapon_label.custom_minimum_size = Vector2(180, 26)
+	root_control.add_child(weapon_label)
 
 	# Objective (top-left)
 	objective_label = _label("ObjectiveLabel", "", 24, C_TEXT)
@@ -200,6 +208,8 @@ func _bind() -> void:
 		var wc := player.get_node_or_null("WeaponController")
 		if wc != null:
 			weapon = wc.get("weapon") as Weapon
+			if wc.has_signal("weapon_switched"):
+				wc.connect("weapon_switched", func(_d): _on_ammo_changed(weapon.ammo, weapon.reserve))
 	if health != null:
 		health.health_changed.connect(_on_health_changed)
 		_on_health_changed(health.health, health.max_health)
@@ -241,7 +251,14 @@ func _on_health_changed(hp: float, max_hp: float) -> void:
 func _on_ammo_changed(mag: int, reserve: int) -> void:
 	if sabotage_hud():
 		return	# corrupted: the counter never moves again
-	ammo_label.text = "%d / %d" % [mag, reserve]
+	var d: WeaponData = weapon.data if weapon != null else null
+	weapon_label.text = d.display_name.to_upper() if d != null else ""
+	if d != null and d.is_melee():
+		ammo_label.text = ""  # a knife or a bat has no rounds
+	elif d != null and d.is_thrown():
+		ammo_label.text = "x %d" % (mag + reserve)
+	else:
+		ammo_label.text = "%d / %d" % [mag, reserve]
 
 
 func _on_reload_started(_d: float) -> void:

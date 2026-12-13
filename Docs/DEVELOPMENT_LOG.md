@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-11 · Claude Code · T-WPN-06 all ten weapons playable, inventory + switching
+- `PlayerWeaponController`: `owned {id: {ammo, reserve}}`, `give/take/select/cycle/select_slot`, `to_save/from_save`, 0.3 s draw; `Weapon`: pellets loop, `_swing` (melee), `_throw` -> new `ThrownExplosive` (RigidBody3D, fuse / impact) + new `Explosion` (falloff, LOS on the world mask, aim at the hitbox shape centre - the Area3D origin sits at the feet, FireZone for molotov); `WeaponData` gets `weapon_class`, `pellets`, `blast_radius`, `burn_dps`, `slot()`; input `weapon_next/prev`, `weapon_slot_1..7` (setup_input_map + project.godot), rebindable; HUD weapon name; save key `weapons`. Test `test_weapon_arsenal.gd` 47/47, sabotage `UW_ARSENAL_SABOTAGE=1` FAIL (4). Report `Docs/Reports/BERICHT_T-WPN-06.md`.
+
 ## 2026-12-11 · Claude Code · T-AUD-02 open world audio wired
 - `Scripts/world/world_audio.gd` (new, created by `WorldRoot._enter_tree` like Respawn): bed by city + darkness (hysteresis), rain layer from `Weather.intensity`, sirens per `police_cars`, chase score via `AudioDirector.chase_music()`, wanted / cash / WASTED cues. `AudioDirector`: bed crossfade, `RainBed`, `set_rain_bed`, `chase_music` (returns to the score that played before the chase - a mission's "explore" is no longer cut to silence), siren mode meta + rename before free. `Scripts/ui/ui_sounds.gd` + menu theme in `MainMenu`. Before: `start_ambience` / `set_siren` / open-world music had no caller. `Tests/test_world_audio.gd`; report `Docs/Reports/BERICHT_T-AUD-02.md`. Nobody has heard any of it.
 

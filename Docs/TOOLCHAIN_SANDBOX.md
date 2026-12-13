@@ -1,4 +1,28 @@
-# Toolchain – Claude Code cloud container (2026-11-23, T-ENV-01) – CURRENT
+# Toolchain – Claude Code cloud container, 2026-12-13 (T-CC-ENV) – CURRENT
+
+Claude Code runs in an **Anthropic cloud container** (claude.ai/code), not on the owner's PC. Re-run `Tools/sandbox/bootstrap_cloud.sh --templates` after every container restart (idempotent).
+
+| Tool | Version measured 2026-12-13 | Note |
+|---|---|---|
+| Godot | `4.7.2.stable.official.ed1daf0bf` | official binary, `/opt/uwtools/bin/godot` → `/workspace/tools/godot` |
+| Export templates | 4.7.2.stable Linux + Windows | `~/.local/share/godot/export_templates/4.7.2.stable/` |
+| Blender | `5.2.4 LTS` | `bpy==5.2.4` wheel + CLI shim (no `download.blender.org` here) |
+| git-lfs | 3.4.1 | – |
+| UWP_PYTHON | `/opt/uwtools/venv/bin/python` | **scipy + soundfile were missing** after the restart; the bootstrap installed them |
+| Vulkan | Mesa lavapipe (`/opt/lavapipe/lvp_icd.json`) | Forward Plus on the **CPU** |
+| Machine | 4 vCPU, 15 GB RAM, **no GPU** (`nvidia-smi` missing, no `/dev/dri`) | – |
+
+**No GPU, and no user computer attached** (Remote Control listed no folders on 2026-12-13). Consequences for C1:
+- Every image from this container is `forward_plus-lavapipe`. It shows the look, never the frame rate.
+- Real GPU FPS, 1 % lows and driving feel need either a session on the owner's own computer with a GPU (Claude desktop app → Settings → Claude Code → Remote Control, then share the repo folder) or a person playing the exported build.
+
+**Baseline 2026-12-13:** `agents/claude-code` = `43a8ab9` (= `origin/agents/team-1`), fresh worktree, `--import` exit 0, `./Tests/run_all.sh` → **RUN_ALL: PASS**, GAMEPLAY TESTS: PASS, **1922 checks in 42 suites** (same as team-1), tree clean afterwards. Wall time 18 min on 4 vCPU (import 2 min, run_all 16 min; log times 22:04–22:23 UTC).
+
+**Branch naming:** `agents/claude-code/<task>` sub-branches cannot exist next to `agents/claude-code` in git (`cannot lock ref`), so Claude Code uses `agents/claude-code-<task>`.
+
+---
+
+# Toolchain – Claude Code cloud container (2026-11-23, T-ENV-01) – superseded by the section above
 
 **One command:** `Tools/sandbox/bootstrap_cloud.sh --templates` (idempotent, no root package manager).
 

@@ -1,6 +1,6 @@
 # Bericht T-WPN-06 – Alle zehn Waffen spielbar, Inventar und Waffenwechsel
 
-**Stand:** 2026-12-11 · **Branch:** `claude/t-wpn-06-weapon-switching` (setzt auf T-AUD-02 / #69 auf, das auf T-UI-02 / #68) · **Status:** zur Prüfung (Bot 1 merged)
+**Stand:** 2026-12-13 · **Branch:** `agents/claude-code` (gebaut 2026-12-11 auf T-AUD-02, am 2026-12-13 mit `agents/team-1` zusammengeführt) · **Status:** zur Prüfung (die Regie merged)
 
 ## Zuerst: Was nicht geprüft ist
 
@@ -128,7 +128,7 @@ Ergebnis: **FAIL (4)**, wie gewollt:
 
 NPCs mit Schrotflinte feuern jetzt ebenfalls 8 Kugeln. test_ai und test_mission bleiben grün.
 
-`Tests/run_all.sh` auf frischer Worktree: siehe PR.
+`Tests/run_all.sh` auf frischem Worktree: siehe `Docs/Handoffs/claude-code/T-WPN-06.md`.
 
 ## Befunde und Grenzen
 

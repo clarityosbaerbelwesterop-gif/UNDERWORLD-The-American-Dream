@@ -1,0 +1,93 @@
+{
+  "T_FX_Blood_2x2": {
+    "frames_h": 2,
+    "frames_v": 2,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "0/1 droplet clusters, 2/3 mist",
+    "size": [
+      256,
+      256
+    ],
+    "coverage": 0.293
+  },
+  "T_FX_Chips_4x4": {
+    "frames_h": 4,
+    "frames_v": 4,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "16 debris chips, random frame per particle",
+    "size": [
+      256,
+      256
+    ],
+    "coverage": 0.326
+  },
+  "T_FX_Explosion_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "mix",
+    "baked_color": true,
+    "loop": false,
+    "note": "one-shot fireball -> dark smoke",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.182
+  },
+  "T_FX_Fire_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "add",
+    "baked_color": true,
+    "loop": true,
+    "note": "seamless 64-frame flame loop, temperature ramp baked",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.32
+  },
+  "T_FX_Muzzle_2x2": {
+    "frames_h": 2,
+    "frames_v": 2,
+    "blend": "add",
+    "baked_color": true,
+    "loop": false,
+    "note": "0/1 front star (billboard), 2/3 side cone pointing up (velocity-aligned); random frame per particle",
+    "size": [
+      512,
+      512
+    ],
+    "coverage": 0.276
+  },
+  "T_FX_Smoke_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "billowing puff, grows + rises + thins; lit top-left; tint = vertex colour",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.147
+  },
+  "T_FX_Streak": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "add",
+    "baked_color": true,
+    "loop": false,
+    "note": "spark / tracer, head at the top; velocity-aligned quads",
+    "size": [
+      64,
+      256
+    ],
+    "coverage": 0.241
+  }
+}

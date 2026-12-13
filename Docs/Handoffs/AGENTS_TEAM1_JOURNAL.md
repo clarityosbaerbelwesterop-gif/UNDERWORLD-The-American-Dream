@@ -3,6 +3,22 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 10:14 MEZ, Iteration 14 – Lane-Review + QA Gate, Status: IN PROGRESS.
+  Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 0d5d102): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
+  L9 (Branch `agents/lane-9-docs` HEAD d962fd9): 51 Assets technisch gate-pass, aber **QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für 51 Assets. Einziger Review 2026-11-22: REJECT (Phase 1 only). **Nicht merge-fähig**.
+  L10 (Branch `agents/lane-10-vault-ragdoll` HEAD 3ee158b): REWORK laut Handoff `l10.md` komplett (6 Merge-Blocker adressiert: Vault Clearance, Ragdoll Persistenz auf animiertem Skelett, Keine Fußdurchdringung, Hit-Direction, Exakter Hit-Bone, Szenen-Integration Player/Marco/Civilian). Lane-Tests PASS (test_vault/test_ragdoll/test_fence_vault/test_respawn). **Vollgate FAIL an vorliegenden Asset/Level-Tests** (test_level.gd Navmesh, test_assets.gd LookDev) – Prüfung nötig ob wahrhaft vorliegend auf team-1 HEAD.
+  L4 (Branch `agents/lane-4-npc` HEAD 6bfcd3b): Technical Gate PASS 8/8, Art-Gate PASS ≥4 (Animation quality=4 nach Re-Review `d00b243`), bedingt merge-ready. Blocker: **externer `test_playthrough` FAIL (Time Limit 900 s, Objective 6)** – bekannter Gameplay-Fehler seit L8, nicht L4-verursacht (§6.2).
+  L11: nur Autosaves + `ad8dee6` (Handoff-Claim: 6 Gameplay-Tests PASS), kein Handoff-Doc sichtbar. L12/L13: nur Autosaves + Merge-Commits, keine Lieferung.
+  Task 3 (T-ART-01b Jason neu, §14.2) fortgesetzt: Asset3D (L12) + AnimAudio (L13) mit AK (Sculpt/Hair-Cards/Bart/Bomberjacke/Jeans/Stiefel, ≤10 Mat, LOD0–2, ≤40k Tris, Clipping 0; 53-Bone-Skelett, `SOCKET_RightHand_Weapon`, 21 Clips + 20 Blendshapes + `A_Jason_Vault`, kein Mixamo).
+  Nächster Schritt: L9 Phasen 5+8 nachliefern; L10 vorliegende Gate-Fehler auf team-1 HEAD verifizieren; L4 bei bekanntem Blocker Merge-Prüfung (Präzedenz L5 Iteration 12); L11 Handoff einfordern; L12/L13 Lieferung mit Gate-Beleg einfordern; Regie merged erst nach `RUN_ALL: PASS` oder dokumentierter Ausnahme für bekannte Blocker.
+
+- 2026-12-13 10:30 MEZ, Iteration 15 – QA Gate auf team-1 HEAD (0d5d102), Status: DONE.
+  Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf `agents/team-1` HEAD (0d5d102): **RUN_ALL: FAIL (gameplay)**.
+  - **FAIL**: `test_level.gd` – `Cover_Garage_Crate_A stands on the navmesh (0.86 m off)` (L9 LA-Kit-Aufgabe, Garage-Innenraum-Objekt auf Navmesh).
+  - **FAIL**: `test_playthrough.gd` – Autopilot Time-Limit 900 s bei Objective 6 (bekannter Gameplay-Fehler seit L8, nicht lane-verursacht).
+  - **PASS**: Toolchain, Pipeline-Smoke, UWP-Tool-Tests, Asset-Import (435 Checks), AI (102), Aircraft, Audio, Boot, Camera B-010, Combat_DB, Decals, FX, HUD, Combat, Ragdoll, Save, Vault, Vehicle, Vehicle_Fleet, Weapon.
+  L5 (`VH_Sedan_01` + B-009) bereits in `agents/team-1` gemerged (Commit 2053a2e, Iteration 12). L8 (B-010 Kamera) bereits gemerged (fed1ccb). **Kein Merge in dieser Iteration** – Gate rot.
+  Nächster Schritt: L9 muss `Cover_Garage_Crate_A` vom Navmesh entfernen (Garage-Innenraum-Kollision/Navmesh-Bake korrigieren) und QUALITY_GATE Phasen 5+8 für 51 Assets nachliefern. L10 REWORK-Abschluss auf team-1 HEAD verifizieren. L4 bei bekanntem `test_playthrough`-Blocker: Präzedenzfall L5 (Merge trotz bekanntem Blocker, da nicht L4-verursacht) prüfen. Task 3 (T-ART-01b Jason) weiter auf L12/L13 delegiert.
 - 2026-12-13 04:45 MEZ, Iteration 13 – Lane-Review + QA Gate, Status: IN PROGRESS.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 1b914e7): **0 Merges – QA Gate FAIL, keine Lane merge-bereit**.
   Gate (flock): `RUN_ALL: FAIL (gameplay)` – **nur `test_playthrough.gd` FAIL** (Autopilot hängt deterministisch bei Objective 6 "Deliver the package to the warehouse", 900 s Time-Limit, t=179 s erreicht; nicht lane-verursacht, bekannt seit L8). Toolchain/Pipeline-Smoke/UWP-Tool-Tests/Asset-Import/Gameplay (außer playthrough) **alle PASS**.

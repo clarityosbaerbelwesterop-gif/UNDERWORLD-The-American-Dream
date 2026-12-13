@@ -44,6 +44,10 @@ var _nav_repath := 0.0
 var _route: Array = []
 var _route_idx := 0
 var _stuck_t := 0.0
+var _drv_stuck_t := 0.0
+var _drv_rev_t := 0.0
+var _drv_rev_steer := 0.0
+var _uturn_sign := 0.0
 var _last_pos := Vector3.ZERO
 var _fire_phase := 0
 var _last_state := -1
@@ -139,6 +143,9 @@ func _physics_process(delta: float) -> void:
 		_nav_goal = Vector3.INF
 		_route.clear()
 		_stuck_t = 0.0
+		_drv_stuck_t = 0.0
+		_drv_rev_t = 0.0
+		_uturn_sign = 0.0
 	if player.is_dead():
 		_apply_inputs()
 		return
@@ -245,6 +252,20 @@ func _step_drive(route: Array) -> void:
 	var err := fwd.normalized().signed_angle_to(to.normalized(), Vector3.UP)
 	var steer := clampf(err / deg_to_rad(10.0), -1.0, 1.0)
 	var speed := car.forward_speed
+	# Recovery like a driver would do it: wedged against a prop (the forecourt dumpster) with the
+	# throttle down -> back up for a moment with the wheel turned the other way, then try again.
+	if _drv_rev_t > 0.0:
+		_drv_rev_t -= 1.0 / HZ
+		_drive_controls(0.0, 1.0, -_drv_rev_steer)
+		return
+	# Target (almost) behind the car: a U-turn. The sign of err is a coin flip at ~180 degrees, so
+	# commit to one lock direction for the whole turn (and flip it after a wedge, see below).
+	if absf(err) > deg_to_rad(140.0):
+		if _uturn_sign == 0.0:
+			_uturn_sign = signf(err) if err != 0.0 else 1.0
+		steer = _uturn_sign
+	elif absf(err) < deg_to_rad(90.0):
+		_uturn_sign = 0.0
 	var limit := 14.0
 	if absf(err) > deg_to_rad(20.0):
 		limit = 6.0
@@ -256,6 +277,17 @@ func _step_drive(route: Array) -> void:
 		brake = 1.0
 	elif speed < limit:
 		throttle = 0.9
+	if throttle > 0.0 and absf(speed) < 0.5:
+		_drv_stuck_t += 1.0 / HZ
+	else:
+		_drv_stuck_t = 0.0
+	if _drv_stuck_t > 1.5:
+		_drv_stuck_t = 0.0
+		_drv_rev_t = 2.0
+		_drv_rev_steer = steer
+		if _uturn_sign != 0.0:
+			_uturn_sign = -_uturn_sign   # that side of the U-turn is blocked: take the other one
+		note("dbg car wedged at %s - reversing, U-turn side %+d" % [car.global_position, int(_uturn_sign)])
 	_drive_controls(throttle, brake, steer)
 
 func _drive_controls(throttle: float, brake: float, steer: float) -> void:

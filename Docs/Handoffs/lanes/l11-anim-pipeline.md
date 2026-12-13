@@ -189,3 +189,26 @@ pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
 HEAD nach Runde-6-Commit siehe git log (`[T-ANIM-01] Runde 6 …`). Alle 6 Gameplay-Tests PASS (je rc=0),
 Sabotage-Flags FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
 blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Rework (Regie Iteration 27, 2026-12-13 ~20:20 Europe/Berlin) – Scratch-Dateien aus Lane-Branch entfernt
+
+**Anlass:** @Regie REWORK-Brief (Assignment 3f9579f8, Iteration 27): zwei Artefakte aus dem Lane-Branch
+`agents/lane-11-anim-pipeline` entfernen – sie waren via Autosaves in die Lane gekommen und sind
+funktional nicht Teil von T-ANIM-01:
+
+- `GodotProject/gdextension_interface.h` (142 KB Godot-Engine-Header, kam via autosave `7347c88`)
+- `check_animations.py` (240 B Blender-Scratch-Skript im Repo-Root, kam via autosave `9ba94f7`)
+
+**Prüfung vor dem Entfernen:** zero Referenzen in `GodotProject/`, `Tools/`, `Tests/`, `Docs/`, `Config/`
+(grep nach `gdextension_interface` und `check_animations` – keine Treffer). Regie hatte die beiden Dateien
+beim Merge nach `agents/team-1` (`baddb9f`) bereits ausgeschlossen; jetzt folgen sie auch auf dem Lane-Branch.
+
+**Aktion:** `git rm` beider Dateien + dieser Handoff-Eintrag, eigener Commit auf dem Lane-Branch.
+Keine weiteren Dateien angefasst. "Lane auf team-1-HEAD (a71d174) bringen" ist Regie-Merge-Schritt
+(Lane-Regeln: kein merge/rebase durch die Lane).
+
+**Tests nach dem Rework:** alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60`,
+je RC=0 RESULT: PASS (test_hand_ik 19, test_foot_ik 12, test_foot_slip 4, test_carry_clips 6,
+test_enter_exit 36, test_sit_clips 30 Checks); Sabotage-Spotcheck `UW_FOOT_SLIP_SABOTAGE=1` → FAIL rc=1.

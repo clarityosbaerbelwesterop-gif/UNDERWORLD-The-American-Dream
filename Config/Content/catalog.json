@@ -69,17 +69,6 @@
    "role": "civilians/civilian"
   },
   {
-   "id": "SK_NPC_Civilian_C",
-   "type": "character",
-   "milestone": "P4",
-   "generator": "build-character Config/Characters/SK_NPC_Civilian_C.json",
-   "status": "WIP",
-   "quality_target": "authored",
-   "source": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
-   "asset": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
-   "role": "civilians/civilian"
-  },
-  {
    "id": "SK_NPC_Cop_LA",
    "type": "character",
    "milestone": "P4",
@@ -563,20 +552,77 @@
    "gate": "uwp --profile gate PASS 2026-11-23"
   },
   {
-   "id": "TS_LA_Trims",
-   "type": "trim_sheet",
-   "milestone": "P2",
-   "generator": "build-trims",
-   "status": "PLANNED",
+   "id": "SM_LA_Sign_Pole",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Pole",
+   "status": "WIP",
    "quality_target": "blockout+",
-   "description": "trim sheet library: stucco, brick, metal, concrete, asphalt"
+   "description": "pole-mounted sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Sign_Wall",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Wall",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "wall-mounted sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Sign_Projecting",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Sign_Projecting",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "projecting blade sign with fictional content",
+   "source": "Blender/Source/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Awning",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-props --only SM_LA_Awning",
+   "status": "WIP",
+   "quality_target": "blockout+",
+   "description": "fabric awning over storefront",
+   "source": "Blender/Source/Environment/LA/SM_LA_Awning/SM_LA_Awning.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning.glb",
+   "gate": "uwp --profile gate PASS 2026-11-24"
+  },
+  {
+   "id": "SM_LA_Container",
+   "type": "environment",
+   "milestone": "P3",
+   "generator": "build-env --only SM_LA_Container",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "20ft shipping container for harbor zone",
+   "source": "Blender/Source/Environment/LA/SM_LA_Container/SM_LA_Container.blend",
+   "asset": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "20ft shipping container - LOD0/1/2 + collision, gate pass"
+   }
   },
   {
    "id": "DC_LA_Decals",
    "type": "decal_set",
    "milestone": "P2",
    "generator": "build-decals",
-   "status": "WIP",
+   "status": "PRODUCTION-READY",
    "quality_target": "blockout+",
    "asset": "Assets/Decals/decals.manifest.json",
    "members": [
@@ -594,7 +640,104 @@
     "DC_LA_Trash_01",
     "DC_NY_Graffiti_01"
    ],
-   "description": "cracks, oil stains, puddle, manhole, drain, skid marks, litter, wall grime, graffiti of invented crews (East Hollow, Los Cuervos, Kings of Flatbush)"
+   "description": "cracks, oil stains, puddle, manhole, drain, skid marks, litter, wall grime, graffiti of invented crews (East Hollow, Los Cuervos, Kings of Flatbush)",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "13 decals exported - all gate pass"
+   }
+  },
+  {
+   "id": "TS_LA_Stucco",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims --only TS_LA_Stucco",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "stucco trim sheet: cornices, window sills, band courses, quoins, decorative brackets",
+   "source": "Blender/Source/Environment/LA/Trims/TS_LA_Stucco/TS_LA_Stucco.blend",
+   "asset": "Assets/Environment/LA/Trims/TS_LA_Stucco/TS_LA_Stucco.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "Trim sheet for stucco facades - 1364 tris LOD0, collision OK"
+   }
+  },
+  {
+   "id": "TS_LA_Brick",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims --only TS_LA_Brick",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "brick trim sheet: soldier courses, rowlocks, corbelling, brick arches, keystones",
+   "source": "Blender/Source/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.blend",
+   "asset": "Assets/Environment/LA/Trims/TS_LA_Brick/TS_LA_Brick.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "Trim sheet for brick facades - 1100 tris LOD0, collision OK"
+   }
+  },
+  {
+   "id": "TS_LA_Metal",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims --only TS_LA_Metal",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "metal trim sheet: corrugated panels, flashing, drip edges, coping, vent covers",
+   "source": "Blender/Source/Environment/LA/Trims/TS_LA_Metal/TS_LA_Metal.blend",
+   "asset": "Assets/Environment/LA/Trims/TS_LA_Metal/TS_LA_Metal.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "Trim sheet for metal facades - collision OK"
+   }
+  },
+  {
+   "id": "TS_LA_Concrete",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims --only TS_LA_Concrete",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "concrete trim sheet: formwork patterns, control joints, reveals, coping, stair nosings",
+   "source": "Blender/Source/Environment/LA/Trims/TS_LA_Concrete/TS_LA_Concrete.blend",
+   "asset": "Assets/Environment/LA/Trims/TS_LA_Concrete/TS_LA_Concrete.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "Trim sheet for concrete facades - collision OK"
+   }
+  },
+  {
+   "id": "TS_LA_Asphalt",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims --only TS_LA_Asphalt",
+   "status": "PRODUCTION-READY",
+   "quality_target": "blockout+",
+   "description": "asphalt trim sheet: lane markers, crosswalk bars, curb cuts, patch seams, manhole frames",
+   "source": "Blender/Source/Environment/LA/Trims/TS_LA_Asphalt/TS_LA_Asphalt.blend",
+   "asset": "Assets/Environment/LA/Trims/TS_LA_Asphalt/TS_LA_Asphalt.glb",
+   "gate": "uwp --profile gate PASS 2026-12-05",
+   "review": {
+    "status": "APPROVED",
+    "date": "2026-12-05",
+    "reviewer": "L9",
+    "notes": "Trim sheet for asphalt road markings - collision OK"
+   }
   },
   {
    "id": "TR_LA_SanArdo",
@@ -763,6 +906,26 @@
    "source": "Blender/Source/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.blend",
    "asset": "Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.glb",
    "gate": "uwp export (dev) PASS 2026-11-24; release gate pending (character gate: clipping/foot-slide)"
+  },
+  {
+   "id": "SK_NPC_Civilian_C",
+   "type": "character",
+   "milestone": "P4",
+   "generator": "build-character Config/Characters/SK_NPC_Civilian_C.json",
+   "status": "WIP",
+   "quality_target": "authored",
+   "source": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
+   "asset": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
+   "role": "civilians/civilian"
+  },
+  {
+   "id": "TS_LA_Trims",
+   "type": "trim_sheet",
+   "milestone": "P2",
+   "generator": "build-trims",
+   "status": "PLANNED",
+   "quality_target": "blockout+",
+   "description": "trim sheet library: stucco, brick, metal, concrete, asphalt"
   },
   {
    "id": "WPN_Revolver_01",

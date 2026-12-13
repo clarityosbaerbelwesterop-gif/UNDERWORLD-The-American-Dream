@@ -112,7 +112,7 @@ func _ready() -> void:
 		add_child(chase_camera)
 	chase_camera.top_level = true
 	chase_camera.current = false
-	chase_camera.fov = data.cam_fov
+	chase_camera.fov = data.cam_fov + UWSettings.fov_offset()
 	_engine_audio = get_node_or_null("EngineAudio") as AudioStreamPlayer3D
 	_prev_velocity = linear_velocity
 	_snap_camera()
@@ -305,12 +305,6 @@ func _apply_drive(delta: float) -> void:
 			engine = -data.reverse_force * brake_input
 	if engine == 0.0 and brake_v == 0.0:
 		brake_v = data.idle_brake
-	# Reduce brake force when steering input is significant - keeps cornering grip and
-	# prevents wheel lockup in turns. Straight-line braking (steer_input ≈ 0) is unaffected.
-	# M01 Ziel-2-Finish: full brake while steering stalls the car in the corner (T-GP-03).
-	if brake_v > 0.0 and absf(steer_input) > 0.15:
-		var reduction := clampf(absf(steer_input), 0.15, 1.0) * 0.5
-		brake_v = brake_v * (1.0 - reduction)
 	# Rolling resistance + aero drag on the planar velocity.
 	var v := linear_velocity
 	v.y = 0.0
@@ -700,7 +694,7 @@ func _snap_camera() -> void:
 func _update_camera(delta: float) -> void:
 	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-data.cam_follow_rate * delta))
 	var t := clampf(absf(forward_speed) / maxf(data.top_speed, 0.1), 0.0, 1.0)
-	chase_camera.fov = lerpf(data.cam_fov, data.cam_fov_at_top_speed, t)
+	chase_camera.fov = lerpf(data.cam_fov, data.cam_fov_at_top_speed, t) + UWSettings.fov_offset()
 	_place_camera()
 
 func _place_camera() -> void:

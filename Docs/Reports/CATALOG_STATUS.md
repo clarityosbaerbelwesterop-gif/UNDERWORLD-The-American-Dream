@@ -5,15 +5,15 @@ Quelle: `Config/Content/catalog.json` · Werkzeug: `Tools/uwp catalog status`. N
 | Status | Anzahl |
 |---|---|
 | PLANNED | 5 |
-| WIP | 106 |
+| WIP | 105 |
 | PRODUCTION-READY | 0 |
-| **gesamt** | **111** |
+| **gesamt** | **110** |
 
 | Meilenstein | gesamt | PLANNED | WIP | PRODUCTION-READY | Generator vorhanden |
 |---|---|---|---|---|---|
 | P2 | 2 | 1 | 1 | 0 | 1/2 |
 | P3 | 38 | 0 | 38 | 0 | 38/38 |
-| P4 | 21 | 0 | 21 | 0 | 21/21 |
+| P4 | 20 | 0 | 20 | 0 | 20/20 |
 | P5 | 31 | 0 | 31 | 0 | 31/31 |
 | P6 | 19 | 4 | 15 | 0 | 15/15 |
 
@@ -77,7 +77,6 @@ Quelle: `Config/Content/catalog.json` · Werkzeug: `Tools/uwp catalog status`. N
 | SK_NPC_Cartel_A | character | WIP | authored | `build-character Config/Characters/SK_NPC_Cartel_A.json` | ✓ |
 | SK_NPC_Cartel_B | character | WIP | authored | `build-character Config/Characters/SK_NPC_Cartel_B.json` | ✓ |
 | SK_NPC_Civ_Kit | character | WIP | authored | `build-character Config/Characters/SK_NPC_Civ_Kit.json` | ✓ |
-| SK_NPC_Civilian_C | character | WIP | authored | `build-character Config/Characters/SK_NPC_Civilian_C.json` | ✓ |
 | SK_NPC_Civilian_Female | character | WIP | authored | `build-character Config/Characters/SK_NPC_Civilian_Female.json` | ✓ |
 | SK_NPC_Cop_LA | character | WIP | authored | `build-character Config/Characters/SK_NPC_Cop_LA.json` | ✓ |
 | SK_NPC_Cuervos_Heavy | character | WIP | authored | `build-character Config/Characters/SK_NPC_Cuervos_Heavy.json` | ✓ |

@@ -81,14 +81,10 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 	func clear_all() -> void:
 		targets.clear()
 
-	var _dbg_count := 0
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null or targets.is_empty():
 			return
-		_dbg_count += 1
-		if _dbg_count < 3 or _dbg_count % 60 == 0:
-			print("[MOD] processing, targets: ", targets.keys(), " sk: ", sk.get_path())
 		for bone_name in targets.keys():
 			var entry: Dictionary = targets[bone_name]
 			var idx := sk.find_bone(bone_name)
@@ -104,8 +100,6 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 				animated.origin.lerp(target.origin, w)
 			)
 			sk.set_bone_pose(idx, blended)
-			if _dbg_count < 3 or _dbg_count % 60 == 0:
-				print("[MOD] bone ", bone_name, " w=", w, " animated.y=", animated.origin.y, " target.y=", target.origin.y, " blended.y=", blended.origin.y)
 
 
 func _ready() -> void:

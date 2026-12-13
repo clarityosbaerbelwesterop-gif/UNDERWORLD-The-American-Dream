@@ -8,6 +8,8 @@ extends SceneTree
 
 const HZ := 60.0
 const WATCHDOG_FRAMES := 60 * 60
+const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
+const PRODUCTION_FLOOR_TOP := 0.75
 
 var failures: Array[String] = []
 var _frames := 0

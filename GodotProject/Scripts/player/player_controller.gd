@@ -565,6 +565,13 @@ func revive() -> void:
 	input_enabled = true
 	if visual != null:
 		visual.set_dead(false)
+		# update_generic() freezes the tree after the death clip. Respawn must undo that
+		# freeze and abort the old one-shot, otherwise restored bones never animate again.
+		visual._death_stopped = false
+		visual.one_shot_left = 0.0
+		if visual.animation_tree != null:
+			visual.animation_tree.set("parameters/oneshot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+			visual.animation_tree.active = true
 	var ragdoll := get_node_or_null("RagdollLite") as RagdollLite
 	if ragdoll != null:
 		ragdoll.reset()

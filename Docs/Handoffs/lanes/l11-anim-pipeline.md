@@ -5,7 +5,7 @@
 **Worktree:** `/opt/uw/lanes/l11`  
 **HEAD:** `016f001` (`016f001f...`)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 23
+**Runde:** 25
 
 ---
 
@@ -107,7 +107,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 - `test_sit_clips.gd`: PASS  
 *Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
 
-**Letzter Testlauf (Runde 23):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (je RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
+**Letzter Testlauf (Runde 25):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (je RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
 
 ---
 

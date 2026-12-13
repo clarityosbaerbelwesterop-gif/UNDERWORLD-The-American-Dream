@@ -175,6 +175,13 @@ pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
   `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
 - `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
 - Delegation: Review-Consult an Jason-Anim (L13, verbraucht die L11-IK-API) zum Branch-Stand.
+  **Ergebnis (Assignment `da4efff8`, 2026-12-13 ~19:30):** „Keine Einwände aus L13-Sicht gegen den Merge
+  nach team-1 … L11 ist aus L13-Sicht merge-ready.“ 9 Befunde mit Datei+Zeile gemeldet, alle Beobachtungen
+  ohne Blocker (u. a.: HandIK hat keine Signale, nur `get_position_errors()`; Pistol-IK korrigiert nur die
+  linke Stützhand; Sabotage-Flags statisch pro Prozess gecacht; NPC-Driver ruft `_sync_hand_ik` nicht auf;
+  Vehicle-Socket-API liegt bei L5). Bestätigte L13-Kontrakte: `set_seated(slot, seat) -> bool`, `is_seated()`,
+  HandIK-Modi `pistol`/`steering`/`none`, Clip-Namen `carry_idle`/`carry_walk`, `sit_driver`/`sit_passenger`,
+  `car_enter/exit_left/right`, Fußrutsch-Gate ≤ 1 cm.
 
 **Geänderte Dateien (Runde 6):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
 

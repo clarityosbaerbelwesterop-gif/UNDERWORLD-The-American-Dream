@@ -371,11 +371,13 @@ func _driver_visual() -> CharacterVisual:
 	return driver.get("visual") as CharacterVisual
 
 
-## Plays the driver's enter/exit clip (no-op for drivers without a character model).
-func _play_driver_clip(slot: String) -> void:
+## Plays the driver's enter/exit clip (no-op for drivers without a character model). With
+## right_side (door was SOCKET_Exit_Right) the visual picks the _R clip when the model ships
+## it (L12 export: A_Jason_Car_Enter_R/_Exit_R) and falls back to the _L clip otherwise.
+func _play_driver_clip(slot: String, right_side := false) -> void:
 	var vis := _driver_visual()
 	if vis != null:
-		vis.play_one_shot(slot)
+		vis.play_one_shot(vis.car_clip_name(slot, right_side))
 
 
 ## Damage entry point for gunfire (T-AI-03). Applies TD-015: the car always takes the hit, the
@@ -518,7 +520,7 @@ func enter(p: Node3D) -> bool:
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
-	_play_driver_clip("car_enter")
+	_play_driver_clip("car_enter", side == &"SOCKET_Exit_Right")
 	_exit_socket = side
 	open_door(EXIT_DOORS[side])
 	_set_state(State.ENTERING)
@@ -620,7 +622,7 @@ func _set_state(s: State) -> void:
 		_seat_driver_visual(true)
 	elif s == State.EXITING:
 		_seat_driver_visual(false)
-		_play_driver_clip("car_exit")
+		_play_driver_clip("car_exit", _exit_socket == &"SOCKET_Exit_Right")
 
 
 ## Shows the driver on SOCKET_Seat_Driver with the sit clip (on) or hides him again (off).

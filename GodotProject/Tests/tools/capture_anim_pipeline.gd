@@ -53,10 +53,11 @@ func _build_stage() -> void:
 	light.rotation = Vector3(0.6, 1.0, 0.4)
 	_stage.add_child(light)
 
-	# Festes Exposure (Auto-Exposure aus) damit die Helligkeit ueber die Aufnahme
-	# stabil bleibt - besonders wichtig bei Software-Render ohne Tone-Mapping-Jagd.
+	# Festes Exposure damit die Helligkeit ueber die Aufnahme stabil bleibt.
+	# Godot 4.7 Environment hat kein Auto-Exposure-Property mehr; tonemap_exposure
+	# ist damit fix und ohne Tone-Mapping-Jagd zwischen den Frames.
 	var env := Environment.new()
-	env.tonemap_auto_exposure = false
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 2.0
 	var we := WorldEnvironment.new()
 	we.environment = env

@@ -238,3 +238,12 @@ Datenträger 39 % belegt, kein DISK-FULL. Godot-Import headless: rc=0, 0 Engine/
 HEAD nach Runde-9-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je rc=0), Sabotage-Flags FAIL wie gefordert.
 Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
 Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+**Runde 9 Addendum (2026-12-13 ~22:10 Europe/Berlin) – L13-Consult + Diff-Verifikation gegen team-1:**
+- Consult an Jason-Anim (L13, Assignment `9641f878`, 2026-12-13 ~22:10): **„weiterhin merge-ready, keine neuen Blocker“** –
+  `ec5ecec..8a47372` ändere nur diesen Handoff + entfernt die beiden Scratch-Dateien; keine Änderung an IK-/Clip-/Sitz-APIs.
+  (Consult = Peer-Urteil, Tests wurden dort nicht erneut ausgeführt; eigene Testläufe siehe oben.)
+- Eigene Verifikation gegen `origin/agents/team-1` (`09db831`, Journal T-INT-28: „Merge L11 (baddb9f), RUN_ALL: PASS (1922 Checks)“):
+  alle L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py`,
+  die 6 `test_*.gd`) sind **inhaltsgleich** in team-1 enthalten; die Scratch-Dateien existieren in team-1 nicht.
+  Verbleibender Diff Lane-HEAD vs team-1: nur dieser Handoff.

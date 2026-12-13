@@ -3,6 +3,16 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 11:15 MEZ, Iteration 17 – Lane-Review + QA Gate + Task 3, Status: DONE.
+  Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 8882201): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
+  L9 (`agents/lane-9-docs` HEAD 7402842): 51 Assets technisch gate-pass, test_level.gd PASS auf Lane, **aber QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für 51 Assets. Catalog: 30/33 Kit-Pieces weiter WIP. `Cover_Garage_Crate_A` navmesh 0.86 m off auf team-1 HEAD. **Nicht merge-fähig**.
+  L10 (`agents/lane-10-vault-ragdoll` HEAD 83b9237): REWORK-Commits vorhanden. **Unabhängiges technisches Re-Review nach REWORK fehlt** (Phase 5 QUALITY_GATE). Gate auf team-1 HEAD FAIL an 2 vorliegenden Tests. **Nicht merge-fähig**.
+  L4 (`agents/lane-4-npc` HEAD 02b9982): Technical Gate PASS 8/8, Art-Gate PASS ≥4 (Animation quality=4 nach Re-Review `d00b243`). **Bedingt merge-ready**, aber Vollgate auf Merge-Head FAIL an 2 vorliegenden Tests (`test_playthrough`, `test_level.gd` Garage-Cover).
+  L11 (`agents/lane-11-anim-pipeline` HEAD 06ff221): 6 Gameplay-/Animationstests einzeln PASS. Vollgate bricht an Stage 5 (L9 Asset-Import) – **pre-existing, nicht L11-verursacht**. **Bedingt merge-ready**, aber Vollgate auf Merge-Head FAIL.
+  L12/L13 (`agents/lane-12-jason-art` HEAD 235a22e, `agents/lane-13-jason-anim` 98f7b5d): nur Autosaves + Merge-Commits, keine Lieferung.
+  Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf `agents/team-1` HEAD (8882201): **RUN_ALL: FAIL (gameplay)** – `test_level.gd` (Cover_Garage_Crate_A 0.86 m off), `test_playthrough.gd` (Time Limit 900 s Objective 6).
+  Task 3 (T-ART-01b Jason neu, §14.2) fortgesetzt: Asset3D (L12) + AnimAudio (L13) mit AK (Sculpt/Hair-Cards/Bart/Bomberjacke/Jeans/Stiefel, ≤10 Mat, LOD0–2, ≤40k Tris, Clipping 0; 53-Bone-Skelett, `SOCKET_RightHand_Weapon`, 21 Clips + 20 Blendshapes + `A_Jason_Vault`, kein Mixamo).
+  Nächster Schritt: **0 Merges diese Iteration**. L9 muss QUALITY_GATE Phasen 5+8 + Garage-Cover-Fix + Catalog-PRODUCTION-READY nachliefern. L10 muss unabhängiges technisches Re-Review nach REWORK einholen. L4/L11 technisch bereit, Merge blockiert durch vorliegende Gate-Fehler – Regie merged erst nach `RUN_ALL: PASS` auf Merge-Head. L12/L13 Lieferung mit Gate-Beleg einfordern (Hybrid-Pipeline §14.2 Task 3).
 - 2026-12-13 10:45 MEZ, Iteration 16 – Lane-Review + QA Gate, Status: DONE.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 0d5d102): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
   L9 (`agents/lane-9-docs` HEAD 01ee793): 51 Assets technisch gate-pass, **QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures. Einziger Review 2026-11-22: REJECT (Phase 1 only). `Cover_Garage_Crate_A` navmesh 0.86 m off. **Nicht merge-fähig**.

@@ -565,6 +565,9 @@ func revive() -> void:
 	input_enabled = true
 	if visual != null:
 		visual.set_dead(false)
+	var ragdoll := get_node_or_null("RagdollLite") as RagdollLite
+	if ragdoll != null:
+		ragdoll.reset()
 
 func _on_died(_info: DamageInfo) -> void:
 	input_enabled = false

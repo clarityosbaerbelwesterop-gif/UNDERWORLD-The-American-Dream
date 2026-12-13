@@ -3,6 +3,11 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 11:20 MEZ, Iteration 18 – Lane L8 (B-010) Abschluss + Lane-Review, Status: DONE.
+  Lane L8 (`agents/lane-8-camera` HEAD `8fa28f9`): B-010 RESOLVED (2026-12-05), Code (Near-Plane Guard `camera_rig.gd` + Test `test_camera_b010_independent.gd` + Sabotage) bereits via `44587ab`/`fed1ccb` in `agents/team-1` gemerged. Lane-Branch enthält nur Handoff-Commits (Runden 22–66), keine Code-Änderungen. Re-Verifikation gegen team-1 HEAD `a784593`: headless Test PASS (8/8 Geometrie + LA_World + Dialogkamera), `UW_CAMERA_SABOTAGE=1` FAIL(8) – Fix wirksam, Test empfindlich. **Kein Merge nötig – Lane-Arbeit bereits in team-1 integriert.**
+  Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf `agents/team-1` HEAD (`a784593`): **RUN_ALL: FAIL (gameplay)** – `test_level.gd` (Cover_Garage_Crate_A 0.86 m off, L9 LA-Kit), `test_playthrough.gd` (Time Limit 900 s Objective 6, L5/GP). L8-spezifische Checks: PASS.
+  L9: QUALITY_GATE Phasen 5/8 fehlen + Garage-Cover-Fix + Catalog PRODUCTION-READY. L10: unabhängiges technisches Re-Review nach REWORK fehlt. L4/L11: bedingt merge-ready, aber Vollgate FAIL an vorliegenden Tests. L12/L13: keine Lieferung.
+  Nächster Schritt: **0 Merges**. L9 Phasen 5/8 + Garage-Cover + Catalog nachliefern. L10 Re-Review einholen. L12/L13 Lieferung mit Gate-Beleg (Task 3 T-ART-01b Hybrid-Pipeline). Regie merged erst nach `RUN_ALL: PASS` auf Merge-Head.
 - 2026-12-13 11:15 MEZ, Iteration 17 – Lane-Review + QA Gate + Task 3, Status: DONE.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 8882201): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
   L9 (`agents/lane-9-docs` HEAD 7402842): 51 Assets technisch gate-pass, test_level.gd PASS auf Lane, **aber QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für 51 Assets. Catalog: 30/33 Kit-Pieces weiter WIP. `Cover_Garage_Crate_A` navmesh 0.86 m off auf team-1 HEAD. **Nicht merge-fähig**.

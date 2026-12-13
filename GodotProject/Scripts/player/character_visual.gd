@@ -147,9 +147,6 @@ func set_model(scene: PackedScene) -> void:
 	hand_ik = null
 	var sk := find_skeleton()
 	if sk != null and not sabotage_anim():
-		# Connect AnimationPlayer to the skeleton so AnimationTree drives it and modifiers run.
-		if animation_player != null:
-			animation_player.root_node = get_path_to(sk)
 		aim_modifier = AimSpineModifier.new()
 		aim_modifier.name = "AimSpine"
 		sk.add_child(aim_modifier)

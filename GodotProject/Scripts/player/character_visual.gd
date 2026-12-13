@@ -634,6 +634,12 @@ func _pin_to_seat() -> void:
 func _process(_delta: float) -> void:
 	if seated_slot != "":
 		_pin_to_seat()
+	# Re-apply Hand-IK after the animation tree has posed the skeleton,
+	# so the IK adjustment is not overwritten by the animated aim/walk pose.
+	# (SkeletonModifier3D runs before AnimationPlayer in the frame.)
+	if hand_ik != null and _player != null:
+		_sync_hand_ik(_player, _delta)
+		hand_ik._process_modification_with_delta(_delta)
 
 
 # --- shared animation library (T-ANIM-01) -----------------------------------------

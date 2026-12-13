@@ -162,7 +162,7 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	var right_target_basis = Basis.looking_at(-right_palm_dir, up_dir)
 	var right_target_transform = Transform3D(right_target_basis, right_target_pos)
 
-	# Convert to bone-local space.
+	# Convert world targets to Skeleton3D space (the space used by bone global poses).
 	var sk_inv = sk.global_transform.affine_inverse()
 	var left_local_target = sk_inv * left_target_transform
 	var right_local_target = sk_inv * right_target_transform
@@ -174,8 +174,8 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	_left_hand_target_rot = left_current_rot.slerp(left_target_rot, minf(smoothing_rate * delta, 1.0))
 	var left_new_pose = left_hand_bone
 	left_new_pose.basis = Basis(_left_hand_target_rot)
-	# set_bone_global_pose expects global position, use the global target position.
-	left_new_pose.origin = left_target_transform.origin
+	# Bone "global" poses are relative to the Skeleton3D, not world space.
+	left_new_pose.origin = left_local_target.origin
 	sk.set_bone_global_pose(_left_hand_idx, left_new_pose)
 
 	# Smooth and apply right hand.
@@ -185,13 +185,14 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 	_right_hand_target_rot = right_current_rot.slerp(right_target_rot, minf(smoothing_rate * delta, 1.0))
 	var right_new_pose = right_hand_bone
 	right_new_pose.basis = Basis(_right_hand_target_rot)
-	right_new_pose.origin = right_target_transform.origin
+	right_new_pose.origin = right_local_target.origin
 	sk.set_bone_global_pose(_right_hand_idx, right_new_pose)
 
-	# Position error for gate validation.
-	# left_new_pose.origin is already global (left_target_transform.origin).
-	var left_error = left_new_pose.origin.distance_to(left_target_transform.origin)
-	var right_error = right_new_pose.origin.distance_to(right_target_transform.origin)
+	# Measure the resulting skeleton pose in world space, not the requested target pose.
+	var left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+	var right_world = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+	var left_error = left_world.origin.distance_to(left_target_transform.origin)
+	var right_error = right_world.origin.distance_to(right_target_transform.origin)
 	if left_error > position_error_threshold or right_error > position_error_threshold:
 		push_warning("HandIK steering hand error: left=%.4f m, right=%.4f m" % [left_error, right_error])
 

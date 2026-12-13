@@ -277,6 +277,33 @@ Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
 
 ---
 
+## Runde 10 Re-Verifikation (2026-12-13, ~22:29 Europe/Berlin) – gegen neuen team-1 HEAD `43a8ab9`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" (Assignment 177d23bc).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `66ba7b7` (Runde-10-Commit).
+Datenträger 38 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, T-CC-SETUP-Merge):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten.
+- Scratch-Dateien (`gdextension_interface.h`, `check_animations.py`) existieren in team-1 nicht.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: **konfliktfrei** (sauberer Tree, keine Konfliktdateien).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10v_*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (diese Re-Verifikation):** nur dieser Handoff.
+
+**Status an Regie (Runde 10 final):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach diesem Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff
+(plus Löschung der beiden Scratch-Dateien, die in team-1 nicht existieren). Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei.
+
+---
+
 ## Runde 11 (2026-12-13, ~22:35 Europe/Berlin) – Re-Verifikation gegen HEAD `66ba7b7`, Lane weiterhin bereit zum Merge
 
 **Auslöser:** Runden-Template „Lane l11, Runde 11".

@@ -21,6 +21,19 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 FWD = Vector((0, -1, 0))  # Blender -Y = Godot +Z (TD-004)
 
 
+def scene_fps():
+    """Actual fps of the current scene (Blender factory default is 24, the build scripts set 30).
+
+    The glTF exporter converts frame -> seconds with the scene fps, so every frame->time
+    conversion (world-space correction in measure_sliding, cycle duration in locomotion_pose)
+    must use the scene's fps, not the FPS constant.
+    """
+    sc = bpy.context.scene
+    base = sc.render.fps_base if sc.render.fps_base else 1.0
+    fps = sc.render.fps / base
+    return fps if fps > 0 else FPS
+
+
 def q(axis, deg):
     return Quaternion(axis, math.radians(deg))
 
@@ -339,7 +352,7 @@ def foot_track(rig, phase, speed, T, stance, move_dir, pitch_amp, lift, offset_f
 
 
 def locomotion_pose(rig, k, phase, P):
-    T = P["frames"] / FPS
+    T = P["frames"] / scene_fps()
     d = P.get("dir", FWD)
     r, ik = {}, {}
     st = P["stance"]
@@ -607,6 +620,69 @@ def clip_death(rig, k, t):
     return {"hips": Vector((0, 0.35 * k * v, hz)), "rot": r, "ik": ik}
 
 
+def clip_vault(rig, k, t):
+    """~0.5-0.6 s vault over low obstacle (0.5–1.1 m): hands plant on ledge, hips pop up and over, land forward.
+    One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
+    18 frames @ 30fps = 0.6s."""
+    r, ik = {}, {}
+    if t < 0.15:
+        # Plant hands on ledge, crouch slightly to prepare
+        u = smooth(t / 0.15)
+        hz = -0.08 * k * u
+        for s, sx in (("Left", 1), ("Right", -1)):
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.05 * k * u, rig.ankle_h))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1)), q(X, 12 * u))
+        r["Hips"] = q(X, 8 * u)
+        r["Spine"] = q(X, 6 * u)
+        # Hands plant on ledge at ~chest height forward
+        ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.45 * k, ledge_h))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.15)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.8)), hq)
+            fist_grip(r, s, 80)
+        return {"hips": Vector((0, 0, hz)), "rot": r, "ik": ik}
+    elif t < 0.55:
+        # Swing up and over - hips pop up, legs tuck, arms push
+        u = smooth((t - 0.15) / 0.40)
+        hz = -0.08 * k + 0.45 * k * u  # hips rise ~45cm
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs tuck tight under hips
+            a = Vector((sx * (rig.hip_x + 0.03 * k), 0.02 * k * u, rig.ankle_h + 0.35 * k * u))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.05, -0.3, 1.0)), q(X, 12 + 40 * u))
+        r["Hips"] = q(X, 8 - 50 * u)
+        r["Spine"] = q(X, 6 - 30 * u)
+        r["Chest"] = q(X, -10 * u)
+        # Arms push down on ledge to vault
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.20 * k, -0.35 * k * (1 - u), ledge_h - 0.15 * k * u))
+            hq = hand_world_q(rig, s, Vector((0, -0.5, -0.8)), Vector((-sx * 0.3, 0, -0.95)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.6, 0.5, -0.5)), hq)
+            fist_grip(r, s, 90)
+        return {"hips": Vector((0, 0.3 * k * u, hz)), "rot": r, "ik": ik}
+    else:
+        # Land and absorb - extend legs forward, touch down past ledge
+        u = smooth((t - 0.55) / 0.45)
+        hz = 0.37 * k - 0.45 * k * u  # drop from peak to ground
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs extend forward to land ~0.45m past ledge
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.55 * k * u, rig.ankle_h + 0.05 * k * (1 - u)))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1 * (1 - u))), q(X, 52 * (1 - u)))
+        r["Hips"] = q(X, -42 * (1 - u))
+        r["Spine"] = q(X, -24 * (1 - u))
+        r["Chest"] = q(X, -10 * (1 - u))
+        # Arms come down, transition to relaxed
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.30 * k, rig.ankle_h + 0.4 * k * (1 - u)))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.3)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.6)), hq)
+            if u > 0.5:
+                relaxed_fingers(r, 25, side=(s,))
+            else:
+                fist_grip(r, s, 90 - 65 * u)
+        return {"hips": Vector((0, 0.45 * k * u, hz)), "rot": r, "ik": ik}
+
+
 def clip_car(rig, k, t, enter=True, side="L"):
     """Car enter/exit clips aligned to VH_Sedan_01 sockets (CR-1).
     
@@ -776,6 +852,8 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
         # B-011: seated loops - the root is the seat socket (H-point), see sit_pose().
         "Sit_Driver": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, True)),
         "Sit_Passenger": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, False)),
+        # T-GP-01b: vault-lite over 0.5–1.1 m obstacles, ~0.6 s one-shot
+        "Vault": (18, False, clip_vault),
     }
     gaits_p2 = {
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,
@@ -813,27 +891,51 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
     return out, gait_lookup
 
 
-def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
+def dir_for_clip(name):
+    """Movement direction of a locomotion clip, derived from its gait suffix.
+
+    Only gaits carry a direction suffix (_F/_B/_L/_R); everything else (incl.
+    Car_Enter_L/Car_Exit_L, which have speed 0 and are never measured) is FWD.
+    Matches _build_gaits(): B = (0,1,0), L = (1,0,0), R = (-1,0,0) (TD-004 axes).
+    """
+    if "Walk" not in name and "Run" not in name and "Sprint" not in name:
+        return FWD
+    suf = name.rsplit("_", 1)[-1]
+    return {"F": FWD, "B": -FWD, "L": Vector((1, 0, 0)), "R": Vector((-1, 0, 0))}.get(suf, FWD)
+
+
+def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.005):
+    # thresh = plant test: a foot more than 5 mm above ground is already in motion
+    # (lift-off/heel-strike boundary frames sit ~1 cm up and move at full speed);
+    # counting them as planted produced spurious ~2 cm "sliding" on Sprint/Crouch_Walk.
     arm = rig.arm
     act = bpy.data.actions[name]
     arm.animation_data.action = act
     if act.slots:
         arm.animation_data.action_slot = act.slots[0]
     sc = bpy.context.scene
-    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    fps = sc.render.fps / sc.render.fps_base  # scene fps, not the FPS constant: correct for re-imported glbs too
+    # float frame range: re-imported glbs at a different scene fps have fractional
+    # frame ranges (e.g. 32 frames at 30 fps become 25.6 at 24 fps); int() truncation
+    # made the loop seam jump ~0.6 frames -> spurious ~3.5 cm "sliding" at the wrap.
+    f0, f1 = float(act.frame_range[0]), float(act.frame_range[1])
+    span = f1 - f0
+    n = int(math.ceil(span))
     d = move_dir.normalized()
     worst = 0.0
     for side in ("Left", "Right"):
         for off in (rig.heel_off, rig.ball_off):
             runs, cur = [], []
-            for f in range(f0, f1 * 2 + 1):
-                sc.frame_set(f0 + (f - f0) % (f1 - f0))
+            for i in range(0, 2 * n + 1):
+                f = f0 + i
+                fr = f0 + (f - f0) % span
+                sc.frame_set(int(fr), subframe=fr - int(fr))
                 pb = arm.pose.bones[side + "Foot"]
                 M = arm.matrix_world @ pb.matrix
                 R = pb.bone.matrix_local
                 local = R.inverted() @ (Vector(pb.bone.head_local) + off)
                 p = M @ local
-                world = p + d * speed * ((f - f0) / FPS)
+                world = p + d * speed * ((f - f0) / fps)
                 if p.z < thresh:
                     cur.append(world)
                 elif cur:

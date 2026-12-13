@@ -156,6 +156,12 @@ func _find_name(n: Node, nm: String) -> Node:
 		return n.get_node_or_null(nm)
 	return _find(n, nm)
 
+## Public socket lookup: finds a socket node by name in the weapon model (recursive).
+func find_socket(name: String) -> Node3D:
+	if model == null:
+		return null
+	return _find_name(model, name) as Node3D
+
 func _find_prefix(n: Node, prefix: String, acc: Array[Node]) -> void:
 	if String(n.name).begins_with(prefix):
 		acc.append(n)

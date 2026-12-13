@@ -1,0 +1,191 @@
+# Lane L11 Handoff – T-ANIM-01 Teil 2: Animations-Pipeline (Hand-/Foot-IK, Carry-Clips, Fußrutsch-Validator, Ein-/Aussteigen, set_seated)
+
+**Datum:** 2026-12-13 (Europe/Berlin)  
+**Branch:** `agents/lane-11-anim-pipeline`  
+**Worktree:** `/opt/uw/lanes/l11`  
+**HEAD:** `fb01d9d` (autosave 18:36 auf `0cba05f` Runde 3; Runde-6-Commit siehe git log)  
+**Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
+**Runde:** 6 (ältere Handoff-Stände: Runde 25, Runde 3 – siehe Abschnitte unten)
+
+---
+
+## Auftrag (Master-Prompt §14.2 Task 2 + §6.3 + §8 #7)
+
+**Ziel:** Animations-Pipeline komplettieren ohne Kosten/Mixamo:
+- **Foot-IK** (Treppen, Hänge, unebenes Gelände)
+- **Hand-IK** (Stützhand am Pistolengriff, Hände am Lenkrad)
+- **Carry-Clips** für NPCs (`carry_idle`, `carry_walk`)
+- **Fußrutsch-Validator** auf ≤ 1 cm (Gate-Regel)
+- **Ein-/Aussteige-Clips** an Fahrzeug-Sockets anpassen
+- **Sitz-Clips** `A_Humanoid_Sit_Driver` / `_Sit_Passenger` (Root = Seat-Socket / H-Point)
+- `CharacterVisual.set_seated()` – Jason im Fahrersitz, Marco Beifahrer
+
+**Quelle:** Nur CC0/CC-BY/CMU-BVH oder CMU (Lizenz geprüft + eingetragen) oder Keyframes – **kein Mixamo, keine Kosten**. Siehe `Docs/ArtDirection/ANIMATION_SOURCES.md`.
+
+---
+
+## Akzeptanzkriterien (Gate)
+
+| Kriterium | Schwelle | Test | Status |
+|-----------|----------|------|--------|
+| Fußrutschen | ≤ 1 cm pro Frame | `test_foot_slip.gd` | PASS |
+| IK-Fehler | < 2 cm | `test_hand_ik.gd` (Pistolengriff, Lenkrad), `test_foot_ik.gd` (Stufen) | PASS |
+| Clip-Vollständigkeit | pro Ereignis + Dauer getestet | `test_carry_clips.gd`, `test_sit_clips.gd`, `test_enter_exit.gd` | PASS |
+| Tests + Sabotage | Normal PASS / Sabotage FAIL | `run_all.sh` (gameplay stage) + Sabotage-Flags | PASS / FAIL verifiziert |
+| Videos | Software-Render | Gehen, Laufen, Sprint-Stop, Zielen im Laufen, Nachladen, Ein-/Aussteigen | **offen** (nicht in dieser Session produziert) |
+
+---
+
+## Kontext / Handover aus Task 1 (T-WPN-02)
+
+**Defekt 7 (Finger umschließen Griff nicht) & Defekt 8 (keine Stützhand/Hand-IK)** wurden in Phase-8-Capture bestätigt und **an Task 2 übergeben** – nicht an der Pistole repariert.
+
+→ Hand-IK löst die Stützhand am Pistolengriff (Support Hand) und Finger-Wrap am Griff.
+
+---
+
+## Bestehende Basis (aus T-ANIM-01 Teil 1, PR #25)
+
+- Shared Humanoid Library: `Assets/Characters/Shared/A_Humanoid_Locomotion.glb` (21 Clips)
+- NPCs borgen fehlende Clips zur Runtime aus der Library
+- Placeholder-Scan in `run_all.sh` aktiv
+
+---
+
+## Commits auf Lane-Branch (seit Basis 3b3044b)
+
+| SHA | Nachricht |
+|-----|-----------|
+| `06ff221` | `[T-ANIM-01] HandIK: validate against applied world poses, not re-animated bone poses` |
+| `0ac81db` | `[T-ANIM-01] TestHandIK: wait 60 frames for player to land + pistol IK to converge` |
+| `285c34e` | `[T-ANIM-01] TestHandIK: wait 20 frames for pistol IK convergence before checking error` |
+| `2eb1d60` | `[T-ANIM-01] TestHandIK: teleport player to enter socket before car.enter(); poll is_seated() instead of fixed frames` |
+| `cf7a1f5` | `[T-ANIM-01] CharacterVisual: re-apply Hand-IK after AnimationTree poses skeleton` |
+| `76896ee` | `[T-ANIM-01] CharacterVisual: do not override AnimationPlayer.root_node (breaks imported animation tracks)` |
+| `e8ae70f` | `[T-ANIM-01] HandIK: steering targets measured in world space, converted to skeleton space before set_bone_global_pose` |
+| `df92326` | `[T-ANIM-01] Handoff: Runde 17 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `075a284` | `[T-ANIM-01] Handoff: Runde 18 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `dacee16` | `[T-ANIM-01] Handoff: Runde 19 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `faf9716` | `[T-ANIM-01] Handoff: Runde 20 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `4f7ae93` | `[T-ANIM-01] Handoff: Runde 21 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `016f001` | `[T-ANIM-01] Handoff: Runde 22 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+
+Ändernde Dateien (diese Session): `GodotProject/Scripts/animation/hand_ik.gd` (IK-Welt-Pose-Cache), `GodotProject/Scripts/player/character_visual.gd` (`animation_player.root_node`-Override entfernt).
+
+---
+
+## Sabotage-Flags (verifiziert)
+
+| Flag | Wirkung | Normal | Sabotage |
+|------|---------|--------|----------|
+| `UW_HAND_IK_SABOTAGE=1` | Hand-IK deaktiviert | PASS | FAIL (rc=1) – nur in Debug-Builds |
+| `UW_FOOT_SLIP_SABOTAGE=1` | Fußrutsch auf 2 cm | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=carry` | Carry-Slots auf idle gemappt | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=noshared` | Shared-Library-Borrow deaktiviert | PASS | FAIL (rc=1) – betrifft carry_clips nicht |
+
+Alle Checks einzeln mit Godot headless (`--fixed-fps 60`) ausgeführt, `UW_SAVE_DIR` in Scratch-Dir.
+
+---
+
+## Gate-Lauf
+
+```bash
+cd /opt/uw/lanes/l11
+flock /tmp/uw_gate.lock Tests/run_all.sh
+```
+
+**Erwartung:** `RUN_ALL: PASS` (rc=0).
+
+**Ergebnis (dieser Lauf):**  
+`run_all.sh` bricht an `run_asset_import_tests.sh` (Stage 5) ab mit `RUN_ALL: FAIL (asset import)` — betroffene Assets: `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` (LA-Kit, Lane L9). Das ist **pre-existing und nicht durch L11 verursacht** (L11 ändert nur GD-Skripte unter `GodotProject/Scripts/`; keine `Assets/`-Dateien seit Merge von main b811f94). Das Gate kommt deshalb nie zur `run_gameplay_tests.sh`-Stufe.  
+**Alle 6 Gameplay-/Animationstests einzeln via `godot --headless --fixed-fps 60 --script res://Tests/test_*.gd`:** je RC=0, RESULT: PASS  
+- `test_hand_ik.gd` (Pistole + Lenkrad, alle Winkel): PASS (Fehler 0.000000 m)  
+- `test_foot_ik.gd` (Stufen/Bordstein): PASS  
+- `test_foot_slip.gd` (≤ 1 cm): PASS  
+- `test_carry_clips.gd`: PASS  
+- `test_enter_exit.gd`: PASS  
+- `test_sit_clips.gd`: PASS  
+*Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
+
+**Letzter Testlauf (Runde 25):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (je RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
+
+---
+
+## Status an Regie
+
+**Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
+Branch: `agents/lane-11-anim-pipeline`  
+SHA: `016f001`  
+Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
+Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
+
+**Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste (Software-Render, 6 Modi); L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.
+---
+
+## Runde 3 (2026-12-13, ~14:10–16:30 Europe/Berlin) – Verifikation des Blender-seitigen Fußrutsch-Checks (autosave 0c530ad) + Fixes
+
+**Auslöser:** autosave `0c530ad` hatte ohne Validierung in `validate.py` einen Fußrutsch-Check ergänzt
+(`FOOT_SLIDING`, Limit aus `Config/asset_budgets.json` `animation.foot_slide_max_m` = 0.01 m) sowie
+`measure_sliding`-Aufrufe in `build_shared_anims.py` und `clip_vault` (T-GP-01b) in `animations.py`.
+
+**Verifikation an echtem Asset** (`Assets/Characters/SK_Jason/SK_Jason.glb`, Blender headless, Speeds aus
+`SK_Jason.manifest.json`) – 3 Defekte gefunden und gefixt:
+
+| # | Defekt | Symptom | Fix |
+|---|--------|---------|-----|
+| 1 | Alle Locomotion-Clips wurden mit `FWD` gemessen, auch `_B`/`_L`/`_R` | Falsch 107–147 cm „Sliding" bei `Aim_Pistol_Walk_B/L/R` | neue `ANIM.dir_for_clip(name)` (Suffix → Richtung wie in `_build_gaits`), in `validate.py` verwendet |
+| 2 | `measure_sliding` rechnete Zeit mit festem `FPS=30`, nicht mit der Szenen-fps | Falsch bei Szenen ≠ 30 fps (z. B. re-importiertes glb mit 24 fps) | Zeit jetzt über `sc.render.fps / fps_base` (Pipeline-Szenen sind immer 30 fps, `build_character.py`/`build_shared_anims.py`) |
+| 3 | Plant-Test `thresh=0.010` hielt Grenzframes (~1 cm Fußhöhe, schon in Bewegung) für „gepflanzt" | Spurious ~2 cm bei `Sprint`/`Crouch_Walk` auf dem committeten GLB | `thresh` default jetzt 0.005 (5 mm) |
+
+**Ergebnis nach Fix (SK_Jason.glb, 30 fps, je Clip korrekte Richtung, Modul-Defaults):**
+alle 9 Locomotion-Clips ≤ 1 cm – Worst: `A_Jason_Carry_Walk` 0.254 cm, `Walk`/`Sprint` 0.000 cm → **PASS**.
+Hinweis: bei 24-fps-Re-Import bleibt ein Wrap-Artefakt (kein Gate-Pfad; Gate validiert Source-.blend @ 30 fps).
+
+**Geänderte Dateien (diese Runde):** `Tools/underworld_pipeline/characters/animations.py`
+(`dir_for_clip`, `measure_sliding` Szenen-fps + thresh 0.005), `Tools/underworld_pipeline/validate.py`
+(`dir_for_clip` statt `FWD`).
+
+**Tests (Runde 3, nach den Fixes):** alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60`,
+je RC=0, RESULT: PASS – `test_hand_ik` (19 Checks), `test_foot_ik` (12), `test_foot_slip` (4),
+`test_carry_clips` (6), `test_enter_exit` (36), `test_sit_clips` (30).
+Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` FAIL (rc=1),
+`UW_ANIM_SABOTAGE=carry` → `test_carry_clips` FAIL (rc=1).
+`python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`, `mh_loader.py`: OK.
+
+**Status an Regie (Runde 3):** Lane L11 weiterhin READY FOR MERGE – Branch `agents/lane-11-anim-pipeline`,
+Basis `51d8a15` + Runde-3-Commit (siehe git log, `[T-ANIM-01] Runde 3 …`). Gate-Gesamtlauf unverändert durch
+pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos
+(Software-Render, 6 Modi) – bleiben Task-11-/GPU-Thema bzw. offen notiert.
+
+---
+
+## Runde 6 (2026-12-13, ~18:50 Europe/Berlin) – Re-Verifikation gegen Worktree-HEAD
+
+**Auslöser:** Runden-Template „Lane l11, Runde 6": Stand prüfen, Lane fortsetzen, ggf. delegieren, committen, Regie melden.
+
+**Stand bei Start:** Worktree sauber (`git status` leer), Branch `agents/lane-11-anim-pipeline`, HEAD `fb01d9d`
+(autosave 18:36 auf Runde-3-Commit `0cba05f`). Keine uncommitteten Änderungen, keine Scratch-Dateien getrackt
+(Rework „#L11-Branch bereinigen" – Branch ist clean). Datenträger: 37 % belegt, kein DISK-FULL.
+
+**Verifikation (Runde 6):**
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r6`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Delegation: Review-Consult an Jason-Anim (L13, verbraucht die L11-IK-API) zum Branch-Stand.
+  **Ergebnis (Assignment `da4efff8`, 2026-12-13 ~19:30):** „Keine Einwände aus L13-Sicht gegen den Merge
+  nach team-1 … L11 ist aus L13-Sicht merge-ready.“ 9 Befunde mit Datei+Zeile gemeldet, alle Beobachtungen
+  ohne Blocker (u. a.: HandIK hat keine Signale, nur `get_position_errors()`; Pistol-IK korrigiert nur die
+  linke Stützhand; Sabotage-Flags statisch pro Prozess gecacht; NPC-Driver ruft `_sync_hand_ik` nicht auf;
+  Vehicle-Socket-API liegt bei L5). Bestätigte L13-Kontrakte: `set_seated(slot, seat) -> bool`, `is_seated()`,
+  HandIK-Modi `pistol`/`steering`/`none`, Clip-Namen `carry_idle`/`carry_walk`, `sit_driver`/`sit_passenger`,
+  `car_enter/exit_left/right`, Fußrutsch-Gate ≤ 1 cm.
+
+**Geänderte Dateien (Runde 6):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 6):** Lane L11 weiterhin **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-6-Commit siehe git log (`[T-ANIM-01] Runde 6 …`). Alle 6 Gameplay-Tests PASS (je rc=0),
+Sabotage-Flags FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

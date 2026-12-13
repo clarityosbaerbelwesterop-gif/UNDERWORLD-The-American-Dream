@@ -331,8 +331,10 @@ class MakeHumanBase:
         vi_dir = os.path.join(self.cache_dir, "visemes01", "targets", "visemes")
 
         # Default compact production facial set (ARKit expressions + core visemes)
+        # Canonical 21 blendshapes for SK_Jason (per L12 manifest: 14 expressions + 7 visemes).
+        # viseme_I is intentionally omitted — not present in exported GLB.
         default_map = {
-            # Expressions (ARKit names)
+            # Expressions (ARKit names) — 14
             "eyeBlinkLeft": os.path.join(fu_dir, "eyeBlinkLeft.target"),
             "eyeBlinkRight": os.path.join(fu_dir, "eyeBlinkRight.target"),
             "browDownLeft": os.path.join(fu_dir, "browDownLeft.target"),
@@ -347,10 +349,9 @@ class MakeHumanBase:
             "noseSneerRight": os.path.join(fu_dir, "noseSneerRight.target"),
             "cheekSquintLeft": os.path.join(fu_dir, "cheekSquintLeft.target"),
             "cheekSquintRight": os.path.join(fu_dir, "cheekSquintRight.target"),
-            # Visemes (mapped from visemes01)
+            # Visemes (mapped from visemes01) — 7 (viseme_I omitted)
             "viseme_aa": os.path.join(vi_dir, "aa_02.target"),
             "viseme_E": os.path.join(vi_dir, "ey_eh_uh_04.target"),
-            "viseme_I": os.path.join(vi_dir, "iy_ih_06.target"),
             "viseme_O": os.path.join(vi_dir, "ow_08.target"),
             "viseme_U": os.path.join(vi_dir, "uw_07.target"),
             "viseme_PP": os.path.join(vi_dir, "p_b_m_21.target"),

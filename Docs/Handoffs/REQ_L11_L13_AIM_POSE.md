@@ -16,7 +16,18 @@ Quelle: `Tests/tools/capture_gpu_acceptance.gd`, Bild `02_la_aim_weapon_in_hand`
 3. **Pistole:** Sie ragt seitlich-schräg aus der rechten Hand. Aus Spielerkamera-Sicht ist sie nur ein kleiner dunkler Fleck. Ihr Lauf zeigt nicht zum Fadenkreuz.
 4. **Griff-Position:** Sie stimmt. Der Abstand `SOCKET_Grip` → `SOCKET_RightHand_Weapon` beträgt 0,000 m (Messung `hand_to_grip_m`). Falsch ist also die **Ausrichtung** von Hand bzw. Socket in der Zielpose, nicht der Ankerpunkt.
 
-Die Aufnahme misst jetzt zusätzlich `barrel_vs_aim_deg` (Winkel Lauf ↔ Zielstrahl) und `grip_above_feet_m`. Beide Werte stehen in `metrics.json` des nächsten Laufs. Zielwert für die Pistole: **≤ 10°**.
+Die Aufnahme misst jetzt zusätzlich `barrel_vs_aim_deg` (Winkel Lauf ↔ Zielstrahl) und `grip_above_feet_m`. Zielwert für die Pistole: **≤ 10°**.
+
+**Messung vom 2026-12-13** (Lauf `gpu_acc2`, Pistole, Spielkamera Mittag):
+
+| Wert | Ergebnis |
+|---|---|
+| `barrel_vs_aim_deg` | **35,0°** |
+| Laufrichtung | (0,00, **+0,39**, −0,92): zeigt 23° nach **oben** |
+| Zielstrahl | (0,00, −0,21, −0,98): 12° nach unten |
+| `grip_above_feet_m` | 1,48 m (Griff auf Kinnhöhe) |
+
+Die Waffe zeigt also deutlich in den Himmel, während das Fadenkreuz leicht nach unten zielt.
 
 ## Bitte
 1. **L13:** Zielpose Pistole (Clip-Name unverändert lassen; Namen sind eingefroren).

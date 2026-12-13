@@ -77,6 +77,7 @@ func _run() -> void:
 	await shot("02_la_aim_weapon_in_hand")
 	_aim_metrics("02_la_aim_weapon_in_hand")
 	Input.action_release("aim")
+	await frames(60)                  # back to the idle pose: the gun hangs in the right hand again
 	# 3. close look at the weapon in the hand: free camera framed on the weapon's mesh bounds, from the
 	#    right and slightly in front of the gameplay camera's view (the gun hangs in the right hand)
 	var wc := w.player.get_node_or_null("WeaponController") as PlayerWeaponController
@@ -92,7 +93,7 @@ func _run() -> void:
 		var view := get_root().get_viewport().get_camera_3d()
 		var right := view.global_basis.x if view != null else w.player.global_basis.x
 		var fwd := -view.global_basis.z if view != null else -w.player.global_basis.z
-		var dist := maxf(box.size.length() * 2.2, 0.45)
+		var dist := maxf(box.size.length() * 3.0, 0.9)   # hand, gun and thigh in frame, not a texture close-up
 		cam.global_position = center + right * dist * 0.8 + fwd * dist * 0.55 + Vector3(0, 0.12, 0)
 		cam.look_at(center, Vector3.UP)
 		cam.make_current()
@@ -113,14 +114,19 @@ func _run() -> void:
 		for c in cars:
 			if (c as Node3D).global_position.distance_to(w.player.global_position) < car.global_position.distance_to(w.player.global_position):
 				car = c
-		tr.suspended = true
+		# hold just this car still (TrafficSystem.suspended would delete every ambient car)
+		var body := car as RigidBody3D
+		if body != null:
+			body.linear_velocity = Vector3.ZERO
+			body.freeze = true
 		var c3 := car.global_position
 		cam.global_position = c3 + car.global_basis.x * 4.5 + car.global_basis.z * 3.5 + Vector3(0, 1.6, 0)
 		cam.look_at(c3 + Vector3(0, 0.7, 0), Vector3.UP)
 		cam.make_current()
 		await frames(10)
 		await shot("04_la_traffic_car")
-		tr.suspended = false
+		if body != null and is_instance_valid(body):
+			body.freeze = false
 	# 5. rainy night through the gameplay camera
 	var wx := w.get_node_or_null("Weather") as Weather
 	if wx != null:

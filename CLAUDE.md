@@ -5,6 +5,8 @@ the autonomous **team-1** (OpenCode bots on a separate Linux box: Regie + lanes 
 Your territory, branch and hand-off rules: **`Docs/Handoffs/CLAUDE_CODE_SPLIT.md`** (read it right after this file).
 Owner: **Bärbel Westerop** (ClarityCompassAI, Moers). Report to her **in German**, short, honest, never fake completion.
 
+**Note for team-1 bots (OpenCode lanes/Regie):** this file applies to you too (conventions, git rules, definition of done, protected files). Where it talks about *your branch / hand-off*, your own lane brief rules; the ownership table is `Docs/Handoffs/CLAUDE_CODE_SPLIT.md`.
+
 ## What this is
 Original open-world third-person crime shooter (GTA-quality bar, 100 % original IP). Protagonist Jason. Ch.1 Los Angeles (fictional districts), Ch.2 New York.
 Godot **4.7.2** (GDScript, Forward Plus, Jolt) · Blender **5.2.4 LTS** headless (`bpy`) → glTF 2.0 → Godot · Git LFS for all binaries.

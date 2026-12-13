@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T12:21:52+01:00",
-  "command": "export",
-  "profile": "dev",
+  "timestamp": "2026-12-13T10:45:16+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend",
   "steps": {
     "validate": {
@@ -789,7 +789,7 @@
     "warnings": 0,
     "infos": 7
   },
-  "seconds": 3.72,
+  "seconds": 0.99,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -2,8 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-11-23T14:31:16+00:00",
-  "command": "export",
+  "timestamp": "2026-12-13T10:44:54+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Streetlight/SM_LA_Streetlight.blend",
   "steps": {
     "validate": {
@@ -46,6 +47,7 @@
       "existing": [],
       "micro_lips": 0
     },
+    "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Streetlight/SM_LA_Streetlight.glb",
       "bytes": 51168
@@ -116,7 +118,7 @@
     "warnings": 0,
     "infos": 0
   },
-  "seconds": 0.41,
+  "seconds": 0.44,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -454,12 +454,18 @@ func test_car_clip_sides() -> void:
 	var played := []
 	v.one_shot_played.connect(func(c: String): played.append(c))
 	var has_r := v.animation_player.has_animation(&"A_Jason_Car_Enter_R")
-	# Integration, fallback path (lane glb has no _R clips until the L12 re-export):
+	# Force a right-side exit: request_exit() otherwise picks the first free side (left).
+	var wall_l := _block(car.get_socket(&"SOCKET_Exit_Left").global_position)
+	await frames(2)
 	await tap("enter_vehicle")
 	await seconds(car.exit_duration() + 0.1)
 	check(player.vehicle == null, "right-side exit finished, car empty")
+	var exit_r := car.get_socket(&"SOCKET_Exit_Right").global_position
+	check(player.global_position.distance_to(exit_r) < 0.05, "right-side exit places player at SOCKET_Exit_Right")
 	var exp_exit := "A_Jason_Car_Exit_R" if v.animation_player.has_animation(&"A_Jason_Car_Exit_R") else "A_Jason_Car_Exit_L"
 	check(played.size() >= 1 and played.back() == exp_exit, "right-side exit plays %s (got %s)" % [exp_exit, played.back() if played.size() else "<none>"])
+	wall_l.queue_free()
+	await frames(2)
 	# Re-enter from the right side.
 	player.global_position = car.get_socket(&"SOCKET_Exit_Right").global_position + car.global_basis.x * 0.6
 	await frames(2)

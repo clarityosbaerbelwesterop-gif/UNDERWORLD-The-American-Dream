@@ -8,6 +8,8 @@ extends SceneTree
 
 const HZ := 60.0
 const WATCHDOG_FRAMES := 60 * 60
+const PLAYER_SCENE := "res://Scenes/Player/Player.tscn"
+const PRODUCTION_FLOOR_TOP := 0.75
 
 var failures: Array[String] = []
 var _frames := 0
@@ -70,16 +72,16 @@ func _build_test_scene() -> void:
 	
 	# Add bones (minimal set for ragdoll-lite).
 	# Bone hierarchy: Hips -> Spine -> Chest -> Neck -> Head
-	#                     -> LeftUpperLeg -> LeftLowerLeg
-	#                     -> RightUpperLeg -> RightLowerLeg
-	#                     -> LeftUpperArm -> LeftForearm
-	#                     -> RightUpperArm -> RightForearm
+	#                     -> LeftUpperLeg -> LeftLowerLeg -> LeftFoot -> LeftToes
+	#                     -> RightUpperLeg -> RightLowerLeg -> RightFoot -> RightToes
+	#                     -> LeftUpperArm -> LeftLowerArm -> LeftHand
+	#                     -> RightUpperArm -> RightLowerArm -> RightHand
 	var bone_names := [
 		"Hips", "Spine", "Chest", "Neck", "Head",
-		"LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
-		"RightUpperLeg", "RightLowerLeg", "RightFoot",
-		"LeftUpperArm", "LeftForearm", "LeftHand",
-		"RightUpperArm", "RightForearm", "RightHand"
+		"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftToes",
+		"RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes",
+		"LeftUpperArm", "LeftLowerArm", "LeftHand",
+		"RightUpperArm", "RightLowerArm", "RightHand"
 	]
 	
 	var parent_idx := -1
@@ -102,20 +104,24 @@ func _build_test_scene() -> void:
 			parent_idx = _skeleton.find_bone("LeftUpperLeg")
 		elif name == "LeftFoot":
 			parent_idx = _skeleton.find_bone("LeftLowerLeg")
+		elif name == "LeftToes":
+			parent_idx = _skeleton.find_bone("LeftFoot")
 		elif name == "RightLowerLeg":
 			parent_idx = _skeleton.find_bone("RightUpperLeg")
 		elif name == "RightFoot":
 			parent_idx = _skeleton.find_bone("RightLowerLeg")
+		elif name == "RightToes":
+			parent_idx = _skeleton.find_bone("RightFoot")
 		elif name in ["LeftUpperArm", "RightUpperArm"]:
 			parent_idx = _skeleton.find_bone("Chest")
-		elif name == "LeftForearm":
+		elif name == "LeftLowerArm":
 			parent_idx = _skeleton.find_bone("LeftUpperArm")
 		elif name == "LeftHand":
-			parent_idx = _skeleton.find_bone("LeftForearm")
-		elif name == "RightForearm":
+			parent_idx = _skeleton.find_bone("LeftLowerArm")
+		elif name == "RightLowerArm":
 			parent_idx = _skeleton.find_bone("RightUpperArm")
 		elif name == "RightHand":
-			parent_idx = _skeleton.find_bone("RightForearm")
+			parent_idx = _skeleton.find_bone("RightLowerArm")
 		
 		if parent_idx >= 0:
 			_skeleton.set_bone_parent(idx, parent_idx)
@@ -139,9 +145,11 @@ func _build_test_scene() -> void:
 				pose.origin = Vector3(0, -0.4, 0)
 			"LeftFoot", "RightFoot":
 				pose.origin = Vector3(0, -0.1, 0)
+			"LeftToes", "RightToes":
+				pose.origin = Vector3(0, -0.05, 0)  # Toes slightly below feet
 			"LeftUpperArm", "RightUpperArm":
 				pose.origin = Vector3(0, -0.3, 0)
-			"LeftForearm", "RightForearm":
+			"LeftLowerArm", "RightLowerArm":
 				pose.origin = Vector3(0, -0.25, 0)
 			"LeftHand", "RightHand":
 				pose.origin = Vector3(0, -0.1, 0)
@@ -298,7 +306,9 @@ func test_death_collapse() -> void:
 	
 	# Wait for collapse animation.
 	await seconds(1.5)  # Longer than collapse_time (0.9s)
-	
+	await frames(3)
+	print("[RAGDOLL-TEST] hips_idx=", hips_idx, " get_bone_global_pose.y=", _skeleton.get_bone_global_pose(hips_idx).origin.y, " get_bone_pose.y=", _skeleton.get_bone_pose(hips_idx).origin.y)
+
 	# Check that pelvis dropped (collapsed).
 	var final_hips_global := _skeleton.get_bone_global_pose(hips_idx)
 	var final_hips_y := final_hips_global.origin.y
@@ -327,6 +337,26 @@ func test_death_collapse() -> void:
 	
 	check(absf(spine_x_rot) > 0.3, "Spine pitched forward (%.2f rad)" % spine_x_rot)
 	check(absf(chest_x_rot) > 0.3, "Chest pitched forward (%.2f rad)" % chest_x_rot)
+	
+	# Check that feet and toes are at floor level (no penetration).
+	# In our test, floor is at y=0, so feet/toes should have y >= -0.05 (at or slightly above floor).
+	var left_foot_idx := _skeleton.find_bone("LeftFoot")
+	var right_foot_idx := _skeleton.find_bone("RightFoot")
+	var left_toes_idx := _skeleton.find_bone("LeftToes")
+	var right_toes_idx := _skeleton.find_bone("RightToes")
+	
+	if left_foot_idx >= 0:
+		var left_foot_y := _skeleton.get_bone_global_pose(left_foot_idx).origin.y
+		check(left_foot_y >= -0.05, "LeftFoot at floor level, not penetrating (y=%.2f)" % left_foot_y)
+	if right_foot_idx >= 0:
+		var right_foot_y := _skeleton.get_bone_global_pose(right_foot_idx).origin.y
+		check(right_foot_y >= -0.05, "RightFoot at floor level, not penetrating (y=%.2f)" % right_foot_y)
+	if left_toes_idx >= 0:
+		var left_toes_y := _skeleton.get_bone_global_pose(left_toes_idx).origin.y
+		check(left_toes_y >= -0.05, "LeftToes at floor level, not penetrating (y=%.2f)" % left_toes_y)
+	if right_toes_idx >= 0:
+		var right_toes_y := _skeleton.get_bone_global_pose(right_toes_idx).origin.y
+		check(right_toes_y >= -0.05, "RightToes at floor level, not penetrating (y=%.2f)" % right_toes_y)
 
 func test_no_flinch_after_death() -> void:
 	print("[GPTEST] == no flinch after death")

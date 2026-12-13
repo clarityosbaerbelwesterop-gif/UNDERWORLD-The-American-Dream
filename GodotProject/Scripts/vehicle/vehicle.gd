@@ -345,15 +345,17 @@ func _update_wheel_visuals() -> void:
 		(wheel_meshes[wn] as Node3D).global_transform = Transform3D(w.global_basis, centre)
 
 ## How long the enter/exit sequence takes (T-GP-04). The CLIP drives it: SK_Jason's
-## A_Jason_Car_Enter_L / A_Jason_Car_Exit_L lengths are the real timings, and VehicleData only
+## A_Jason_Car_Enter_L/R / A_Jason_Car_Exit_L/R lengths are the real timings, and VehicleData only
 ## supplies a fallback for a driver without a character model. Both are pure lookups (a clip
 ## length does not change while the car is in use), so there is no cached value to go stale.
 func enter_duration() -> float:
-	return _driver_clip_length("car_enter", data.enter_time)
+	var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
+	return _driver_clip_length("car_enter_" + side, data.enter_time)
 
 
 func exit_duration() -> float:
-	return _driver_clip_length("car_exit", data.exit_time)
+	var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
+	return _driver_clip_length("car_exit_" + side, data.exit_time)
 
 
 func _driver_clip_length(slot: String, fallback: float) -> float:

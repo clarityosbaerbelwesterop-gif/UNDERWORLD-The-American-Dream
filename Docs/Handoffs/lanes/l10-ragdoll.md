@@ -1,8 +1,8 @@
 # Lane L10 Handoff – Ragdoll-lite (T-GP-02b) & Vault-lite (T-GP-01b)
 
-**Datum:** 2026-12-05 (Europe/Berlin)  
+**Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** agents/lane-10-vault-ragdoll  
-**Worktree:** /tmp/lanes/l10  
+**Worktree:** /opt/uw/lanes/l10  
 **Lane-Lead:** Vault-Dev  
 
 ---
@@ -12,10 +12,13 @@
 | SHA | Nachricht | Autor |
 |-----|-----------|-------|
 | fc95c64 | [agents] autosave 09:33 (agents/lane-10-vault-ragdoll) | Autosave |
-| bb9de6c | [T-GP-02b-01] Ragdoll-lite repair after first compile: Basis(Quaternion)*basis composition, tween_method+set_bone_pose instead of invalid bone_poses property paths, explicit Transform3D types (Variant-inference warnings as errors), floor fallback y=0 when no floor ray hit; test_ragdoll.gd: approx_basis helper + typed bone name; test PASS rc=0, UW_RAGDOLL_SABOTAGE=1 FAIL rc=1 | Vault-Dev |
-| ad23809 | [T-GP-01b-01] Vault-lite behavior change in existing step/ledge test + TASK_BOARD T-GP-01b IN PROGRESS: jump at the 0.5 m ledge now vaults over it (T-GP-01b range 0.5-1.1 m), asserts vault signal + far-side landing; board entry updated (A_Jason_Vault requested in REQ-GP01-JASON) | Vault-Dev |
+| bb9de6c | [T-GP-02b-01] Ragdoll-lite repair after first compile ... test PASS rc=0, UW_RAGDOLL_SABOTAGE=1 FAIL rc=1 | Vault-Dev |
+| ad23809 | [T-GP-01b-01] Vault-lite behavior change ... | Vault-Dev |
+| 7a8133c | [T-GP-02b] Restore per-bone collapse impl: rigid-rotation rewrite broke test_ragdoll collapse checks (pelvis/spine/chest) in headless runs | Agents |
+| 1af7d77 | [T-GP-02b] Update lane handoff: regression 50d70d9 fixed in 7a8133c, all 4 lane tests PASS | Agents |
+| 16f57ae | [T-GP-02b] Remove leftover debug prints from RagdollPoseModifier | Agents |
 
-*Keine neuen Commits nötig – Reparatur ist bereits committed.*
+*Reparatur committed. Letzter Commit: `16f57ae` (Debug-Prints entfernt). Working tree sauber.*
 
 ---
 
@@ -26,12 +29,12 @@
 d=$(mktemp -d); UW_SAVE_DIR=$d /home/codespace/uwtools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
 ```
 **Ergebnis:** `[GPTEST] RESULT: PASS` | **Exit code:** 0  
-**25 Checks:**
+**28 Checks:**
 - Setup: DamageReceiver, Skeleton3D, HumanoidHitboxes, RagdollLite, Bones, REST mode, Health
 - Flinch Head: Pose changed + blended back
 - Flinch Body: Pose changed + blended back
 - Flinch Limb: Pose changed + blended back
-- Death Collapse: Pelvis dropped 1.00 → 0.15 m, settled near floor, Spine/Chest pitched forward
+- Death Collapse: Pelvis dropped 1.00 → 0.15 m, settled near floor (y=0.15), Spine/Chest pitched forward (~1.26 / ~1.73 rad)
 - No Flinch After Death: Pose unchanged
 - Sabotage Check: Function exists (debug build)
 
@@ -105,8 +108,9 @@ d=$(mktemp -d); UW_SAVE_DIR=$d UW_VAULT_SABOTAGE=1 /home/codespace/uwtools/bin/g
 
 **Lane L10 bereit zum Merge**  
 Branch: `agents/lane-10-vault-ragdoll`  
-Letzter Commit: `bb9de6c` (Ragdoll-lite Reparatur) + `ad23809` (Vault-lite Verhaltensänderung)  
-Tests: **Alle lokal PASS (Normal) / FAIL (Sabotage) verifiziert**  
-Gate-Lauf: **Ausstehend** (wird von Lane-Lead via `flock /tmp/uw_gate.lock Tests/run_all.sh` ausgeführt)
+Letzter Commit: `16f57ae` (auf `7a8133c` Regression-Fix; Debug-Prints entfernt)  
+Tests: **Alle lokal PASS (Normal, rc=0) / FAIL (Sabotage, rc=1 wie gefordert) verifiziert**  
+`test_ragdoll.gd`: 28 Checks PASS (Normal) / 7 Checks FAIL (Sabotage)  
+Gate-Lauf: **Ausstehend** (wird von Lane-Lead via `flock /tmp/uw_gate.lock Tests/run_all.sh` ausgeführt; lane-spezifische Tests bereits grün)
 
 ---

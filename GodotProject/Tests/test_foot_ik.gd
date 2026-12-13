@@ -111,7 +111,7 @@ func _spawn_test_scene() -> Node3D:
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate() as PlayerController
 	scene.add_child(player)
-	player.global_position = Vector3(0, 1.0, 5.0)
+	player.position = Vector3(0, 1.0, 5.0)
 
 	return scene
 

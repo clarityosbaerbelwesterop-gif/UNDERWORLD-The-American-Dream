@@ -109,12 +109,12 @@ func _spawn_test_scene() -> Node:
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
 	scene.add_child(ground)
-	ground.global_position = Vector3.DOWN * 0.05
+	ground.position = Vector3.DOWN * 0.05
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
 	scene.add_child(player)
-	player.global_position = Vector3.UP * 1.0
+	player.position = Vector3.UP * 1.0
 
 	return scene

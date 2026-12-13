@@ -97,20 +97,20 @@ func _spawn_test_scene() -> Node3D:
 	box_shape.size = Vector3(50.0, 0.1, 50.0)
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
-	ground.global_position = Vector3.DOWN * 0.05
+	ground.position = Vector3.DOWN * 0.05
 	scene.add_child(ground)
 
 	# Vehicle.
 	var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
 	_car = car_scene.instantiate() as Vehicle
-	_car.global_position = Vector3(0, 0, 5)
+	_car.position = Vector3(0, 0, 5)
 	scene.add_child(_car)
 	await frames(2)
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
-	player.global_position = Vector3(0, 0, 0)
+	player.position = Vector3(0, 0, 0)
 	scene.add_child(player)
 
 	root.add_child(scene)

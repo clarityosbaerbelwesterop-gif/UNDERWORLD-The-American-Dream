@@ -98,7 +98,7 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
 	var car: Vehicle = car_scene.instantiate()
 	root.add_child(car)
-	car.global_position = Vector3(0.0, 0.5, 5.0)
+	car.position = Vector3(0.0, 0.5, 5.0)
 	await frames(2)
 
 	# Enter vehicle.
@@ -147,12 +147,12 @@ func _spawn_test_scene() -> Node:
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
 	scene.add_child(ground)
-	ground.global_position = Vector3.DOWN * 0.05
+	ground.position = Vector3.DOWN * 0.05
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
 	var player := player_scene.instantiate()
 	scene.add_child(player)
-	player.global_position = Vector3.UP * 1.0
+	player.position = Vector3.UP * 1.0
 
 	return scene

@@ -3,9 +3,9 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `0085076` (`008507615...`)  
+**HEAD:** `df92326` (`df9232615...`)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 17
+**Runde:** 18
 
 ---
 
@@ -101,7 +101,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 - `test_sit_clips.gd`: PASS  
 *Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
 
-**Letzter Testlauf (Runde 17):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
+**Letzter Testlauf (Runde 18):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
 
 ---
 
@@ -109,7 +109,7 @@ flock /tmp/uw_gate.lock Tests/run_all.sh
 
 **Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
 Branch: `agents/lane-11-anim-pipeline`  
-SHA: `0085076`  
+SHA: `df92326`  
 Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
 Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
 

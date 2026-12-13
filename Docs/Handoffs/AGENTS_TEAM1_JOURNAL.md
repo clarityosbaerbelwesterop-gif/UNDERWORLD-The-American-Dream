@@ -3,6 +3,14 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 17:35 MEZ, Iteration 26 – Lane-Review + Doc-Merges L5/L8 + Rework-Delegationen, Status: DONE (Review), QA-Gate auf Merge-Head läuft.
+  Lane-Review gegen §14.0/QUALITY_GATE (merge-tree + Handoffs, team-1 HEAD 13017cd): **2 Doc-Merges** — L5 `agents/lane-5-sedan` → `24eb6ca` (doc-only l5.md), L8 `agents/lane-8-camera` → `5000da0` (doc-only l8.md); beide merge-tree konfliktfrei, Delta nur Handoff-Doku. **0 Content-Merges**.
+  L4 (`agents/lane-4-npc` 89bef10) meldet merge-ready (Tech PASS 8/8, Art-Gate PASS ≥4 nach d00b243), aber ~370 merge-tree-Konflikte (LA/Veg/Props/WPN/VEH/NY-Assets, catalog.json, Journal, test_mission.gd, vehicle.gd) + Scratch (REPORT_ROUND_11.md, last_result.txt, test_env.gd) → **REWORK an NPC-Artist** (Branch auf L4-Scope bereinigen, checkout team-1 für Fremdes, kein rebase/force).
+  L9 (`agents/lane-9-docs` f12427e): 55 Konflikte (40 Assets/Environment, 15 Docs/Handoffs) + QUALITY_GATE Phasen 5/8 fehlen (keine unabhängigen Art-/Engine-Reviews, keine Phase-8-Captures für 51 Assets, Catalog 30/33 WIP) → **REWORK an Doc-Writer**.
+  L11 (`agents/lane-11-anim-pipeline` 0cba05f): merge-tree konfliktfrei, aber gdextension_interface.h (Engine-Header) + check_animations.py (Root) + weapon.gd/vehicle.gd/character_visual.gd im Delta, unabhängiges Review fehlt → **REWORK an Anim-Dev**.
+  L12 (0b9f67e)/L13 (19acac6): Task 3 T-ART-01b — add_vault_anim.py im L12-Root, unabhängiger Art-Gate ≥4 + Lane-Gate-Beleg fehlen → **weiter an Asset3D + AnimAudio** delegiert (Lieferung mit Gate-Beleg einfordern).
+  QA-Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf Merge-Head `5000da0` (frischer Worktree + `git lfs pull`) an QA delegiert; letzter bekannter Stand f8d286a: RUN_ALL: PASS (38 Suites, 1840+ Checks).
+  Nächster Schritt: QA-Gate 5000da0 auswerten (bei FAIL Revert-Prüfung der Doc-Merges — doc-only, kein Code-Risiko); L4/L9/L11 nach Bereinigung re-reviewen und erst nach RUN_ALL: PASS auf Merge-Head mergen; L12/L13 liefern mit Gate-Beleg. Regie merged nie ohne grünes Vollgate.
 - 2026-12-13 16:38 MEZ, Iteration 25 – Lane-Review + QA Gate + Task 3 (T-ART-01b Jason neu), Status: DONE.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD f8d286a): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
   L5/L8/L10: Bereits in agents/team-1 gemerged (Iteration 24: L10 Merge 145ba0b/f8d286a RUN_ALL: PASS; L5/L8 doc-only).

@@ -3,6 +3,15 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 03:45 MEZ, Iteration 12 – Lane-Review + Merge L5, Status: IN PROGRESS.
+  Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD 0eb4021): **1 Merge – L5 Sedan VH_Sedan_01 + B-009**.
+  L5: Eigenverifizierte Arbeit abgeschlossen (B-009 Schwerpunkt 0.45→0.30 m, CR-1..4), eigene Tests PASS. Gate auf L5-HEAD (1cf09d5): **Asset-Import PASS** (LA-Kit Fixes aus 197370c sind in L5 vorhanden: Road_Straight/Sidewalk_Curb visibility ranges, Awning Valance textured, Container exporter LODs). `test_playthrough` FAIL (Autopilot Objective 6, 900 s) ist **bekannter Gameplay-Fehler (Task 7/11)**, nicht L5-verursacht, tritt identisch auf team-1 auf.
+  L9 (Branch `agents/lane-9-docs` HEAD 48df6d6): 51 Assets PRODUCTION-READY im Katalog, aber **QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für die 51 Assets. Einziger Review 2026-11-22: REJECT (Phase 1 only). **Nicht merge-fähig**.
+  L10 (Branch `agents/lane-10-vault-ragdoll` HEAD 2d8548b): REWORK-Commits vorhanden (a4dbdb6 vault clearance fix, 411c086 fence/car vault verify + ragdoll+respawn integration in Player/Marco/Civilian Szenen), aber Gate FAIL an 4 LA-Kit-Modellen (L9-Aufgabe). Unabhängiges Review: **REWORK** (Vault Trajektorie, Ragdoll Persistenz, Hit-Direction, Hit-Bone, Szenen-Integration). **Nicht merge-fähig**.
+  L4: Art-Gate REJECT offen. L11: nur Autosaves (IN PROGRESS). L12/L13: nur Autosaves + Merge-Commits, keine Lieferung.
+  Task 3 (T-ART-01b Jason neu, §14.2) fortgesetzt: Asset3D (L12, `agents/lane-12-jason-art`) + AnimAudio (L13, `agents/lane-13-jason-anim`) mit detaillierten AK.
+  Nächster Schritt: L9 muss QUALITY_GATE Phasen 5+8 für alle 51 Assets nachliefern (Reviews + Phase-8-Captures) vor Merge; L10 REWORK umsetzen + Gate PASS; L12/L13 liefern Lane-Stände mit Gate-Beleg; Regie merged erst nach `RUN_ALL: PASS`.
+
 - 2026-12-13 02:39 MEZ, Iteration 11 – Lane-Review + Delegation (Task 3 T-ART-01b), Status: IN PROGRESS.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD b434f72): **0 Merges – keine Lane neu merge-bereit**.
   L8 bereits in team-1 (fed1ccb; B-010-Code via 44587ab). L5: Diff nur Docs, L5-Arbeit (VH_Sedan_01, vehicle.gd CR-1/2, B-009) bereits auf team-1; Gate-Blocker 4 LA-Kit-Modelle in L9 gefixt, aber L9 **nicht merge-fähig** (s.u.).

@@ -3,9 +3,9 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `fb01d9d` (autosave 18:36 auf `0cba05f` Runde 3; Runde-6-Commit siehe git log)  
+**HEAD:** `b107a25` (Runde-9-Addendum; Runde-10-Commit siehe git log)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 9 (ältere Handoff-Stände: Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
+**Runde:** 10 (ältere Handoff-Stände: Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
 
 ---
 
@@ -247,3 +247,30 @@ Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
   alle L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py`,
   die 6 `test_*.gd`) sind **inhaltsgleich** in team-1 enthalten; die Scratch-Dateien existieren in team-1 nicht.
   Verbleibender Diff Lane-HEAD vs team-1: nur dieser Handoff.
+
+---
+
+## Runde 10 (2026-12-13, ~22:20 Europe/Berlin) – Re-Verifikation gegen HEAD `b107a25`, Lane weiterhin bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 10".
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `b107a25` (Runde-9-Addendum).
+Datenträger 39 % belegt, kein DISK-FULL.
+
+**Verifikation (Runde 10, gegen HEAD `b107a25`):**
+- Diff L11-eigene Dateien vs `origin/agents/team-1` (`09db831`): `git diff --stat` leer – `hand_ik.gd`,
+  `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py` und die 6 `test_*.gd`
+  sind inhaltsgleich in team-1 enthalten (Merge `baddb9f` deckt den funktionalen L11-Stand ab).
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r10`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage-Spotchecks: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (Runde 10):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 10):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-10-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je rc=0), Sabotage-Flags FAIL wie gefordert.
+Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
+Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

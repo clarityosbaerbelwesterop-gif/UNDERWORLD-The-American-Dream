@@ -6,7 +6,8 @@ extends SceneTree
 ##   UW_ANIM_MODE      walk|run|sprint_stop|aim_run|reload|enter_exit
 ##   UW_ANIM_FRAMES    Frames bei --fixed-fps 30 (Default 180 = 6 s)
 ##   UW_ANIM_OUT_DIR   Zielverzeichnis der Frames (Default /tmp/opencode/renders_anim/<mode>)
-## Alles läuft software-seitig (keine GPU); UW_CAPTURE_RENDERER zeigt den Renderer
+## Alles l\u00e4uft software-seitig (keine GPU; unter Xvfb f\u00e4llt der Renderer auf
+## gl_compatibility/llvmpipe zur\u00fcck). UW_CAPTURE_RENDERER zeigt den Renderer
 ## (von Tools/godot_phase8_capture.sh gesetzt: fwdplus/lavapipe oder compat/llvmpipe).
 ## Jedes Video muss mit dem Renderer beschriftet werden; FPS werden bei Software-Render nicht zitiert.
 const HZ := 30.0
@@ -40,8 +41,7 @@ func _read_env() -> void:
 	if _out_dir == "":
 		_out_dir = "/tmp/opencode/renders_anim/%s" % [_mode]
 	DirAccess.make_dir_recursive_absolute(_out_dir)
-	root.get_viewport().size = Vector2i(1280, 720)
-	print("[ANIM_CAPTURE] mode=%s frames=%d out=%s renderer=%s size=1280x720" % [_mode, _frames, _out_dir, OS.get_environment("UW_CAPTURE_RENDERER")])
+	root.size = Vector2i(1280, 720)
 
 func _build_stage() -> void:
 	var stage := Node3D.new()
@@ -52,6 +52,15 @@ func _build_stage() -> void:
 	var light := DirectionalLight3D.new()
 	light.rotation = Vector3(0.6, 1.0, 0.4)
 	_stage.add_child(light)
+
+	# Festes Exposure (Auto-Exposure aus) damit die Helligkeit ueber die Aufnahme
+	# stabil bleibt - besonders wichtig bei Software-Render ohne Tone-Mapping-Jagd.
+	var env := Environment.new()
+	env.tonemap_auto_exposure = false
+	env.tonemap_exposure = 2.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_stage.add_child(we)
 
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -70,7 +79,7 @@ func _build_stage() -> void:
 	player.input_enabled = false
 	_stage.add_child(player)
 	_player = player
-	_visual = player.visual as CharacterVisual
+	# CharacterVisual wird ueber player.visual erst nach den ready-Frames verfuegbar.
 
 	var cam := Camera3D.new()
 	cam.name = "CaptureCam"
@@ -82,19 +91,21 @@ func _build_stage() -> void:
 func _process(_delta: float) -> bool:
 	if not _started:
 		_settle += 1
-		if _settle >= 3 and _visual.animation_player != null:
+		if _settle >= 4:
+			_visual = _player.visual as CharacterVisual
+		if _visual != null and _visual.animation_player != null:
 			_started = true
-			print("[ANIM_CAPTURE] capturing mode=%s" % [_mode])
 		return false
 	_tick(_delta)
 	_save_frame()
 	if _frame >= _frames:
-		print("[ANIM_CAPTURE] done mode=%s frames=%d" % [_mode, _frame])
 		quit(0)
 	return false
 
 func _save_frame() -> void:
-	var img := root.get_viewport().get_texture().get_image()
+	var vp := root.get_viewport()
+	var tex := vp.get_texture()
+	var img := tex.get_image()
 	img.save_png(_out_dir.path_join("frame_%04d.png" % [_frame]))
 	_frame += 1
 
@@ -103,7 +114,7 @@ func _set_camera(offset: Vector3, look_offset: Vector3 = Vector3(0.0, 1.0, 0.0))
 	_cam.look_at(_player.global_position + look_offset, Vector3.UP)
 
 func _tick(delta: float) -> void:
-	_cam.make_current()  # das eigene Capture-Kamera bleibt aktiv (Vehicle tauscht ggf. die Kamera)
+	_cam.make_current()  # eigene Capture-Kamera bleibt aktiv
 	match _mode:
 		"walk": _tick_locomotion(1.4, false, Vector3(-3.5, 1.7, 0.0), delta)
 		"run": _tick_locomotion(3.5, false, Vector3(-3.5, 1.7, 0.0), delta)
@@ -114,25 +125,22 @@ func _tick(delta: float) -> void:
 
 func _tick_locomotion(speed: float, aiming: bool, cam_offset: Vector3, delta: float) -> void:
 	if aiming:
-		_player.set_aiming(true)
+		_player._set_aiming(true)
 		_visual.set_aiming(true)
 	_player.velocity = Vector3(0.0, 0.0, speed)
-	player_move(Vector3(0.0, 0.0, speed) * delta)
+	_player.global_position = _player.global_position + Vector3(0.0, 0.0, speed) * delta
 	_visual.update_from_player(_player, delta)
 	_set_camera(cam_offset)
-
-func player_move(offset: Vector3) -> void:
-	_player.global_position = _player.global_position + offset
 
 func _tick_sprint_stop(delta: float) -> void:
 	var t := _frame / HZ
 	var speed := 6.0
 	if t >= 3.0:
 		speed = clamp(6.0 * (5.0 - t) / 2.0, 0.0, 6.0) if t < 5.0 else 0.0
-	_player.set_aiming(false)
+	_player._set_aiming(false)
 	_visual.set_aiming(false)
 	_player.velocity = Vector3(0.0, 0.0, speed)
-	player_move(Vector3(0.0, 0.0, speed) * delta)
+	_player.global_position = _player.global_position + Vector3(0.0, 0.0, speed) * delta
 	_visual.update_from_player(_player, delta)
 	_set_camera(Vector3(-3.5, 1.7, 0.0))
 
@@ -140,10 +148,8 @@ func _tick_reload(delta: float) -> void:
 	var t := _frame / HZ
 	if t >= 1.0 and not _reloaded:
 		_reloaded = true
-		var len := _visual.play_one_shot("reload")
-		print("[RELOAD] play_one_shot(reload) = %.2f s" % [len])
+		_visual.play_one_shot("reload")
 	_player.velocity = Vector3.ZERO
-	player_move(Vector3.ZERO)
 	_visual.update_from_player(_player, delta)
 	_set_camera(Vector3(0.0, 1.8, -3.0), _player.global_position + Vector3(0.0, 1.4, 0.0))
 
@@ -154,14 +160,13 @@ func _tick_enter_exit(delta: float) -> void:
 		_car.position = Vector3(0.0, 0.0, 5.0)
 		_car.input_enabled = false
 		_stage.add_child(_car)
-		return  # warten bis _ready die Sockets gebaut hat
+		return  # warten, bis _ready die Sockets gebaut hat
 	if _ee_state == 0:
 		var probe := _car.get_socket(&"SOCKET_Enter_Left")
 		if probe != null:
 			_player.global_position = probe.global_position + Vector3(0.3, 0.0, 0.0)
 			_player.velocity = Vector3.ZERO
 			var ok := _car.enter(_player)
-			print("[ENTEREXIT] enter() = %s" % [ok])
 			if ok:
 				_ee_state = 1
 				_ee_t = 0.0
@@ -169,17 +174,14 @@ func _tick_enter_exit(delta: float) -> void:
 		_ee_t += delta
 		if _car.state == Vehicle.State.DRIVING and _ee_t >= 1.2:
 			var ok := _car.request_exit()
-			print("[ENTEREXIT] request_exit() = %s" % [ok])
 			if ok:
 				_ee_state = 2
 				_ee_t = 0.0
 	elif _ee_state == 2 and _car.state == Vehicle.State.IDLE:
 		_ee_state = 3
 	_player.velocity = Vector3.ZERO
-	player_move(Vector3.ZERO)
-	if _visual != null:
-		_visual.update_from_player(_player, delta)
-	if _car != null and _ee_state == 0:
+	_visual.update_from_player(_player, delta)
+	if _ee_state == 0:
 		# noch nicht eingestiegen: Kamera wartet an der Fahrertuer
 		var door := _car.get_socket(&"SOCKET_Exit_Left")
 		var at := door.global_position + Vector3(1.8, 1.4, 0.6) if door != null else _car.global_position + Vector3(1.8, 1.4, 0.6)

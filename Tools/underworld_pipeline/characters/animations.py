@@ -915,14 +915,21 @@ def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.005):
         arm.animation_data.action_slot = act.slots[0]
     sc = bpy.context.scene
     fps = sc.render.fps / sc.render.fps_base  # scene fps, not the FPS constant: correct for re-imported glbs too
-    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    # float frame range: re-imported glbs at a different scene fps have fractional
+    # frame ranges (e.g. 32 frames at 30 fps become 25.6 at 24 fps); int() truncation
+    # made the loop seam jump ~0.6 frames -> spurious ~3.5 cm "sliding" at the wrap.
+    f0, f1 = float(act.frame_range[0]), float(act.frame_range[1])
+    span = f1 - f0
+    n = int(math.ceil(span))
     d = move_dir.normalized()
     worst = 0.0
     for side in ("Left", "Right"):
         for off in (rig.heel_off, rig.ball_off):
             runs, cur = [], []
-            for f in range(f0, f1 * 2 + 1):
-                sc.frame_set(f0 + (f - f0) % (f1 - f0))
+            for i in range(0, 2 * n + 1):
+                f = f0 + i
+                fr = f0 + (f - f0) % span
+                sc.frame_set(int(fr), subframe=fr - int(fr))
                 pb = arm.pose.bones[side + "Foot"]
                 M = arm.matrix_world @ pb.matrix
                 R = pb.bone.matrix_local

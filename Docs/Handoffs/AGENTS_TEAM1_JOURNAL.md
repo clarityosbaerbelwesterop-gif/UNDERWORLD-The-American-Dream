@@ -3,6 +3,8 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 12:10 MEZ, Iteration 21 – Lane L8 (B-010) Handoff-Dokumentation Merge, Status: DONE.
+  Merge `agents/lane-8-camera` (SHA `39f80b2`, Round 69) nach `agents/team-1` (Commit `4f1002e`): Handoff-Dokumentation für B-010 Re-Verifikationsrunden 23–69 hinzugefügt (460 Zeilen in `Docs/Handoffs/lanes/l8.md`). B-010-Code (Near-Plane Guard `camera_rig.gd` + Test `test_camera_b010_independent.gd` + Sabotage) bereits seit `44587ab`/`fed1ccb` in `agents/team-1` integriert. B-010-Status: RESOLVED (2026-12-05, `Docs/BLOCKERS.md`). Re-Verifikation gegen team-1 HEAD `a784593`: headless Test PASS (8/8 Geometrie + LA_World + Dialogkamera), `UW_CAMERA_SABOTAGE=1` FAIL(8) – Fix wirksam, Test empfindlich. Keine Code-Änderung. Gate-Blocker `test_playthrough` bleibt bei L5/GP.
 - 2026-12-13 12:05 MEZ, Iteration 20 – Task 3 Delegation L12/L13, Status: DONE.
   Handoffs `l12.md` + `l13.md` erstellt (Asset3D + AnimAudio) für **T-ART-01b Jason neu** (Hybrid-Pipeline §14.2 Task 3, P0).
   L12: Sculpt → Retopo → Hair Cards (Skin-Fade) → Bart → Bomberjacke (Rippbündchen, Reißverschluss) → Jeans (Nähte) → Stiefel (geschnürt) → LOD0–2 → ≤ 10 Mat → ≤ 40k Tris → Clipping 0 → 53 Bone + `SOCKET_RightHand_Weapon` + 21 Clips + 20 Blendshapes + `A_Jason_Vault` (kein Mixamo).

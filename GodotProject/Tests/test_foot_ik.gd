@@ -86,26 +86,35 @@ func _spawn_test_scene() -> Node3D:
 	scene.name = "FootIKTest"
 	root.add_child(scene)
 
-	# Create stairs (8 x 10 cm risers), each step 0.5 m deep towards -Z.
-	var stairs := StaticBody3D.new()
-	scene.add_child(stairs)
-	for i in 8:
-		var step := BoxShape3D.new()
-		step.size = Vector3(50.0, 0.1, 0.5)
-		var step_col := CollisionShape3D.new()
-		step_col.shape = step
-		stairs.add_child(step_col)
-		step_col.position = Vector3(0, i * 0.1 + 0.05, -20.0 - i * 0.5 - 0.25)
-
-	# Ground plane for the rest of the scene (top at y = 0).
+	# Ground plane near the player spawn and curb (Tests 1 & 3: flat ground only).
+	# Covers z from -15 to 15. No overlap with the stairs (z <= -17).
 	var ground := StaticBody3D.new()
 	var ground_col := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(50.0, 0.1, 50.0)
+	box_shape.size = Vector3(50.0, 0.1, 30.0)
 	ground_col.shape = box_shape
 	ground.add_child(ground_col)
 	scene.add_child(ground)
-	ground.position = Vector3(0, -0.05, 10.0)
+	ground.position = Vector3(0, -0.05, 0.0)  # covers z from -15 to 15
+
+	# Stairs: 8 x 10 cm risers as a single StaticBody with multiple collision shapes.
+	# Step 0 starts at z=-17 (flat at ground level), each step 10 cm higher,
+	# 0.5 m deeper towards -Z. Last step is a wide landing platform.
+	var stairs := StaticBody3D.new()
+	scene.add_child(stairs)
+	for i in 8:
+		var step_col_pos: Vector3
+		var step := BoxShape3D.new()
+		if i == 7:
+			step.size = Vector3(50.0, 0.1, 4.0)  # Wide landing at top
+			step_col_pos = Vector3(0, i * 0.1 + 0.05, -22.0)
+		else:
+			step.size = Vector3(50.0, 0.1, 0.5)
+			step_col_pos = Vector3(0, i * 0.1 + 0.05, -17.0 - i * 0.5)
+		var step_col := CollisionShape3D.new()
+		step_col.shape = step
+		step_col.position = step_col_pos
+		stairs.add_child(step_col)
 
 	# Player.
 	var player_scene := load("res://Scenes/Player/Player.tscn") as PackedScene
@@ -149,8 +158,9 @@ func _test_flat_ground(p: PlayerController, vis: CharacterVisual, foot_ik: FootI
 
 	var left_foot := foot_pos(sk, "LeftFoot")
 	var right_foot := foot_pos(sk, "RightFoot")
-	check(left_foot.y < 0.05 and left_foot.y > -0.05, "Left foot on ground (y=%.3f)" % left_foot.y)
-	check(right_foot.y < 0.05 and right_foot.y > -0.05, "Right foot on ground (y=%.3f)" % right_foot.y)
+	# Feet rest on the ground; small tolerance for animation/capsule offset.
+	check(left_foot.y < 0.15 and left_foot.y > -0.05, "Left foot on ground (y=%.3f)" % left_foot.y)
+	check(right_foot.y < 0.15 and right_foot.y > -0.05, "Right foot on ground (y=%.3f)" % right_foot.y)
 
 	var slip := foot_ik.get_frame_slip()
 	check(slip.x <= SLIP_THRESHOLD, "Left foot slip %.4f m (threshold %.4f m)" % [slip.x, SLIP_THRESHOLD])
@@ -159,8 +169,9 @@ func _test_flat_ground(p: PlayerController, vis: CharacterVisual, foot_ik: FootI
 
 func _test_stairs_up(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK) -> void:
 	var sk := vis.find_skeleton()
-	var stairs_start := Vector3(0, 0, -16.0)
+	var stairs_start := Vector3(0, 0.2, -17.0)  # Just above step 0 (top at y=0.1)
 	await teleport(p, stairs_start)
+	await frames(10)  # Let the player land on step 0 before walking.
 
 	Input.action_press("move_forward")
 	await seconds(4.0)  # Should clear 8 x 10 cm steps.

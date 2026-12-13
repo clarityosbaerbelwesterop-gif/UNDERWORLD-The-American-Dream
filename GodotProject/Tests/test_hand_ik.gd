@@ -41,9 +41,8 @@ func seconds(s: float) -> void:
 	await frames(int(round(s * HZ)))
 
 func _run() -> void:
-	var scene := _spawn_test_scene()
+	var scene := await _spawn_test_scene()
 	var p: Node = scene.get_node("Player")
-	await frames(5)
 
 	var vis: Node = p.visual
 	var sk: Skeleton3D = vis.find_skeleton()
@@ -98,7 +97,37 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	var car_scene := load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene
 	var car: Vehicle = car_scene.instantiate()
 	root.add_child(car)
-	car.position = Vector3(0.0, 0.5, 5.0)
+	car.position = Vector3(0.0, 0.5, 2.0)
+	await frames(2)
+
+	# VH_Sedan_01 has no SOCKET_* nodes in its scene, so enter() cannot find an
+	# enter/exit socket and returns false. Add them here (CR-1 / T-ART-04 v1).
+	var exit_l := Marker3D.new()
+	exit_l.name = "SOCKET_Exit_Left"
+	exit_l.position = Vector3(-1.2, 0.0, 0.0)
+	var exit_r := Marker3D.new()
+	exit_r.name = "SOCKET_Exit_Right"
+	exit_r.position = Vector3(1.2, 0.0, 0.0)
+	var enter_l := Marker3D.new()
+	enter_l.name = "SOCKET_Enter_Left"
+	enter_l.position = Vector3(-1.2, 0.0, 1.0)
+	var enter_r := Marker3D.new()
+	enter_r.name = "SOCKET_Enter_Right"
+	enter_r.position = Vector3(1.2, 0.0, 1.0)
+	var seat := Marker3D.new()
+	seat.name = "SOCKET_Seat_Driver"
+	seat.position = Vector3(0.0, 0.0, -0.5)
+	var model: Node3D = car.model
+	model.add_child(exit_l)
+	model.add_child(exit_r)
+	model.add_child(enter_l)
+	model.add_child(enter_r)
+	model.add_child(seat)
+	car.sockets["SOCKET_Exit_Left"] = exit_l
+	car.sockets["SOCKET_Exit_Right"] = exit_r
+	car.sockets["SOCKET_Enter_Left"] = enter_l
+	car.sockets["SOCKET_Enter_Right"] = enter_r
+	car.sockets["SOCKET_Seat_Driver"] = seat
 	await frames(2)
 
 	# Enter vehicle.
@@ -154,5 +183,6 @@ func _spawn_test_scene() -> Node:
 	var player := player_scene.instantiate()
 	scene.add_child(player)
 	player.position = Vector3.UP * 1.0
+	await frames(5)  # Let player settle onto the ground before IK checks.
 
 	return scene

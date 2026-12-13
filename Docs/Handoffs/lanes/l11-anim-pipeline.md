@@ -3,9 +3,9 @@
 **Datum:** 2026-12-13 (Europe/Berlin)  
 **Branch:** `agents/lane-11-anim-pipeline`  
 **Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** `51d8a15` (Runde 3: neue Commits oben auf `51d8a15`, siehe Abschnitt „Runde 3")  
+**HEAD:** `fb01d9d` (autosave 18:36 auf `0cba05f` Runde 3; Runde-6-Commit siehe git log)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 3 (letzter Handoff-Stand: Runde 25)
+**Runde:** 6 (ältere Handoff-Stände: Runde 25, Runde 3 – siehe Abschnitte unten)
 
 ---
 
@@ -156,3 +156,29 @@ Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` FAIL
 Basis `51d8a15` + Runde-3-Commit (siehe git log, `[T-ANIM-01] Runde 3 …`). Gate-Gesamtlauf unverändert durch
 pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos
 (Software-Render, 6 Modi) – bleiben Task-11-/GPU-Thema bzw. offen notiert.
+
+---
+
+## Runde 6 (2026-12-13, ~18:50 Europe/Berlin) – Re-Verifikation gegen Worktree-HEAD
+
+**Auslöser:** Runden-Template „Lane l11, Runde 6": Stand prüfen, Lane fortsetzen, ggf. delegieren, committen, Regie melden.
+
+**Stand bei Start:** Worktree sauber (`git status` leer), Branch `agents/lane-11-anim-pipeline`, HEAD `fb01d9d`
+(autosave 18:36 auf Runde-3-Commit `0cba05f`). Keine uncommitteten Änderungen, keine Scratch-Dateien getrackt
+(Rework „#L11-Branch bereinigen" – Branch ist clean). Datenträger: 37 % belegt, kein DISK-FULL.
+
+**Verifikation (Runde 6):**
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r6`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Delegation: Review-Consult an Jason-Anim (L13, verbraucht die L11-IK-API) zum Branch-Stand.
+
+**Geänderte Dateien (Runde 6):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 6):** Lane L11 weiterhin **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-6-Commit siehe git log (`[T-ANIM-01] Runde 6 …`). Alle 6 Gameplay-Tests PASS (je rc=0),
+Sabotage-Flags FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

@@ -3,6 +3,13 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-13 12:05 MEZ, Iteration 20 – Task 3 Delegation L12/L13, Status: DONE.
+  Handoffs `l12.md` + `l13.md` erstellt (Asset3D + AnimAudio) für **T-ART-01b Jason neu** (Hybrid-Pipeline §14.2 Task 3, P0).
+  L12: Sculpt → Retopo → Hair Cards (Skin-Fade) → Bart → Bomberjacke (Rippbündchen, Reißverschluss) → Jeans (Nähte) → Stiefel (geschnürt) → LOD0–2 → ≤ 10 Mat → ≤ 40k Tris → Clipping 0 → 53 Bone + `SOCKET_RightHand_Weapon` + 21 Clips + 20 Blendshapes + `A_Jason_Vault` (kein Mixamo).
+  L13: 21 Clips + Vault + 20 Blendshapes erhalten, Foot-IK ≤ 1 cm, Hand-IK (Pistole/Lenkrad), Root Motion (Ein-/Aussteigen, Vault), Carry-Clips, Audio (Foley/Weapon/Voice), Sabotage-Tests.
+  Akzeptanz: Art-Gate ≥ 4 (unabhängig), `uwp export --profile gate` PASS, `test_player_controller/weapon/mission.gd` grün.
+  Vorbedingung: L12 Gate-PASS vor L13 Animation-Import.
+  0 Merges (Gate FAIL auf team-1 HEAD).
 - 2026-12-13 11:45 MEZ, Iteration 19 – Lane-Review + QA Gate + Task 3, Status: DONE.
   Lane-Review gegen §14.0/QUALITY_GATE (Handoffs + `git log agents/team-1..agents/lane-*`, HEAD a784593): **0 Merges – keine Lane merge-bereit mit grünem Vollgate**.
   L9 (`agents/lane-9-docs` HEAD d279a4b): 51 Assets technisch gate-pass, test_level.gd PASS auf Lane, **aber QUALITY_GATE Phasen 5/8 fehlen** – keine unabhängigen Art-Reviews (Bot 1), keine Engine-Reviews (Bot 3), keine Phase-8-Captures für 51 Assets. Catalog: 30/33 Kit-Pieces weiter WIP. `Cover_Garage_Crate_A` navmesh 0.86 m off auf team-1 HEAD. **Nicht merge-fähig**.

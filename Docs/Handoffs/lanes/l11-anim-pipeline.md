@@ -5,7 +5,7 @@
 **Worktree:** `/opt/uw/lanes/l11`  
 **HEAD:** siehe git log (neueste: Runde-13-Regie-Verifikation, Abschnitt unten)  
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
-**Runde:** 13 (ältere Handoff-Stände: Runde 12, Runde 11, Runde 10, Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
+**Runde:** 15 (ältere Handoff-Stände: Runde 13, Runde 12, Runde 11, Runde 10, Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
 
 ---
 
@@ -491,3 +491,36 @@ seit `5e9d0d5` nur dieser Handoff geändert). Datenträger 38 % belegt, kein DIS
 Alle 6 Gameplay-Tests PASS (107 Checks, je rc=0), Sabotage FAIL (rc=1) wie gefordert, L11-Dateien inhaltsgleich
 zu team-1 `43a8ab9`, Merge konfliktfrei. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Offen:
 Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.
+
+---
+
+## Runde 10, Retry nach Provider-Fehler (2026-12-14, ~01:07 Europe/Berlin) – Verifikation gegen HEAD `acc618b`
+
+**Auslöser:** Retry-Zustellung (Regie: transienter HTTP-429-Provider-Fehler, letzter Retry) des Runden-Templates
+„Lane l11, Runde 10" an diesen Thread. Der vorherige Lauf dieses Threads hatte den Handoff-Addendum für
+Assignment `1dfefcff` bereits verfasst; er wurde inzwischen (Runde-13-Regie-Verifikation `acc618b`) committed –
+dieser Retry verifiziert daher gegen den aktuellen HEAD `acc618b`.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `acc618b`. Datenträger 39 %
+belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `acc618b`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10e/*`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+  *Hinweis:* Ein paralleler Thread (Runde 15, ~00:54) sah vorübergehend rc=1 ohne RESULT bei allen 6 Tests –
+  nicht reproduziert: eigener Lauf gegen denselben Stand (HEAD `acc618b`) alle rc=0 PASS. Vermutlich transient
+  (parallele Godot-Imports/Autosave im gemeinsamen Worktree); im Handoff notiert, kein L11-Befund.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (dieser Retry):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

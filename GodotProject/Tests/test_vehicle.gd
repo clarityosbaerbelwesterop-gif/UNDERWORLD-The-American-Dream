@@ -305,8 +305,15 @@ func test_enter() -> void:
 	check(head.y + 0.22 < roof, "driver head top under the roof (%.2f + 0.22 < %.2f)" % [head.y, roof])
 	var lh := v.bone_global_position("LeftHand")
 	var rh := v.bone_global_position("RightHand")
-	var fwd := car.global_basis.z
-	check((lh - seat.global_position).dot(fwd) > 0.2 and (rh - seat.global_position).dot(fwd) > 0.2, "both hands forward on the wheel")
+	# Steering hand-IK engaged (L11 ancestor-walk in character_visual): the hands must sit
+	# on the wheel rim targets (9 and 3 o'clock, same targets hand_ik.gd computes), not
+	# merely somewhere forward of the seat — the old forward-only check passed even with
+	# ik_mode=none and failed once IK actually pulled the hands onto the rim sides.
+	var wheel := car.get_steering_wheel_pose()
+	var rot := Basis(car.get_steering_column_axis().normalized(), deg_to_rad(car.steer_angle_deg))
+	var left_target := wheel.origin + rot * Vector3(-0.18, 0.0, 0.0)
+	var right_target := wheel.origin + rot * Vector3(0.18, 0.0, 0.0)
+	check(lh.distance_to(left_target) < 0.05 and rh.distance_to(right_target) < 0.05, "both hands on the wheel rim (L %.3f m, R %.3f m off target)" % [lh.distance_to(left_target), rh.distance_to(right_target)])
 	# capture of the first sit clip: the left elbow stuck out through the driver door
 	var side := absf((v.bone_global_position("LeftLowerArm") - seat.global_position).dot(car.global_basis.x))
 	check(side < 0.30, "left elbow inside the door card (%.2f m from the seat centre, < 0.30)" % side)

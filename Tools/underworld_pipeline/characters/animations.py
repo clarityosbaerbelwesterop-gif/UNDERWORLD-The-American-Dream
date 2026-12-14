@@ -625,6 +625,7 @@ def clip_vault(rig, k, t):
     One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
     18 frames @ 30fps = 0.6s."""
     r, ik = {}, {}
+    ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char (used across all phases)
     if t < 0.15:
         # Plant hands on ledge, crouch slightly to prepare
         u = smooth(t / 0.15)
@@ -635,7 +636,6 @@ def clip_vault(rig, k, t):
         r["Hips"] = q(X, 8 * u)
         r["Spine"] = q(X, 6 * u)
         # Hands plant on ledge at ~chest height forward
-        ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char
         for s, sx in (("Left", 1), ("Right", -1)):
             tgt = Vector((sx * 0.22 * k, -0.45 * k, ledge_h))
             hq = hand_world_q(rig, s, Vector((0, -1, -0.15)), Vector((-sx, 0, 0)))

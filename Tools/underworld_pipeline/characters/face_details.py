@@ -103,8 +103,14 @@ BROW_ATLAS_COLS, BROW_ATLAS_ROWS = 16, 16
 
 
 def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m=0.0058,
-                seed=17):
-    """Plant real hair cards on the brow ridge of the morphed head."""
+                seed=17, scar_cfg=None):
+    """Plant real hair cards on the brow ridge of the morphed head.
+
+    If ``scar_cfg`` is provided (Jason's left eyebrow scar), cards on the LEFT brow
+    (sign > 0, anatomical +X) whose raycast hit falls inside the scar band are skipped,
+    so no hair grows through the scar — a clean geometry-level gap matched by the
+    skin-texture scar in pbr_textures.py.
+    """
     bvh = _head_bvh(body_ob)
     rng = np.random.default_rng(seed)
     eye_z = lm["eye_z"]
@@ -112,11 +118,25 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
     face_h = lm["face_h"]
     eye_x = abs(lm["eye_l"].x)
 
+    # Pre-compute scar band in world space for left-brow gap (anatomical +X = left).
+    scar_sx = scar_sz = scar_ang = scar_len = scar_wid = None
+    if scar_cfg:
+        scar_sx = float(scar_cfg.get("x_m", 0.039))
+        scar_sz = brow_z + float(scar_cfg.get("z_offset_m", 0.001))
+        scar_ang = math.radians(float(scar_cfg.get("angle_deg", 64.0)))
+        scar_len = float(scar_cfg.get("length_m", 0.021))
+        scar_wid = float(scar_cfg.get("width_m", 0.0017))
+        scar_cos = math.cos(scar_ang)
+        scar_sin = math.sin(scar_ang)
+        scar_half_len = scar_len * 0.5
+        scar_wid_margin = scar_wid * 2.5
+
     import bmesh
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
     planted = 0
     attempts = 0
+    skipped_scar = 0
     # The brow band used to start at eye_z + face_h * 0.026 and rise to brow_z + face_h * 0.020,
     # which put the cards up to ~1.5 cm above the visible brow ridge: they rendered as thick black
     # arches floating on the forehead, above the real (skin-textured) brow. Keep the band on the
@@ -136,6 +156,16 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
         if hit is None:
             continue
         pos, nrm = hit
+        # Left-brow scar gap: skip cards whose hit falls inside the scar band on the LEFT brow only.
+        # sign > 0 => x > 0 => anatomical LEFT eyebrow (+X = left, front = -Y).
+        if scar_cfg is not None and sign > 0.0 and scar_sx is not None:
+            dx = pos.x - scar_sx
+            dz = pos.z - scar_sz
+            along = dx * scar_cos + dz * scar_sin
+            across = -dx * scar_sin + dz * scar_cos
+            if abs(along) <= scar_half_len and abs(across) <= scar_wid_margin:
+                skipped_scar += 1
+                continue
         # Brow hairs grow outward (away from the nose) and slightly upward; tail hairs lie flatter.
         flow_x = sign * (0.92 - 0.55 * t)
         flow_z = 0.34 + 0.42 * arch
@@ -157,7 +187,8 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
     ob = _finish(bm, obj_name)
     ob["uw_allow_uv_overlap"] = True     # stacked hair cards intentionally share atlas cells
     _skin_to_head(ob, body_ob)
-    print(f"[FACE] brow cards: {planted} planted on the brow ridge ({attempts} ray casts)")
+    scar_note = f", {skipped_scar} skipped at left-brow scar" if scar_cfg else ""
+    print(f"[FACE] brow cards: {planted} planted on the brow ridge ({attempts} ray casts){scar_note}")
     return ob
 
 

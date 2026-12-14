@@ -199,7 +199,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         # means almost no ray is rejected now, so 300 landed every card and pushed Sam to
         # 25 046 tris - over the 25 000 budget. 256 leaves ~700 tris of headroom.
         brow_cards = 1050 if npc_dec >= 0.99 else 256
-        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards)
+        # Pass Jason's left-eyebrow scar config so build_brows leaves a clean gap
+        # on the anatomical left brow (+X) where no hair grows through the scar.
+        brow_cfg = spec.get("eyebrows", {})
+        scar_cfg = spec.get("skin", {}).get("eyebrow_scar") if brow_cfg.get("scar_notch", False) else None
+        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards,
+                                    scar_cfg=scar_cfg)
         lashes_ob, lashes_r_ob = FACE.build_lashes(body_ob, lm, f"{name}_Eyelashes_L", f"{name}_Eyelashes_R")
         print(f"[CHAR] eyebrows/lashes built as hair cards on the morphed face "
               f"({len(brows_ob.data.polygons) // 2} brow quads, "

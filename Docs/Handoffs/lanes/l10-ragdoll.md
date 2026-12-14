@@ -17,8 +17,9 @@
 | 7a8133c | [T-GP-02b] Restore per-bone collapse impl: rigid-rotation rewrite broke test_ragdoll collapse checks (pelvis/spine/chest) in headless runs | Agents |
 | 1af7d77 | [T-GP-02b] Update lane handoff: regression 50d70d9 fixed in 7a8133c, all 4 lane tests PASS | Agents |
 | 16f57ae | [T-GP-02b] Remove leftover debug prints from RagdollPoseModifier | Agents |
+| 79fb9c1 | [T-GP-02b] Update lane handoffs: collapse fix verified, ready for merge | Doc-Writer |
 
-*Reparatur committed. Letzter Commit: `16f57ae` (Debug-Prints entfernt). Working tree sauber.*
+*Reparatur committed. Verifiziert am Lane-HEAD `79fb9c1` (13:17 Europe/Berlin, sauberer Worktree): `test_ragdoll.gd` NORMAL PASS (28 Checks, rc=0), `UW_RAGDOLL_SABOTAGE=1` FAIL (7), rc=1.*
 
 ---
 
@@ -26,7 +27,7 @@
 
 ### test_ragdoll.gd – Normalmodus
 ```bash
-d=$(mktemp -d); UW_SAVE_DIR=$d /home/codespace/uwtools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
+d=$(mktemp -d); UW_SAVE_DIR=$d /opt/uw/tools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
 ```
 **Ergebnis:** `[GPTEST] RESULT: PASS` | **Exit code:** 0  
 **28 Checks:**
@@ -40,7 +41,7 @@ d=$(mktemp -d); UW_SAVE_DIR=$d /home/codespace/uwtools/bin/godot --headless --fi
 
 ### test_ragdoll.gd – Sabotage (UW_RAGDOLL_SABOTAGE=1)
 ```bash
-d=$(mktemp -d); UW_SAVE_DIR=$d UW_RAGDOLL_SABOTAGE=1 /home/codespace/uwtools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
+d=$(mktemp -d); UW_SAVE_DIR=$d UW_RAGDOLL_SABOTAGE=1 /opt/uw/tools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_ragdoll.gd
 ```
 **Ergebnis:** `[GPTEST] RESULT: FAIL (7)` | **Exit code:** 1  
 **7 Fehlschläge (erwartet):**
@@ -56,17 +57,17 @@ d=$(mktemp -d); UW_SAVE_DIR=$d UW_RAGDOLL_SABOTAGE=1 /home/codespace/uwtools/bin
 
 ### test_vault.gd – Normalmodus (nur lesen, nicht geändert)
 ```bash
-d=$(mktemp -d); UW_SAVE_DIR=$d /home/codespace/uwtools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_vault.gd
+d=$(mktemp -d); UW_SAVE_DIR=$d /opt/uw/tools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_vault.gd
 ```
 **Ergebnis:** `[GPTEST] RESULT: PASS` | **Exit code:** 0  
-**17 Checks:**
+**25 Checks (Re-Run 13:17):**
 - Fence 1.0 m: Vaulted with jump input, vault signal, height 1.0 m, A_Jason_Vault clip played, crossed to far side
 - Wall 2.0 m: No vault, normal jump, apex < 2.0 m, blocked at wall face
 - Open ground: Jump stays jump, no phantom vault
 
 ### test_vault.gd – Sabotage (UW_VAULT_SABOTAGE=1)
 ```bash
-d=$(mktemp -d); UW_SAVE_DIR=$d UW_VAULT_SABOTAGE=1 /home/codespace/uwtools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_vault.gd
+d=$(mktemp -d); UW_SAVE_DIR=$d UW_VAULT_SABOTAGE=1 /opt/uw/tools/bin/godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_vault.gd
 ```
 **Ergebnis:** `[GPTEST] RESULT: FAIL (4)` | **Exit code:** 1  
 **4 Fehlschläge (erwartet):**
@@ -108,9 +109,11 @@ d=$(mktemp -d); UW_SAVE_DIR=$d UW_VAULT_SABOTAGE=1 /home/codespace/uwtools/bin/g
 
 **Lane L10 bereit zum Merge**  
 Branch: `agents/lane-10-vault-ragdoll`  
-Letzter Commit: `16f57ae` (auf `7a8133c` Regression-Fix; Debug-Prints entfernt)  
+Lane-HEAD bei Verifikation: `79fb9c1` (13:17 Europe/Berlin; darauf dieser Handoff-Commit)  
 Tests: **Alle lokal PASS (Normal, rc=0) / FAIL (Sabotage, rc=1 wie gefordert) verifiziert**  
-`test_ragdoll.gd`: 28 Checks PASS (Normal) / 7 Checks FAIL (Sabotage)  
+`test_ragdoll.gd`: 28 Checks PASS (Normal, rc=0) / 7 Checks FAIL (Sabotage, rc=1) — Collapse: Pelvis 1.00→0.15 m, Spine −1.26 rad, Chest −1.73 rad  
+`test_vault.gd` 25 / `test_fence_vault.gd` 7 / `test_respawn.gd` 16 Checks PASS (Re-Run 13:17)  
+Scratch-Dateien (`_probe_*.gd`, `_r45_vault_asset_probe.gd`, `debug_pose.gd`) bleiben getrackt — Regie filtert sie beim Merge heraus  
 Gate-Lauf: **Ausstehend** (wird von Lane-Lead via `flock /tmp/uw_gate.lock Tests/run_all.sh` ausgeführt; lane-spezifische Tests bereits grün)
 
 ---

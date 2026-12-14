@@ -75,11 +75,11 @@ Alle Bilder: Forward Plus auf lavapipe (CPU), **keine GPU**.
 ## 4. Nachgeholt in dieser Sitzung
 | Was | Ergebnis |
 |---|---|
-| Bild 03 „Waffe in der Hand“ | ACC3_03 |
-| Bild 04 „Verkehrsauto“ | ACC3_04 |
-| Linux-Build | BUILD_RESULT |
-| Video Effekte | `renders_gpu/T-FX-02/shot_fx_fwdplus_lavapipe.mp4` – FXVIDEO_NOTE |
-| Video Fahrt LA (Tag, dann Nacht im Regen) | `renders_gpu/T-BUILD-02/la_drive_fwdplus_lavapipe.mp4` – DRIVE_NOTE |
+| Bild 03 „Waffe in der Hand“ | Neu aufgenommen. Die Pistole ist jetzt in der Hand zu sehen und sitzt am Hand-Socket (`hand_to_grip_m` = 0,0). **Aber die Finger greifen nicht:** Die Hand ist offen, der Daumen steht gerade nach vorn, und der Griff steckt durch die Finger. Nahbild `renders_gpu/T-BUILD-02/hold_grip_crop_fwdplus_lavapipe.jpg`, als Nachtrag in `REQ_L11_L13_AIM_POSE.md` (L13/L11). Die Jeans zeigt ein grobes, sich wiederholendes Stoffmuster (L12) |
+| Bild 04 „Verkehrsauto“ | Neu aufgenommen. Ein gelbes Taxi aus dem echten Verkehr, nur für das Bild angehalten. Es liest sich klar als Auto, mit Schild, Sitzen, Lenkrad und Felgen. **Fehler:** Die Dachsäulen stehen aus der Karosserie heraus. Die A-Säule ragt vor der Scheibe über die Motorhaube, die C-Säule hinten über den Kofferraum. Die Scheiben sind fast unsichtbar. Das ist `VH_Taxi_NY_01` (Fehler 14) |
+| Linux-Build | **OK.** `Tools/build/build_linux.sh` (Release-Export): `Underworld.x86_64` 71 MB plus `Underworld.pck` 443 MB. Der Startversuch (`--headless --quit-after 300`) läuft sauber: „GameBoot -> M01 Dead Drop“, ohne Fehler. Spielen ohne Grafikkarte geht nicht; ob der Build auf einer GPU flüssig läuft, zeigt erst der Benchmark (Abschnitt 5) |
+| Video Effekte | `renders_gpu/T-FX-02/shot_fx_fwdplus_lavapipe.mp4` – 10 s, Bild für Bild angesehen. Pro Schuss ein Mündungsfeuer, Hülsen fliegen nach rechts, Funken auf Metall, Einschusslöcher sammeln sich. Schwächen: Von hinten über die Schulter ist der Feuerball größer als die Waffe. Leuchtspuren, die von der Kamera wegfliegen, sind kaum zu sehen. Die Metallkiste rendert schwarz |
+| Video Fahrt LA (Tag, dann Nacht im Regen) | `renders_gpu/T-BUILD-02/la_drive_fwdplus_lavapipe.mp4` – 20 s: dieselbe Runde wie der Benchmark, 7 s mittags, dann 7 s nachts im Regen. Verkehr, Fußgänger, Ampeln und Untertitel laufen. **Nachts spiegeln sich jetzt die Scheinwerfer eines Autos zusammenhängend auf der nassen Straße** (Fix T-LOOK-03). Schwächen: kein sichtbarer Regen, und Tankstellen- und Ladendächer glühen nachts reinweiß (Fehler 15). Bei 960×540 überdeckt der Untertitel die Munitionsanzeige (Fehler 16). Der Benchmark lief dabei mit: auf lavapipe 2,1 FPS im Schnitt bei 960×540. Das beweist nur, dass die Messung bis zur Datei funktioniert, **keine Leistungszahl** |
 
 ## 5. FPS messen: so geht es auf einem PC mit Grafikkarte
 Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test_perf_bench.gd`, Sabotage `UW_BENCH_SABOTAGE=low|warmup`).
@@ -110,13 +110,15 @@ Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test
 - **Einordnung:** 2.400–2.900 Draw Calls in einer Straßenszene sind für Forward Plus auf einer Mittelklasse-GPU vermutlich machbar. Es ist aber viel für so wenig sichtbaren Inhalt. Zusammenfassen von Straßenmöbeln und Fassaden (C12) bringt hier am meisten.
 
 ## 7. Fehlerliste nach Priorität
+Die Punkte 14–16 kamen im dritten Durchgang dazu und stehen deshalb am Ende.
+
 | # | Prio | Fehler | Beweis | Zuständig |
 |---|---|---|---|---|
-| 1 | P1 | Zielhaltung: Lauf 35° neben dem Zielstrahl, Waffe beim Zielen unsichtbar | Bild 02, `barrel_vs_aim_deg` = 35,0 | **L13** Clip + **L11** Hand-IK (`REQ_L11_L13_AIM_POSE.md`); Test baue ich (C2), sobald der Clip da ist |
+| 1 | P1 | Zielhaltung: Lauf 35° neben dem Zielstrahl, Waffe beim Zielen unsichtbar. Ohne Zielen greifen die Finger nicht um den Griff (Bild 03) | Bild 02, `barrel_vs_aim_deg` = 35,0 | **L13** Clip + **L11** Hand-IK (`REQ_L11_L13_AIM_POSE.md`); Test baue ich (C2), sobald der Clip da ist |
 | 2 | P1 | Keine echte FPS-Messung | kein GPU hier | **Bärbel / GPU-PC**: Benchmark laufen lassen (Abschnitt 5), Datei schicken |
 | 3 | P1 | M01: Straße auf leerer brauner Ebene, rosa Kasten, Garage grauer Kasten | M01 01, 05, 06 | **L9** (Level/Kit) |
 | 4 | P1 | Gehwege wirken wie Schnee (LA, M01, NY). **Ursache gemessen:** Die Fassaden-Texturen sind 2–15× zu dunkel (Stuck linear 0,07–0,09 statt 0,35–0,60; Kalkstein 0,03 statt 0,4). Die Belichtung gleicht das aus, und alles andere läuft in die Sättigung | LA 01: Wände 28–44, Gehweg 133–161; Texturmessung | **L9** `kit.py` (`REQ_L9_FACADE_ALBEDO.md`), danach Belichtung **Claude Code C12** |
-| 5 | P2 | Nasse Straße glitzert golden, Regen kaum sichtbar, Zebrastreifen nachts zu hell | LA 05 | **Claude Code C12** (Wetter/Look) |
+| 5 | P2 | ~~Nasse Straße glitzert golden~~ **behoben** (T-LOOK-03, Vorher/Nachher `renders_gpu/T-LOOK-03/`). Offen: Regen kaum sichtbar, Zebrastreifen nachts zu hell | LA 05, Fahrvideo | **Claude Code C12** (Wetter/Look) |
 | 6 | P2 | Dunst/Nebel zu stark (LA orange, NY milchig) | LA 06, NY | **Claude Code C12/C8** |
 | 7 | P2 | Grafikspeicher 1,6 GB (Wert auf GPU prüfen) | Abschnitt 6 | **Claude Code C12** |
 | 8 | P2 | Jason: Jacke wie Teppich, Haarstreifen, schwarzer Kragenblock | Bild 02 | **L12** (`REQ_L12_JASON_SHADING.md`) |
@@ -125,9 +127,12 @@ Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test
 | 11 | P3 | Effekte: kleine Einschläge, Dampf/Rauch als Bälle, Mündungsfeuer bei Tag weiß | T-FX-02-Bilder | **Claude Code C3** |
 | 12 | P3 | Glanzfleck Windschutzscheibe; leeres Schild; Figur evtl. im Auto am Hinterrad | M01 02/03/07 | C5 (Glas), L9 (Schild), in Bewegung auf GPU prüfen |
 | 13 | P3 | Fassaden ohne Tiefe, Stadt aus der Luft wie ein Raster | LA 01, 06 | **L9** (Kit), C12 (Vegetation) |
+| 14 | P2 | Taxi `VH_Taxi_NY_01`: Dachsäulen stehen aus der Karosserie (A-Säule über der Haube, C-Säule über dem Kofferraum), Scheiben fast unsichtbar | Bild 04 | **Claude Code C5** (Fahrzeuge), Generator `Tools/underworld_pipeline/vehicles/` |
+| 15 | P3 | Nachts glühen Tankstellen- und Ladendächer reinweiß (Licht zu hell oder Emission zu stark) | Fahrvideo 12–17 s | **Claude Code C12** |
+| 16 | P2 | Die Spielanzeige wächst nicht mit der Auflösung mit. Bei kleinen Fenstern (960×540) nimmt sie doppelt so viel vom Bild ein, und der Untertitel überdeckt die Munitionsanzeige | Fahrvideo 6–9 s | **Claude Code C9** (`Scripts/ui/**`). Die Projekteinstellung „stretch“ gehört der Regie: nur per REQ |
 
 ## 8. Empfehlung
 1. **Bärbel, bitte einmal auf einem PC mit Grafikkarte den Benchmark laufen lassen.** Die JSON-Datei schickst du an mich oder legst sie unter `Docs/Reports/renders_gpu/bench/` ab. Erst dann haben wir echte FPS-Werte.
    - Alternative: Remote Control einschalten, dann kann ich selbst auf deinem PC messen.
-2. Die Punkte, die bei mir liegen (5–7, 9, 10, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern.
+2. Die Punkte, die bei mir liegen (5–7, 9, 10, 14–16, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern.
 3. **L9, L11, L12, L13** bekommen ihre Punkte über die REQ-Dateien und die Regie.

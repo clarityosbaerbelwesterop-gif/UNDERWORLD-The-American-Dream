@@ -29,6 +29,13 @@ Die Aufnahme misst jetzt zusätzlich `barrel_vs_aim_deg` (Winkel Lauf ↔ Zielst
 
 Die Waffe zeigt also deutlich in den Himmel, während das Fadenkreuz leicht nach unten zielt.
 
+## Nachtrag: Waffe in der Hand ohne Zielen (Bild 03, 2026-12-13)
+Bild: `Docs/Reports/renders_gpu/T-BUILD-02/hold_grip_crop_fwdplus_lavapipe.jpg` (forward_plus auf lavapipe, CPU, keine GPU).
+- Die Pistole sitzt am Hand-Socket der Schusshand (`hand_to_grip_m` = 0,0).
+- **Aber die Finger greifen nicht.** Die Hand ist offen wie in der Leerlauf-Pose: Daumen gerade nach vorn, Zeigefinger steif. Der Griff steckt durch die Finger hindurch.
+- **Bitte L13/L11:** eine Griff-Pose der Finger (Faust um den Griff, Zeigefinger lang neben dem Abzug), solange eine Waffe gehalten wird. Das gilt auch beim Gehen und Laufen.
+- Test dazu (Claude Code, sobald die Pose da ist): Fingerspitzen der Schusshand ≤ 3 cm vom Griff-Volumen.
+
 ## Bitte
 1. **L13:** Zielpose Pistole (Clip-Name unverändert lassen; Namen sind eingefroren).
    - Beidhändig (Isosceles oder Weaver).

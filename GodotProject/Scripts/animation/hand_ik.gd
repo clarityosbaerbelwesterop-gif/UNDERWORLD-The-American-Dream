@@ -74,16 +74,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 
 	# Cache bone indices on first run.
-	if _left_hand_idx < 0:
-		_left_hand_idx = sk.find_bone("LeftHand")
-		_right_hand_idx = sk.find_bone("RightHand")
-		_left_lower_arm_idx = sk.find_bone("LeftLowerArm")
-		_right_lower_arm_idx = sk.find_bone("RightLowerArm")
-		_left_upper_arm_idx = sk.find_bone("LeftUpperArm")
-		_right_upper_arm_idx = sk.find_bone("RightUpperArm")
-		if _left_hand_idx < 0 or _right_hand_idx < 0:
-			_invalidate_applied_poses()
-			return
+	if not _ensure_bone_indices(sk):
+		_invalidate_applied_poses()
+		return
 
 	match ik_mode:
 		"pistol":
@@ -241,6 +234,19 @@ func _invalidate_applied_poses() -> void:
 	_applied_left_valid = false
 	_applied_right_valid = false
 
+## Resolves and caches the hand bone indices. This is also used by validators
+## when the modifier is disabled, so a sabotage yields a finite measured error
+## against the animated hand pose instead of an INF sentinel.
+func _ensure_bone_indices(sk: Skeleton3D) -> bool:
+	if _left_hand_idx < 0:
+		_left_hand_idx = sk.find_bone("LeftHand")
+		_right_hand_idx = sk.find_bone("RightHand")
+		_left_lower_arm_idx = sk.find_bone("LeftLowerArm")
+		_right_lower_arm_idx = sk.find_bone("RightLowerArm")
+		_left_upper_arm_idx = sk.find_bone("LeftUpperArm")
+		_right_upper_arm_idx = sk.find_bone("RightUpperArm")
+	return _left_hand_idx >= 0 and _right_hand_idx >= 0
+
 ## Returns the world-space hand poses actually applied by the modifier and their
 ## validity flags. A disabled modifier has no valid applied pose, so validators
 ## can distinguish a real IK result from the live animation pose.
@@ -253,9 +259,12 @@ func get_applied_hand_poses() -> Dictionary:
 	}
 
 ## Returns current position errors for validation (left, right).
+## If the modifier has no valid applied pose (for example under sabotage), this
+## measures the live animated hand bones against the same targets. The result is
+## therefore a finite position error that proves the hands missed the wheel.
 func get_position_errors() -> Vector2:
 	var sk := get_skeleton()
-	if sk == null or _left_hand_idx < 0 or _right_hand_idx < 0:
+	if sk == null or not _ensure_bone_indices(sk):
 		return Vector2(INF, INF)
 
 	var left_error = 0.0
@@ -266,9 +275,10 @@ func get_position_errors() -> Vector2:
 		var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.035 + pistol_grip_target.basis.y * -0.02 + pistol_grip_target.basis.z * 0.02
 		# The modifier applies the support hand only. The primary hand follows the
 		# weapon socket and is not an IK output, so it has no measured error.
+		var left_world = _applied_left_world_pose
 		if not _applied_left_valid:
-			return Vector2(INF, 0.0)
-		left_error = _applied_left_world_pose.origin.distance_to(support_pos)
+			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+		left_error = left_world.origin.distance_to(support_pos)
 	elif ik_mode == "steering":
 		var rim_radius = 0.18
 		var rot_basis = Basis(steering_column_axis.normalized(), deg_to_rad(steer_angle_deg))
@@ -276,10 +286,14 @@ func get_position_errors() -> Vector2:
 		var right_local = rot_basis * Vector3(rim_radius, 0.0, 0.0)
 		var left_target_pos = steering_wheel_target.origin + left_local
 		var right_target_pos = steering_wheel_target.origin + right_local
-		if not _applied_left_valid or not _applied_right_valid:
-			return Vector2(INF, INF)
-		left_error = _applied_left_world_pose.origin.distance_to(left_target_pos)
-		right_error = _applied_right_world_pose.origin.distance_to(right_target_pos)
+		var left_world = _applied_left_world_pose
+		var right_world = _applied_right_world_pose
+		if not _applied_left_valid:
+			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+		if not _applied_right_valid:
+			right_world = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+		left_error = left_world.origin.distance_to(left_target_pos)
+		right_error = right_world.origin.distance_to(right_target_pos)
 	else:
 		return Vector2(INF, INF)
 

@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:27:55+01:00",
-  "command": "export",
+  "timestamp": "2026-12-13T17:57:06+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth.blend",
   "steps": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth.glb",
-      "bytes": 631028
+      "bytes": 631032
     },
     "preview": "Assets/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth.manifest.json",
@@ -96,7 +96,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 631028
+        "bytes": 631032
       },
       "reimport_objects": [
         "SM_LA_PhoneBooth",
@@ -131,7 +131,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 6.1,
+  "seconds": 0.54,
   "exit_code": 0,
   "result": "PASS"
 }

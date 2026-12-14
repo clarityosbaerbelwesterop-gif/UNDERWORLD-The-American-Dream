@@ -43,13 +43,33 @@ def generate_lods(ctx, ratios, distances):
     if not ratios:
         ctx.issues.info("LOD_NONE", f"no LOD ratios configured for {ctx.category}")
         return made
+    # In gate mode, require LODs for categories in gate_profile.lod_required even if skinned
+    gate = getattr(ctx.opts, "profile", "dev") == "gate"
+    gp = ctx.cfg.get("gate_profile") or {}
+    lod_required_cats = gp.get("lod_required", [])
     for ob in S.visible_meshes(sc):
         base, hint = S.split_hint(ob.name)
         if S.is_skinned(ob):
-            ctx.issues.info("LOD_SKIP_SKINNED", "skinned mesh: no baked LODs (Godot generates mesh LODs on import)", ob.name)
-            continue
+            if gate and ctx.category in lod_required_cats:
+                # Don't skip skinned meshes in gate mode for categories that require LODs
+                ctx.issues.info("LOD_SKINNED_GATE", f"skinned mesh in gate-required category {ctx.category}: generating baked LODs", ob.name)
+            else:
+                ctx.issues.info("LOD_SKIP_SKINNED", "skinned mesh: no baked LODs (Godot generates mesh LODs on import)", ob.name)
+                continue
         if ob.get("uw_no_lod") or any(S.lod_level(c.name) > 0 for c in ob.children):
             ctx.issues.info("LOD_SKIP", "uw_no_lod set or hand-made LODs present", ob.name)
+            # Collect existing LOD info for budget checking
+            dg = bpy.context.evaluated_depsgraph_get()
+            base_tris = S.evaluated_mesh_stats(ob, dg, geometry=False)["triangles"]
+            levels = [{"name": ob.name, "level": 0, "triangles": base_tris}]
+            for c in ob.children:
+                lod_lvl = S.lod_level(c.name)
+                if lod_lvl > 0:
+                    c_dg = bpy.context.evaluated_depsgraph_get()
+                    c_tris = S.evaluated_mesh_stats(c, c_dg, geometry=False)["triangles"]
+                    levels.append({"name": c.name, "level": lod_lvl, "triangles": c_tris})
+            made.append({"object": ob.name, "levels": levels})
+            print(f"[UWP] LODs {ob.name} (existing): " + ", ".join(f"LOD{l['level']}={l['triangles']}" for l in levels))
             continue
         dg = bpy.context.evaluated_depsgraph_get()
         base_tris = S.evaluated_mesh_stats(ob, dg, geometry=False)["triangles"]

@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:13:16+01:00",
-  "command": "export",
-  "profile": "dev",
+  "timestamp": "2026-12-13T17:57:41+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Pistol_01/WPN_Pistol_01.blend",
   "steps": {
     "validate": {
@@ -182,7 +182,7 @@
     "warnings": 0,
     "infos": 4
   },
-  "seconds": 7.28,
+  "seconds": 1.01,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:28:39+01:00",
-  "command": "export",
+  "timestamp": "2026-12-13T17:57:10+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.blend",
   "steps": {
@@ -39,15 +39,14 @@
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_Sign_Projecting_00-convcolonly",
-        "UCX_SM_LA_Sign_Projecting_01-convcolonly"
+        "UCX_SM_LA_Sign_Projecting_00-convcolonly"
       ],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.glb",
-      "bytes": 513248
+      "bytes": 512084
     },
     "preview": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.manifest.json",
@@ -58,7 +57,6 @@
           "SM_LA_Sign_Projecting_Mesh_LOD2",
           "SM_LA_Sign_Projecting_Mesh",
           "UCX_SM_LA_Sign_Projecting_00-convcolonly",
-          "UCX_SM_LA_Sign_Projecting_01-convcolonly",
           "SM_LA_Sign_Projecting"
         ],
         "node_extras": {
@@ -85,7 +83,7 @@
             ]
           }
         },
-        "meshes": 5,
+        "meshes": 4,
         "materials": [
           "M_Prop_MetalDark",
           "M_Prop_PaintBlue",
@@ -96,15 +94,14 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 513248
+        "bytes": 512084
       },
       "reimport_objects": [
         "SM_LA_Sign_Projecting",
         "SM_LA_Sign_Projecting_Mesh",
         "SM_LA_Sign_Projecting_Mesh_LOD1",
         "SM_LA_Sign_Projecting_Mesh_LOD2",
-        "UCX_SM_LA_Sign_Projecting_00-convcolonly",
-        "UCX_SM_LA_Sign_Projecting_01-convcolonly"
+        "UCX_SM_LA_Sign_Projecting_00-convcolonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -124,7 +121,7 @@
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Projecting_00-convcolonly', 'UCX_SM_LA_Sign_Projecting_01-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Projecting_00-convcolonly']"
     }
   ],
   "summary": {
@@ -132,7 +129,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 4.4,
+  "seconds": 0.57,
   "exit_code": 0,
   "result": "PASS"
 }

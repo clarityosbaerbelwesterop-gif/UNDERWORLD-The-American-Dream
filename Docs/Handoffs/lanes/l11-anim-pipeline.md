@@ -3,7 +3,7 @@
 **Datum:** 2026-12-14 (Europe/Berlin)
 **Branch:** `agents/lane-11-anim-pipeline`
 **Worktree:** `/opt/uw/lanes/l11`
-**HEAD:** siehe git log (neueste: T-ANIM-01 Sabotage-Nachweis Foot-/Hand-IK, Abschnitt unten)
+**HEAD (Code-Stand):** `772b654` (`[T-ANIM-01] Lock steering IK vehicle ancestry contract`; Sabotage-Messhärtung `2b7ec69`)
 **Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)
 **Runde:** 15 (ältere Handoff-Stände: Runde 13, Runde 12, Runde 11, Runde 10, Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
 
@@ -742,3 +742,37 @@ dieser Runde.
 
 **Abschluss-Status:** READY FOR REVIEW. Die beiden gezielten `[T-ANIM-01]`-Commits umfassen die sechs oben gelistenen L11-Dateien;
 der Import und die 12 Matrixläufe wurden gegen den finalen HEAD `2d589d5` wiederholt.
+
+---
+
+## T-ANIM-01 Hand-IK-Fix – Vehicle-Ancestor und messbarer Sabotagefehler (2026-12-14, 06:49 CET)
+
+**Ursache/Fix:** `_sync_hand_ik()` löst das owning `Vehicle` jetzt über den Ancestor-Walk ab dem Seat-Socket auf.
+Der Test parentet `SOCKET_Seat_Driver` wie im Fahrzeug-Import unter `car.model` und prüft die Kette
+`SOCKET_Seat_Driver → car.model → Vehicle`; außerdem wird `ik_mode == "steering"` explizit geprüft.
+`HandIK.get_position_errors()` misst bei deaktiviertem Modifier die live animierten Handknochen gegen
+dieselben Lenkrad-Ziele. Dadurch liefert die Sabotage endliche reale Positionsfehler statt `INF`.
+
+**Code-Commits:** `2b7ec69` (`[T-ANIM-01] Harden steering IK sabotage measurement`), `772b654`
+(`[T-ANIM-01] Lock steering IK vehicle ancestry contract`). Der vorangegangene Kandidatenstand wurde vom
+externen Lane-Autosave als `ef76e7b` übernommen. Von Anim-Dev wurde kein Push ausgeführt; der lokale Branch
+steht deshalb absichtlich `[ahead 2]` gegenüber `origin/agents/lane-11-anim-pipeline`.
+
+**Frischer Import:** `/opt/uw/tools/bin/godot --headless --import --path GodotProject` → rc=0;
+Log `/tmp/l11_handik_final_772b654_evidence/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+
+**Hand-IK-Nachweis** (frischer detached Worktree, exakter Commit `772b654445f3809c72a3dff073ec9c8e6e6df18a`;
+Godot 4.7.2 headless, `--fixed-fps 60`, eigener `UW_SAVE_DIR`):
+
+| Modus | rc | PASS | FAIL | Positionsfehler bei +90° | Positionsfehler bei −90° | Ergebnis |
+|-------|----|------|------|--------------------------|--------------------------|----------|
+| normal | 0 | 41 | 0 | links 0.000000 m / rechts 0.000000 m | links 0.000000 m / rechts 0.000000 m | PASS |
+| `UW_HAND_IK_SABOTAGE=1` | 1 | 15 | 26 | links 0.649839 m / rechts 0.496457 m | links 0.495234 m / rechts 0.648638 m | FAIL |
+
+Logs: `/tmp/l11_handik_final_772b654_evidence/normal/test_hand_ik.log` und
+`/tmp/l11_handik_final_772b654_evidence/sabotage/test_hand_ik.log`. Beide Läufe: 0 `ERROR:`,
+0 `SCRIPT ERROR:`, 0 Parse-Fehler. Die normalen 2-cm-Checks bleiben unverändert; im Sabotage-Lauf fallen
+beide Hände bei ±90° mit endlichen Fehlern von rund 49.5–65.0 cm durch dieselben Produktionsprüfungen.
+
+**Abschluss-Status:** READY FOR REVIEW. Hand-IK-Fix, Socket-Parenting und Negativkontrolle sind auf dem
+Code-Stand `772b654` belegt. Kein Merge, Rebase, Reset, Force-Push oder Branchwechsel durch Anim-Dev.

@@ -23,6 +23,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 from ..characters import pbr_textures as PBR
+from .albedo import normalize_scan_albedo
 
 TEX_SIZE = 512          # per material; 512 px over 1-2 m = 256-512 px/m (budget min 128)
 
@@ -304,7 +305,14 @@ class Prop:
         s = TEX_SIZE
         flat_rough = isinstance(rough, str) and rough.startswith("flat:")
         if ph and maps and not flat_rough:
-            diff = _load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3] * np.array(rgb, np.float32)
+            # Scans are loaded scene-linear by Blender.  Normalise their sRGB
+            # luminance before applying the material tint; otherwise the tint is
+            # multiplied by an already-dark scan and facades render nearly black
+            # (REQ_L9_FACADE_ALBEDO / T-LOOK-OWN-TEXTURES P0).
+            diff = normalize_scan_albedo(
+                _load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3],
+                np.array(rgb, np.float32),
+            )
             r = np.clip(_load(maps.get("rough"), s, True, (0.8,))[:, :, 0] + float(rough), 0.08, 0.97)
         else:
             diff = np.ones((s, s, 3), np.float32) * np.array(rgb, np.float32)

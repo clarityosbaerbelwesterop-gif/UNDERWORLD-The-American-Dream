@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/character/character_data.gd" id="1_cd"]
+[ext_resource type="PackedScene" path="res://Assets/Characters/SK_Jason/SK_Jason.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_cd")
+character_id = "SK_Jason"
+display_name = "Jason (Protagonist)"
+spec_path = "Config/Characters/SK_Jason.json"
+model_path = ExtResource("2_model")
+clip_prefix = "A_Jason_"
+height_m = 1.82
+boot_sole_extra_m = 0.024
+concept_turnaround = "Docs/ArtDirection/Concepts/CA_Jason_Turnaround_v01.jpg"
+concept_head = "Docs/ArtDirection/Concepts/CA_Jason_Head_v01.jpg"
+budget_key = "Characters/SK_Jason"
+skeleton_profile = "SkeletonProfileHumanoid"
+deform_bone_count = 53
+material_limit = 10
+lod0_tri_budget = 40000
+uses_shared_anims = false
+required_clips = ["idle", "walk", "run", "sprint", "crouch_idle", "crouch_walk", "jump_start", "jump_loop", "land", "aim_idle", "aim_walk_fwd", "aim_walk_back", "aim_walk_left", "aim_walk_right", "shoot", "reload", "carry_idle", "carry_walk", "death", "car_enter", "car_exit", "sit_driver", "sit_passenger", "vault"]
+clip_speeds = {"idle": 0.0, "walk": 1.4, "run": 3.5, "sprint": 6.0, "crouch_idle": 0.0, "crouch_walk": 1.2}
+required_sockets = ["SOCKET_RightHand_Weapon"]

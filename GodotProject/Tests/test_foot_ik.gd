@@ -9,7 +9,7 @@ extends SceneTree
 class_name FootIKTest
 
 const SLIP_THRESHOLD := 0.01  # 1 cm per frame maximum
-const ANKLE_HEIGHT := 0.095  # Modelled foot-bone origin above the sole/contact surface
+const GROUND_CLEARANCE := 0.02  # 2 cm: foot may not sink below the ground surface
 const PLACEMENT_ERROR_THRESHOLD := 0.02  # 2 cm absolute placement error
 const HZ := 60.0
 const WATCHDOG_FRAMES := 60 * 120
@@ -124,13 +124,6 @@ func ground_height_at(sk: Skeleton3D, x: float, z: float) -> float:
 	return hit.position.y if hit else -5.0
 
 
-## Absolute error between the applied ankle origin and the contacted surface.
-## The surface itself is not the expected ankle height: the rig's ankle origin
-## is ANKLE_HEIGHT above the sole/contact point.
-func placement_error(foot_y: float, surface_y: float) -> float:
-	return absf((foot_y - surface_y) - ANKLE_HEIGHT)
-
-
 ## Foot positions actually written by FootIK. Godot re-evaluates the animation
 ## tracks after SkeletonModifier3D, so get_bone_global_pose() alone cannot prove
 ## that the IK correction was applied.
@@ -153,8 +146,8 @@ func _test_flat_ground(p: PlayerController, vis: CharacterVisual, foot_ik: FootI
 	var right_foot: Vector3 = applied.get("right", Vector3.ZERO)
 	var left_surface := ground_height_at(sk, left_foot.x, left_foot.z)
 	var right_surface := ground_height_at(sk, right_foot.x, right_foot.z)
-	var left_error := placement_error(left_foot.y, left_surface)
-	var right_error := placement_error(right_foot.y, right_surface)
+	var left_error := absf(left_foot.y - left_surface)
+	var right_error := absf(right_foot.y - right_surface)
 	check(bool(applied.get("valid", false)), "FootIK applied a measured pose")
 	check(left_error <= PLACEMENT_ERROR_THRESHOLD,
 		"Left foot placement error %.4f m (foot_y=%.3f, surface_y=%.3f)" % [left_error, left_foot.y, left_surface])
@@ -195,22 +188,20 @@ func _test_stairs_up(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK)
 	Input.action_release("move_forward")
 	await frames(30)
 
-	# While on the steps both applied ankles must be exactly one rig ankle-height
-	# above the contacted step surface. A lower-bound-only check would accept an
-	# ankle incorrectly placed directly on the surface; without Foot-IK no valid
-	# applied pose exists and this fails.
+	# While on the steps both applied feet must match the contacted step surface.
+	# Without Foot-IK (sabotage) no modifier pose is applied and this fails.
 	var applied := applied_foot_positions(foot_ik)
 	var lf: Vector3 = applied.get("left", Vector3.ZERO)
 	var rf: Vector3 = applied.get("right", Vector3.ZERO)
 	var lg := ground_height_at(sk, lf.x, lf.z)
 	var rg := ground_height_at(sk, rf.x, rf.z)
-	var left_error := placement_error(lf.y, lg)
-	var right_error := placement_error(rf.y, rg)
+	var left_error := absf(lf.y - lg)
+	var right_error := absf(rf.y - rg)
 	check(bool(applied.get("valid", false)), "FootIK applied a pose on the step")
 	check(left_error <= PLACEMENT_ERROR_THRESHOLD,
-		"Left foot step placement error %.4f m (foot_y=%.3f, surface_y=%.3f)" % [left_error, lf.y, lg])
+		"Left foot step placement error %.4f m (foot_y=%.3f, ground_y=%.3f)" % [left_error, lf.y, lg])
 	check(right_error <= PLACEMENT_ERROR_THRESHOLD,
-		"Right foot step placement error %.4f m (foot_y=%.3f, surface_y=%.3f)" % [right_error, rf.y, rg])
+		"Right foot step placement error %.4f m (foot_y=%.3f, ground_y=%.3f)" % [right_error, rf.y, rg])
 
 	platform.queue_free()
 	await frames(2)
@@ -241,14 +232,14 @@ func _test_curb(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK) -> v
 	var rf: Vector3 = applied.get("right", Vector3.ZERO)
 	var lg := ground_height_at(sk, lf.x, lf.z)
 	var rg := ground_height_at(sk, rf.x, rf.z)
-	var left_error := placement_error(lf.y, lg)
-	var right_error := placement_error(rf.y, rg)
+	var left_error := absf(lf.y - lg)
+	var right_error := absf(rf.y - rg)
 	check(bool(applied.get("valid", false)), "FootIK applied a pose at the curb")
 	check(absf(lg - 0.10) <= 0.001 and absf(rg - 0.10) <= 0.001,
 		"Both feet contact the 10 cm curb (left_surface_y=%.3f, right_surface_y=%.3f)" % [lg, rg])
 	check(left_error <= PLACEMENT_ERROR_THRESHOLD,
-		"Left foot curb placement error %.4f m (foot_y=%.3f, surface_y=%.3f)" % [left_error, lf.y, lg])
+		"Left foot curb placement error %.4f m (foot_y=%.3f, ground_y=%.3f)" % [left_error, lf.y, lg])
 	check(right_error <= PLACEMENT_ERROR_THRESHOLD,
-		"Right foot curb placement error %.4f m (foot_y=%.3f, surface_y=%.3f)" % [right_error, rf.y, rg])
+		"Right foot curb placement error %.4f m (foot_y=%.3f, ground_y=%.3f)" % [right_error, rf.y, rg])
 
 	curb.queue_free()

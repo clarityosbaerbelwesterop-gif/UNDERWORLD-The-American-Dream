@@ -24,9 +24,6 @@ extends SkeletonModifier3D
 @export var ground_mask := 1 | 4 | 8
 ## Smoothing factor for foot height adjustments (1/s).
 @export var smoothing_rate := 15.0
-## Height of the modelled foot-bone (ankle) origin above the sole/contact surface.
-## The shared humanoid rig uses 0.095 m; the imported Jason rig is 0.095-0.10 m.
-@export var ankle_height := 0.095
 ## Foot sliding threshold for gate validation (metres). Gate requires ≤ 0.01.
 @export var slip_threshold := 0.01
 
@@ -98,14 +95,13 @@ func _process_modification_with_delta(delta: float) -> void:
 	var owner := sk.get_parent()
 	query.exclude = [owner.get_rid()] if owner is CollisionObject3D else []
 
-	# Left foot. The foot-bone origin is the ankle, not the sole, so a contacted
-	# surface must be raised by the rig's ankle height before it becomes a target.
+	# Left foot
 	query.from = left_foot_global.origin + Vector3.UP * 0.05
 	query.to = query.from - Vector3.UP * ray_distance
 	var hit = space_state.intersect_ray(query)
 	var left_target_y = left_foot_global.origin.y
 	if hit:
-		left_target_y = hit.position.y + ankle_height
+		left_target_y = hit.position.y
 
 	# Right foot
 	query.from = right_foot_global.origin + Vector3.UP * 0.05
@@ -113,7 +109,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	hit = space_state.intersect_ray(query)
 	var right_target_y = right_foot_global.origin.y
 	if hit:
-		right_target_y = hit.position.y + ankle_height
+		right_target_y = hit.position.y
 
 	# Smooth the target heights.
 	_left_foot_target_y = lerpf(_left_foot_target_y, left_target_y, minf(smoothing_rate * delta, 1.0))

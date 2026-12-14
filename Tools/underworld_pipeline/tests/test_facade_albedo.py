@@ -11,10 +11,12 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 sys.path.insert(0, os.path.join(REPO, "Tools"))
 
 from underworld_pipeline.props.albedo import (  # noqa: E402
+    FACADE_ALBEDO_TARGETS,
     TARGET_MAX,
     TARGET_MIN,
     linear_to_srgb,
     luminance,
+    mean_linear_albedo,
     normalize_scan_albedo,
     srgb_to_linear,
 )
@@ -27,15 +29,34 @@ def check(condition: bool, message: str) -> None:
 
 
 def main() -> int:
+    expected_keys = {
+        "stucco_cream", "stucco_peach", "stucco_mint", "stucco_sand",
+        "plaster_white", "brick", "concrete_wall", "roof_tiles",
+        "roof_gravel", "brownstone", "brick_ny", "limestone",
+    }
+    check(set(FACADE_ALBEDO_TARGETS) == expected_keys,
+          "all facade scan materials have explicit calibrated targets")
+
+    # Every neutral calibrated target must itself land in the documented
+    # scene-linear RGB range.  Real scans add their own hue, but must not start
+    # from a target outside the accepted PBR range.
+    for key, spec in FACADE_ALBEDO_TARGETS.items():
+        target = np.array(spec["srgb"], dtype=np.float32)
+        low, high = spec["linear"]
+        linear_mean = mean_linear_albedo(target)
+        check(bool(np.all(target >= TARGET_MIN) and np.all(target <= TARGET_MAX)),
+              f"{key}: target sRGB stays within [{TARGET_MIN}, {TARGET_MAX}]")
+        check(low <= linear_mean <= high,
+              f"{key}: neutral target linear mean {linear_mean:.3f} is in [{low}, {high}]")
+
     # A neutral scan with a deliberately dark mean: the old code produced a
-    # 0.40-ish sRGB facade instead of the requested 0.90-ish target.
+    # 0.40-ish sRGB facade instead of the requested calibrated target.
     source_srgb = np.full((16, 16, 3), 0.45, dtype=np.float32)
-    target = np.array([0.92, 0.86, 0.74], dtype=np.float32)
+    target = np.array(FACADE_ALBEDO_TARGETS["stucco_cream"]["srgb"], dtype=np.float32)
     result = normalize_scan_albedo(srgb_to_linear(source_srgb), target)
 
     result_mean = result.mean(axis=(0, 1))
-    expected = np.minimum(target, TARGET_MAX)
-    check(np.allclose(result_mean, expected, atol=0.01),
+    check(np.allclose(result_mean, target, atol=0.01),
           f"neutral scan reaches requested mean sRGB albedo {result_mean.round(3).tolist()}")
     result_linear = luminance(srgb_to_linear(result))
     check(float(result_linear.mean()) >= 0.35,

@@ -23,7 +23,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 from ..characters import pbr_textures as PBR
-from .albedo import normalize_scan_albedo
+from .albedo import FACADE_ALBEDO_TARGETS, normalize_scan_albedo
 
 TEX_SIZE = 512          # per material; 512 px over 1-2 m = 256-512 px/m (budget min 128)
 
@@ -68,20 +68,21 @@ MATERIALS = {
     "tape_tan":       (None, (0.58, 0.47, 0.30), 1.0, 0.0, 0.40, 0.0),
     "paint_road_white": (None, (0.80, 0.80, 0.78), 1.0, 0.0, 0.75, 0.0),
     "paint_road_yellow": (None, (0.85, 0.64, 0.14), 1.0, 0.0, 0.72, 0.0),
-    # building library (T-BLDG-01)
-    "stucco_cream":   ("plastered_wall",    (0.92, 0.86, 0.74), 3.0, 0.0, 0.0, 0.8),
-    "stucco_peach":   ("plastered_wall",    (0.95, 0.74, 0.60), 3.0, 0.0, 0.0, 0.8),
-    "stucco_mint":    ("plastered_wall",    (0.70, 0.86, 0.78), 3.0, 0.0, 0.0, 0.8),
-    "stucco_sand":    ("plastered_wall",    (0.86, 0.78, 0.62), 3.0, 0.0, 0.0, 0.8),
-    "plaster_white":  ("white_plaster_02",  (0.96, 0.95, 0.92), 3.0, 0.0, 0.0, 0.7),
-    "brick":          ("red_brick_03",      (0.95, 0.88, 0.84), 2.0, 0.0, 0.0, 1.0),
-    "concrete_wall":  ("concrete_wall_008", (0.90, 0.89, 0.86), 3.0, 0.0, 0.0, 0.8),
-    "roof_tiles":     ("clay_roof_tiles_02", (1.00, 0.95, 0.90), 2.0, 0.0, 0.0, 1.0),
-    "roof_gravel":    ("gravel_concrete",   (0.80, 0.79, 0.77), 3.0, 0.0, 0.0, 0.8),
+    # building library (T-BLDG-01).  Facade scan tints are calibrated target
+    # sRGB albedos, not legacy multipliers (T-LOOK-OWN-TEXTURES P0).
+    "stucco_cream":   ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_cream"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "stucco_peach":   ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_peach"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "stucco_mint":    ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_mint"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "stucco_sand":    ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_sand"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "plaster_white":  ("white_plaster_02",  FACADE_ALBEDO_TARGETS["plaster_white"]["srgb"], 3.0, 0.0, 0.0, 0.7),
+    "brick":          ("red_brick_03",      FACADE_ALBEDO_TARGETS["brick"]["srgb"], 2.0, 0.0, 0.0, 1.0),
+    "concrete_wall":  ("concrete_wall_008", FACADE_ALBEDO_TARGETS["concrete_wall"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "roof_tiles":     ("clay_roof_tiles_02", FACADE_ALBEDO_TARGETS["roof_tiles"]["srgb"], 2.0, 0.0, 0.0, 1.0),
+    "roof_gravel":    ("gravel_concrete",   FACADE_ALBEDO_TARGETS["roof_gravel"]["srgb"], 3.0, 0.0, 0.0, 0.8),
     # New York set (T-NY-01): brownstone = plaster scan tinted to Triassic sandstone, darker NY brick, limestone
-    "brownstone":     ("plastered_wall",    (0.52, 0.36, 0.28), 2.5, 0.0, 0.05, 0.9),
-    "brick_ny":       ("red_brick_03",      (0.70, 0.56, 0.50), 2.0, 0.0, 0.0, 1.0),
-    "limestone":      ("white_plaster_02",  (0.86, 0.83, 0.75), 3.0, 0.0, 0.0, 0.7),
+    "brownstone":     ("plastered_wall",    FACADE_ALBEDO_TARGETS["brownstone"]["srgb"], 2.5, 0.0, 0.05, 0.9),
+    "brick_ny":       ("red_brick_03",      FACADE_ALBEDO_TARGETS["brick_ny"]["srgb"], 2.0, 0.0, 0.0, 1.0),
+    "limestone":      ("white_plaster_02",  FACADE_ALBEDO_TARGETS["limestone"]["srgb"], 3.0, 0.0, 0.0, 0.7),
     "window_glass":   (None, (0.045, 0.06, 0.07), 1.0, 0.0, 0.06, 0.0),
     "curtain_glass":  ("gen:curtain",       (0.06, 0.09, 0.12), 3.0, 0.0, 0.08, 0.0),
     "rollup_door":    ("gen:rollup",        (0.62, 0.64, 0.66), 2.0, 0.70, 0.35, 1.0),
@@ -305,14 +306,19 @@ class Prop:
         s = TEX_SIZE
         flat_rough = isinstance(rough, str) and rough.startswith("flat:")
         if ph and maps and not flat_rough:
-            # Scans are loaded scene-linear by Blender.  Normalise their sRGB
-            # luminance before applying the material tint; otherwise the tint is
-            # multiplied by an already-dark scan and facades render nearly black
-            # (REQ_L9_FACADE_ALBEDO / T-LOOK-OWN-TEXTURES P0).
-            diff = normalize_scan_albedo(
-                _load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3],
-                np.array(rgb, np.float32),
-            )
+            loaded_diffuse = _load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3]
+            if key in FACADE_ALBEDO_TARGETS:
+                # Facade tints are calibrated target sRGB albedos.  Scans are
+                # loaded scene-linear by Blender, so convert them back to sRGB,
+                # normalise their mean luminance and then apply the target.
+                # Other scan families keep their legacy multiplier semantics;
+                # normalising asphalt/road scans here would wash them out.
+                diff = normalize_scan_albedo(
+                    loaded_diffuse,
+                    np.array(rgb, np.float32),
+                )
+            else:
+                diff = loaded_diffuse * np.array(rgb, np.float32)
             r = np.clip(_load(maps.get("rough"), s, True, (0.8,))[:, :, 0] + float(rough), 0.08, 0.97)
         else:
             diff = np.ones((s, s, 3), np.float32) * np.array(rgb, np.float32)

@@ -5,17 +5,22 @@ extends SceneTree
 ## and body (four sight lines, StreetView.sees). The world runs in a 1920x1080 SubViewport.
 ## Before T-OW-11 (the even spread, = UW_*_SABOTAGE=uniform, this test, 2026-12-14): 10 cars and 18
 ## pedestrians alive, in view LA street 0.0 cars / 1.2 pedestrians, turned round 0.6 / 2.0, NY
-## brownstones 0.0 / 1.9; pedestrians popped up 38 m in front of the lens. After (three seeds):
-## 3.4-5.8 / 4.5-8.7, 3.9-5.2 / 4.8-6.0, 3.9-6.8 / 3.7-6.8. Same budgets (max_cars, max_peds).
+## brownstones 0.0 / 1.9; pedestrians popped up 38 m in front of the lens. Fourth view (14.12.): a
+## 220 m move to Flatbush, filled 10 s later (the lavapipe capture had shown 1.5 pedestrians there).
+## After, seven seeds (default, UW_STREET_SEED 1 2 3 5 42 99): LA 2.6-4.6 / 3.4-8.9, turned
+## 2.9-6.4 / 5.1-9.7, NY 3.9-6.6 / 5.8-8.5, Flatbush after the move 2.7-6.0 / 4.2-8.7. Same budgets.
 ## Negative controls (debug builds only):
 ##   UW_TRAFFIC_SABOTAGE=uniform UW_PEDS_SABOTAGE=uniform  -> the old even spread   -> FAIL (in view)
 ##   UW_TRAFFIC_SABOTAGE=popin   UW_PEDS_SABOTAGE=popin    -> appear close in view  -> FAIL (pop-in)
+##   UW_PEDS_SABOTAGE=spot UW_STREET_SEED=99   -> the first T-OW-11 pedestrians (the spawn spot alone
+##       decides, the walk goes either way: most walked away down the cross streets) -> FAIL (LA 1.3)
 
 const SAMPLES := 24                       # one every 0.5 s
-const MIN_CARS := 2.0                     # per view, on average (worst new seed 3.4, best old 0.6)
-const MIN_PEDS := 3.0                     # per view, on average (worst new seed 3.7, best old 2.0)
+const MIN_CARS := 2.0                     # per view, on average (worst of 7 new seeds 2.6, best old 1.2)
+const MIN_PEDS := 3.0                     # per view, on average (worst of 7 new seeds 3.4, best old 2.4)
 const CAR_POPIN := 100.0                  # no car may appear in plain view closer than this
 const PED_POPIN := 60.0
+const EVEN_FLATBUSH := "0.0 / 1.9"        # the UW_*_SABOTAGE=uniform run, 2026-12-14
 
 var fails := 0
 var seen_car_spawn := INF                 # closest car / pedestrian that appeared in plain view
@@ -143,12 +148,17 @@ func _run() -> void:
 	var c := await _view(ny, Vector3(-82.0, 1.6, -150.0), Vector3(-84.0, 5.0, -300.0), 15.0)
 	check(c[0] >= MIN_CARS and c[1] >= MIN_PEDS,
 		"NY brownstone street: %.1f cars and %.1f pedestrians in view (>= %.0f / %.0f; even spread 0.0 / 1.9)" % [c[0], c[1], MIN_CARS, MIN_PEDS])
+	# a fast move (a car ride, a cut): 220 m on to Flatbush, the street there must fill within seconds -
+	# what Jason left behind is recycled, not kept walking away down the new street
+	var e := await _view(ny, Vector3(-82.0, 1.6, 70.0), Vector3(-84.0, 5.0, -90.0), 10.0)
+	check(e[0] >= MIN_CARS and e[1] >= MIN_PEDS,
+		"street life catches up after a 220 m move: Flatbush %.1f cars and %.1f pedestrians in view 10 s later (>= %.0f / %.0f; even spread %s)" % [e[0], e[1], MIN_CARS, MIN_PEDS, EVEN_FLATBUSH])
 	check(seen_car_spawn >= CAR_POPIN,
 		"no car appeared in plain view closer than %.0f m (closest: %s)" % [CAR_POPIN, ("%.0f m" % seen_car_spawn) if seen_car_spawn < INF else "none in view"])
 	check(seen_ped_spawn >= PED_POPIN,
 		"no pedestrian appeared in plain view closer than %.0f m (closest: %s)" % [PED_POPIN, ("%.0f m" % seen_ped_spawn) if seen_ped_spawn < INF else "none in view"])
-	# 36 s sampled in all: instancing a car or a person costs a frame, so recycling must not churn
-	var per_min := 60.0 / (3.0 * SAMPLES * 0.5)
+	# 48 s sampled in all: instancing a car or a person costs a frame, so recycling must not churn
+	var per_min := 60.0 / (4.0 * SAMPLES * 0.5)
 	check(car_spawns * per_min <= 40.0 and ped_spawns * per_min <= 60.0,
 		"recycling does not churn: %.0f cars and %.0f pedestrians spawned per minute (<= 40 / 60)" % [car_spawns * per_min, ped_spawns * per_min])
 	ny.queue_free()

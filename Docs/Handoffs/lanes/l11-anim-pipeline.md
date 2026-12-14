@@ -637,3 +637,51 @@ Datenträger 39 % belegt, kein DISK-FULL. `origin/agents/team-1` unverändert be
 Commit siehe git log. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Alle 6 Tests PASS, Sabotage FAIL
 wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
 blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, Zustellung `c073aa35` (2026-12-14, ~01:58 Europe/Berlin, „information only") – Verifikation gegen HEAD `9073af5`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" (Brief der Regie ohne Nutzer-Autorität
+im Thread – Ausführung ausschließlich mit Lane-eigenen Tools, keine konsequente Aktion außerhalb der Lane).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `9073af5` (Zustellung
+`7abcc4d2`, davor `39bdd3c`). `origin/agents/team-1` unverändert bei `43a8ab9`. Datenträger 39 % belegt,
+kein DISK-FULL.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1 `43a8ab9` (2-dot **und** 3-dot): **leer** – inhaltsgleich.
+- Scratch-Dateien `GodotProject/gdextension_interface.h` und `check_animations.py`: in **beiden** Branches
+  **absent** (Lane-Entfernung in `3bf45ca`, Team-1 ebenfalls) → kein inhaltlicher Unterschied.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Divergenz sauber geprüft: Merge-Base `3009ce3`, 18 Commits nur auf Lane, 262 Commits nur auf team-1.
+  Der 2-dot-Gesamtdiff gegen team-1 besteht deshalb aus **Fremd-Lane-Inhalt** (L9-Assets, L10-Ragdoll,
+  CLAUDE.md-Split usw.), den team-1 bereits vorab hat; der **Beitrag der Lane** ist ausschließlich der
+  Handoff. Präzisierung gegenüber früheren Runden-Meldungen, die „nur Handoff" ohne Divergenz-Kontext
+  formuliert hatten.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10h/*`):
+  `test_hand_ik` rc=0 (19), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors (107 Checks).
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Delegation:** erneut nicht ausgelöst – der funktionale L11-Stand ist gegenüber dem L13-Consult (Runde 9,
+Assignment `9641f878`, „merge-ready, keine neuen Blocker") unverändert; ein erneuter Consult brächte keine
+neue Information.
+
+**Geänderte Dateien (diese Zustellung):** nur dieser Handoff.
+
+**Zustellweg an die Regie (Harness-Hinweis):** `coordinate_bots` wurde in diesem Turn dreimal mit
+„Room handoff depth limit reached" abgelehnt – einmal mit Thread `4c303a25-c29f-48bb-9468-5fb5a0e1efe0`,
+einmal ohne Thread-Parameter (Standing-Thread) und einmal mit gekürztem Text. `post_to_thread` in denselben
+Thread wurde mit „That thread is waiting on this one" abgelehnt. Der Thread `4c303a25` **wartet auf diesen
+Thread**, d.h. die Statusmeldung wird als Reply dieses Turns zugestellt und ist die One-Way-Notice für die
+Regie. Für Folgerunden: keinen weiteren Handoff auf `4c303a25` versuchen, solange der Thread im Wartezustand
+ist – stattdessen den Status im Reply mitteilen.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Lane-Beitrag vs team-1 `43a8ab9`: nur dieser Handoff, Merge konfliktfrei. Alle 6 Tests
+PASS, Sabotage FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

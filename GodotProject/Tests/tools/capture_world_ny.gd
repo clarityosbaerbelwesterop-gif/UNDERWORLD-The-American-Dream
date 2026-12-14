@@ -22,6 +22,7 @@ func _run() -> void:
 	w.save_slot = ""
 	root.add_child(w)
 	await frames(20)
+	w.player.visible = false        # street cameras stand at Jason's head; his broken LODs (REQ_L12_JASON_LOD) cut across the lens
 	var streamer := w.get_node("WorldStreamer") as WorldStreamer
 	var cam := Camera3D.new()
 	w.add_child(cam)

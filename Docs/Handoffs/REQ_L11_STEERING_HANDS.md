@@ -46,3 +46,22 @@ Also please look at this (not measured):
 - The IK writes only the hand bone's global pose, not the forearm and upper arm.
 - If the sit clip's wrists are far from the rim, the hand may visibly detach from the forearm.
 - `SIT_HAND_Y/Z` in `interior.py` (−0.36 / 0.34) were taken from the sit clip, so the distance should be small.
+
+## Update 2026-12-14 12:08 MEZ – L13's new rim check (`lane-13-jason-anim` @ `8ddeb3c`)
+Trial merge in a scratch worktree (**not pushed**): `agents/claude-code` `de78c91` + `origin/agents/lane-13-jason-anim` `8ddeb3c`.
+- No text conflicts.
+- `test_vehicle` PASS 126, including L13's "both hands on the wheel rim (L 0.000 m, R 0.000 m off target)".
+- `test_vehicle_fleet` PASS 61 · `test_vehicle_greenhouse` PASS 37.
+- **So both branches can be merged together.** They touch different files: C5 the vehicle assets/socket, L13 `test_vehicle.gd`/`vehicle.gd`/`character_visual.gd`.
+
+**But the new check locks the bug in.**
+- It builds its targets with the same formula as `hand_ik.gd`: left = rim + rot·(−0.18, 0, 0) in world space.
+- It therefore passes exactly when the forearms are crossed. Measured on the trial merge: `(LeftHand − RightHand)·car.basis.x = −0.360 m`. The left hand sits 0.180 m on the driver's **right**.
+- L13 reports PASS on its own branch, which still has the old socket 0.35 m **behind** the seat (team-1 HEAD). So the check also passes with the hands pulled behind the hips: it has no position anchor.
+
+**Ask (L11 + L13, your call how):**
+1. Keep an anchor next to the rim check, e.g. the old `(hand − seat)·forward > 0.2`.
+2. When `hand_ik.gd` gets the left/right fix (formula above), change the test targets **in the same commit** and add `(lh − rh).dot(car.global_basis.x) > 0.2`.
+3. Until then, please don't cite this check as proof that the hands look right. It is a regression lock on a known bug.
+
+C5 changes none of these files (`test_vehicle.gd`, `hand_ik.gd`, `character_visual.gd` are yours).

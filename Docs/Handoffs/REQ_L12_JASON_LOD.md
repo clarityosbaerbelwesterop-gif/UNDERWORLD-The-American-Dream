@@ -48,3 +48,9 @@ Die anderen 21 Figuren sind sauber.
 
 ## Danach
 Claude Code macht aus `audit_lods.gd` einen Gate-Test (`test_character_lods.gd`, mit Sabotage). Heute geht das nicht, weil der Test sofort rot wäre und das Gate zusätzlich blockiert.
+
+## Nachtrag 2026-12-14 12:23 MEZ – die Splitter reichen über das ganze Bild
+Bei Straßenaufnahmen steht die Kamera dort, wo Jason steht (Kopfhöhe 1,6 m). Dann laufen Jasons kaputte LOD-Teile als große weiße Balken quer durch das ganze Bild:
+`Docs/Reports/renders_gpu/T-BUILD-02/jason_lod_shards_at_street_camera_fwdplus_lavapipe.jpg` (Forward Plus, lavapipe, NY Flatbush).
+Nicht geprüft: ob die Balken auch im Spiel auftauchen, wenn die Kamera nah an Jason rückt (Wand hinter ihm, Zielen über die Schulter, Dialogkamera). Die weiß/schwarz gefleckte Figur selbst ist im Spiel sichtbar (GPU-Bericht Punkt 18).
+Übergangslösung bei Claude Code: Die Aufnahme-Werkzeuge `capture_world_ny.gd`, `capture_haze.gd` und `capture_street_life.gd` blenden Jason aus. Das ändert nichts am Spiel; der Fehler bleibt bei L12.

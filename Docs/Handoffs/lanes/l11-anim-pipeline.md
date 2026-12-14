@@ -707,10 +707,10 @@ reanimierte Pose. Für das Lenkrad sucht `CharacterVisual` den owning `Vehicle` 
 - `Docs/Handoffs/lanes/l11-anim-pipeline.md`
 
 **Frischer Import:** `/opt/uw/tools/bin/godot --headless --import --path GodotProject` → rc=0;
-Log `/tmp/l11_ikfix_20261214/final5/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+Log `/tmp/l11_ikfix_20261214/final_commit_5b6a3c3/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
 
 **Normal-Matrix** (`--fixed-fps 60`, je eigener `UW_SAVE_DIR`; Logs unter
-`/tmp/l11_ikfix_20261214/final5/normal/<test>/test.log`):
+`/tmp/l11_ikfix_20261214/final_commit_5b6a3c3/normal/<test>/test.log`):
 
 | Test | rc | PASS | FAIL | Ergebnis |
 |------|----|------|------|----------|
@@ -721,7 +721,7 @@ Log `/tmp/l11_ikfix_20261214/final5/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Par
 | `test_enter_exit` | 0 | 36 | 0 | PASS |
 | `test_sit_clips` | 0 | 30 | 0 | PASS |
 
-**Sabotage-Matrix** (Logs unter `/tmp/l11_ikfix_20261214/final5/sabotage/<test>/test.log`):
+**Sabotage-Matrix** (Logs unter `/tmp/l11_ikfix_20261214/final_commit_5b6a3c3/sabotage/<test>/test.log`):
 
 | Modus | Test | rc | PASS | FAIL | Ergebnis |
 |------|------|----|------|------|----------|
@@ -732,12 +732,12 @@ Log `/tmp/l11_ikfix_20261214/final5/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Par
 | `UW_ANIM_SABOTAGE=1` | `test_enter_exit` | 1 | 34 | 2 | FAIL (2) |
 | `UW_ANIM_SABOTAGE=noshared` | `test_sit_clips` | 1 | 17 | 13 | FAIL (13) |
 
-Zusammenfassung: `/tmp/l11_ikfix_20261214/final5/summary.tsv`. In allen 12 Logs: 0 `ERROR:` und
+Zusammenfassung: `/tmp/l11_ikfix_20261214/final_commit_5b6a3c3/summary.tsv`. In allen 12 Logs: 0 `ERROR:` und
 0 `SCRIPT ERROR:`. Der Foot-IK-Sabotage-Pfad scheitert an `valid=false` und an den echten Stufen-/Bordstein-
 Platzierungsmessungen; kein Parse- oder Engine-Fehler. Der 1-cm-Fußrutsch-Grenzwert blieb unverändert.
 
-**Commit-Status:** gezielter `[T-ANIM-01]`-Commit folgt nach diesem Handoff-Update; kein Push, Merge, Rebase,
-Reset oder Force-Push in dieser Runde.
+**Commit-Status:** `5b6a3c3` (`[T-ANIM-01] Prove Foot-/Hand-IK sabotage paths`). Die Matrix oben lief nach
+diesem Commit erneut; kein Push, Merge, Rebase, Reset oder Force-Push in dieser Runde.
 
-**Abschluss-Status:** READY FOR REVIEW. Die 12 Matrixläufe gehören zum exakt getesteten Arbeitsbaum vor diesem
-Commit; der finale Commit enthält die sechs oben gelisteten L11-Dateien.
+**Abschluss-Status:** READY FOR REVIEW. Commit `5b6a3c3` enthält die sechs oben gelistenen L11-Dateien;
+der Import und die 12 Matrixläufe wurden gegen diesen Commit-Stand wiederholt.

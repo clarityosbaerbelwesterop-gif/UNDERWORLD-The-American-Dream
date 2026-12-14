@@ -1,8 +1,11 @@
 extends SceneTree
-## T-OW-01 - open-world LA in engine (Forward Plus, golden hour, LA grade): aerial over East
-## Hollow, street level, Crestmont toward the San Ardo hills, Downtown, the minimap HUD.
+## T-OW-04 - open-world New York (Brooklyn) in engine (Forward Plus, NY overcast grade): aerial,
+## brownstone street, Flatbush, BK downtown.
+## T-BUILD-02 (2026-12-14): each shot now waits until ambient traffic and pedestrians have built up
+## around the new position (up to 15 s). Before, the shot came < 1 s after the teleport, so the
+## streets looked empty although the game runs 10 cars and 18 pedestrians there (measured).
 ##   UW_CAPTURE_DIR=/abs/dir Tools/godot_phase8_capture.sh --renderer fwdplus --res 1280x720 \
-##       --script res://Tests/tools/capture_world.gd
+##       --script res://Tests/tools/capture_world_ny.gd
 func _initialize() -> void:
 	_run()
 
@@ -37,6 +40,12 @@ func _run() -> void:
 			if streamer.pending.is_empty():
 				break
 		await frames(10)
+		var tr := w.get_node("Traffic") as TrafficSystem
+		var pd := w.get_node("Pedestrians") as PedestrianSystem
+		for i in 900:                                     # let traffic drive in (spawns 70-170 m out)
+			await physics_frame
+			if i > 360 and tr.drivers.size() >= tr.max_cars - 2 and pd.peds.size() >= 12:
+				break
 		cam.fov = s[3]
 		cam.global_position = p
 		cam.look_at(s[2], Vector3.UP)

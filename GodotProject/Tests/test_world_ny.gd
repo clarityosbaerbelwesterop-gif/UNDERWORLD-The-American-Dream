@@ -2,6 +2,7 @@ extends SceneTree
 ## T-OW-04 - chapter 2 opening: fictional Brooklyn on the shared grid (NY kit, overcast look),
 ## the taxi shift side job (canon: Jason drives a cab) and M06 "New York".
 ## Negative control (manual): UW_JOBS_SABOTAGE=1 -> the taxi shift never starts -> FAIL.
+## Street life (T-BUILD-02, 2026-12-14): UW_TRAFFIC_SABOTAGE=spawn or UW_PEDS_SABOTAGE=1 -> FAIL.
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -177,6 +178,15 @@ func _run() -> void:
 	for we in w.find_children("*", "WorldEnvironment", true, false):
 		env_ok = env_ok or String((we as Node).get("preset")) == "ny_overcast"
 	check(env_ok, "New York look: ny_overcast preset (cool steel grade)")
+	# T-BUILD-02: a GPU-report capture showed empty Brooklyn streets; the capture had come < 1 s after a
+	# teleport. The game runs the same ambient traffic and pedestrians as LA - proven here.
+	var tr := w.get_node("Traffic") as TrafficSystem
+	var pd := w.get_node("Pedestrians") as PedestrianSystem
+	var cars_near := func() -> int:
+		return tr.active_cars().filter(func(c): return (c as Node3D).global_position.distance_to(w.focus_position()) < tr.despawn_distance).size()
+	await _wait_until(func(): return cars_near.call() >= 8 and pd.alive().size() >= 12, 12.0)
+	check(cars_near.call() >= 8 and pd.alive().size() >= 12,
+		"Brooklyn streets are alive: %d cars and %d pedestrians around Jason" % [cars_near.call(), pd.alive().size()])
 	# --- M06 ------------------------------------------------------------------------------------
 	var story := w.get_node("Story") as StoryMissions
 	check(String(story.next_mission().get("id", "")) == "M06_NewYork" and story.marker != null, "chapter 2 opens with M06 New York")

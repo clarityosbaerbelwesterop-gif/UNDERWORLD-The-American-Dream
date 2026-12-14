@@ -37,6 +37,8 @@ var suspended := false:
 					(d["car"] as Node).queue_free()
 			drivers.clear()
 
+## Negative controls (debug builds only): UW_TRAFFIC_SABOTAGE=lights (cars ignore red lights),
+## =spawn (no ambient car ever spawns; test_world_ny proves the streets are not empty).
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
@@ -81,6 +83,8 @@ func _cell_loaded(pos: Vector3) -> bool:
 	return _streamer.loaded.has(WorldLayout.cell_of(pos)) and WorldLayout.in_district(pos)
 
 func _try_spawn(focus: Vector3) -> void:
+	if sabotage() == "spawn":
+		return
 	for attempt in 8:
 		var a := Vector2i(rng.randi_range(0, WorldLayout.ROADS - 1), rng.randi_range(0, WorldLayout.ROADS - 1))
 		var dir := WorldLayout.DIRS[rng.randi() % 4]

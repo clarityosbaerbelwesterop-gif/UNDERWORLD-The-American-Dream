@@ -241,6 +241,17 @@ func _invalidate_applied_poses() -> void:
 	_applied_left_valid = false
 	_applied_right_valid = false
 
+## Returns the world-space hand poses actually applied by the modifier and their
+## validity flags. A disabled modifier has no valid applied pose, so validators
+## can distinguish a real IK result from the live animation pose.
+func get_applied_hand_poses() -> Dictionary:
+	return {
+		"left_valid": _applied_left_valid,
+		"right_valid": _applied_right_valid,
+		"left": _applied_left_world_pose,
+		"right": _applied_right_world_pose,
+	}
+
 ## Returns current position errors for validation (left, right).
 func get_position_errors() -> Vector2:
 	var sk := get_skeleton()

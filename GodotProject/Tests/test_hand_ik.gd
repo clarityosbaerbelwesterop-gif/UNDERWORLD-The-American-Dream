@@ -80,8 +80,13 @@ func _test_pistol_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	await frames(60)  # Let player land + IK converge to the grip target (< 2 cm).
 
 	var errors: Vector2 = hand_ik.get_position_errors()
+	var applied: Dictionary = hand_ik.get_applied_hand_poses()
 	print("[HANDIK] Pistol: left_error=%.6f m, right_error=%.6f m" % [errors.x, errors.y])
 
+	# The support hand must have a real modifier output. Without this validity
+	# contract an animated pose that happens to line up could hide a disabled IK.
+	check(bool(applied.get("left_valid", false)),
+		"Pistol support hand has an applied IK pose")
 	# Support hand (left) must sit on the grip within the threshold. A disabled
 	# modifier has no applied pose and must expose that as an IK error.
 	check(errors.x <= POSITION_ERROR_THRESHOLD,
@@ -129,6 +134,10 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	car.sockets["SOCKET_Enter_Left"] = enter_l
 	car.sockets["SOCKET_Enter_Right"] = enter_r
 	car.sockets["SOCKET_Seat_Driver"] = seat
+	check(seat.get_parent() == car.model,
+		"Driver seat socket is parented under the vehicle model")
+	check(CharacterVisual.find_vehicle_ancestor(seat) == car,
+		"Vehicle resolved through the seat socket ancestor chain")
 	await frames(2)
 
 	# Move the player to the enter socket so get_enter_distance() is within range.
@@ -147,6 +156,8 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 		wait += 1
 	check(vis.is_seated(), "Player seated")
 	check(vis.seated_slot == "sit_driver", "Player in driver seat")
+	await frames(2)
+	check(hand_ik.ik_mode == "steering", "Hand-IK steering mode engaged")
 
 	# Simulate steering: the wheel (and with it the IK hand targets) rotates.
 	var steer_angles := [0.0, 45.0, -45.0, 90.0, -90.0, 0.0]
@@ -155,9 +166,14 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 		await frames(5)  # Let IK converge.
 
 		var errors: Vector2 = hand_ik.get_position_errors()
+		var applied: Dictionary = hand_ik.get_applied_hand_poses()
 		print("[HANDIK] Steering %.0f deg: left_error=%.6f m, right_error=%.6f m" %
 			[angle, errors.x, errors.y])
 
+		check(bool(applied.get("left_valid", false)),
+			"Steering left hand has an applied IK pose at %.0f deg" % angle)
+		check(bool(applied.get("right_valid", false)),
+			"Steering right hand has an applied IK pose at %.0f deg" % angle)
 		check(errors.x <= POSITION_ERROR_THRESHOLD,
 			"Steering left hand error %.6f m exceeds 2 cm at %.0f deg" % [errors.x, angle])
 		check(errors.y <= POSITION_ERROR_THRESHOLD,

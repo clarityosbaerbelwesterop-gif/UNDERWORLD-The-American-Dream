@@ -40,6 +40,11 @@ func _enter_tree() -> void:
 		var wa := WorldAudio.new()
 		wa.name = "WorldAudio"
 		add_child(wa)
+	# T-WPN-07: weapon pickups on the sidewalks (Data/Weapons/pickups.json) - same pattern
+	if get_node_or_null("Pickups") == null:
+		var ps := PickupSystem.new()
+		ps.name = "Pickups"
+		add_child(ps)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

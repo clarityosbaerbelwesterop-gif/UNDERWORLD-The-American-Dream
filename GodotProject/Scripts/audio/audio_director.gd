@@ -403,6 +403,10 @@ func _register(n) -> void:
 		(n as DamageReceiver).died.connect(_on_receiver_died.bind(n))
 	elif n is MissionManager:
 		_hook_mission(n as MissionManager)
+	elif n is WeaponPickup:
+		var pu := n as WeaponPickup
+		pu.picked.connect(func(_by: PlayerController, _id: String, _r: int) -> void:
+			play_at(String(_char_b().get("weapon_pickup", _char_b().get("pickup", "SFX_FOL_Pickup_Item"))), pu.global_position))
 	elif n is CarriedItem:
 		var item := n as CarriedItem
 		item.picked_up.connect(func(_by: Node3D) -> void:

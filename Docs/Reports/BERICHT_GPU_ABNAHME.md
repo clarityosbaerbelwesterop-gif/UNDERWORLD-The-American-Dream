@@ -118,7 +118,7 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu und stehen deshalb am Ende.
 | 2 | P1 | Keine echte FPS-Messung | kein GPU hier | **Bärbel / GPU-PC**: Benchmark laufen lassen (Abschnitt 5), Datei schicken |
 | 3 | P1 | M01: Straße auf leerer brauner Ebene, rosa Kasten, Garage grauer Kasten | M01 01, 05, 06 | **L9** (Level/Kit) |
 | 4 | P1 | Gehwege wirken wie Schnee (LA, M01, NY). **Ursache gemessen:** Die Fassaden-Texturen sind 2–15× zu dunkel (Stuck linear 0,07–0,09 statt 0,35–0,60; Kalkstein 0,03 statt 0,4). Die Belichtung gleicht das aus, und alles andere läuft in die Sättigung | LA 01: Wände 28–44, Gehweg 133–161; Texturmessung | **L9** `kit.py` (`REQ_L9_FACADE_ALBEDO.md`), danach Belichtung **Claude Code C12** |
-| 5 | P2 | ~~Nasse Straße glitzert golden~~ **behoben** (T-LOOK-03, Vorher/Nachher `renders_gpu/T-LOOK-03/`). Offen: Regen kaum sichtbar, Zebrastreifen nachts zu hell | LA 05, Fahrvideo | **Claude Code C12** (Wetter/Look) |
+| 5 | P2 | Nasse Straße glitzert golden: **teilweise behoben** (T-LOOK-03, Vorher/Nachher `renders_gpu/T-LOOK-03/`). Im Spielbild 05 ist der Funkelanteil auf der Fahrbahn um 45 % und auf dem Gehweg um 29 % gesunken (Pixel mehr als 30 Stufen über ihrer Umgebung). Unten links bleibt goldener Staub sichtbar. Offen: Regen kaum sichtbar, Zebrastreifen nachts zu hell | LA 05, Fahrvideo | **Claude Code C12** (Wetter/Look) |
 | 6 | P2 | Dunst/Nebel zu stark (LA orange, NY milchig) | LA 06, NY | **Claude Code C12/C8** |
 | 7 | P2 | Grafikspeicher 1,6 GB (Wert auf GPU prüfen) | Abschnitt 6 | **Claude Code C12** |
 | 8 | P2 | Jason: Jacke wie Teppich, Haarstreifen, schwarzer Kragenblock | Bild 02 | **L12** (`REQ_L12_JASON_SHADING.md`) |

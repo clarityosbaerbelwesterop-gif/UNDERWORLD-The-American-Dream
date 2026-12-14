@@ -25,9 +25,11 @@ Every normal-map texel then caught its own tiny highlight. A real wet road shows
 | `UW_LOOK_SABOTAGE=1` | FAIL (5) |
 | `test_weather.gd` | PASS (rain still wets and dries the world) |
 | Image | `Docs/Reports/renders_gpu/T-LOOK-03/wet_road_night_before_after.jpg` (forward_plus on lavapipe, CPU Vulkan, **no GPU**): left = old values with gold dust; right = new values with connected, streaky lamp reflections |
+| In-game check | LA night/rain gameplay shot 05, before (pass 3) vs after (pass 4), same camera. Pixels more than 30 levels above a 3 px blur of their surroundings: road 3.9 % → 2.1 % (−45 %), sidewalk 2.0 % → 1.4 % (−29 %), road centre unchanged (markings dominate) |
 
 ## Open, honest
-- Judged only in a small test scene and on lavapipe. Not yet checked in the full LA night/rain shot on a real GPU, where SSR and screen-space effects can behave differently.
+- **Only partly fixed in the game image:** gold dust is still visible on the road in the bottom-left of shot 05. Likely causes to check next: the road decal layer, the crosswalk decals, or screen-space reflection noise, none of which `wet()` touches yet.
+- Judged on lavapipe only; on a real GPU, SSR and screen-space effects can behave differently.
 - The reflections on the right are still streaky, not mirror-smooth. That fits wet asphalt, but puddles (flat, almost mirror) are still missing; they would be decals, a later C12 item.
 - Rain streaks being hard to see (the rest of bug #5) is not touched here.
 - No independent art review.

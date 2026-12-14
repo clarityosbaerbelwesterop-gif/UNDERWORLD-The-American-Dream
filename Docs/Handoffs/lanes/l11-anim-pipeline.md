@@ -1318,3 +1318,38 @@ Abschnitte behalten). Gesamt-Gate bleibt durch pre-existing L9-LA-Kit-Blocker (S
 team-1-seitig rote `test_world_collision`/`test_vehicle` (Journal Iteration 29) nicht grün – nicht
 durch L11 verursacht; Merge-Durchführung liegt bei der Regie. Offen: Render-Videos
 (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.
+
+---
+
+## Runde 2 (neuer Thread, 2026-12-14, ~17:10 Europe/Berlin) – Re-Verifikation gegen HEAD `98fffda`, Lane aus L11-Sicht merge-ready
+
+**Auslöser:** Runden-Template „Lane l11, Runde 2" (neuer Thread; Lane-Stand zuletzt Runde 1 neuer Thread).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `98fffda`
+identisch mit `origin/agents/lane-11-anim-pipeline`; `origin/agents/team-1` unverändert bei `f50eb80`.
+Code-Stand unverändert `772b654`. Datenträger 45 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen HEAD `98fffda`, Logs unter `/tmp/l11_r2_1797265369/logs/`):**
+- `godot --headless --import --path GodotProject` → rc=0, 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Alle 6 L11-Tests einzeln (`godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/<t>.gd`, je eigener `UW_SAVE_DIR`):
+  `test_hand_ik` rc=0 PASS (41 Checks), `test_foot_ik` rc=0 PASS (15), `test_foot_slip` rc=0 PASS (4),
+  `test_carry_clips` rc=0 PASS (6), `test_enter_exit` rc=0 PASS (36), `test_sit_clips` rc=0 PASS (30) –
+  alle `RESULT: PASS`, **132 Checks, 0 FAIL, 0 Engine/Script-Errors**.
+- Sabotage-Negativkontrollen: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`;
+  `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`. Keine Script-Errors.
+- Lane-Beitrag seit Merge-Base `772b654`: `git diff --quiet 772b654 HEAD -- GodotProject Tools` **leer** – nur dieser Handoff.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD` → rc=1, **einziger Konflikt in
+  `Docs/Handoffs/lanes/l11-anim-pipeline.md`** (Append/Append, beide Abschnitte behalten); alle Code-/Test-/Tool-Pfade konfliktfrei.
+
+**Gesamt-Gate:** nicht erneut gestartet (Lane-Regel: höchstens einmal pro Task am Ende; letzte belegte Läufe Runde 27/28: `RUN_ALL: FAIL (asset import)` Stage 5 an vier L9-LA-Kit-Assets, pre-existing; L11-Testblock grün).
+
+**Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 2, neuer Thread):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch
+`agents/lane-11-anim-pipeline`, HEAD nach diesem Commit; alle 6 L11-Tests PASS (132 Checks), alle 3
+Sabotagepfade FAIL wie gefordert, Import + py_compile OK, Merge gegen team-1 `f50eb80` konfliktfrei außer
+Handoff-Dokument (Append/Append). Gesamt-Gate bleibt durch pre-existing L9-LA-Kit-Blocker und team-1-seitig
+rote `test_world_collision`/`test_vehicle` nicht grün – nicht durch L11 verursacht; Merge-Durchführung liegt
+bei der Regie. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.

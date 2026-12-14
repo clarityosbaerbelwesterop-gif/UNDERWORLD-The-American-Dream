@@ -19,6 +19,7 @@ Since T-WPN-06 all 10 weapons work, but in play the player only ever owned the p
 | `Tests/test_weapon_pickup.gd` (new) | **PASS, 35 checks** |
 | `UW_PICKUP_SABOTAGE=1` | **FAIL (7)**: SMG not added, no respawn, +0 ammo, knife/shotgun/rifle drop not given |
 | Existing suites after the change | `test_combat_db` 82, `test_ai` 102, `test_weapon_arsenal` 47, `test_respawn` 16, `test_weapon` 77: all PASS |
+| Images | `Docs/Reports/renders_gpu/T-WPN-07/pickups_fwdplus_lavapipe.jpg` (`Tests/tools/capture_pickups.gd`, forward_plus on lavapipe, CPU Vulkan, **no GPU**): SMG pickup on an LA sidewalk by day and at night, and the rifle a killed gunman dropped. Looked at: the SMG reads as a gun at 3 m. At night the warm glow makes a ground spot about 3 m wide, findable but a little large. The drop spins above the body |
 | Full gate on a fresh worktree | see the journal entry |
 
 `test_weapon_pickup.gd` covers:
@@ -31,5 +32,5 @@ Since T-WPN-06 all 10 weapons work, but in play the player only ever owned the p
 - No reserve cap yet: every SMG pickup adds 180 rounds. GTA-style caps are a balance decision (DRAFT).
 - No shop. A gun shop needs a name and a place in the world. Names are canon, so that is the owner's decision.
 - No minimap blip for pickups yet (C9, HUD v2).
-- Only checked headless and by numbers. **No image or video of a pickup in the world yet**, and no GPU.
+- Only stills on lavapipe; no video and no GPU.
 - No independent review.

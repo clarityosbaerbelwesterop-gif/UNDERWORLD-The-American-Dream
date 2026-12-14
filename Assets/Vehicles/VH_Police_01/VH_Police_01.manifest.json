@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 12218,
+    "lod0": 12354,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 12098,
-      "LOD1": 6044,
-      "LOD2": 2406
+      "LOD0": 12204,
+      "LOD1": 6098,
+      "LOD2": 2428
     }
   },
   "lods": [
@@ -58,28 +58,6 @@
           "level": 2,
           "ratio": 0.2,
           "triangles": 778
-        }
-      ]
-    },
-    {
-      "object": "Cabin",
-      "levels": [
-        {
-          "name": "Cabin",
-          "level": 0,
-          "triangles": 150
-        },
-        {
-          "name": "Cabin_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 74
-        },
-        {
-          "name": "Cabin_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 30
         }
       ]
     },
@@ -331,19 +309,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 2476
+          "triangles": 2732
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1238
+          "triangles": 1366
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 494
+          "triangles": 546
         }
       ]
     }
@@ -380,7 +358,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_97cadaf9/T_VH_Police_01_Livery_D.jpg"
+      "filepath": "//../../../../../../../tmp/uwp_tex_313synzd/T_VH_Police_01_Livery_D.jpg"
     },
     {
       "image": "T_VH_Police_01_Plate_D",
@@ -390,7 +368,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qtm9syh7/T_VH_Police_01_Plate_D.jpg"
+      "filepath": "//../../../../../../../tmp/uwp_tex_l164ipyl/T_VH_Police_01_Plate_D.jpg"
     }
   ],
   "uv_overlap": {
@@ -400,7 +378,7 @@
     },
     "Cabin": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.5925
+      "uv_coverage": 0.7346
     },
     "Interior": {
       "overlap_fraction": 0.0,
@@ -466,9 +444,9 @@
     },
     "Frame": {
       "texture_px": 512,
-      "median_px_per_m": 99.0,
-      "p10_px_per_m": 87.7,
-      "p90_px_per_m": 115.0
+      "median_px_per_m": 85.8,
+      "p10_px_per_m": 74.9,
+      "p90_px_per_m": 97.8
     }
   },
   "clipping": [],
@@ -510,6 +488,33 @@
         -1.38,
         0.0,
         0.18
+      ]
+    },
+    "SOCKET_Enter_Left": {
+      "parent": "VH_Police_01",
+      "parent_bone": null,
+      "position_godot": [
+        1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_Enter_Right": {
+      "parent": "VH_Police_01",
+      "parent_bone": null,
+      "position_godot": [
+        -1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_SteeringWheel": {
+      "parent": "VH_Police_01",
+      "parent_bone": null,
+      "position_godot": [
+        0.0,
+        0.82,
+        -0.25
       ]
     },
     "SOCKET_Headlight_L": {
@@ -556,8 +561,6 @@
     "Body",
     "Bumper_F",
     "Bumper_R",
-    "Cabin_LOD1",
-    "Cabin_LOD2",
     "Cabin",
     "Door_FL_LOD1",
     "Door_FL_LOD2",
@@ -580,12 +583,15 @@
     "Interior_LOD1",
     "Interior_LOD2",
     "Interior",
+    "SOCKET_Enter_Left",
+    "SOCKET_Enter_Right",
     "SOCKET_Exit_Left",
     "SOCKET_Exit_Right",
     "SOCKET_Headlight_L",
     "SOCKET_Headlight_R",
     "SOCKET_Seat_Driver",
     "SOCKET_Seat_Passenger",
+    "SOCKET_SteeringWheel",
     "SOCKET_Taillight_L",
     "SOCKET_Taillight_R",
     "Trunk_LOD1",
@@ -606,5 +612,5 @@
     "Wheel_RR",
     "VH_Police_01"
   ],
-  "glb_bytes": 1221236
+  "glb_bytes": 1217472
 }

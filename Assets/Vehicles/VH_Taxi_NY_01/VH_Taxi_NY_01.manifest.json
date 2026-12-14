@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 11998,
+    "lod0": 12134,
     "budget": 60000,
     "per_lod_total": {
-      "LOD0": 11878,
-      "LOD1": 5934,
-      "LOD2": 2362
+      "LOD0": 11984,
+      "LOD1": 5988,
+      "LOD2": 2384
     }
   },
   "lods": [
@@ -58,28 +58,6 @@
           "level": 2,
           "ratio": 0.2,
           "triangles": 778
-        }
-      ]
-    },
-    {
-      "object": "Cabin",
-      "levels": [
-        {
-          "name": "Cabin",
-          "level": 0,
-          "triangles": 150
-        },
-        {
-          "name": "Cabin_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 74
-        },
-        {
-          "name": "Cabin_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 30
         }
       ]
     },
@@ -331,19 +309,19 @@
         {
           "name": "Frame",
           "level": 0,
-          "triangles": 2256
+          "triangles": 2512
         },
         {
           "name": "Frame_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1128
+          "triangles": 1256
         },
         {
           "name": "Frame_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 450
+          "triangles": 502
         }
       ]
     }
@@ -378,7 +356,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sghqdaqp/T_VH_Taxi_NY_01_Livery_D.jpg"
+      "filepath": "//../../../../../../../tmp/uwp_tex_zlytcm5y/T_VH_Taxi_NY_01_Livery_D.jpg"
     },
     {
       "image": "T_VH_Taxi_NY_01_Plate_D",
@@ -388,7 +366,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_m2_lti6i/T_VH_Taxi_NY_01_Plate_D.jpg"
+      "filepath": "//../../../../../../../tmp/uwp_tex_t5xfz0t6/T_VH_Taxi_NY_01_Plate_D.jpg"
     },
     {
       "image": "T_VH_Taxi_NY_01_RoofSign_D",
@@ -398,7 +376,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sbm89u9s/T_VH_Taxi_NY_01_RoofSign_D.jpg"
+      "filepath": "//../../../../../../../tmp/uwp_tex_mm2v0dl6/T_VH_Taxi_NY_01_RoofSign_D.jpg"
     }
   ],
   "uv_overlap": {
@@ -408,11 +386,11 @@
     },
     "Cabin": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.5925
+      "uv_coverage": 0.7346
     },
     "Interior": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.2937
+      "uv_coverage": 0.295
     },
     "Hood": {
       "overlap_fraction": 0.0,
@@ -474,9 +452,9 @@
     },
     "Frame": {
       "texture_px": 512,
-      "median_px_per_m": 121.0,
-      "p10_px_per_m": 105.5,
-      "p90_px_per_m": 138.3
+      "median_px_per_m": 105.4,
+      "p10_px_per_m": 93.8,
+      "p90_px_per_m": 112.9
     }
   },
   "clipping": [],
@@ -518,6 +496,33 @@
         -1.38,
         0.0,
         0.18
+      ]
+    },
+    "SOCKET_Enter_Left": {
+      "parent": "VH_Taxi_NY_01",
+      "parent_bone": null,
+      "position_godot": [
+        1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_Enter_Right": {
+      "parent": "VH_Taxi_NY_01",
+      "parent_bone": null,
+      "position_godot": [
+        -1.48,
+        0.0,
+        0.35
+      ]
+    },
+    "SOCKET_SteeringWheel": {
+      "parent": "VH_Taxi_NY_01",
+      "parent_bone": null,
+      "position_godot": [
+        0.0,
+        0.82,
+        -0.25
       ]
     },
     "SOCKET_Headlight_L": {
@@ -564,8 +569,6 @@
     "Body",
     "Bumper_F",
     "Bumper_R",
-    "Cabin_LOD1",
-    "Cabin_LOD2",
     "Cabin",
     "Door_FL_LOD1",
     "Door_FL_LOD2",
@@ -588,12 +591,15 @@
     "Interior_LOD1",
     "Interior_LOD2",
     "Interior",
+    "SOCKET_Enter_Left",
+    "SOCKET_Enter_Right",
     "SOCKET_Exit_Left",
     "SOCKET_Exit_Right",
     "SOCKET_Headlight_L",
     "SOCKET_Headlight_R",
     "SOCKET_Seat_Driver",
     "SOCKET_Seat_Passenger",
+    "SOCKET_SteeringWheel",
     "SOCKET_Taillight_L",
     "SOCKET_Taillight_R",
     "Trunk_LOD1",
@@ -614,5 +620,5 @@
     "Wheel_RR",
     "VH_Taxi_NY_01"
   ],
-  "glb_bytes": 1211904
+  "glb_bytes": 1209632
 }

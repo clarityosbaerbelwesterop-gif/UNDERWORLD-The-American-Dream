@@ -166,23 +166,14 @@ def build_from_profile(name, repo_root):
     # Greenhouse
     gh = P["gh"]
     bm = bmesh.new()
-    gr = []
-    for y, hw, z in gh:
-        bump = 0.025 if z > 1.2 else 0.0
-        gr.append([bm.verts.new(p) for p in ((-hw, y, z), (-hw * 0.55, y, z + bump), (hw * 0.55, y, z + bump), (hw, y, z))])
+    gr = [[bm.verts.new(p) for p in BH.gh_ring(*g)] for g in gh]
     for r0, r1 in zip(gr, gr[1:]):
         for i in range(3):
             bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
-    zb0 = gh[0][2]
-    for k in range(len(gh) - 1):
-        a = bm.verts.new((gh[k][1], gh[k][0], zb0 - 0.02))
-        b = bm.verts.new((gh[k + 1][1], gh[k + 1][0], zb0 - 0.01))
-        bm.faces.new((a, b, gr[k + 1][3], gr[k][3]))
-        c = bm.verts.new((-gh[k][1], gh[k][0], zb0 - 0.02))
-        d = bm.verts.new((-gh[k + 1][1], gh[k + 1][0], zb0 - 0.01))
-        bm.faces.new((d, c, gr[k][0], gr[k + 1][0]))
-    for sx in (-1.0, 1.0):
-        BV._add_box(bm, (sx * (st[3][2] + 0.01), gh[0][0] + 0.25, zb0 + 0.07), (0.14, 0.09, 0.07), bevel=0.015, segs=2)
+    # T-VEH-06: side glass from the body's belt edge up to the greenhouse outline. It stood vertical at
+    # the ROOF half-width before (20 cm inboard of the belt: an open shelf over the doors). The cabin's
+    # box mirrors are gone too - they overlapped body_hero.trim_details' mirrors.
+    BH.side_glass(bm, rings, gh, gr, split_y=P.get("glass_y_max"))
     cabin = BV._make_obj(bm, "Cabin", root, m_paint, subsurf=0)
     _interior, fit = INT.build_interior(name, root, P["seat"], st, gh, INT.fabric_material(f"M_{name}_Interior"), m_trim,
                                         rear_bench=P.get("rear_bench"))
@@ -301,7 +292,7 @@ def build_from_profile(name, repo_root):
     BH.trim_details(bm, P, rings, idx)
     if m_paint not in mats:
         mats.append(m_paint)
-    BH.pillars(bm, P, mats.index(m_paint))
+    BH.pillars(bm, P, rings, mats.index(m_paint), idx["trim"])      # T-VEH-06: shells on the glass
     if bm.faces:
         # 'Frame' is an allowed functional name (TD-005): light bar, racks, scoops ride on it
         fr = BV._make_obj(bm, "Frame", root, mats[0], subsurf=0)

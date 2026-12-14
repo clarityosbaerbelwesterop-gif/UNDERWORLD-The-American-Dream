@@ -45,10 +45,17 @@ const CLIP_NAMES := {
 ## Speeds (m/s) at which the in-place clips were authored; must match the controller
 ## and the SK_Jason manifest "speed_mps" (checked in test_player_controller.gd).
 const CLIP_SPEEDS := {"idle": 0.0, "walk": 1.4, "run": 3.5, "sprint": 6.0, "crouch_idle": 0.0, "crouch_walk": 1.2}
-## T-GP-01b vault one-shot. Deliberately NOT in CLIP_NAMES: until Bot 2 ships it in SK_Jason.glb
-## (REQ-GP01-JASON) the slot would land in missing_clips and fail the model contract test;
-## play_one_shot() no-ops cleanly for a clip the model does not have yet.
+## T-GP-01b vault one-shot. Deliberately NOT in CLIP_NAMES: until the model ships it in
+## SK_Jason.glb (REQ-GP01-JASON; the L12 export has it, the lane glb not yet) the slot would
+## land in missing_clips and fail the model contract test; play_one_shot() no-ops cleanly
+## for a clip the model does not have yet.
 const VAULT_CLIP := "A_Jason_Vault"
+## Right-door variants of the car enter/exit clips (the L12 export ships A_Jason_Car_Enter_R /
+## A_Jason_Car_Exit_R next to the _L clips). Like VAULT_CLIP they are resolved on demand, NOT
+## via CLIP_NAMES, so a model without them (old glb, humanoid library) keeps passing the
+## contract and Vehicle falls back to the _L clip. See car_clip_name().
+const CAR_ENTER_R_CLIP := "A_Jason_Car_Enter_R"
+const CAR_EXIT_R_CLIP := "A_Jason_Car_Exit_R"
 
 ## Emitted before the current model is freed (attachments must leave it) and after a new one is in.
 signal model_changing(old_model: Node3D)
@@ -395,6 +402,17 @@ func clip_length(slot: String) -> float:
 	if not animation_player.has_animation(name):
 		return 0.0
 	return animation_player.get_animation(name).length
+
+## Clip to play for a car enter/exit slot on the door side used (right_side = the door was
+## SOCKET_Exit_Right): the _R variant when the model has it, otherwise the base (left) slot.
+## Enter/exit durations are side-independent (manifest: both sides 1.5 s), so the vehicle's
+## enter_duration()/exit_duration() keep reading the base slot.
+func car_clip_name(slot: String, right_side: bool) -> String:
+	if right_side and animation_player != null:
+		var r := CAR_ENTER_R_CLIP if slot == "car_enter" else CAR_EXIT_R_CLIP
+		if animation_player.has_animation(resolve_clip(r, animation_player)):
+			return r
+	return slot
 
 
 func is_one_shot_playing() -> bool:

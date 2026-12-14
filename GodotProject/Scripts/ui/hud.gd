@@ -12,6 +12,9 @@
 # Fonts: Godot's built-in default font (no font asset needed).
 # T-UI-02: "No HUD" hides `root_control` (cinema mode keeps using the layer's own visibility, so the
 # two never fight); subtitle size / background / on-off follow UWSettings.
+# T-UI-03: the tree lives on HudLayout's 1920x1080 reference canvas, scaled onto the window, so the
+# HUD keeps its share of the screen at any resolution. Health sits under the world HUD's minimap,
+# ammo above its area name; in the open world the subtitles go to the world HUD's bottom stack.
 class_name HUD
 extends CanvasLayer
 
@@ -86,41 +89,44 @@ func _build() -> void:
 		stale.queue_free()
 	root_control = Control.new()
 	root_control.name = "Root"
-	root_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_control)
+	# T-UI-03: the tree below is laid out on the 1920x1080 reference canvas, scaled onto the window.
+	HudLayout.fit(root_control)
+	if not get_viewport().size_changed.is_connected(_on_view_resized):
+		get_viewport().size_changed.connect(_on_view_resized)
 
-	# Health (bottom-left)
+	# Health (bottom-left, docked under the world HUD's minimap - HudLayout)
 	var hp_box := VBoxContainer.new()
 	hp_box.name = "HealthBox"
-	hp_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	hp_box.position = Vector2(40, -96)
-	hp_box.custom_minimum_size = Vector2(280, 56)
+	hp_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_box.alignment = BoxContainer.ALIGNMENT_END
+	hp_box.add_theme_constant_override("separation", 2)
+	HudLayout.dock_bottom(hp_box, false, HudLayout.MAP, HudLayout.HEALTH_H, HudLayout.MARGIN)
 	root_control.add_child(hp_box)
 	health_label = _label("HealthLabel", "100", 16, C_DIM)
 	hp_box.add_child(health_label)
 	health_bar = ProgressBar.new()
 	health_bar.name = "HealthBar"
-	health_bar.custom_minimum_size = Vector2(280, 14)
+	health_bar.custom_minimum_size = Vector2(0, 14)
 	health_bar.max_value = 100.0
 	health_bar.value = 100.0
 	health_bar.show_percentage = false
 	hp_box.add_child(health_bar)
 
-	# Ammo (bottom-right)
+	# Ammo (bottom-right, above the world HUD's area name - HudLayout)
 	ammo_label = _label("AmmoLabel", "12 / 60", 30, C_TEXT)
 	ammo_label.name = "AmmoLabel"
-	ammo_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	ammo_label.position = Vector2(-220, -110)
+	HudLayout.dock_bottom(ammo_label, true, HudLayout.RIGHT_W, HudLayout.AMMO_H, HudLayout.AMMO_BOTTOM)
 	ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ammo_label.custom_minimum_size = Vector2(180, 40)
+	ammo_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	root_control.add_child(ammo_label)
 	# T-WPN-06: the held weapon's name above the rounds
 	weapon_label = _label("WeaponLabel", "", 20, C_TEXT)
-	weapon_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	weapon_label.position = Vector2(-220, -138)
+	HudLayout.dock_bottom(weapon_label, true, HudLayout.RIGHT_W, HudLayout.WEAPON_H,
+		HudLayout.AMMO_BOTTOM + HudLayout.AMMO_H + 2.0)
 	weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	weapon_label.custom_minimum_size = Vector2(180, 26)
+	weapon_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	root_control.add_child(weapon_label)
 
 	# Objective (top-left)
@@ -130,14 +136,12 @@ func _build() -> void:
 	objective_label.custom_minimum_size = Vector2(760, 40)
 	root_control.add_child(objective_label)
 
-	# Subtitles (bottom-centre)
+	# Subtitles (bottom-centre stack; the band hugs the line - HudLayout / UWSettings.fit_subtitle)
 	subtitle_label = _label("SubtitleLabel", "", 22, C_TEXT)
-	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	subtitle_label.position = Vector2(-480, -180)
-	subtitle_label.custom_minimum_size = Vector2(960, 60)
 	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root_control.add_child(subtitle_label)
+	subtitle_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	HudLayout.bottom_centre(root_control).add_child(subtitle_label)
 	UWSettings.set_subtitle(subtitle_label, "")
 
 	# Crosshair (centre)
@@ -288,10 +292,25 @@ func _on_objective_started(_index: int, obj: ObjectiveData) -> void:
 
 
 func _on_subtitle(speaker: String, text: String) -> void:
+	# T-UI-03: in the open world the world HUD owns the subtitle slot (its objective line stacks
+	# above the band), so two subtitle bands can never be on screen at once.
+	var wh := _world_hud()
+	if wh != null:
+		wh.show_subtitle(speaker, text)
+		return
 	if not UWSettings.subtitles_on():
 		UWSettings.set_subtitle(subtitle_label, "")
 		return
 	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
+
+
+func _world_hud() -> WorldHUD:
+	return get_parent().get_node_or_null("WorldHUD") as WorldHUD if get_parent() != null else null
+
+
+## T-UI-03: the window changed size - put the canvas back on it.
+func _on_view_resized() -> void:
+	HudLayout.fit(root_control)
 
 
 ## UWSettings listener (see WorldHUD._on_settings_applied).
@@ -345,10 +364,16 @@ func _process(delta: float) -> void:
 func _update_crosshair() -> void:
 	if crosshair == null:
 		return
-	# Children are positioned relative to this Control, so it has to sit ON the screen centre.
-	var vp_size := get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1920, 1080)
-	crosshair.position = (vp_size * 0.5).round()
+	# Children are positioned relative to this Control, so it has to sit ON the screen centre
+	# (T-UI-03: the centre of the reference canvas, which is scaled onto the window).
+	crosshair.position = root_control.size * 0.5
 	var gap := 6.0 + crosshair_spread * 18.0
+	# Lines stay at least one screen pixel thick when the canvas is scaled below 1:1.
+	var t := maxf(1.0, 1.0 / maxf(root_control.scale.x, 0.05))
+	(crosshair.get_node("L") as ColorRect).size = Vector2(8, t)
+	(crosshair.get_node("R") as ColorRect).size = Vector2(8, t)
+	(crosshair.get_node("T") as ColorRect).size = Vector2(t, 8)
+	(crosshair.get_node("B") as ColorRect).size = Vector2(t, 8)
 	(crosshair.get_node("L") as ColorRect).position = Vector2(-gap - 8.0, 0)
 	(crosshair.get_node("R") as ColorRect).position = Vector2(gap, 0)
 	(crosshair.get_node("T") as ColorRect).position = Vector2(0, -gap - 8.0)
@@ -370,4 +395,5 @@ func _update_marker() -> void:
 		return
 	var sp := camera.unproject_position(world)
 	marker.visible = true
-	marker.position = sp - Vector2(20, 17)
+	# unproject_position() is in window pixels; the marker lives on the scaled reference canvas.
+	marker.position = sp / maxf(root_control.scale.x, 0.05) - Vector2(20, 17)

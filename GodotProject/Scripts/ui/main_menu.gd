@@ -13,7 +13,10 @@ var _settings_btn: Button
 func _ready() -> void:
 	UWSettings.load_and_apply(get_tree())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# T-UI-03: the menu is laid out on the 1920x1080 reference canvas (HudLayout), scaled onto the
+	# window, so it keeps its share of the screen at any resolution.
+	HudLayout.fit(self)
+	get_viewport().size_changed.connect(_on_view_resized)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.09, 0.07, 0.06)
@@ -73,6 +76,9 @@ func _ready() -> void:
 	UISounds.wire(self)                               # after the first focus: no hover tick at boot
 	if AudioDirector.instance != null:
 		AudioDirector.instance.set_music("menu")
+
+func _on_view_resized() -> void:
+	HudLayout.fit(self)
 
 func _exit_tree() -> void:
 	if AudioDirector.instance != null and AudioDirector.instance.music_state == "menu":

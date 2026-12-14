@@ -6,10 +6,13 @@
 # player's "No HUD" setting hides them in one switch, independent of cinema mode; only the fade and
 # the letterbox bars (they belong to the camera) stay. Subtitle size/background/on-off come from
 # UWSettings and every subtitle stays up long enough to read.
+# T-UI-03: everything sits on HudLayout's 1920x1080 reference canvas, scaled onto the window; the
+# minimap leaves room for the combat HUD's health bar under it, the objective line and the subtitle
+# band share one bottom-centre stack, and cash / stars / timer / clock one top-right stack.
 class_name WorldHUD
 extends CanvasLayer
 
-const MAP_SIZE := 230.0
+const MAP_SIZE := HudLayout.MAP
 const MAP_RANGE := 150.0        # metres from the centre to the map edge
 var root_control: Control
 var info_root: Control
@@ -172,80 +175,71 @@ func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT
 func _build() -> void:
 	root_control = Control.new()
 	root_control.name = "WorldHUDRoot"
-	root_control.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_control)
+	# T-UI-03: laid out on the 1920x1080 reference canvas (HudLayout), scaled onto the window.
+	HudLayout.fit(root_control)
+	if not get_viewport().size_changed.is_connected(_on_view_resized):
+		get_viewport().size_changed.connect(_on_view_resized)
 	info_root = _layer("Info")
 	map_holder = _layer("MapHolder")
 	info_root.add_child(map_holder)
 	map = Minimap.new()
 	map.name = "Minimap"
 	map.hud = self
-	map.size = Vector2(MAP_SIZE, MAP_SIZE)
-	map.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	map.position = Vector2(24, -MAP_SIZE - 24)
-	map.anchor_top = 1.0
-	map.anchor_bottom = 1.0
-	map.offset_top = -MAP_SIZE - 24
-	map.offset_bottom = -24
-	map.offset_left = 24
-	map.offset_right = 24 + MAP_SIZE
+	# Bottom-left, above the combat HUD's health bar (UW_HUD_SABOTAGE=layout: back on top of it).
+	HudLayout.dock_bottom(map, false, MAP_SIZE, MAP_SIZE,
+		HudLayout.MARGIN if HudLayout.sabotage("layout") else HudLayout.MAP_BOTTOM)
 	map_holder.add_child(map)
+	# Top-right: cash, wanted stars, side-job timer, clock - one stack, so lines never overlap.
+	var top_right := VBoxContainer.new()
+	top_right.name = "TopRight"
+	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_right.add_theme_constant_override("separation", 0)
+	top_right.anchor_left = 1.0
+	top_right.anchor_right = 1.0
+	top_right.offset_left = -HudLayout.MARGIN - 300.0
+	top_right.offset_right = -HudLayout.MARGIN
+	top_right.offset_top = 18.0
+	top_right.offset_bottom = 18.0
+	top_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	info_root.add_child(top_right)
 	cash_label = _label("$0", 30, Color(0.55, 0.95, 0.55), HORIZONTAL_ALIGNMENT_RIGHT)
-	cash_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	cash_label.offset_left = -320
-	cash_label.offset_right = -24
-	cash_label.offset_top = 18
-	info_root.add_child(cash_label)
+	top_right.add_child(cash_label)
 	stars_label = _label("", 30, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_RIGHT)
-	stars_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	stars_label.offset_left = -320
-	stars_label.offset_right = -24
-	stars_label.offset_top = 56
-	info_root.add_child(stars_label)
+	top_right.add_child(stars_label)
+	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
+	top_right.add_child(timer_label)
+	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	top_right.add_child(clock_label)
 	notice_label = _label("", 34, Color(1, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
 	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	notice_label.offset_left = -500
 	notice_label.offset_right = 500
 	notice_label.offset_top = 90
+	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	info_root.add_child(notice_label)
+	# Bottom-centre: the side-job / mission objective above the subtitle band. One stack growing
+	# upward, so a long subtitle pushes the objective up instead of covering it.
+	var bottom := HudLayout.bottom_centre(info_root)
 	objective_label = _label("", 24, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
-	objective_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	objective_label.offset_left = -500
-	objective_label.offset_right = 500
-	objective_label.offset_top = -150
-	objective_label.offset_bottom = -118
-	info_root.add_child(objective_label)
-	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
-	timer_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	timer_label.offset_left = -320
-	timer_label.offset_right = -24
-	timer_label.offset_top = 96
-	info_root.add_child(timer_label)
-	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
-	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	clock_label.offset_left = -320
-	clock_label.offset_right = -24
-	clock_label.offset_top = 128
-	info_root.add_child(clock_label)
-	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
-	area_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	area_label.offset_left = -520
-	area_label.offset_right = -28
-	area_label.offset_top = -70
-	area_label.offset_bottom = -30
-	info_root.add_child(area_label)
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bottom.add_child(objective_label)
 	subtitle_label = _label("", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
-	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	subtitle_label.offset_left = -560
-	subtitle_label.offset_right = 560
-	subtitle_label.offset_top = -100
-	subtitle_label.offset_bottom = -70
-	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_root.add_child(subtitle_label)
+	subtitle_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(subtitle_label)
 	UWSettings.set_subtitle(subtitle_label, "")
+	# Bottom-right: area name under the combat HUD's ammo counter.
+	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	area_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	HudLayout.dock_bottom(area_label, true, HudLayout.RIGHT_W, HudLayout.AREA_H, HudLayout.MARGIN)
+	info_root.add_child(area_label)
 	top_root = _layer("Top")
+
+## T-UI-03: the window changed size - put the canvas back on it.
+func _on_view_resized() -> void:
+	HudLayout.fit(root_control)
 
 func _layer(n: String) -> Control:
 	var c := Control.new()

@@ -156,6 +156,25 @@ static func set_subtitle(l: Label, text: String) -> void:
 		return
 	l.text = text
 	l.visible = text != ""
+	fit_subtitle(l)
+
+## T-UI-03: the dark band hugs its line (text + margins + outline), at most HudLayout.SUB_MAX_W
+## wide; a longer line wraps inside that width. The label sits in a container with
+## SIZE_SHRINK_CENTER, so its minimum width is its width.
+static func fit_subtitle(l: Label) -> void:
+	if l == null or l.text == "":
+		return
+	if HudLayout.sabotage("scale"):
+		l.custom_minimum_size.x = HudLayout.SUB_MAX_W
+		return
+	var font := l.get_theme_font("font")
+	var fs := l.get_theme_font_size("font_size")
+	var w := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else HudLayout.SUB_MAX_W
+	var sb := l.get_theme_stylebox("normal")
+	if sb != null:
+		w += sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
+	w += 2.0 * l.get_theme_constant("outline_size") + 4.0       # outline both sides + rounding slack
+	l.custom_minimum_size.x = minf(ceilf(w), HudLayout.SUB_MAX_W)
 
 ## Size (Small / Medium / Large) and a dark band behind the line (0-100 % opacity).
 static func style_subtitle(l: Label) -> void:
@@ -173,6 +192,7 @@ static func style_subtitle(l: Label) -> void:
 	sb.corner_radius_bottom_left = 4
 	sb.corner_radius_bottom_right = 4
 	l.add_theme_stylebox_override("normal", sb)
+	fit_subtitle(l)          # a new size changes the band's width
 
 # ------------------------------------------------------------------ bindings
 static func _is_pad(e: InputEvent) -> bool:

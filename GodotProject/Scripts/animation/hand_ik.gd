@@ -65,24 +65,18 @@ static func _is_sabotaged() -> bool:
 
 func _process_modification_with_delta(delta: float) -> void:
 	if _is_sabotaged() or ik_mode == "none":
-		_applied_left_valid = false
-		_applied_right_valid = false
+		_invalidate_applied_poses()
 		return
 
 	var sk := get_skeleton()
 	if sk == null:
+		_invalidate_applied_poses()
 		return
 
 	# Cache bone indices on first run.
-	if _left_hand_idx < 0:
-		_left_hand_idx = sk.find_bone("LeftHand")
-		_right_hand_idx = sk.find_bone("RightHand")
-		_left_lower_arm_idx = sk.find_bone("LeftLowerArm")
-		_right_lower_arm_idx = sk.find_bone("RightLowerArm")
-		_left_upper_arm_idx = sk.find_bone("LeftUpperArm")
-		_right_upper_arm_idx = sk.find_bone("RightUpperArm")
-		if _left_hand_idx < 0 or _right_hand_idx < 0:
-			return
+	if not _ensure_bone_indices(sk):
+		_invalidate_applied_poses()
+		return
 
 	match ik_mode:
 		"pistol":
@@ -220,6 +214,7 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 func set_pistol_mode(grip_target: Transform3D) -> void:
 	ik_mode = "pistol"
 	pistol_grip_target = grip_target
+	_invalidate_applied_poses()
 
 ## Sets steering IK mode with wheel target and column axis.
 func set_steering_mode(wheel_target: Transform3D, column_axis: Vector3, angle_deg: float) -> void:
@@ -227,21 +222,50 @@ func set_steering_mode(wheel_target: Transform3D, column_axis: Vector3, angle_de
 	steering_wheel_target = wheel_target
 	steering_column_axis = column_axis
 	steer_angle_deg = angle_deg
+	_invalidate_applied_poses()
 
 ## Clears IK mode (returns to pure animation).
 func clear_ik() -> void:
 	ik_mode = "none"
+	_invalidate_applied_poses()
+
+## Marks the cached IK outputs as unavailable until the next successful modifier run.
+func _invalidate_applied_poses() -> void:
+	_applied_left_valid = false
+	_applied_right_valid = false
+
+## Resolves and caches the hand bone indices. This is also used by validators
+## when the modifier is disabled, so a sabotage yields a finite measured error
+## against the animated hand pose instead of an INF sentinel.
+func _ensure_bone_indices(sk: Skeleton3D) -> bool:
+	if _left_hand_idx < 0:
+		_left_hand_idx = sk.find_bone("LeftHand")
+		_right_hand_idx = sk.find_bone("RightHand")
+		_left_lower_arm_idx = sk.find_bone("LeftLowerArm")
+		_right_lower_arm_idx = sk.find_bone("RightLowerArm")
+		_left_upper_arm_idx = sk.find_bone("LeftUpperArm")
+		_right_upper_arm_idx = sk.find_bone("RightUpperArm")
+	return _left_hand_idx >= 0 and _right_hand_idx >= 0
+
+## Returns the world-space hand poses actually applied by the modifier and their
+## validity flags. A disabled modifier has no valid applied pose, so validators
+## can distinguish a real IK result from the live animation pose.
+func get_applied_hand_poses() -> Dictionary:
+	return {
+		"left_valid": _applied_left_valid,
+		"right_valid": _applied_right_valid,
+		"left": _applied_left_world_pose,
+		"right": _applied_right_world_pose,
+	}
 
 ## Returns current position errors for validation (left, right).
+## If the modifier has no valid applied pose (for example under sabotage), this
+## measures the live animated hand bones against the same targets. The result is
+## therefore a finite position error that proves the hands missed the wheel.
 func get_position_errors() -> Vector2:
 	var sk := get_skeleton()
-	if sk == null or _left_hand_idx < 0 or _right_hand_idx < 0:
-		return Vector2()
-
-	# Prefer the poses this modifier actually applied; fall back to the live skeleton
-	# pose if no IK frame has run yet (e.g. before the first _process_modification).
-	var left_hand_global = _applied_left_world_pose if _applied_left_valid else sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
-	var right_hand_global = _applied_right_world_pose if _applied_right_valid else sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+	if sk == null or not _ensure_bone_indices(sk):
+		return Vector2(INF, INF)
 
 	var left_error = 0.0
 	var right_error = 0.0
@@ -249,7 +273,12 @@ func get_position_errors() -> Vector2:
 	if ik_mode == "pistol":
 		# Match _process_pistol_ik: pistol's right side (+X), down (-Y), forward (+Z)
 		var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.035 + pistol_grip_target.basis.y * -0.02 + pistol_grip_target.basis.z * 0.02
-		left_error = left_hand_global.origin.distance_to(support_pos)
+		# The modifier applies the support hand only. The primary hand follows the
+		# weapon socket and is not an IK output, so it has no measured error.
+		var left_world = _applied_left_world_pose
+		if not _applied_left_valid:
+			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+		left_error = left_world.origin.distance_to(support_pos)
 	elif ik_mode == "steering":
 		var rim_radius = 0.18
 		var rot_basis = Basis(steering_column_axis.normalized(), deg_to_rad(steer_angle_deg))
@@ -257,7 +286,15 @@ func get_position_errors() -> Vector2:
 		var right_local = rot_basis * Vector3(rim_radius, 0.0, 0.0)
 		var left_target_pos = steering_wheel_target.origin + left_local
 		var right_target_pos = steering_wheel_target.origin + right_local
-		left_error = left_hand_global.origin.distance_to(left_target_pos)
-		right_error = right_hand_global.origin.distance_to(right_target_pos)
+		var left_world = _applied_left_world_pose
+		var right_world = _applied_right_world_pose
+		if not _applied_left_valid:
+			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+		if not _applied_right_valid:
+			right_world = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+		left_error = left_world.origin.distance_to(left_target_pos)
+		right_error = right_world.origin.distance_to(right_target_pos)
+	else:
+		return Vector2(INF, INF)
 
 	return Vector2(left_error, right_error)

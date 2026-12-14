@@ -72,6 +72,7 @@ func _process_modification_with_delta(delta: float) -> void:
 
 	var sk := get_skeleton()
 	if sk == null:
+		_applied_valid = false
 		return
 
 	# Cache bone indices on first run.
@@ -79,6 +80,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_left_foot_idx = sk.find_bone("LeftFoot")
 		_right_foot_idx = sk.find_bone("RightFoot")
 		if _left_foot_idx < 0 or _right_foot_idx < 0:
+			_applied_valid = false
 			return
 
 	# Get animated foot positions in world space (Y-up).

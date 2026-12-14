@@ -55,7 +55,10 @@ Alle Bilder: Forward Plus auf lavapipe (CPU), **keine GPU**.
   - Milchiger Nebel über allem.
   - Weiße Gehwege.
   - **Mittelmeer-Pinien**, die es in Brooklyn nicht gibt.
-  - **Leere Straßen** ohne Autos und ohne Fußgänger.
+  - Leere Straßen ohne Autos und ohne Fußgänger. **Stimmte im Kern. Meine erste Korrektur („nur ein Aufnahmefehler“) war falsch:**
+    - Die Systeme laufen: 10 Autos und 18 Fußgänger um Jason, wie in LA. Das prüft `test_world_ny` (mit Gegenprobe).
+    - Im Bild waren davon aber kaum welche: gemessen im Schnitt 0,0 Autos und 1,9 Fußgänger je Straßenblick. Sie verteilten sich gleichmäßig auf rund 4 km Straße um Jason, die Kamera sieht davon etwa 150 m.
+    - Behoben mit T-OW-11 (Leben dort, wo die Kamera hinschaut), siehe Punkt 9 und `renders_gpu/T-OW-11/`.
   - Flache Kastendächer.
   - Die Minikarte ist ein Platzhalter.
 
@@ -110,7 +113,7 @@ Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test
 - **Einordnung:** 2.400–2.900 Draw Calls in einer Straßenszene sind für Forward Plus auf einer Mittelklasse-GPU vermutlich machbar. Es ist aber viel für so wenig sichtbaren Inhalt. Zusammenfassen von Straßenmöbeln und Fassaden (C12) bringt hier am meisten.
 
 ## 7. Fehlerliste nach Priorität
-Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12.), 18 und 19 nach dem team-1-Merge vom 14.12. Sie stehen deshalb am Ende.
+Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12.), 18 und 19 nach dem team-1-Merge vom 14.12., 20 beim Dunst-Vergleich (T-LOOK-04). Sie stehen deshalb am Ende.
 
 | # | Prio | Fehler | Beweis | Zuständig |
 |---|---|---|---|---|
@@ -119,10 +122,10 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12
 | 3 | P1 | M01: Straße auf leerer brauner Ebene, rosa Kasten, Garage grauer Kasten | M01 01, 05, 06 | **L9** (Level/Kit) |
 | 4 | P1 | Gehwege wirken wie Schnee (LA, M01, NY). **Ursache gemessen:** Die Fassaden-Texturen sind 2–15× zu dunkel (Stuck linear 0,07–0,09 statt 0,35–0,60; Kalkstein 0,03 statt 0,4). Die Belichtung gleicht das aus, und alles andere läuft in die Sättigung | LA 01: Wände 28–44, Gehweg 133–161; Texturmessung | **L9** `kit.py` (`REQ_L9_FACADE_ALBEDO.md`), danach Belichtung **Claude Code C12** |
 | 5 | P2 | Nasse Straße glitzert golden: **teilweise behoben** (T-LOOK-03, Vorher/Nachher `renders_gpu/T-LOOK-03/`). Im Spielbild 05 ist der Funkelanteil auf der Fahrbahn um 45 % und auf dem Gehweg um 29 % gesunken (Pixel mehr als 30 Stufen über ihrer Umgebung). Unten links bleibt goldener Staub sichtbar. Offen: Regen kaum sichtbar, Zebrastreifen nachts zu hell | LA 05, Fahrvideo | **Claude Code C12** (Wetter/Look) |
-| 6 | P2 | Dunst/Nebel zu stark (LA orange, NY milchig) | LA 06, NY | **Claude Code C12/C8** |
+| 6 | P2 | Dunst/Nebel zu stark (LA orange, NY milchig). **Vorschlag umgesetzt (T-LOOK-04):** LA-Abendlicht Nebeldichte 0,0028 → 0,0012 (Sichtweite 1,4 → 3,3 km), Nebelfarbe entsättigt; NY 0,0040 → 0,0018 (1,0 → 2,2 km). Geprüft mit `test_look_haze` am laufenden Spiel (mit Gegenprobe). **Look-Abnahme durch Bärbel offen.** Offen: Der Himmel am Horizont bleibt abends rosa-orange; NY bleibt blass (Belichtung, Punkt 4) | LA 06, NY; `renders_gpu/T-LOOK-04/haze_before_after_fwdplus_lavapipe.jpg` | **Claude Code C12**, Vorschlag fertig |
 | 7 | P2 | Grafikspeicher 1,6 GB (Wert auf GPU prüfen) | Abschnitt 6 | **Claude Code C12** |
 | 8 | P2 | Jason: Jacke wie Teppich, Haarstreifen, schwarzer Kragenblock | Bild 02 | **L12** (`REQ_L12_JASON_SHADING.md`) |
-| 9 | P2 | NY: keine Autos und Fußgänger, Pinien statt Straßenbäume | NY-Bilder | **Claude Code C6/C8/C12** |
+| 9 | P2 | NY: kaum Autos und Fußgänger im Bild, Pinien statt Straßenbäume. **Leben im Bild behoben (T-OW-11, 14.12.):** Die Systeme liefen (10 Autos, 18 Fußgänger um Jason), verteilten sich aber gleichmäßig. Im Bild waren im Schnitt 0,0–0,6 Autos und 1,2–2,0 Fußgänger (gemessen, LA und NY gleich). Dazu stand Jason bei den Aufnahmen auf der Fahrspur und hielt genau die Autos auf, die ins Bild gefahren wären. Jetzt entstehen Autos und Fußgänger bevorzugt dort, wohin die Kamera schaut, nah nur da, wo es niemand sieht. Insgesamt sind es gleich viele. Gemessen 3,4–6,8 Autos und 3,7–8,7 Fußgänger im Bild, nichts taucht im Bild auf. Geprüft mit `test_street_life` (2 Gegenproben). Meine erste Korrektur („nur ein Aufnahmefehler“) war falsch. **Offen:** In Brooklyn stehen `SM_Veg_OakTree_01` (kalifornische Eiche mit schiefem Stamm), keine typischen Straßenbäume | NY-Bilder; `renders_gpu/T-OW-11/street_life_before_after_fwdplus_lavapipe.jpg` | Leben im Bild: **Claude Code C6**, erledigt. Baum: **Claude Code C12** (neues Asset) + **L9** (Auswahl in `build_world_la.gd`) |
 | 10 | P2 | Minikarte ist Platzhalter-Raster. **Behoben (T-UI-04):** Die Karte zeigt jetzt Straßen, Gehwege, Bezirke und alle Gebäude-Grundrisse (LA 562, NY 801). Sie dreht mit der Kamera (in den Optionen auf „genordet“ umstellbar), hat eine N-Marke und öffnet sich im schnellen Auto von 150 auf 240 m. Geprüft mit `test_minimap` (mit Sabotage), Bilder `renders_gpu/T-UI-04/` (lavapipe) | alle Spielbilder | **Claude Code C9**, erledigt |
 | 11 | P3 | Effekte: kleine Einschläge, Dampf/Rauch als Bälle, Mündungsfeuer bei Tag weiß | T-FX-02-Bilder | **Claude Code C3** |
 | 12 | P3 | Glanzfleck Windschutzscheibe; leeres Schild; Figur evtl. im Auto am Hinterrad | M01 02/03/07 | C5 (Glas), L9 (Schild), in Bewegung auf GPU prüfen |
@@ -133,9 +136,10 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12
 | 17 | P1 | Lenkrad-Punkt `SOCKET_SteeringWheel` lag 35 cm **hinter** dem Fahrersitz und mittig im Auto. Seit team-1 die Hand-Führung eingeschaltet hat, zog sie Jasons Hände nach hinten. Der Test `test_vehicle` schlug fehl, die Abnahme (RUN_ALL) war rot. **Im Generator behoben (T-VEH-06):** Der Punkt sitzt jetzt auf der Lenkradmitte, und der Test ist wieder grün. **Offen:** Die Hand-Führung legt die Hände über Kreuz ans Lenkrad, die linke Hand liegt rechts | `test_vehicle`, Messung in `REQ_L11_STEERING_HANDS.md` | Punkt: **Claude Code C5** (erledigt); Hände: **L11/L13** (`REQ_L11_STEERING_HANDS.md`) |
 | 18 | **P0** | **Jason ist weiß mit schwarzen Flecken, weiße Splitter um den Kopf.** Kam mit dem team-1-Merge vom 14.12. (`SK_Jason.glb` aus `348af03`, L12). **Ursache gemessen:** Die neuen LOD1/LOD2-Meshes haben weder UVs noch Material und werden ab 0 m gezeichnet. Das volle Modell hat keine Sichtweite, also liegen zwei Modelle übereinander. Die Gate-Tests fangen das nicht. Neues Prüfwerkzeug `Tests/tools/audit_lods.gd`: 1 von 22 Figuren betroffen | `renders_gpu/T-UI-04/jason_lod_bug_fwdplus_lavapipe.jpg` | **L12** (`REQ_L12_JASON_LOD.md`) |
 | 19 | **P0** | **Gesamt-Gate (RUN_ALL) rot** in `test_world_collision`: 13 LA-Bauteile haben schlechtere Kollision als die Basislinie. Am stärksten Hangar (Durchlauf 0 → 79), Markise (unsichtbare Wand 0 → 434) und Ausleger-Schild (0 → 246). Die Summen sind besser geworden. Gegenprobe: Mit dem Bausatz von vor dem team-1-Merge ist der Test grün. Bisher war das verdeckt, weil das Gate vorher bei `test_vehicle` abbrach (Punkt 17) | `REQ_L9_KIT_COLLISION.md` (Tabelle je Bauteil) | **L9** |
+| 20 | P3 | Ladenschild „VEGA LIQUOR & DELI“ an der LA-Straße ist spiegelverkehrt („ILED & ROUQIL AGEV“) | `renders_gpu/T-LOOK-04/haze_before_after_fwdplus_lavapipe.jpg`, zweite Zeile links | **L9** (Gebäude, `buildings.py`) |
 
 ## 8. Empfehlung
 1. **Bärbel, bitte einmal auf einem PC mit Grafikkarte den Benchmark laufen lassen.** Die JSON-Datei schickst du an mich oder legst sie unter `Docs/Reports/renders_gpu/bench/` ab. Erst dann haben wir echte FPS-Werte.
    - Alternative: Remote Control einschalten, dann kann ich selbst auf deinem PC messen.
-2. Die Punkte, die bei mir liegen (5–7, 9, 15, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern. 14 und 17 sind erledigt (T-VEH-06), 16 ist erledigt (T-UI-03), 10 ist erledigt (T-UI-04).
+2. Die Punkte, die bei mir liegen (5, 7, 15, Belichtung nach 4, Baum aus 9), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern. Erledigt: 14 und 17 (T-VEH-06), 16 (T-UI-03), 10 (T-UI-04), 9 Leben im Bild (T-OW-11). 6 ist als Vorschlag fertig (T-LOOK-04) und wartet auf Bärbels Look-Abnahme.
 3. **L9, L11, L12, L13** bekommen ihre Punkte über die REQ-Dateien und die Regie. **Dringend (P0): 18 (L12, Jason-LODs) und 19 (L9, Kollision, Gesamt-Gate rot).**

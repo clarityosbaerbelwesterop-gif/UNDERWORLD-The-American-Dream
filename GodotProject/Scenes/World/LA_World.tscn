@@ -30,12 +30,12 @@ size = Vector3(2800, 2, 2800)
 [sub_resource type="PlaneMesh" id="PlaneMesh_aku7j"]
 size = Vector2(2800, 2800)
 
-[node name="LA_World" type="Node3D" unique_id=1072979140]
+[node name="LA_World" type="Node3D" unique_id=1440022317]
 script = ExtResource("1_h8cqb")
 
-[node name="Lighting" type="Node3D" parent="." unique_id=819868431]
+[node name="Lighting" type="Node3D" parent="." unique_id=1298840283]
 
-[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=327064270]
+[node name="Sun" type="DirectionalLight3D" parent="Lighting" unique_id=1127216225]
 transform = Transform3D(-0.34202006, 0.290381, -0.89370084, 0, 0.95105654, 0.309017, 0.9396927, 0.10569002, -0.32528043, 0, 0, 0)
 light_color = Color(1, 0.8, 0.58, 1)
 light_energy = 1.6
@@ -45,29 +45,29 @@ shadow_normal_bias = 1.0
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 150.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=1826799732]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting" unique_id=1575782658]
 environment = ExtResource("2_uxvw8")
 script = ExtResource("3_bskj3")
 
-[node name="Outskirts" type="StaticBody3D" parent="." unique_id=1103879966]
+[node name="Outskirts" type="StaticBody3D" parent="." unique_id=1496180217]
 
-[node name="@CollisionShape3D@4297" type="CollisionShape3D" parent="Outskirts" unique_id=680760544]
+[node name="@CollisionShape3D@4297" type="CollisionShape3D" parent="Outskirts" unique_id=144422985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, -200)
 shape = SubResource("BoxShape3D_1p4dk")
 
-[node name="OutskirtsGround" type="MeshInstance3D" parent="Outskirts" unique_id=1022451337]
+[node name="OutskirtsGround" type="MeshInstance3D" parent="Outskirts" unique_id=1183955624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -200)
 material_override = ExtResource("4_lx8ho")
 mesh = SubResource("PlaneMesh_aku7j")
 
-[node name="WorldStreamer" type="Node3D" parent="." unique_id=883042705]
+[node name="WorldStreamer" type="Node3D" parent="." unique_id=394232436]
 script = ExtResource("5_44ugn")
 
-[node name="Hills_SanArdo" type="Node3D" parent="." unique_id=51807926]
+[node name="Hills_SanArdo" type="Node3D" parent="." unique_id=551748328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -26, -561)
 script = ExtResource("6_u67wr")
 
-[node name="TR_LA_SanArdo" type="Node3D" parent="Hills_SanArdo" unique_id=1435131625 instance=ExtResource("7_v81nl")]
+[node name="TR_LA_SanArdo" type="Node3D" parent="Hills_SanArdo" unique_id=1190603484 instance=ExtResource("7_v81nl")]
 metadata/uw_post_import = {
 "lod_nodes": 3,
 "loops_set": 0,
@@ -77,51 +77,51 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1579902202 groups=["player"] instance=ExtResource("8_0yydb")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1922832594 groups=["player"] instance=ExtResource("8_0yydb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 0.2, 18)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("9_i7edn")
 
-[node name="PlayerCar" type="VehicleBody3D" parent="." unique_id=1285992924 instance=ExtResource("10_pusnr")]
+[node name="PlayerCar" type="VehicleBody3D" parent="." unique_id=853023714 instance=ExtResource("10_pusnr")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -80, 0.05, 24)
 collision_layer = 8
 collision_mask = 15
 script = ExtResource("11_1tgp3")
 data = ExtResource("12_j6op0")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=114383663]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=87103615]
 script = ExtResource("13_681wf")
 metadata/uw_runtime_children = true
 
-[node name="Traffic" type="Node" parent="." unique_id=2005025378]
+[node name="Traffic" type="Node" parent="." unique_id=1056591609]
 script = ExtResource("14_m42jn")
 
-[node name="Pedestrians" type="Node" parent="." unique_id=1943012464]
+[node name="Pedestrians" type="Node" parent="." unique_id=4754199]
 script = ExtResource("15_3djx4")
 
-[node name="Wanted" type="Node" parent="." unique_id=1826369390]
+[node name="Wanted" type="Node" parent="." unique_id=1942785703]
 script = ExtResource("16_c7jv1")
 
-[node name="SideJobs" type="Node" parent="." unique_id=2069401901]
+[node name="SideJobs" type="Node" parent="." unique_id=1938054363]
 script = ExtResource("17_aagjb")
 
-[node name="Barks" type="Node" parent="." unique_id=428035455]
+[node name="Barks" type="Node" parent="." unique_id=799723226]
 script = ExtResource("18_3q238")
 
-[node name="Story" type="Node" parent="." unique_id=72159964]
+[node name="Story" type="Node" parent="." unique_id=813853163]
 script = ExtResource("19_gkmrw")
 
-[node name="TimeOfDay" type="Node" parent="." unique_id=1147901782]
+[node name="TimeOfDay" type="Node" parent="." unique_id=1573269518]
 script = ExtResource("20_575cj")
 
-[node name="Weather" type="Node" parent="." unique_id=580931706]
+[node name="Weather" type="Node" parent="." unique_id=464713163]
 script = ExtResource("21_ovbgx")
 
-[node name="WorldHUD" type="CanvasLayer" parent="." unique_id=821156738]
+[node name="WorldHUD" type="CanvasLayer" parent="." unique_id=834298666]
 script = ExtResource("22_7mfmk")
 metadata/uw_runtime_children = true
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1884263531]
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1195205320]
 script = ExtResource("23_30wqq")
 metadata/uw_runtime_children = true

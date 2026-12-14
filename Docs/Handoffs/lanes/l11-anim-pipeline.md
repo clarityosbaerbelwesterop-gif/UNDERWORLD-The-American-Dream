@@ -673,6 +673,14 @@ neue Information.
 
 **Geänderte Dateien (diese Zustellung):** nur dieser Handoff.
 
+**Zustellweg an die Regie (Harness-Hinweis):** `coordinate_bots` wurde in diesem Turn dreimal mit
+„Room handoff depth limit reached" abgelehnt – einmal mit Thread `4c303a25-c29f-48bb-9468-5fb5a0e1efe0`,
+einmal ohne Thread-Parameter (Standing-Thread) und einmal mit gekürztem Text. `post_to_thread` in denselben
+Thread wurde mit „That thread is waiting on this one" abgelehnt. Der Thread `4c303a25` **wartet auf diesen
+Thread**, d.h. die Statusmeldung wird als Reply dieses Turns zugestellt und ist die One-Way-Notice für die
+Regie. Für Folgerunden: keinen weiteren Handoff auf `4c303a25` versuchen, solange der Thread im Wartezustand
+ist – stattdessen den Status im Reply mitteilen.
+
 **Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
 Commit siehe git log. Lane-Beitrag vs team-1 `43a8ab9`: nur dieser Handoff, Merge konfliktfrei. Alle 6 Tests
 PASS, Sabotage FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)

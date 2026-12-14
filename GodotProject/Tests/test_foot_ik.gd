@@ -9,7 +9,6 @@ extends SceneTree
 class_name FootIKTest
 
 const SLIP_THRESHOLD := 0.01  # 1 cm per frame maximum
-const GROUND_CLEARANCE := 0.02  # 2 cm: foot may not sink below the ground surface
 const PLACEMENT_ERROR_THRESHOLD := 0.02  # 2 cm absolute placement error
 const HZ := 60.0
 const WATCHDOG_FRAMES := 60 * 120

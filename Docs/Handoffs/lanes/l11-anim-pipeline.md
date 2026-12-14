@@ -1,10 +1,10 @@
 # Lane L11 Handoff – T-ANIM-01 Teil 2: Animations-Pipeline (Hand-/Foot-IK, Carry-Clips, Fußrutsch-Validator, Ein-/Aussteigen, set_seated)
 
-**Datum:** 2026-12-13 (Europe/Berlin)  
-**Branch:** `agents/lane-11-anim-pipeline`  
-**Worktree:** `/opt/uw/lanes/l11`  
-**HEAD:** siehe git log (neueste: Runde-15-Re-Verifikation, Abschnitt unten)  
-**Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
+**Datum:** 2026-12-14 (Europe/Berlin)
+**Branch:** `agents/lane-11-anim-pipeline`
+**Worktree:** `/opt/uw/lanes/l11`
+**HEAD:** siehe git log (neueste: T-ANIM-01 Sabotage-Nachweis Foot-/Hand-IK, Abschnitt unten)
+**Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)
 **Runde:** 15 (ältere Handoff-Stände: Runde 13, Runde 12, Runde 11, Runde 10, Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
 
 ---
@@ -685,3 +685,59 @@ ist – stattdessen den Status im Reply mitteilen.
 Commit siehe git log. Lane-Beitrag vs team-1 `43a8ab9`: nur dieser Handoff, Merge konfliktfrei. Alle 6 Tests
 PASS, Sabotage FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
 blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## T-ANIM-01 Sabotage-Nachweis – Foot-/Hand-IK (2026-12-14, 05:03–05:22 CET)
+
+**Änderungen:** `FootIK.get_applied_foot_positions()` liefert die tatsächlich gesetzten Weltpositionen als
+`{left, right, valid}`. Bei `UW_FOOT_IK_SABOTAGE=1`, fehlendem Skeleton oder fehlenden Fußknochen wird
+`valid=false`; der Test `test_foot_ik.gd` prüft damit die vom Modifier angewandte Pose statt einer
+reanimierten Godot-Pose. Der Test misst auf ebener Fläche, 90-cm-Stufe und 10-cm-Bordstein jeweils den
+Platzierungsfehler (< 2 cm). `HandIK` verwirft seine zwischengespeicherten Pose beim Moduswechsel, bei
+`none` und unter Sabotage; `get_position_errors()` liefert dann reale Fehler statt eines Rückfalls auf die
+reanimierte Pose. Für das Lenkrad sucht `CharacterVisual` den owning `Vehicle` über die Seat-Socket-Ancestors.
+
+**Geänderte Dateien:**
+- `GodotProject/Scripts/animation/foot_ik.gd`
+- `GodotProject/Scripts/animation/hand_ik.gd`
+- `GodotProject/Scripts/player/character_visual.gd`
+- `GodotProject/Tests/test_foot_ik.gd`
+- `GodotProject/Tests/test_hand_ik.gd`
+- `Docs/Handoffs/lanes/l11-anim-pipeline.md`
+
+**Frischer Import:** `/opt/uw/tools/bin/godot --headless --import --path GodotProject` → rc=0;
+Log `/tmp/l11_ikfix_20261214/final5/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+
+**Normal-Matrix** (`--fixed-fps 60`, je eigener `UW_SAVE_DIR`; Logs unter
+`/tmp/l11_ikfix_20261214/final5/normal/<test>/test.log`):
+
+| Test | rc | PASS | FAIL | Ergebnis |
+|------|----|------|------|----------|
+| `test_foot_ik` | 0 | 15 | 0 | PASS |
+| `test_hand_ik` | 0 | 19 | 0 | PASS |
+| `test_foot_slip` | 0 | 4 | 0 | PASS |
+| `test_carry_clips` | 0 | 6 | 0 | PASS |
+| `test_enter_exit` | 0 | 36 | 0 | PASS |
+| `test_sit_clips` | 0 | 30 | 0 | PASS |
+
+**Sabotage-Matrix** (Logs unter `/tmp/l11_ikfix_20261214/final5/sabotage/<test>/test.log`):
+
+| Modus | Test | rc | PASS | FAIL | Ergebnis |
+|------|------|----|------|------|----------|
+| `UW_FOOT_IK_SABOTAGE=1` | `test_foot_ik` | 1 | 9 | 6 | FAIL (6) |
+| `UW_HAND_IK_SABOTAGE=1` | `test_hand_ik` | 1 | 5 | 14 | FAIL (14) |
+| `UW_FOOT_SLIP_SABOTAGE=1` | `test_foot_slip` | 1 | 2 | 2 | FAIL (2) |
+| `UW_ANIM_SABOTAGE=carry` | `test_carry_clips` | 1 | 3 | 3 | FAIL (3) |
+| `UW_ANIM_SABOTAGE=1` | `test_enter_exit` | 1 | 34 | 2 | FAIL (2) |
+| `UW_ANIM_SABOTAGE=noshared` | `test_sit_clips` | 1 | 17 | 13 | FAIL (13) |
+
+Zusammenfassung: `/tmp/l11_ikfix_20261214/final5/summary.tsv`. In allen 12 Logs: 0 `ERROR:` und
+0 `SCRIPT ERROR:`. Der Foot-IK-Sabotage-Pfad scheitert an `valid=false` und an den echten Stufen-/Bordstein-
+Platzierungsmessungen; kein Parse- oder Engine-Fehler. Der 1-cm-Fußrutsch-Grenzwert blieb unverändert.
+
+**Commit-Status:** gezielter `[T-ANIM-01]`-Commit folgt nach diesem Handoff-Update; kein Push, Merge, Rebase,
+Reset oder Force-Push in dieser Runde.
+
+**Abschluss-Status:** READY FOR REVIEW. Die 12 Matrixläufe gehören zum exakt getesteten Arbeitsbaum vor diesem
+Commit; der finale Commit enthält die sechs oben gelisteten L11-Dateien.

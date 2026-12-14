@@ -553,54 +553,24 @@ def build_garment_material(ob, cache_dir, asset_prefix, part_name, mat_spec, bak
     rough_scale = float(mat_spec.get("roughness_scale", 1.0))
     metallic = float(mat_spec.get("metallic", 0.0))
 
-    maps = find_polyhaven_maps(cache_dir, ph_id) if ph_id else {}
-    if "diff" in maps:
-        raw_d = load_image_np(maps["diff"], None, non_color=False)[:, :, :3]
-        diff = tile_array(raw_d, tile_uv, tile_uv, tex_size)
-    else:
-        # No CC0 Poly Haven set on disk -> generate a seamless weave/grain for this family.
-        gen_sz = min(tex_size, 512)
-        diff_g, nrm_g, rough_g, ao_g = PROC.fabric_maps(str(ph_id), gen_sz, seed=zlib.crc32(str(ph_id).encode()) % 10007)
-        if gen_sz != tex_size:
-            gi = np.linspace(0, gen_sz - 1, tex_size).astype(np.int32)
-            diff = diff_g[np.ix_(gi, gi)]
-        else:
-            diff = diff_g
-        maps = dict(maps)
-        maps["_proc"] = (nrm_g, rough_g, ao_g, gen_sz)
-
-    if "nor" in maps:
-        raw_n = load_image_np(maps["nor"], None, non_color=True)[:, :, :3]
-        micro_n = tile_array(raw_n, tile_uv, tile_uv, tex_size)
-    elif "_proc" in maps:
-        nrm_g = maps["_proc"][0]
-        gi = np.linspace(0, nrm_g.shape[0] - 1, tex_size).astype(np.int32)
+    # T-LOOK-OWN-TEXTURES (L12): Jasons Kleidung nutzt ausschliesslich eigene generierte
+    # Muster (weave / leather grain / denim twill / stipple aus PROC.fabric_maps, 512-1K tiles),
+    # niemals Poly-Haven-Micro-Texturen – auch nicht, wenn diese im Cache liegen. ph_id ist
+    # der Key in PROC.FABRIC_PRESETS, kein Poly-Haven-Asset mehr.
+    diff_g, nrm_g, rough_g, ao_g = PROC.fabric_maps(str(ph_id), min(tex_size, 512),
+                                                    seed=zlib.crc32(str(ph_id).encode()) % 10007)
+    gen_sz = diff_g.shape[0]
+    if gen_sz != tex_size:
+        gi = np.linspace(0, gen_sz - 1, tex_size).astype(np.int32)
+        diff = diff_g[np.ix_(gi, gi)]
         micro_n = nrm_g[np.ix_(gi, gi)]
+        rough = rough_g[np.ix_(gi, gi)]
+        ao = ao_g[np.ix_(gi, gi)]
     else:
-        micro_n = np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-
-    if "_proc" in maps and "rough" not in maps and "arm" not in maps:
-        r_g = maps["_proc"][1]
-        gi = np.linspace(0, r_g.shape[0] - 1, tex_size).astype(np.int32)
-        rough = r_g[np.ix_(gi, gi)]
-    elif "rough" in maps:
-        raw_r = load_image_np(maps["rough"], None, non_color=True)[:, :, 0:1]
-        rough = tile_array(raw_r, tile_uv, tile_uv, tex_size)[:, :, 0]
-    elif "arm" in maps:
-        raw_a = load_image_np(maps["arm"], None, non_color=True)[:, :, 1:2]
-        rough = tile_array(raw_a, tile_uv, tile_uv, tex_size)[:, :, 0]
-    else:
-        rough = np.full((tex_size, tex_size), 0.72, dtype=np.float32)
-
-    if "ao" in maps:
-        raw_ao = load_image_np(maps["ao"], None, non_color=True)[:, :, 0:1]
-        ao = tile_array(raw_ao, tile_uv, tile_uv, tex_size)[:, :, 0]
-    elif "_proc" in maps:
-        a_g = maps["_proc"][2]
-        gi = np.linspace(0, a_g.shape[0] - 1, tex_size).astype(np.int32)
-        ao = a_g[np.ix_(gi, gi)]
-    else:
-        ao = np.ones((tex_size, tex_size), dtype=np.float32)
+        diff = diff_g
+        micro_n = nrm_g
+        rough = rough_g
+        ao = ao_g
 
     # Normalize & color-grade base diffuse accurately so dark source textures don't crush to black!
     desat = float(mat_spec.get("desaturate", 0.0))

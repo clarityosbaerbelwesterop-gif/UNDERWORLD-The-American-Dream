@@ -1356,6 +1356,56 @@ bei der Regie. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-T
 
 ---
 
+## Runde 3 (neuer Thread, 2026-12-14, ~18:05 Europe/Berlin) – Re-Verifikation gegen HEAD `e4849ee`, Lane aus L11-Sicht merge-ready
+
+**Auslöser:** Runden-Template „Lane l11, Runde 3" (neuer Thread; Lane-Stand zuletzt Runde 2 neuer Thread).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `e4849ee`
+(`[T-ANIM-01] Runde 2 (neuer Thread): Re-Verifikation am HEAD 98fffda ...`);
+`origin/agents/lane-11-anim-pipeline` stand bei `98fffda` (Autosave pusht `e4849ee` mit nächstem Zyklus).
+Code-Stand unverändert `772b654`. `origin/agents/team-1` unverändert bei `f50eb80` (autosave 13:54).
+Datenträger 45 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen HEAD `e4849ee`, Logs unter `/tmp/l11_r3_2962182/logs/`):**
+- `godot --headless --import --path GodotProject` → rc=0, 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `Tools/underworld_pipeline/characters/animations.py`,
+  `Tools/underworld_pipeline/validate.py`, `Tools/underworld_pipeline/characters/build_shared_anims.py`: OK.
+- Alle 6 L11-Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60 --path GodotProject
+  --script res://Tests/<t>.gd` (je eigener `UW_SAVE_DIR`, Godot-rc direkt erfasst):
+  `test_hand_ik` rc=0 (41 PASS), `test_foot_ik` rc=0 (15), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) –
+  alle `RESULT: PASS`, **132 Checks, 0 FAIL, 0 Engine/Script-Errors**.
+- Sabotage-Negativkontrollen (je eigener `UW_SAVE_DIR`): `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip`
+  rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`;
+  `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`. Keine Script-Errors.
+  Stable-Build ignoriert Sabotage-Flags per Design; isolierter Nachweis mit endlichen Hand-Fehlern
+  (49,5–65,0 cm bei ±90°) gegen exakten Commit `772b654` siehe Runde 20 (detached Worktree).
+- Lane-Beitrag seit Merge-Base `772b654`: `git diff --quiet 772b654 HEAD -- GodotProject Tools` **leer** –
+  `git diff --name-only 772b654 HEAD` nennt nur diesen Handoff.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD` → rc=1, **einziger Konflikt in
+  `Docs/Handoffs/lanes/l11-anim-pipeline.md`** (Append/Append: team-1-Autosave `f50eb80` hängte ebenfalls
+  einen Abschnitt an; beide behalten). Alle Code-/Test-/Tool-Pfade auto-mergen konfliktfrei.
+
+**Gesamt-Gate:** nicht erneut gestartet (Lane-Regel: höchstens einmal pro Task am Ende; letzte belegte
+Läufe Runde 27/28: `RUN_ALL: FAIL (asset import)` Stage 5 an vier L9-LA-Kit-Assets, pre-existing,
+L11-Diff für diese Pfade leer).
+
+**Delegation:** unabhängige Verifikation an Jason-Anim (L13, verbraucht die L11-IK-API) für HEAD `e4849ee`
+per coordinate_bots angefragt (siehe Brief dieser Runde); letzter gültiger L13-Stand Runde 27
+(Assignment `24b3eca8`: 132/132 PASS, „MERGE-READY"), Code-Stand seither unverändert.
+
+**Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 3, neuer Thread):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch
+`agents/lane-11-anim-pipeline`, HEAD nach diesem Commit; alle 6 L11-Tests PASS (132 Checks, je rc=0),
+alle 3 Sabotagepfade FAIL wie gefordert (rc=1), Import + py_compile OK, Merge gegen team-1 `f50eb80`
+konfliktfrei außer Handoff-Dokument (Append/Append, trivial auflösbar). Gesamt-Gate bleibt durch
+pre-existing L9-LA-Kit-Blocker (Stage 5) sowie team-1-seitig rote `test_world_collision`/`test_vehicle`
+nicht grün – nicht durch L11 verursacht; Merge-Durchführung liegt bei der Regie. Offen: Render-Videos
+(Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.
+
+---
+
 ## Runde 2, erneute Zustellung an Regie-Thread (2026-12-14, ~18:00 Europe/Berlin) – eigene Re-Verifikation gegen HEAD `e4849ee`
 
 **Auslöser:** Runden-Template „Lane l11, Runde 2" (neuer Thread; Lane-Stand zuletzt Runde 2 neuer Thread

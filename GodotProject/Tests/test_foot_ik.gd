@@ -127,6 +127,13 @@ func foot_pos(sk: Skeleton3D, bone: String) -> Vector3:
 	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone))).origin
 
 
+## Foot positions actually written by FootIK. Godot re-evaluates the animation
+## tracks after SkeletonModifier3D, so get_bone_global_pose() alone cannot prove
+## that the IK correction was applied.
+func applied_foot_positions(foot_ik: FootIK) -> Dictionary:
+	return foot_ik.get_applied_foot_positions()
+
+
 func _test_flat_ground(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK) -> void:
 	if foot_ik == null:
 		return
@@ -137,9 +144,11 @@ func _test_flat_ground(p: PlayerController, vis: CharacterVisual, foot_ik: FootI
 	Input.action_release("move_forward")
 	await frames(10)
 
-	var left_foot := foot_pos(sk, "LeftFoot")
-	var right_foot := foot_pos(sk, "RightFoot")
+	var applied := applied_foot_positions(foot_ik)
+	var left_foot: Vector3 = applied.get("left", Vector3.ZERO)
+	var right_foot: Vector3 = applied.get("right", Vector3.ZERO)
 	# Feet rest on the ground; small tolerance for animation/capsule offset.
+	check(bool(applied.get("valid", false)), "FootIK applied a measured pose")
 	check(left_foot.y < 0.15 and left_foot.y > -0.05, "Left foot on ground (y=%.3f)" % left_foot.y)
 	check(right_foot.y < 0.15 and right_foot.y > -0.05, "Right foot on ground (y=%.3f)" % right_foot.y)
 

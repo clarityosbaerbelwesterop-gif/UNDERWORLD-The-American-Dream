@@ -110,7 +110,7 @@ Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test
 - **Einordnung:** 2.400–2.900 Draw Calls in einer Straßenszene sind für Forward Plus auf einer Mittelklasse-GPU vermutlich machbar. Es ist aber viel für so wenig sichtbaren Inhalt. Zusammenfassen von Straßenmöbeln und Fassaden (C12) bringt hier am meisten.
 
 ## 7. Fehlerliste nach Priorität
-Die Punkte 14–16 kamen im dritten Durchgang dazu und stehen deshalb am Ende.
+Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12.). Sie stehen deshalb am Ende.
 
 | # | Prio | Fehler | Beweis | Zuständig |
 |---|---|---|---|---|
@@ -127,12 +127,13 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu und stehen deshalb am Ende.
 | 11 | P3 | Effekte: kleine Einschläge, Dampf/Rauch als Bälle, Mündungsfeuer bei Tag weiß | T-FX-02-Bilder | **Claude Code C3** |
 | 12 | P3 | Glanzfleck Windschutzscheibe; leeres Schild; Figur evtl. im Auto am Hinterrad | M01 02/03/07 | C5 (Glas), L9 (Schild), in Bewegung auf GPU prüfen |
 | 13 | P3 | Fassaden ohne Tiefe, Stadt aus der Luft wie ein Raster | LA 01, 06 | **L9** (Kit), C12 (Vegetation) |
-| 14 | P2 | Taxi `VH_Taxi_NY_01`: Dachsäulen stehen aus der Karosserie (A-Säule über der Haube, C-Säule über dem Kofferraum), Scheiben fast unsichtbar | Bild 04 | **Claude Code C5** (Fahrzeuge), Generator `Tools/underworld_pipeline/vehicles/` |
+| 14 | P2 | Taxi `VH_Taxi_NY_01`: Dachsäulen stehen aus der Karosserie (A-Säule über der Haube, C-Säule über dem Kofferraum), Scheiben fast unsichtbar. **Im Generator behoben (T-VEH-06), für alle 6 Straßenautos:** Die Säulen liegen jetzt flach auf der Scheibe, die Seitenscheibe sitzt auf der Tür, die Scheiben sind getönt (Deckkraft 0,5). Getestet mit `test_vehicle_greenhouse` (mit Sabotage). Bilder: `renders_gpu/T-VEH-06/` (lavapipe, kein GPU). Die Autos bleiben Rohbau-Qualität, kein unabhängiges Kunst-Review | Bild 04; T-VEH-06-Bilder | **Claude Code C5** |
 | 15 | P3 | Nachts glühen Tankstellen- und Ladendächer reinweiß (Licht zu hell oder Emission zu stark) | Fahrvideo 12–17 s | **Claude Code C12** |
 | 16 | P2 | Die Spielanzeige wächst nicht mit der Auflösung mit. Bei kleinen Fenstern (960×540) nimmt sie doppelt so viel vom Bild ein, und der Untertitel überdeckt die Munitionsanzeige | Fahrvideo 6–9 s | **Claude Code C9** (`Scripts/ui/**`). Die Projekteinstellung „stretch“ gehört der Regie: nur per REQ |
+| 17 | P1 | Lenkrad-Punkt `SOCKET_SteeringWheel` lag 35 cm **hinter** dem Fahrersitz und mittig im Auto. Seit team-1 die Hand-Führung eingeschaltet hat, zog sie Jasons Hände nach hinten. Der Test `test_vehicle` schlug fehl, die Abnahme (RUN_ALL) war rot. **Im Generator behoben (T-VEH-06):** Der Punkt sitzt jetzt auf der Lenkradmitte, und der Test ist wieder grün. **Offen:** Die Hand-Führung legt die Hände über Kreuz ans Lenkrad, die linke Hand liegt rechts | `test_vehicle`, Messung in `REQ_L11_STEERING_HANDS.md` | Punkt: **Claude Code C5** (erledigt); Hände: **L11/L13** (`REQ_L11_STEERING_HANDS.md`) |
 
 ## 8. Empfehlung
 1. **Bärbel, bitte einmal auf einem PC mit Grafikkarte den Benchmark laufen lassen.** Die JSON-Datei schickst du an mich oder legst sie unter `Docs/Reports/renders_gpu/bench/` ab. Erst dann haben wir echte FPS-Werte.
    - Alternative: Remote Control einschalten, dann kann ich selbst auf deinem PC messen.
-2. Die Punkte, die bei mir liegen (5–7, 9, 10, 14–16, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern.
+2. Die Punkte, die bei mir liegen (5–7, 9, 10, 15, 16, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern. 14 und 17 sind erledigt (T-VEH-06).
 3. **L9, L11, L12, L13** bekommen ihre Punkte über die REQ-Dateien und die Regie.

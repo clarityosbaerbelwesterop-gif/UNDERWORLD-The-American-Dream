@@ -759,7 +759,9 @@ der Import und die 12 Matrixläufe wurden gegen den finalen HEAD `2d589d5` wiede
 - **Gate-Gesamtlauf nicht erneut ausgeführt** (Consult, nicht Lane-Abschluss; Stage 5 weiterhin durch pre-existing L9-Asset-Import blockiert; flock-Regel). Team-1-seitig rot bleiben `test_world_collision` (L9-Baseline) und `test_vehicle` laut Journal `f6ff3c2` – pre-existing, nicht L11.
 
 **Urteil (L13-Consult):** **weiterhin merge-ready, keine neuen Blocker** – Branch `agents/lane-11-anim-pipeline`, Code-Stand `772b654`, HEAD `302a5ca`. Verifiziert mit frischen Testläufen (6/6 PASS, 132 Checks, Sabotage 3/3 FAIL rc=1, Import rc=0, Merge konfliktfrei), nicht nur aus dem Doc-Diff.
-=======
+
+---
+
 ## Runde 28 (2026-12-14, ~13:20 Europe/Berlin) – Re-Verifikation gegen HEAD `96bbca9`, Lane L11 bereit zum Merge
 
 **Auslöser:** Runden-Template "Lane l11, Runde 28" (Assignment 81d4dbe5) – Stand prüfen, Lane fortsetzen, Regie melden.
@@ -787,4 +789,3 @@ der Import und die 12 Matrixläufe wurden gegen den finalen HEAD `2d589d5` wiede
 
 **Status an Regie (Runde 28):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, SHA `96bbca9`.
 Alle 6 L11-Gameplay-Tests PASS (je godot-rc=0, 107 Checks, 0 FAIL), Sabotage-Flags FAIL (rc=1) wie gefordert, L11-Dateien inhaltsgleich zu team-1 `f6ff3c2`, Merge konfliktfrei. Verbleibender Diff Lane vs team-1: nur dieser Handoff + team-1-seitige Weiterentwicklung (L9-Assets, L10, L12, L13, andere). Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend. L9-Asset-Import-Blocker im Gate (Stage 5) gehört nicht zu L11 und wird an Regie gemeldet.
->>>>>>> origin/agents/team-1

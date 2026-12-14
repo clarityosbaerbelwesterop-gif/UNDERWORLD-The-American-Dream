@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:17+01:00",
+  "timestamp": "2026-12-14T23:27:49+01:00",
   "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/NY/SM_NY_Bldg_Bank/SM_NY_Bldg_Bank.blend",
@@ -47,9 +47,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/NY/SM_NY_Bldg_Bank/SM_NY_Bldg_Bank.glb",
-      "bytes": 1473548
+      "bytes": 1468728
     },
-    "preview": "Assets/Environment/NY/SM_NY_Bldg_Bank/SM_NY_Bldg_Bank_preview.png",
+    "preview": "skipped",
     "manifest": "Assets/Environment/NY/SM_NY_Bldg_Bank/SM_NY_Bldg_Bank.manifest.json",
     "verify": {
       "glb": {
@@ -99,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1473548
+        "bytes": 1468728
       },
       "reimport_objects": [
         "SM_NY_Bldg_Bank",
@@ -135,7 +135,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.72,
+  "seconds": 0.19,
   "exit_code": 0,
   "result": "PASS"
 }

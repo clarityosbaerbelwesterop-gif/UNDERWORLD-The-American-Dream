@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T09:01:29+01:00",
-  "command": "export",
+  "timestamp": "2026-12-14T23:27:48+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.blend",
   "steps": {
@@ -46,9 +46,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.glb",
-      "bytes": 2287352
+      "bytes": 2239308
     },
-    "preview": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F_preview.png",
+    "preview": "skipped",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.manifest.json",
     "verify": {
       "glb": {
@@ -99,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 2287352
+        "bytes": 2239308
       },
       "reimport_objects": [
         "SM_LA_Bldg_Apartment4F",
@@ -134,7 +134,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 1.12,
+  "seconds": 0.46,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -59,8 +59,8 @@ def main() -> int:
     check(np.allclose(result_mean, target, atol=0.01),
           f"neutral scan reaches requested mean sRGB albedo {result_mean.round(3).tolist()}")
     result_linear = luminance(srgb_to_linear(result))
-    check(float(result_linear.mean()) >= 0.35,
-          f"stucco-like target is at least 0.35 linear (got {float(result_linear.mean()):.3f})")
+    check(float(result_linear.mean()) >= 0.45,
+          f"stucco-like target is at least 0.45 linear (got {float(result_linear.mean()):.3f})")
 
     # The luminance normalisation must be a scalar: local structure remains and
     # non-clipped pixels keep the same relative modulation as the source scan.

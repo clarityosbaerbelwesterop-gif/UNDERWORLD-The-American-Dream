@@ -33,20 +33,20 @@ TARGET_MAX = 0.90
 # scene-linear RGB mean of the resulting facade texture.
 FACADE_ALBEDO_TARGETS = {
     "stucco_cream": {
-        "srgb": (0.8083, 0.7556, 0.6502),
-        "linear": (0.35, 0.60),
+        "srgb": (0.8013, 0.7490, 0.6445),
+        "linear": (0.45, 0.60),
     },
     "stucco_peach": {
-        "srgb": (0.8190, 0.6380, 0.5173),
-        "linear": (0.35, 0.50),
+        "srgb": (0.8947, 0.6970, 0.5651),
+        "linear": (0.45, 0.60),
     },
     "stucco_mint": {
-        "srgb": (0.6222, 0.7644, 0.6933),
-        "linear": (0.35, 0.60),
+        "srgb": (0.6570, 0.8071, 0.7320),
+        "linear": (0.45, 0.60),
     },
     "stucco_sand": {
-        "srgb": (0.7478, 0.6782, 0.5391),
-        "linear": (0.35, 0.50),
+        "srgb": (0.8302, 0.7529, 0.5985),
+        "linear": (0.45, 0.60),
     },
     "plaster_white": {
         "srgb": (0.8499, 0.8410, 0.8145),

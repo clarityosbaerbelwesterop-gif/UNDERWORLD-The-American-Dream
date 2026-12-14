@@ -54,7 +54,9 @@ GPU-report bug 16 (P2), seen in the acceptance drive video at 6–9 s.
 | `test_save` | PASS, 59 |
 | `test_time_of_day` | PASS, 8 |
 
-The full gate result is in the journal entry.
+**Images** (Forward Plus / Vulkan / lavapipe (CPU), the shipping renderer, NOT GPU performance): `Docs/Reports/renders_gpu/T-UI-03/hud_960x540_fwdplus_lavapipe.jpg` (canvas scale 0.5) and `hud_1920x1080_fwdplus_lavapipe.jpg` (scale 1.0). Same layout at both sizes, nothing overlaps. These were taken before T-UI-04, so they still show the old grid minimap. Jason looks broken in them; that is the L12 LOD bug (`REQ_L12_JASON_LOD.md`), not the HUD.
+
+The full gate result is in the journal entry (2026-12-14 12:15, `T-CC-GATE`). It is red only in `test_world_collision`, which comes from the L9 kit (`REQ_L9_KIT_COLLISION.md`).
 
 ## Honest limits
 - **Measured, not seen on a GPU.** The captures are Forward Plus on lavapipe (CPU), so they show layout, not performance.

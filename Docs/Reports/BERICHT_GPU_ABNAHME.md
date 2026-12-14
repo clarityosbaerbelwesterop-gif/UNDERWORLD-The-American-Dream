@@ -110,7 +110,7 @@ Neu: **Benchmark-Modus** (`GodotProject/Scripts/tools/perf_bench.gd`, Test `test
 - **Einordnung:** 2.400–2.900 Draw Calls in einer Straßenszene sind für Forward Plus auf einer Mittelklasse-GPU vermutlich machbar. Es ist aber viel für so wenig sichtbaren Inhalt. Zusammenfassen von Straßenmöbeln und Fassaden (C12) bringt hier am meisten.
 
 ## 7. Fehlerliste nach Priorität
-Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12.). Sie stehen deshalb am Ende.
+Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12.), 18 und 19 nach dem team-1-Merge vom 14.12. Sie stehen deshalb am Ende.
 
 | # | Prio | Fehler | Beweis | Zuständig |
 |---|---|---|---|---|
@@ -123,7 +123,7 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12
 | 7 | P2 | Grafikspeicher 1,6 GB (Wert auf GPU prüfen) | Abschnitt 6 | **Claude Code C12** |
 | 8 | P2 | Jason: Jacke wie Teppich, Haarstreifen, schwarzer Kragenblock | Bild 02 | **L12** (`REQ_L12_JASON_SHADING.md`) |
 | 9 | P2 | NY: keine Autos und Fußgänger, Pinien statt Straßenbäume | NY-Bilder | **Claude Code C6/C8/C12** |
-| 10 | P2 | Minikarte ist Platzhalter-Raster | alle Spielbilder | **Claude Code C9** |
+| 10 | P2 | Minikarte ist Platzhalter-Raster. **Behoben (T-UI-04):** Die Karte zeigt jetzt Straßen, Gehwege, Bezirke und alle Gebäude-Grundrisse (LA 562, NY 801). Sie dreht mit der Kamera (in den Optionen auf „genordet“ umstellbar), hat eine N-Marke und öffnet sich im schnellen Auto von 150 auf 240 m. Geprüft mit `test_minimap` (mit Sabotage), Bilder `renders_gpu/T-UI-04/` (lavapipe) | alle Spielbilder | **Claude Code C9**, erledigt |
 | 11 | P3 | Effekte: kleine Einschläge, Dampf/Rauch als Bälle, Mündungsfeuer bei Tag weiß | T-FX-02-Bilder | **Claude Code C3** |
 | 12 | P3 | Glanzfleck Windschutzscheibe; leeres Schild; Figur evtl. im Auto am Hinterrad | M01 02/03/07 | C5 (Glas), L9 (Schild), in Bewegung auf GPU prüfen |
 | 13 | P3 | Fassaden ohne Tiefe, Stadt aus der Luft wie ein Raster | LA 01, 06 | **L9** (Kit), C12 (Vegetation) |
@@ -131,9 +131,11 @@ Die Punkte 14–16 kamen im dritten Durchgang dazu, Punkt 17 bei T-VEH-06 (14.12
 | 15 | P3 | Nachts glühen Tankstellen- und Ladendächer reinweiß (Licht zu hell oder Emission zu stark) | Fahrvideo 12–17 s | **Claude Code C12** |
 | 16 | P2 | Die Spielanzeige wächst nicht mit der Auflösung mit. Bei kleinen Fenstern (960×540) nimmt sie doppelt so viel vom Bild ein, und der Untertitel überdeckt die Munitionsanzeige. **Behoben (T-UI-03), ohne die Projekteinstellung „stretch“ (gehört der Regie):** Beide Spielanzeigen und die Menüs rechnen in einem festen 1920×1080-Raster und werden aufs Fenster hochgerechnet. Sie behalten bei jeder Auflösung ihren Anteil am Bild. Lebensbalken, Minikarte, Munition und Untertitel haben feste, getrennte Plätze. Der Test fand dabei noch eine Überlappung, die bei jeder Auflösung bestand: Der Lebensbalken lag auf der Minikarte. Die ist mit behoben. Geprüft mit `test_hud_scale` (mit Sabotage) | Fahrvideo 6–9 s | **Claude Code C9**, erledigt |
 | 17 | P1 | Lenkrad-Punkt `SOCKET_SteeringWheel` lag 35 cm **hinter** dem Fahrersitz und mittig im Auto. Seit team-1 die Hand-Führung eingeschaltet hat, zog sie Jasons Hände nach hinten. Der Test `test_vehicle` schlug fehl, die Abnahme (RUN_ALL) war rot. **Im Generator behoben (T-VEH-06):** Der Punkt sitzt jetzt auf der Lenkradmitte, und der Test ist wieder grün. **Offen:** Die Hand-Führung legt die Hände über Kreuz ans Lenkrad, die linke Hand liegt rechts | `test_vehicle`, Messung in `REQ_L11_STEERING_HANDS.md` | Punkt: **Claude Code C5** (erledigt); Hände: **L11/L13** (`REQ_L11_STEERING_HANDS.md`) |
+| 18 | **P0** | **Jason ist weiß mit schwarzen Flecken, weiße Splitter um den Kopf.** Kam mit dem team-1-Merge vom 14.12. (`SK_Jason.glb` aus `348af03`, L12). **Ursache gemessen:** Die neuen LOD1/LOD2-Meshes haben weder UVs noch Material und werden ab 0 m gezeichnet. Das volle Modell hat keine Sichtweite, also liegen zwei Modelle übereinander. Die Gate-Tests fangen das nicht. Neues Prüfwerkzeug `Tests/tools/audit_lods.gd`: 1 von 22 Figuren betroffen | `renders_gpu/T-UI-04/jason_lod_bug_fwdplus_lavapipe.jpg` | **L12** (`REQ_L12_JASON_LOD.md`) |
+| 19 | **P0** | **Gesamt-Gate (RUN_ALL) rot** in `test_world_collision`: 13 LA-Bauteile haben schlechtere Kollision als die Basislinie. Am stärksten Hangar (Durchlauf 0 → 79), Markise (unsichtbare Wand 0 → 434) und Ausleger-Schild (0 → 246). Die Summen sind besser geworden. Gegenprobe: Mit dem Bausatz von vor dem team-1-Merge ist der Test grün. Bisher war das verdeckt, weil das Gate vorher bei `test_vehicle` abbrach (Punkt 17) | `REQ_L9_KIT_COLLISION.md` (Tabelle je Bauteil) | **L9** |
 
 ## 8. Empfehlung
 1. **Bärbel, bitte einmal auf einem PC mit Grafikkarte den Benchmark laufen lassen.** Die JSON-Datei schickst du an mich oder legst sie unter `Docs/Reports/renders_gpu/bench/` ab. Erst dann haben wir echte FPS-Werte.
    - Alternative: Remote Control einschalten, dann kann ich selbst auf deinem PC messen.
-2. Die Punkte, die bei mir liegen (5–7, 9, 10, 15, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern. 14 und 17 sind erledigt (T-VEH-06), 16 ist erledigt (T-UI-03).
-3. **L9, L11, L12, L13** bekommen ihre Punkte über die REQ-Dateien und die Regie.
+2. Die Punkte, die bei mir liegen (5–7, 9, 15, Belichtung nach 4), arbeite ich als Nächstes ab, mit Vorher/Nachher-Bildern. 14 und 17 sind erledigt (T-VEH-06), 16 ist erledigt (T-UI-03), 10 ist erledigt (T-UI-04).
+3. **L9, L11, L12, L13** bekommen ihre Punkte über die REQ-Dateien und die Regie. **Dringend (P0): 18 (L12, Jason-LODs) und 19 (L9, Kollision, Gesamt-Gate rot).**

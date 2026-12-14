@@ -17,7 +17,7 @@ const DEFAULTS := {
 	"master": 100.0, "music": 80.0, "effects": 100.0, "ambience": 85.0, "voice": 100.0,
 	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2,
 	"aim_toggle": false, "sprint_toggle": false,
-	"hud": true, "minimap": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
+	"hud": true, "minimap": true, "minimap_rotate": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
 }
 const SUBTITLE_PX := [22, 30, 40]
 const BUS_GROUPS := {"master": ["Master"], "music": ["Music"], "effects": ["SFX", "Weapons", "Vehicles", "Foley", "UI"],
@@ -367,6 +367,7 @@ static func build_panel(on_back: Callable = Callable()) -> VBoxContainer:
 	_section(v, "Display")
 	_check(v, "Show HUD (off = nothing on screen, key H)", "hud", apply_now)
 	_check(v, "Minimap", "minimap", apply_now)
+	_check(v, "Minimap turns with the camera (off = north up)", "minimap_rotate", apply_now)
 	_check(v, "Subtitles", "subtitles", apply_now)
 	_option(v, "Subtitle size", "subtitle_size", ["Small", "Medium", "Large"], apply_now)
 	_slider(v, "Subtitle background (%)", "subtitle_bg", 0.0, 100.0, 5.0, apply_now)

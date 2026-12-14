@@ -756,7 +756,7 @@ dieselben Lenkrad-Ziele. Dadurch liefert die Sabotage endliche reale Positionsfe
 **Code-Commits:** `2b7ec69` (`[T-ANIM-01] Harden steering IK sabotage measurement`), `772b654`
 (`[T-ANIM-01] Lock steering IK vehicle ancestry contract`). Der vorangegangene Kandidatenstand wurde vom
 externen Lane-Autosave als `ef76e7b` übernommen. Von Anim-Dev wurde kein Push ausgeführt; der lokale Branch
-steht deshalb absichtlich `[ahead 2]` gegenüber `origin/agents/lane-11-anim-pipeline`.
+steht deshalb absichtlich vor `origin/agents/lane-11-anim-pipeline`.
 
 **Frischer Import:** `/opt/uw/tools/bin/godot --headless --import --path GodotProject` → rc=0;
 Log `/tmp/l11_handik_final_772b654_evidence/import.log`; 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.

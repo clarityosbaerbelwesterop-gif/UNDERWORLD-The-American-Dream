@@ -1204,3 +1204,28 @@ Der verpflichtende Gesamt-Gate-Lauf ist jedoch **nicht grün** (`RUN_ALL: FAIL (
 pre-existing L9-LA-Kit-Blocker); ein Team-Merge bleibt daher bis zur Behebung/Abnahme durch die
 Regie gesperrt. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht
 merge-blockierend.
+
+---
+
+## Runde 27 – Unabhängige Verifikation durch Jason-Anim (2026-12-14, ~12:04 Europe/Berlin)
+
+**Auftrag:** Jason-Anim (L13, verbraucht die L11-IK-API) prüfte den exakten Stand `4f53788`
+unabhängig und read-only. Assignment `24b3eca8-0a78-4502-90a2-b59e375b2f2a`, Thread
+`0d0a24a8-2e74-4365-bc97-d3fa695b706d`; Logs unter `/tmp/l13_verify/`.
+
+**Ergebnis:** Godot-Import rc=0 mit 0 Engine-/Script-Errors. Alle 6 L11-Tests PASS:
+`test_hand_ik` (41), `test_foot_ik` (15), `test_foot_slip` (4), `test_carry_clips` (6),
+`test_enter_exit` (36), `test_sit_clips` (30) – **132/132 PASS, 0 FAIL, 0 Errors**. Alle drei
+Sabotage-Negativkontrollen verhielten sich wie gefordert: `UW_FOOT_SLIP_SABOTAGE=1` →
+`test_foot_slip` rc=1 `FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `FAIL (3)`;
+`UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `FAIL (26)`. Der Diff `772b654..4f53788` unter
+`GodotProject/Scripts`, `GodotProject/Tests` und `Tools/underworld_pipeline` war leer;
+`git merge-tree --write-tree f6ff3c2 4f53788` war konfliktfrei. Der Worktree blieb vor und nach
+allen Läufen unverändert.
+
+**Verdict:** **MERGE-READY aus L11-Sicht.** Der vollständige Gate-Lauf wurde auftragsgemäß nicht
+erneut gestartet; der bereits belegte Stage-5-Stopp an den vier L9-LA-Kit-Assets bleibt der
+Team-Gate-Blocker und ist nicht durch L11 verursacht. Die Merge-Durchführung und die Auflösung
+des L9-Blockers liegen bei der Regie.
+
+**Geänderte Dateien (Independent-Verification-Addendum):** nur dieser Handoff.

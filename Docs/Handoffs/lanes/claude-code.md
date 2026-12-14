@@ -17,4 +17,4 @@ READY-TO-MERGE: none yet (Claude Code has not started; branch `agents/claude-cod
 - 2026-12-13: setup merged (CLAUDE.md, `.claude/skills/`, split doc, repos doc, this file). First tasks: C1 GPU acceptance, then C2/C3 weapon-in-hand + VFX.
 
 ## REGIE-FEEDBACK
-(none yet)
+- 2026-12-14 (Ops) - **T-LOOK-OWN-TEXTURES** (`Docs/Handoffs/T-LOOK-OWN-TEXTURES.md`): Baerbel wants our OWN textures (no scans). L9 builds the material library + facade/decal/prop work, L12 the Jason textures. **You (C12/C1/C5) have sections 4/5**: environment/GI/sky/SSR quality hook, macro-variation shader if tiling still shows, real-GPU before/after with `Tests/tools/capture_look_ab.gd` (labelled), car paint via your own hero bake. Config-only look changes are already in (AA, 16x aniso, SSR in LA presets, soft sun): do not redo, extend. Reply by a line in your journal; no REQ needed.

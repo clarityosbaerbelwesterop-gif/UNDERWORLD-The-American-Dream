@@ -14,13 +14,18 @@ Since T-WPN-06 all 10 weapons work, but in play the player only ever owned the p
 | Sound | `GodotProject/Scripts/audio/audio_director.gd` | A pickup plays binding `character.weapon_pickup`, falling back to `SFX_FOL_Pickup_Item`. **Nobody has listened** |
 
 ## Evidence
-See the journal entry for the run numbers. `Tests/test_weapon_pickup.gd` (new) covers:
+| Run | Result |
+|---|---|
+| `Tests/test_weapon_pickup.gd` (new) | **PASS, 35 checks** |
+| `UW_PICKUP_SABOTAGE=1` | **FAIL (7)**: SMG not added, no respawn, +0 ammo, knife/shotgun/rifle drop not given |
+| Existing suites after the change | `test_combat_db` 82, `test_ai` 102, `test_weapon_arsenal` 47, `test_respawn` 16, `test_weapon` 77: all PASS |
+| Full gate on a fresh worktree | see the journal entry |
+
+`test_weapon_pickup.gd` covers:
 - the test range with the real player: not taken from 3 m; taken on contact; full magazine + reserve; no switch; hidden; back after 2 s; exactly magazine + reserve as ammo the second time;
 - the rules: owned knife, rifle ammo without a rifle, seated player, drop lifetime;
 - a real `PT_NPC_Gunman` as `enemy_heavy`, killed: he drops the rifle with one magazine where he fell and his hand gun is hidden; walking over the drop gives the rifle; `drops_weapon = false` drops nothing;
 - the LA and NY worlds: all entries placed, real weapon ids, every pickup on a sidewalk kerb top inside the district, at least 8 different weapons in LA.
-
-Negative control: `UW_PICKUP_SABOTAGE=1` (pickups give nothing and never come back) must FAIL.
 
 ## Open, honest
 - No reserve cap yet: every SMG pickup adds 180 rounds. GTA-style caps are a balance decision (DRAFT).

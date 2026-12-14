@@ -1,0 +1,123 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-14T04:28:14+01:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Road_Straight-colonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.glb",
+      "bytes": 942464
+    },
+    "preview": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Road_Straight_Mesh_LOD1",
+          "SM_LA_Road_Straight_Mesh_LOD2",
+          "SM_LA_Road_Straight_Mesh",
+          "UCX_SM_LA_Road_Straight-colonly",
+          "SM_LA_Road_Straight"
+        ],
+        "node_extras": {
+          "SM_LA_Road_Straight_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Road_Straight_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Road_Straight_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
+        "materials": [
+          "M_LA_Asphalt",
+          "M_LA_RoadLineYellow",
+          "M_LA_RoadLineWhite"
+        ],
+        "images": 3,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 942464
+      },
+      "reimport_objects": [
+        "SM_LA_Road_Straight",
+        "SM_LA_Road_Straight_Mesh",
+        "SM_LA_Road_Straight_Mesh_LOD1",
+        "SM_LA_Road_Straight_Mesh_LOD2",
+        "UCX_SM_LA_Road_Straight-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_Road_Straight",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "TEXEL_DENSITY",
+      "object": "SM_LA_Road_Straight_Mesh",
+      "message": "median texel density 23.6 px/m < target 128.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 23.6,
+        "p10_px_per_m": 23.6,
+        "p90_px_per_m": 23.6
+      }
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SM_LA_Road_Straight_Mesh",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Road_Straight-colonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 3
+  },
+  "seconds": 0.72,
+  "exit_code": 0,
+  "result": "PASS"
+}

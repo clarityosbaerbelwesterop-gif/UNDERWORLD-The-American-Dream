@@ -1,16 +1,16 @@
-## Bericht 2026-12-14 22:5x MEZ – T-ART-01b Jason neu, Anim/Audio-Anteil (Lane L13, Runde 21)
+## Bericht 2026-12-14 (Runde 23) – T-ART-01b Jason neu, Anim/Audio-Anteil (Lane L13)
 
-Status: BLOCKIERT · Branch/Commit: agents/lane-13-jason-anim @ 1107d1d (Code-Basis f6530c6)
+Status: BLOCKIERT · Branch/Commit: agents/lane-13-jason-anim @ 58f3a55 (Code-Basis identisch zu Runde 22, keine Code-Änderung seit Runde 19 `4a58654`)
 
 ### Ergebnis (5 Punkte)
-1. L13-eigene AK stichprobenartig re-verifiziert auf HEAD `f6530c6` (Commit `1107d1d`): test_hand_ik, test_audio, test_foot_ik — alle PASS rc=0; Sabotage hand_ik/audio/foot_ik je FAIL rc=1 (26/15/6). Vollmatrix 12/12 PASS + 7/7 Sabotage FAIL rc=1 zuletzt Runde 33, code-identisch. glb: 26 Clips inkl. `A_Jason_Vault`, 53 Skin-Joints, `SOCKET_RightHand_Weapon`, 21 Blendshape-targetNames. Audio 323/323 + test_audio PASS.
-2. Sabotage-Negativkontrolle 3/3 frisch bestätigt: hand_ik (~0.62 m > 2 cm), audio (15 FAIL), foot_ik (0.9000 m Platzierungsfehler) je rc=1.
+1. L13-eigene AK auf code-identischem Baum frisch belegt (Runde 22, Logs `/tmp/l13_r22/`): test_hand_ik, test_audio, test_foot_ik — alle PASS rc=0; Sabotage hand_ik/audio/foot_ik je FAIL rc=1 (26/15/6). Vollmatrix 12/12 PASS + 7/7 Sabotage FAIL rc=1 (zuletzt Runde 33). glb: 26 Clips inkl. `A_Jason_Vault`, 53 Skin-Joints, `SOCKET_RightHand_Weapon`, 21 Blendshape-targetNames. Audio 323/323 + test_audio PASS.
+2. Sabotage-Negativkontrolle 3/3 bestätigt: hand_ik (~0.62 m > 2 cm), audio (15 FAIL), foot_ik (0.9000 m Platzierungsfehler) je rc=1.
 3. glb/Manifest re-verifiziert (eigenes Parse von `Assets/Characters/SK_Jason/SK_Jason.glb`): 26 Animationen inkl. `A_Jason_Vault`, 53 unique skin joints, `SOCKET_RightHand_Weapon` am Bone RightHand, 21 unique Blendshape-targetNames (kanonisch 21; AK-Doc nennt 20 → bleibt OFFEN, L12-Manifest = Kanon), 323/323 Ogg-Dateien auf Disk.
-4. Merge team-1 eb388b6 bereits in HEAD `f6530c6` enthalten (Ancestor) → kein neuer Merge nötig. Working tree sauber, 118 Commits vor origin.
-5. Handoff-Doc `Docs/Handoffs/lanes/l13.md` mit Runde-20-Block ergänzt (Abhängigkeits-Check team-1/L9/L11/L12, frische Stichproben, Gate-Blocker reproduziert).
+4. Merge team-1 `eb388b6` bereits in HEAD `58f3a55` enthalten (Ancestor) → kein neuer Merge nötig. Working tree sauber, 3 Commits vor origin L13.
+5. Handoff-Doc `Docs/Handoffs/lanes/l13.md` mit Runde-23-Block ergänzt (Abhängigkeits-Check team-1/L9/L11/L12, Gate-Blocker reproduziert, Delegation an Regie/QA dokumentiert).
 
 ### Beweise
-- Test-Logs (frische `UW_SAVE_DIR`, Godot 4.7.2 headless `--fixed-fps 60`, Logs `/tmp/l13_r21/`): hand_ik/audio/foot_ik RESULT: PASS rc=0; Sabotage je RESULT: FAIL rc=1 (hand_ik 26, audio 15, foot_ik 6).
+- Test-Logs (frische `UW_SAVE_DIR`, Godot 4.7.2 headless `--fixed-fps 60`, Logs `/tmp/l13_r22/`): hand_ik/audio/foot_ik RESULT: PASS rc=0; Sabotage je RESULT: FAIL rc=1 (hand_ik 26, audio 15, foot_ik 6).
 - Gate: **nicht gelaufen** (Regel max. 1/Task; letzter Lauf Runde 23 `RUN_ALL: FAIL (gameplay)`). Wird erst nach team-1-Fix erneut gelaufen.
 - Kein Hörtest (Audio-Dateien zählen 323/323 auf Disk, `test_audio.gd` deckt Abspiel-Logik ab).
 
@@ -33,11 +33,11 @@ Status: BLOCKIERT · Branch/Commit: agents/lane-13-jason-anim @ 1107d1d (Code-Ba
 - Kein menschlicher Playtest / kein GPU-Capture (nicht Teil der L13-AK).
 
 ### Geänderte Dateien · Offene Punkte · Entscheidungen für Bärbel
-- Geändert: `Docs/Handoffs/lanes/l13.md` (Runde-21-Block angehängt, Commit `1107d1d`), `Docs/Reports/BERICHT_T-ART-01b.md` (aktualisiert Runde 21). Kein L13-Code geändert; L13-Diff vs team-1 enthält keine Kollisions-/Szenen-/Navmesh-/Baseline-Dateien.
+- Geändert: `Docs/Handoffs/lanes/l13.md` (Runde-23-Block angehängt), `Docs/Reports/BERICHT_T-ART-01b.md` (aktualisiert Runde 23). Kein L13-Code geändert; L13-Diff vs team-1 enthält keine Kollisions-/Szenen-/Navmesh-/Baseline-Dateien.
 - Offene Punkte (nicht durch L13 lösbar):
   1. `test_world_collision` FAIL(1) rc=1 — L9/QA-Baseline `3c08a94` veraltet; auch L9-Runde 61 `9a85a5e` adressiert sie nicht. Zuständigkeit: Regie/QA (L9).
   2. `test_level` Gate-Flaky (solo PASS rc=0, Gate FAIL(13)). Zuständigkeit: team-1/Regie.
-- Entscheidung für Bärbel (Empfehlung): Sobald team-1 `RUN_ALL: PASS` liefert, L13-Branch `f6530c6` ist bereits team-1-synchron; nur noch ein einzelner Gate-Lauf auf L13-HEAD nötig, dann Meldung „Lane L13 bereit zum Merge, Branch `agents/lane-13-jason-anim`, SHA f6530c6".
+- Entscheidung für Bärbel (Empfehlung): Sobald team-1 `RUN_ALL: PASS` liefert, L13-Branch `58f3a55` ist bereits team-1-synchron; nur noch ein einzelner Gate-Lauf auf L13-HEAD nötig, dann Meldung „Lane L13 bereit zum Merge, Branch `agents/lane-13-jason-anim`, SHA 58f3a55".
 
 ### Nächster Schritt
 Warten auf team-1-Grün (world_collision-Baseline + test_level-Flaky durch Regie/QA behoben), dann Gate-Lauf und Merge-Meldung an Regie.

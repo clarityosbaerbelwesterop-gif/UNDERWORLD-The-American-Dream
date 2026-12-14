@@ -559,3 +559,25 @@ belegt, kein DISK-FULL.
 Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
 Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
 (Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10 Retry, erneute Zustellung (2026-12-14, ~01:30 Europe/Berlin, Assignment 15e62cb2, „information only") – Verifikation gegen HEAD `221915a`
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `221915a` (Runde-10-Retry).
+Datenträger 39 % belegt, kein DISK-FULL. `origin/agents/team-1` unverändert bei `43a8ab9`.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien vs team-1 `43a8ab9`: **leer**; Scratch-Dateien in team-1: keine.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10d/*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien:** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Alle 6 Tests PASS, Sabotage FAIL
+wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

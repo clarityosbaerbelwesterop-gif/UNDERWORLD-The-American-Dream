@@ -338,10 +338,15 @@ def build_from_profile(name, repo_root):
 
     sx_, sy_, sz_ = P["seat"]
     half_w = st[3][2]
+    # T-VEH-06: the steering socket is the rim centre of the wheel the interior draws
+    # (interior.wheel_frame: driver's x, ~0.40 m in front of the seat). It used to sit at
+    # x = 0, 0.35 m BEHIND the seat (Blender +Y is rearward) - harmless until the hand IK
+    # started reading it, then it pulled Jason's hands back past his hips.
+    wheel_c = tuple(round(v, 4) for v in INT.wheel_frame((sx_, sy_, sz_))[0])
     for sname, loc in (("SOCKET_Seat_Driver", (sx_, sy_, sz_)), ("SOCKET_Seat_Passenger", (-sx_, sy_, sz_)),
                        ("SOCKET_Exit_Left", (half_w + 0.45, sy_ - 0.08, 0.0)), ("SOCKET_Exit_Right", (-half_w - 0.45, sy_ - 0.08, 0.0)),
                        ("SOCKET_Enter_Left", (half_w + 0.55, sy_ - 0.25, 0.0)), ("SOCKET_Enter_Right", (-half_w - 0.55, sy_ - 0.25, 0.0)),
-                       ("SOCKET_SteeringWheel", (0.0, sy_ + 0.35, sz_ + 0.30)),
+                       ("SOCKET_SteeringWheel", wheel_c),
                        ("SOCKET_Headlight_L", (0.68, y0 - 0.02, st[0][4] - 0.07)), ("SOCKET_Headlight_R", (-0.68, y0 - 0.02, st[0][4] - 0.07)),
                        ("SOCKET_Taillight_L", (0.68, y1 + 0.02, st[-1][4] - 0.12)), ("SOCKET_Taillight_R", (-0.68, y1 + 0.02, st[-1][4] - 0.12))):
         s = bpy.data.objects.new(sname, None)

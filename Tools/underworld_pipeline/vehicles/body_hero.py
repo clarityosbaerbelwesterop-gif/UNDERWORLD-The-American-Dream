@@ -304,16 +304,20 @@ def gh_edge(gh, y, sx):
 
 
 def side_glass(bm, rings, gh, gr, split_y=None):
-    """Side windows from the belt to the greenhouse outline, welded to the cabin rings gr
+    """Side windows from the belt to the greenhouse outline, on the cabin ring edge points gr
     ([[left edge, left crown, right crown, right edge] BMVerts per gh station]). split_y cuts a
-    segment there (the van: glass in front of it, a painted cargo box behind it)."""
+    segment there (the van: glass in front of it, a painted cargo box behind it).
+    The top edge gets its OWN vertices at the ring positions: welded to the rings, the smooth
+    roof/rear-wall normals bent the side panel's corner normals by up to 58 deg - a dark smear
+    on the van's flat cargo side in the engine (T-VEH-06 capture 06)."""
     for sx, ci in ((1.0, 3), (-1.0, 0)):
         base = [bm.verts.new(glass_base(rings, y, sx)) for (y, _hw, _z) in gh]
+        top = [bm.verts.new(r[ci].co) for r in gr]
         for k in range(len(gh) - 1):
-            strips = [(base[k], gr[k][ci])]
+            strips = [(base[k], top[k])]
             if split_y is not None and gh[k][0] < split_y < gh[k + 1][0]:
                 strips.append((bm.verts.new(glass_base(rings, split_y, sx)), bm.verts.new(gh_edge(gh, split_y, sx))))
-            strips.append((base[k + 1], gr[k + 1][ci]))
+            strips.append((base[k + 1], top[k + 1]))
             for (b0, t0), (b1, t1) in zip(strips, strips[1:]):
                 q = (b0, b1, t1, t0)
                 bm.faces.new(q if sx > 0 else q[::-1])

@@ -4,7 +4,7 @@ extends SceneTree
 ## pillars and the open shelf over its doors (shot 04 of the acceptance run).
 ##   UW_CAPTURE_DIR=/tmp/x Tools/godot_phase8_capture.sh --renderer fwdplus --res 1920x1080 --script res://Tests/tools/capture_vehicle_greenhouse.gd
 
-const CARS := ["VH_Police_01", "VH_Taxi_NY_01", "VH_Muscle_01", "VH_Pickup_01", "VH_Van_01"]
+const CARS := ["VH_Police_01", "VH_Taxi_NY_01", "VH_Muscle_01", "VH_Pickup_01", "VH_Van_01", "VH_Sedan_01"]
 const ROAD_X := -86.0          # southbound lane of the road at x = -84 (block column 3/4)
 const Z0 := 14.0               # first car; the next one 7 m further north each
 const GAP := 7.0
@@ -91,5 +91,9 @@ func _run() -> void:
 	var pk := (cars["VH_Pickup_01"] as Node3D).global_position
 	await look(pk + Vector3(5.5, 2.2, 13.0), pk + Vector3(0, 1.1, 3.5))
 	await shot("06_pickup_van_front34")
+	# 07 sedan (the most common car on the street) 3/4 front, third-person distance
+	var sed := (cars["VH_Sedan_01"] as Node3D).global_position
+	await look(sed + Vector3(4.2, 1.9, 4.6), sed + Vector3(0, 0.95, 0.2))
+	await shot("07_sedan_front34")
 	print("[VEH_CAP] done -> ", out)
 	quit(0)

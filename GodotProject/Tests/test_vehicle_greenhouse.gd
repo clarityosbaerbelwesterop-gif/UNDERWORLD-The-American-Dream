@@ -6,11 +6,16 @@ extends SceneTree
 ##   1. shelf: the gap between the body's top edge and the side-glass base is < 7 cm on both sides;
 ##   2. pillars: every Frame vertex between the roof's front and rear edge, above the belt and below
 ##      the roof, is < 4.5 cm from the glass (pillars are shells on the glass, not posts in the air).
-## Negative control: UW_VEH_SABOTAGE=greenhouse moves the measured side glass 20 cm inboard and the
-## pillar vertices 12 cm outward (= the old geometry) -> both checks fail for every car.
+##   3. side panels shade flat: on every Cabin triangle that faces sideways (|n.x| > 0.8) the three
+##      vertex normals stay within 20 deg of each other. Welded to the smooth roof, the van's opaque
+##      cargo side bent 58 deg at its top-rear corner - a dark smear in the engine (capture 06).
+## Negative control: UW_VEH_SABOTAGE=greenhouse moves the measured side glass 20 cm inboard, the
+## pillar vertices 12 cm outward (= the old geometry) and tilts the side normals 45 deg up
+## -> all three checks fail for every car.
 
 const SHELF_MAX := 0.07
 const HUG_MAX := 0.045
+const NORMAL_DEV_MAX := 20.0
 var failures: PackedStringArray = []
 
 func check(cond: bool, msg: String) -> void:
@@ -27,8 +32,9 @@ func _fleet() -> Array:
 	var out: Array = []
 	for e in (cat as Dictionary).get("entries", []):
 		if String(e.get("type", "")) == "vehicle" and String(e.get("status", "")) != "PLANNED" \
-				and String(e.get("generator", "")).begins_with("build-vehicles") and e.has("asset"):
-			out.append(e)
+				and (String(e.get("generator", "")).begins_with("build-vehicles") or String(e.get("id", "")) == "VH_Sedan_01") \
+				and e.has("asset"):
+			out.append(e)   # the sedan's blend is a profile build too (see test_vehicle_fleet.gd)
 	return out
 
 ## Base mesh (not a *_LOD<n>) whose name starts with `prefix`.
@@ -58,6 +64,45 @@ func _tris(mi: MeshInstance3D, suffix: String) -> PackedVector3Array:
 			for i in (idx as PackedInt32Array):
 				out.append(xf * v[i])
 	return out
+
+## Worst spread (deg) between the vertex normals of one sideways Cabin triangle.
+func _side_normal_dev(mi: MeshInstance3D, tilt: bool) -> Vector2:
+	var worst := 0.0
+	var n_tri := 0
+	var basis := mi.global_transform.basis
+	for si in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(si)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var idx = arr[Mesh.ARRAY_INDEX]
+		var ids := PackedInt32Array()
+		if idx == null or (idx as PackedInt32Array).is_empty():
+			for i in v.size():
+				ids.append(i)
+		else:
+			ids = idx
+		for t in range(0, ids.size() - 2, 3):
+			var a := basis * v[ids[t]]
+			var b := basis * v[ids[t + 1]]
+			var c := basis * v[ids[t + 2]]
+			var fn := (b - a).cross(c - a)
+			if fn.length() < 1e-8:
+				continue
+			fn = fn.normalized()
+			if absf(fn.x) < 0.8:
+				continue
+			n_tri += 1
+			# spread of the three vertex normals: ~0 on a flat-shaded panel, large where a corner
+			# normal is bent toward the roof (the welded van side: 58 deg at its top-rear corner)
+			var vn: Array[Vector3] = []
+			for k in 3:
+				vn.append((basis * nr[ids[t + k]]).normalized())
+			if tilt:
+				vn[0] = (vn[0] + Vector3.UP).normalized()       # one corner bent 45 deg toward the roof
+			for i in 3:
+				for j in range(i + 1, 3):
+					worst = maxf(worst, rad_to_deg(vn[i].angle_to(vn[j])))
+	return Vector2(worst, n_tri)
 
 func _verts(mi: MeshInstance3D) -> PackedVector3Array:
 	var out := PackedVector3Array()
@@ -128,10 +173,11 @@ func _run() -> void:
 		var roof_h := -INF
 		for p in roof:
 			roof_h = maxf(roof_h, p.y)
+		# roof = painted cabin vertices in the top quarter of the greenhouse (the van's roof rises 6 cm)
 		var roof_zmin := INF
 		var roof_zmax := -INF
 		for p in roof:
-			if p.y > roof_h - 0.06:
+			if p.y > belt_h + 0.75 * (roof_h - belt_h):
 				roof_zmin = minf(roof_zmin, p.z)
 				roof_zmax = maxf(roof_zmax, p.z)
 		if sabotage:      # the old geometry: side glass at the roof width, posts outside the glass
@@ -166,6 +212,10 @@ func _run() -> void:
 			worst_hug = maxf(worst_hug, _dist_to_tris(q, glass))
 		check(n_pil >= 8 and worst_hug < HUG_MAX,
 			"%s: pillars lie on the glass (%d vertices, worst %.3f m from the glass < %.3f)" % [id, n_pil, worst_hug, HUG_MAX])
+		# 3. side panels shade flat (no smooth-normal smear from the roof)
+		var dev := _side_normal_dev(cabin, sabotage)
+		check(dev.y >= 4 and dev.x < NORMAL_DEV_MAX,
+			"%s: cabin side panels shade flat (%d sideways tris, worst vertex-normal spread %.1f deg < %.0f)" % [id, int(dev.y), dev.x, NORMAL_DEV_MAX])
 		model.queue_free()
 		await process_frame
 	if failures.is_empty():

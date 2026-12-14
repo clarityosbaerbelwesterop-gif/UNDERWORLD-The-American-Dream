@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T06:21:07+00:00",
+  "timestamp": "2026-12-14T06:45:34+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Pickup_01/VH_Pickup_01.blend",
@@ -287,7 +287,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01.glb",
-      "bytes": 1116388
+      "bytes": 1116400
     },
     "preview": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01.manifest.json",
@@ -626,7 +626,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1116388
+        "bytes": 1116400
       },
       "reimport_objects": [
         "Body",
@@ -700,7 +700,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Cabin",
-      "message": "16 open boundary edges (mesh not closed)"
+      "message": "28 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -744,7 +744,7 @@
     "warnings": 0,
     "infos": 7
   },
-  "seconds": 2.31,
+  "seconds": 2.17,
   "exit_code": 0,
   "result": "PASS"
 }

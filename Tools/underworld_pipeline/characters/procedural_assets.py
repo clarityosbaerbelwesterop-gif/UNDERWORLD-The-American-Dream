@@ -263,6 +263,10 @@ def brow_lash_atlas(size: int, seed: int, hair_rgb=(0.036, 0.028, 0.024),
     alpha_b = np.clip(np.maximum(alpha_b, brow_body * 0.55) * 1.35, 0.0, 1.0)
 
     if scar_notch:
+        # NOTE: this notch must hit the LEFT eyebrow only (anatomical +X). The atlas UV
+        # half for left vs right brow depends on the .mhclo card UV layout; verify that
+        # U=0.62 falls on the left brow. If the atlas is ever used, condition on the
+        # correct U half (e.g. U > 0.5 for left) so the right brow is untouched.
         ang = np.radians(64.0)
         dx, dy = U - 0.62, V - 0.60
         across = -dx * np.sin(ang) + dy * np.cos(ang)

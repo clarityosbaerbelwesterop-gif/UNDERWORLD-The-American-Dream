@@ -371,6 +371,16 @@ Funktionaler L11-Stand ist in team-1 bereits gemergt (`baddb9f`); verbleibender 
 team-1: nur dieser Handoff + team-1-seitige Weiterentwicklung. Offen: Render-Videos
 (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
 
+**Runde 13 Addendum (2026-12-14, ~00:53 Europe/Berlin) – erneute Zustellung (Assignment `055bb3ee`),**
+**Verifikation gegen HEAD `acc618b` (Regie-Verifikation `138adbfa`):** Worktree clean, Datenträger 39 %,
+kein DISK-FULL. L11-eigene Dateien vs `origin/agents/team-1` (`43a8ab9`) inhaltsgleich (Diff leer),
+`merge-tree` konfliktfrei, Scratch-Dateien nicht im Branch. Alle 6 Gameplay-Tests einzeln
+`godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r13b/*`): je rc=0 `RESULT: PASS` –
+107 Checks gesamt (19/12/4/6/36/30), 0 FAIL, 0 Script-Errors. Sabotage: `UW_FOOT_SLIP_SABOTAGE=1`
+→ rc=1 `FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `FAIL (3)`. `py_compile` OK.
+**Ergebnis:** unverändert **READY FOR MERGE**, Branch `agents/lane-11-anim-pipeline`, HEAD `acc618b`;
+Regie-Meldung erneut an Thread `cd66174d` gesendet.
+
 ---
 
 ## Runde 10 Re-Verifikation, erneute Zustellung (2026-12-13, ~23:22 Europe/Berlin, Assignment 9d67acd2) – gegen HEAD `05a2899`

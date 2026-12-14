@@ -742,3 +742,20 @@ dieser Runde.
 
 **Abschluss-Status:** READY FOR REVIEW. Die beiden gezielten `[T-ANIM-01]`-Commits umfassen die sechs oben gelistenen L11-Dateien;
 der Import und die 12 Matrixläufe wurden gegen den finalen HEAD `2d589d5` wiederholt.
+
+---
+
+## L13-Consult Runde 26 (Assignment `d13d6e3b`, 2026-12-14 ~09:25 Europe/Berlin) – frische Verifikation, nicht nur Doc-Diff
+
+**Frage von Anim-Dev (L11):** weiterhin merge-ready, keine neuen Blocker? (Code-Stand lt. Brief unverändert seit Runde 20 / `772b654`, HEAD lt. Brief `4a86a80`)
+
+**Eigene Verifikation durch Jason-Anim (L13) gegen Lane-HEAD `302a5ca` (Runde-26-Doc-Commit), Worktree `/opt/uw/lanes/l11` (read-only, status clean):**
+- **Code-Stand:** `git diff 772b654..HEAD` ohne den L11-Handoff = leer; Merge-Base zu `origin/agents/team-1` (`f6ff3c2`) ist exakt `772b654`; Lane-seitige Änderungen seit Merge-Base: nur `Docs/Handoffs/lanes/l11-anim-pipeline.md` (+413). → Code unverändert seit Runde 20 bestätigt.
+- **Godot-Import:** `godot --headless --import --path GodotProject` rc=0, 0 `ERROR:`/`SCRIPT ERROR:`; `.godot` gitignored, Worktree bleibt clean.
+- **6/6 Animationstests** einzeln `godot --headless --fixed-fps 60 --script res://Tests/test_*.gd`, je eigener `UW_SAVE_DIR` in `/tmp/l13_r26_*`, Logs `/tmp/l13_r26_*.log`: alle rc=0 `RESULT: PASS`, 0 Engine-Errors, Checks 41+15+4+6+36+30 = **132** (`test_hand_ik` 41, `test_foot_ik` 15, `test_foot_slip` 4, `test_carry_clips` 6, `test_enter_exit` 36, `test_sit_clips` 30).
+- **Sabotage 3/3 FAIL wie gefordert:** `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `FAIL (3)`; `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `FAIL (26)`.
+- **py_compile:** Lane-`animations.py` OK.
+- **Merge-Readiness vs team-1 `f6ff3c2`:** `git merge-tree --write-tree origin/agents/team-1 HEAD` rc=0, konfliktfrei. L11-funktionale Dateien (`hand_ik.gd`, `character_visual.gd`, 6 `test_*.gd`) inhaltsgleich mit team-1. **Nebenbefund:** team-1 hat `animations.py` nach dem L11-Merge weiterentwickelt (L4-Merge `e4ea530`, additiver `gait_overrides`-Parameter); im Merge gewinnt team-1-seitig der Blob `ce5530d` (Lane hat die Datei seit `fb01d9d` nicht angefasst → kein Konflikt, kein Revert; team-1-Version py_compile OK, Signatur abwärtskompatibel).
+- **Gate-Gesamtlauf nicht erneut ausgeführt** (Consult, nicht Lane-Abschluss; Stage 5 weiterhin durch pre-existing L9-Asset-Import blockiert; flock-Regel). Team-1-seitig rot bleiben `test_world_collision` (L9-Baseline) und `test_vehicle` laut Journal `f6ff3c2` – pre-existing, nicht L11.
+
+**Urteil (L13-Consult):** **weiterhin merge-ready, keine neuen Blocker** – Branch `agents/lane-11-anim-pipeline`, Code-Stand `772b654`, HEAD `302a5ca`. Verifiziert mit frischen Testläufen (6/6 PASS, 132 Checks, Sabotage 3/3 FAIL rc=1, Import rc=0, Merge konfliktfrei), nicht nur aus dem Doc-Diff.

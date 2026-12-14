@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T16:51:54+01:00",
-  "command": "export",
-  "profile": "dev",
+  "timestamp": "2026-12-13T17:57:25+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.blend",
   "steps": {
     "validate": {
@@ -117,7 +117,7 @@
     "warnings": 0,
     "infos": 0
   },
-  "seconds": 10.21,
+  "seconds": 0.59,
   "exit_code": 0,
   "result": "PASS"
 }

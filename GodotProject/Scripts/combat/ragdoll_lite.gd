@@ -58,6 +58,8 @@ var _flinch_originals: Dictionary = {}
 ## targets is not enough: the last modified pose would otherwise remain on the skeleton
 ## until the animation tree happened to pose that bone again.
 var _collapse_originals: Dictionary = {}
+## Tracks if we're in headless mode (fixed-fps) where _process_modification_with_delta may not fire.
+var _headless_mode: bool = false
 
 
 ## SkeletonModifier3D that applies procedural bone targets on top of the animated pose.
@@ -106,6 +108,9 @@ func _ready() -> void:
 	_receiver = get_node_or_null(receiver_path) as DamageReceiver
 	_skeleton = get_node_or_null(skeleton_path) as Skeleton3D
 	_hitboxes = get_node_or_null(hitboxes_path) as HumanoidHitboxes
+
+	# Detect headless mode (fixed-fps) where _process_modification_with_delta may not fire.
+	_headless_mode = OS.has_feature("headless") or Engine.is_editor_hint()
 
 	# Fallback: if the skeleton path does not resolve (model name varies per character),
 	# find the CharacterVisual sibling/child and ask it for its skeleton.
@@ -188,7 +193,6 @@ func _find_character_visual() -> CharacterVisual:
 		if n is CharacterVisual:
 			return n
 		elif n != null:
-			var cv := n.find_child("*", true, false)
 			for c in n.get_children():
 				if c is CharacterVisual:
 					return c
@@ -250,6 +254,8 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 
 	# Rotation axis perpendicular to hit direction and world up, so opposite hit
 	# directions (front vs back) produce opposite rotation signs.
+	# Front hit (dir=FORWARD) -> axis=RIGHT -> pitch back
+	# Back hit (dir=BACK) -> axis=LEFT -> pitch forward
 	var axis := Vector3.UP.cross(hit_dir)
 	if axis == Vector3.ZERO:
 		axis = Vector3.RIGHT
@@ -259,7 +265,6 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 
 	# Store each bone's current pose at hit time as the blend-back reference.
 	# Also apply poses immediately so headless tests can detect them.
-	var now := Time.get_ticks_msec() / 1000.0
 	for bone_name in bone_names:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
@@ -317,12 +322,12 @@ func _collapse(hit_dir: Vector3) -> void:
 	var target_pelvis_y := floor_y + settle_height
 
 	# Build target poses for every major bone. Limbs are posed so feet/toes rest on the floor.
-	var major_bones := ["Hips", "Spine", "Chest", "Neck", "Head",
+	var major_bones := ["Hips", "Spine", "Chest", "UpperChest", "Neck", "Head",
 		"LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
 		"LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg",
 		"LeftFoot", "RightFoot", "LeftToes", "RightToes"]
 
-	# Cache original (animated) poses.
+	# Cache original (animated) poses at death moment.
 	var originals: Dictionary = {}
 	for bone_name in major_bones:
 		var idx := _skeleton.find_bone(bone_name)
@@ -351,9 +356,10 @@ func _collapse(hit_dir: Vector3) -> void:
 	hips_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.15)) * hips_orig.basis).orthonormalized()
 	targets["Hips"] = hips_target
 
-	# Spine / Chest / Neck / Head: fold forward, amount scaled by lean direction.
+	# Spine / Chest / UpperChest / Neck / Head: fold forward, amount scaled by lean direction.
 	var fold_bones := [
-		["Spine", PI * 0.35], ["Chest", PI * 0.5], ["Neck", PI * 0.6], ["Head", PI * 0.7]
+		["Spine", PI * 0.35], ["Chest", PI * 0.5], ["UpperChest", PI * 0.55],
+		["Neck", PI * 0.6], ["Head", PI * 0.7]
 	]
 	for pair in fold_bones:
 		var bone_name := String(pair[0])
@@ -371,7 +377,7 @@ func _collapse(hit_dir: Vector3) -> void:
 		targ.basis = (Basis(Quaternion(fold_axis, fold_angle)) * orig.basis).orthonormalized()
 		targets[bone_name] = targ
 
-	# Arms go limp (LeftLowerArm/RightLowerArm = forearms in SK_Jason naming convention).
+	# Arms go limp.
 	for bone_name in ["LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm"]:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
@@ -455,7 +461,10 @@ func _collapse(hit_dir: Vector3) -> void:
 			toes_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * toes_orig.basis).orthonormalized()
 			targets[toes_name] = toes_target
 
-	# Store originals and apply targets with weight 0 -> tween to 1 over collapse_time.
+	# Store originals for post-collapse restoration.
+	_collapse_originals = originals.duplicate(true)
+
+	# Apply targets with weight 0 -> tween to 1 over collapse_time.
 	for bone_name in targets.keys():
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
@@ -474,20 +483,29 @@ static func _sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_RAGDOLL_SABOTAGE").strip_edges() == "1"
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	# In headless mode with --fixed-fps 60, SkeletonModifier3D's _process_modification_with_delta
 	# may not run or run at an unpredictable time. We manually apply the modifier targets
-	# at the start of each physics step to ensure pose changes are visible immediately.
+	# in _process (which runs AFTER AnimationTree in the frame) to ensure pose changes
+	# are visible and persist against the animation tree.
 	__apply_modifier_targets()
+
+
+func _physics_process(delta: float) -> void:
+	# Ensure modifier targets are applied in physics frame too, which is what tests use.
+	# This is especially important for the synthetic test fixture which advances time
+	# via `await physics_frame` and may not trigger _process between frames.
+	__apply_modifier_targets()
+
 
 func __apply_modifier_targets() -> void:
 	# Skip if no modifiers or skeleton.
 	if _modifier == null or _skeleton == null or _modifier.targets.is_empty():
 		return
 	# During flinch, poses are applied immediately in _apply_flinch.
-	# During collapse, we need to apply them as weight tweens to 1.
-	if _is_dead and _death_tween != null and not _death_tween.is_valid():
-		return  # Collapse finished
+	# During collapse, we apply targets with their current weights.
+	# After collapse completes (tween finished), we CONTINUE applying at weight 1.0
+	# to maintain the collapsed pose against the AnimationTree.
 	for bone_name in _modifier.targets.keys():
 		var entry: Dictionary = _modifier.targets.get(bone_name, {})
 		if not entry is Dictionary:
@@ -511,6 +529,7 @@ func __apply_modifier_targets() -> void:
 				animated.origin.lerp(target.origin, w)
 			)
 			_skeleton.set_bone_pose(idx, blended)
+
 
 func _exit_tree() -> void:
 	if _receiver != null and _receiver.is_connected("damaged", _on_damaged):

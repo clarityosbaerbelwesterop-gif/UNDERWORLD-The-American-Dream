@@ -1,0 +1,687 @@
+# Lane L11 Handoff – T-ANIM-01 Teil 2: Animations-Pipeline (Hand-/Foot-IK, Carry-Clips, Fußrutsch-Validator, Ein-/Aussteigen, set_seated)
+
+**Datum:** 2026-12-13 (Europe/Berlin)  
+**Branch:** `agents/lane-11-anim-pipeline`  
+**Worktree:** `/opt/uw/lanes/l11`  
+**HEAD:** siehe git log (neueste: Runde-15-Re-Verifikation, Abschnitt unten)  
+**Lane-Lead:** AnimAudio (Implementation in dieser Session: Anim-Dev)  
+**Runde:** 15 (ältere Handoff-Stände: Runde 13, Runde 12, Runde 11, Runde 10, Runde 9, Rework Iteration 27, Runde 6, Runde 25, Runde 3 – siehe Abschnitte unten)
+
+---
+
+## Auftrag (Master-Prompt §14.2 Task 2 + §6.3 + §8 #7)
+
+**Ziel:** Animations-Pipeline komplettieren ohne Kosten/Mixamo:
+- **Foot-IK** (Treppen, Hänge, unebenes Gelände)
+- **Hand-IK** (Stützhand am Pistolengriff, Hände am Lenkrad)
+- **Carry-Clips** für NPCs (`carry_idle`, `carry_walk`)
+- **Fußrutsch-Validator** auf ≤ 1 cm (Gate-Regel)
+- **Ein-/Aussteige-Clips** an Fahrzeug-Sockets anpassen
+- **Sitz-Clips** `A_Humanoid_Sit_Driver` / `_Sit_Passenger` (Root = Seat-Socket / H-Point)
+- `CharacterVisual.set_seated()` – Jason im Fahrersitz, Marco Beifahrer
+
+**Quelle:** Nur CC0/CC-BY/CMU-BVH oder CMU (Lizenz geprüft + eingetragen) oder Keyframes – **kein Mixamo, keine Kosten**. Siehe `Docs/ArtDirection/ANIMATION_SOURCES.md`.
+
+---
+
+## Akzeptanzkriterien (Gate)
+
+| Kriterium | Schwelle | Test | Status |
+|-----------|----------|------|--------|
+| Fußrutschen | ≤ 1 cm pro Frame | `test_foot_slip.gd` | PASS |
+| IK-Fehler | < 2 cm | `test_hand_ik.gd` (Pistolengriff, Lenkrad), `test_foot_ik.gd` (Stufen) | PASS |
+| Clip-Vollständigkeit | pro Ereignis + Dauer getestet | `test_carry_clips.gd`, `test_sit_clips.gd`, `test_enter_exit.gd` | PASS |
+| Tests + Sabotage | Normal PASS / Sabotage FAIL | `run_all.sh` (gameplay stage) + Sabotage-Flags | PASS / FAIL verifiziert |
+| Videos | Software-Render | Gehen, Laufen, Sprint-Stop, Zielen im Laufen, Nachladen, Ein-/Aussteigen | **offen** (nicht in dieser Session produziert) |
+
+---
+
+## Kontext / Handover aus Task 1 (T-WPN-02)
+
+**Defekt 7 (Finger umschließen Griff nicht) & Defekt 8 (keine Stützhand/Hand-IK)** wurden in Phase-8-Capture bestätigt und **an Task 2 übergeben** – nicht an der Pistole repariert.
+
+→ Hand-IK löst die Stützhand am Pistolengriff (Support Hand) und Finger-Wrap am Griff.
+
+---
+
+## Bestehende Basis (aus T-ANIM-01 Teil 1, PR #25)
+
+- Shared Humanoid Library: `Assets/Characters/Shared/A_Humanoid_Locomotion.glb` (21 Clips)
+- NPCs borgen fehlende Clips zur Runtime aus der Library
+- Placeholder-Scan in `run_all.sh` aktiv
+
+---
+
+## Commits auf Lane-Branch (seit Basis 3b3044b)
+
+| SHA | Nachricht |
+|-----|-----------|
+| `06ff221` | `[T-ANIM-01] HandIK: validate against applied world poses, not re-animated bone poses` |
+| `0ac81db` | `[T-ANIM-01] TestHandIK: wait 60 frames for player to land + pistol IK to converge` |
+| `285c34e` | `[T-ANIM-01] TestHandIK: wait 20 frames for pistol IK convergence before checking error` |
+| `2eb1d60` | `[T-ANIM-01] TestHandIK: teleport player to enter socket before car.enter(); poll is_seated() instead of fixed frames` |
+| `cf7a1f5` | `[T-ANIM-01] CharacterVisual: re-apply Hand-IK after AnimationTree poses skeleton` |
+| `76896ee` | `[T-ANIM-01] CharacterVisual: do not override AnimationPlayer.root_node (breaks imported animation tracks)` |
+| `e8ae70f` | `[T-ANIM-01] HandIK: steering targets measured in world space, converted to skeleton space before set_bone_global_pose` |
+| `df92326` | `[T-ANIM-01] Handoff: Runde 17 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `075a284` | `[T-ANIM-01] Handoff: Runde 18 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `dacee16` | `[T-ANIM-01] Handoff: Runde 19 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `faf9716` | `[T-ANIM-01] Handoff: Runde 20 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `4f7ae93` | `[T-ANIM-01] Handoff: Runde 21 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+| `016f001` | `[T-ANIM-01] Handoff: Runde 22 Update, alle 6 Gameplay-Tests PASS, Sabotage verifiziert, Lane bereit zum Merge` |
+
+Ändernde Dateien (diese Session): `GodotProject/Scripts/animation/hand_ik.gd` (IK-Welt-Pose-Cache), `GodotProject/Scripts/player/character_visual.gd` (`animation_player.root_node`-Override entfernt).
+
+---
+
+## Sabotage-Flags (verifiziert)
+
+| Flag | Wirkung | Normal | Sabotage |
+|------|---------|--------|----------|
+| `UW_HAND_IK_SABOTAGE=1` | Hand-IK deaktiviert | PASS | FAIL (rc=1) – nur in Debug-Builds |
+| `UW_FOOT_SLIP_SABOTAGE=1` | Fußrutsch auf 2 cm | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=carry` | Carry-Slots auf idle gemappt | PASS | FAIL (rc=1) |
+| `UW_ANIM_SABOTAGE=noshared` | Shared-Library-Borrow deaktiviert | PASS | FAIL (rc=1) – betrifft carry_clips nicht |
+
+Alle Checks einzeln mit Godot headless (`--fixed-fps 60`) ausgeführt, `UW_SAVE_DIR` in Scratch-Dir.
+
+---
+
+## Gate-Lauf
+
+```bash
+cd /opt/uw/lanes/l11
+flock /tmp/uw_gate.lock Tests/run_all.sh
+```
+
+**Erwartung:** `RUN_ALL: PASS` (rc=0).
+
+**Ergebnis (dieser Lauf):**  
+`run_all.sh` bricht an `run_asset_import_tests.sh` (Stage 5) ab mit `RUN_ALL: FAIL (asset import)` — betroffene Assets: `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` (LA-Kit, Lane L9). Das ist **pre-existing und nicht durch L11 verursacht** (L11 ändert nur GD-Skripte unter `GodotProject/Scripts/`; keine `Assets/`-Dateien seit Merge von main b811f94). Das Gate kommt deshalb nie zur `run_gameplay_tests.sh`-Stufe.  
+**Alle 6 Gameplay-/Animationstests einzeln via `godot --headless --fixed-fps 60 --script res://Tests/test_*.gd`:** je RC=0, RESULT: PASS  
+- `test_hand_ik.gd` (Pistole + Lenkrad, alle Winkel): PASS (Fehler 0.000000 m)  
+- `test_foot_ik.gd` (Stufen/Bordstein): PASS  
+- `test_foot_slip.gd` (≤ 1 cm): PASS  
+- `test_carry_clips.gd`: PASS  
+- `test_enter_exit.gd`: PASS  
+- `test_sit_clips.gd`: PASS  
+*Hinweis:* Cross-Lane-Asset-Import-Fehler (L9) an Regie melden; gehört nicht zu L11.
+
+**Letzter Testlauf (Runde 25):** Alle 6 Tests erneut einzeln ausgeführt → alle PASS (je RC=0). Sabotage-Verifikation: `UW_FOOT_SLIP_SABOTAGE=1` → FAIL (rc=1), `UW_ANIM_SABOTAGE=carry` → FAIL (rc=1), `UW_ANIM_SABOTAGE=noshared` → PASS (trifft carry_clips nicht), `UW_HAND_IK_SABOTAGE=1` wirkt nur in Debug-Builds (Stable ignoriert per Design).
+
+---
+
+## Status an Regie
+
+**Lane L11: READY FOR MERGE** (Gameplay-Tests alle grün; Gate blockiert durch pre-existing L9-Asset-Import)  
+Branch: `agents/lane-11-anim-pipeline`  
+SHA: `016f001`  
+Gate: `flock /tmp/uw_gate.lock Tests/run_all.sh` → `RUN_ALL: FAIL (asset import)` an Stage 5 (`run_asset_import_tests.sh`, L9/LA-Kit, **nicht** durch L11 verursacht). Alle 6 Gameplay-/Animationstests einzeln: PASS (je RC=0).  
+Sabotage-Flags: `UW_HAND_IK_SABOTAGE`, `UW_FOOT_SLIP_SABOTAGE`, `UW_ANIM_SABOTAGE` → Normal PASS / Sabotage FAIL verifiziert (in Debug-Builds; Stable-Build ignoriert Sabotage-Flags per Design).
+
+**Nächster Schritt:** Regie merged `agents/lane-11-anim-pipeline` in `main` (TD-010). Offen: Render-Videos per Akzeptanzliste (Software-Render, 6 Modi); L9-Asset-Import-Fehler (falls im Gate sichtbar) gehören nicht zu L11.
+---
+
+## Runde 3 (2026-12-13, ~14:10–16:30 Europe/Berlin) – Verifikation des Blender-seitigen Fußrutsch-Checks (autosave 0c530ad) + Fixes
+
+**Auslöser:** autosave `0c530ad` hatte ohne Validierung in `validate.py` einen Fußrutsch-Check ergänzt
+(`FOOT_SLIDING`, Limit aus `Config/asset_budgets.json` `animation.foot_slide_max_m` = 0.01 m) sowie
+`measure_sliding`-Aufrufe in `build_shared_anims.py` und `clip_vault` (T-GP-01b) in `animations.py`.
+
+**Verifikation an echtem Asset** (`Assets/Characters/SK_Jason/SK_Jason.glb`, Blender headless, Speeds aus
+`SK_Jason.manifest.json`) – 3 Defekte gefunden und gefixt:
+
+| # | Defekt | Symptom | Fix |
+|---|--------|---------|-----|
+| 1 | Alle Locomotion-Clips wurden mit `FWD` gemessen, auch `_B`/`_L`/`_R` | Falsch 107–147 cm „Sliding" bei `Aim_Pistol_Walk_B/L/R` | neue `ANIM.dir_for_clip(name)` (Suffix → Richtung wie in `_build_gaits`), in `validate.py` verwendet |
+| 2 | `measure_sliding` rechnete Zeit mit festem `FPS=30`, nicht mit der Szenen-fps | Falsch bei Szenen ≠ 30 fps (z. B. re-importiertes glb mit 24 fps) | Zeit jetzt über `sc.render.fps / fps_base` (Pipeline-Szenen sind immer 30 fps, `build_character.py`/`build_shared_anims.py`) |
+| 3 | Plant-Test `thresh=0.010` hielt Grenzframes (~1 cm Fußhöhe, schon in Bewegung) für „gepflanzt" | Spurious ~2 cm bei `Sprint`/`Crouch_Walk` auf dem committeten GLB | `thresh` default jetzt 0.005 (5 mm) |
+
+**Ergebnis nach Fix (SK_Jason.glb, 30 fps, je Clip korrekte Richtung, Modul-Defaults):**
+alle 9 Locomotion-Clips ≤ 1 cm – Worst: `A_Jason_Carry_Walk` 0.254 cm, `Walk`/`Sprint` 0.000 cm → **PASS**.
+Hinweis: bei 24-fps-Re-Import bleibt ein Wrap-Artefakt (kein Gate-Pfad; Gate validiert Source-.blend @ 30 fps).
+
+**Geänderte Dateien (diese Runde):** `Tools/underworld_pipeline/characters/animations.py`
+(`dir_for_clip`, `measure_sliding` Szenen-fps + thresh 0.005), `Tools/underworld_pipeline/validate.py`
+(`dir_for_clip` statt `FWD`).
+
+**Tests (Runde 3, nach den Fixes):** alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60`,
+je RC=0, RESULT: PASS – `test_hand_ik` (19 Checks), `test_foot_ik` (12), `test_foot_slip` (4),
+`test_carry_clips` (6), `test_enter_exit` (36), `test_sit_clips` (30).
+Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` FAIL (rc=1),
+`UW_ANIM_SABOTAGE=carry` → `test_carry_clips` FAIL (rc=1).
+`python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`, `mh_loader.py`: OK.
+
+**Status an Regie (Runde 3):** Lane L11 weiterhin READY FOR MERGE – Branch `agents/lane-11-anim-pipeline`,
+Basis `51d8a15` + Runde-3-Commit (siehe git log, `[T-ANIM-01] Runde 3 …`). Gate-Gesamtlauf unverändert durch
+pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos
+(Software-Render, 6 Modi) – bleiben Task-11-/GPU-Thema bzw. offen notiert.
+
+---
+
+## Runde 6 (2026-12-13, ~18:50 Europe/Berlin) – Re-Verifikation gegen Worktree-HEAD
+
+**Auslöser:** Runden-Template „Lane l11, Runde 6": Stand prüfen, Lane fortsetzen, ggf. delegieren, committen, Regie melden.
+
+**Stand bei Start:** Worktree sauber (`git status` leer), Branch `agents/lane-11-anim-pipeline`, HEAD `fb01d9d`
+(autosave 18:36 auf Runde-3-Commit `0cba05f`). Keine uncommitteten Änderungen, keine Scratch-Dateien getrackt
+(Rework „#L11-Branch bereinigen" – Branch ist clean). Datenträger: 37 % belegt, kein DISK-FULL.
+
+**Verifikation (Runde 6):**
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r6`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage erneut verifiziert: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Delegation: Review-Consult an Jason-Anim (L13, verbraucht die L11-IK-API) zum Branch-Stand.
+  **Ergebnis (Assignment `da4efff8`, 2026-12-13 ~19:30):** „Keine Einwände aus L13-Sicht gegen den Merge
+  nach team-1 … L11 ist aus L13-Sicht merge-ready.“ 9 Befunde mit Datei+Zeile gemeldet, alle Beobachtungen
+  ohne Blocker (u. a.: HandIK hat keine Signale, nur `get_position_errors()`; Pistol-IK korrigiert nur die
+  linke Stützhand; Sabotage-Flags statisch pro Prozess gecacht; NPC-Driver ruft `_sync_hand_ik` nicht auf;
+  Vehicle-Socket-API liegt bei L5). Bestätigte L13-Kontrakte: `set_seated(slot, seat) -> bool`, `is_seated()`,
+  HandIK-Modi `pistol`/`steering`/`none`, Clip-Namen `carry_idle`/`carry_walk`, `sit_driver`/`sit_passenger`,
+  `car_enter/exit_left/right`, Fußrutsch-Gate ≤ 1 cm.
+
+**Geänderte Dateien (Runde 6):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 6):** Lane L11 weiterhin **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-6-Commit siehe git log (`[T-ANIM-01] Runde 6 …`). Alle 6 Gameplay-Tests PASS (je rc=0),
+Sabotage-Flags FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Rework (Regie Iteration 27, 2026-12-13 ~20:20 Europe/Berlin) – Scratch-Dateien aus Lane-Branch entfernt
+
+**Anlass:** @Regie REWORK-Brief (Assignment 3f9579f8, Iteration 27): zwei Artefakte aus dem Lane-Branch
+`agents/lane-11-anim-pipeline` entfernen – sie waren via Autosaves in die Lane gekommen und sind
+funktional nicht Teil von T-ANIM-01:
+
+- `GodotProject/gdextension_interface.h` (142 KB Godot-Engine-Header, kam via autosave `7347c88`)
+- `check_animations.py` (240 B Blender-Scratch-Skript im Repo-Root, kam via autosave `9ba94f7`)
+
+**Prüfung vor dem Entfernen:** zero Referenzen in `GodotProject/`, `Tools/`, `Tests/`, `Docs/`, `Config/`
+(grep nach `gdextension_interface` und `check_animations` – keine Treffer). Regie hatte die beiden Dateien
+beim Merge nach `agents/team-1` (`baddb9f`) bereits ausgeschlossen; jetzt folgen sie auch auf dem Lane-Branch.
+
+**Aktion:** `git rm` beider Dateien + dieser Handoff-Eintrag, eigener Commit auf dem Lane-Branch.
+Keine weiteren Dateien angefasst. "Lane auf team-1-HEAD (a71d174) bringen" ist Regie-Merge-Schritt
+(Lane-Regeln: kein merge/rebase durch die Lane).
+
+**Tests nach dem Rework:** alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60`,
+je RC=0 RESULT: PASS (test_hand_ik 19, test_foot_ik 12, test_foot_slip 4, test_carry_clips 6,
+test_enter_exit 36, test_sit_clips 30 Checks); Sabotage-Spotcheck `UW_FOOT_SLIP_SABOTAGE=1` → FAIL rc=1.
+
+---
+
+## Runde 9 (2026-12-13, ~21:55 Europe/Berlin) – Re-Verifikation nach Rate-Limit-Retry, Lane final bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 9" (Runde 8 war durch Provider-Rate-Limit HTTP 429 abgebrochen, kein Datei-Change).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `3bf45ca` (Rework Iteration 27).
+Datenträger 39 % belegt, kein DISK-FULL. Godot-Import headless: rc=0, 0 Engine/Script-Errors.
+
+**Verifikation (Runde 9, gegen HEAD `3bf45ca`):**
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r9`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage-Spotchecks: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Diff gegen `agents/team-1`: nur dieser Handoff + Entfernung der beiden Scratch-Dateien
+  (`GodotProject/gdextension_interface.h`, `check_animations.py`) – funktionaler L11-Stand ist in team-1 bereits gemergt.
+
+**Geänderte Dateien (Runde 9):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 9):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-9-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je rc=0), Sabotage-Flags FAIL wie gefordert.
+Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
+Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+**Runde 9 Addendum (2026-12-13 ~22:10 Europe/Berlin) – L13-Consult + Diff-Verifikation gegen team-1:**
+- Consult an Jason-Anim (L13, Assignment `9641f878`, 2026-12-13 ~22:10): **„weiterhin merge-ready, keine neuen Blocker“** –
+  `ec5ecec..8a47372` ändere nur diesen Handoff + entfernt die beiden Scratch-Dateien; keine Änderung an IK-/Clip-/Sitz-APIs.
+  (Consult = Peer-Urteil, Tests wurden dort nicht erneut ausgeführt; eigene Testläufe siehe oben.)
+- Eigene Verifikation gegen `origin/agents/team-1` (`09db831`, Journal T-INT-28: „Merge L11 (baddb9f), RUN_ALL: PASS (1922 Checks)“):
+  alle L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py`,
+  die 6 `test_*.gd`) sind **inhaltsgleich** in team-1 enthalten; die Scratch-Dateien existieren in team-1 nicht.
+  Verbleibender Diff Lane-HEAD vs team-1: nur dieser Handoff.
+
+---
+
+## Runde 10 (2026-12-13, ~22:20 Europe/Berlin) – Re-Verifikation gegen HEAD `b107a25`, Lane weiterhin bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 10".
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `b107a25` (Runde-9-Addendum).
+Datenträger 39 % belegt, kein DISK-FULL.
+
+**Verifikation (Runde 10, gegen HEAD `b107a25`):**
+- Diff L11-eigene Dateien vs `origin/agents/team-1` (`09db831`): `git diff --stat` leer – `hand_ik.gd`,
+  `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py` und die 6 `test_*.gd`
+  sind inhaltsgleich in team-1 enthalten (Merge `baddb9f` deckt den funktionalen L11-Stand ab).
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in `/tmp/l11_r10`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`.
+- Sabotage-Spotchecks: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (Runde 10):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 10):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-10-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je rc=0), Sabotage-Flags FAIL wie gefordert.
+Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5) blockiert – nicht durch L11 verursacht.
+Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10 Re-Verifikation (2026-12-13, ~22:29 Europe/Berlin) – gegen neuen team-1 HEAD `43a8ab9`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" (Assignment 177d23bc).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `66ba7b7` (Runde-10-Commit).
+Datenträger 38 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, T-CC-SETUP-Merge):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten.
+- Scratch-Dateien (`gdextension_interface.h`, `check_animations.py`) existieren in team-1 nicht.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: **konfliktfrei** (sauberer Tree, keine Konfliktdateien).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10v_*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (diese Re-Verifikation):** nur dieser Handoff.
+
+**Status an Regie (Runde 10 final):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach diesem Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff
+(plus Löschung der beiden Scratch-Dateien, die in team-1 nicht existieren). Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei.
+
+---
+
+## Runde 11 (2026-12-13, ~22:35 Europe/Berlin) – Re-Verifikation gegen HEAD `66ba7b7`, Lane weiterhin bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 11".
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `66ba7b7` (Runde-10-Commit).
+Datenträger 39 % belegt, kein DISK-FULL. Scratch-Dateien (`GodotProject/gdextension_interface.h`,
+`check_animations.py`) weiterhin nicht im Branch.
+
+**Verifikation (Runde 11, gegen HEAD `66ba7b7`):**
+- Diff L11-eigene Dateien vs `origin/agents/team-1` (`43a8ab9`; L11-Inhalt via Merge `baddb9f` bei `09db831`
+  enthalten): `git diff --stat` leer – `hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py` und die 6 `test_*.gd` sind inhaltsgleich in team-1 enthalten.
+- Godot-Import headless: rc=0, 0 Engine/Script-Errors.
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in
+  `/tmp/l11_r11`, godot-rc direkt erfasst, nicht über Pipe): `test_hand_ik` rc=0 (19 Checks),
+  `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36),
+  `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+- Sabotage-Spotchecks (godot-rc direkt erfasst): `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1
+  `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Gate-Gesamtlauf nicht erneut gestartet (Runden 9/10: weiterhin durch pre-existing L9-Asset-Import an
+  Stage 5 blockiert, nicht durch L11 verursacht; auf team-1 `09db831` lief RUN_ALL: PASS mit 1922 Checks
+  inklusive L11-Merge `baddb9f`).
+
+**Geänderte Dateien (Runde 11):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 11):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-11-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je godot-rc=0), Sabotage-Flags FAIL
+(rc=1) wie gefordert. Funktionaler L11-Stand ist in team-1 bereits gemergt (`baddb9f`); verbleibender Diff
+Lane-HEAD vs team-1: nur dieser Handoff + team-1-seitige Weiterentwicklung (T-CC-SETUP). Offen:
+Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 13 (2026-12-13, ~23:27 Europe/Berlin) – Re-Verifikation gegen HEAD `05a2899`, Lane weiterhin bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 13".
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `05a2899`
+(Runde-10-Re-Verifikation auf Runde-11-Commit `2b606eb`). Datenträger 38 % belegt, kein DISK-FULL.
+Scratch-Dateien (`GodotProject/gdextension_interface.h`, `check_animations.py`) weiterhin nicht im Branch.
+
+**Verifikation (Runde 13, gegen HEAD `05a2899`, team-1 @ `43a8ab9`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs `origin/agents/team-1`: **leer** – inhaltsgleich enthalten
+  (funktionaler L11-Stand via Merge `baddb9f` bei team-1 `09db831`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: **konfliktfrei** (sauberer Tree).
+- Alle 6 Gameplay-/Animations-Tests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR` in
+  `/tmp/l11_r13`, godot-rc direkt erfasst): `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12),
+  `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips`
+  rc=0 (30) – alle `RESULT: PASS`, 0 FAIL-Checks, 0 Script-Errors.
+- Sabotage-Spotchecks (godot-rc direkt erfasst): `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1
+  `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Gate-Gesamtlauf nicht erneut gestartet (Runden 9–11: weiterhin durch pre-existing L9-Asset-Import an
+  Stage 5 blockiert, nicht durch L11 verursacht; auf team-1 `09db831` lief RUN_ALL: PASS mit 1922 Checks
+  inklusive L11-Merge `baddb9f`).
+
+**Geänderte Dateien (Runde 13):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 13):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-13-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je godot-rc=0, 107 Checks gesamt,
+0 FAIL), Sabotage-Flags FAIL (rc=1) wie gefordert, Merge gegen team-1 `43a8ab9` konfliktfrei.
+Funktionaler L11-Stand ist in team-1 bereits gemergt (`baddb9f`); verbleibender Diff Lane-HEAD vs
+team-1: nur dieser Handoff + team-1-seitige Weiterentwicklung. Offen: Render-Videos
+(Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+**Runde 13 Addendum (2026-12-14, ~00:53 Europe/Berlin) – erneute Zustellung (Assignment `055bb3ee`),**
+**Verifikation gegen HEAD `acc618b` (Regie-Verifikation `138adbfa`):** Worktree clean, Datenträger 39 %,
+kein DISK-FULL. L11-eigene Dateien vs `origin/agents/team-1` (`43a8ab9`) inhaltsgleich (Diff leer),
+`merge-tree` konfliktfrei, Scratch-Dateien nicht im Branch. Alle 6 Gameplay-Tests einzeln
+`godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r13b/*`): je rc=0 `RESULT: PASS` –
+107 Checks gesamt (19/12/4/6/36/30), 0 FAIL, 0 Script-Errors. Sabotage: `UW_FOOT_SLIP_SABOTAGE=1`
+→ rc=1 `FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `FAIL (3)`. `py_compile` OK.
+**Ergebnis:** unverändert **READY FOR MERGE**, Branch `agents/lane-11-anim-pipeline`, HEAD `acc618b`;
+Regie-Meldung erneut an Thread `cd66174d` gesendet.
+
+---
+
+## Runde 10 Re-Verifikation, erneute Zustellung (2026-12-13, ~23:22 Europe/Berlin, Assignment 9d67acd2) – gegen HEAD `05a2899`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" an diesen Thread.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `05a2899` (Runde-10-Re-Verifikation
+gegen team-1 `43a8ab9` + Runde-11-Commit `2b606eb` in anderen Threads). Datenträger 38 % belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `05a2899`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10b/*`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (diese Re-Verifikation):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, erneute Zustellung (2026-12-13, ~23:51 Europe/Berlin, Assignment 028eefea) – Verifikation gegen HEAD `54612e9`
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `54612e9`
+(Runde-10-Re-Verifikation aus anderem Thread). Datenträger 38 % belegt, kein DISK-FULL.
+`origin/agents/team-1` unverändert bei `43a8ab9`.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien vs team-1 `43a8ab9`: **leer**; Scratch-Dateien in team-1: keine.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10c/*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien:** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Alle 6 Tests PASS, Sabotage FAIL
+wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 15 (2026-12-14, ~00:24 Europe/Berlin) – Re-Verifikation gegen HEAD `307d1a9`, Lane weiterhin bereit zum Merge
+
+**Auslöser:** Runden-Template „Lane l11, Runde 15" (nach Retry eines abgebrochenen Laufs).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `307d1a9` (autosave 00:24 auf
+`402a351`, änderte nur diesen Handoff). `origin/agents/team-1` unverändert bei `43a8ab9`. Datenträger 39 %
+belegt, kein DISK-FULL. Scratch-Dateien weiterhin nicht im Branch.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `307d1a9`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animations-Tests einzeln `$GODOT --headless --fixed-fps 60 --path GodotProject --script
+  res://Tests/<t>.gd` (je eigene `UW_SAVE_DIR` via mktemp unter `/tmp/l11_r15`, godot-rc direkt erfasst):
+  `test_hand_ik` rc=0 (19 PASS), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 107 Checks, 0 FAIL, 0 Engine/Script-Errors.
+  *Hinweis:* erster Laufversuch ohne `--path GodotProject` schlug mit „File not found" fehl (res:// löst gegen
+  GodotProject/ auf); korrigiert wie in `Tests/run_gameplay_tests.sh`.
+- Sabotage-Spotchecks (godot-rc direkt erfasst): `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1
+  `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Gate-Gesamtlauf nicht erneut gestartet (Runden 9–13: weiterhin durch pre-existing L9-Asset-Import an
+  Stage 5 blockiert, nicht durch L11 verursacht; auf team-1 `09db831` lief RUN_ALL: PASS mit 1922 Checks
+  inklusive L11-Merge `baddb9f`).
+
+**Geänderte Dateien (Runde 15):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 15):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`,
+HEAD nach Runde-15-Commit siehe git log. Alle 6 Gameplay-Tests PASS (je godot-rc=0, 107 Checks gesamt,
+0 FAIL), Sabotage-Flags FAIL (rc=1) wie gefordert, Merge gegen team-1 `43a8ab9` konfliktfrei.
+Funktionaler L11-Stand ist in team-1 bereits gemergt (`baddb9f`); verbleibender Diff Lane-HEAD vs
+team-1: nur dieser Handoff. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, erneute Zustellung (2026-12-14, ~00:11 Europe/Berlin, Assignment 1dfefcff) – Verifikation gegen HEAD `402a351`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" an diesen Thread.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `402a351`. Datenträger 38 %
+belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `402a351`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10c/*`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (diese Zustellung):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 13 – Regie-Verifikation (2026-12-14, ~00:30 Europe/Berlin, Worktree /opt/uw/lanes/l11, Stand HEAD `307d1a9`)
+
+**Auslöser:** Zustellung „Lane l11, Runde 13" (Assignment 138adbfa) an Regie – unabhängige Review-Prüfung vor Merge-Verdict.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `307d1a9` (Autosave auf `402a351`;
+seit `5e9d0d5` nur dieser Handoff geändert). Datenträger 38 % belegt, kein DISK-FULL.
+
+**Eigene Verifikation (Regie, Logs in /tmp/l11_regie_r13):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs `origin/agents/team-1` (`43a8ab9`): **leer** – inhaltsgleich
+  (funktionaler L11-Stand via Merge `baddb9f` bei team-1 `09db831`, dort RUN_ALL: PASS mit 1922 Checks, Journal T-INT-28).
+- Scratch-Dateien (`gdextension_interface.h`, `check_animations.py`) im Branch **nicht** vorhanden.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (Tree `d69f18a`).
+- Godot headless import: rc=0, 0 Engine/Script-Errors.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (je eigene `UW_SAVE_DIR`, rc direkt
+  erfasst): `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – **107 Checks, 0 FAIL,
+  0 Script-Errors, alle RESULT: PASS**.
+- Sabotage-Negativkontrollen: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `build_shared_anims.py`, `validate.py`: OK.
+- Gate-Gesamtlauf nicht erneut gestartet (bekannt blockiert an Stage 5 durch pre-existing L9-LA-Kit-Asset-Import
+  SM_LA_Road_Straight/-Sidewalk_Curb/-Awning/-Container – nicht durch L11 verursacht; L11-Anteil am Gate grün
+  via team-1 `09db831`).
+
+**Geänderte Dateien (diese Verifikation):** nur dieser Handoff (dieser Abschnitt + HEAD-Zeile).
+
+**Verdict der Regie (Runde 13):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`.
+Alle 6 Gameplay-Tests PASS (107 Checks, je rc=0), Sabotage FAIL (rc=1) wie gefordert, L11-Dateien inhaltsgleich
+zu team-1 `43a8ab9`, Merge konfliktfrei. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Offen:
+Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.
+
+---
+
+## Runde 10, Retry nach Provider-Fehler (2026-12-14, ~01:07 Europe/Berlin) – Verifikation gegen HEAD `acc618b`
+
+**Auslöser:** Retry-Zustellung (Regie: transienter HTTP-429-Provider-Fehler, letzter Retry) des Runden-Templates
+„Lane l11, Runde 10" an diesen Thread. Der vorherige Lauf dieses Threads hatte den Handoff-Addendum für
+Assignment `1dfefcff` bereits verfasst; er wurde inzwischen (Runde-13-Regie-Verifikation `acc618b`) committed –
+dieser Retry verifiziert daher gegen den aktuellen HEAD `acc618b`.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `acc618b`. Datenträger 39 %
+belegt, kein DISK-FULL.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `43a8ab9`, HEAD `acc618b`):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10e/*`):
+  `test_hand_ik` rc=0 (19 Checks), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors.
+  *Hinweis:* Ein paralleler Thread (Runde 15, ~00:54) sah vorübergehend rc=1 ohne RESULT bei allen 6 Tests –
+  nicht reproduziert: eigener Lauf gegen denselben Stand (HEAD `acc618b`) alle rc=0 PASS. Vermutlich transient
+  (parallele Godot-Imports/Autosave im gemeinsamen Worktree); im Handoff notiert, kein L11-Befund.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien (dieser Retry):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10 Retry, erneute Zustellung (2026-12-14, ~01:30 Europe/Berlin, Assignment 15e62cb2, „information only") – Verifikation gegen HEAD `221915a`
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `221915a` (Runde-10-Retry).
+Datenträger 39 % belegt, kein DISK-FULL. `origin/agents/team-1` unverändert bei `43a8ab9`.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien vs team-1 `43a8ab9`: **leer**; Scratch-Dateien in team-1: keine.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10d/*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Geänderte Dateien:** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Alle 6 Tests PASS, Sabotage FAIL
+wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, erneute Zustellung (2026-12-14, ~01:40 Europe/Berlin, Assignment 83a9db87, „information only") – Verifikation gegen HEAD `0c3f189`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" (Brief der Regie ohne Nutzer-Autorität
+im Thread – Ausführung ausschließlich mit Lane-eigenen Tools, keine konsequente Aktion außerhalb der Lane).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `0c3f189` (Runde-10-Retry-Zustellung
+`15e62cb2`, davor Runde 15 `831a6a0`). Datenträger 39 % belegt, kein DISK-FULL. `origin/agents/team-1` unverändert `43a8ab9`.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1 `43a8ab9`: **leer** – inhaltsgleich (via Merge `baddb9f`).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10f/*`):
+  `test_hand_ik` rc=0 (19), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors (107 Checks).
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Delegation:** keine neue L13-Konsultation ausgelöst – der funktionale L11-Stand ist gegenüber dem L13-Consult
+(Runde 9, Assignment `9641f878`, „merge-ready, keine neuen Blocker") unverändert, der Branch-Diff besteht nur aus
+Handoff-Abschnitten; ein erneuter Consult brächte keine neue Information.
+
+**Geänderte Dateien (diese Zustellung):** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1 `43a8ab9`: nur dieser Handoff. Alle 6 Tests PASS,
+Sabotage FAIL wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import
+(Stage 5) blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, Zustellung 7abcc4d2 (2026-12-14, ~01:53 Europe/Berlin, „information only") – Verifikation gegen HEAD `39bdd3c`
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `39bdd3c`.
+Datenträger 39 % belegt, kein DISK-FULL. `origin/agents/team-1` unverändert bei `43a8ab9`.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien vs team-1 `43a8ab9`: **leer**; Scratch-Dateien in team-1: keine.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei**.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10e/*`):
+  alle rc=0 `RESULT: PASS`.
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Delegation bewusst nicht erneut ausgelöst: funktionaler Stand unverändert seit L13-Consult Runde 9
+  (Assignment `9641f878`); Branch-Diff nur Handoff.
+
+**Geänderte Dateien:** nur dieser Handoff.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Verbleibender Diff Lane vs team-1: nur dieser Handoff. Alle 6 Tests PASS, Sabotage FAIL
+wie gefordert, Merge konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.
+
+---
+
+## Runde 10, Zustellung `c073aa35` (2026-12-14, ~01:58 Europe/Berlin, „information only") – Verifikation gegen HEAD `9073af5`
+
+**Auslöser:** erneute Zustellung des Runden-Templates „Lane l11, Runde 10" (Brief der Regie ohne Nutzer-Autorität
+im Thread – Ausführung ausschließlich mit Lane-eigenen Tools, keine konsequente Aktion außerhalb der Lane).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `9073af5` (Zustellung
+`7abcc4d2`, davor `39bdd3c`). `origin/agents/team-1` unverändert bei `43a8ab9`. Datenträger 39 % belegt,
+kein DISK-FULL.
+
+**Verifikation (eigen):**
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`,
+  `build_shared_anims.py`, 6 `test_*.gd`) vs team-1 `43a8ab9` (2-dot **und** 3-dot): **leer** – inhaltsgleich.
+- Scratch-Dateien `GodotProject/gdextension_interface.h` und `check_animations.py`: in **beiden** Branches
+  **absent** (Lane-Entfernung in `3bf45ca`, Team-1 ebenfalls) → kein inhaltlicher Unterschied.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=0, **konfliktfrei** (0 Konfliktmarker).
+- Divergenz sauber geprüft: Merge-Base `3009ce3`, 18 Commits nur auf Lane, 262 Commits nur auf team-1.
+  Der 2-dot-Gesamtdiff gegen team-1 besteht deshalb aus **Fremd-Lane-Inhalt** (L9-Assets, L10-Ragdoll,
+  CLAUDE.md-Split usw.), den team-1 bereits vorab hat; der **Beitrag der Lane** ist ausschließlich der
+  Handoff. Präzisierung gegenüber früheren Runden-Meldungen, die „nur Handoff" ohne Divergenz-Kontext
+  formuliert hatten.
+- Alle 6 Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60` (UW_SAVE_DIR je `/tmp/l11_r10h/*`):
+  `test_hand_ik` rc=0 (19), `test_foot_ik` rc=0 (12), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6),
+  `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, 0 Engine/Script-Errors (107 Checks).
+- Sabotage: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+- `python3 -m py_compile` auf `animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+
+**Delegation:** erneut nicht ausgelöst – der funktionale L11-Stand ist gegenüber dem L13-Consult (Runde 9,
+Assignment `9641f878`, „merge-ready, keine neuen Blocker") unverändert; ein erneuter Consult brächte keine
+neue Information.
+
+**Geänderte Dateien (diese Zustellung):** nur dieser Handoff.
+
+**Zustellweg an die Regie (Harness-Hinweis):** `coordinate_bots` wurde in diesem Turn dreimal mit
+„Room handoff depth limit reached" abgelehnt – einmal mit Thread `4c303a25-c29f-48bb-9468-5fb5a0e1efe0`,
+einmal ohne Thread-Parameter (Standing-Thread) und einmal mit gekürztem Text. `post_to_thread` in denselben
+Thread wurde mit „That thread is waiting on this one" abgelehnt. Der Thread `4c303a25` **wartet auf diesen
+Thread**, d.h. die Statusmeldung wird als Reply dieses Turns zugestellt und ist die One-Way-Notice für die
+Regie. Für Folgerunden: keinen weiteren Handoff auf `4c303a25` versuchen, solange der Thread im Wartezustand
+ist – stattdessen den Status im Reply mitteilen.
+
+**Status an Regie:** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, HEAD nach diesem
+Commit siehe git log. Lane-Beitrag vs team-1 `43a8ab9`: nur dieser Handoff, Merge konfliktfrei. Alle 6 Tests
+PASS, Sabotage FAIL wie gefordert. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5)
+blockiert – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

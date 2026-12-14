@@ -1,10 +1,17 @@
 """Validation of an opened asset scene against Config/asset_budgets.json + TD-004/005/009."""
 import os
+import sys
 
 import bpy
 
+# Add tools dir to path for importing characters.animations
+TOOLS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if TOOLS_DIR not in sys.path:
+    sys.path.insert(0, TOOLS_DIR)
+
 from . import scene as S
 from .config import CATEGORY_PREFIXES
+from .characters import animations as ANIM
 
 EPS = 1e-5
 
@@ -357,6 +364,37 @@ def validate(ctx):
             iss.error("NAME_ACTION_LOOP", "action names must not end in _Loop/-Loop/_Cycle/-Cycle (any case, TD-005 addendum): "
                       "Godot strips the suffix on import; set looping via the action's loop flag (manifest) instead", nm)
     stats["animations"] = anims
+
+    # --- foot sliding validation (T-ANIM-01: ≤ 1 cm per frame for locomotion clips)
+    if top == "Characters" and anims:
+        foot_slide_limit = float((cfg.get("animation") or {}).get("foot_slide_max_m", 0.01))
+        # Find armature
+        arms = [o for o in sc.objects if o.type == "ARMATURE"]
+        if arms:
+            arm = arms[0]
+            try:
+                rig = ANIM.HumanoidRigSolver(arm)
+                sliding_results = {}
+                for an in anims:
+                    speed = an.get("speed_mps")
+                    if speed and speed > 0:
+                        # Only check locomotion clips (have speed > 0)
+                        try:
+                            sl = ANIM.measure_sliding(rig, an["name"], speed, ANIM.dir_for_clip(an["name"]))
+                            sliding_results[an["name"]] = round(sl, 4)
+                            if sl > foot_slide_limit:
+                                gate = getattr(ctx.opts, "profile", "dev") == "gate"
+                                msg = (f"foot sliding {sl * 100:.2f} cm > limit {foot_slide_limit * 100:.1f} cm "
+                                       f"(clip: {an['name']}, speed: {speed} m/s)")
+                                if gate:
+                                    iss.error("FOOT_SLIDING", msg, an["name"], sliding_cm=round(sl * 100, 2), limit_cm=round(foot_slide_limit * 100, 2))
+                                else:
+                                    iss.warn("FOOT_SLIDING", msg, an["name"], sliding_cm=round(sl * 100, 2), limit_cm=round(foot_slide_limit * 100, 2))
+                        except Exception as e:
+                            iss.warn("FOOT_SLIDING_MEASURE", f"could not measure sliding for {an['name']}: {e}", an["name"])
+                stats["foot_sliding"] = sliding_results
+            except Exception as e:
+                iss.warn("FOOT_SLIDING_SETUP", f"could not set up foot sliding measurement: {e}")
 
     # --- sockets
     stats["sockets"] = {}

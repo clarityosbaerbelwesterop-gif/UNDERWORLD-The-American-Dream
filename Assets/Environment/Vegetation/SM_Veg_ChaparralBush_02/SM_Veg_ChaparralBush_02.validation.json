@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:14:27+01:00",
-  "command": "export",
-  "profile": "dev",
+  "timestamp": "2026-12-13T17:57:21+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Environment/Vegetation/SM_Veg_ChaparralBush_02/SM_Veg_ChaparralBush_02.blend",
   "steps": {
     "validate": {
@@ -122,7 +122,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 5.0,
+  "seconds": 0.54,
   "exit_code": 0,
   "result": "PASS"
 }

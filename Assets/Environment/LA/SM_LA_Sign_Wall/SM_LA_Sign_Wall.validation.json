@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:28:45+01:00",
-  "command": "export",
+  "timestamp": "2026-12-13T17:57:10+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.blend",
   "steps": {
@@ -39,16 +39,14 @@
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_Sign_Wall_00-convcolonly",
-        "UCX_SM_LA_Sign_Wall_01-convcolonly",
-        "UCX_SM_LA_Sign_Wall_02-convcolonly"
+        "UCX_SM_LA_Sign_Wall_00-convcolonly"
       ],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.glb",
-      "bytes": 527004
+      "bytes": 524736
     },
     "preview": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.manifest.json",
@@ -59,8 +57,6 @@
           "SM_LA_Sign_Wall_Mesh_LOD2",
           "SM_LA_Sign_Wall_Mesh",
           "UCX_SM_LA_Sign_Wall_00-convcolonly",
-          "UCX_SM_LA_Sign_Wall_01-convcolonly",
-          "UCX_SM_LA_Sign_Wall_02-convcolonly",
           "SM_LA_Sign_Wall"
         ],
         "node_extras": {
@@ -87,7 +83,7 @@
             ]
           }
         },
-        "meshes": 6,
+        "meshes": 4,
         "materials": [
           "M_Prop_MetalDark",
           "M_Prop_PaintRed",
@@ -99,16 +95,14 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 527004
+        "bytes": 524736
       },
       "reimport_objects": [
         "SM_LA_Sign_Wall",
         "SM_LA_Sign_Wall_Mesh",
         "SM_LA_Sign_Wall_Mesh_LOD1",
         "SM_LA_Sign_Wall_Mesh_LOD2",
-        "UCX_SM_LA_Sign_Wall_00-convcolonly",
-        "UCX_SM_LA_Sign_Wall_01-convcolonly",
-        "UCX_SM_LA_Sign_Wall_02-convcolonly"
+        "UCX_SM_LA_Sign_Wall_00-convcolonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -128,7 +122,7 @@
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Wall_00-convcolonly', 'UCX_SM_LA_Sign_Wall_01-convcolonly', 'UCX_SM_LA_Sign_Wall_02-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Wall_00-convcolonly']"
     }
   ],
   "summary": {
@@ -136,7 +130,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 4.67,
+  "seconds": 0.5,
   "exit_code": 0,
   "result": "PASS"
 }

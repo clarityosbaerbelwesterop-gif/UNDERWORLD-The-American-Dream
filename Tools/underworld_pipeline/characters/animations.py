@@ -21,6 +21,19 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 FWD = Vector((0, -1, 0))  # Blender -Y = Godot +Z (TD-004)
 
 
+def scene_fps():
+    """Actual fps of the current scene (Blender factory default is 24, the build scripts set 30).
+
+    The glTF exporter converts frame -> seconds with the scene fps, so every frame->time
+    conversion (world-space correction in measure_sliding, cycle duration in locomotion_pose)
+    must use the scene's fps, not the FPS constant.
+    """
+    sc = bpy.context.scene
+    base = sc.render.fps_base if sc.render.fps_base else 1.0
+    fps = sc.render.fps / base
+    return fps if fps > 0 else FPS
+
+
 def q(axis, deg):
     return Quaternion(axis, math.radians(deg))
 
@@ -339,7 +352,7 @@ def foot_track(rig, phase, speed, T, stance, move_dir, pitch_amp, lift, offset_f
 
 
 def locomotion_pose(rig, k, phase, P):
-    T = P["frames"] / FPS
+    T = P["frames"] / scene_fps()
     d = P.get("dir", FWD)
     r, ik = {}, {}
     st = P["stance"]
@@ -608,11 +621,9 @@ def clip_death(rig, k, t):
 
 
 def clip_vault(rig, k, t):
-    """~0.5 s vault over low obstacle (0.5–1.1 m): hands plant on ledge, hips pop up and over, land forward.
-    One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration 0.45 s, vault_land_offset 0.45 m past face."""
-    # Phase 0-0.15: approach, plant hands on ledge (~1.0 m high in world = ~0.55*k at hips)
-    # Phase 0.15-0.55: hips swing up and over (ballistic arc)
-    # Phase 0.55-1.0: land, absorb, transition to idle
+    """~0.5-0.6 s vault over low obstacle (0.5–1.1 m): hands plant on ledge, hips pop up and over, land forward.
+    One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
+    18 frames @ 30fps = 0.6s."""
     r, ik = {}, {}
     if t < 0.15:
         # Plant hands on ledge, crouch slightly to prepare
@@ -819,7 +830,7 @@ def key_action(rig, name, frames, loop, fn):
     return act, rig.reach_clamp
 
 
-def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None):
+def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None, gait_overrides=None):
     gaits = _build_gaits(mocap_walk)
     clips_p1 = {
         "Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t)),
@@ -841,13 +852,20 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
         # B-011: seated loops - the root is the seat socket (H-point), see sit_pose().
         "Sit_Driver": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, True)),
         "Sit_Passenger": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, False)),
-        # T-GP-01b: vault-lite over 0.5–1.1 m obstacles, ~0.5 s one-shot
+        # T-GP-01b: vault-lite over 0.5–1.1 m obstacles, ~0.6 s one-shot
         "Vault": (18, False, clip_vault),
     }
     gaits_p2 = {
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,
                            bob=0.015, sway=0.008, pelv_roll=2.2, twist=2.5, lean=2, offset=0.05, carry=True),
     }
+    if gait_overrides:
+        for gait_name, overrides in gait_overrides.items():
+            if gait_name in gaits:
+                gaits[gait_name].update(overrides)
+            elif gait_name in gaits_p2:
+                gaits_p2[gait_name].update(overrides)
+            # clips_p1 are static poses, not gaits - ignore
 
     out = {}
     gait_lookup = {}
@@ -880,27 +898,51 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
     return out, gait_lookup
 
 
-def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.010):
+def dir_for_clip(name):
+    """Movement direction of a locomotion clip, derived from its gait suffix.
+
+    Only gaits carry a direction suffix (_F/_B/_L/_R); everything else (incl.
+    Car_Enter_L/Car_Exit_L, which have speed 0 and are never measured) is FWD.
+    Matches _build_gaits(): B = (0,1,0), L = (1,0,0), R = (-1,0,0) (TD-004 axes).
+    """
+    if "Walk" not in name and "Run" not in name and "Sprint" not in name:
+        return FWD
+    suf = name.rsplit("_", 1)[-1]
+    return {"F": FWD, "B": -FWD, "L": Vector((1, 0, 0)), "R": Vector((-1, 0, 0))}.get(suf, FWD)
+
+
+def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.005):
+    # thresh = plant test: a foot more than 5 mm above ground is already in motion
+    # (lift-off/heel-strike boundary frames sit ~1 cm up and move at full speed);
+    # counting them as planted produced spurious ~2 cm "sliding" on Sprint/Crouch_Walk.
     arm = rig.arm
     act = bpy.data.actions[name]
     arm.animation_data.action = act
     if act.slots:
         arm.animation_data.action_slot = act.slots[0]
     sc = bpy.context.scene
-    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    fps = sc.render.fps / sc.render.fps_base  # scene fps, not the FPS constant: correct for re-imported glbs too
+    # float frame range: re-imported glbs at a different scene fps have fractional
+    # frame ranges (e.g. 32 frames at 30 fps become 25.6 at 24 fps); int() truncation
+    # made the loop seam jump ~0.6 frames -> spurious ~3.5 cm "sliding" at the wrap.
+    f0, f1 = float(act.frame_range[0]), float(act.frame_range[1])
+    span = f1 - f0
+    n = int(math.ceil(span))
     d = move_dir.normalized()
     worst = 0.0
     for side in ("Left", "Right"):
         for off in (rig.heel_off, rig.ball_off):
             runs, cur = [], []
-            for f in range(f0, f1 * 2 + 1):
-                sc.frame_set(f0 + (f - f0) % (f1 - f0))
+            for i in range(0, 2 * n + 1):
+                f = f0 + i
+                fr = f0 + (f - f0) % span
+                sc.frame_set(int(fr), subframe=fr - int(fr))
                 pb = arm.pose.bones[side + "Foot"]
                 M = arm.matrix_world @ pb.matrix
                 R = pb.bone.matrix_local
                 local = R.inverted() @ (Vector(pb.bone.head_local) + off)
                 p = M @ local
-                world = p + d * speed * ((f - f0) / FPS)
+                world = p + d * speed * ((f - f0) / fps)
                 if p.z < thresh:
                     cur.append(world)
                 elif cur:

@@ -513,7 +513,8 @@ func _sync_aim_modifier(t: float) -> void:
 
 ## Finds the first Vehicle in the node's ancestor chain. Vehicle sockets are
 ## authored below the vehicle model, so the seat's direct parent is not the
-## Vehicle itself.
+## Vehicle itself. The walk starts at the socket and therefore also supports
+## sockets parented directly below a Vehicle.
 static func find_vehicle_ancestor(node: Node) -> Vehicle:
 	var ancestor := node
 	while ancestor != null:

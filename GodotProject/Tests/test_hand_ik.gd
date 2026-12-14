@@ -170,6 +170,8 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 		print("[HANDIK] Steering %.0f deg: left_error=%.6f m, right_error=%.6f m" %
 			[angle, errors.x, errors.y])
 
+		check(is_finite(errors.x) and is_finite(errors.y),
+			"Steering position errors are finite at %.0f deg" % angle)
 		check(bool(applied.get("left_valid", false)),
 			"Steering left hand has an applied IK pose at %.0f deg" % angle)
 		check(bool(applied.get("right_valid", false)),

@@ -40,6 +40,14 @@ var _right_slip_accum := 0.0
 var _left_foot_idx := -1
 var _right_foot_idx := -1
 
+## World-space foot positions actually applied by this modifier.
+## Godot re-evaluates the animation tracks after SkeletonModifier3D runs, so the live
+## bone pose is not a reliable measurement of the IK result. Tests validate the
+## positions passed to set_bone_global_pose() instead.
+var _applied_left_world_pos := Vector3.ZERO
+var _applied_right_world_pos := Vector3.ZERO
+var _applied_valid := false
+
 ## Sabotage flag cache.
 static var _sabotage_foot_ik: int = -1
 
@@ -59,6 +67,7 @@ static func _is_slip_sabotaged() -> bool:
 
 func _process_modification_with_delta(delta: float) -> void:
 	if _is_sabotaged():
+		_applied_valid = false
 		return
 
 	var sk := get_skeleton()
@@ -118,6 +127,9 @@ func _process_modification_with_delta(delta: float) -> void:
 
 	sk.set_bone_global_pose(_left_foot_idx, left_pose)
 	sk.set_bone_global_pose(_right_foot_idx, right_pose)
+	_applied_left_world_pos = (sk.global_transform * left_pose).origin
+	_applied_right_world_pos = (sk.global_transform * right_pose).origin
+	_applied_valid = true
 
 	# Slip detection: track horizontal (X/Z) foot movement while grounded.
 	# A foot is "grounded" if its animated Y is close to the target Y.
@@ -147,6 +159,17 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _is_slip_sabotaged():
 		_left_slip_accum += 0.02
 		_right_slip_accum += 0.02
+
+## Returns the world-space foot positions actually applied by the modifier.
+## The returned validity flag is false when the modifier is disabled (including
+## UW_FOOT_IK_SABOTAGE=1), so validators can distinguish a stale/live animation
+## pose from a real IK result.
+func get_applied_foot_positions() -> Dictionary:
+	return {
+		"valid": _applied_valid,
+		"left": _applied_left_world_pos,
+		"right": _applied_right_world_pos,
+	}
 
 ## Returns accumulated slip for this frame (metres). Used by test_foot_slip.gd.
 func get_frame_slip() -> Vector2:

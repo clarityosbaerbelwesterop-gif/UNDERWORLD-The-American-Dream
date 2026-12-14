@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-12T20:39:42+01:00",
-  "command": "export",
-  "profile": "dev",
+  "timestamp": "2026-12-13T17:57:09+01:00",
+  "command": "export-all",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb.blend",
   "steps": {
     "validate": {
@@ -115,7 +115,7 @@
     "warnings": 0,
     "infos": 3
   },
-  "seconds": 0.8,
+  "seconds": 0.45,
   "exit_code": 0,
   "result": "PASS"
 }

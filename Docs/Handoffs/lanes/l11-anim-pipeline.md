@@ -1154,3 +1154,53 @@ Sabotage FAIL wie gefordert (rc=1), Import + py_compile OK, Merge gegen team-1 `
 konfliktfrei. Gate-Gesamtlauf weiterhin durch pre-existing L9-Asset-Import (Stage 5) blockiert –
 nicht durch L11 verursacht; `test_mission`-Drive-Stall pre-existing (L5), nicht merge-blockierend.
 Offen: Render-Videos (Software-Render, 6 Modi) – nicht merge-blockierend.
+
+---
+
+## Runde 27 (2026-12-14, ~11:16 Europe/Berlin) – Frische Verifikation am HEAD `50cedb7`, Lane aus L11-Sicht merge-ready
+
+**Auslöser:** Runden-Template „Lane l11, Runde 27" (User).
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `50cedb7`
+(`[T-ANIM-01] Runde 26: Re-Verifikation am HEAD 302a5ca ...`); `origin/agents/lane-11-anim-pipeline`
+war mit HEAD identisch. Code-Stand unverändert `772b654` (`[T-ANIM-01] Lock steering IK vehicle ancestry contract`;
+Sabotage-Messhärtung `2b7ec69`, finale IK-Matrix `5b6a3c3`/`2d589d5`). `origin/agents/team-1` stand bei
+`f6ff3c2`. Datenträger 44 % belegt, kein DISK-FULL. Der 3-dot-Diff gegen `origin/agents/team-1`
+enthielt ausschließlich diesen Handoff; `git diff --quiet 772b654 HEAD -- GodotProject/Scripts
+GodotProject/Tests Tools/underworld_pipeline` war leer.
+
+**Verifikation (Runde 27, gegen HEAD `50cedb7`, Logs unter `/tmp/l11_r27.mlVmPy/`):**
+- `godot --headless --import --path GodotProject` → rc=0, 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `Tools/underworld_pipeline/characters/animations.py`,
+  `Tools/underworld_pipeline/validate.py`, `Tools/underworld_pipeline/characters/build_shared_anims.py`: OK.
+- Alle 6 L11-Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60 --path GodotProject
+  --script res://Tests/<t>.gd` (je eigener `UW_SAVE_DIR`, Godot-rc direkt erfasst):
+  `test_hand_ik` rc=0 (41 Checks), `test_foot_ik` rc=0 (15), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) –
+  alle `RESULT: PASS`, **132 Checks, 0 FAIL, 0 Engine/Script-Errors**.
+- Sabotage-Negativkontrollen: `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1
+  `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`;
+  `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`. Alle drei Sabotagepfade
+  verhalten sich wie gefordert; keine Engine-/Script-Errors.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD` → rc=0, **konfliktfrei**; Tree
+  `3d2457ab8fa799feb27892dcb5c9d14a64c3ed76`.
+
+**Gesamt-Gate (ein Lauf gemäß Lane-Regel):** `flock /tmp/uw_gate.lock Tests/run_all.sh` → rc=1,
+`RUN_ALL: FAIL (asset import)` in Stage 5 nach 431 bestandenen Checks. Betroffen sind ausschließlich
+die vier L9-LA-Kit-Assets `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning` und
+`SM_LA_Container` (LOD-Visibility-Ranges/Texturierung). Der Lane-seitige Diff zwischen Merge-Base
+`772b654` und HEAD ist für die zugehörigen `Assets/Environment/LA/...`- und
+`Blender/Source/Environment/LA/...`-Pfade **leer**; die zwischenzeitlichen Änderungen stammen aus
+L9-Commits auf `origin/agents/team-1`. Der Gate-Stopp ist damit **nicht durch L11 verursacht**.
+Wegen des Stopps in Stage 5 wurde die Gameplay-Stufe dieses Laufs nicht erreicht; der separat
+ausgeführte L11-Testblock ist vollständig grün.
+
+**Geänderte Dateien (Runde 27):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 27):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch
+`agents/lane-11-anim-pipeline`, HEAD nach diesem Commit; alle 6 L11-Tests PASS (132 Checks), alle 3
+Sabotagepfade FAIL wie gefordert, Import + py_compile OK, Merge gegen team-1 `f6ff3c2` konfliktfrei.
+Der verpflichtende Gesamt-Gate-Lauf ist jedoch **nicht grün** (`RUN_ALL: FAIL (asset import)`,
+pre-existing L9-LA-Kit-Blocker); ein Team-Merge bleibt daher bis zur Behebung/Abnahme durch die
+Regie gesperrt. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht
+merge-blockierend.

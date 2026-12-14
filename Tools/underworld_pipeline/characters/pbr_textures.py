@@ -297,32 +297,40 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
     tex_size = int(skin_spec.get("texture_size", 2048))
     rng = np.random.default_rng(int(skin_spec.get("seed", 77)))
 
-    skin_diff_path = os.path.join(cache_dir, skin_spec.get(
-        "base_diffuse",
-        "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
-    ))
-    skin_nrm_path = os.path.join(cache_dir, skin_spec.get(
-        "base_normal",
-        "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
-    ))
-    skin_spec_path = os.path.join(cache_dir, skin_spec.get(
-        "base_spec",
-        "skins02/skins/mindfront_aksel_skin/Aksel_Skin_SPEC.png",
-    ))
+    use_cc0_photo = bool(skin_spec.get("use_cc0_photo", False))
     tint = np.array(skin_spec.get("tint_rgb", [0.94, 0.85, 0.76]), dtype=np.float32)
     gamma = float(skin_spec.get("gamma", 1.08))
 
-    if os.path.isfile(skin_diff_path):
-        diff = load_image_np(skin_diff_path, (tex_size, tex_size), non_color=False)[:, :, :3]
-        nrm = load_image_np(skin_nrm_path, (tex_size, tex_size), non_color=True)[:, :, :3] if os.path.isfile(skin_nrm_path) else np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-        if os.path.isfile(skin_spec_path):
-            sp = load_image_np(skin_spec_path, (tex_size, tex_size), non_color=True)[:, :, 0]
-            rough = np.clip(0.74 - sp * 0.28, 0.42, 0.84)
+    if use_cc0_photo:
+        # CC0 photo skin is reference-only / opt-in. The pack is unreachable from the build
+        # sandbox and is NOT shipped; only flip this flag for a local look-dev comparison.
+        skin_diff_path = os.path.join(cache_dir, skin_spec.get(
+            "base_diffuse",
+            "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
+        ))
+        skin_nrm_path = os.path.join(cache_dir, skin_spec.get(
+            "base_normal",
+            "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
+        ))
+        skin_spec_path = os.path.join(cache_dir, skin_spec.get(
+            "base_spec",
+            "skins02/skins/mindfront_aksel_skin/Aksel_Skin_SPEC.png",
+        ))
+        if os.path.isfile(skin_diff_path):
+            diff = load_image_np(skin_diff_path, (tex_size, tex_size), non_color=False)[:, :, :3]
+            nrm = load_image_np(skin_nrm_path, (tex_size, tex_size), non_color=True)[:, :, :3] if os.path.isfile(skin_nrm_path) else np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
+            if os.path.isfile(skin_spec_path):
+                sp = load_image_np(skin_spec_path, (tex_size, tex_size), non_color=True)[:, :, 0]
+                rough = np.clip(0.74 - sp * 0.28, 0.42, 0.84)
+            else:
+                rough = np.full((tex_size, tex_size), 0.52, dtype=np.float32)
+            diff = np.clip((diff ** gamma) * tint[None, None, :], 0.0, 1.0)
         else:
-            rough = np.full((tex_size, tex_size), 0.52, dtype=np.float32)
-        diff = np.clip((diff ** gamma) * tint[None, None, :], 0.0, 1.0)
-    else:
-        # CC0 photo-skin pack not on disk (host unreachable) -> build the maps ourselves
+            use_cc0_photo = False
+
+    if not use_cc0_photo:
+        # Own-generated skin maps (seed-driven, no third-party bitmaps) — primary path for Jason.
+        # Seamless, deterministic per id, CC0-free. Replaces the Poly Haven skins02 micro-textures.
         proc_sz = min(tex_size, 1024)
         diff, nrm, rough = PROC.skin_maps(proc_sz, int(skin_spec.get("seed", 77)))
         # Our generator already applies the tint; keep the spec tint only as a light grade.
@@ -332,7 +340,7 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
             diff = diff[np.ix_(idx, idx)]
             nrm = nrm[np.ix_(idx, idx)]
             rough = rough[np.ix_(idx, idx)]
-        print(f"[PBR] procedural skin maps ({tex_size}px, seed {skin_spec.get('seed', 77)}) - CC0 photo skin unavailable")
+        print(f"[PBR] procedural skin maps ({tex_size}px, seed {skin_spec.get('seed', 77)})")
 
     # Bake 3D coordinates onto UV layout
     bake_sz = min(tex_size, 1024)

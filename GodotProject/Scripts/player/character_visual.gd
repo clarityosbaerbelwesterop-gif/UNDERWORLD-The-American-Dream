@@ -490,9 +490,14 @@ func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 		if grip_socket != null:
 			hand_ik.set_pistol_mode(grip_socket.global_transform)
 			return
-	# Steering wheel: active when seated as driver.
+	# Steering wheel: active when seated as driver. Vehicle sockets are authored
+	# below the vehicle model, so walk up until the owning Vehicle is found.
 	if seated_slot == "sit_driver" and _seat != null:
-		var vehicle := _seat.get_parent() as Vehicle
+		var vehicle: Vehicle = null
+		var ancestor := _seat.get_parent()
+		while ancestor != null and vehicle == null:
+			vehicle = ancestor as Vehicle
+			ancestor = ancestor.get_parent()
 		if vehicle != null:
 			var wheel_pose := vehicle.get_steering_wheel_pose()
 			var column_axis := vehicle.get_steering_column_axis()

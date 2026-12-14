@@ -65,12 +65,12 @@ static func _is_sabotaged() -> bool:
 
 func _process_modification_with_delta(delta: float) -> void:
 	if _is_sabotaged() or ik_mode == "none":
-		_applied_left_valid = false
-		_applied_right_valid = false
+		_invalidate_applied_poses()
 		return
 
 	var sk := get_skeleton()
 	if sk == null:
+		_invalidate_applied_poses()
 		return
 
 	# Cache bone indices on first run.
@@ -82,6 +82,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_left_upper_arm_idx = sk.find_bone("LeftUpperArm")
 		_right_upper_arm_idx = sk.find_bone("RightUpperArm")
 		if _left_hand_idx < 0 or _right_hand_idx < 0:
+			_invalidate_applied_poses()
 			return
 
 	match ik_mode:
@@ -220,6 +221,7 @@ func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
 func set_pistol_mode(grip_target: Transform3D) -> void:
 	ik_mode = "pistol"
 	pistol_grip_target = grip_target
+	_invalidate_applied_poses()
 
 ## Sets steering IK mode with wheel target and column axis.
 func set_steering_mode(wheel_target: Transform3D, column_axis: Vector3, angle_deg: float) -> void:
@@ -227,15 +229,21 @@ func set_steering_mode(wheel_target: Transform3D, column_axis: Vector3, angle_de
 	steering_wheel_target = wheel_target
 	steering_column_axis = column_axis
 	steer_angle_deg = angle_deg
+	_invalidate_applied_poses()
 
 ## Clears IK mode (returns to pure animation).
 func clear_ik() -> void:
 	ik_mode = "none"
+	_invalidate_applied_poses()
+
+## Marks the cached IK outputs as unavailable until the next successful modifier run.
+func _invalidate_applied_poses() -> void:
+	_applied_left_valid = false
+	_applied_right_valid = false
 
 ## Returns current position errors for validation (left, right).
 func get_position_errors() -> Vector2:
 	var sk := get_skeleton()
-	print("[HANDDEBUG] mode=%s left_idx=%d right_idx=%d left_valid=%s right_valid=%s sk=%s" % [ik_mode, _left_hand_idx, _right_hand_idx, _applied_left_valid, _applied_right_valid, sk != null])
 	if sk == null or _left_hand_idx < 0 or _right_hand_idx < 0:
 		return Vector2(INF, INF)
 

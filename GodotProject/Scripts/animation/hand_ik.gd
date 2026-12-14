@@ -235,13 +235,9 @@ func clear_ik() -> void:
 ## Returns current position errors for validation (left, right).
 func get_position_errors() -> Vector2:
 	var sk := get_skeleton()
+	print("[HANDDEBUG] mode=%s left_idx=%d right_idx=%d left_valid=%s right_valid=%s sk=%s" % [ik_mode, _left_hand_idx, _right_hand_idx, _applied_left_valid, _applied_right_valid, sk != null])
 	if sk == null or _left_hand_idx < 0 or _right_hand_idx < 0:
-		return Vector2()
-
-	# Prefer the poses this modifier actually applied; fall back to the live skeleton
-	# pose if no IK frame has run yet (e.g. before the first _process_modification).
-	var left_hand_global = _applied_left_world_pose if _applied_left_valid else sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
-	var right_hand_global = _applied_right_world_pose if _applied_right_valid else sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+		return Vector2(INF, INF)
 
 	var left_error = 0.0
 	var right_error = 0.0
@@ -249,7 +245,11 @@ func get_position_errors() -> Vector2:
 	if ik_mode == "pistol":
 		# Match _process_pistol_ik: pistol's right side (+X), down (-Y), forward (+Z)
 		var support_pos = pistol_grip_target.origin + pistol_grip_target.basis.x * 0.035 + pistol_grip_target.basis.y * -0.02 + pistol_grip_target.basis.z * 0.02
-		left_error = left_hand_global.origin.distance_to(support_pos)
+		# The modifier applies the support hand only. The primary hand follows the
+		# weapon socket and is not an IK output, so it has no measured error.
+		if not _applied_left_valid:
+			return Vector2(INF, 0.0)
+		left_error = _applied_left_world_pose.origin.distance_to(support_pos)
 	elif ik_mode == "steering":
 		var rim_radius = 0.18
 		var rot_basis = Basis(steering_column_axis.normalized(), deg_to_rad(steer_angle_deg))
@@ -257,7 +257,11 @@ func get_position_errors() -> Vector2:
 		var right_local = rot_basis * Vector3(rim_radius, 0.0, 0.0)
 		var left_target_pos = steering_wheel_target.origin + left_local
 		var right_target_pos = steering_wheel_target.origin + right_local
-		left_error = left_hand_global.origin.distance_to(left_target_pos)
-		right_error = right_hand_global.origin.distance_to(right_target_pos)
+		if not _applied_left_valid or not _applied_right_valid:
+			return Vector2(INF, INF)
+		left_error = _applied_left_world_pose.origin.distance_to(left_target_pos)
+		right_error = _applied_right_world_pose.origin.distance_to(right_target_pos)
+	else:
+		return Vector2(INF, INF)
 
 	return Vector2(left_error, right_error)

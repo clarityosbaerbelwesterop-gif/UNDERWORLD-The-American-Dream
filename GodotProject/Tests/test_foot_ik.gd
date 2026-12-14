@@ -186,12 +186,14 @@ func _test_stairs_up(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK)
 	Input.action_release("move_forward")
 	await frames(30)
 
-	# While on the steps both feet must rest on the step surface, not sink into it.
-	# Without Foot-IK (sabotage) the animated feet stay at ground level and fail this.
-	var lf := foot_pos(sk, "LeftFoot")
-	var rf := foot_pos(sk, "RightFoot")
+	# While on the steps both applied feet must rest on the step surface, not sink into it.
+	# Without Foot-IK (sabotage) no modifier pose is applied and this fails.
+	var applied := applied_foot_positions(foot_ik)
+	var lf: Vector3 = applied.get("left", Vector3.ZERO)
+	var rf: Vector3 = applied.get("right", Vector3.ZERO)
 	var lg := ground_height_at(sk, lf.x, lf.z)
 	var rg := ground_height_at(sk, rf.x, rf.z)
+	check(bool(applied.get("valid", false)), "FootIK applied a pose on the step")
 	check(lf.y >= lg - GROUND_CLEARANCE, "Left foot on step surface (foot_y=%.3f, ground_y=%.3f)" % [lf.y, lg])
 	check(rf.y >= rg - GROUND_CLEARANCE, "Right foot on step surface (foot_y=%.3f, ground_y=%.3f)" % [rf.y, rg])
 
@@ -219,10 +221,12 @@ func _test_curb(p: PlayerController, vis: CharacterVisual, foot_ik: FootIK) -> v
 	Input.action_release("move_forward")
 	await frames(30)
 
-	var lf := foot_pos(sk, "LeftFoot")
-	var rf := foot_pos(sk, "RightFoot")
+	var applied := applied_foot_positions(foot_ik)
+	var lf: Vector3 = applied.get("left", Vector3.ZERO)
+	var rf: Vector3 = applied.get("right", Vector3.ZERO)
 	var lg := ground_height_at(sk, lf.x, lf.z)
 	var rg := ground_height_at(sk, rf.x, rf.z)
+	check(bool(applied.get("valid", false)), "FootIK applied a pose at the curb")
 	check(lf.y >= lg - GROUND_CLEARANCE, "Left foot cleared curb without sinking (foot_y=%.3f, ground_y=%.3f)" % [lf.y, lg])
 	check(rf.y >= rg - GROUND_CLEARANCE, "Right foot cleared curb without sinking (foot_y=%.3f, ground_y=%.3f)" % [rf.y, rg])
 	check(p.global_position.z < -12.2, "Crossed the 10 cm curb (z=%.2f)" % p.global_position.z)

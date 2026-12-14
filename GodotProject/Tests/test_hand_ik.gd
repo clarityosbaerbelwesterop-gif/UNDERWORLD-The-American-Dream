@@ -82,7 +82,8 @@ func _test_pistol_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	var errors: Vector2 = hand_ik.get_position_errors()
 	print("[HANDIK] Pistol: left_error=%.6f m, right_error=%.6f m" % [errors.x, errors.y])
 
-	# Support hand (left) must sit on the grip within the threshold.
+	# Support hand (left) must sit on the grip within the threshold. A disabled
+	# modifier has no applied pose and must expose that as an IK error.
 	check(errors.x <= POSITION_ERROR_THRESHOLD,
 		"Pistol support hand error %.6f m exceeds 2 cm threshold" % errors.x)
 	check(errors.y <= POSITION_ERROR_THRESHOLD,

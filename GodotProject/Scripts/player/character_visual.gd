@@ -197,6 +197,19 @@ static func sabotage_carry() -> bool:
 	return _sabotage_carry == 1
 
 
+static var _sabotage_noshared: int = -1
+
+## Negative control (UW_ANIM_SABOTAGE=noshared): shared-library clips are unavailable.
+## The sit slots are shared-library contracts even when a newer character model also
+## bakes A_Jason_Sit_* clips, so those native clips are ignored in this mode too.
+## This keeps the real set_seated() path red instead of letting a native clip mask
+## the missing shared borrow.
+static func sabotage_noshared() -> bool:
+	if _sabotage_noshared < 0:
+		_sabotage_noshared = 1 if OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE").strip_edges() == "noshared" else 0
+	return _sabotage_noshared == 1
+
+
 func _find_animation_player(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
 		return n
@@ -218,12 +231,33 @@ func resolve_clip(slot: String, ap: AnimationPlayer) -> String:
 		return shared
 	return logical
 
+
+## True for the two sit-loop contracts owned by the shared humanoid library.
+func _is_sit_slot(slot: String) -> bool:
+	return slot == "sit_driver" or slot == "sit_passenger"
+
+
+## True when the logical slot can currently be served by the model. The noshared
+## negative control deliberately treats sit clips as unavailable even if a newer
+## model bakes native A_Jason_Sit_* clips.
+func _slot_clip_available(slot: String, ap: AnimationPlayer) -> bool:
+	if sabotage_noshared() and _is_sit_slot(slot):
+		return false
+	return ap.has_animation(resolve_clip(slot, ap))
+
+
 func _clip(slot: String, ap: AnimationPlayer) -> String:
 	if sabotage_carry() and (slot == "carry_idle" or slot == "carry_walk"):
 		return resolve_clip("idle", ap)
 	var name := resolve_clip(slot, ap)
-	if ap.has_animation(name):
+	if _slot_clip_available(slot, ap):
 		return name
+	if sabotage_noshared() and _is_sit_slot(slot):
+		# Do not let a model-native sit clip mask the missing shared-library borrow.
+		if not missing_clips.has(slot):
+			missing_clips.append(slot)
+		var idle := resolve_clip("idle", ap)
+		return idle if ap.has_animation(idle) else name
 	# T-ANIM-01: the clip is not baked into this model - take it from the shared humanoid
 	# library (same 53-bone contract), re-addressed to this model's skeleton path.
 	if _borrow_shared_clip(name, ap):
@@ -242,7 +276,7 @@ func validate_clips() -> PackedStringArray:
 		return errs
 	for slot in clip_names:
 		var n := resolve_clip(slot, animation_player)
-		if not animation_player.has_animation(n):
+		if not _slot_clip_available(slot, animation_player):
 			errs.append("%s: clip %s not in model" % [slot, n])
 		if n.ends_with("_Loop"):
 			errs.append("%s: clip %s uses a _Loop suffix (loop mode comes from the manifest)" % [slot, n])
@@ -354,6 +388,8 @@ func _on_player_jumped() -> void:
 ## vehicle's enter/exit timing, so animation and gameplay can never drift apart.
 func clip_length(slot: String) -> float:
 	if animation_player == null:
+		return 0.0
+	if not _slot_clip_available(slot, animation_player):
 		return 0.0
 	var name := resolve_clip(slot, animation_player)
 	if not animation_player.has_animation(name):
@@ -475,6 +511,20 @@ func _sync_aim_modifier(t: float) -> void:
 		aim_modifier.aim_yaw = aim_yaw
 		aim_modifier.weight = lerpf(aim_modifier.weight, _aim, minf(t * 2.0, 1.0))
 
+## Finds the first Vehicle in the node's ancestor chain. Vehicle sockets are
+## authored below the vehicle model, so the seat's direct parent is not the
+## Vehicle itself. The walk starts at the socket and therefore also supports
+## sockets parented directly below a Vehicle.
+static func find_vehicle_ancestor(node: Node) -> Vehicle:
+	var ancestor := node
+	while ancestor != null:
+		var vehicle := ancestor as Vehicle
+		if vehicle != null:
+			return vehicle
+		ancestor = ancestor.get_parent()
+	return null
+
+
 ## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
 func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 	if hand_ik == null:
@@ -490,9 +540,10 @@ func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 		if grip_socket != null:
 			hand_ik.set_pistol_mode(grip_socket.global_transform)
 			return
-	# Steering wheel: active when seated as driver.
+	# Steering wheel: active when seated as driver. Vehicle sockets are authored
+	# below the vehicle model, so walk up until the owning Vehicle is found.
 	if seated_slot == "sit_driver" and _seat != null:
-		var vehicle := _seat.get_parent() as Vehicle
+		var vehicle := find_vehicle_ancestor(_seat)
 		if vehicle != null:
 			var wheel_pose := vehicle.get_steering_wheel_pose()
 			var column_axis := vehicle.get_steering_column_axis()

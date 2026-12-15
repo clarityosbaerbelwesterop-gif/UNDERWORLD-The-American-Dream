@@ -245,6 +245,17 @@ func _zone_to_bones(zone: int) -> Array[String]:
 	return bones
 
 
+## Converts a world-space rotation axis into the local space of the parent bone.
+## A bone pose is relative to its parent, so this keeps the visible reaction
+## around the requested world axis even when the parent bone is rotated.
+func _world_axis_to_bone_parent_space(bone_idx: int, world_axis: Vector3) -> Vector3:
+	var parent_idx := _skeleton.get_bone_parent(bone_idx)
+	var parent_world_basis := _skeleton.global_transform.basis
+	if parent_idx >= 0:
+		parent_world_basis = parent_world_basis * _skeleton.get_bone_global_pose(parent_idx).basis
+	return (parent_world_basis.inverse() * world_axis).normalized()
+
+
 func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) -> void:
 	"""Apply a procedural flinch impulse to the given bones, driven by hit direction."""
 	if _flinch_active:
@@ -260,15 +271,11 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 	if axis == Vector3.ZERO:
 		axis = Vector3.RIGHT
 	axis = axis.normalized()
-	# hit_dir is a world direction, the bone basis is skeleton space -> rotate the
-	# axis into skeleton space before it is applied. Without this the flinch turns
-	# around the wrong axis as soon as the skeleton is rotated in the world
-	# (production SK_Jason currently only has a translation offset, so this is a
-	# no-op there - it protects rotated rigs, NPCs and ragdoll carriers).
-	var sk_inv := _skeleton.global_transform.affine_inverse()
-	axis = (sk_inv.basis * axis).normalized()
+	# hit_dir is a world direction. Bone poses are relative to their parent bone,
+	# so the world axis has to be converted into each parent bone's space before
+	# it is applied. Converting only into skeleton space is wrong for rigs whose
+	# parent bones are rotated (for example SK_Jason's shoulder/head chain).
 	var angle := impulse * 0.02  # scale to reasonable radians
-	var flinch_rot := Quaternion(axis, angle)
 
 	# Store each bone's current pose at hit time as the blend-back reference.
 	# Also apply poses immediately so headless tests can detect them.
@@ -276,6 +283,8 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
+		var local_axis := _world_axis_to_bone_parent_space(idx, axis)
+		var flinch_rot := Quaternion(local_axis, angle)
 		var bone_pose := _skeleton.get_bone_pose(idx)
 		_flinch_originals[bone_name] = bone_pose  # Store for blend-back restoration.
 		var target := Transform3D(

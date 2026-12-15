@@ -320,7 +320,9 @@ def run_all_tests(repo_root):
 
 
 if __name__ == "__main__":
-    repo = sys.argv[1] if len(sys.argv) > 1 else REPO_ROOT
+    # Handle blender's -- argument separator
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    repo = argv[0] if argv else REPO_ROOT
     print(f"[TEST] Running own material tests on {repo}")
     print(f"[TEST] Sabotage mode: {SABOTAGE}")
     passed, errors = run_all_tests(repo)

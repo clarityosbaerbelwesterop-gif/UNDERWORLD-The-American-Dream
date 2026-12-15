@@ -165,16 +165,26 @@ def _normal_from_height(height, strength=1.0):
     gx *= strength
     gy *= strength
     
-    # Normal in [0, 1] range (OpenGL tangent space)
-    normal = np.stack([
-        0.5 - 0.5 * gx,  # X: -gx
-        0.5 + 0.5 * gy,  # Y: gy (OpenGL: +Y up)
-        np.ones_like(height)
-    ], axis=2)
+    # Normal in tangent space: (-gx, -gy, 1) normalized
+    # Note: gx is positive for rightward slope, so normal X = -gx
+    # gy is positive for upward slope, so normal Y = -gy (in OpenGL tangent space)
+    nx = -gx
+    ny = -gy
+    nz = np.ones_like(height)
     
     # Normalize
-    norm = np.linalg.norm(normal - 0.5, axis=2, keepdims=True) * 2 + 0.5
-    normal = (normal - 0.5) / (norm - 0.5 + 1e-6) * 0.5 + 0.5
+    norm = np.sqrt(nx*nx + ny*ny + nz*nz)
+    nx = nx / norm
+    ny = ny / norm
+    nz = nz / norm
+    
+    # Map from [-1, 1] to [0, 1] for storage
+    normal = np.stack([
+        nx * 0.5 + 0.5,
+        ny * 0.5 + 0.5,
+        nz * 0.5 + 0.5
+    ], axis=2)
+    
     return np.clip(normal, 0.0, 1.0)
 
 
@@ -239,6 +249,23 @@ def _save_texture(out_dir, name, arr, non_color=False, file_format="PNG", jpeg_q
         arr = np.stack([arr]*3, axis=2)
     if arr.shape[2] == 3:
         arr = np.concatenate([arr, np.ones_like(arr[:, :, :1])], axis=2)
+    
+    # Save to output directory using PIL (like height map)
+    from PIL import Image
+    u8 = np.clip(arr * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
+    # Blender's pixel buffer is bottom-up; PNG/JPEG are top-down.
+    u8 = u8[::-1]
+    if file_format == "JPEG":
+        pil_img = Image.fromarray(u8[:, :, :3], mode="RGB")
+        pil_img.save(out_dir / f"{name}.jpg", format="JPEG", quality=int(jpeg_quality), subsampling=0)
+    else:
+        if arr.shape[2] == 4:
+            pil_img = Image.fromarray(u8, mode="RGBA")
+        else:
+            pil_img = Image.fromarray(u8[:, :, :3], mode="RGB")
+        pil_img.save(out_dir / f"{name}.png", format="PNG", compress_level=6)
+    
+    # Also create packed Blender image for potential in-session use
     return PBR.pack_np_image(name, arr, non_color, file_format, jpeg_quality)
 
 
@@ -532,24 +559,48 @@ def _build_material(repo_root, mat_id, spec, seed=42):
     # Cavity dirt (concave curvature -> darker/rougher)
     cavity_dirt = np.clip(-curvature * 5.0, 0.0, 1.0)
     
-    # Base albedo color (target mean luminance)
-    target_albedo = (albedo_min + albedo_max) / 2
+    # Base albedo color (target mean luminance in LINEAR space)
+    # Convert linear target to sRGB for texture generation
+    def linear_to_srgb(x):
+        return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1.0/2.4) - 0.055)
+    
+    target_albedo_linear = (albedo_min + albedo_max) / 2
+    target_albedo_srgb = linear_to_srgb(target_albedo_linear)
+    
     # Add hue variation per material
     rng = np.random.RandomState(seed)
     hue_shift = rng.uniform(-0.05, 0.05, 3)
     
     # Build albedo: base color + height variation + macro mask + wear/dirt
-    base_color = np.full((size, size, 3), target_albedo, dtype=np.float32) + hue_shift[None, None, :]
+    base_color = np.full((size, size, 3), target_albedo_srgb, dtype=np.float32) + hue_shift[None, None, :]
     base_color = np.clip(base_color, 0.0, 1.0)
     
-    # Height variation modulates albedo
-    albedo = base_color * (0.7 + 0.3 * height[:, :, None])
+    # Height variation modulates albedo (gentler modulation)
+    height_mod = (0.85 + 0.15 * height[:, :, None])
     # Macro stains
-    albedo = albedo * (1.0 - macro * 0.3)[:, :, None]
+    macro_mod = (1.0 - macro * 0.2)[:, :, None]
     # Edge wear (lighter)
-    albedo = albedo + edge_wear[:, :, None] * 0.15
+    edge_add = edge_wear[:, :, None] * 0.1
     # Cavity dirt (darker)
-    albedo = albedo - cavity_dirt[:, :, None] * 0.2
+    cavity_sub = cavity_dirt[:, :, None] * 0.15
+    
+    # Precompute modulation to adjust base color for correct final mean in LINEAR space
+    # We simulate the linear conversion for the adjustment
+    combined_mod = height_mod * macro_mod
+    mean_combined_mod = combined_mod.mean()
+    mean_edge_add = edge_add.mean()
+    mean_cavity_sub = cavity_sub.mean()
+    
+    if mean_combined_mod > 0.01:
+        # Estimate the linear mean from sRGB base
+        # linear_mean ≈ srgb_mean * combined_mod_mean (rough approximation for small variations)
+        target_srgb = target_albedo_srgb
+        adjusted_srgb = (target_srgb - mean_edge_add + mean_cavity_sub) / mean_combined_mod
+        adjusted_srgb = np.clip(adjusted_srgb, 0.0, 1.0)
+        base_color = np.full((size, size, 3), adjusted_srgb, dtype=np.float32) + hue_shift[None, None, :]
+        base_color = np.clip(base_color, 0.0, 1.0)
+    
+    albedo = base_color * combined_mod + edge_add - cavity_sub
     albedo = np.clip(albedo, 0.0, 1.0)
     
     # Roughness: base + height variation + wear/dirt

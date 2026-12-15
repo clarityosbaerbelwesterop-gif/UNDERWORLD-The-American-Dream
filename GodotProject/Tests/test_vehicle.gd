@@ -96,6 +96,7 @@ func _run_all() -> void:
 	await test_steer()
 	await test_exit_too_fast_and_exit()
 	await test_exit_blocked_sides()
+	await test_car_clip_sides()
 	await test_crash_damage()
 	test_steering_math()
 	check(min_car_y > -0.05, "car never fell through the floor (min body y %.3f m)" % min_car_y)
@@ -304,8 +305,15 @@ func test_enter() -> void:
 	check(head.y + 0.22 < roof, "driver head top under the roof (%.2f + 0.22 < %.2f)" % [head.y, roof])
 	var lh := v.bone_global_position("LeftHand")
 	var rh := v.bone_global_position("RightHand")
-	var fwd := car.global_basis.z
-	check((lh - seat.global_position).dot(fwd) > 0.2 and (rh - seat.global_position).dot(fwd) > 0.2, "both hands forward on the wheel")
+	# Steering hand-IK engaged (L11 ancestor-walk in character_visual): the hands must sit
+	# on the wheel rim targets (9 and 3 o'clock, same targets hand_ik.gd computes), not
+	# merely somewhere forward of the seat — the old forward-only check passed even with
+	# ik_mode=none and failed once IK actually pulled the hands onto the rim sides.
+	var wheel := car.get_steering_wheel_pose()
+	var rot := Basis(car.get_steering_column_axis().normalized(), deg_to_rad(car.steer_angle_deg))
+	var left_target := wheel.origin + rot * Vector3(-0.18, 0.0, 0.0)
+	var right_target := wheel.origin + rot * Vector3(0.18, 0.0, 0.0)
+	check(lh.distance_to(left_target) < 0.05 and rh.distance_to(right_target) < 0.05, "both hands on the wheel rim (L %.3f m, R %.3f m off target)" % [lh.distance_to(left_target), rh.distance_to(right_target)])
 	# capture of the first sit clip: the left elbow stuck out through the driver door
 	var side := absf((v.bone_global_position("LeftLowerArm") - seat.global_position).dot(car.global_basis.x))
 	check(side < 0.30, "left elbow inside the door card (%.2f m from the seat centre, < 0.30)" % side)
@@ -440,6 +448,60 @@ func test_exit_blocked_sides() -> void:
 	check(blocked[0] and player.vehicle == car and car.state == Vehicle.State.DRIVING, "both exits blocked -> exit_blocked, player stays in")
 	wall_l.queue_free()
 	wall_r.queue_free()
+	await frames(2)
+
+# --- 6b. side-aware car enter/exit clips (T-ART-01b, L13) --------------------------
+# Vehicle passes right_side to the visual; the visual picks the _R clip only when the
+# model ships it (L12 export), otherwise it falls back to the base (_L) slot so the
+# model contract (CLIP_NAMES) is never broken by a missing clip.
+
+func test_car_clip_sides() -> void:
+	# Player is DRIVING, entered from the right -> _exit_socket == SOCKET_Exit_Right.
+	var v := player.visual
+	var played := []
+	v.one_shot_played.connect(func(c: String): played.append(c))
+	var has_r := v.animation_player.has_animation(&"A_Jason_Car_Enter_R")
+	# Force a right-side exit: request_exit() otherwise picks the first free side (left).
+	var wall_l := _block(car.get_socket(&"SOCKET_Exit_Left").global_position)
+	await frames(2)
+	await tap("enter_vehicle")
+	await seconds(car.exit_duration() + 0.1)
+	check(player.vehicle == null, "right-side exit finished, car empty")
+	var exit_r := car.get_socket(&"SOCKET_Exit_Right").global_position
+	check(player.global_position.distance_to(exit_r) < 0.05, "right-side exit places player at SOCKET_Exit_Right")
+	var exp_exit := "A_Jason_Car_Exit_R" if v.animation_player.has_animation(&"A_Jason_Car_Exit_R") else "A_Jason_Car_Exit_L"
+	check(played.size() >= 1 and played.back() == exp_exit, "right-side exit plays %s (got %s)" % [exp_exit, played.back() if played.size() else "<none>"])
+	wall_l.queue_free()
+	await frames(2)
+	# Re-enter from the right side.
+	player.global_position = car.get_socket(&"SOCKET_Exit_Right").global_position + car.global_basis.x * 0.6
+	await frames(2)
+	await tap("enter_vehicle")
+	var exp_enter := "A_Jason_Car_Enter_R" if has_r else "A_Jason_Car_Enter_L"
+	check(played.size() >= 2 and played.back() == exp_enter, "right-side enter plays %s (got %s)" % [exp_enter, played.back() if played.size() else "<none>"])
+	await seconds(car.enter_duration() + 0.3)
+	check(car.state == Vehicle.State.DRIVING and car.driver == player, "re-entered from the right -> DRIVING")
+	# Unit level on a synthetic visual (the shared glb library is never mutated here):
+	var cv := CharacterVisual.new()
+	root.add_child(cv)
+	var ap := AnimationPlayer.new()
+	cv.add_child(ap)
+	var lib := AnimationLibrary.new()
+	var a := Animation.new()
+	a.length = 1.5
+	lib.add_animation(&"A_Jason_Car_Enter_L", a)
+	lib.add_animation(&"A_Jason_Car_Exit_L", a)
+	ap.add_animation_library(&"", lib)
+	cv.animation_player = ap
+	check(cv.car_clip_name("car_enter", true) == "car_enter", "no _R clip in model -> right side falls back to base slot")
+	check(cv.car_clip_name("car_exit", true) == "car_exit", "no _R clip in model -> exit falls back to base slot")
+	check(cv.car_clip_name("car_enter", false) == "car_enter" and cv.car_clip_name("car_exit", false) == "car_exit", "left side always uses the base slot")
+	lib.add_animation(&"A_Jason_Car_Enter_R", a)
+	lib.add_animation(&"A_Jason_Car_Exit_R", a)
+	check(cv.car_clip_name("car_enter", true) == "A_Jason_Car_Enter_R", "_R clip shipped -> right-side enter picks A_Jason_Car_Enter_R")
+	check(cv.car_clip_name("car_exit", true) == "A_Jason_Car_Exit_R", "_R clip shipped -> right-side exit picks A_Jason_Car_Exit_R")
+	check(cv.car_clip_name("car_enter", false) == "car_enter", "left side unaffected by the _R clip")
+	cv.queue_free()
 	await frames(2)
 
 # --- 7. crash --------------------------------------------------------------------

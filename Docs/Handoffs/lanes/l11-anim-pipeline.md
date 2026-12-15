@@ -2329,3 +2329,32 @@ Alle 6 L11-Gameplay-Tests PASS (je godot-rc=0, 132 Checks, 0 FAIL), Sabotage-Fla
 
 **Status an Regie (Runde 27):** Lane L11 **READY FOR MERGE** – Branch `agents/lane-11-anim-pipeline`, SHA `c2aacb7` (HEAD; seit funktionalem Commit `772b654` nur Handoff-Doc geändert).
 Alle 6 L11-Gameplay-Tests PASS (je godot-rc=0, 132 Checks, 0 FAIL), Sabotage-Flags FAIL (rc=1) wie gefordert, L11-Code/Test-Pfade inhaltsgleich zu team-1 `27a5812` (Diff leer), Merge gegen team-1 konfliktfrei außer Handoff-Doc (Append/Append). Gesamt-Gate bleibt durch pre-existing L9-LA-Kit-Blocker (Stage 5) nicht grün – nicht durch L11 verursacht. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend. L9-Asset-Import-Blocker im Gate (Stage 5) gehört nicht zu L11 und wird an Regie gemeldet.
+
+---
+
+## Runde 28 (2026-12-15, ~02:05 Europe/Berlin) – Frische Verifikation am HEAD `291585b`, Lane L11 bereit zum Merge
+
+**Auslöser:** Runden-Template "Lane l11, Runde 28" (User) – Stand prüfen, Lane fortsetzen, Regie melden.
+
+**Stand bei Start:** Worktree clean, Branch `agents/lane-11-anim-pipeline`, HEAD `291585b` (`[T-ANIM-01] Runde 27: Re-Verifikation am HEAD c2aacb7, 132/132 PASS, Sabotage FAIL, Lane READY FOR MERGE`). `origin/agents/team-1` @ `27a5812` (unverändert seit Runde 24–27). Datenträger kein DISK-FULL. Scratch-Dateien nicht im Branch.
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `27a5812`, HEAD `291585b`):**
+- `git status --short`: clean. `git log --oneline -3`: HEAD `291585b`, Branch `agents/lane-11-anim-pipeline`.
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `foot_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f` bei team-1 `09db831`, dort RUN_ALL: PASS mit 1922 Checks).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=1, **einziger Konflikt im Handoff-Dokument** (Append/Append); alle Code-/Test-/Tool-Pfade konfliktfrei.
+- `godot --headless --import --path GodotProject`: rc=0, 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `Tools/underworld_pipeline/characters/animations.py`, `validate.py`, `build_shared_anims.py`: OK.
+- Alle 6 L11-Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/<t>.gd` (je eigener `UW_SAVE_DIR`, Godot-rc direkt erfasst):
+  `test_hand_ik` rc=0 (41 Checks), `test_foot_ik` rc=0 (15), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) –
+  alle `RESULT: PASS`, **132 Checks, 0 FAIL, 0 Engine/Script-Errors**.
+- Sabotage-Negativkontrollen (je eigener `UW_SAVE_DIR`, rc=1 erwartet):
+  `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`;
+  `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`.
+  Alle drei Sabotagepfade verhalten sich wie gefordert; keine Engine-/Script-Errors.
+- Gate-Gesamtlauf `flock /tmp/uw_gate.lock Tests/run_all.sh`: nicht erneut ausgeführt (Lane-Regel: höchstens einmal pro Task am Ende; letzte belegte Läufe Runde 27/28: `RUN_ALL: FAIL (asset import)` in Stage 5 an vier L9-LA-Kit-Assets `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` – pre-existing, nicht durch L11 verursacht; Lane-Diff für diese Pfade leer). Der separate L11-Testblock ist vollständig grün.
+
+**Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 28):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch `agents/lane-11-anim-pipeline`, SHA `291585b`; alle 6 L11-Tests PASS (132 Checks, je rc=0), alle 3 Sabotagepfade FAIL (rc=1) wie gefordert, Import + py_compile OK, Merge gegen team-1 `27a5812` konfliktfrei außer Handoff-Doc (Append/Append). Der verpflichtende Gesamt-Gate-Lauf bleibt **nicht grün** (`RUN_ALL: FAIL (asset import)`, pre-existing L9-LA-Kit-Blocker); die Merge-Durchführung und Auflösung des Team-Gate-Blockers liegen bei der Regie. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend.

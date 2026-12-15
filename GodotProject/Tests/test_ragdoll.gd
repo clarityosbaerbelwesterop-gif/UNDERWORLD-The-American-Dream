@@ -321,6 +321,46 @@ func test_flinch_world_axis_with_rotated_parent() -> void:
 	_ragdoll._modifier.clear_target("Chest")
 	_skeleton.set_bone_pose(chest_idx, original_chest_pose)
 
+func test_flinch_world_axis_with_rotated_skeleton() -> void:
+	print("[GPTEST] == flinch world axis with rotated skeleton node")
+
+	# get_bone_global_pose() is relative to the Skeleton3D node frame. Rotating the
+	# skeleton node must not change the requested WORLD-space flinch axis, so the
+	# node basis may only be applied once while converting the axis.
+	var head_idx := _skeleton.find_bone("Head")
+	var original_rotation := _skeleton.rotation
+	_skeleton.rotation = Vector3(0, deg_to_rad(70.0), 0)
+	await frames(2)
+
+	var before_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
+	var before_rotation := before_basis.get_rotation_quaternion()
+
+	var info := DamageInfo.new()
+	info.amount = 1.0
+	info.zone = Hitbox.Zone.HEAD
+	info.hit_bone_name = "Head"
+	info.direction = Vector3(0.0, 0.0, 1.0)
+	info.base_damage = 1.0
+	_receiver.apply_damage(info)
+	await frames(1)
+
+	var after_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
+	var after_rotation := after_basis.get_rotation_quaternion()
+	var world_delta := after_rotation * before_rotation.inverse()
+	var expected_axis := Vector3.UP.cross(info.direction).normalized()
+	var expected_angle := _ragdoll.flinch_impulse_head * 0.02
+
+	check(world_delta.get_axis().dot(expected_axis) > 0.99,
+		"Flinch uses the requested world-space axis with a rotated skeleton node (axis=%s, expected=%s)"
+			% [world_delta.get_axis(), expected_axis])
+	check(approx(world_delta.get_angle(), expected_angle, 0.01),
+		"Flinch angle is preserved with a rotated skeleton node (%.4f rad)" % world_delta.get_angle())
+
+	# Let the flinch blend out, then restore the fixture's neutral node rotation.
+	await seconds(0.5)
+	_skeleton.rotation = original_rotation
+	await frames(1)
+
 func test_death_collapse() -> void:
 	print("[GPTEST] == death collapse")
 	
@@ -570,6 +610,7 @@ func _run_all() -> void:
 	await test_flinch_body()
 	await test_flinch_limb()
 	await test_flinch_world_axis_with_rotated_parent()
+	await test_flinch_world_axis_with_rotated_skeleton()
 	await test_death_collapse()
 	await test_no_flinch_after_death()
 	await test_sabotage_mode()

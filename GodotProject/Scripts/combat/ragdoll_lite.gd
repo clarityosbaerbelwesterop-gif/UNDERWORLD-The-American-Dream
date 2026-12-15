@@ -250,6 +250,9 @@ func _zone_to_bones(zone: int) -> Array[String]:
 ## around the requested world axis even when the parent bone is rotated.
 func _world_axis_to_bone_parent_space(bone_idx: int, world_axis: Vector3) -> Vector3:
 	var parent_idx := _skeleton.get_bone_parent(bone_idx)
+	# Godot's get_bone_global_pose() is relative to the Skeleton3D node frame, not
+	# to world space. The node's global basis therefore has to be applied exactly
+	# once to obtain the parent's world basis.
 	var parent_world_basis := _skeleton.global_transform.basis
 	if parent_idx >= 0:
 		parent_world_basis = parent_world_basis * _skeleton.get_bone_global_pose(parent_idx).basis

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Scripts/combat/damage_receiver.gd" id="4_4l7bw"]
 [ext_resource type="Script" path="res://Scripts/player/character_visual.gd" id="9_char_script"]
 [ext_resource type="PackedScene" path="res://Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.glb" id="9_char_scene"]
+[ext_resource type="Script" path="res://Scripts/combat/ragdoll_lite.gd" id="10_ragdoll"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_pd2ng"]
 height = 1.8
@@ -61,3 +62,9 @@ receiver_path = NodePath("../../Health")
 
 [node name="Health" type="Node" parent="." unique_id=1553222898]
 script = ExtResource("4_4l7bw")
+
+[node name="RagdollLite" type="Node" parent="."]
+script = ExtResource("10_ragdoll")
+receiver_path = NodePath("../Health")
+skeleton_path = NodePath("../Pose/Visual/Model/Armature/Skeleton3D")
+hitboxes_path = NodePath("../Pose/Hitboxes")

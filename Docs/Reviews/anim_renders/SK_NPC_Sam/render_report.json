@@ -1,0 +1,61 @@
+{
+  "npc": "SK_NPC_Sam",
+  "armature": "SK_NPC_Sam.001",
+  "prefix": "A_NPC_Sam_",
+  "walk_source": "/opt/uw/lanes/l4/.cache/uwp_sources/mocap/makehuman_walk1.bvh",
+  "clips": [
+    {
+      "clip": "Idle",
+      "frame": 0,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Idle_f000.png"
+    },
+    {
+      "clip": "Idle",
+      "frame": 30,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Idle_f030.png"
+    },
+    {
+      "clip": "Idle",
+      "frame": 60,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Idle_f060.png"
+    },
+    {
+      "clip": "Walk",
+      "frame": 0,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Walk_f000.png"
+    },
+    {
+      "clip": "Walk",
+      "frame": 8,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Walk_f008.png"
+    },
+    {
+      "clip": "Walk",
+      "frame": 16,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Walk_f016.png"
+    },
+    {
+      "clip": "Aim_Pistol",
+      "frame": 0,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Aim_Pistol_f000.png"
+    },
+    {
+      "clip": "Aim_Pistol",
+      "frame": 30,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Aim_Pistol_f030.png"
+    },
+    {
+      "clip": "Aim_Pistol",
+      "frame": 60,
+      "file": "/opt/uw/lanes/l4/Docs/Reviews/anim_renders/SK_NPC_Sam/Aim_Pistol_f060.png"
+    }
+  ],
+  "blend": "/opt/uw/lanes/l4/Blender/Source/Characters/SK_NPC_Sam/SK_NPC_Sam.blend",
+  "engine": "CYCLES/CPU",
+  "samples": 32,
+  "size": [
+    640,
+    640
+  ],
+  "renderer": "Cycles CPU (software render, no FPS)"
+}

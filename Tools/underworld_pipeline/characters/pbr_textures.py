@@ -312,32 +312,40 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
     tex_size = int(skin_spec.get("texture_size", 2048))
     rng = np.random.default_rng(int(skin_spec.get("seed", 77)))
 
-    skin_diff_path = os.path.join(cache_dir, skin_spec.get(
-        "base_diffuse",
-        "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
-    ))
-    skin_nrm_path = os.path.join(cache_dir, skin_spec.get(
-        "base_normal",
-        "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
-    ))
-    skin_spec_path = os.path.join(cache_dir, skin_spec.get(
-        "base_spec",
-        "skins02/skins/mindfront_aksel_skin/Aksel_Skin_SPEC.png",
-    ))
+    use_cc0_photo = bool(skin_spec.get("use_cc0_photo", False))
     tint = np.array(skin_spec.get("tint_rgb", [0.94, 0.85, 0.76]), dtype=np.float32)
     gamma = float(skin_spec.get("gamma", 1.08))
 
-    if os.path.isfile(skin_diff_path):
-        diff = load_image_np(skin_diff_path, (tex_size, tex_size), non_color=False)[:, :, :3]
-        nrm = load_image_np(skin_nrm_path, (tex_size, tex_size), non_color=True)[:, :, :3] if os.path.isfile(skin_nrm_path) else np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-        if os.path.isfile(skin_spec_path):
-            sp = load_image_np(skin_spec_path, (tex_size, tex_size), non_color=True)[:, :, 0]
-            rough = np.clip(0.74 - sp * 0.28, 0.42, 0.84)
+    if use_cc0_photo:
+        # CC0 photo skin is reference-only / opt-in. The pack is unreachable from the build
+        # sandbox and is NOT shipped; only flip this flag for a local look-dev comparison.
+        skin_diff_path = os.path.join(cache_dir, skin_spec.get(
+            "base_diffuse",
+            "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
+        ))
+        skin_nrm_path = os.path.join(cache_dir, skin_spec.get(
+            "base_normal",
+            "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
+        ))
+        skin_spec_path = os.path.join(cache_dir, skin_spec.get(
+            "base_spec",
+            "skins02/skins/mindfront_aksel_skin/Aksel_Skin_SPEC.png",
+        ))
+        if os.path.isfile(skin_diff_path):
+            diff = load_image_np(skin_diff_path, (tex_size, tex_size), non_color=False)[:, :, :3]
+            nrm = load_image_np(skin_nrm_path, (tex_size, tex_size), non_color=True)[:, :, :3] if os.path.isfile(skin_nrm_path) else np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
+            if os.path.isfile(skin_spec_path):
+                sp = load_image_np(skin_spec_path, (tex_size, tex_size), non_color=True)[:, :, 0]
+                rough = np.clip(0.74 - sp * 0.28, 0.42, 0.84)
+            else:
+                rough = np.full((tex_size, tex_size), 0.52, dtype=np.float32)
+            diff = np.clip((diff ** gamma) * tint[None, None, :], 0.0, 1.0)
         else:
-            rough = np.full((tex_size, tex_size), 0.52, dtype=np.float32)
-        diff = np.clip((diff ** gamma) * tint[None, None, :], 0.0, 1.0)
-    else:
-        # CC0 photo-skin pack not on disk (host unreachable) -> build the maps ourselves
+            use_cc0_photo = False
+
+    if not use_cc0_photo:
+        # Own-generated skin maps (seed-driven, no third-party bitmaps) — primary path for Jason.
+        # Seamless, deterministic per id, CC0-free. Replaces the Poly Haven skins02 micro-textures.
         proc_sz = min(tex_size, 1024)
         diff, nrm, rough = PROC.skin_maps(proc_sz, int(skin_spec.get("seed", 77)))
         # Our generator already applies the tint; keep the spec tint only as a light grade.
@@ -347,7 +355,7 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
             diff = diff[np.ix_(idx, idx)]
             nrm = nrm[np.ix_(idx, idx)]
             rough = rough[np.ix_(idx, idx)]
-        print(f"[PBR] procedural skin maps ({tex_size}px, seed {skin_spec.get('seed', 77)}) - CC0 photo skin unavailable")
+        print(f"[PBR] procedural skin maps ({tex_size}px, seed {skin_spec.get('seed', 77)})")
 
     # Bake 3D coordinates onto UV layout
     bake_sz = min(tex_size, 1024)
@@ -508,7 +516,9 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
     diff[:, :, 1] = np.clip(diff[:, :, 1] * (1.0 - 0.03 * warm), 0.0, 1.0)
     diff[:, :, 2] = np.clip(diff[:, :, 2] * (1.0 - 0.06 * warm), 0.0, 1.0)
 
-    # 3. Distinctive diagonal scar slicing across Jason's LEFT eyebrow (anatomical +X, exact brow_z!)
+    # 3. Distinctive diagonal scar slicing across Jason's eyebrows (anatomical +X = left,
+    # -X = right, exact brow_z!). The scar band is mirrored across the face midline and
+    # painted on BOTH brows so the scar reads beidseitig.
     scar_cfg = skin_spec.get("eyebrow_scar")
     if scar_cfg:
         sx0 = float(scar_cfg.get("x_m", 0.039))
@@ -516,18 +526,32 @@ def build_hero_skin_material(body_ob, lm, cache_dir, asset_prefix, skin_spec):
         ang = math.radians(float(scar_cfg.get("angle_deg", 64.0)))
         slen = float(scar_cfg.get("length_m", 0.021))
         swid = float(scar_cfg.get("width_m", 0.0017))
+        cos_a = math.cos(ang)
+        sin_a = math.sin(ang)
 
-        dx = X - sx0
-        dz = Z - sz0
-        along = dx * math.cos(ang) + dz * math.sin(ang)
-        across = -dx * math.sin(ang) + dz * math.cos(ang)
-        on_front = ((Y < head_cy - 0.03) & (X > 0.015)).astype(np.float32)
-        scar_mask = np.exp(-((across / swid) ** 2)) * np.clip(1.0 - (np.abs(along) / (slen * 0.5)) ** 4, 0.0, 1.0) * on_front
+        def _scar(sx: float):
+            dx = X - sx
+            dz = Z - sz0
+            along = dx * cos_a + dz * sin_a
+            across = -dx * sin_a + dz * cos_a
+            # Front = Blender -Y (per build_character.py). Only paint on the front of the face,
+            # and only on the same side of the midline as the scar center.
+            on_front = ((Y < head_cy - 0.03) & (np.abs(X) > 0.015)).astype(np.float32)
+            side = (X * sx > 0.0).astype(np.float32)
+            mask = (np.exp(-((across / swid) ** 2))
+                    * np.clip(1.0 - (np.abs(along) / (slen * 0.5)) ** 4, 0.0, 1.0)
+                    * on_front * side)
+            grad = np.clip(-across / max(swid, 1e-5), -1.0, 1.0) * mask
+            return mask, grad
+
+        mask_l, grad_l = _scar(sx0)      # left brow (+X)
+        mask_r, grad_r = _scar(-sx0)     # right brow (-X, mirrored)
+        scar_mask = np.clip(mask_l + mask_r, 0.0, 1.0)
+        scar_grad = grad_l + grad_r
 
         scar_col = np.array([0.85, 0.68, 0.58], dtype=np.float32)
         diff = diff * (1.0 - scar_mask[:, :, None] * 0.72) + scar_col[None, None, :] * (scar_mask[:, :, None] * 0.72)
         rough = np.clip(rough - scar_mask * 0.12, 0.25, 0.90)
-        scar_grad = np.clip(-across / max(swid, 1e-5), -1.0, 1.0) * scar_mask
         nrm[:, :, 0] = np.clip(nrm[:, :, 0] + scar_grad * 0.30, 0.0, 1.0)
 
     orm = np.stack([ao, rough, np.zeros_like(rough)], axis=2)
@@ -566,54 +590,24 @@ def build_garment_material(ob, cache_dir, asset_prefix, part_name, mat_spec, bak
     rough_scale = float(mat_spec.get("roughness_scale", 1.0))
     metallic = float(mat_spec.get("metallic", 0.0))
 
-    maps = find_polyhaven_maps(cache_dir, ph_id) if ph_id else {}
-    if "diff" in maps:
-        raw_d = load_image_np(maps["diff"], None, non_color=False)[:, :, :3]
-        diff = tile_array(raw_d, tile_uv, tile_uv, tex_size)
-    else:
-        # No CC0 Poly Haven set on disk -> generate a seamless weave/grain for this family.
-        gen_sz = min(tex_size, 512)
-        diff_g, nrm_g, rough_g, ao_g = PROC.fabric_maps(str(ph_id), gen_sz, seed=zlib.crc32(str(ph_id).encode()) % 10007)
-        if gen_sz != tex_size:
-            gi = np.linspace(0, gen_sz - 1, tex_size).astype(np.int32)
-            diff = diff_g[np.ix_(gi, gi)]
-        else:
-            diff = diff_g
-        maps = dict(maps)
-        maps["_proc"] = (nrm_g, rough_g, ao_g, gen_sz)
-
-    if "nor" in maps:
-        raw_n = load_image_np(maps["nor"], None, non_color=True)[:, :, :3]
-        micro_n = tile_array(raw_n, tile_uv, tile_uv, tex_size)
-    elif "_proc" in maps:
-        nrm_g = maps["_proc"][0]
-        gi = np.linspace(0, nrm_g.shape[0] - 1, tex_size).astype(np.int32)
+    # T-LOOK-OWN-TEXTURES (L12): Jasons Kleidung nutzt ausschliesslich eigene generierte
+    # Muster (weave / leather grain / denim twill / stipple aus PROC.fabric_maps, 512-1K tiles),
+    # niemals Poly-Haven-Micro-Texturen – auch nicht, wenn diese im Cache liegen. ph_id ist
+    # der Key in PROC.FABRIC_PRESETS, kein Poly-Haven-Asset mehr.
+    diff_g, nrm_g, rough_g, ao_g = PROC.fabric_maps(str(ph_id), min(tex_size, 512),
+                                                    seed=zlib.crc32(str(ph_id).encode()) % 10007)
+    gen_sz = diff_g.shape[0]
+    if gen_sz != tex_size:
+        gi = np.linspace(0, gen_sz - 1, tex_size).astype(np.int32)
+        diff = diff_g[np.ix_(gi, gi)]
         micro_n = nrm_g[np.ix_(gi, gi)]
+        rough = rough_g[np.ix_(gi, gi)]
+        ao = ao_g[np.ix_(gi, gi)]
     else:
-        micro_n = np.full((tex_size, tex_size, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-
-    if "_proc" in maps and "rough" not in maps and "arm" not in maps:
-        r_g = maps["_proc"][1]
-        gi = np.linspace(0, r_g.shape[0] - 1, tex_size).astype(np.int32)
-        rough = r_g[np.ix_(gi, gi)]
-    elif "rough" in maps:
-        raw_r = load_image_np(maps["rough"], None, non_color=True)[:, :, 0:1]
-        rough = tile_array(raw_r, tile_uv, tile_uv, tex_size)[:, :, 0]
-    elif "arm" in maps:
-        raw_a = load_image_np(maps["arm"], None, non_color=True)[:, :, 1:2]
-        rough = tile_array(raw_a, tile_uv, tile_uv, tex_size)[:, :, 0]
-    else:
-        rough = np.full((tex_size, tex_size), 0.72, dtype=np.float32)
-
-    if "ao" in maps:
-        raw_ao = load_image_np(maps["ao"], None, non_color=True)[:, :, 0:1]
-        ao = tile_array(raw_ao, tile_uv, tile_uv, tex_size)[:, :, 0]
-    elif "_proc" in maps:
-        a_g = maps["_proc"][2]
-        gi = np.linspace(0, a_g.shape[0] - 1, tex_size).astype(np.int32)
-        ao = a_g[np.ix_(gi, gi)]
-    else:
-        ao = np.ones((tex_size, tex_size), dtype=np.float32)
+        diff = diff_g
+        micro_n = nrm_g
+        rough = rough_g
+        ao = ao_g
 
     # Normalize & color-grade base diffuse accurately so dark source textures don't crush to black!
     desat = float(mat_spec.get("desaturate", 0.0))
@@ -846,14 +840,13 @@ def build_brows_and_lashes_material(cache_dir, asset_prefix, eyebrow_png_rel, ey
         brow_arr[:, :, 3] = np.clip(brow_arr[:, :, 3] * 1.40, 0.0, 1.0)
 
     if scar_notch:
-        u = np.linspace(0.0, 1.0, 512, dtype=np.float32)
-        v = np.linspace(0.0, 1.0, 512, dtype=np.float32)
-        U, V = np.meshgrid(u, v)
-        dx, dy = U - 0.62, V - 0.60
-        ang = math.radians(64.0)
-        across = -dx * math.sin(ang) + dy * math.cos(ang)
-        notch = np.exp(-((across / 0.024) ** 2)) * (V > 0.42).astype(np.float32)
-        brow_arr[:, :, 3] *= (1.0 - notch * 0.96)
+        # NOTE: the eyebrow scar gap is now cut at geometry level in face_details.build_brows
+        # (cards are skipped on BOTH brows at the scar band — beidseitig: anatomical left +X
+        # and right -X, mirrored). Keeping the scar_notch flag for API compatibility; the
+        # texture-level notch is intentionally a no-op here because it cannot be made
+        # reliably one-sided (brow cards sample random atlas cells, so a fixed UV notch
+        # would randomly hit both brows).
+        pass
 
     if have_cards:
         lash_arr = load_image_np(lash_fp, (512, 512), non_color=False)

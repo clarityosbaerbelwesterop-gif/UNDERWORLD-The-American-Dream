@@ -17,7 +17,7 @@
     "aim": "Assets/Characters/SK_Jason/SK_Jason_preview_aim.png"
   },
   "tool": "underworld_pipeline 1.0.0",
-  "blender_version": "5.0.1",
+  "blender_version": "5.2.4 LTS",
   "units": "metres (1 BU = 1 m = 1 Godot unit)",
   "up_axis": "Blender +Z -> glTF/Godot +Y",
   "front": "Blender -Y -> Godot +Z",
@@ -25,25 +25,367 @@
     "min": [
       -0.9288,
       -0.0,
-      -0.1151
+      -0.183
     ],
     "max": [
       0.9288,
-      1.8331,
-      0.243
+      1.8205,
+      0.183
     ],
     "size": [
       1.8576,
-      1.8331,
-      0.3581
+      1.8205,
+      0.366
     ]
   },
   "triangles": {
-    "lod0": 38840,
+    "lod0": 38446,
     "budget": 40000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 38446,
+      "LOD1": 19218,
+      "LOD2": 7682,
+      "LOD3": 3067
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_Jason_Body",
+      "levels": [
+        {
+          "name": "SK_Jason_Body",
+          "level": 0,
+          "triangles": 16318
+        },
+        {
+          "name": "SK_Jason_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 8158
+        },
+        {
+          "name": "SK_Jason_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 3263
+        },
+        {
+          "name": "SK_Jason_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 1305
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Eyes",
+      "levels": [
+        {
+          "name": "SK_Jason_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_Jason_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_Jason_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_Jason_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_Jason_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_Jason_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 95
+        },
+        {
+          "name": "SK_Jason_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 38
+        },
+        {
+          "name": "SK_Jason_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_Jason_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_Jason_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 183
+        },
+        {
+          "name": "SK_Jason_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_Jason_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Teeth",
+      "levels": [
+        {
+          "name": "SK_Jason_Teeth",
+          "level": 0,
+          "triangles": 1424
+        },
+        {
+          "name": "SK_Jason_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 712
+        },
+        {
+          "name": "SK_Jason_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 284
+        },
+        {
+          "name": "SK_Jason_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 113
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_TShirt",
+      "levels": [
+        {
+          "name": "SK_Jason_TShirt",
+          "level": 0,
+          "triangles": 3490
+        },
+        {
+          "name": "SK_Jason_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1745
+        },
+        {
+          "name": "SK_Jason_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 698
+        },
+        {
+          "name": "SK_Jason_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 279
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Jeans",
+      "levels": [
+        {
+          "name": "SK_Jason_Jeans",
+          "level": 0,
+          "triangles": 2934
+        },
+        {
+          "name": "SK_Jason_Jeans_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1466
+        },
+        {
+          "name": "SK_Jason_Jeans_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 586
+        },
+        {
+          "name": "SK_Jason_Jeans_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 234
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Boots",
+      "levels": [
+        {
+          "name": "SK_Jason_Boots",
+          "level": 0,
+          "triangles": 2400
+        },
+        {
+          "name": "SK_Jason_Boots_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1200
+        },
+        {
+          "name": "SK_Jason_Boots_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 480
+        },
+        {
+          "name": "SK_Jason_Boots_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 192
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Jacket",
+      "levels": [
+        {
+          "name": "SK_Jason_Jacket",
+          "level": 0,
+          "triangles": 4648
+        },
+        {
+          "name": "SK_Jason_Jacket_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 2324
+        },
+        {
+          "name": "SK_Jason_Jacket_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 929
+        },
+        {
+          "name": "SK_Jason_Jacket_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 370
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Watch",
+      "levels": [
+        {
+          "name": "SK_Jason_Watch",
+          "level": 0,
+          "triangles": 444
+        },
+        {
+          "name": "SK_Jason_Watch_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 222
+        },
+        {
+          "name": "SK_Jason_Watch_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 88
+        },
+        {
+          "name": "SK_Jason_Watch_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 34
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Hair",
+      "levels": [
+        {
+          "name": "SK_Jason_Hair",
+          "level": 0,
+          "triangles": 4392
+        },
+        {
+          "name": "SK_Jason_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 2195
+        },
+        {
+          "name": "SK_Jason_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 878
+        },
+        {
+          "name": "SK_Jason_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 351
+        }
+      ]
+    },
+    {
+      "object": "SK_Jason_Beard",
+      "levels": [
+        {
+          "name": "SK_Jason_Beard",
+          "level": 0,
+          "triangles": 1148
+        },
+        {
+          "name": "SK_Jason_Beard_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 574
+        },
+        {
+          "name": "SK_Jason_Beard_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 229
+        },
+        {
+          "name": "SK_Jason_Beard_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 91
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
@@ -70,7 +412,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_j7ar78yz/T_Jason_Boots_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_zbe6g6di/T_Jason_Boots_D.jpg"
     },
     {
       "image": "T_Jason_Boots_ORM",
@@ -80,7 +422,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_8_4udhlo/T_Jason_Boots_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_93t40_nr/T_Jason_Boots_ORM.jpg"
     },
     {
       "image": "T_Jason_Boots_N",
@@ -90,7 +432,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_mmzrfngy/T_Jason_Boots_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_rkvvak2s/T_Jason_Boots_N.png"
     },
     {
       "image": "T_Jason_BrowsLashes_D",
@@ -100,7 +442,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_1wmq_dgl/T_Jason_BrowsLashes_D.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_43exa71u/T_Jason_BrowsLashes_D.png"
     },
     {
       "image": "T_Jason_Eyes_D",
@@ -110,7 +452,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_jfvsuf4d/T_Jason_Eyes_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_uf8_8ie4/T_Jason_Eyes_D.jpg"
     },
     {
       "image": "T_Jason_Hair_D",
@@ -120,7 +462,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_65j6r8f7/T_Jason_Hair_D.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_dgsalv5m/T_Jason_Hair_D.png"
     },
     {
       "image": "T_Jason_Hair_N",
@@ -130,7 +472,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_y55wm_0w/T_Jason_Hair_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_48m25rf2/T_Jason_Hair_N.png"
     },
     {
       "image": "T_Jason_Jacket_D",
@@ -140,7 +482,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_fvr_629d/T_Jason_Jacket_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_x_hvc19u/T_Jason_Jacket_D.jpg"
     },
     {
       "image": "T_Jason_Jacket_ORM",
@@ -150,7 +492,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_76fb_em_/T_Jason_Jacket_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_3qhkdtb5/T_Jason_Jacket_ORM.jpg"
     },
     {
       "image": "T_Jason_Jacket_N",
@@ -160,7 +502,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_8pjirrdi/T_Jason_Jacket_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_mragtv3g/T_Jason_Jacket_N.png"
     },
     {
       "image": "T_Jason_Jeans_D",
@@ -170,7 +512,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_ueinv0uf/T_Jason_Jeans_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_nqr_5lmh/T_Jason_Jeans_D.jpg"
     },
     {
       "image": "T_Jason_Jeans_ORM",
@@ -180,7 +522,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_y_me5w5i/T_Jason_Jeans_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_uqotyuky/T_Jason_Jeans_ORM.jpg"
     },
     {
       "image": "T_Jason_Jeans_N",
@@ -190,7 +532,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_boqi0pwk/T_Jason_Jeans_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_kj60xnk6/T_Jason_Jeans_N.png"
     },
     {
       "image": "T_Jason_Skin_D",
@@ -200,7 +542,7 @@
         2048
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_hc1gz2tc/T_Jason_Skin_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_mxllqn_h/T_Jason_Skin_D.jpg"
     },
     {
       "image": "T_Jason_Skin_ORM",
@@ -210,7 +552,7 @@
         2048
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex__3s1ah6l/T_Jason_Skin_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_q3frusot/T_Jason_Skin_ORM.jpg"
     },
     {
       "image": "T_Jason_Skin_N",
@@ -220,7 +562,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_bhoytgfa/T_Jason_Skin_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_wxkgquf9/T_Jason_Skin_N.png"
     },
     {
       "image": "T_Jason_TShirt_D",
@@ -230,7 +572,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_vwoahedk/T_Jason_TShirt_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_e777zy87/T_Jason_TShirt_D.jpg"
     },
     {
       "image": "T_Jason_TShirt_ORM",
@@ -240,7 +582,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_5x0jzdpu/T_Jason_TShirt_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_atqr04tl/T_Jason_TShirt_ORM.jpg"
     },
     {
       "image": "T_Jason_TShirt_N",
@@ -250,7 +592,17 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_nvwlz277/T_Jason_TShirt_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_v3rckzzo/T_Jason_TShirt_N.png"
+    },
+    {
+      "image": "T_Jason_Teeth_D",
+      "material": "M_Jason_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": "//../../../../../../../../tmp/uwp_tex_qs6nhugt/T_Jason_Teeth_D.jpg"
     },
     {
       "image": "T_Jason_Watch_D",
@@ -260,7 +612,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_tt1gxuzc/T_Jason_Watch_D.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_t2lkz2j1/T_Jason_Watch_D.jpg"
     },
     {
       "image": "T_Jason_Watch_ORM",
@@ -270,7 +622,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_184fxgjk/T_Jason_Watch_ORM.jpg"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_6dokeg7z/T_Jason_Watch_ORM.jpg"
     },
     {
       "image": "T_Jason_Watch_N",
@@ -280,7 +632,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../tmp/uwp_tex_sg8mbusj/T_Jason_Watch_N.png"
+      "filepath": "//../../../../../../../../tmp/uwp_tex_d9pu36hi/T_Jason_Watch_N.png"
     }
   ],
   "uv_overlap": {
@@ -292,25 +644,33 @@
       "overlap_fraction": 0.0001,
       "uv_coverage": 0.8698
     },
+    "SK_Jason_Eyebrows": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.234
+    },
+    "SK_Jason_Eyelashes": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1407
+    },
     "SK_Jason_Teeth": {
-      "overlap_fraction": 0.3252,
-      "uv_coverage": 0.3847
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.3352
     },
     "SK_Jason_TShirt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4334
+      "uv_coverage": 0.4522
     },
     "SK_Jason_Jeans": {
       "overlap_fraction": 0.0001,
-      "uv_coverage": 0.4554
+      "uv_coverage": 0.4514
     },
     "SK_Jason_Boots": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.381
     },
     "SK_Jason_Jacket": {
-      "overlap_fraction": 0.0003,
-      "uv_coverage": 0.4013
+      "overlap_fraction": 0.0004,
+      "uv_coverage": 0.3868
     },
     "SK_Jason_Watch": {
       "overlap_fraction": 0.0,
@@ -332,33 +692,33 @@
     },
     "SK_Jason_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 16170.3,
-      "p10_px_per_m": 13291.4,
-      "p90_px_per_m": 26634.9
+      "median_px_per_m": 12184.1,
+      "p10_px_per_m": 7597.7,
+      "p90_px_per_m": 16794.0
     },
-    "SK_Jason_Eyelashes_L": {
+    "SK_Jason_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 70084.6,
-      "p10_px_per_m": 58163.0,
-      "p90_px_per_m": 113461.6
+      "median_px_per_m": 14301.9,
+      "p10_px_per_m": 12500.1,
+      "p90_px_per_m": 15553.5
     },
-    "SK_Jason_Eyelashes_R": {
-      "texture_px": 1024,
-      "median_px_per_m": 68464.4,
-      "p10_px_per_m": 56860.5,
-      "p90_px_per_m": 111709.3
+    "SK_Jason_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2355.0,
+      "p10_px_per_m": 1820.1,
+      "p90_px_per_m": 2755.2
     },
     "SK_Jason_TShirt": {
       "texture_px": 1024,
-      "median_px_per_m": 950.8,
-      "p10_px_per_m": 805.5,
-      "p90_px_per_m": 1010.3
+      "median_px_per_m": 952.0,
+      "p10_px_per_m": 779.8,
+      "p90_px_per_m": 1080.8
     },
     "SK_Jason_Jeans": {
       "texture_px": 1024,
-      "median_px_per_m": 709.6,
-      "p10_px_per_m": 642.2,
-      "p90_px_per_m": 742.0
+      "median_px_per_m": 708.4,
+      "p10_px_per_m": 640.9,
+      "p90_px_per_m": 740.7
     },
     "SK_Jason_Boots": {
       "texture_px": 1024,
@@ -368,9 +728,9 @@
     },
     "SK_Jason_Jacket": {
       "texture_px": 1024,
-      "median_px_per_m": 712.8,
-      "p10_px_per_m": 585.3,
-      "p90_px_per_m": 814.6
+      "median_px_per_m": 693.3,
+      "p10_px_per_m": 551.7,
+      "p90_px_per_m": 912.2
     },
     "SK_Jason_Watch": {
       "texture_px": 512,
@@ -380,16 +740,16 @@
     },
     "SK_Jason_Hair": {
       "texture_px": 512,
-      "median_px_per_m": 846.8,
-      "p10_px_per_m": 422.4,
-      "p90_px_per_m": 18000.1
+      "median_px_per_m": 2657.9,
+      "p10_px_per_m": 2047.9,
+      "p90_px_per_m": 4191.5
     }
   },
   "clipping": [
     {
       "inner": "SK_Jason_Body",
       "outer": "SK_Jason_TShirt",
-      "tested_vertices": 833,
+      "tested_vertices": 28,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -410,16 +770,16 @@
     {
       "inner": "SK_Jason_Body",
       "outer": "SK_Jason_Jacket",
-      "tested_vertices": 11,
-      "clipped_vertices": 1,
-      "clipped_fraction": 0.0909
+      "tested_vertices": 0,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
     },
     {
       "inner": "SK_Jason_TShirt",
       "outer": "SK_Jason_Jacket",
-      "tested_vertices": 149,
-      "clipped_vertices": 1,
-      "clipped_fraction": 0.0067
+      "tested_vertices": 5,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
     }
   ],
   "armatures": {
@@ -486,6 +846,8 @@
     "browDownLeft",
     "browDownRight",
     "browInnerUp",
+    "cheekSquintLeft",
+    "cheekSquintRight",
     "eyeBlinkLeft",
     "eyeBlinkRight",
     "jawOpen",
@@ -495,7 +857,11 @@
     "mouthSmileRight",
     "noseSneerLeft",
     "noseSneerRight",
+    "viseme_E",
+    "viseme_FF",
     "viseme_O",
+    "viseme_PP",
+    "viseme_SS",
     "viseme_U",
     "viseme_aa"
   ],
@@ -579,7 +945,33 @@
       ]
     },
     {
+      "name": "A_Jason_Car_Enter_R",
+      "frame_start": 0.0,
+      "frame_end": 45.0,
+      "fps": 30.0,
+      "duration_s": 1.5,
+      "frames": 45,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
       "name": "A_Jason_Car_Exit_L",
+      "frame_start": 0.0,
+      "frame_end": 45.0,
+      "fps": 30.0,
+      "duration_s": 1.5,
+      "frames": 45,
+      "loop": false,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Jason_Car_Exit_R",
       "frame_start": 0.0,
       "frame_end": 45.0,
       "fps": 30.0,
@@ -748,6 +1140,32 @@
       ]
     },
     {
+      "name": "A_Jason_Sit_Driver",
+      "frame_start": 0.0,
+      "frame_end": 60.0,
+      "fps": 30.0,
+      "duration_s": 2.0,
+      "frames": 60,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Jason_Sit_Passenger",
+      "frame_start": 0.0,
+      "frame_end": 60.0,
+      "fps": 30.0,
+      "duration_s": 2.0,
+      "frames": 60,
+      "loop": true,
+      "speed_mps": 0.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
       "name": "A_Jason_Sprint",
       "frame_start": 0.0,
       "frame_end": 16.0,
@@ -756,6 +1174,19 @@
       "frames": 16,
       "loop": true,
       "speed_mps": 6.0,
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "A_Jason_Vault",
+      "frame_start": 0.0,
+      "frame_end": 18.0,
+      "fps": 30.0,
+      "duration_s": 0.6,
+      "frames": 18,
+      "loop": false,
+      "speed_mps": 0.0,
       "slots": [
         "OBArmature"
       ]
@@ -779,60 +1210,22 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2927,
-        0.8722,
-        0.0931
+        -0.3442,
+        0.7965,
+        0.0758
       ]
     }
   },
   "silhouette": {
-    "skipped": "/home/user/UNDERWORLD-The-American-Dream/Docs/ArtDirection/Concepts/CA_Jason_Turnaround_v01.jpg is an unresolved Git LFS pointer, not an image"
+    "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
+    "mean_iou": 0.6125,
+    "mean_proportion_delta": 0.0771,
+    "pass": true
   },
   "nodes": [
-    "Head",
-    "Neck",
-    "LeftThumbDistal",
-    "LeftThumbProximal",
-    "LeftThumbMetacarpal",
-    "LeftIndexDistal",
-    "LeftIndexIntermediate",
-    "LeftIndexProximal",
-    "LeftMiddleDistal",
-    "LeftMiddleIntermediate",
-    "LeftMiddleProximal",
-    "LeftRingDistal",
-    "LeftRingIntermediate",
-    "LeftRingProximal",
-    "LeftLittleDistal",
-    "LeftLittleIntermediate",
-    "LeftLittleProximal",
-    "LeftHand",
-    "LeftLowerArm",
-    "LeftUpperArm",
-    "LeftShoulder",
-    "RightThumbDistal",
-    "RightThumbProximal",
-    "RightThumbMetacarpal",
-    "RightIndexDistal",
-    "RightIndexIntermediate",
-    "RightIndexProximal",
-    "RightMiddleDistal",
-    "RightMiddleIntermediate",
-    "RightMiddleProximal",
-    "RightRingDistal",
-    "RightRingIntermediate",
-    "RightRingProximal",
-    "RightLittleDistal",
-    "RightLittleIntermediate",
-    "RightLittleProximal",
-    "SOCKET_RightHand_Weapon",
-    "RightHand",
-    "RightLowerArm",
-    "RightUpperArm",
-    "RightShoulder",
-    "UpperChest",
-    "Chest",
-    "Spine",
+    "SK_Jason_Beard_LOD1",
+    "SK_Jason_Beard_LOD2",
+    "SK_Jason_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -841,23 +1234,99 @@
     "RightFoot",
     "RightLowerLeg",
     "RightUpperLeg",
+    "LeftIndexDistal",
+    "LeftIndexIntermediate",
+    "LeftIndexProximal",
+    "LeftLittleDistal",
+    "LeftLittleIntermediate",
+    "LeftLittleProximal",
+    "LeftMiddleDistal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleProximal",
+    "LeftRingDistal",
+    "LeftRingIntermediate",
+    "LeftRingProximal",
+    "LeftThumbDistal",
+    "LeftThumbProximal",
+    "LeftThumbMetacarpal",
+    "LeftHand",
+    "LeftLowerArm",
+    "LeftUpperArm",
+    "LeftShoulder",
+    "Head",
+    "Neck",
+    "RightIndexDistal",
+    "RightIndexIntermediate",
+    "RightIndexProximal",
+    "RightLittleDistal",
+    "RightLittleIntermediate",
+    "RightLittleProximal",
+    "RightMiddleDistal",
+    "RightMiddleIntermediate",
+    "RightMiddleProximal",
+    "RightRingDistal",
+    "RightRingIntermediate",
+    "RightRingProximal",
+    "RightThumbDistal",
+    "RightThumbProximal",
+    "RightThumbMetacarpal",
+    "SOCKET_RightHand_Weapon",
+    "RightHand",
+    "RightLowerArm",
+    "RightUpperArm",
+    "RightShoulder",
+    "UpperChest",
+    "Chest",
+    "Spine",
     "Hips",
     "Root",
     "SK_Jason_Beard",
+    "SK_Jason_Body_LOD1",
+    "SK_Jason_Body_LOD2",
+    "SK_Jason_Body_LOD3",
     "SK_Jason_Body",
+    "SK_Jason_Boots_LOD1",
+    "SK_Jason_Boots_LOD2",
+    "SK_Jason_Boots_LOD3",
     "SK_Jason_Boots",
+    "SK_Jason_Eyebrows_LOD1",
+    "SK_Jason_Eyebrows_LOD2",
+    "SK_Jason_Eyebrows_LOD3",
     "SK_Jason_Eyebrows",
-    "SK_Jason_Eyelashes_L",
-    "SK_Jason_Eyelashes_R",
+    "SK_Jason_Eyelashes_LOD1",
+    "SK_Jason_Eyelashes_LOD2",
+    "SK_Jason_Eyelashes_LOD3",
+    "SK_Jason_Eyelashes",
+    "SK_Jason_Eyes_LOD1",
+    "SK_Jason_Eyes_LOD2",
+    "SK_Jason_Eyes_LOD3",
     "SK_Jason_Eyes",
+    "SK_Jason_Hair_LOD1",
+    "SK_Jason_Hair_LOD2",
+    "SK_Jason_Hair_LOD3",
     "SK_Jason_Hair",
+    "SK_Jason_Jacket_LOD1",
+    "SK_Jason_Jacket_LOD2",
+    "SK_Jason_Jacket_LOD3",
     "SK_Jason_Jacket",
+    "SK_Jason_Jeans_LOD1",
+    "SK_Jason_Jeans_LOD2",
+    "SK_Jason_Jeans_LOD3",
     "SK_Jason_Jeans",
+    "SK_Jason_Teeth_LOD1",
+    "SK_Jason_Teeth_LOD2",
+    "SK_Jason_Teeth_LOD3",
     "SK_Jason_Teeth",
+    "SK_Jason_TShirt_LOD1",
+    "SK_Jason_TShirt_LOD2",
+    "SK_Jason_TShirt_LOD3",
     "SK_Jason_TShirt",
+    "SK_Jason_Watch_LOD1",
+    "SK_Jason_Watch_LOD2",
+    "SK_Jason_Watch_LOD3",
     "SK_Jason_Watch",
     "Armature",
     "SK_Jason"
   ],
-  "glb_bytes": 11785052
+  "glb_bytes": 14391220
 }

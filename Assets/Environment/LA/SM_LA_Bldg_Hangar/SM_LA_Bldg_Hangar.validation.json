@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:56:57+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-15T18:12:59+01:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.blend",
   "steps": {
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.glb",
-      "bytes": 709600
+      "bytes": 693780
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.manifest.json",
@@ -96,7 +96,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 709600
+        "bytes": 693780
       },
       "reimport_objects": [
         "SM_LA_Bldg_Hangar",
@@ -131,7 +131,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.6,
+  "seconds": 0.96,
   "exit_code": 0,
   "result": "PASS"
 }

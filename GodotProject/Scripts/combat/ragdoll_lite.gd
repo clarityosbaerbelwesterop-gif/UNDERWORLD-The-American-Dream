@@ -260,6 +260,13 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 	if axis == Vector3.ZERO:
 		axis = Vector3.RIGHT
 	axis = axis.normalized()
+	# hit_dir is a world direction, the bone basis is skeleton space -> rotate the
+	# axis into skeleton space before it is applied. Without this the flinch turns
+	# around the wrong axis as soon as the skeleton is rotated in the world
+	# (production SK_Jason currently only has a translation offset, so this is a
+	# no-op there - it protects rotated rigs, NPCs and ragdoll carriers).
+	var sk_inv := _skeleton.global_transform.affine_inverse()
+	axis = (sk_inv.basis * axis).normalized()
 	var angle := impulse * 0.02  # scale to reasonable radians
 	var flinch_rot := Quaternion(axis, angle)
 
@@ -295,6 +302,22 @@ func _blend_flinch_back(bone_names: Array[String]) -> void:
 	tween.finished.connect(func(): _flinch_active = false)
 
 
+## World height of the lowest foot/toe bone in the current pose.
+## Used as floor reference when the floor raycast finds nothing, so the body
+## collapses in place instead of being teleported to the world origin.
+func _feet_world_y(default_y: float) -> float:
+	var lowest: float = INF
+	for bone_name in ["LeftFoot", "RightFoot", "LeftToes", "RightToes"]:
+		var idx := _skeleton.find_bone(bone_name)
+		if idx < 0:
+			continue
+		var bone_world := _skeleton.global_transform * _skeleton.get_bone_global_pose(idx).origin
+		lowest = minf(lowest, bone_world.y)
+	if lowest == INF:
+		return default_y
+	return lowest
+
+
 func _collapse(hit_dir: Vector3) -> void:
 	"""Collapse the character to the floor, settling the full body against it."""
 	var pelvis_idx := _skeleton.find_bone("Hips")
@@ -321,10 +344,16 @@ func _collapse(hit_dir: Vector3) -> void:
 	var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to, floor_layers)
 	var result := space_state.intersect_ray(query)
 
-	# Floor Y (top of floor). No floor under the pelvis: assume world floor at y = 0.
+	# Floor Y (top of floor). No floor under the pelvis (death in mid-air, over a
+	# ledge, or a floor that is not on floor_layers): falling back to world y=0
+	# would teleport the body through the real floor. Instead the body collapses
+	# in place - the feet keep their current world height and the pelvis settles
+	# settle_height above them.
 	var floor_y: float = 0.0
 	if result:
 		floor_y = result.position.y as float
+	else:
+		floor_y = _feet_world_y(pelvis_world.y - settle_height)
 
 	var target_pelvis_y := floor_y + settle_height
 

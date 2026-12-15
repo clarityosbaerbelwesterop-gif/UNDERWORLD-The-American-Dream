@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T09:28:11+01:00",
+  "timestamp": "2026-12-15T09:30:59+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -176,7 +176,7 @@
             "name": "SK_Jason_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 278
+            "triangles": 279
           }
         ]
       },
@@ -242,13 +242,13 @@
           {
             "name": "SK_Jason_Jacket",
             "level": 0,
-            "triangles": 4646
+            "triangles": 4648
           },
           {
             "name": "SK_Jason_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2323
+            "triangles": 2324
           },
           {
             "name": "SK_Jason_Jacket_LOD2",
@@ -260,7 +260,7 @@
             "name": "SK_Jason_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 371
+            "triangles": 370
           }
         ]
       },
@@ -361,7 +361,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 14386576
+      "bytes": 14391220
     },
     "preview": {
       "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
@@ -375,8 +375,8 @@
     },
     "silhouette": {
       "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-      "mean_iou": 0.6122,
-      "mean_proportion_delta": 0.0774,
+      "mean_iou": 0.6125,
+      "mean_proportion_delta": 0.0771,
       "pass": true
     },
     "manifest": "Assets/Characters/SK_Jason/SK_Jason.manifest.json",
@@ -937,7 +937,7 @@
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 14386576
+        "bytes": 14391220
       },
       "reimport_objects": [
         "Armature",
@@ -1182,11 +1182,11 @@
       "severity": "info",
       "code": "SILHOUETTE_MATCH",
       "object": "SK_Jason",
-      "message": "turnaround match PASS: mean IoU=0.612, mean proportion delta=0.0774",
+      "message": "turnaround match PASS: mean IoU=0.613, mean proportion delta=0.0771",
       "data": {
         "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-        "mean_iou": 0.6122,
-        "mean_proportion_delta": 0.0774,
+        "mean_iou": 0.6125,
+        "mean_proportion_delta": 0.0771,
         "pass": true
       }
     }
@@ -1196,7 +1196,7 @@
     "warnings": 0,
     "infos": 24
   },
-  "seconds": 44.26,
+  "seconds": 39.78,
   "exit_code": 0,
   "result": "PASS"
 }

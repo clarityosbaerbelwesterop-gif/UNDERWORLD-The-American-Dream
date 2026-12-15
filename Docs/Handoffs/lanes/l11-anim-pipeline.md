@@ -2848,3 +2848,35 @@ Alle 6 L11-Gameplay-Tests PASS (je godot-rc=0, 132 Checks, 0 FAIL), Sabotage-Fla
 **Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`). Kein Code geändert, kein Commit außerhalb dieses Dokuments, kein Push/Merge/Branchwechsel/Rebase/Reset.
 
 **Status an Regie (Runde 45):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch `agents/lane-11-anim-pipeline`, HEAD `75e948e` (Verifikations-HEAD dieser Runde); alle 6 L11-Tests PASS (132/132 Checks, je rc=0), alle 3 Sabotagepfade FAIL (rc=1) wie gefordert, Import + `py_compile` OK, Lane-Diff gegen team-1 `27a5812` nur Handoff-Doc, `merge-tree` konfliktfrei außer Handoff-Doc (Append/Append), Lane-Diff seit Merge-Base `31a7726` nur Handoff-Doc. Der Gesamt-Gate bleibt im Lane-Worktree rot (`RUN_ALL: FAIL (asset import)`, Stage 5, vier L9-LA-Kit-Assets) – **neu belegt: der Fix dafür (`197370c`) liegt in `team-1` und wird mit dem Merge übernommen; L11 ist daran nicht beteiligt und ändert diese Pfade nicht**. Merge-Durchführung und Handoff-Konfliktauflösung (Append/Append, gezielt) liegen bei der Regie. Offen (nicht merge-blockierend): Render-Videos (Software-Render, 6 Modi, Task-11-/GPU-Thema); Jason-Anim-Consult zum IK-API-Kontrakt (Thread `f121f1e2…`) steht noch aus – Code-Stand unverändert, daher kein Merge-Blocker.
+
+---
+
+## Runde 48 (2026-12-15, Europe/Berlin) – Re-Verifikation am HEAD `a3cde52`, Lane L11 bereit zum Merge
+
+**Auslöser:** Runden-Template "Lane l11, Runde 48" (User) – Stand prüfen, Lane fortsetzen, Regie melden, bereit-zum-Merge melden.
+
+**Stand bei Start:** Worktree clean (`git status --short` leer), Branch `agents/lane-11-anim-pipeline`, HEAD `a3cde52` (`[agents] autosave 10:00`). `origin/agents/lane-11-anim-pipeline` bei `507ac61` (lokale Commits nicht gepusht – Lane-Regel: kein Push); origin trägt ein Autosave-Commit `507ac61`, das nicht lokal vorhanden ist (kein Pull/Rebase/reset – Regie führt Merge durch). `origin/agents/team-1` @ `22e5bb5` (weiterentwickelt seit Runde 45). Code-Stand unverändert `772b654` (`[T-ANIM-01] Lock steering IK vehicle ancestry contract`; Sabotage-Messhärtung `2b7ec69`, finale IK-Matrix `5b6a3c3`/`2d589d5`). Datenträger kein DISK-FULL (~50 %). Scratch-Dateien nicht im Branch. Funktionaler Code-Stand unverändert seit Runde 45 (keine Code-Änderungen in den Runden 46–48).
+
+**Verifikation (eigen, gegen `origin/agents/team-1` @ `22e5bb5`, HEAD `a3cde52`, Logs unter `/tmp/l11_r48_*`):**
+- `git status --short`: clean. `git log --oneline -3`: `a3cde52`, `f29a58e`, `75e948e`.
+- Diff aller L11-eigenen Dateien (`hand_ik.gd`, `foot_ik.gd`, `character_visual.gd`, `animations.py`, `validate.py`, `build_shared_anims.py`, 6 `test_*.gd`) vs team-1: **leer** – inhaltsgleich enthalten (via Merge `baddb9f` bei team-1 `09db831`, dort RUN_ALL: PASS mit 1922 Checks).
+- `git merge-tree --write-tree origin/agents/team-1 HEAD`: rc=1, **einziger Konflikt im Handoff-Dokument** (Append/Append); alle Code-/Test-/Tool-Pfade konfliktfrei.
+- `godot --headless --path GodotProject --import` → rc=0, 0 `ERROR:`/`SCRIPT ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `Tools/underworld_pipeline/characters/animations.py`, `Tools/underworld_pipeline/validate.py`, `Tools/underworld_pipeline/characters/build_shared_anims.py`: OK (rc=0).
+- Alle 6 L11-Gameplay-/Animationstests einzeln `godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/<t>.gd` (je eigener `UW_SAVE_DIR` unter `/tmp/l11_r48_*`, Godot-rc direkt erfasst, kein Pipe):
+  `test_hand_ik` rc=0 (41 Checks), `test_foot_ik` rc=0 (15), `test_foot_slip` rc=0 (4),
+  `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) –
+  alle `RESULT: PASS`, **132 Checks, 0 FAIL, 0 Script-Errors**.
+- Sabotage-Negativkontrollen (je eigener `UW_SAVE_DIR`, rc=1 erwartet):
+  `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`;
+  `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`;
+  `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`.
+  Alle drei Sabotagepfade verhalten sich wie gefordert; keine Engine-/Script-Errors.
+- Gate-Gesamtlauf `flock /tmp/uw_gate.lock Tests/run_all.sh`: nicht erneut ausgeführt (Lane-Regel: höchstens einmal pro Task am Ende; letzte belegte Läufe Runde 27/28: `RUN_ALL: FAIL (asset import)` in Stage 5 an vier L9-LA-Kit-Assets `SM_LA_Road_Straight`, `SM_LA_Sidewalk_Curb`, `SM_LA_Awning`, `SM_LA_Container` – pre-existing, nicht durch L11 verursacht; Lane-Diff für diese Pfade leer). Der separate L11-Testblock ist vollständig grün. `test_mission`-Drive-Stall pre-existing (L5, Gegenprobe am Lane-Basisstand `3b3044b` ebenfalls rc=1), nicht merge-blockierend für L11.
+- Team-1-Entwicklung seit Runde 45 (Commit `22e5bb5` u. a. L9-Fix `197370c` für die vier LA-Kit-Assets) bestätigt: der Stage-5-Blocker löst sich beim Merge auf, da der L9-Fix in team-1 enthalten ist.
+
+**Delegation:** Keine neue Delegation an Jason-Anim (L13, verbraucht die L11-IK-API, id `d7875769-118a-4a17-b293-fadd3ec4a829`), da funktionaler Code-Stand unverändert seit Runde 45. Letzter gültiger L13-Consult bleibt Runde 27, Assignment `24b3eca8`: 132/132 PASS, MERGE-READY; merge gegen team-1 `f6ff3c2` konfliktfrei. AnimAudio-Review (Runde 45, Assignment `3912e5ab`): MERGE-READY bestätigt.
+
+**Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
+
+**Status an Regie (Runde 48):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch `agents/lane-11-anim-pipeline`, SHA `a3cde52` (Verifikations-HEAD vor diesem Commit); alle 6 L11-Tests PASS (132 Checks, je rc=0), alle 3 Sabotagepfade FAIL (rc=1) wie gefordert, Import + py_compile OK, Merge gegen team-1 `22e5bb5` konfliktfrei außer Handoff-Doc (Append/Append). Der verpflichtende Gesamt-Gate bleibt im Lane-Worktree rot (`RUN_ALL: FAIL (asset import)`, pre-existing L9-LA-Kit-Blocker); **der Fix dafür (`197370c`) liegt in team-1 und wird mit dem Merge übernommen; L11 ist daran nicht beteiligt**. Merge-Durchführung und Handoff-Konfliktauflösung (Append/Append, gezielt) liegen bei der Regie. Offen (nicht merge-blockierend): Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema.

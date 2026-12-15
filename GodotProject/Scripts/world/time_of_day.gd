@@ -130,6 +130,7 @@ func apply() -> void:
 		if want != env_preset:
 			env_preset = want
 			_we.environment = _graded(want)
+			UWSettings.apply_environment(_we.environment)
 		var ea := _base_env(preset_a)
 		var eb := _base_env(preset_b)
 		var e := _we.environment

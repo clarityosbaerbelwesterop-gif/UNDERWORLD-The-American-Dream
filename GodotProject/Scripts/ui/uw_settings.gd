@@ -102,19 +102,32 @@ static func apply(tree: SceneTree) -> void:
 		return
 	for rig in tree.root.find_children("*", "CameraRig", true, false):
 		apply_to_rig(rig as CameraRig)
-	var q := int(values["quality"])     # 0 low, 1 medium, 2 high
+	var q := _quality()
+	tree.root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	tree.root.use_taa = q >= 2
 	for we in tree.root.find_children("*", "WorldEnvironment", true, false):
-		var env := (we as WorldEnvironment).environment
-		if env == null:
-			continue
-		env.ssao_enabled = q >= 1
-		env.ssil_enabled = q >= 2
-		if not env.has_meta(&"uw_sdfgi"):
-			env.set_meta(&"uw_sdfgi", env.sdfgi_enabled)     # the scene's choice, so High brings it back
-		env.sdfgi_enabled = bool(env.get_meta(&"uw_sdfgi")) and q >= 2
-		env.glow_enabled = q >= 1
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][clampi(q, 0, 2)], true)
+		apply_environment((we as WorldEnvironment).environment)
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][q], true)
 	tree.call_group(GROUP, "_on_settings_applied")
+
+static func _quality() -> int:
+	# T-LOOK-05 negative control: ignore the menu and force the most expensive tier.
+	if OS.is_debug_build() and OS.get_environment("UW_QUALITY_SABOTAGE") == "high":
+		return 2
+	return clampi(int(values["quality"]), 0, 2)    # Low, Medium, High
+
+## Also called when a level loads or TimeOfDay switches to a new or cached preset.
+static func apply_environment(env: Environment) -> void:
+	if env == null or sabotaged():
+		return
+	var q := _quality()
+	env.ssao_enabled = q >= 1
+	env.ssil_enabled = q >= 2
+	env.ssr_enabled = q >= 2
+	if not env.has_meta(&"uw_sdfgi"):
+		env.set_meta(&"uw_sdfgi", env.sdfgi_enabled)     # the scene's choice, so High brings it back
+	env.sdfgi_enabled = bool(env.get_meta(&"uw_sdfgi")) and q >= 2
+	env.glow_enabled = q >= 1
 
 static func apply_audio() -> void:
 	if sabotaged():

@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T23:27:48+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-15T01:26:35+01:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.blend",
   "steps": {
@@ -48,7 +48,7 @@
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.glb",
       "bytes": 2239308
     },
-    "preview": "skipped",
+    "preview": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Apartment4F/SM_LA_Bldg_Apartment4F.manifest.json",
     "verify": {
       "glb": {
@@ -134,7 +134,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.46,
+  "seconds": 1.16,
   "exit_code": 0,
   "result": "PASS"
 }

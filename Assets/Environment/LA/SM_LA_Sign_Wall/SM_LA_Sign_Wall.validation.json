@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T19:17:55+01:00",
+  "timestamp": "2026-12-15T19:57:19+01:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.blend",
   "steps": {
     "validate": {
@@ -36,18 +36,20 @@
       }
     ],
     "collision": {
-      "mode": "trimesh",
-      "generated": [
-        {
-          "name": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-          "vertices": 124,
-          "triangles": 222
-        }
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Sign_Wall_00-convcolonly"
       ],
-      "existing": [],
-      "micro_lips": 8
+      "micro_lips": 0
     },
-    "foot_slide": null
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.glb",
+      "bytes": 517316
+    },
+    "preview": "skipped",
+    "manifest": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.manifest.json"
   },
   "asset": "SM_LA_Sign_Wall",
   "category": "Environment/LA",
@@ -60,60 +62,18 @@
       "message": "4 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [1.469, -0.089, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [1.469, -0.011, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [-1.469, -0.089, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [-1.469, -0.011, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [0.0, -0.01, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [1.47, -0.05, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [0.0, -0.09, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall_Mesh-colonly",
-      "message": "16.0 mm vertical collision face at [-1.47, -0.05, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Wall_00-convcolonly']"
     }
   ],
   "summary": {
-    "errors": 8,
+    "errors": 0,
     "warnings": 0,
-    "infos": 1
+    "infos": 2
   },
-  "seconds": 0.04,
-  "exit_code": 1,
-  "result": "VALIDATION_FAILED"
+  "seconds": 0.09,
+  "exit_code": 0,
+  "result": "PASS"
 }

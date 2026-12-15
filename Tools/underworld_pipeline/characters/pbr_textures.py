@@ -825,11 +825,12 @@ def build_brows_and_lashes_material(cache_dir, asset_prefix, eyebrow_png_rel, ey
         brow_arr[:, :, 3] = np.clip(brow_arr[:, :, 3] * 1.40, 0.0, 1.0)
 
     if scar_notch:
-        # NOTE: the left-brow scar gap is now cut at geometry level in face_details.build_brows
-        # (cards are skipped on the anatomical left brow at the scar band). Keeping the
-        # scar_notch flag for API compatibility; the texture-level notch is intentionally
-        # a no-op here because it cannot be made reliably left-only (brow cards sample
-        # random atlas cells, so a fixed UV notch would randomly hit both brows).
+        # NOTE: the eyebrow scar gap is now cut at geometry level in face_details.build_brows
+        # (cards are skipped on BOTH brows at the scar band — beidseitig: anatomical left +X
+        # and right -X, mirrored). Keeping the scar_notch flag for API compatibility; the
+        # texture-level notch is intentionally a no-op here because it cannot be made
+        # reliably one-sided (brow cards sample random atlas cells, so a fixed UV notch
+        # would randomly hit both brows).
         pass
 
     if have_cards:

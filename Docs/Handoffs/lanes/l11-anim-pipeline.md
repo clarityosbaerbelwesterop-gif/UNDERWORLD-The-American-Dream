@@ -2807,3 +2807,44 @@ Alle 6 L11-Gameplay-Tests PASS (je godot-rc=0, 132 Checks, 0 FAIL), Sabotage-Fla
 **Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`).
 
 **Status an Regie (Runde 44):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch `agents/lane-11-anim-pipeline`, SHA `5d0c770`; alle 6 L11-Tests PASS (132 Checks, je rc=0), alle 3 Sabotagepfade FAIL (rc=1) wie gefordert, Import + py_compile OK, Merge gegen team-1 `27a5812` konfliktfrei außer Handoff-Doc (Append/Append). Der verpflichtende Gesamt-Gate-Lauf bleibt **nicht grün** (`RUN_ALL: FAIL (asset import)`, pre-existing L9-LA-Kit-Blocker); die Merge-Durchführung und Auflösung des Team-Gate-Blockers liegen bei der Regie. Offen: Render-Videos (Software-Render, 6 Modi) – Task-11-/GPU-Thema, nicht merge-blockierend; Jason-Anim-Consult-Antwort steht noch aus (kein Merge-Blocker).
+
+---
+
+## Runde 45 (2026-12-15, Europe/Berlin) – Re-Verifikation am HEAD `75e948e`, Lane L11 bereit zum Merge; Stage-5-Asset-Blocker als „Merge löst ihn auf" nachgewiesen
+
+**Auslöser:** Fortsetzung des L11-Auftrags (User) – Stand prüfen, unabhängig verifizieren, an Lane-Kollegen delegieren, auf `agents/lane-11-anim-pipeline` committen, Merge-Bereitschaft an die Regie melden.
+
+**Stand bei Start:** Worktree clean (`git status --short` leer), Branch `agents/lane-11-anim-pipeline`, HEAD `75e948e` (`[T-ANIM-01] Runde 44: Re-Verifikation am HEAD 5d0c770, …`; Verifikations-HEAD der Runde 44 war `5d0c770`). `origin/agents/lane-11-anim-pipeline` @ `507ac61` (Autosave, nicht lokal vorhanden – kein Pull/Rebase/Reset, Lane-Regel: kein Push). `origin/agents/team-1` @ `27a5812` (unverändert). Funktionaler Code-Stand unverändert `772b654`; keine Code-Änderung in Runde 45. Branch `ahead 11, behind 1` gegen origin (nur der Autosave-Commit `507ac61` fehlt lokal).
+
+**Verifikation (eigen, frisch gegen HEAD `75e948e`; Logs unter `/tmp/l11_r45_085600_3870776/`):**
+- `git status --short`: clean. `git log --oneline -3`: `75e948e`, `5d0c770`, `548eb08`.
+- `godot --headless --path GodotProject --import` → rc=0, **0** `ERROR:`/`SCRIPT ERROR:`/`USER ERROR:`/`Parse Error`.
+- `python3 -m py_compile` auf `Tools/underworld_pipeline/characters/animations.py`, `Tools/underworld_pipeline/validate.py`, `Tools/underworld_pipeline/characters/build_shared_anims.py`: rc=0.
+- Alle 6 L11-Tests einzeln (je eigener `UW_SAVE_DIR` unter `/tmp/l11_r45_save.*`, Godot-rc direkt erfasst, kein Pipe):
+  `test_hand_ik` rc=0 (41 Checks), `test_foot_ik` rc=0 (15), `test_foot_slip` rc=0 (4), `test_carry_clips` rc=0 (6), `test_enter_exit` rc=0 (36), `test_sit_clips` rc=0 (30) – alle `RESULT: PASS`, **132/132 Checks, 0 FAIL, 0 Script-Errors**.
+- Sabotage-Negativkontrollen (rc=1 erwartet): `UW_HAND_IK_SABOTAGE=1` → `test_hand_ik` rc=1 `RESULT: FAIL (26)`; `UW_FOOT_SLIP_SABOTAGE=1` → `test_foot_slip` rc=1 `RESULT: FAIL (2)`; `UW_ANIM_SABOTAGE=carry` → `test_carry_clips` rc=1 `RESULT: FAIL (3)`. Alle drei Negativpfade korrekt rot, keine Engine-/Script-Errors.
+- `git merge-tree --write-tree origin/agents/team-1 HEAD` → rc=1, **einziger Konflikt** `Docs/Handoffs/lanes/l11-anim-pipeline.md` (Append/Append); Code-/Test-/Tool-Pfade konfliktfrei. Lane-Diff gegen team-1 (`git diff --name-status origin/agents/team-1...HEAD`): **nur** `M Docs/Handoffs/lanes/l11-anim-pipeline.md`.
+- `git diff --name-only 31a7726 HEAD` (Merge-Base zu team-1) → **nur** `Docs/Handoffs/lanes/l11-anim-pipeline.md`; für die vier L9-LA-Kit-Asset-Pfade seit der Base **leer**.
+
+**Neuer Befund – der Stage-5-Gesamt-Gate-Blocker ist ein „Branch hängt hinter team-1"-Effekt und löst sich mit dem Merge:**
+- Der L9-Fix-Commit `197370c` („[LA-Kit] Fix 4 LA-Kit import errors: Road_Straight/Sidewalk_Curb visibility ranges, Awning valance textured, Container exporter-generated LODs") ist **Ancestor von `origin/agents/team-1`**, aber **kein Ancestor des Lane-Branches** (`git merge-base --is-ancestor` → team-1: ja, Lane: nein). Der Lane-Worktree enthält daher die **veralteten** Asset-Blobs (LFS-OIDs `1dd220b2…` statt `6d9fa6f2…` bei Road_Straight).
+- Empirischer GLB-Vergleich (eigener Parser auf die LFS-Dateien; Lane-Worktree vs. LFS-gesmudgter team-1-Worktree `/opt/uw/team1`):
+
+  | Asset | Lane-Worktree (HEAD `75e948e`) | team-1 (`27a5812`) | Gate-Bedingung `GodotProject/Tests/Import/test_assets.gd:293,296` |
+  |---|---|---|---|
+  | `SM_LA_Road_Straight` | LOD1/LOD2 **ohne** `uw_visibility_range` | LOD1 `[40,100]`, LOD2 `[100,300]`, Basis `[0,40]` | Lane: 2 LOD / 0 ranges → FAIL; team-1: 2 LOD / 2 ranges → PASS |
+  | `SM_LA_Sidewalk_Curb` | LOD1/LOD2 **ohne** `uw_visibility_range` | LOD1 `[40,100]`, LOD2 `[100,300]`, Basis `[0,40]` | Lane: 2 LOD / 0 ranges → FAIL; team-1: PASS |
+  | `SM_LA_Awning` | Material `M_LA_AwningValance` (untexturiert) zusätzlich vorhanden | nur `M_LA_AwningCanvas`, `M_LA_AwningFrame` | Lane: 6/9 surfaces textured → FAIL; team-1: 9/9 → PASS |
+  | `SM_LA_Container` | 7 Nodes: Basis + 2 exporter-LODs **+ 2 manuelle LODs ohne Extras** (`_LOD1.001`, `_LOD2.001`) | 5 Nodes: Basis + LOD1 `[40,100]` + LOD2 `[100,300]` | Lane: 4 LOD / 2 ranges → FAIL; team-1: 2 LOD / 2 ranges → PASS |
+
+- Wirkmechanismus im Lane-Worktree nachgewiesen: `.import`-Datei → `res://Scripts/import/uw_post_import.gd` → `preload("res://Scripts/import/uw_lod_post_import.gd")` (Zeilen 14/20-23) setzt `visibility_range_begin/end` aus den glTF-Extras `uw_visibility_range`. Beide Skripte sind **byte-identisch** zu team-1 (`git rev-parse` → `e01fc90e…` bzw. `e924fa9f…` in Lane und team-1). Die Lane-`validation.json` der vier Assets ist die alte (Zeitstempel 2026-12-05, 942340 Bytes, ohne `uw_visibility_range`), die team-1-`validation.json` die neue (2026-12-14, 942464 Bytes, mit `uw_visibility_range`).
+- **Konsequenz für die Regie:** L11 hat den Stage-5-Blocker nicht verursacht (Lane-Diff seit Base für diese Pfade leer) – er entsteht, weil der Lane-Branch den L9-Fix nicht enthält. **Beim Merge von `agents/team-1` in den Lane-Branch (oder umgekehrt) fällt der Fix `197370c` mit auf**, die vier Importfehler verschwinden. Vor dem Merge ist der Gesamt-Gate im Lane-Worktree nicht grün; ein separater L11-Fix ist weder nötig noch zulässig (L11 fasst diese L9-Assets nicht an).
+
+**Delegation / unabhängiges Review (AnimAudio, Eigenname – Ergebnis liegt als `coordinate_bots`-Ergebnis vor):**
+- Assignment `dac36bca-68ba-4ce9-b1e3-4feaafeee639` (Thread `8cdef1f3-7f45-458f-ad3d-8c5afe0ec34c`) brach am Provider-Rate-Limit (HTTP 429) ab → Retry als Assignment `3912e5ab-fe7c-4678-ab16-3052821ea479`, Status **done**.
+- AnimAudio-Verdict: **MERGE-READY**. Geprüft und bestätigt: (1) Lane-Diff seit Merge-Base `31a7726` nur Handoff-Doc; (2) die vier fehlgeschlagenen Gate-Assets gehören zu L9, nicht L11 (Diff leer); (3) die Handoff-Reihenfolge „Runde 39" vor „Runde 38 Addendum" ist ein reines Dokumentations-Artefakt paralleler Thread-Appends ohne Code-Impact → **kein Merge-Blocker**, daher keine Umsortierung (die Append-Historie bleibt unverändert); (4) SHAs/HEADs/Branch-Status konsistent, `merge-tree` nur Handoff-Konflikt. Zusätzlich bestätigt: 132/132 PASS, 3/3 Sabotage FAIL, Import + `py_compile` OK.
+- **Gegenprüfung der AnimAudio-Claims durch die Lane (eigen, am aktuellen HEAD `75e948e`):** alle vier Punkte bestätigt (siehe Verifikationsblock oben; Claim 1/2 per `git diff --name-only 31a7726 HEAD` reproduziert, Claim 3 per Zeilennummern 2626/2657/2684 bestätigt, Claim 4 per eigenem `merge-tree`-Lauf). Ergänzend hat die Lane den in Runde 43/44 als „pre-existing L9-Blocker" verbuchten Punkt präzisiert (siehe „Neuer Befund" oben): Ursache ist der im Lane-Branch fehlende L9-Fix `197370c`, nicht eine Regression in L11.
+
+**Geänderte Dateien (diese Runde):** nur dieser Handoff (`Docs/Handoffs/lanes/l11-anim-pipeline.md`). Kein Code geändert, kein Commit außerhalb dieses Dokuments, kein Push/Merge/Branchwechsel/Rebase/Reset.
+
+**Status an Regie (Runde 45):** Lane L11 ist **aus L11-Sicht bereit zum Merge** – Branch `agents/lane-11-anim-pipeline`, HEAD `75e948e` (Verifikations-HEAD dieser Runde); alle 6 L11-Tests PASS (132/132 Checks, je rc=0), alle 3 Sabotagepfade FAIL (rc=1) wie gefordert, Import + `py_compile` OK, Lane-Diff gegen team-1 `27a5812` nur Handoff-Doc, `merge-tree` konfliktfrei außer Handoff-Doc (Append/Append), Lane-Diff seit Merge-Base `31a7726` nur Handoff-Doc. Der Gesamt-Gate bleibt im Lane-Worktree rot (`RUN_ALL: FAIL (asset import)`, Stage 5, vier L9-LA-Kit-Assets) – **neu belegt: der Fix dafür (`197370c`) liegt in `team-1` und wird mit dem Merge übernommen; L11 ist daran nicht beteiligt und ändert diese Pfade nicht**. Merge-Durchführung und Handoff-Konfliktauflösung (Append/Append, gezielt) liegen bei der Regie. Offen (nicht merge-blockierend): Render-Videos (Software-Render, 6 Modi, Task-11-/GPU-Thema); Jason-Anim-Consult zum IK-API-Kontrakt (Thread `f121f1e2…`) steht noch aus – Code-Stand unverändert, daher kein Merge-Blocker.

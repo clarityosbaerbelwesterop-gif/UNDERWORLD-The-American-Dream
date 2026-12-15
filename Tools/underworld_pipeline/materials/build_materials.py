@@ -305,7 +305,7 @@ def _save_texture(out_dir, name, arr, non_color=False, file_format="PNG", jpeg_q
 def _write_tres(out_dir, mat_id, tile_m, albedo_img, normal_img, orm_img):
     """Write Godot StandardMaterial3D .tres file."""
     tres_path = out_dir / f"MAT_{mat_id}.tres"
-    content = f"""[gd_resource type="Material" load_steps=4 format=3 uid=uid://{mat_id.lower()}]
+    content = f"""[gd_resource type="Material" load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_{mat_id}/MAT_{mat_id}_albedo.png" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_{mat_id}/MAT_{mat_id}_normal.png" id="2_normal"]

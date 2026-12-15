@@ -29,6 +29,62 @@ def _tris(me):
     return len(me.loop_triangles)
 
 
+def _clean_lod_mesh(lod):
+    """Remove degenerate geometry created by Blender's COLLAPSE decimation so LODs are not
+    "zersplittert" (shard / zero-area faces) and UVs are not stretched by degenerate collapses.
+
+    Faces whose UVs collapsed to near-zero area (decimation UV-collapse) produce
+    area3D/areaUV >> 1 ("gestreckte UVs"). They are dropped together with zero-3D-area
+    shards and orphaned edges/verts. The source .blend is not saved.
+    """
+    import bmesh as _bm
+
+    me = lod.data
+    bm = _bm.new()
+    bm.from_mesh(me)
+    uv_layer = bm.loops.layers.uv.active
+    # Dissolve degenerate edges / verts / faces first.
+    try:
+        _bm.ops.dissolve_degenerate(
+            bm, edges=list(bm.edges), verts=list(bm.verts), faces=list(bm.faces)
+        )
+    except Exception:
+        pass
+    # Drop faces with near-zero UV area (decimation UV-collapse -> stretched UVs)
+    # and faces with near-zero 3D area (degenerate shards).
+    delete_faces = []
+    for f in bm.faces:
+        if len(f.loops) < 3:
+            delete_faces.append(f)
+            continue
+        if uv_layer is not None:
+            l0, l1, l2 = f.loops[0], f.loops[1], f.loops[2]
+            ua = abs(
+                (l1[uv_layer].uv.x - l0[uv_layer].uv.x)
+                * (l2[uv_layer].uv.y - l0[uv_layer].uv.y)
+                - (l2[uv_layer].uv.x - l0[uv_layer].uv.x)
+                * (l1[uv_layer].uv.y - l0[uv_layer].uv.y)
+            )
+            if ua < 1e-12:
+                delete_faces.append(f)
+                continue
+        if f.calc_area() < 1e-9:
+            delete_faces.append(f)
+    if delete_faces:
+        _bm.ops.delete(bm, geom=delete_faces, context="FACES")
+        _bm.ops.delete(
+            bm, geom=[e for e in bm.edges if not e.link_faces], context="EDGES"
+        )
+        _bm.ops.delete(
+            bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"
+        )
+    bm.to_mesh(me)
+    me.update()
+    bm.free()
+    me.calc_loop_triangles()
+    return len(me.loop_triangles)
+
+
 def generate_lods(ctx, ratios, distances):
     """LOD1..n as children of each static visible mesh, named <Name>_LOD<n>.
 
@@ -98,7 +154,16 @@ def generate_lods(ctx, ratios, distances):
             lod["uw_lod"] = i
             if dists and len(dists) > i:
                 lod["uw_visibility_range"] = [float(dists[i - 1]), float(dists[i])]
-            t = _tris(lod.data)
+            t = _clean_lod_mesh(lod)
+            if t == 0:
+                # Decimation collapsed this LOD to nothing (e.g. thin hair/beard cards): drop it
+                # instead of emitting an empty / shard node ("gestreckte/zersplitterte LOD-Shards").
+                bpy.data.objects.remove(lod, do_unlink=True)
+                try:
+                    bpy.data.meshes.remove(lod.data)
+                except Exception:
+                    pass
+                continue
             levels.append({"name": lod_name, "level": i, "ratio": r, "triangles": t})
         made.append({"object": ob.name, "levels": levels})
         print(f"[UWP] LODs {ob.name}: " + ", ".join(f"LOD{l['level']}={l['triangles']}" for l in levels))

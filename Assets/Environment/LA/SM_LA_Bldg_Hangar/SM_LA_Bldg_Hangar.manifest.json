@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,41 +32,32 @@
   "triangles": {
     "lod0": 492,
     "budget": 10000,
-    "per_lod_total": {
-      "LOD0": 492,
-      "LOD1": 246,
-      "LOD2": 123
-    }
+    "per_lod_total": {}
   },
-  "lods": [
-    {
-      "object": "SM_LA_Bldg_Hangar_Mesh",
-      "levels": [
-        {
-          "name": "SM_LA_Bldg_Hangar_Mesh",
-          "level": 0,
-          "triangles": 492
-        },
-        {
-          "name": "SM_LA_Bldg_Hangar_Mesh_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 246
-        },
-        {
-          "name": "SM_LA_Bldg_Hangar_Mesh_LOD2",
-          "level": 2,
-          "ratio": 0.25,
-          "triangles": 123
-        }
-      ]
-    }
-  ],
+  "lods": [],
   "collision": {
     "mode": "authored",
     "generated": [],
     "existing": [
-      "UCX_SM_LA_Bldg_Hangar_00-convcolonly"
+      "UCX_SM_LA_Bldg_Hangar_00-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_01-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_02-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_03-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_04-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_05-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_06-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_07-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_08-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_09-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_10-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_11-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_12-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_13-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_14-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_15-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_16-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_17-convcolonly",
+      "UCX_SM_LA_Bldg_Hangar_18-convcolonly"
     ],
     "micro_lips": 0
   },
@@ -86,7 +77,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_et2620tl/T_Prop_Corrugated_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Corrugated_ORM",
@@ -96,7 +87,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_wt46uq4m/T_Prop_Corrugated_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Corrugated_N",
@@ -106,7 +97,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ttr7_uum/T_Prop_Corrugated_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_LA_Bldg_Hangar_Labels_D",
@@ -116,7 +107,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vg8kgj9y/T_Prop_LA_Bldg_Hangar_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -126,7 +117,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_sg1qidb1/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -136,7 +127,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vmci3lj6/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -146,7 +137,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_u1h7bl35/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_D",
@@ -156,7 +147,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r73haq3e/T_Prop_RollupDoor_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_ORM",
@@ -166,7 +157,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3oan0tlf/T_Prop_RollupDoor_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_N",
@@ -176,7 +167,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2n0i7gki/T_Prop_RollupDoor_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -186,7 +177,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ln9sfqdi/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -196,7 +187,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_657axz1o/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -206,7 +197,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jh7c_xny/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -225,11 +216,27 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
-    "SM_LA_Bldg_Hangar_Mesh_LOD1",
-    "SM_LA_Bldg_Hangar_Mesh_LOD2",
     "SM_LA_Bldg_Hangar_Mesh",
     "UCX_SM_LA_Bldg_Hangar_00-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_01-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_02-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_03-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_04-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_05-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_06-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_07-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_08-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_09-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_10-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_11-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_12-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_13-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_14-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_15-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_16-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_17-convcolonly",
+    "UCX_SM_LA_Bldg_Hangar_18-convcolonly",
     "SM_LA_Bldg_Hangar"
   ],
-  "glb_bytes": 709600
+  "glb_bytes": 664684
 }

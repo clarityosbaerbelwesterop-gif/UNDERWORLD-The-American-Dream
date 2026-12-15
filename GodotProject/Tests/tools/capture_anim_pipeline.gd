@@ -25,6 +25,7 @@ var _stage: Node3D
 var _started := false
 var _settle := 0
 var _reloaded := false
+var _hud: Label
 
 ## Ein-/Aussteigen-Zustandsautomat
 var _ee_state := 0  # 0 = enter ausloesen, 1 = Fahrt, 2 = Exit ausloesen, 3 = fertig
@@ -43,6 +44,7 @@ func _read_env() -> void:
 		_out_dir = "/tmp/opencode/renders_anim/%s" % [_mode]
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	root.size = Vector2i(1280, 720)
+	print("[ANIM_CAPTURE] mode=%s frames=%d out=%s renderer=%s size=1280x720" % [_mode, _frames, _out_dir, OS.get_environment("UW_CAPTURE_RENDERER")])
 
 func _build_stage() -> void:
 	var stage := Node3D.new()
@@ -82,6 +84,32 @@ func _build_stage() -> void:
 	_stage.add_child(cam)
 	cam.make_current()
 	_cam = cam
+	_build_hud()
+
+func _build_hud() -> void:
+	# Die Angabe liegt in jedem Frame selbst, nicht nur im Dateinamen oder Handoff.
+	# Dadurch bleibt der Software-Renderer auch in kopierten/geteilten Videos erkennbar.
+	var renderer := OS.get_environment("UW_CAPTURE_RENDERER")
+	var renderer_text := "Renderer nicht angegeben"
+	match renderer:
+		"compat": renderer_text = "gl_compatibility / OpenGL / llvmpipe (CPU)"
+		"fwdplus": renderer_text = "Forward Plus / Vulkan / lavapipe (CPU)"
+	var layer := CanvasLayer.new()
+	layer.name = "CaptureHud"
+	_stage.add_child(layer)
+	var background := ColorRect.new()
+	background.position = Vector2(16.0, 16.0)
+	background.size = Vector2(700.0, 104.0)
+	background.color = Color(0.025, 0.035, 0.05, 0.82)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(background)
+	_hud = Label.new()
+	_hud.position = Vector2(32.0, 24.0)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_theme_color_override("font_color", Color.WHITE)
+	_hud.add_theme_font_size_override("font_size", 20)
+	_hud.text = "T-ANIM-01  |  %s\n%s\nSoftware-Render - kein GPU-/Performance-Nachweis" % [_mode.to_upper(), renderer_text]
+	layer.add_child(_hud)
 
 func _process(_delta: float) -> bool:
 	if not _started:
@@ -94,6 +122,7 @@ func _process(_delta: float) -> bool:
 	_tick(_delta)
 	_save_frame()
 	if _frame >= _frames:
+		print("[ANIM_CAPTURE] done mode=%s frames=%d" % [_mode, _frame])
 		quit(0)
 	return false
 
@@ -146,7 +175,7 @@ func _tick_reload(delta: float) -> void:
 		_visual.play_one_shot("reload")
 	_player.velocity = Vector3.ZERO
 	_visual.update_from_player(_player, delta)
-	_set_camera(Vector3(0.0, 1.8, -3.0), _player.global_position + Vector3(0.0, 1.4, 0.0))
+	_set_camera(Vector3(0.0, 1.8, -3.0), Vector3(0.0, 1.4, 0.0))
 
 func _tick_enter_exit(delta: float) -> void:
 	if _car == null:

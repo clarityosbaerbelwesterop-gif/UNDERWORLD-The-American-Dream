@@ -299,3 +299,11 @@ python3 Tools/sandbox/test_qa.py
   must exit 1 with failed GPTEST checks and a FAIL result. Crashes, timeouts,
   engine errors and undetected controls make the script exit nonzero.
 - **Tool tests.** The last command uses command doubles. It needs no game import.
+
+## 11. Cloud setup and review drafts (15 December 2026)
+
+Debian 13, CPU quota 2, RAM 8 GiB. Git LFS 3.6.1 works for both branches in this session. Godot 4.7.2.stable.official.ed1daf0bf was preinstalled. The system Blender was 4.3.2 and the default Python was 3.12. Instead we used the reviewed bootstrap with a seeded Python 3.13 venv (the Debian interpreter lacked ensurepip), the bpy 5.2.4 LTS shim, Pillow, numpy, scipy, soundfile and Linux/Windows x86_64 templates. Point GODOT, BLENDER and UWP_PYTHON at these local binaries. Keep the bootstrap HOME for template discovery. Only template installation was checked here.
+
+Share the source cache across worktrees via UWP_CACHE. Populate it with `python3 Tools/underworld_pipeline/fetch_sources.py --groups textures --cache "$UWP_CACHE"` for existing pipeline checks only. The Poly Haven fetcher skips a directory containing any image and does not check hashes in this path. Do not ship the cache. Use complete worktrees for tests. The fresh gate now removes any inherited sparse patterns inside its own new worktree before pulling LFS.
+
+Run `python3 Tools/sandbox/test_qa.py` for the standalone runner checks. Generate a journal and handoff draft with `python3 Tools/sandbox/handoff.py T-QA-06 "Summary" "Measured results" "Remaining work"`. After fetching and manually checking the gate, integration, handoffs and baseline, append `--reviewed <tested-sha>` to also print the proposed lane marker. The tool checks the local branch, commit and team ancestry. It cannot certify evidence or check remote freshness. Review and combine outstanding tasks before publishing the marker. It never writes files.

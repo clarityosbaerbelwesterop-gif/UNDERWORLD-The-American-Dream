@@ -38,6 +38,27 @@ echo '[GPTEST] RESULT: PASS'
         script.write_text("#!/usr/bin/env bash\nset -eu\n" + body)
         script.chmod(0o700)
 
+    def test_marker_requires_review(self):
+        cmd = [sys.executable, HERE / "handoff.py", "T-QA-06", "Check", "log", "GPU"]
+        self.command("git", """
+case "$1" in
+    rev-parse) echo 123456789abcdef ;;
+    branch) echo agents/claude-code ;;
+    status) if [[ ${DIRTY:-} ]]; then echo " M script"; fi ;;
+    merge-base) exit 0 ;;
+    *) exit 55 ;;
+esac
+""")
+        run = subprocess.run(cmd, env=self.env, text=True, capture_output=True, check=True)
+        self.assertIn("IN PROGRESS", run.stdout)
+        self.assertNotIn("READY-TO-MERGE:", run.stdout)
+        cmd.extend(["--reviewed", "1234567"])
+        run = subprocess.run(cmd, env=self.env, text=True, capture_output=True, check=True)
+        self.assertIn("READY-TO-MERGE: agents/claude-code @ 123456789abc", run.stdout)
+        run = subprocess.run(cmd, env=dict(self.env, DIRTY="1"), text=True, capture_output=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertNotIn("READY-TO-MERGE:", run.stdout)
+
     def test_table(self):
         self.env["UW_QA_SABOTAGE"] = "crash"  # clean baseline must ignore this
         cmd = [sys.executable, HERE / "sabotage_table.py", "test_settings", "UW_QA_SABOTAGE"]
@@ -53,6 +74,8 @@ echo '[GPTEST] RESULT: PASS'
         self.command("git", """
 case "$1" in
     rev-parse) echo deadbeef ;;
+    config) echo true ;;
+    sparse-checkout) [[ $2 == disable ]]; touch complete ;;
     worktree)
         [[ $* == 'worktree add --detach '*deadbeef ]]
         mkdir -p "$4/Tests/lib" "$4/GodotProject/Tests"
@@ -69,7 +92,7 @@ case "$1" in
 esac
 """)
         self.command("runner", """
-[[ -f lfs ]]
+[[ -f lfs && -f complete ]]
 mkdir -p Tests/logs
 echo '[GPTEST][PASS] first' > Tests/logs/gameplay_test_first.log
 if [[ $CASE == early ]]; then echo 'RUN_ALL: FAIL (gameplay)'; exit 1; fi

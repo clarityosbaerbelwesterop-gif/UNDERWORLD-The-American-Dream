@@ -24,6 +24,10 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$tree"
+# Worktrees inherit sparse patterns. LFS alone cannot restore omitted text files.
+if [[ $(git config --bool core.sparseCheckout || true) == true ]]; then
+    GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout disable
+fi
 git lfs pull
 git lfs ls-files > "$out/lfs.log"
 if grep -qE '^[0-9a-f]+ - ' "$out/lfs.log"; then

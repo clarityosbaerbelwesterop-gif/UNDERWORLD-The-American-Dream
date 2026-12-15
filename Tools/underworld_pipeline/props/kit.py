@@ -303,8 +303,6 @@ class Prop:
         maps = find_maps(self.cache_dir, ph)
         if ph and not maps:
             self.missing_textures.append(ph)
-        if ph:
-            print(f"[DEBUG] ph={ph}, cache_dir={self.cache_dir}, maps={maps}")
         s = TEX_SIZE
         flat_rough = isinstance(rough, str) and rough.startswith("flat:")
         if ph and maps and not flat_rough:
@@ -315,12 +313,10 @@ class Prop:
                 # normalise their mean luminance and then apply the target.
                 # Other scan families keep their legacy multiplier semantics;
                 # normalising asphalt/road scans here would wash them out.
-                print(f"[DEBUG] key={key}, loaded_diffuse mean={loaded_diffuse.mean():.4f}, target={rgb}")
                 diff = normalize_scan_albedo(
                     loaded_diffuse,
                     np.array(rgb, np.float32),
                 )
-                print(f"[DEBUG] normalized diff mean={diff.mean():.4f}")
             else:
                 diff = loaded_diffuse * np.array(rgb, np.float32)
             r = np.clip(_load(maps.get("rough"), s, True, (0.8,))[:, :, 0] + float(rough), 0.08, 0.97)

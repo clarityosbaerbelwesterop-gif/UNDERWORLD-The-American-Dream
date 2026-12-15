@@ -128,6 +128,8 @@ def pack_np_image(name, arr_rgba, non_color=False, file_format="PNG", jpeg_quali
         if non_color:
             packed.colorspace_settings.name = "Non-Color"
         packed.pack()
+        # Clear filepath so GLTF exporter uses packed data instead of missing temp file
+        packed.filepath = ""
         return packed
 
 

@@ -278,6 +278,47 @@ func test_flinch_limb() -> void:
 	var back_to_original := approx_v3(final_pose.origin, initial_pose.origin, 0.02) and approx_basis(final_pose.basis, initial_pose.basis, 0.02)
 	check(back_to_original, "LeftUpperArm bone blended back to animation after flinch")
 
+func test_flinch_world_axis_with_rotated_parent() -> void:
+	print("[GPTEST] == flinch world axis with rotated parent")
+	
+	# Bone poses are relative to their parent bone. Rotate an ancestor so using
+	# the skeleton-space axis directly would produce the wrong WORLD-space axis.
+	var chest_idx := _skeleton.find_bone("Chest")
+	var head_idx := _skeleton.find_bone("Head")
+	var original_chest_pose := _skeleton.get_bone_pose(chest_idx)
+	var rotated_chest_pose := original_chest_pose
+	rotated_chest_pose.basis = Basis(Quaternion(Vector3.BACK, deg_to_rad(60.0)))
+	_skeleton.set_bone_pose(chest_idx, rotated_chest_pose)
+	await frames(1)
+	
+	var before_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
+	var before_rotation := before_basis.get_rotation_quaternion()
+	
+	var info := DamageInfo.new()
+	info.amount = 1.0
+	info.zone = Hitbox.Zone.HEAD
+	info.hit_bone_name = "Head"
+	info.direction = Vector3(0.0, 0.0, 1.0)
+	info.base_damage = 1.0
+	_receiver.apply_damage(info)
+	await frames(1)
+	
+	var after_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
+	var after_rotation := after_basis.get_rotation_quaternion()
+	var world_delta := before_rotation.inverse() * after_rotation
+	var expected_axis := Vector3.UP.cross(info.direction).normalized()
+	var expected_angle := _ragdoll.flinch_impulse_head * 0.02
+	
+	check(world_delta.get_axis().dot(expected_axis) > 0.99,
+		"Flinch uses the requested world-space axis with a rotated parent (axis=%s, expected=%s)"
+			% [world_delta.get_axis(), expected_axis])
+	check(approx(world_delta.get_angle(), expected_angle, 0.01),
+		"Flinch angle is preserved with a rotated parent (%.4f rad)" % world_delta.get_angle())
+	
+	# Let the flinch blend out, then restore the fixture's neutral parent pose.
+	await seconds(0.5)
+	_skeleton.set_bone_pose(chest_idx, original_chest_pose)
+
 func test_death_collapse() -> void:
 	print("[GPTEST] == death collapse")
 	

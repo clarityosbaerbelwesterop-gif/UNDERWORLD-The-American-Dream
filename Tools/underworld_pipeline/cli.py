@@ -100,6 +100,10 @@ def build_parser():
     sp_be.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_be.add_argument("--only", default=None)
 
+    sp_btrim = sub.add_parser("build-trims", help="Build LA trim sheet .blend sources (environment/build_trims.py, T-ART-03)")
+    sp_btrim.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_btrim.add_argument("--only", choices=["TS_LA_Stucco", "TS_LA_Brick", "TS_LA_Metal", "TS_LA_Concrete", "TS_LA_Asphalt"], default=None)
+
     sp_bp = sub.add_parser("build-props", help="Build prop/street-furniture/armor .blend sources (props/recipes.py, P2 T-PROP-01)")
     sp_bp.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bp.add_argument("--only", default=None, help="comma list of prop ids (default: all)")
@@ -123,6 +127,11 @@ def build_parser():
     sp_bvs = sub.add_parser("build-vehicles", help="Build cars from body profiles (vehicles/profiles.py, T-VEH-01)")
     sp_bvs.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bvs.add_argument("--only", default=None, help="comma list of vehicle ids (default: all)")
+
+    sp_bm = sub.add_parser("build-materials", help="Build own material library (materials/build_materials.py, T-LOOK-OWN-TEXTURES P1)")
+    sp_bm.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
+    sp_bm.add_argument("--seed", type=int, default=42, help="RNG seed for deterministic generation")
 
     sp_rt = sub.add_parser("retarget", help="Retarget a CC0 BVH clip onto a character .blend")
     sp_rt.add_argument("blend")
@@ -382,6 +391,10 @@ def main(argv):
         from underworld_pipeline.environment import build_la_kit as BLA
         BLA.build_all(repo_root=args.repo, only=args.only)
         return C.EXIT_OK
+    if args.command == "build-trims":
+        from underworld_pipeline.environment import build_trims as BT
+        BT.build_all(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
     if args.command == "build-props":
         from underworld_pipeline.props import build_props as BP
         BP.build_all(repo_root=args.repo, only=args.only)
@@ -405,6 +418,10 @@ def main(argv):
     if args.command == "build-vehicles":
         from underworld_pipeline.vehicles import profiles as VP
         VP.build_vehicles(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
+    if args.command == "build-materials":
+        from underworld_pipeline.materials import build_materials as BM
+        BM.build_all(repo_root=args.repo, only=args.only, seed=args.seed)
         return C.EXIT_OK
     if args.command == "retarget":
         from underworld_pipeline.characters import retarget as RT

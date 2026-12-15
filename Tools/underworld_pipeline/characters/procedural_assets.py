@@ -136,6 +136,9 @@ FABRIC_PRESETS = {
     "denim_fabric_04": dict(base=0.46, family="twill",  scale=190.0, weave=0.24, rough=0.78, grain=0.9, warm=-0.02),
     "denim_fabric_06": dict(base=0.42, family="twill",  scale=210.0, weave=0.22, rough=0.80, grain=0.9, warm=-0.02),
     "brown_leather":   dict(base=0.46, family="leather", scale=46.0, weave=0.26, rough=0.52, grain=1.3, warm=0.05),
+    # grain reduced from 0.45 -> 0.30: the bomber nylon normal map was too strong and made the
+    # jacket read as carpet pile; a smooth nylon bomber needs subtle brushed detail instead.
+    "bomber_nylon":    dict(base=0.52, family="brushed", scale=340.0, weave=0.06, rough=0.42, grain=0.30, warm=0.0),
     "fabric_leather_02": dict(base=0.40, family="leather", scale=58.0, weave=0.24, rough=0.58, grain=1.2, warm=0.04),
     "metal_plate":     dict(base=0.58, family="brushed", scale=260.0, weave=0.10, rough=0.34, grain=0.5, warm=0.0),
     "asphalt_02":      dict(base=0.26, family="grit",   scale=130.0, weave=0.45, rough=0.88, grain=1.8, warm=0.0),
@@ -263,6 +266,10 @@ def brow_lash_atlas(size: int, seed: int, hair_rgb=(0.036, 0.028, 0.024),
     alpha_b = np.clip(np.maximum(alpha_b, brow_body * 0.55) * 1.35, 0.0, 1.0)
 
     if scar_notch:
+        # NOTE: this notch must hit the LEFT eyebrow only (anatomical +X). The atlas UV
+        # half for left vs right brow depends on the .mhclo card UV layout; verify that
+        # U=0.62 falls on the left brow. If the atlas is ever used, condition on the
+        # correct U half (e.g. U > 0.5 for left) so the right brow is untouched.
         ang = np.radians(64.0)
         dx, dy = U - 0.62, V - 0.60
         across = -dx * np.sin(ang) + dy * np.cos(ang)

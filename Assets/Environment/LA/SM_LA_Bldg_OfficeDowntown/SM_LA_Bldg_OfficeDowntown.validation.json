@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:26:05+01:00",
-  "command": "export",
+  "timestamp": "2026-12-14T23:27:49+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_OfficeDowntown/SM_LA_Bldg_OfficeDowntown.blend",
   "steps": {
@@ -46,9 +46,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_OfficeDowntown/SM_LA_Bldg_OfficeDowntown.glb",
-      "bytes": 1716648
+      "bytes": 1517980
     },
-    "preview": "Assets/Environment/LA/SM_LA_Bldg_OfficeDowntown/SM_LA_Bldg_OfficeDowntown_preview.png",
+    "preview": "skipped",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_OfficeDowntown/SM_LA_Bldg_OfficeDowntown.manifest.json",
     "verify": {
       "glb": {
@@ -90,16 +90,15 @@
           "M_Prop_WindowGlass",
           "M_Prop_MetalDark",
           "M_Prop_CurtainGlass",
-          "M_Prop_PaintBlack",
           "M_Prop_LA_Bldg_OfficeDowntown_Labels",
           "M_Prop_RoofGravel"
         ],
-        "images": 22,
+        "images": 19,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1716648
+        "bytes": 1517980
       },
       "reimport_objects": [
         "SM_LA_Bldg_OfficeDowntown",
@@ -134,7 +133,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 7.18,
+  "seconds": 0.24,
   "exit_code": 0,
   "result": "PASS"
 }

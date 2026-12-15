@@ -1,0 +1,12 @@
+---
+name: uw-animation-contract
+description: Animation contracts and rules for UNDERWORLD (owned by team-1 lanes L11/L13) - how to consume, request or verify clips; clip naming, 53-bone skeleton, loop flags, licence-clean sources, no Mixamo. Use when your work depends on character animation (weapons, vehicles, missions, cutscenes).
+---
+# Animation: you consume, team-1 produces
+
+Owners: **L11** the pipeline (`characters/animations.py`, `build_shared_anims.py`, `retarget.py`, `Scripts/animation/**` foot/hand IK), **L13** Jason's clips + blendshapes, **L12** the mesh/rig. You **do not edit** those files; you file `Docs/Handoffs/REQ_<name>.md` (clip name, duration, loop, root motion yes/no, events, why) and keep working.
+**Contract (frozen, tests hang on it):** skeleton = 53 bones (`Root` → `Hips` → 22 `SkeletonProfileHumanoid` + 30 finger bones), socket `SOCKET_RightHand_Weapon` on `RightHand`. Jason has 21 clips: `A_Jason_Idle Walk Run Sprint Crouch_Idle Crouch_Walk Jump_Start Jump_Air Land Aim_Pistol_Idle Aim_Pistol_Walk_F/B/L/R Shoot_Pistol Reload_Pistol Death Carry_Idle Carry_Walk Car_Enter_L Car_Exit_L` (+ `A_Jason_Vault` and 20 ARKit/viseme blendshapes arriving). Shared library `Assets/Characters/Shared/A_Humanoid_Locomotion.glb` (NPCs borrow missing clips by suffix at runtime; the gate rejects placeholder glbs). Sit loops `A_Humanoid_Sit_Driver/_Passenger`.
+**Rules:** names `A_<Char|Humanoid|WPN_id>_<Action>`, 30 fps, frame 0 start, in-place (root motion only for enter/exit, cover, melee, vault via `AnimationTree.root_motion_track`); **never** a `_Loop`/`_Cycle` suffix (loop flag lives in the manifest); foot slip ≤ 1 cm; IK error < 2 cm; clips fire on **events/signals** (`Weapon.fired` etc.), durations come from clip lengths.
+**Sources (licence):** CC0/CC-BY BVH, CMU Graphics Lab mocap (check the licence text and log it in `Docs/ArtDirection/ANIMATION_SOURCES.md` / `ASSET_LICENSES.md`), or hand keyframes. **Mixamo is banned.** Own mocap suits/paid packs cost money → owner decision (E-3), not approved.
+**Engine facts:** `AimSpineModifier` (SkeletonModifier3D) aims Spine/Chest/UpperChest; after modifiers the skeleton restores the animated pose, so inspect effects on the skin or `BoneAttachment3D`; Foot-IK/Hand-IK are SkeletonModifier3D nodes (`Scripts/animation/`, tests `test_foot_ik/test_hand_ik/test_foot_slip`).
+If an animation defect blocks you (e.g. weapon not in the hand, wheel not gripped): capture it (skill `uw-gpu-capture`), attach the images to the REQ, and continue elsewhere.

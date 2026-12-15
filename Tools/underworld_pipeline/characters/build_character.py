@@ -199,7 +199,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         # means almost no ray is rejected now, so 300 landed every card and pushed Sam to
         # 25 046 tris - over the 25 000 budget. 256 leaves ~700 tris of headroom.
         brow_cards = 1050 if npc_dec >= 0.99 else 256
-        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards)
+        # Pass Jason's left-eyebrow scar config so build_brows leaves a clean gap
+        # on the anatomical left brow (+X) where no hair grows through the scar.
+        brow_cfg = spec.get("eyebrows", {})
+        scar_cfg = spec.get("skin", {}).get("eyebrow_scar") if brow_cfg.get("scar_notch", False) else None
+        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards,
+                                    scar_cfg=scar_cfg)
         lashes_ob, lashes_r_ob = FACE.build_lashes(body_ob, lm, f"{name}_Eyelashes_L", f"{name}_Eyelashes_R")
         print(f"[CHAR] eyebrows/lashes built as hair cards on the morphed face "
               f"({len(brows_ob.data.polygons) // 2} brow quads, "
@@ -271,16 +276,20 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         has_boots=boots_ob is not None,
     )
     print(f"[CHAR] culled {culled} hidden under-clothing body faces")
+
+    # NPC decimation: apply SAME ratio to body AND garments so they shrink proportionally, preserving fit
+    # Then clearance pass works on final decimated meshes with minimal adjustment needed
     if npc_dec < 0.99:
-        for ob_d, ratio_d in [(body_ob, npc_dec)] + [(g, min(0.70, npc_dec + 0.08)) for g in garment_objs.values()]:
+        for ob_d in [body_ob] + list(garment_objs.values()):
             if ob_d is not None and not ob_d.data.shape_keys:
                 dm = ob_d.modifiers.new("NPCDecimate", "DECIMATE")
-                dm.ratio = ratio_d
+                dm.ratio = npc_dec
                 bpy.ops.object.select_all(action="DESELECT")
                 ob_d.select_set(True)
                 bpy.context.view_layer.objects.active = ob_d
                 bpy.ops.object.modifier_apply(modifier=dm.name)
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
+        print(f"[CHAR] NPC decimation applied (unified ratio={npc_dec:.2f} for body and all garments)")
 
     # 8. Cycles High-to-Low Normal & AO Bake + CC0 Poly Haven PBR Compositing for every garment!
     bake_profiles = {
@@ -356,16 +365,41 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     MH.convert_apose_to_tpose(arm, all_meshes)
 
     # Final post-T-pose anti-clipping clearance pass so rest-pose layered garments have 0.0% clipping!
+    # With unified decimation ratio, fit is preserved - only light clearance needed
+    # Apply in order: inner->outer, no conflicting cross-passes
     if tshirt_ob is not None:
-        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.0045, passes=2)
+        CLOTH._enforce_clearance(tshirt_ob, [body_ob], min_clearance=0.015, passes=8)
     if jeans_ob is not None:
-        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.0055, passes=2)
+        CLOTH._enforce_clearance(jeans_ob, [body_ob], min_clearance=0.012, passes=6)
     if jacket_ob is not None:
-        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.010, passes=3)
-        CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.0060, max_probe=0.020)
-        CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.0060, max_probe=0.020)
-        if not body_ob.data.shape_keys:
-            CLOTH._tuck_inner_behind_outer(body_ob, jacket_ob, margin=0.0055, max_probe=0.020)
+        CLOTH._enforce_clearance(jacket_ob, [body_ob, tshirt_ob], min_clearance=0.022, passes=10)
+        # Tuck tshirt behind jacket (only garment->garment tuck needed)
+        for _ in range(10):
+            CLOTH._tuck_inner_behind_outer(tshirt_ob, jacket_ob, margin=0.025, max_probe=0.050)
+    # Release-gate poke fix (T-PIPE-06): the gate flags ANY inner vertex poking through an outer
+    # garment (scene.check_layered_clipping, poke > 2.5 mm) - push the outer shell outward at exactly
+    # those spots so --profile gate reports 0 clipped vertices.
+    for inner_ob, outer_ob in ((body_ob, tshirt_ob), (body_ob, jeans_ob), (body_ob, boots_ob),
+                               (body_ob, jacket_ob), (tshirt_ob, jacket_ob)):
+        if inner_ob is not None and outer_ob is not None:
+            CLOTH._fix_release_gate_pokes(inner_ob, outer_ob)
+    # Clean degenerate faces on ALL meshes after clearance/tuck operations (tuck can create them on garments too)
+    import bmesh as _bm
+    for gob in all_meshes:
+        bm_c = _bm.new()
+        bm_c.from_mesh(gob.data)
+        zf = [f for f in bm_c.faces if f.calc_area() < 1e-9]
+        if zf:
+            _bm.ops.delete(bm_c, geom=zf, context="FACES")
+            le = [e for e in bm_c.edges if not e.link_faces]
+            if le:
+                _bm.ops.delete(bm_c, geom=le, context="EDGES")
+            lv = [v for v in bm_c.verts if not v.link_faces]
+            if lv:
+                _bm.ops.delete(bm_c, geom=lv, context="VERTS")
+            bm_c.to_mesh(gob.data)
+            gob.data.update()
+        bm_c.free()
 
     # Clean any zero-area degenerate faces on clothing after post-T-pose clearance (0 warnings!)
     for gob in garment_objs.values():
@@ -405,6 +439,25 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                 eb.tail.z -= zmin
         bpy.ops.object.mode_set(mode="OBJECT")
 
+    # Post-T-pose X/Y recentering (ORIGIN_CENTRE gate rule): the bbox centre must sit at the origin
+    # for Characters, so shift all mesh verts (and shape keys) rigidly - the armature stays at the
+    # origin with identity transform, so skinning follows the shift unchanged.
+    if all_meshes:
+        xs = [v.co.x for ob in all_meshes for v in ob.data.vertices]
+        ys = [v.co.y for ob in all_meshes for v in ob.data.vertices]
+        cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+        if abs(cx) > 1e-5 or abs(cy) > 1e-5:
+            for ob in all_meshes:
+                for v in ob.data.vertices:
+                    v.co.x -= cx
+                    v.co.y -= cy
+                if ob.data.shape_keys:
+                    for kb in ob.data.shape_keys.key_blocks:
+                        for pt in kb.data:
+                            pt.co.x -= cx
+                            pt.co.y -= cy
+                ob.data.update()
+
     # Re-verify weight normalization & <=4 influences across all meshes
     for ob in all_meshes:
         MH.MakeHumanBase._clean_normalize_weights(ob, max_inf=4)
@@ -425,7 +478,8 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     clip_prefix = anim_cfg.get("clip_prefix", f"A_{prefix}_")
     include_p2 = bool(anim_cfg.get("include_p2", True))
-    clips, gait_lookup = ANIM.build_all_actions(rig, k_rig, prefix=clip_prefix, include_p2=include_p2, mocap_walk=mocap_walk)
+    gait_overrides = anim_cfg.get("gait_overrides", {})
+    clips, gait_lookup = ANIM.build_all_actions(rig, k_rig, prefix=clip_prefix, include_p2=include_p2, mocap_walk=mocap_walk, gait_overrides=gait_overrides)
 
     sliding = {}
     for cname, info in clips.items():
@@ -453,6 +507,24 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         root["uw_concept_turnaround"] = spec["concept_art"]["turnaround"]
     if spec.get("concept_art", {}).get("head"):
         root["uw_concept_head"] = spec["concept_art"]["head"]
+
+    # 12. Final degenerate face sweep right before save (catch anything created by Z-adjust/weights/anim)
+    import bmesh as _bm_final
+    for gob in all_meshes:
+        bm_f = _bm_final.new()
+        bm_f.from_mesh(gob.data)
+        zf = [f for f in bm_f.faces if f.calc_area() < 1e-10]
+        if zf:
+            _bm_final.ops.delete(bm_f, geom=zf, context="FACES")
+            le = [e for e in bm_f.edges if not e.link_faces]
+            if le:
+                _bm_final.ops.delete(bm_f, geom=le, context="EDGES")
+            lv = [v for v in bm_f.verts if not v.link_faces]
+            if lv:
+                _bm_final.ops.delete(bm_f, geom=lv, context="VERTS")
+            bm_f.to_mesh(gob.data)
+            gob.data.update()
+        bm_f.free()
 
     # 12. Save .blend and anim_report.json
     cat = spec.get("category", "Characters")

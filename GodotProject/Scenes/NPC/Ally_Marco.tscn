@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Scripts/combat/damage_receiver.gd" id="5_health"]
 [ext_resource type="Script" path="res://Scripts/player/character_visual.gd" id="6_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb" id="7_model"]
+[ext_resource type="Script" path="res://Scripts/combat/ragdoll_lite.gd" id="8_ragdoll"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_marco"]
 height = 1.8
@@ -52,3 +53,9 @@ receiver_path = NodePath("../../Health")
 script = ExtResource("5_health")
 max_health = 150.0
 invulnerable = true
+
+[node name="RagdollLite" type="Node" parent="."]
+script = ExtResource("8_ragdoll")
+receiver_path = NodePath("../Health")
+skeleton_path = NodePath("../Pose/Visual/Model/Armature/Skeleton3D")
+hitboxes_path = NodePath("../Pose/Hitboxes")

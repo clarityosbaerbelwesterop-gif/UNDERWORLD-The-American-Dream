@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:26:23+01:00",
-  "command": "export",
+  "timestamp": "2026-12-14T23:27:49+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_VillaCrestmont/SM_LA_Bldg_VillaCrestmont.blend",
   "steps": {
@@ -46,9 +46,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_VillaCrestmont/SM_LA_Bldg_VillaCrestmont.glb",
-      "bytes": 1689400
+      "bytes": 1733700
     },
-    "preview": "Assets/Environment/LA/SM_LA_Bldg_VillaCrestmont/SM_LA_Bldg_VillaCrestmont_preview.png",
+    "preview": "skipped",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_VillaCrestmont/SM_LA_Bldg_VillaCrestmont.manifest.json",
     "verify": {
       "glb": {
@@ -99,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1689400
+        "bytes": 1733700
       },
       "reimport_objects": [
         "SM_LA_Bldg_VillaCrestmont",
@@ -134,7 +134,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 7.26,
+  "seconds": 0.21,
   "exit_code": 0,
   "result": "PASS"
 }

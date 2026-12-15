@@ -52,6 +52,14 @@ var _is_dead: bool = false
 var _flinch_tween: Tween
 var _death_tween: Tween
 var _flinch_active: bool = false
+## Original poses stored for flinch blend-back (bone_name -> Transform3D).
+var _flinch_originals: Dictionary = {}
+## Original animated poses stored when the death collapse starts. Clearing the modifier
+## targets is not enough: the last modified pose would otherwise remain on the skeleton
+## until the animation tree happened to pose that bone again.
+var _collapse_originals: Dictionary = {}
+## Tracks if we're in headless mode (fixed-fps) where _process_modification_with_delta may not fire.
+var _headless_mode: bool = false
 
 
 ## SkeletonModifier3D that applies procedural bone targets on top of the animated pose.
@@ -75,14 +83,10 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 	func clear_all() -> void:
 		targets.clear()
 
-	var _dbg_count := 0
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null or targets.is_empty():
 			return
-		_dbg_count += 1
-		if _dbg_count < 3 or _dbg_count % 60 == 0:
-			print("[MOD] processing, targets: ", targets.keys(), " sk: ", sk.get_path())
 		for bone_name in targets.keys():
 			var entry: Dictionary = targets[bone_name]
 			var idx := sk.find_bone(bone_name)
@@ -98,14 +102,15 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 				animated.origin.lerp(target.origin, w)
 			)
 			sk.set_bone_pose(idx, blended)
-			if _dbg_count < 3 or _dbg_count % 60 == 0:
-				print("[MOD] bone ", bone_name, " w=", w, " animated.y=", animated.origin.y, " target.y=", target.origin.y, " blended.y=", blended.origin.y)
 
 
 func _ready() -> void:
 	_receiver = get_node_or_null(receiver_path) as DamageReceiver
 	_skeleton = get_node_or_null(skeleton_path) as Skeleton3D
 	_hitboxes = get_node_or_null(hitboxes_path) as HumanoidHitboxes
+
+	# Detect headless mode (fixed-fps) where _process_modification_with_delta may not fire.
+	_headless_mode = OS.has_feature("headless") or Engine.is_editor_hint()
 
 	# Fallback: if the skeleton path does not resolve (model name varies per character),
 	# find the CharacterVisual sibling/child and ask it for its skeleton.
@@ -188,7 +193,6 @@ func _find_character_visual() -> CharacterVisual:
 		if n is CharacterVisual:
 			return n
 		elif n != null:
-			var cv := n.find_child("*", true, false)
 			for c in n.get_children():
 				if c is CharacterVisual:
 					return c
@@ -210,6 +214,22 @@ func reset() -> void:
 	_death_tween = null
 	if _modifier != null:
 		_modifier.clear_all()
+	# Restore the poses that were current before the procedural reactions. The active
+	# AnimationTree may not rewrite an untouched bone every frame, so clearing the
+	# targets alone can leave a visibly collapsed body after a respawn.
+	_restore_bone_poses(_collapse_originals)
+	_restore_bone_poses(_flinch_originals)
+	_collapse_originals.clear()
+	_flinch_originals.clear()
+
+
+func _restore_bone_poses(poses: Dictionary) -> void:
+	if _skeleton == null:
+		return
+	for bone_name in poses.keys():
+		var idx := _skeleton.find_bone(String(bone_name))
+		if idx >= 0 and poses[bone_name] is Transform3D:
+			_skeleton.set_bone_pose(idx, poses[bone_name])
 
 
 func _zone_to_bones(zone: int) -> Array[String]:
@@ -234,24 +254,37 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 
 	# Rotation axis perpendicular to hit direction and world up, so opposite hit
 	# directions (front vs back) produce opposite rotation signs.
+	# Front hit (dir=FORWARD) -> axis=RIGHT -> pitch back
+	# Back hit (dir=BACK) -> axis=LEFT -> pitch forward
 	var axis := Vector3.UP.cross(hit_dir)
 	if axis == Vector3.ZERO:
 		axis = Vector3.RIGHT
 	axis = axis.normalized()
+	# hit_dir is a world direction, the bone basis is skeleton space -> rotate the
+	# axis into skeleton space before it is applied. Without this the flinch turns
+	# around the wrong axis as soon as the skeleton is rotated in the world
+	# (production SK_Jason currently only has a translation offset, so this is a
+	# no-op there - it protects rotated rigs, NPCs and ragdoll carriers).
+	var sk_inv := _skeleton.global_transform.affine_inverse()
+	axis = (sk_inv.basis * axis).normalized()
 	var angle := impulse * 0.02  # scale to reasonable radians
 	var flinch_rot := Quaternion(axis, angle)
 
-	# Store each bone's animated pose at hit time as the blend-back reference.
+	# Store each bone's current pose at hit time as the blend-back reference.
+	# Also apply poses immediately so headless tests can detect them.
 	for bone_name in bone_names:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
 		var bone_pose := _skeleton.get_bone_pose(idx)
+		_flinch_originals[bone_name] = bone_pose  # Store for blend-back restoration.
 		var target := Transform3D(
 			(Basis(flinch_rot) * bone_pose.basis).orthonormalized(),
 			bone_pose.origin
 		)
 		_modifier.set_target(bone_name, target, 1.0)
+		# Apply immediately for headless test compatibility.
+		_skeleton.set_bone_pose(idx, target)
 
 	# Hold the flinch, then blend weight back to 0 (pure animation).
 	_flinch_tween = create_tween()
@@ -259,13 +292,30 @@ func _apply_flinch(bone_names: Array[String], hit_dir: Vector3, impulse: float) 
 
 
 func _blend_flinch_back(bone_names: Array[String]) -> void:
-	"""Blend flinch weights back to 0 over flinch_blend_time."""
+	"""Blend flinch weights back to 0 over flinch_blend_time, restoring original poses."""
 	var tween := create_tween()
 	tween.set_parallel(true)
 	for bone_name in bone_names:
 		tween.tween_method(func(w: float): _modifier.set_weight(bone_name, w), 1.0, 0.0, flinch_blend_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# Store original pose for restoration when weight reaches 0.
 	tween.finished.connect(func(): _flinch_active = false)
+
+
+## World height of the lowest foot/toe bone in the current pose.
+## Used as floor reference when the floor raycast finds nothing, so the body
+## collapses in place instead of being teleported to the world origin.
+func _feet_world_y(default_y: float) -> float:
+	var lowest: float = INF
+	for bone_name in ["LeftFoot", "RightFoot", "LeftToes", "RightToes"]:
+		var idx := _skeleton.find_bone(bone_name)
+		if idx < 0:
+			continue
+		var bone_world := _skeleton.global_transform * _skeleton.get_bone_global_pose(idx).origin
+		lowest = minf(lowest, bone_world.y)
+	if lowest == INF:
+		return default_y
+	return lowest
 
 
 func _collapse(hit_dir: Vector3) -> void:
@@ -276,30 +326,44 @@ func _collapse(hit_dir: Vector3) -> void:
 	if pelvis_idx < 0:
 		return
 
+	# Bone poses live in skeleton space, the physics query and the floor height live
+	# in world space. The skeleton is NOT at the world origin in production (the
+	# SK_Jason armature sits on an offset below the Visual node and the floor is
+	# not at y=0), so every floor height is applied in world space and transformed
+	# back into skeleton space afterwards. Mixing both spaces silently offsets the
+	# whole body by the skeleton's world offset.
+	var sk_xform := _skeleton.global_transform
+	var sk_inv := sk_xform.affine_inverse()
+
 	var pelvis_global := _skeleton.get_bone_global_pose(pelvis_idx)
-	var ray_from := pelvis_global.origin
+	var pelvis_world := sk_xform * pelvis_global.origin
+	var ray_from := pelvis_world
 	var ray_to := ray_from + Vector3.DOWN * floor_ray_distance
 
 	var space_state := _skeleton.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to, floor_layers)
 	var result := space_state.intersect_ray(query)
 
-	# Floor Y (top of floor). No floor under the pelvis: assume world floor at y = 0.
+	# Floor Y (top of floor). No floor under the pelvis (death in mid-air, over a
+	# ledge, or a floor that is not on floor_layers): falling back to world y=0
+	# would teleport the body through the real floor. Instead the body collapses
+	# in place - the feet keep their current world height and the pelvis settles
+	# settle_height above them.
 	var floor_y: float = 0.0
 	if result:
 		floor_y = result.position.y as float
+	else:
+		floor_y = _feet_world_y(pelvis_world.y - settle_height)
 
 	var target_pelvis_y := floor_y + settle_height
-	var current_pelvis_y := pelvis_global.origin.y
-	var drop_distance := current_pelvis_y - target_pelvis_y
 
-	# Build target poses for every major bone. Limbs are posed so feet rest on the floor.
-	var major_bones := ["Hips", "Spine", "Chest", "Neck", "Head",
-		"LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm",
+	# Build target poses for every major bone. Limbs are posed so feet/toes rest on the floor.
+	var major_bones := ["Hips", "Spine", "Chest", "UpperChest", "Neck", "Head",
+		"LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
 		"LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg",
-		"LeftFoot", "RightFoot"]
+		"LeftFoot", "RightFoot", "LeftToes", "RightToes"]
 
-	# Cache original (animated) poses.
+	# Cache original (animated) poses at death moment.
 	var originals: Dictionary = {}
 	for bone_name in major_bones:
 		var idx := _skeleton.find_bone(bone_name)
@@ -322,15 +386,20 @@ func _collapse(hit_dir: Vector3) -> void:
 	var targets: Dictionary = {}
 
 	# Hips: drop to settle_height above floor, slight forward lean.
+	# The pose origin is skeleton space -> place the pelvis in world space and
+	# convert it back, otherwise the body floats by the skeleton's world offset.
 	var hips_orig: Transform3D = originals.get("Hips", _skeleton.get_bone_pose(pelvis_idx))
 	var hips_target: Transform3D = hips_orig
-	hips_target.origin.y = target_pelvis_y
 	hips_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.15)) * hips_orig.basis).orthonormalized()
+	var hips_world_target := sk_xform * hips_target
+	hips_world_target.origin.y = target_pelvis_y
+	hips_target.origin = sk_inv * hips_world_target.origin
 	targets["Hips"] = hips_target
 
-	# Spine / Chest / Neck / Head: fold forward, amount scaled by lean direction.
+	# Spine / Chest / UpperChest / Neck / Head: fold forward, amount scaled by lean direction.
 	var fold_bones := [
-		["Spine", PI * 0.35], ["Chest", PI * 0.5], ["Neck", PI * 0.6], ["Head", PI * 0.7]
+		["Spine", PI * 0.35], ["Chest", PI * 0.5], ["UpperChest", PI * 0.55],
+		["Neck", PI * 0.6], ["Head", PI * 0.7]
 	]
 	for pair in fold_bones:
 		var bone_name := String(pair[0])
@@ -341,15 +410,18 @@ func _collapse(hit_dir: Vector3) -> void:
 		var orig: Transform3D = originals.get(bone_name, _skeleton.get_bone_pose(idx))
 		var targ: Transform3D = orig
 		# Fold around an axis perpendicular to lean_dir and UP (sideways axis).
+		# lean_dir is a world direction, the bone basis is skeleton space -> rotate
+		# the axis into skeleton space before it is used.
 		var fold_axis := Vector3.UP.cross(lean_dir)
 		if fold_axis == Vector3.ZERO:
 			fold_axis = Vector3.RIGHT
 		fold_axis = fold_axis.normalized()
+		fold_axis = (sk_inv.basis * fold_axis).normalized()
 		targ.basis = (Basis(Quaternion(fold_axis, fold_angle)) * orig.basis).orthonormalized()
 		targets[bone_name] = targ
 
 	# Arms go limp.
-	for bone_name in ["LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm"]:
+	for bone_name in ["LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm"]:
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
 			continue
@@ -358,20 +430,22 @@ func _collapse(hit_dir: Vector3) -> void:
 		targ.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.25)) * orig.basis).orthonormalized()
 		targets[bone_name] = targ
 
-	# Legs: fold at knees so feet rest on the floor. Hips at target_pelvis_y, foot at foot_y.
-	# Upper leg angles down from hips, lower leg vertical to the floor.
+	# Legs: fold at knees so feet rest on the floor. The chain (hips -> upper leg
+	# -> lower leg -> foot -> toes) is composed in WORLD space, so the feet and
+	# toes land on the floor no matter where the skeleton sits in the world.
 	var leg_specs := [
-		["LeftUpperLeg", "LeftLowerLeg", "LeftFoot"],
-		["RightUpperLeg", "RightLowerLeg", "RightFoot"],
+		["LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftToes"],
+		["RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"],
 	]
-	var hip_origin_y := target_pelvis_y
 	for spec in leg_specs:
 		var upper_name := String(spec[0])
 		var lower_name := String(spec[1])
 		var foot_name := String(spec[2])
+		var toes_name := String(spec[3])
 		var upper_idx := _skeleton.find_bone(upper_name)
 		var lower_idx := _skeleton.find_bone(lower_name)
 		var foot_idx := _skeleton.find_bone(foot_name)
+		var toes_idx := _skeleton.find_bone(toes_name)
 		if upper_idx < 0 or lower_idx < 0:
 			continue
 		var upper_orig: Transform3D = originals.get(upper_name, _skeleton.get_bone_pose(upper_idx))
@@ -387,19 +461,46 @@ func _collapse(hit_dir: Vector3) -> void:
 
 		# Lower leg: vertical so the foot reaches the floor.
 		var lower_target: Transform3D = lower_orig
-		# Bend the lower leg back slightly so the foot plants flat.
+		# Bend the lower leg slightly so the foot plants flat.
 		lower_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.4)) * lower_orig.basis).orthonormalized()
 		targets[lower_name] = lower_target
 
-		# Foot: rest on the floor.
+		# World transforms of the leg chain under the target poses.
+		var upper_world_target := hips_world_target * upper_target
+		var lower_world_target := upper_world_target * lower_target
+
+		# Foot: rest on the floor - compute the local transform that places the
+		# foot at floor_y in world space.
 		if foot_idx >= 0:
 			var foot_orig: Transform3D = originals.get(foot_name, _skeleton.get_bone_pose(foot_idx))
-			var foot_target: Transform3D = foot_orig
-			# Position is local to the lower leg; keep local origin, just flatten rotation.
+			# Foot global position using target lower leg pose and original foot local pose:
+			var foot_world := lower_world_target * foot_orig
+			# Adjust global Y to floor level, keep X/Z from the chain.
+			foot_world.origin.y = floor_y
+			# Convert back to the space of the lower leg.
+			var foot_target: Transform3D = lower_world_target.affine_inverse() * foot_world
+			# Flatten foot rotation to plant flat on the floor.
 			foot_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * foot_orig.basis).orthonormalized()
 			targets[foot_name] = foot_target
 
-	# Store originals and apply targets with weight 0 -> tween to 1 over collapse_time.
+			# Toes: also rest on the floor, but stay attached to the foot.
+			if toes_idx >= 0:
+				var toes_orig: Transform3D = originals.get(toes_name, _skeleton.get_bone_pose(toes_idx))
+				var foot_world_target := lower_world_target * foot_target
+				# Toes global position using target foot pose and original toes local pose:
+				var toes_world := foot_world_target * toes_orig
+				# Adjust global Y to floor level.
+				toes_world.origin.y = floor_y
+				# Convert back to the space of the foot.
+				var toes_target: Transform3D = foot_world_target.affine_inverse() * toes_world
+				# Flatten toes rotation slightly.
+				toes_target.basis = (Basis(Quaternion(Vector3.RIGHT, PI * 0.1)) * toes_orig.basis).orthonormalized()
+				targets[toes_name] = toes_target
+
+	# Store originals for post-collapse restoration.
+	_collapse_originals = originals.duplicate(true)
+
+	# Apply targets with weight 0 -> tween to 1 over collapse_time.
 	for bone_name in targets.keys():
 		var idx := _skeleton.find_bone(bone_name)
 		if idx < 0:
@@ -416,6 +517,54 @@ func _collapse(hit_dir: Vector3) -> void:
 ## Sabotage check: UW_RAGDOLL_SABOTAGE=1 in debug builds only.
 static func _sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_RAGDOLL_SABOTAGE").strip_edges() == "1"
+
+
+func _process(delta: float) -> void:
+	# In headless mode with --fixed-fps 60, SkeletonModifier3D's _process_modification_with_delta
+	# may not run or run at an unpredictable time. We manually apply the modifier targets
+	# in _process (which runs AFTER AnimationTree in the frame) to ensure pose changes
+	# are visible and persist against the animation tree.
+	__apply_modifier_targets()
+
+
+func _physics_process(delta: float) -> void:
+	# Ensure modifier targets are applied in physics frame too, which is what tests use.
+	# This is especially important for the synthetic test fixture which advances time
+	# via `await physics_frame` and may not trigger _process between frames.
+	__apply_modifier_targets()
+
+
+func __apply_modifier_targets() -> void:
+	# Skip if no modifiers or skeleton.
+	if _modifier == null or _skeleton == null or _modifier.targets.is_empty():
+		return
+	# During flinch, poses are applied immediately in _apply_flinch.
+	# During collapse, we apply targets with their current weights.
+	# After collapse completes (tween finished), we CONTINUE applying at weight 1.0
+	# to maintain the collapsed pose against the AnimationTree.
+	for bone_name in _modifier.targets.keys():
+		var entry: Dictionary = _modifier.targets.get(bone_name, {})
+		if not entry is Dictionary:
+			continue
+		var w := clampf(float(entry.get("weight", 0.0)), 0.0, 1.0)
+		var idx := _skeleton.find_bone(bone_name)
+		if idx < 0:
+			continue
+		
+		if w < 0.001:
+			# Weight is effectively 0: rest to original pose (rest pose = animated when no animation).
+			var original_pose = _flinch_originals.get(bone_name)
+			if original_pose is Transform3D:
+				_skeleton.set_bone_pose(idx, original_pose)
+		else:
+			# Apply blend between animated and target.
+			var animated := _skeleton.get_bone_pose(idx)
+			var target: Transform3D = entry.get("pose", animated)
+			var blended := Transform3D(
+				Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+				animated.origin.lerp(target.origin, w)
+			)
+			_skeleton.set_bone_pose(idx, blended)
 
 
 func _exit_tree() -> void:

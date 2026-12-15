@@ -106,9 +106,10 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
                 seed=17, scar_cfg=None):
     """Plant real hair cards on the brow ridge of the morphed head.
 
-    If ``scar_cfg`` is provided (Jason's left eyebrow scar), cards on the LEFT brow
-    (sign > 0, anatomical +X) whose raycast hit falls inside the scar band are skipped,
-    so no hair grows through the scar — a clean geometry-level gap matched by the
+    If ``scar_cfg`` is provided (Jason's eyebrow scar), cards on BOTH brows whose
+    raycast hit falls inside the mirrored scar band are skipped — the scar band sits
+    on the LEFT brow (+X, sign > 0) and is mirrored to the RIGHT brow (-X, sign < 0),
+    so no hair grows through either scar — a clean geometry-level gap matched by the
     skin-texture scar in pbr_textures.py.
     """
     bvh = _head_bvh(body_ob)
@@ -156,10 +157,12 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
         if hit is None:
             continue
         pos, nrm = hit
-        # Left-brow scar gap: skip cards whose hit falls inside the scar band on the LEFT brow only.
-        # sign > 0 => x > 0 => anatomical LEFT eyebrow (+X = left, front = -Y).
-        if scar_cfg is not None and sign > 0.0 and scar_sx is not None:
-            dx = pos.x - scar_sx
+        # Brow scar gap: skip cards whose hit falls inside the scar band on BOTH brows.
+        # sign > 0 => x > 0 => anatomical LEFT eyebrow (+X, front = -Y); the scar band
+        # is mirrored to the RIGHT brow at -scar_sx so the scar reads beidseitig.
+        if scar_cfg is not None and scar_sx is not None:
+            scar_x = scar_sx if sign > 0.0 else -scar_sx
+            dx = pos.x - scar_x
             dz = pos.z - scar_sz
             along = dx * scar_cos + dz * scar_sin
             across = -dx * scar_sin + dz * scar_cos
@@ -187,7 +190,7 @@ def build_brows(body_ob, lm, obj_name, card_count=1050, width_m=0.0030, length_m
     ob = _finish(bm, obj_name)
     ob["uw_allow_uv_overlap"] = True     # stacked hair cards intentionally share atlas cells
     _skin_to_head(ob, body_ob)
-    scar_note = f", {skipped_scar} skipped at left-brow scar" if scar_cfg else ""
+    scar_note = f", {skipped_scar} skipped at brow scar(s)" if scar_cfg else ""
     print(f"[FACE] brow cards: {planted} planted on the brow ridge ({attempts} ray casts){scar_note}")
     return ob
 

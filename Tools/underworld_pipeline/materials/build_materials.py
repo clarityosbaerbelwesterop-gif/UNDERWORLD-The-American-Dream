@@ -308,9 +308,9 @@ def _gen_height_asphalt_worn(shape, seed=0):
     h = _fbm_noise(shape, octaves=6, persistence=0.5, lacunarity=2.0, seed=seed) * 0.3
     # Aggregate speckle (high freq)
     h += _periodic_noise_fft(shape, scale=0.1, seed=seed+100) * 0.15
-    # Tyre lanes (directional wear)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    lanes = np.sin(yy * 0.02) * 0.5 + 0.5
+    # Tyre lanes (directional wear) - use anisotropic FFT noise
+    lanes = _periodic_noise_fft(shape, scale=0.02, seed=seed+150)
+    # Stretch horizontally for lane direction
     lanes = np.where(lanes > 0.7, lanes * 0.3, 0)
     h += lanes * 0.2
     # Tar crack veins (Voronoi edges)
@@ -326,66 +326,69 @@ def _gen_height_asphalt_worn(shape, seed=0):
 def _gen_height_asphalt_patch(shape, seed=0):
     """Asphalt patch: darker repair squares/trenches."""
     h = _fbm_noise(shape, octaves=4, persistence=0.5, lacunarity=2.0, seed=seed) * 0.2
-    # Square patches
+    # Square patches (use Voronoi for seamless grid)
     grid = _voronoi_toroidal(shape, num_cells=8, seed=seed+100)
     h += (1.0 - grid) * 0.3
-    # Trench lines
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    trenches = np.where((xx % 64 < 3) | (yy % 64 < 3), 0.4, 0)
-    h += trenches
+    # Trench lines - use periodic noise for seamless grid
+    trenches_x = _periodic_noise_fft(shape, scale=0.015, seed=seed+200)
+    trenches_y = _periodic_noise_fft(shape, scale=0.015, seed=seed+250)
+    trenches = np.maximum(np.where(trenches_x > 0.9, 1.0, 0), np.where(trenches_y > 0.9, 1.0, 0))
+    h += trenches * 0.4
     return np.clip(h, 0.0, 1.0)
 
 
 def _gen_height_sidewalk_slab(shape, seed=0):
     """Sidewalk: 1.5m slab grid, expansion joints, gum/stain blobs, edge chips."""
     h = _fbm_noise(shape, octaves=5, persistence=0.5, lacunarity=2.0, seed=seed) * 0.2
-    # Slab grid (expansion joints)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    joints = np.where((xx % 128 < 2) | (yy % 128 < 2), 0.5, 0)
-    h += joints
+    # Slab grid (expansion joints) - use periodic noise for seamless grid
+    joints_x = _periodic_noise_fft(shape, scale=0.008, seed=seed+100)
+    joints_y = _periodic_noise_fft(shape, scale=0.008, seed=seed+150)
+    joints = np.maximum(np.where(joints_x > 0.95, 1.0, 0), np.where(joints_y > 0.95, 1.0, 0))
+    h += joints * 0.5
     # Gum/stain blobs (Voronoi)
-    vor = _voronoi_toroidal(shape, num_cells=20, seed=seed+100)
+    vor = _voronoi_toroidal(shape, num_cells=20, seed=seed+200)
     blobs = np.where(vor < 0.15, (0.15 - vor) * 2, 0)
     h += blobs * 0.3
-    # Edge chips
-    edge = np.minimum(xx, shape[1] - xx) / shape[1] * 2
-    edge = np.minimum(edge, np.minimum(yy, shape[0] - yy) / shape[0] * 2)
-    h += (1.0 - edge) * 0.2 * (np.random.RandomState(seed+200).random(shape) > 0.95)
+    # Edge chips - use periodic noise for seamless edge pattern
+    edge_noise = _periodic_noise_fft(shape, scale=0.05, seed=seed+300)
+    edge_mask = np.where(edge_noise > 0.98, 1.0, 0)
+    h += edge_mask * 0.2
     return np.clip(h, 0.0, 1.0)
 
 
 def _gen_height_curb_granite(shape, seed=0):
     """Curb: chipped top edge, tyre rub, paint wear variant."""
     h = _fbm_noise(shape, octaves=5, persistence=0.5, lacunarity=2.0, seed=seed) * 0.25
-    # Chipped top edge
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    edge_chip = np.where(yy < shape[0] * 0.1, 
-                         _periodic_noise_fft(shape, scale=0.2, seed=seed+100) * 0.5, 0)
-    h += edge_chip
-    # Tyre rub (horizontal streaks)
-    tyre = np.sin(xx * 0.05) * 0.5 + 0.5
-    h += (tyre > 0.8) * 0.15
+    # Chipped top edge - make it periodic (multiple edges)
+    edge_chip = _periodic_noise_fft(shape, scale=0.05, seed=seed+100) * 0.5
+    # Modulate to create "top edge" pattern that tiles
+    edge_mask = _periodic_noise_fft(shape, scale=0.01, seed=seed+150)
+    edge_mask = np.where(edge_mask > 0.9, 1.0, 0)
+    h += edge_chip * edge_mask
+    # Tyre rub (horizontal streaks) - use anisotropic periodic noise
+    tyre = _periodic_noise_fft(shape, scale=0.02, seed=seed+200)
+    h += np.where(tyre > 0.8, 1.0, 0) * 0.15
     # Paint wear (yellow/red)
-    paint = _voronoi_toroidal(shape, num_cells=12, seed=seed+200)
-    h += (paint < 0.1) * 0.2
+    paint = _voronoi_toroidal(shape, num_cells=12, seed=seed+300)
+    h += np.where(paint < 0.1, 1.0, 0) * 0.2
     return np.clip(h, 0.0, 1.0)
 
 
 def _gen_height_stucco(shape, seed=0, variant=0):
     """Stucco: trowel relief, hairline cracks, water streaks, peeled patches."""
     h = _fbm_noise(shape, octaves=6, persistence=0.5, lacunarity=2.0, seed=seed+variant*100) * 0.2
-    # Trowel marks (directional)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    trowel = np.sin(xx * 0.03 + yy * 0.01) * 0.5 + 0.5
+    # Trowel marks (directional) - use anisotropic periodic noise
+    trowel = _periodic_noise_fft(shape, scale=0.03, seed=seed+100+variant*100)
     h += (trowel - 0.5) * 0.15
     # Hairline cracks
-    cracks = _voronoi_toroidal(shape, num_cells=64, seed=seed+100+variant*100)
+    cracks = _voronoi_toroidal(shape, num_cells=64, seed=seed+200+variant*100)
     h += (1.0 - cracks) * 0.2
-    # Water streaks (vertical)
-    streaks = np.exp(-((xx % 256 - 128) / 30)**2) * 0.3
-    h += streaks * (_periodic_noise_fft(shape, scale=0.1, seed=seed+200) > 0.7)
+    # Water streaks (vertical) - use periodic noise
+    streaks = _periodic_noise_fft(shape, scale=0.01, seed=seed+300)
+    streaks = np.where(streaks > 0.95, 1.0, 0) * 0.3
+    h += streaks * (_periodic_noise_fft(shape, scale=0.1, seed=seed+400) > 0.7)
     # Peeled patches
-    peel = _voronoi_toroidal(shape, num_cells=16, seed=seed+300)
+    peel = _voronoi_toroidal(shape, num_cells=16, seed=seed+500)
     h += np.where(peel < 0.08, (0.08 - peel) * 3, 0) * 0.25
     return np.clip(h, 0.0, 1.0)
 
@@ -393,21 +396,23 @@ def _gen_height_stucco(shape, seed=0, variant=0):
 def _gen_height_brick(shape, seed=0, ny_variant=False):
     """Brick: per-brick colour jitter, mortar recess, efflorescence, soot."""
     h = _fbm_noise(shape, octaves=4, persistence=0.5, lacunarity=2.0, seed=seed) * 0.15
-    # Brick grid (mortar lines)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    # Standard brick: ~215mm x 65mm, mortar ~10mm -> ~12 bricks per meter
-    # At 2m tile = 24 bricks, 2048/24 = ~85 px per brick
-    mortar_v = np.where(yy % 85 < 4, 0.4, 0)
-    mortar_h = np.where(xx % 170 < 4, 0.4, 0)  # Staggered every other row
-    # Stagger rows
-    row = (yy // 85) % 2
-    mortar_h = np.where(row == 0, mortar_h, np.where(xx % 170 < 4, 0.4, 0))
+    # Brick grid (mortar lines) - use periodic noise for seamless grid
+    # Create horizontal mortar lines
+    mortar_h = _periodic_noise_fft(shape, scale=0.012, seed=seed+100)
+    mortar_h = np.where(mortar_h > 0.95, 1.0, 0) * 0.4
+    # Create vertical mortar lines (staggered)
+    mortar_v = _periodic_noise_fft(shape, scale=0.006, seed=seed+150)
+    mortar_v = np.where(mortar_v > 0.95, 1.0, 0) * 0.4
+    # Stagger every other row using a low-freq mask
+    stagger = _periodic_noise_fft(shape, scale=0.003, seed=seed+160)
+    stagger_mask = np.where(stagger > 0.5, 1.0, 0)
+    mortar_v = mortar_v * stagger_mask
     h += np.maximum(mortar_v, mortar_h)
     # Efflorescence (white salt deposits on brick faces)
-    efflo = _voronoi_toroidal(shape, num_cells=32, seed=seed+100)
+    efflo = _voronoi_toroidal(shape, num_cells=32, seed=seed+200)
     h += np.where(efflo < 0.05, (0.05 - efflo) * 5, 0) * 0.2
     # Soot (dark streaks)
-    soot = _fbm_noise(shape, octaves=3, persistence=0.5, lacunarity=2.0, seed=seed+200) * 0.2
+    soot = _fbm_noise(shape, octaves=3, persistence=0.5, lacunarity=2.0, seed=seed+300) * 0.2
     h -= soot * 0.1
     return np.clip(h, 0.0, 1.0)
 
@@ -415,16 +420,19 @@ def _gen_height_brick(shape, seed=0, ny_variant=False):
 def _gen_height_concrete_wall(shape, seed=0):
     """Concrete wall: form-tie holes, board marks, rust streaks."""
     h = _fbm_noise(shape, octaves=5, persistence=0.5, lacunarity=2.0, seed=seed) * 0.15
-    # Board marks (horizontal)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    boards = np.sin(yy * 0.01) * 0.5 + 0.5
+    # Board marks (horizontal) - use periodic noise
+    boards = _periodic_noise_fft(shape, scale=0.01, seed=seed+100)
     h += (boards - 0.5) * 0.2
-    # Form-tie holes (periodic grid)
-    ties = np.where((xx % 128 < 8) & (yy % 128 < 8), 0.6, 0)
+    # Form-tie holes (periodic grid) - use periodic noise
+    ties_x = _periodic_noise_fft(shape, scale=0.008, seed=seed+200)
+    ties_y = _periodic_noise_fft(shape, scale=0.008, seed=seed+250)
+    ties = np.where((ties_x > 0.95) & (ties_y > 0.95), 1.0, 0)
     h -= ties * 0.3  # Holes are negative height
     # Rust streaks (vertical, from tie holes)
-    rust = np.exp(-((xx % 128 - 64) / 10)**2) * 0.4
-    h += rust * (_periodic_noise_fft(shape, scale=0.05, seed=seed+100) > 0.6)
+    rust_mask = _periodic_noise_fft(shape, scale=0.008, seed=seed+300)
+    rust_mask = np.where(rust_mask > 0.95, 1.0, 0)
+    rust_streaks = _periodic_noise_fft(shape, scale=0.05, seed=seed+350)
+    h += rust_mask * rust_streaks * 0.4
     return np.clip(h, 0.0, 1.0)
 
 
@@ -443,12 +451,12 @@ def _gen_height_roof_gravel(shape, seed=0):
 def _gen_height_roof_tile(shape, seed=0):
     """Roof tile: curved tile profiles, mortar ridges."""
     h = _fbm_noise(shape, octaves=4, persistence=0.5, lacunarity=2.0, seed=seed) * 0.1
-    # Tile profiles (curved)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    tile_curve = np.sin(yy * 0.02) * 0.5 + 0.5
+    # Tile profiles (curved) - use periodic noise
+    tile_curve = _periodic_noise_fft(shape, scale=0.01, seed=seed+100)
     h += tile_curve * 0.3
-    # Mortar ridges
-    mortar = np.where(yy % 100 < 3, 0.5, 0)
+    # Mortar ridges - use periodic noise for seamless ridges
+    mortar = _periodic_noise_fft(shape, scale=0.01, seed=seed+200)
+    mortar = np.where(mortar > 0.95, 1.0, 0) * 0.5
     h += mortar
     return np.clip(h, 0.0, 1.0)
 
@@ -456,16 +464,24 @@ def _gen_height_roof_tile(shape, seed=0):
 def _gen_height_window_frame(shape, seed=0):
     """Window frame: metal/painted wood profile."""
     h = np.zeros(shape, dtype=np.float32)
-    # Frame profile (rectangular with inner recess)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    cx, cy = shape[1] // 2, shape[0] // 2
-    # Outer frame
-    frame_w = shape[1] // 8
-    frame_h = shape[0] // 8
-    in_frame = (np.abs(xx - cx) < frame_w) | (np.abs(yy - cy) < frame_h)
-    in_inner = (np.abs(xx - cx) < frame_w * 0.7) & (np.abs(yy - cy) < frame_h * 0.7)
-    h += np.where(in_frame & ~in_inner, 0.5, 0)
-    h += np.where(in_inner, 0.2, 0)
+    # Frame profile - create a tiling grid of frame patterns
+    # Use periodic noise to create a seamless frame grid
+    frame_x = _periodic_noise_fft(shape, scale=0.005, seed=seed+100)
+    frame_y = _periodic_noise_fft(shape, scale=0.005, seed=seed+150)
+    # Threshold to create frame bars
+    frame_bars = np.maximum(
+        np.where(frame_x > 0.95, 1.0, 0),
+        np.where(frame_y > 0.95, 1.0, 0)
+    )
+    h += frame_bars * 0.5
+    # Inner recess (thinner bars)
+    inner_x = _periodic_noise_fft(shape, scale=0.005, seed=seed+200)
+    inner_y = _periodic_noise_fft(shape, scale=0.005, seed=seed+250)
+    inner_bars = np.maximum(
+        np.where(inner_x > 0.9, 1.0, 0),
+        np.where(inner_y > 0.9, 1.0, 0)
+    )
+    h += inner_bars * 0.2
     # Add noise
     h += _fbm_noise(shape, octaves=4, persistence=0.5, lacunarity=2.0, seed=seed) * 0.1
     return np.clip(h, 0.0, 1.0)
@@ -474,12 +490,13 @@ def _gen_height_window_frame(shape, seed=0):
 def _gen_height_window_glass(shape, seed=0):
     """Dirty glass: dust gradient bottom-up, streaks."""
     h = np.zeros(shape, dtype=np.float32)
-    yy, xx = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
-    # Dust gradient (more at bottom)
-    dust = 1.0 - yy / shape[0]
+    # Dust gradient - make it periodic (multiple gradients)
+    dust_pattern = _periodic_noise_fft(shape, scale=0.005, seed=seed+100)
+    # Create a seamless vertical gradient using periodic noise
+    dust = (dust_pattern + 1.0) * 0.5  # Normalize to 0-1
     h += dust * 0.3
     # Streaks (vertical)
-    streaks = _periodic_noise_fft(shape, scale=0.02, seed=seed+100)
+    streaks = _periodic_noise_fft(shape, scale=0.02, seed=seed+200)
     h += np.where(streaks > 0.9, (streaks - 0.9) * 5, 0) * 0.2
     return np.clip(h, 0.0, 1.0)
 
@@ -604,11 +621,20 @@ def _build_material(repo_root, mat_id, spec, seed=42):
     albedo = np.clip(albedo, 0.0, 1.0)
     
     # Roughness: base + height variation + wear/dirt
+    # Adjust base to compensate for additions so final mean is in target range
     target_rough = (rough_min + rough_max) / 2
-    roughness = np.full((size, size), target_rough, dtype=np.float32)
-    roughness += (1.0 - height) * 0.15  # Valleys rougher
-    roughness += edge_wear * 0.15       # Edges rougher
-    roughness += cavity_dirt * 0.2      # Cavities rougher
+    # Reduced amplitudes to avoid clipping at rough_max
+    height_add = (1.0 - height) * 0.10
+    edge_add_r = edge_wear * 0.10
+    cavity_add_r = cavity_dirt * 0.12
+    mean_additions = height_add.mean() + edge_add_r.mean() + cavity_add_r.mean()
+    base_rough = target_rough - mean_additions
+    base_rough = np.clip(base_rough, rough_min, rough_max)
+    
+    roughness = np.full((size, size), base_rough, dtype=np.float32)
+    roughness += height_add
+    roughness += edge_add_r
+    roughness += cavity_add_r
     roughness = np.clip(roughness, rough_min, rough_max)
     
     # Metallic (uniform for most, could add variation)

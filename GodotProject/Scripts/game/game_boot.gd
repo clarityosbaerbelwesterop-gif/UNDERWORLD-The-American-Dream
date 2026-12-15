@@ -8,7 +8,8 @@
 class_name GameBoot
 extends Node
 
-@export var level_scene: PackedScene = preload("res://Scenes/Levels/LA_CallowayAve.tscn")
+# Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
+@export var level_scene: PackedScene = load("res://Scenes/Levels/LA_CallowayAve.tscn")
 ## Frames to wait before starting, so physics bodies, the HUD binding and the AI are ready.
 @export var start_delay_frames := 3
 ## T-SAVE-01: checkpoint slot. MissionManager writes it at every checkpoint; on the next boot the

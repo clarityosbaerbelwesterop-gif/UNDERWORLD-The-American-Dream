@@ -13,7 +13,8 @@ signal entered(p: Node3D)
 signal exited(p: Node3D)
 signal wrecked
 
-@export var model_scene: PackedScene = preload("res://Assets/Vehicles/VH_Plane_Small_01/VH_Plane_Small_01.glb")
+# Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
+@export var model_scene: PackedScene = load("res://Assets/Vehicles/VH_Plane_Small_01/VH_Plane_Small_01.glb")
 @export var max_thrust := 7.0          # m/s^2 at full throttle
 @export var drag_k := 0.0018           # quadratic drag (top speed ~62 m/s)
 @export var v_rotate := 30.0

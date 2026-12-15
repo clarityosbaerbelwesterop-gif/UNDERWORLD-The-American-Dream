@@ -407,6 +407,116 @@ func test_sabotage_mode() -> void:
 		print("[GPTEST] Release build: sabotage always disabled")
 		check(not sabotage_active, "Sabotage disabled in release build")
 
+# --- production-offset regression (world space vs. skeleton space) -----------
+
+## Builds a compact humanoid skeleton (hips + both leg chains) under `parent`.
+## Used by the world-offset regression: the standard fixture above puts the
+## skeleton on the world origin and has no floor body, so it cannot see bugs
+## that mix world-space floor heights with skeleton-local bone poses.
+func _build_offset_skeleton(parent: Node3D) -> Skeleton3D:
+	var skel := Skeleton3D.new()
+	skel.name = "Skeleton"
+	parent.add_child(skel)
+	# name -> [parent name, rest origin]
+	var spec := {
+		"Hips": ["", Vector3(0, 1.0, 0)],
+		"LeftUpperLeg": ["Hips", Vector3(0, -0.4, 0)],
+		"LeftLowerLeg": ["LeftUpperLeg", Vector3(0, -0.4, 0)],
+		"LeftFoot": ["LeftLowerLeg", Vector3(0, -0.1, 0)],
+		"LeftToes": ["LeftFoot", Vector3(0, -0.05, 0)],
+		"RightUpperLeg": ["Hips", Vector3(0, -0.4, 0)],
+		"RightLowerLeg": ["RightUpperLeg", Vector3(0, -0.4, 0)],
+		"RightFoot": ["RightLowerLeg", Vector3(0, -0.1, 0)],
+		"RightToes": ["RightFoot", Vector3(0, -0.05, 0)],
+	}
+	for bone_name in spec.keys():
+		var idx := skel.add_bone(String(bone_name))
+		var parent_name := String(spec[bone_name][0])
+		if parent_name != "":
+			skel.set_bone_parent(idx, skel.find_bone(parent_name))
+		var rest_origin: Vector3 = spec[bone_name][1]
+		var pose := Transform3D.IDENTITY
+		pose.origin = rest_origin
+		skel.set_bone_rest(idx, pose)
+		skel.set_bone_pose(idx, pose)
+	return skel
+
+
+## The production player does NOT stand on the world origin: the SK_Jason
+## armature sits on an offset below the Visual node and the floor is not at
+## y=0. The death collapse must therefore settle the body on the floor in
+## WORLD space - otherwise the whole body floats by the skeleton's world
+## offset (pelvis 0.9 m above the floor in the production scene).
+func test_death_collapse_world_offset() -> void:
+	print("[GPTEST] == death collapse with world offset")
+
+	# Character root at a non-zero world offset (skeleton is 0.75 m above y=0).
+	var holder := Node3D.new()
+	holder.name = "OffsetHolder"
+	holder.position = Vector3(0, PRODUCTION_FLOOR_TOP, 0)
+	root.add_child(holder)
+
+	# Floor body with its top surface at PRODUCTION_FLOOR_TOP (world space).
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "Floor"
+	var floor_shape := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(10, 1.0, 10)
+	floor_shape.shape = floor_box
+	floor_shape.position = Vector3(0, PRODUCTION_FLOOR_TOP - 0.5, 0)
+	floor_body.add_child(floor_shape)
+	root.add_child(floor_body)
+
+	var skel := _build_offset_skeleton(holder)
+
+	var recv := DamageReceiver.new()
+	recv.name = "DamageReceiver"
+	recv.max_health = 100.0
+	holder.add_child(recv)
+
+	var rag := RagdollLite.new()
+	rag.name = "RagdollLite"
+	rag.receiver_path = NodePath("../DamageReceiver")
+	rag.skeleton_path = NodePath("../Skeleton")
+	holder.add_child(rag)
+
+	await frames(3)
+	check(approx(skel.global_transform.origin.y, PRODUCTION_FLOOR_TOP, 0.001),
+		"Offset skeleton sits at the world offset (y=%.3f)" % skel.global_transform.origin.y)
+
+	var info := DamageInfo.new()
+	info.amount = 200.0
+	info.zone = Hitbox.Zone.BODY
+	info.direction = Vector3.FORWARD
+	info.position = Vector3(0, 1.2, 0.5)
+	info.base_damage = 200.0
+	recv.apply_damage(info)
+	await frames(1)
+	check(recv.is_dead, "Offset receiver is dead after lethal damage")
+
+	await seconds(1.5)  # longer than collapse_time (0.9 s)
+	await frames(3)
+
+	# All assertions in WORLD space: the body has to settle on the floor.
+	var hips_idx := skel.find_bone("Hips")
+	var hips_world := skel.global_transform * skel.get_bone_global_pose(hips_idx).origin
+	check(approx(hips_world.y, PRODUCTION_FLOOR_TOP + 0.15, 0.2),
+		"Pelvis settled at floor+settle_height in world space (y=%.3f, expected %.3f)"
+			% [hips_world.y, PRODUCTION_FLOOR_TOP + 0.15])
+
+	for bone_name in ["LeftFoot", "RightFoot", "LeftToes", "RightToes"]:
+		var idx := skel.find_bone(bone_name)
+		if idx < 0:
+			continue
+		var bone_world := skel.global_transform * skel.get_bone_global_pose(idx).origin
+		check(bone_world.y >= PRODUCTION_FLOOR_TOP - 0.05 and bone_world.y <= PRODUCTION_FLOOR_TOP + 0.2,
+			"%s rests on the floor in world space (y=%.3f, floor=%.2f)"
+				% [bone_name, bone_world.y, PRODUCTION_FLOOR_TOP])
+
+	holder.queue_free()
+	floor_body.queue_free()
+
+
 # --- main ------------------------------------------------------------------
 
 func _run_all() -> void:
@@ -419,6 +529,7 @@ func _run_all() -> void:
 	await test_death_collapse()
 	await test_no_flinch_after_death()
 	await test_sabotage_mode()
+	await test_death_collapse_world_offset()
 	
 	_done = true
 	if failures.is_empty():

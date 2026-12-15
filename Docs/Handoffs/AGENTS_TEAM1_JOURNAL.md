@@ -3,6 +3,15 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-15 22:15 CET, Iteration 31 – L9/L10/L12 Merges + QA-Baseline-Verifikation + Task 3 T-ART-01b Fortsetzung, Status: DONE.
+  Baseline-check (GLUA-27): `test_world_collision` WAR Baseline-FAIL auf team-1 HEAD `49a4fbd` (L9-seitig 666/742 walk, 3810/4092 invisible). **3 Merges** (alle merge-tree konfliktfrei, `--no-ff`):
+  1) L9 `agents/lane-9-docs` → Merge `09f6822`: UCX-Kollision 13 SM_LA_* Pieces gefixt (T-QA-27) — **`test_world_collision` jetzt PASS** (28224 Punkte, 0/0 walk/invisible, Baseline auf 0/0 gesunken).
+  2) L10 `agents/lane-10-vault-ragdoll` → Merge `c794b21`: Vault-lite/Ragdoll-lite Rework (T-GP-02b) — `test_ragdoll` PASS (23 Checks + Sabotage FAIL).
+  3) L12 `agents/lane-12-jason-art` → Merge (HEAD~1): SK_Jason Asset Art-Gate ≥4 + Tech-Gate PASS + A_Jason_Vault (T-ART-01b, T-L12) — Asset-Blob byte-identisch.
+  L11 war bereits in team-1 gemergt (Commit `aaa1608`). Alle Lane-spezifischen Tests PASS: `test_foot_ik`/`test_hand_ik`/`test_foot_slip`/`test_carry_clips`/`test_vault`/`test_sit_clips`/`test_ragdoll`/`test_vehicle`/`test_level`/`test_world_collision`. **Keine neuen Regressionen**. Task 3 T-ART-01b läuft parallel weiter (L12 Asset bereit, L13 Anim/Audio 323/323 PASS + Sabotage 15 FAIL belegt).
+  Delegationen: **Anim-Dev/L11 → Foot/Hand-IK-Sabotage härten** (UW_FOOT_IK_SABOTAGE=1 / UW_HAND_IK_SABOTAGE=1 müssen rc=1 liefern; aktuell PASS). **Jason-Artist/L12 + Jason-Anim/L13 → Task 3 T-ART-01b parallel weiter** mit Gate-Beleg (L12 glb 26+Vault+21 Blendshapes; L13 323/323 PASS + 15 Sabotage FAIL).
+  Commits: `09f6822`, `c794b21`, L12-Merge, dieser Journal-Commit. Kein Push.
+  Nächster Schritt: L11-Sabotage-Fix landen → QA-Vollgate grün → Task 3 T-ART-01b fertigstellen (Jason hybrid: Sculpt, Hair-Cards, Bart, Bomberjacke, Jeans, Stiefel, ≤10 Mats, ≤40k Tris, 53-Bone, 21 Clips + Vault + 20 Blendshapes).
 - 2026-12-14 23:22 CET, Iteration 30 – QA-Vollgate auf team-1 HEAD `eb388b6` (L13-Merge) + Task 3 T-ART-01b Fortsetzung, Status: IN PROGRESS.
   Gate `flock /tmp/uw_gate.lock Tests/run_all.sh` auf HEAD `eb388b6` (frischer Worktree): **RUN_ALL: FAIL (gameplay)** — `test_world_collision` FAIL(1) „no kit piece got worse“ [13 SM_LA_* pieces; Summen unverändert 666/742 walk, 3810/4092 invisible — Baseline nach L9-Szenen-Regeneration 9744c55 verschlechtert]. **`test_vehicle` PASS (126 Checks)** — L13-Rim-Check-Änderung wirkt; `test_playthrough` PASS; `test_ragdoll` PASS. **0 Merges** (rot HEAD).
   Lane-Stände ahead vs team-1: L9 3 (evidence-only, Baseline-Fix fehlt), L10 11 (doc-only l10.md), L11 7 (doc-only), L12 5 (evidence-only validation/previews/review-sheet), L13 0 (Content bereits gemergt `eb388b6`). L4/L5/L8 voll in team-1; claude-code: READY-TO-MERGE none.

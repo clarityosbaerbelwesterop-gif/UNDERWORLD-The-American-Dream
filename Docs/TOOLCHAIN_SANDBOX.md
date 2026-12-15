@@ -271,3 +271,31 @@ No GPU, no display, no Mesa → **no Phase-8 capture** (`Tools/godot_phase8_capt
 llvmpipe), no Forward-Plus look, no FPS, no gameplay feel. Those stay "unverified" in the report.
 Everything else in the work order — headless logic, AI, vehicles, weapons, missions, the asset
 pipeline, `gdparse` — runs here.
+
+## 10. C13 isolated gate and negative controls (T-QA-06)
+
+Use absolute tool paths (`GODOT`, `BLENDER`, `UWP_PYTHON`). Prepare the texture cache once
+with `python3 Tools/underworld_pipeline/fetch_sources.py --groups textures` if needed.
+Set `UWP_CACHE` to share an existing absolute cache path across worktrees. By default
+the wrapper uses the invoking checkout's `.cache/uwp_sources`.
+
+```bash
+Tools/sandbox/gate_fresh.sh "$(git rev-parse HEAD)"
+# In an imported checkout, list every applicable mode, including older ones.
+python3 Tools/sandbox/sabotage_table.py test_minimap UW_MINIMAP_SABOTAGE rotation footprints
+python3 Tools/sandbox/test_qa.py
+```
+
+- **Gate.** Use a trusted commit. The wrapper creates a detached worktree under
+  `$TMPDIR` (default `/tmp`), pulls LFS, checks for leftover pointers, imports the
+  project and runs the unchanged `Tests/run_all.sh`. On early failure it runs just
+  the missing gameplay suites for diagnosis. The wrapper still exits nonzero.
+  `UW_TOOLCHAIN_SABOTAGE=1` exercises the existing preflight failure path.
+  Keep the printed directory for the commit ID, import and gate logs, per-suite
+  logs in `logs/`, and gameplay-only totals in `summary.log`. Clean worktrees are
+  removed automatically. Inspect any dirty worktree before removing it.
+- **Table.** The script prints Markdown to stdout and the log directory to stderr.
+  Each run has a fresh save directory. A clean run must pass. Each debug mode
+  must exit 1 with failed GPTEST checks and a FAIL result. Crashes, timeouts,
+  engine errors and undetected controls make the script exit nonzero.
+- **Tool tests.** The last command uses command doubles. It needs no game import.

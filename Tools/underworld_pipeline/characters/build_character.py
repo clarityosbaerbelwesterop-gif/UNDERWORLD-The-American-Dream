@@ -199,7 +199,13 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         # means almost no ray is rejected now, so 300 landed every card and pushed Sam to
         # 25 046 tris - over the 25 000 budget. 256 leaves ~700 tris of headroom.
         brow_cards = 1050 if npc_dec >= 0.99 else 256
-        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards)
+        # Pass Jason's eyebrow scar config so build_brows leaves a clean gap
+        # on BOTH brows (beidseitig: anatomical left +X and right -X, mirrored)
+        # where no hair grows through the scar band.
+        brow_cfg = spec.get("eyebrows", {})
+        scar_cfg = spec.get("skin", {}).get("eyebrow_scar") if brow_cfg.get("scar_notch", False) else None
+        brows_ob = FACE.build_brows(body_ob, lm, f"{name}_Eyebrows", card_count=brow_cards,
+                                    scar_cfg=scar_cfg)
         lashes_ob, lashes_r_ob = FACE.build_lashes(body_ob, lm, f"{name}_Eyelashes_L", f"{name}_Eyelashes_R")
         print(f"[CHAR] eyebrows/lashes built as hair cards on the morphed face "
               f"({len(brows_ob.data.polygons) // 2} brow quads, "
@@ -258,7 +264,7 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     beard_cfg = spec.get("beard", {})
     beard_ob = HAIR.build_beard(body_ob, arm, lm, f"{name}_Beard", style=beard_cfg.get("style", "short_boxed_beard"), seed=int(beard_cfg.get("seed", 101)))
 
-    # 6. Build 2K Hero Skin PBR (3D-baked skin fade, beard stubble, left eyebrow scar on exact landmarks!)
+    # 6. Build 2K Hero Skin PBR (3D-baked skin fade, beard stubble, eyebrow scars on both brows (beidseitig) at exact landmarks!)
     skin_mat = PBR.build_hero_skin_material(body_ob, lm, cache_dir, prefix, spec.get("skin", {}))
     body_ob.data.materials.append(skin_mat)
 

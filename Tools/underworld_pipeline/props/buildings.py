@@ -46,7 +46,7 @@ def bays(length, n, win_w, margin=None):
     return [m + win_w / 2 + i * step for i in range(n)] if n > 1 else [length / 2]
 
 
-def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete", sills=True):
+def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete_wall", sills=True):
     """openings: [(u0, u1, v0, v1, kind)], kind in glass|door|rollup|store|curtain|dark."""
     origin, normal, length = _frame(side, w, d)
     Pb.wall(origin, normal, length, height, mat, [o[:4] for o in openings], reveal_mat=reveal, depth=depth)
@@ -58,7 +58,7 @@ def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete",
         Pb.quad(P(u0, v0, dd), P(u1, v0, dd), P(u1, v1, dd), P(u0, v1, dd), fills[kind])
         if kind == "glass" and sills:
             c = P((u0 + u1) / 2, v0 - 0.035, -0.04)
-            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), "concrete", rot=(0, 0, _yaw(u)))
+            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), "concrete_wall", rot=(0, 0, _yaw(u)))
         if kind in ("glass", "store"):                     # mullion
             if u1 - u0 > 1.6:
                 for k in range(1, int((u1 - u0) / 1.2) + 1):
@@ -80,7 +80,7 @@ def band(Pb, w, d, z, mat, proud=0.05, h=0.14, sides=("front", "right", "back", 
         Pb.box(tuple(c), (length + 2 * proud, proud, h), mat, rot=(0, 0, _yaw(u)))
 
 
-def flat_roof(Pb, w, d, h, parapet=0.9, wall_mat="concrete", cap="concrete"):
+def flat_roof(Pb, w, d, h, parapet=0.9, wall_mat="concrete_wall", cap="concrete_wall"):
     Pb.quad((-w / 2, -d / 2, h), (w / 2, -d / 2, h), (w / 2, d / 2, h), (-w / 2, d / 2, h), "roof_gravel")
     t = 0.22
     for (cx, cy, sx, sy) in ((0, -d / 2 + t / 2, w, t), (0, d / 2 - t / 2, w, t), (-w / 2 + t / 2, 0, t, d), (w / 2 - t / 2, 0, t, d)):
@@ -183,8 +183,8 @@ def apartment_4f(Pb):
         o2 = [(uc - 0.6, uc + 0.6, f * fh + 0.9, f * fh + 2.5, "glass") for f in range(nf) for uc in bays(ln, 4 if ln > 13 else 3, 1.2)]
         facade(Pb, side, w, d, h, "brick", o2)
     for f in range(1, nf):
-        band(Pb, w, d, f * fh, "concrete", proud=0.04, h=0.12)
-    band(Pb, w, d, h - 0.3, "concrete", proud=0.18, h=0.35)                 # cornice
+        band(Pb, w, d, f * fh, "concrete_wall", proud=0.04, h=0.12)
+    band(Pb, w, d, h - 0.3, "concrete_wall", proud=0.18, h=0.35)                 # cornice
     fire_escape(Pb, P, u, w * 0.30, nf, fh, width=3.4)
     awning(Pb, P, u, w / 2 - 1.1, w / 2 + 1.1, 3.0, depth=1.2, drop=0.3, mat="paint_green")
     sign(Pb, P, u, w / 2, 3.35, 2.2, 0.35, "label:AptName:THE CALLOWAY|f1e6c8|2b2b2b|512x96")
@@ -305,7 +305,7 @@ def warehouse(Pb):
     for side, ln in (("right", d), ("left", d), ("back", w)):
         facade(Pb, side, w, d, h, "corrugated",
                [(uc - 1.2, uc + 1.2, h - 1.7, h - 0.8, "glass") for uc in bays(ln, 4 if ln > 25 else 3, 2.4)], depth=0.2, reveal="metal_dark", sills=False)
-    band(Pb, w, d, 1.0, "concrete", proud=0.06, h=2.0)                           # concrete plinth
+    band(Pb, w, d, 1.0, "concrete_wall", proud=0.06, h=2.0)                           # concrete plinth
     Pb.box((0, -d / 2 - 1.6, dock_h / 2), (w - 4.0, 3.2, dock_h), "concrete", bevel=0.04)    # dock
     for uc in bays(w, 3, 3.6):                                                    # dock bumpers
         for du in (-1.6, 1.6):
@@ -379,7 +379,7 @@ def office_downtown(Pb):
     sign(Pb, frontP, front_u, w / 2, 4.15, 6.0, 0.6, "label:OfficeSign:ONE HOLLOW PLAZA|e8e8e8|1b1b1b|1024x112", proud=0.05)
     flat_roof(Pb, w, d, h, parapet=1.1, wall_mat="concrete_wall")
     Pb.box((2.0, 3.0, h + 1.8), (8.0, 6.0, 3.6), "concrete_wall", bevel=0.05)                                     # penthouse
-    Pb.box((2.0, 3.0, h + 3.65), (8.3, 6.3, 0.1), "concrete")
+    Pb.box((2.0, 3.0, h + 3.65), (8.3, 6.3, 0.1), "concrete_wall")
     Pb.cyl((-5.0, 5.0, h + 4.5), 0.08, 9.0, "metal_dark", segs=8)                                               # antenna
     rooftop_unit(Pb, -5.5, -4.0, h, 1.4)
     rooftop_unit(Pb, 6.0, -5.0, h, 1.4)
@@ -393,7 +393,7 @@ def villa_crestmont(Pb):
     front = [(1.2, 4.8, 0.05, 2.6, "rollup"),                  # garage
              (6.2, 8.0, 0.05, 2.7, "wood_door"), (8.8, 11.6, 0.6, 2.8, "store"), (12.6, 16.8, 0.6, 2.8, "store"),
              (1.6, 4.4, fh + 0.9, fh + 2.6, "glass"), (6.0, 11.8, fh + 0.05, fh + 2.8, "store"), (13.0, 16.4, fh + 0.9, fh + 2.6, "glass")]
-    P, u, n, L = facade(Pb, "front", w, d, h, "plaster_white", front, depth=0.25, reveal="concrete")
+    P, u, n, L = facade(Pb, "front", w, d, h, "plaster_white", front, depth=0.25, reveal="concrete_wall")
     for side, ln in (("right", d), ("left", d)):
         facade(Pb, side, w, d, h, "plaster_white", [(uc - 0.8, uc + 0.8, f * fh + 0.9, f * fh + 2.5, "glass") for f in range(2) for uc in bays(ln, 2, 1.6)])
     facade(Pb, "back", w, d, h, "plaster_white", [(2.0, 16.0, 0.05, 2.8, "store")] + [(uc - 1.0, uc + 1.0, fh + 0.9, fh + 2.6, "glass") for uc in bays(w, 4, 2.0)])
@@ -522,14 +522,14 @@ def tenement(Pb):
         for uc in bays(w, 5, 1.0):
             ops.append((uc - 0.5, uc + 0.5, z + 0.85, z + 2.45, "glass"))
     P, u, n, L = facade(Pb, "front", w, d, h, "brick_ny", ops)
-    _lintels(Pb, P, u, ops, "concrete")
-    band(Pb, w, d, fh - 0.05, "concrete", proud=0.10, h=0.30, sides=("front",))
+    _lintels(Pb, P, u, ops, "concrete_wall")
+    band(Pb, w, d, fh - 0.05, "concrete_wall", proud=0.10, h=0.30, sides=("front",))
     sign(Pb, P, u, 3.4, 3.35, 4.6, 0.55, "label:Store1:SPIN CITY LAUNDROMAT|f4f0e6|1d4e89|768x96")
     sign(Pb, P, u, 11.6, 3.35, 4.6, 0.55, "label:Store2:CHECKS CASHED - MONEY ORDERS|1a1a1a|f2c230|768x96")
     awning(Pb, P, u, 6.9, 8.1, 2.9, depth=1.0, drop=0.25, mat="canvas")
     fire_escape(Pb, P, u, 2.6, nf, fh, width=3.0)
     fire_escape(Pb, P, u, 12.4, nf, fh, width=3.0)
-    _cornice(Pb, P, u, w, h - 0.35, "concrete", proud=0.5, h=0.55, bracket_every=1.3)
+    _cornice(Pb, P, u, w, h - 0.35, "concrete_wall", proud=0.5, h=0.55, bracket_every=1.3)
     for side, ln in (("right", d), ("left", d), ("back", w)):
         o2 = [(uc - 0.5, uc + 0.5, f * fh + 0.85, f * fh + 2.45, "glass") for f in range(1, nf) for uc in bays(ln, 4 if ln > 16 else 3, 1.0)]
         facade(Pb, side, w, d, h, "brick_ny", o2)
@@ -556,7 +556,7 @@ def bodega(Pb):
     awning(Pb, P2, u2, 0.4, 8.7, 3.0, depth=1.3, drop=0.35, mat="canvas")
     sign(Pb, P, u, 4.5, 3.25, 7.6, 0.6, "label:Bodega:HOLLOW DELI & GROCERY|fff3d6|b3261e|1024x96")
     sign(Pb, P2, u2, 4.5, 3.25, 6.4, 0.6, "label:Bodega24:OPEN 24 HRS - COLD BEER - ATM|111111|f5d33b|1024x96")
-    band(Pb, w, d, fh, "concrete", proud=0.08, h=0.22)
+    band(Pb, w, d, fh, "concrete_wall", proud=0.08, h=0.22)
     flat_roof(Pb, w, d, h, parapet=0.8, wall_mat="brick_ny")
     Pb.col_box((0, 0, h / 2 + 0.4), (w, d, h + 0.8))
 

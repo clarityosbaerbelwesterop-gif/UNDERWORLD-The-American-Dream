@@ -43,7 +43,13 @@ def _add_fringe_wisp(bm, uv_layer, origin, normal, flow_dir, length, width, arch
 
 
 def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
-    """Build sculpted, lock-textured 3D hair volume tapering smoothly into the 2K skin fade + delicate fringe wisps."""
+    """Build layered hair cards on the scalp surface (replacing the old solid "helmet" volume).
+
+    Each card is a small tapered alpha-tested quad planted on the scalp, oriented along the
+    local hair-flow direction. Cards overlap to create natural hair volume with per-strand
+    silhouette instead of a monolithic plastic shell. Fringe wisps are added on top for
+    front-hairline detail.
+    """
     rng = random.Random(seed)
     me_body = body_ob.data
     crown_z = lm["crown_z"]
@@ -62,9 +68,6 @@ def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
         back_t = max(0.0, min(1.0, (co.y - head_c.y) / 0.10))
         if style == "skin_fade_crop":
             z_min = parietal_z - back_t * (face_h * 0.16)
-            # The forehead is the *front* (-Y) part of the head. On the sides and the back the
-            # cap must reach further down, otherwise a single z threshold cuts a horizontal
-            # band around the head and the scalp show-through reads as a bald stripe.
             frontness = max(0.0, min(1.0, (eye_y + 0.055 - co.y) / 0.075))
             front_z_min = hairline_z - (1.0 - frontness) * face_h * 0.075 \
                 + 0.006 * max(0.0, (abs(co.x) - 0.042) / 0.03)
@@ -83,22 +86,15 @@ def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
                 return 0.0
             return min(1.0, (co.z - z_min) / 0.022)
         else:
-            # medium_crop: this used to be a single z threshold (brow_z - face_h * 0.02), i.e. the
-            # cap was allowed to reach *below* the brow line. Combined with the front guard
-            # (co.y < eye_y + 0.004) that produced a heavy fringe across the eyebrows on Marco and
-            # the civilian - the haircut read as a bowl cut. The front of the head gets the same
-            # treatment as skin_fade_crop: stop above the hairline, and only drop lower towards the
-            # sides/back.
             frontness = max(0.0, min(1.0, (eye_y + 0.055 - co.y) / 0.075))
             front_z_min = hairline_z + face_h * 0.020 + 0.006 * max(0.0, (abs(co.x) - 0.042) / 0.03)
             side_z_min = brow_z + face_h * 0.03 - back_t * (face_h * 0.24)
             eff_z_min = front_z_min if co.y < head_c.y - 0.015 else side_z_min
-            # Also fade the cap out laterally at brow height so it never covers an eyebrow.
             if co.z < eff_z_min or co.y < eye_y + 0.004:
                 return 0.0
             return min(1.0, (co.z - eff_z_min) / 0.026)
 
-    # 1. Extract smooth scalp surface
+    # 1. Extract smooth scalp surface (same as before - the card planting base)
     bm = bmesh.new()
     vmap = {}
     cap_polys = [p for p in me_body.polygons if scalp_weight(p.center) > 0.0]
@@ -131,7 +127,7 @@ def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
     ob_tmp = bpy.data.objects.new(obj_name + "_Tmp", me_tmp)
     bpy.context.scene.collection.objects.link(ob_tmp)
 
-    # Subdivide 1 level for smooth, sculpted organic hair locks & zero polygonal stair-stepping!
+    # Subdivide 1 level for smooth card planting base
     sub = ob_tmp.modifiers.new("Subsurf", "SUBSURF")
     sub.levels = 1
     sub.render_levels = 1
@@ -140,75 +136,112 @@ def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
     bpy.context.view_layer.objects.active = ob_tmp
     bpy.ops.object.modifier_apply(modifier=sub.name)
 
-    # 2. Sculpt realistic short-crop silhouette + directional textured hair locks directly into vertices!
+    # 2. Plant hair cards on the scalp surface instead of extruding a solid volume!
     bm = bmesh.new()
     bm.from_mesh(ob_tmp.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.normal_update()
     bm.verts.ensure_lookup_table()
 
-    # Compute smooth boundary ring distance (0 at boundary -> smoothly tucked to 0.0mm flush inside fade!)
-    b_set = {v.index for v in bm.verts if v.is_boundary}
-    r1_set = {v.index for v in bm.verts if v.index not in b_set and any(e.other_vert(v).index in b_set for e in v.link_edges)}
-    r2_set = {v.index for v in bm.verts if v.index not in b_set and v.index not in r1_set and any(e.other_vert(v).index in r1_set for e in v.link_edges)}
+    uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    max_thick = {"skin_fade_crop": 0.0115, "short_combed": 0.016, "buzz_cut": 0.004, "medium_crop": 0.020}.get(style, 0.0115)
+    # Hair-card count: enough for a believable short crop without blowing the tri budget.
+    # Each card = 2 quads = 4 tris. ~900 cards -> ~3.6k tris for hair geometry.
+    target_cards = {"skin_fade_crop": 900, "short_combed": 1100, "buzz_cut": 400,
+                    "medium_crop": 1000}.get(style, 900)
 
-    for v in bm.verts:
+    # Collect candidate scalp vertices weighted by scalp_weight (denser where hair is fuller)
+    scalp_verts = [v for v in bm.verts if scalp_weight(v.co) > 0.05]
+    if not scalp_verts:
+        # Fallback: use all boundary-adjacent verts
+        scalp_verts = [v for v in bm.verts if v.is_boundary]
+
+    # Hair flow direction per vertex: swept backward (+Y) from the hairline, fanning out
+    # toward the sides/back. On the front (hairline area) strands fall forward/down (fringe).
+    def hair_flow(co, n):
+        # Base flow: swept back along +Y, slightly up
+        f = Vector((0.0, 0.85, 0.35)).normalized()
+        # Front of head: strands fall forward toward face (-Y) and down (-Z)
+        frontness = max(0.0, min(1.0, (eye_y + 0.055 - co.y) / 0.075))
+        if frontness > 0.2:
+            f = Vector((0.0, -0.6, -0.4)).normalized() * frontness + f * (1.0 - frontness)
+        # Remove normal component so card lies flat on scalp
+        f = f - n * f.dot(n)
+        if f.length < 1e-6:
+            f = Vector((0.0, 1.0, 0.0))
+        f.normalize()
+        return f
+
+    cards_planted = 0
+    # Deterministic pseudo-shuffle of scalp verts for even card distribution
+    indices = list(range(len(scalp_verts)))
+    rng.shuffle(indices)
+    step = max(1, len(indices) // target_cards)
+
+    for ii in indices[:target_cards]:
+        v = scalp_verts[ii]
         co = v.co
         n = v.normal
-        # Smooth boundary taper: boundary sits -0.5mm tucked cleanly inside scalp fade -> ZERO hard rim!
-        if v.index in b_set:
-            t_edge = -0.0005
-        elif v.index in r1_set:
-            t_edge = 0.0016
-        elif v.index in r2_set:
-            t_edge = 0.0050
+        w = scalp_weight(co)
+        # Card thickness tapers toward boundary
+        if v.is_boundary:
+            card_len = 0.010
+            card_wid = 0.0035
+            tuck = -0.0005
         else:
-            w = scalp_weight(co)
-            front_boost = 1.0 + 0.28 * max(0.0, (head_c.y + 0.02 - co.y) / 0.11) * max(0.0, 1.0 - abs(co.x) / 0.075)
-            # Directional lock ridges, faded out near the vertex so the mesh stays smooth and
-            # the crown does not turn into a corduroy of hard sin() stripes.
-            lock_u = co.x * 95.0 + co.y * 26.0
-            lock_v = co.y * 46.0 - co.x * 15.0
-            lock_wave = (
-                0.00075 * math.sin(lock_u + 1.4 * math.sin(lock_v * 0.6))
-                + 0.00040 * math.cos(lock_u * 2.1 - lock_v * 0.9)
-            ) * (1.0 - 0.55 * min(1.0, abs(co.x) / 0.085))
-            t_edge = max_thick * (0.45 + 0.55 * w) * front_boost + lock_wave
-        v.co = co + n * t_edge
+            card_len = 0.014 + 0.006 * w
+            card_wid = 0.0045 + 0.003 * w
+            tuck = 0.0
 
-    # Assign clean continuous directional hair UVs mapped into the textured opaque hair-strand band (V=0.02..0.21)
-    # with boundary vertices softly feathered at V=0.20..0.22!
-    uv_layer = bm.loops.layers.uv.new("UVMap")
-    for f in bm.faces:
-        f.smooth = True
-        for loop in f.loops:
-            co = loop.vert.co
+        flow = hair_flow(co, n)
+        side = n.cross(flow).normalized()
+        origin = co + n * tuck
+
+        # Two-segment tapered card (like _add_fringe_wisp but full-width)
+        rings = []
+        for s in range(3):
+            t = s / 2.0
+            lift = 0.0003 * math.sin(math.pi * t)
+            wh = 0.5 * card_wid * (1.0 - 0.5 * t)
+            c = origin + flow * (card_len * t) + n * lift * 0.5
+            rings.append((bm.verts.new(c - side * wh), bm.verts.new(c + side * wh), t))
+        for s in range(2):
+            vl0, vr0, t0 = rings[s]
+            vl1, vr1, t1 = rings[s + 1]
+            face = bm.faces.new((vl0, vr0, vr1, vl1))
+            face.smooth = True
+            # UVs: map card into hair-strand texture band (V=0.02..0.21)
             u = 0.04 + 0.92 * max(0.0, min(1.0, (co.x + 0.09) / 0.18))
             v_uv = 0.02 + 0.19 * max(0.0, min(1.0, (co.y - eye_y) / 0.21))
-            loop[uv_layer].uv = (u, v_uv)
+            du = 0.02
+            dv = 0.06
+            tv0 = v_uv
+            tv1 = v_uv + dv
+            for loop, uv in zip(face.loops, [(u, tv0), (u + du, tv0), (u + du, tv1), (u, tv1)]):
+                loop[uv_layer].uv = uv
+        cards_planted += 1
 
-    # 3. Add ~120 fine, closely-hugging textured fringe hair wisps along top crown & front hairline!
-    #    (Gives delicate wispy strands breaking up the front & top silhouette with zero floating pancakes!)
-    if style != "buzz_cut":
+    # 3. Add fine fringe wisps along front hairline & crown (delicate strand detail)
+    if style != "buzz_cut" and cards_planted > 0:
         bm.faces.ensure_lookup_table()
-        top_faces = [f for f in bm.faces if f.calc_center_median().z > brow_z + face_h * 0.22 and f.calc_center_median().y < head_c.y + 0.045]
-        if top_faces:
-            areas = [max(f.calc_area(), 1e-7) for f in top_faces]
-            for f in rng.choices(top_faces, weights=areas, k=115):
+        # Use scalp face centers as wisp origins
+        scalp_faces = [f for f in bm.faces
+                       if f.calc_center_median().z > brow_z + face_h * 0.18
+                       and f.calc_center_median().y < head_c.y + 0.05]
+        if scalp_faces:
+            areas = [max(f.calc_area(), 1e-7) for f in scalp_faces]
+            for f in rng.choices(scalp_faces, weights=areas, k=min(80, len(scalp_faces))):
                 c = f.calc_center_median()
                 n = f.normal.normalized()
-                # Sweeps tightly forward-left along sculpted crop contour
-                flow = Vector((0.25 + rng.uniform(-0.18, 0.18), -0.94, 0.04 + rng.uniform(-0.08, 0.10)))
+                flow = Vector((0.25 + rng.uniform(-0.18, 0.18), -0.90, 0.06 + rng.uniform(-0.08, 0.10)))
                 tile_col = rng.randint(0, 3)
                 uv_tile = (tile_col * 0.25 + 0.01, 0.24, (tile_col + 1) * 0.25 - 0.01, 0.99)
                 _add_fringe_wisp(
                     bm, uv_layer,
                     c - n * 0.001, n, flow,
-                    length=rng.uniform(0.015, 0.025),
-                    width=rng.uniform(0.008, 0.013),
-                    arch=rng.uniform(0.0012, 0.0030),
+                    length=rng.uniform(0.012, 0.022),
+                    width=rng.uniform(0.007, 0.012),
+                    arch=rng.uniform(0.0010, 0.0025),
                     uv_tile=uv_tile,
                 )
 
@@ -226,6 +259,7 @@ def build_hair(body_ob, arm, lm, obj_name, style="skin_fade_crop", seed=42):
     bpy.context.scene.collection.objects.link(ob)
     ob["uw_allow_uv_overlap"] = True
     ob.vertex_groups.new(name="Head").add([v.index for v in me.vertices], 1.0, "REPLACE")
+    print(f"[HAIR] {cards_planted} hair cards planted on scalp ({obj_name})")
     return ob
 
 

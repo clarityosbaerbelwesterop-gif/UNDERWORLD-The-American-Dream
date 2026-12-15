@@ -16,6 +16,11 @@ from underworld_pipeline.characters import procedural_assets as PROC
 
 
 def load_image_np(path, size=None, non_color=False):
+    """Load image as scene-linear float pixels.
+    
+    If non_color=True, image is loaded as Non-Color (already linear).
+    If non_color=False, image is loaded as sRGB and converted to linear.
+    """
     img = bpy.data.images.load(path, check_existing=False)
     if non_color:
         img.colorspace_settings.name = "Non-Color"
@@ -24,6 +29,14 @@ def load_image_np(path, size=None, non_color=False):
     w, h = img.size[0], img.size[1]
     arr = np.array(img.pixels[:], dtype=np.float32).reshape((h, w, 4))
     bpy.data.images.remove(img)
+    # Convert from sRGB to linear if loaded as color (non_color=False)
+    if not non_color:
+        # sRGB to linear conversion (inverse of standard sRGB EOTF)
+        arr = np.where(
+            arr <= 0.04045,
+            arr / 12.92,
+            np.power((np.maximum(arr, 0.0) + 0.055) / 1.055, 2.4),
+        ).astype(np.float32)
     return arr
 
 

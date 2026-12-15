@@ -362,7 +362,7 @@ echo "== [9] prop generator (P2, T-PROP-01): build -> release gate, without netw
 # Synthetic 16 px texture cache for every library set, so CI needs no Poly Haven download.
 "$PIL_PY" - "$REPO/Tools/underworld_pipeline/props/kit.py" "$T/propcache/textures" <<'PYEOF'
 import re, sys, os
-ids = sorted(set(re.findall(r'\(\s*"([a-z0-9_]+)",\s*\(', open(sys.argv[1]).read())))
+ids = sorted(set(re.findall(r'\(\s*"([a-z0-9_]+)",\s*(?:\(|FACADE_ALBEDO_TARGETS)', open(sys.argv[1]).read())))  # GLUA-27: facade tints are now FACADE_ALBEDO_TARGETS[...] lookups, not tuples
 from PIL import Image
 for i in ids:
     d = os.path.join(sys.argv[2], i); os.makedirs(d, exist_ok=True)

@@ -66,12 +66,24 @@
     "mode": "authored",
     "generated": [],
     "existing": [
-      "UCX_SM_LA_Bldg_LiquorStore_00-convcolonly"
+      "UCX_SM_LA_Bldg_LiquorStore_00-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_01-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_02-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_03-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_04-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_05-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_06-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_07-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_08-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_09-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_10-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_11-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_12-convcolonly"
     ],
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Concrete",
+    "M_Prop_ConcreteWall",
     "M_Prop_LA_Bldg_LiquorStore_Labels",
     "M_Prop_MetalDark",
     "M_Prop_PaintRed",
@@ -82,34 +94,34 @@
   ],
   "textures": [
     {
-      "image": "T_Prop_Concrete_D",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_d84_uilj/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_ORM",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_l4i0boj1/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_N",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v4i_c67l/T_Prop_Concrete_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_LA_Bldg_LiquorStore_Labels_D",
@@ -119,7 +131,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vb127ws3/T_Prop_LA_Bldg_LiquorStore_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -129,7 +141,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_dsm0j55s/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -139,7 +151,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_4ig4trxa/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -149,7 +161,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9wklg8vj/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_D",
@@ -159,7 +171,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_grsn7fsk/T_Prop_PaintRed_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_ORM",
@@ -169,7 +181,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_p76kfyhw/T_Prop_PaintRed_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_N",
@@ -179,7 +191,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vcjsr4sg/T_Prop_PaintRed_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_D",
@@ -189,7 +201,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6a3d73qo/T_Prop_PaintWhite_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_ORM",
@@ -199,7 +211,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_is8b981t/T_Prop_PaintWhite_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_N",
@@ -209,7 +221,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_426bl5sv/T_Prop_PaintWhite_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -219,7 +231,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_awawpvk5/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -229,7 +241,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_s9kzzrtl/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -239,7 +251,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3yjnhfp0/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoPeach_D",
@@ -249,7 +261,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r7hy80i7/T_Prop_StuccoPeach_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoPeach_ORM",
@@ -259,7 +271,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2k3u8xba/T_Prop_StuccoPeach_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoPeach_N",
@@ -269,7 +281,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_erbhj1c0/T_Prop_StuccoPeach_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -279,7 +291,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9pvcyz9e/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -289,7 +301,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_klq0f_4a/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -299,7 +311,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qj8vngdp/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -322,7 +334,19 @@
     "SM_LA_Bldg_LiquorStore_Mesh_LOD2",
     "SM_LA_Bldg_LiquorStore_Mesh",
     "UCX_SM_LA_Bldg_LiquorStore_00-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_01-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_02-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_03-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_04-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_05-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_06-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_07-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_08-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_09-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_10-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_11-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_12-convcolonly",
     "SM_LA_Bldg_LiquorStore"
   ],
-  "glb_bytes": 1813504
+  "glb_bytes": 1748036
 }

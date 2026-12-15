@@ -517,7 +517,11 @@ def liquor_store(Pb):
     flat_roof(Pb, w, d, h, parapet=0.7, wall_mat="stucco_peach", cap="paint_white")
     Pb.box((0, -d / 2 + 0.11, h + 1.3), (5.0, 0.22, 1.2), "stucco_peach")                         # stepped parapet
     rooftop_unit(Pb, 2.5, 2.5, h)
-    Pb.col_box((0, 0, h / 2 + 0.35), (w, d, h + 0.7))
+    # solid walls only, skipping the storefront glazing; the door is opaque and collided.
+    _bldg_wall_cols(Pb, "front", w, d, h, 4.6, 1, ops)
+    _bldg_wall_cols(Pb, "right", w, d, h, 4.6, 1, [(1.0, 4.0, 0.6, 2.6, "store")])
+    _bldg_wall_cols(Pb, "back", w, d, h, 4.6, 1, [(w - 2.0, w - 1.0, 0.05, 2.2, "door")])
+    _bldg_wall_cols(Pb, "left", w, d, h, 4.6, 1, [])
 
 
 BUILDINGS = {

@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Awning/SM_LA_Awning.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -63,11 +63,15 @@
     }
   ],
   "collision": {
-    "mode": "authored",
-    "generated": [],
-    "existing": [
-      "UCX_SM_LA_Awning-convcolonly"
+    "mode": "trimesh",
+    "generated": [
+      {
+        "name": "UCX_SM_LA_Awning_Mesh-colonly",
+        "vertices": 168,
+        "triangles": 308
+      }
     ],
+    "existing": [],
     "micro_lips": 0
   },
   "materials": [
@@ -83,7 +87,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mtn0bfeu/T_LA_AwningCanvas_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_AwningCanvas_ORM",
@@ -93,7 +97,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_aqs8k414/T_LA_AwningCanvas_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_AwningCanvas_N",
@@ -103,7 +107,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ca_276nf/T_LA_AwningCanvas_N.png"
+      "filepath": ""
     },
     {
       "image": "T_LA_AwningFrame_D",
@@ -113,7 +117,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_23qvjspm/T_LA_AwningFrame_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_AwningFrame_ORM",
@@ -123,7 +127,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nl1smj8d/T_LA_AwningFrame_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_AwningFrame_N",
@@ -133,7 +137,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nkfg68_r/T_LA_AwningFrame_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
@@ -160,8 +164,8 @@
     "SM_LA_Awning_Mesh_LOD1",
     "SM_LA_Awning_Mesh_LOD2",
     "SM_LA_Awning_Mesh",
-    "UCX_SM_LA_Awning-convcolonly",
+    "UCX_SM_LA_Awning_Mesh-colonly",
     "SM_LA_Awning"
   ],
-  "glb_bytes": 763696
+  "glb_bytes": 781816
 }

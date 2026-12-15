@@ -288,7 +288,7 @@ func test_flinch_world_axis_with_rotated_parent() -> void:
 	var original_chest_pose := _skeleton.get_bone_pose(chest_idx)
 	var rotated_chest_pose := original_chest_pose
 	rotated_chest_pose.basis = Basis(Quaternion(Vector3.BACK, deg_to_rad(60.0)))
-	_skeleton.set_bone_pose(chest_idx, rotated_chest_pose)
+	_ragdoll._modifier.set_target("Chest", rotated_chest_pose, 1.0)
 	await frames(1)
 	
 	var before_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
@@ -305,7 +305,8 @@ func test_flinch_world_axis_with_rotated_parent() -> void:
 	
 	var after_basis := _skeleton.global_transform.basis * _skeleton.get_bone_global_pose(head_idx).basis
 	var after_rotation := after_basis.get_rotation_quaternion()
-	var world_delta := before_rotation.inverse() * after_rotation
+	# A world-space pre-rotation satisfies after = world_delta * before.
+	var world_delta := after_rotation * before_rotation.inverse()
 	var expected_axis := Vector3.UP.cross(info.direction).normalized()
 	var expected_angle := _ragdoll.flinch_impulse_head * 0.02
 	
@@ -317,6 +318,7 @@ func test_flinch_world_axis_with_rotated_parent() -> void:
 	
 	# Let the flinch blend out, then restore the fixture's neutral parent pose.
 	await seconds(0.5)
+	_ragdoll._modifier.clear_target("Chest")
 	_skeleton.set_bone_pose(chest_idx, original_chest_pose)
 
 func test_death_collapse() -> void:
@@ -567,6 +569,7 @@ func _run_all() -> void:
 	await test_flinch_head()
 	await test_flinch_body()
 	await test_flinch_limb()
+	await test_flinch_world_axis_with_rotated_parent()
 	await test_death_collapse()
 	await test_no_flinch_after_death()
 	await test_sabotage_mode()

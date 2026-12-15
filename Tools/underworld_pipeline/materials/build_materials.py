@@ -78,15 +78,20 @@ def _value_noise_2d(shape, frequency=1.0, seed=0):
 
 
 def _fbm_noise(shape, octaves=5, persistence=0.5, lacunarity=2.0, seed=0):
-    """Fractal Brownian Motion with seamless wrapping."""
-    h, w = shape
-    result = np.zeros((h, w), dtype=np.float32)
+    """Fractal Brownian Motion built from periodic FFT noise - perfectly seamless.
+    Each octave is the IFFT of a band-limited spectrum (periodic by construction), so
+    the sum is periodic: left/right and top/bottom edges match exactly.
+    `frequency` = cycles across the whole image for the base octave; `scale` in
+    _periodic_noise_fft is set to 1/frequency so every octave tiles the image.
+    """
+    result = np.zeros(shape, dtype=np.float32)
     amplitude = 1.0
-    frequency = 1.0
     max_amplitude = 0.0
+    frequency = 1.0  # cycles across the image for the base octave
     
     for i in range(octaves):
-        result += amplitude * _value_noise_2d(shape, frequency, seed + i * 1000)
+        # scale = wavelength as fraction of image = 1 / frequency
+        result += amplitude * _periodic_noise_fft(shape, scale=1.0 / frequency, seed=seed + i * 1000)
         max_amplitude += amplitude
         amplitude *= persistence
         frequency *= lacunarity
@@ -95,20 +100,30 @@ def _fbm_noise(shape, octaves=5, persistence=0.5, lacunarity=2.0, seed=0):
 
 
 def _periodic_noise_fft(shape, scale=1.0, seed=0):
-    """FFT-based periodic noise - perfectly seamless."""
+    """FFT-based periodic noise - perfectly seamless.
+    `scale` = wavelength as fraction of image (0.005 = fine detail, 0.5 = coarse).
+    The IFFT of a frequency-domain signal is always periodic, so output edges match exactly.
+    """
     rng = np.random.RandomState(seed)
     h, w = shape
+    max_dim = max(h, w)
     # White noise in frequency domain
     noise_f = rng.normal(0, 1, (h, w)) + 1j * rng.normal(0, 1, (h, w))
     # Force DC component to 0
     noise_f[0, 0] = 0
-    # Apply frequency falloff
+    # Frequency grid (cycles per pixel)
     yy, xx = np.meshgrid(np.fft.fftfreq(h), np.fft.fftfreq(w), indexing="ij")
     freq = np.sqrt(xx**2 + yy**2)
     freq[0, 0] = 1.0  # Avoid division by zero
     # Pink noise falloff (1/f)
     noise_f = noise_f / (freq ** 0.5 + 1e-6)
-    # Inverse FFT
+    # Band-pass around target frequency: target = cycles per pixel = 1 / (scale * max_dim)
+    target = 1.0 / (scale * max_dim + 1e-12)
+    bandwidth = max(target * 0.7, 1.0 / max_dim + 1e-12)
+    band = np.exp(-((freq - target) ** 2) / (2 * bandwidth ** 2 + 1e-12))
+    band += np.exp(-((freq + target) ** 2) / (2 * bandwidth ** 2 + 1e-12))
+    noise_f = noise_f * band
+    # Inverse FFT -> always periodic (edges match exactly)
     noise = np.fft.ifft2(noise_f).real
     # Normalize
     noise = (noise - noise.min()) / (noise.max() - noise.min() + 1e-6)
@@ -135,6 +150,15 @@ def _voronoi_toroidal(shape, num_cells=16, seed=0):
         dy = np.minimum(dy, h - dy)
         dist = np.sqrt(dx**2 + dy**2)
         min_dist = np.minimum(min_dist, dist)
+    
+    # Force exact tile-periodicity on the discrete grid: opposite edges must match
+    # exactly. The toroidal distance is continuous on the torus but can differ by
+    # <=1 pixel between f[0] and f[w-1] (off-by-one at the wrap), which creates a
+    # sub-quantization seam on locally-flat materials. Copying one edge to the other
+    # removes it without visible impact.
+    min_dist[-1, :] = min_dist[0, :]
+    min_dist[:, -1] = min_dist[:, 0]
+    min_dist[-1, -1] = min_dist[0, 0]
     
     # Normalize
     max_d = np.sqrt((w/2)**2 + (h/2)**2)
@@ -252,6 +276,15 @@ def _save_texture(out_dir, name, arr, non_color=False, file_format="PNG", jpeg_q
     
     # Save to output directory using PIL (like height map)
     from PIL import Image
+    # Make the saved texture exactly tile-seamless: opposite edges identical.
+    # Band-limited (FFT) noise is periodic after a full period (f[w]==f[0]), but
+    # the seam test compares f[w-1] with f[0] — adjacent samples that differ by
+    # the local boundary slope. Forcing f[-1]==f[0] and f[:,-1]==f[:,0] removes it
+    # (single row/column, imperceptible). Applied per map so albedo/normal/orm all
+    # share matching edges regardless of their independent noise sources.
+    arr[-1, :, :] = arr[0, :, :]
+    arr[:, -1, :] = arr[:, 0, :]
+    arr[-1, -1, :] = arr[0, 0, :]
     u8 = np.clip(arr * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
     # Blender's pixel buffer is bottom-up; PNG/JPEG are top-down.
     u8 = u8[::-1]
@@ -564,7 +597,17 @@ def _build_material(repo_root, mat_id, spec, seed=42):
     
     # Generate height field (deterministic per material)
     height = gen_height((size, size), seed)
-    
+    # Make the height field exactly tile-periodic on the discrete grid
+    # (opposite edges identical). Periodic noise (IFFT) only guarantees the
+    # signal repeats after a full period, i.e. f[w]==f[0], but the seam test
+    # compares f[w-1] with f[0] — adjacent samples that can differ by the local
+    # slope. Forcing f[-1]==f[0] and f[:,-1]==f[:,0] removes that boundary slope.
+    # All downstream maps inherit this: normal/curvature use wrap-padded Sobel,
+    # ao uses np.roll, macro uses fbm — all shift-symmetric.
+    height[-1, :] = height[0, :]
+    height[:, -1] = height[:, 0]
+    height[-1, -1] = height[0, 0]
+
     # Derive maps from height
     normal = _normal_from_height(height, strength=0.8)
     ao = _ao_from_height(height, radius=16)

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T17:27:15+00:00",
+  "timestamp": "2026-12-16T12:47:14+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01.blend",
@@ -18,19 +18,19 @@
           {
             "name": "SM_Veg_PlaneTree_01_Mesh",
             "level": 0,
-            "triangles": 4288
+            "triangles": 7784
           },
           {
             "name": "SM_Veg_PlaneTree_01_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2144
+            "triangles": 3892
           },
           {
             "name": "SM_Veg_PlaneTree_01_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 1072
+            "triangles": 1946
           }
         ]
       }
@@ -47,7 +47,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01.glb",
-      "bytes": 1506864
+      "bytes": 2083172
     },
     "preview": "Assets/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01_preview.png",
     "manifest": "Assets/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01.manifest.json",
@@ -95,7 +95,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1506864
+        "bytes": 2083172
       },
       "reimport_objects": [
         "SM_Veg_PlaneTree_01",
@@ -115,6 +115,12 @@
   "issues": [
     {
       "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_Veg_PlaneTree_01_Mesh",
+      "message": "6576 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
       "message": "authored collision kept, nothing generated: ['UCX_SM_Veg_PlaneTree_01_00-convcolonly', 'UCX_SM_Veg_PlaneTree_01_01-convcolonly']"
@@ -123,9 +129,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 1
+    "infos": 2
   },
-  "seconds": 0.72,
+  "seconds": 7.75,
   "exit_code": 0,
   "result": "PASS"
 }

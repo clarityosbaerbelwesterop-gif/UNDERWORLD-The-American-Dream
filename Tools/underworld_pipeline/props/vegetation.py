@@ -1,10 +1,10 @@
-"""Vegetation set (T-VEG-01): geometry foliage for terrain distances (no alpha cards yet).
+"""Vegetation set (T-VEG-01): geometry foliage for terrain distances and masked street-tree sprays.
 
   SM_Veg_ChaparralBush_01  - low Californian scrub: 7 overlapping squashed leaf blobs on a dark base
   SM_Veg_ChaparralBush_02  - taller, sparser variant
   SM_Veg_OakTree_01        - coast live oak: leaning trunk, 3 limbs, broad crown of 9 leaf blobs
   SM_Veg_PlaneTree_01      - London plane (T-VEG-02), the Brooklyn kerb tree: straight trunk with
-                             camouflage bark, canopy from ~4.7 m, a high dome of 27 leaf masses that
+                             exfoliating bark, branching sprays of five-lobed leaves, a high crown that
                              leans over the road and is cut back 2.9 m behind the trunk (facades
                              stand 3 m behind the pits); front (-Y) = toward the road
                              (GPU report item 9: NY had Californian oaks)
@@ -13,12 +13,9 @@ Scattered over terrain tiles at runtime by TerrainTile.scatter() (MultiMesh).
 Materials of this set that are not in kit.MATERIALS (L9's table) are registered here.
 """
 import math
-import os
 import random
 
-import numpy as np
-
-from . import kit
+from . import kit, plane_materials
 
 
 def _blobs(P, rng, n, spread, z0, r0, mat, squash=0.75, rand=0.25):
@@ -60,135 +57,151 @@ def oak_tree(P):
 
 
 # ---------------------------------------------------------------- T-VEG-02 London plane
-def _cache_dir():
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-    return os.environ.get("UWP_CACHE") or os.path.join(root, ".cache", "uwp_sources")
-
-
-def _lowpass(a, wavelength_px):
-    """Periodic Gaussian low-pass (FFT): the result tiles exactly like its input."""
-    f = np.fft.fftfreq(a.shape[0]).astype(np.float32)
-    k2 = f[:, None] ** 2 + f[None, :] ** 2
-    return np.real(np.fft.ifft2(np.fft.fft2(a) * np.exp(-k2 * (wavelength_px ** 2) * 2.0))).astype(np.float32)
-
-
-def _smoothstep(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
-
-
-def _gen_plane_bark(s):
-    """London plane camouflage bark: the CC0 'bark_platanus' scan keeps its small flakes and cracks,
-    its colour is replaced by tileable plates of brown-grey old bark, grey, olive and cream."""
-    maps = kit.find_maps(_cache_dir(), "bark_platanus")
-    if not maps:
-        raise SystemExit("[VEG] texture set bark_platanus missing: "
-                         "python3 Tools/underworld_pipeline/fetch_sources.py --groups vegetation")
-    diff = kit._load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3]
-    rough = kit._load(maps.get("rough"), s, True, (0.8,))[:, :, 0]
-    nrm = kit._load(maps.get("nor"), s, True, (0.5, 0.5, 1.0))[:, :, :3].copy()
-    lum = diff.mean(axis=2)
-    detail = np.clip(lum / (_lowpass(lum, s / 24.0) + 1e-3), 0.6, 1.45)[:, :, None]
-    rng = np.random.default_rng(4104)
-    plates = _lowpass(rng.standard_normal((s, s)).astype(np.float32), s / 10.0)   # ~15 cm plates
-    plates = (plates - plates.mean()) / (plates.std() + 1e-6)
-    hue = _lowpass(rng.standard_normal((s, s)).astype(np.float32), s / 6.0)
-    hue = (hue - hue.mean()) / (hue.std() + 1e-6)
-    # sRGB-encoded, like the scans. First in-engine look (NY overcast, T-LOOK-04 haze) read as birch:
-    # grey 0.58 / cream 0.80 came out near white with dark dots, so the plates sit one step darker,
-    # closer together, and the cream patches are fewer.
-    old = np.array([0.34, 0.31, 0.26], np.float32)
-    grey = np.array([0.48, 0.48, 0.42], np.float32)
-    olive = np.array([0.46, 0.46, 0.31], np.float32)
-    cream = np.array([0.70, 0.66, 0.50], np.float32)
-    mid = grey + (olive - grey) * _smoothstep(-0.4, 0.4, hue)[:, :, None]
-    fresh = _smoothstep(0.65, 0.85, plates)[:, :, None]          # crisp plate edges
-    aged = _smoothstep(-0.25, -0.05, plates)[:, :, None]
-    col = old + (mid - old) * aged
-    col = col + (cream - col) * fresh
-    d = np.clip(col * detail, 0.0, 1.0)
-    r = np.clip(rough - 0.06 * fresh[:, :, 0], 0.3, 0.95)
-    # plates stand a little proud of the old bark: add their edges to the scan's normal map
-    h = (aged + fresh)[:, :, 0] * 0.5
-    nrm[:, :, 0] = np.clip(nrm[:, :, 0] - (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 0.9, 0.0, 1.0)
-    nrm[:, :, 1] = np.clip(nrm[:, :, 1] + (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 0.9, 0.0, 1.0)
-    return d, r, nrm
-
-
-kit.GENERATED.setdefault("plane_bark", _gen_plane_bark)
-# name: (texture source, tint, tile metres, metallic, roughness bias, normal strength) - see kit.MATERIALS
+kit.GENERATED.setdefault("plane_bark", plane_materials.bark)
+kit.GENERATED.setdefault("plane_leaves", plane_materials.leaves)
+# Both recipes generate complete sRGB colors and data maps at 1.5 m per repeat.
 kit.MATERIALS.setdefault("bark_plane", ("gen:plane_bark", (1.0, 1.0, 1.0), 1.5, 0.0, 0.0, 1.0))
-# forest_leaves_02 is a brown leaf-litter scan: the tint turns it green. (0.48, 0.66, 0.30) gave a
-# linear albedo of 0.07 with almost no blue, which the closed leaf masses shade to near black under
-# the NY sky; this gives ~0.12, a mid summer green like a plane's crown.
-kit.MATERIALS.setdefault("plane_leaves", ("forest_leaves_02", (0.54, 0.90, 0.62), 1.5, 0.0, 0.08, 1.0))
+kit.MATERIALS.setdefault("plane_leaves", ("gen:plane_leaves", (1.0, 1.0, 1.0), 1.5, 0.0, 0.0, 1.0))
+
+
+def _plane_leaf_material(P):
+    """Use a PNG with a hard glTF MASK for the sprays. Kit RGB tiles normally use JPEG."""
+    import numpy as np
+
+    color, rough, normal, mask = plane_materials.leaves(kit.TEX_SIZE, with_mask=True)
+    pack = kit.PBR.pack_np_image
+    name = "Prop_PlaneLeaves"
+    orm = np.stack((np.ones_like(rough), rough, np.zeros_like(rough)), axis=2)
+    mat = kit.PBR.make_pbr_material(
+        "M_" + name,
+        pack(f"T_{name}_D", np.dstack((color, mask))),
+        pack(f"T_{name}_N", normal, True, "JPEG", 92),
+        pack(f"T_{name}_ORM", orm, True, "JPEG", 88))
+    mat.use_backface_culling = False
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    diffuse = bsdf.inputs["Base Color"].links[0].from_node
+    clip = nt.nodes.new("ShaderNodeMath")
+    clip.operation = "GREATER_THAN"
+    clip.inputs[1].default_value = 0.4
+    nt.links.new(diffuse.outputs["Alpha"], clip.inputs[0])
+    nt.links.new(clip.outputs[0], bsdf.inputs["Alpha"])
+    P.mat_index["plane_leaves"] = len(P.mats)
+    P.mats.append(mat)
+
+
+def _plane_limb(P, points, radii, sides):
+    """Scale each transported ring around its knot, from the collar to the shoot tip."""
+    mark = P.mark()
+    P.tube(points, 1, "bark_plane", segs=sides)
+    verts = [v for v in P.bm.verts if v not in mark]
+    for i, (p, r) in enumerate(zip(points, radii)):
+        for vertex in verts[i * sides:(i + 1) * sides]:
+            vertex.co = p + (vertex.co - p) * r
+
+
+def _plane_spray(P, rng, origin):
+    """A loose whorl of curved, double-sided sprays, each narrowing at both ends."""
+    vec = kit.Vector
+    angle = rng.uniform(0, math.tau)
+    faces = []
+    for i in range(6):
+        angle += rng.uniform(2.1, 2.7)
+        outward = vec((math.cos(angle), math.sin(angle), rng.uniform(-0.65, 1.5))).normalized()
+        across = vec((-math.sin(angle), math.cos(angle), rng.uniform(-1.4, 1.4))).normalized()
+        length = rng.uniform(0.78, 1.43)
+        spread = rng.uniform(0.28, 0.54)
+        droop = rng.uniform(0.08, 0.42)
+        for t, width in ((0, 0.16), (0.32, 0.86), (0.73, 1), (1, 0.37)):
+            center = origin + outward * (length * t) - vec((0, 0, droop * t * t))
+            edge = [P.bm.verts.new(center + across * (k * spread * width * rng.uniform(0.7, 1.15)))
+                    for k in (-1, 1)]
+            if t:
+                faces.append(P.bm.faces.new((prev[0], edge[0], edge[1], prev[1])))
+            prev = edge
+    P._tag(faces, "plane_leaves", smooth=True)
 
 
 def plane_tree(P):
-    """London plane as a Brooklyn kerb tree, ~11.4 m tall, canopy from ~4.7 m.
-
-    Built for the street: the pit sits 1 m behind the kerb and the facades 3 m behind the pit
-    (all 801 NY buildings stand 9 m from the road centre), so the crown leans over the road
-    (Blender -Y = Godot +Z = the front; place it turned to the road like the streetlights) and is
-    cut back on the facade side: nothing reaches further than BACK_LIMIT behind the trunk.
-    """
-    # m behind the trunk axis (+Y), scale 1. test_street_tree: at the REQ placement (scale 0.9, turned
-    # +-0.17 rad) every LOD stays >= 0.1 m off the facades 3.0 m behind the pits (3.1 left 3 mm: the
-    # decimated LODs reach 6 cm further than LOD0)
-    BACK_LIMIT = 2.9
+    """London plane for a Brooklyn kerb pit, leaning over the road (-Y) away from the facade."""
+    vec = kit.Vector
     rng = random.Random(4104)
-    lean = math.radians(3.0)                                                         # toward the light
-    P.cyl((0, 0, 0.25), 0.44, 0.5, "bark_plane", segs=14, radius2=0.31)          # root flare
-    P.cyl((0.03, -0.05, 1.95), 0.31, 2.9, "bark_plane", segs=14, radius2=0.23,
-          rot=(-lean, math.radians(-0.8), 0))                                       # clear bole
-    fork = (0.06, -0.18, 3.4)
-    limbs = [(-90.0 - 38.0, 4.3, 40.0), (-90.0 + 34.0, 4.4, 44.0), (-90.0, 3.6, 30.0),   # over the road
-             (8.0, 3.7, 40.0), (180.0 - 6.0, 3.6, 38.0), (90.0, 2.2, 22.0)]                # along / back
-    for deg, length, tilt_deg in limbs:
-        a = math.radians(deg + rng.uniform(-8.0, 8.0))
-        tilt = math.radians(tilt_deg + rng.uniform(-4.0, 4.0))
-        dx, dy, dz = math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)
-        mid = (fork[0] + dx * length * 0.5, fork[1] + dy * length * 0.5, fork[2] + dz * length * 0.5 + 0.15)
-        tip = (fork[0] + dx * length, fork[1] + dy * length, fork[2] + dz * length)
-        P.tube([fork, mid], 0.15 if length > 3.0 else 0.11, "bark_plane", segs=9)
-        P.tube([mid, tip], 0.10 if length > 3.0 else 0.07, "bark_plane", segs=8)
-        if length > 3.0:
-            for side in (-1.0, 1.0):                                                 # secondary branches
-                b = a + side * rng.uniform(0.5, 0.8)
-                bl = rng.uniform(1.5, 2.1)
-                end = (mid[0] + math.cos(b) * bl * 0.7, mid[1] + math.sin(b) * bl * 0.7, mid[2] + bl * 0.7)
-                if end[1] < BACK_LIMIT - 0.5:
-                    P.tube([mid, end], 0.06, "bark_plane", segs=6)
+    # Continuous flared bole, with offsets at each fork. Keep the pavement edge clear.
+    trunk = list(map(vec, [(0, 0, 0), (0, 0, 0.26), (0.03, -0.02, 0.65),
+                           (0.05, -0.06, 1.7), (0.03, -0.1, 2.75), (0.1, -0.17, 3.32),
+                           (-0.08, -0.26, 3.96), (0.12, -0.36, 4.65), (0.05, -0.48, 5.3)]))
+    _plane_limb(P, trunk, (0.48, 0.4, 0.36, 0.335, 0.32, 0.34, 0.28, 0.23, 0.17), 16)
+    # Stagger the low spreading limbs and the taller central leaders. Branch origins are
+    # actual trunk knots. Each pair of lateral shoots takes a different path to the light.
+    leaders = [
+        (5, (-1.56, -0.5, 5.18), (-2.85, -0.46, 6.63)),
+        (5, (1.17, -1.02, 5.04), (2.54, -2.57, 6.92)),
+        (6, (-0.83, -1.86, 5.48), (-1.35, -3.84, 7.24)),
+        (6, (1.32, 0.33, 5.66), (2.76, 0.84, 7.39)),
+        (7, (-0.88, 0.65, 6.12), (-1.67, 1.05, 8.13)),
+        (7, (0.8, -1.27, 6.61), (1.34, -2.06, 8.88)),
+        (8, (-0.29, -0.65, 7.18), (-0.67, -0.97, 9.18)),
+    ]
+    def offset(a, r, h):
+        return vec((math.cos(a) * r, math.sin(a) * r, h))
 
-    def mass(c, r, scale, segs=12, rings=7):
-        """A leaf mass, pulled in from the facade side so it ends BACK_LIMIT behind the trunk."""
-        y = min(c[1], BACK_LIMIT - r * scale[1])
-        P.sphere((c[0], y, c[2]), r, "plane_leaves", segs=segs, rings=rings, scale=scale)
+    tips = []
+    for root, elbow, top in leaders:
+        start, bend, end = trunk[root], vec(elbow), vec(top)
+        direction = math.atan2(end.y - start.y, end.x - start.x)
+        limb = [start, start.lerp(bend, 0.5) + offset(direction + 1.1, 0.18, 0.22),
+                bend, bend.lerp(end, 0.5) + offset(direction - 1.5, 0.23, -0.13), end]
+        _plane_limb(P, limb, (0.195, 0.15, 0.116, 0.082, 0.045), 8)
+        tips.append(end)
+        for j, k in enumerate((2, 2, 3, 4)):
+            a = direction + (-1 if j % 2 else 1) * rng.uniform(0.53, 1.48)
+            source = limb[k]
+            shoot = source + offset(a, rng.uniform(0.87, 1.66), rng.uniform(0.77, 1.59))
+            middle = source.lerp(shoot, 0.54) + offset(a - 1.3, 0.17, rng.uniform(-0.32, 0.23))
+            _plane_limb(P, [source, middle, shoot], (0.076, 0.048, 0.022), 5)
+            tips.append(shoot)
+            for side, base in ((-1, middle), (1, middle), (1, shoot)):
+                b = a + side * rng.uniform(0.75, 1.92)
+                twig = base + offset(b, rng.uniform(0.43, 0.93), rng.uniform(0.14, 0.89))
+                _plane_limb(P, [base, twig], (0.028, 0.009), 4)
+                tips.append(twig)
 
-    # crown: lumpy high dome over the road - masses on the shell of an offset ellipsoid (golden-angle
-    # spiral, open underside), then the outline broken up, then filled from below
-    cx, cy, cz = 0.0, -1.3, 7.5
-    rx, ry, rz = 3.7, 3.9, 3.2
-    n = 17
-    for i in range(n):
-        u = (i + 0.5) / n
-        z = 1.0 - 1.7 * u
-        r = math.sqrt(max(0.0, 1.0 - z * z))
-        phi = i * 2.39996 + rng.uniform(-0.2, 0.2)
-        k = rng.uniform(0.74, 0.92)
-        mass((cx + math.cos(phi) * r * rx * k, cy + math.sin(phi) * r * ry * k, cz + z * rz * k),
-             rng.uniform(1.15, 1.7),
-             (1.0 + rng.uniform(-0.1, 0.1), 1.0 + rng.uniform(-0.12, 0.12), rng.uniform(0.7, 0.9)))
-    for i in range(6):
-        phi = i * math.tau / 6 + rng.uniform(-0.4, 0.4)
-        rr = rng.uniform(0.95, 1.08)
-        mass((cx + math.cos(phi) * rx * rr, cy + math.sin(phi) * ry * rr, cz + rng.uniform(-1.1, 1.5)),
-             rng.uniform(0.75, 1.05), (1.0, 1.0, 0.8), segs=10, rings=6)
-    for i in range(4):
-        a = i * math.tau / 4 + 0.8
-        mass((cx + math.cos(a) * 1.5, cy + math.sin(a) * 1.5, cz - 0.7), 1.55, (1.0, 1.0, 0.75))
-    # trunk only (nothing in the crown): two 0.5 m boxes, the second turned 45 deg, fit the 0.31 m
-    # bole within +-4 cm all round (one 0.62 m box stood 13 cm proud of the bark at its corners)
+    # A few long upper laterals bridge gaps between the dominant leaders, keeping
+    # the underside open. Spread the highest tufts across the shoulders of the crown.
+    for index, target in ((0, (-2.9, -1.84, 8.22)), (1, (2.2, -2.71, 8.65)),
+                          (2, (-0.21, -3.27, 8.95)), (3, (2.38, 0.26, 9.18)),
+                          (4, (-1.71, -0.48, 9.46)), (6, (0.69, 0.31, 9.65))):
+        source, tip = vec(leaders[index][2]), vec(target)
+        elbow = source.lerp(tip, 0.55) + vec((0.14, 0.19, 0.04))
+        _plane_limb(P, [source, elbow, tip], (0.044, 0.036, 0.017), 5)
+        for side in (-1, 1):
+            twig = elbow + vec((0.63 * side, -0.46, 0.76))
+            _plane_limb(P, [elbow, twig], (0.029, 0.009), 4)
+            tips.append(twig)
+        tips.append(tip)
+
+    _plane_leaf_material(P)
+    leaves_start = P.mark()
+    for tip in tips:
+        _plane_spray(P, rng, tip)
+    for vertex in P.bm.verts:
+        if vertex not in leaves_start and vertex.co.z < 5.32:
+            vertex.co.z = 5.32 + (vertex.co.z - 5.32) * 0.62
+
+    # Roll the outer shoots inward instead of clipping to a plane. Reserve facade clearance
+    # for the +/-0.17 rad yaw and decimation drift (test_street_tree, 3 m to the wall).
+    def limit(x, start, span):
+        return x if x < start else start + span * math.tanh((x - start) / span)
+
+    for vertex in P.bm.verts:
+        p = vertex.co
+        p.x = math.copysign(limit(abs(p.x), 3.06, 1.4), p.x)
+        p.y = limit(p.y, 1.61, 1.27 - 0.13 * abs(p.x))
+        p.z = limit(p.z, 9.94, 1.65)
+    kit.bmesh.ops.triangulate(P.bm, faces=list(P.bm.faces))
+    P.bm.normal_update()
+
+    # Preserve the authored trunk collision and clearance to the pedestrian route.
     P.col_box((0.03, -0.05, 1.7), (0.5, 0.5, 3.4))
     P.col_box((0.03, -0.05, 1.7), (0.5, 0.5, 3.4), rot=(0, 0, math.radians(45.0)))
 

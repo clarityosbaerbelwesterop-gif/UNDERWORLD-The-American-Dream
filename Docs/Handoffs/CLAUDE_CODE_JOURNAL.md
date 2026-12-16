@@ -3,6 +3,7 @@
 Newest entry on top, ≤ 15 lines each. Format: `YYYY-MM-DD HH:MM MEZ · <task id> · IN PROGRESS|DONE|BLOCKED` · evidence (gate result + check count, sabotage table, images with renderer/GPU) · next step.
 Only Claude Code writes this file. The Regie journal is `AGENTS_TEAM1_JOURNAL.md` (read only for Claude Code). Handoff notes per finished task: `Docs/Handoffs/claude-code/<task>.md`.
 
+- 2026-12-16 12:41 MEZ · T-QA-06 · IN PROGRESS · SHARED-EDIT Docs/TECHNICAL_DECISIONS.md, TD-040 PROPOSED reserviert für lokale Auswertung von Testprotokollen und kurze Arbeitsphasen. Keine Laufzeitabhängigkeit im Spiel.
 - 2026-12-16 07:22 MEZ · T-CC-SYNC · Teststand 42397194 auf 16c07c48. Katalog 120 Einträge / 1 Fehler → 121 / 0. REQ_ASTRA_L10_PROBE_UID zu zwei beim Import erzeugten UIDs auf beiden Ständen. SHARED-EDIT Docs/TASK_BOARD.md für T-VEG-03, eigener Branch für scanfreie Platanenmaterialien und leeren Cache. Keine Änderung der NY-Zellen.
 - 2026-12-16 07:19 MEZ · T-CC-SYNC · Merge 16c07c48 (L9, L10, L12), erneute Baseline ohne Kollisionsausnahme. SHARED-EDIT Config/Content/catalog.json für SM_Veg_PlaneTree_01 (T-VEG-02, bisher nicht gelistet).
 - 2026-12-15 21:50 MEZ · T-LOOK-05 / T-QA-06 · IN PROGRESS · SHARED-EDIT Docs/TECHNICAL_DECISIONS.md, TD-039 PROPOSED reserviert für die Grafikstufen. 7 isolierte Tests der Hilfsskripte grün. L12-Kontrolle außerhalb des Repos bestätigt echten Fehler im Prüfer, Original-Jason 0/1, beschädigte Kopie 1/1 erkannt.

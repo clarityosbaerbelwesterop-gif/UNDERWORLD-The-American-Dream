@@ -78,7 +78,8 @@ if [[ $RUN_CHECK -eq 1 ]]; then
   echo "build_linux: smoke run --headless --quit-after 300"
   # The engine needs a writable HOME for its user:// dir; run from the build dir
   # so a stray override.cfg next to the binary is honoured like on a real install.
-  ( cd "$OUT_DIR" && "$OUT_DIR/Underworld.x86_64" --headless --quit-after 300 ) >"$LOG" 2>&1 || true
+  smoke_rc=0
+  ( cd "$OUT_DIR" && "$OUT_DIR/Underworld.x86_64" --headless --quit-after 300 ) >"$LOG" 2>&1 || smoke_rc=$?
   if [[ "${UW_BUILD_SABOTAGE:-0}" == "1" ]]; then
     echo "ERROR: planted failure (UW_BUILD_SABOTAGE=1)" >>"$LOG"
   fi
@@ -87,6 +88,10 @@ if [[ $RUN_CHECK -eq 1 ]]; then
     echo "error: the build logged engine errors:" >&2
     echo "$BAD" >&2
     exit 6
+  fi
+  if [[ $smoke_rc -ne 0 ]]; then
+    echo "error: the build exited with status $smoke_rc (see $LOG)" >&2
+    exit 9
   fi
   grep -q "Godot Engine v" "$LOG" || { echo "error: no engine banner in $LOG" >&2; exit 7; }
   # Bot 1 review of PR #17: the main scene is Scenes/Game_M01.tscn (GameBoot), which prints this

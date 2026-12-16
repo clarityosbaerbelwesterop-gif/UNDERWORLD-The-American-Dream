@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-16 · Astra · T-BUILD-03 Linux boot smoke guard
+- Existing smoke check discarded the exported game's exit status (`|| true`), so a crash after the two required banners could pass. Preserve the process exit status and reject nonzero exits (9), while keeping existing log/banners checks. `Tests/test_build_smoke_guard.sh` covers clean boot, nonzero exit, signal termination, logged error, missing banners and existing sabotage; called by `run_all.sh`. Mock fixtures only; full engine CI and independent review pending. No assets or creative decisions changed.
+
 ## 2026-12-11 · Claude Code · T-AUD-02 open world audio wired
 - `Scripts/world/world_audio.gd` (new, created by `WorldRoot._enter_tree` like Respawn): bed by city + darkness (hysteresis), rain layer from `Weather.intensity`, sirens per `police_cars`, chase score via `AudioDirector.chase_music()`, wanted / cash / WASTED cues. `AudioDirector`: bed crossfade, `RainBed`, `set_rain_bed`, `chase_music` (returns to the score that played before the chase - a mission's "explore" is no longer cut to silence), siren mode meta + rename before free. `Scripts/ui/ui_sounds.gd` + menu theme in `MainMenu`. Before: `start_ambience` / `set_siren` / open-world music had no caller. `Tests/test_world_audio.gd`; report `Docs/Reports/BERICHT_T-AUD-02.md`. Nobody has heard any of it.
 

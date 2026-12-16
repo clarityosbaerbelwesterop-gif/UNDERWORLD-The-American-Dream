@@ -307,3 +307,16 @@ Debian 13, CPU quota 2, RAM 8 GiB. Git LFS 3.6.1 works for both branches in this
 Share the source cache across worktrees via UWP_CACHE. Populate it with `python3 Tools/underworld_pipeline/fetch_sources.py --groups textures --cache "$UWP_CACHE"` for existing pipeline checks only. The Poly Haven fetcher skips a directory containing any image and does not check hashes in this path. Do not ship the cache. Use complete worktrees for tests. The fresh gate now removes any inherited sparse patterns inside its own new worktree before pulling LFS.
 
 Run `python3 Tools/sandbox/test_qa.py` for the standalone runner checks. Generate a journal and handoff draft with `python3 Tools/sandbox/handoff.py T-QA-06 "Summary" "Measured results" "Remaining work"`. After fetching and manually checking the gate, integration, handoffs and baseline, append `--reviewed <tested-sha>` to also print the proposed lane marker. The tool checks the local branch, commit and team ancestry. It cannot certify evidence or check remote freshness. Review and combine outstanding tasks before publishing the marker. It never writes files.
+
+### Renderer-labelled comparisons
+
+Run from an imported checkout with a rendering display. For the two revisions use the same script, fixed timestep, empty save folders and separate output directories.
+
+```bash
+UW_CAPTURE_DIR="$(mktemp -d)" UW_SAVE_DIR="$(mktemp -d)" "$GODOT" \
+  --path GodotProject --rendering-method forward_plus --rendering-driver vulkan \
+  --resolution 640x360 --fixed-fps 60 --audio-driver Dummy \
+  --script "$PWD/Tools/sandbox/capture_quality.gd"
+```
+
+For software Vulkan prefix the command with `xvfb-run -a env VK_ICD_FILENAMES="$UW_LAVAPIPE_ICD"`. Mesa lavapipe identifies the adapter as llvmpipe. Check the log for four CAPTURE records and inspect every frame. This tool uses one static cell in each city, High, midday LA and overcast NY. Jason is shown in bind pose and the taxi is staged. No live traffic, weather, animation, distant cells or performance claims. Use the existing full-world scripts for those checks.

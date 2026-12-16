@@ -147,6 +147,7 @@ jobs:
           path: |
             run_all.log
             Tests/logs/
+            Builds/linux/export.log
             Builds/linux/smoke.log
             ci_shots/
           retention-days: 14

@@ -57,6 +57,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Isolated Linux export guard regression
+        run: python3 Tools/build/test_build_linux.py
+
       - name: System packages (Xvfb, Mesa lavapipe for Forward Plus shots, ffmpeg)
         # T-QA-02: apt hung for 20+ min twice on 2026-11-24 (mirror stall). Bounded attempts with
         # retry instead of a silent 6 h job.

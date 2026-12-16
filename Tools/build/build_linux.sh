@@ -55,6 +55,8 @@ if [[ ! -f "$TPL_DIR/$name" ]]; then
 fi
 
 mkdir -p "$OUT_DIR"
+# Never accept outputs or smoke evidence left by a previous export.
+rm -f -- "$OUT_DIR/Underworld.x86_64" "$OUT_DIR/Underworld.pck" "$OUT_DIR/smoke.log" "$OUT_DIR/export.log"
 ARGS=( --headless --path "$PROJECT" --export-release "$PRESET" "$OUT_DIR/Underworld.x86_64" )
 [[ $DEBUG -eq 1 ]] && ARGS=( --headless --path "$PROJECT" --export-debug "$PRESET" "$OUT_DIR/Underworld.x86_64" )
 echo "build_linux: $GODOT ${ARGS[*]}"
@@ -80,8 +82,13 @@ check_log "$EXPORT_LOG"
 if [[ ! -x "$OUT_DIR/Underworld.x86_64" ]]; then
   chmod +x "$OUT_DIR/Underworld.x86_64" 2>/dev/null || true
 fi
-if [[ ! -f "$OUT_DIR/Underworld.x86_64" ]]; then
-  echo "error: export produced no binary" >&2
+if [[ ! -f "$OUT_DIR/Underworld.x86_64" || ! -s "$OUT_DIR/Underworld.x86_64" ]]; then
+  echo "error: export produced no nonempty binary" >&2
+  exit 5
+fi
+
+if [[ ! -f "$OUT_DIR/Underworld.pck" || ! -s "$OUT_DIR/Underworld.pck" ]]; then
+  echo "error: export produced no nonempty external PCK" >&2
   exit 5
 fi
 

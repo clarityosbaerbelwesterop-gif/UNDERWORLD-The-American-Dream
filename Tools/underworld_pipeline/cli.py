@@ -128,6 +128,11 @@ def build_parser():
     sp_bvs.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bvs.add_argument("--only", default=None, help="comma list of vehicle ids (default: all)")
 
+    sp_bm = sub.add_parser("build-materials", help="Build own material library (materials/build_materials.py, T-LOOK-OWN-TEXTURES P1)")
+    sp_bm.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
+    sp_bm.add_argument("--seed", type=int, default=42, help="RNG seed for deterministic generation")
+
     sp_rt = sub.add_parser("retarget", help="Retarget a CC0 BVH clip onto a character .blend")
     sp_rt.add_argument("blend")
     sp_rt.add_argument("bvh")
@@ -413,6 +418,10 @@ def main(argv):
     if args.command == "build-vehicles":
         from underworld_pipeline.vehicles import profiles as VP
         VP.build_vehicles(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
+    if args.command == "build-materials":
+        from underworld_pipeline.materials import build_materials as BM
+        BM.build_all(repo_root=args.repo, only=args.only, seed=args.seed)
         return C.EXIT_OK
     if args.command == "retarget":
         from underworld_pipeline.characters import retarget as RT

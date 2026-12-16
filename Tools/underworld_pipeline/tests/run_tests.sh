@@ -26,6 +26,10 @@ expect_rc() { # name expected actual log
 run_uwp() { local log="$1"; shift; "$UWP" "$@" > "$log" 2>&1; echo $?; }
 
 rm -rf "$T"; mkdir -p "$T/src" "$T/out" "$T/logs"
+echo "== [0] facade albedo normalisation (REQ_L9_FACADE_ALBEDO P0)"
+rc=$(python3 "$HERE/test_facade_albedo.py" > "$T/logs/facade_albedo.log" 2>&1; echo $?)
+expect_rc "facade albedo target/luminance regression" 0 "$rc" "$T/logs/facade_albedo.log"
+
 echo "== [1] build test assets"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/make_test_assets.py" -- --out-dir "$T/src" > "$T/logs/make.log" 2>&1
 expect_rc "make_test_assets.py" 0 $? "$T/logs/make.log"
@@ -358,7 +362,7 @@ echo "== [9] prop generator (P2, T-PROP-01): build -> release gate, without netw
 # Synthetic 16 px texture cache for every library set, so CI needs no Poly Haven download.
 "$PIL_PY" - "$REPO/Tools/underworld_pipeline/props/kit.py" "$T/propcache/textures" <<'PYEOF'
 import re, sys, os
-ids = sorted(set(re.findall(r'\(\s*"([a-z0-9_]+)",\s*\(', open(sys.argv[1]).read())))
+ids = sorted(set(re.findall(r'\(\s*"([a-z0-9_]+)",\s*(?:\(|FACADE_ALBEDO_TARGETS)', open(sys.argv[1]).read())))  # GLUA-27: facade tints are now FACADE_ALBEDO_TARGETS[...] lookups, not tuples
 from PIL import Image
 for i in ids:
     d = os.path.join(sys.argv[2], i); os.makedirs(d, exist_ok=True)

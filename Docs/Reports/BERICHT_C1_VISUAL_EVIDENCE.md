@@ -1,0 +1,3 @@
+# C1 visual evidence – LA look capture
+Status: draft. Existing gameplay and art are unchanged. Four fixed LA viewpoints at 720p (street, low street, golden hour, aerial), rendered by the existing capture_look_ab.gd with the shipping Forward Plus renderer on CPU Vulkan. CI stores PNGs, capture log and a contact sheet. The file checks verify dimensions and distinct bytes only, not art quality; actual pixels must be reviewed. No FPS claim, no real GPU sign-off.
+Next review: surface albedo, repeating textures, facade depth, shadow softness, road wear, geometry/LOD defects. Follow T-LOOK-OWN-TEXTURES ownership; send cross-lane defects via REQ rather than changing their assets.

@@ -139,6 +139,27 @@ jobs:
           UW_CAPTURE_DIR="$PWD/ci_shots" Tools/godot_phase8_capture.sh --renderer fwdplus \
             --script res://Tests/tools/capture_m01_review.gd || echo "capture failed (non-blocking)"
 
+      - name: Open-world LA look evidence (Forward Plus CPU)
+        if: ${{ always() && !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          mkdir -p ci_shots/look_la
+          UW_CAPTURE_DIR="$PWD/ci_shots/look_la" UW_SHOT_PREFIX=look_ci \
+            Tools/godot_phase8_capture.sh --renderer fwdplus --res 1280x720 \
+            --script res://Tests/tools/capture_look_ab.gd 2>&1 | tee ci_shots/look_la/capture.log
+          for shot in street_midday street_low_midday street_golden aerial_midday; do
+            test -s "ci_shots/look_la/look_ci_${shot}.png" || { echo "::error::Missing LA look frame: $shot"; exit 1; }
+          done
+          python3 Tools/build/check_review_frames.py ci_shots/look_la
+          ffmpeg -v error -y \
+            -i ci_shots/look_la/look_ci_street_midday.png \
+            -i ci_shots/look_la/look_ci_street_low_midday.png \
+            -i ci_shots/look_la/look_ci_street_golden.png \
+            -i ci_shots/look_la/look_ci_aerial_midday.png \
+            -filter_complex 'xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0' \
+            -frames:v 1 ci_shots/look_la/contact_sheet.jpg
+
       - name: Upload logs + shots
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

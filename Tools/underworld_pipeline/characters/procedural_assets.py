@@ -139,6 +139,10 @@ FABRIC_PRESETS = {
     # grain reduced from 0.45 -> 0.30: the bomber nylon normal map was too strong and made the
     # jacket read as carpet pile; a smooth nylon bomber needs subtle brushed detail instead.
     "bomber_nylon":    dict(base=0.52, family="brushed", scale=340.0, weave=0.06, rough=0.42, grain=0.30, warm=0.0),
+    # T-LOOK-OWN-TEXTURES §4 (L12): Jason's tshirt & jeans need their own generated
+    # cotton/denim patterns instead of falling back to the generic _default knit.
+    "cotton_jersey":   dict(base=0.64, family="knit",   scale=200.0, weave=0.16, rough=0.70, grain=0.50, warm=0.02),
+    "denim_fabric_04": dict(base=0.34, family="twill",  scale=150.0, weave=0.40, rough=0.64, grain=0.85, warm=0.0),
     "fabric_leather_02": dict(base=0.40, family="leather", scale=58.0, weave=0.24, rough=0.58, grain=1.2, warm=0.04),
     "metal_plate":     dict(base=0.58, family="brushed", scale=260.0, weave=0.10, rough=0.34, grain=0.5, warm=0.0),
     "asphalt_02":      dict(base=0.26, family="grit",   scale=130.0, weave=0.45, rough=0.88, grain=1.8, warm=0.0),

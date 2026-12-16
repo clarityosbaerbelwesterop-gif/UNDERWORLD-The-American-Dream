@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T12:42:04+01:00",
+  "timestamp": "2026-12-15T19:19:37+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -52,19 +52,19 @@
             "name": "SK_Jason_Eyes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 344
+            "triangles": 228
           },
           {
             "name": "SK_Jason_Eyes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 136
+            "triangles": 103
           },
           {
             "name": "SK_Jason_Eyes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 54
+            "triangles": 53
           }
         ]
       },
@@ -304,19 +304,19 @@
             "name": "SK_Jason_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2195
+            "triangles": 1522
           },
           {
             "name": "SK_Jason_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 878
+            "triangles": 804
           },
           {
             "name": "SK_Jason_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 351
+            "triangles": 309
           }
         ]
       },
@@ -332,19 +332,19 @@
             "name": "SK_Jason_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 574
+            "triangles": 310
           },
           {
             "name": "SK_Jason_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 229
+            "triangles": 128
           },
           {
             "name": "SK_Jason_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 91
+            "triangles": 71
           }
         ]
       }
@@ -361,7 +361,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 14391220
+      "bytes": 14345444
     },
     "preview": {
       "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
@@ -937,7 +937,7 @@
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 14391220
+        "bytes": 14345444
       },
       "reimport_objects": [
         "Armature",
@@ -1196,7 +1196,7 @@
     "warnings": 0,
     "infos": 24
   },
-  "seconds": 32.8,
+  "seconds": 426.16,
   "exit_code": 0,
   "result": "PASS"
 }

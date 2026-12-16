@@ -109,6 +109,7 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-CC-SYNC | P0 | Claude Code | Integrate team-1 and compare fresh gates for both parents and merge | T-CC-ENV | IN PROGRESS |
 | T-LOOK-05 | P1 | Claude Code | C12 quality levels for SSR, TAA and MSAA | T-LOOK-04 | IN PROGRESS |
 | T-QA-06 | P1 | Claude Code | C13 isolated gate, captures, negative controls and handoff tooling | T-CC-ENV | IN PROGRESS |
+| T-VEG-03 | P1 | Claude Code | Original plane bark and leaf textures with empty-cache proof | T-VEG-02 | IN PROGRESS (agents/claude-code-veg03) |
 
 > **Next work order:** `Docs/Prompts/CLAUDE_CODE_MASTER_PROMPT.md` (§8 = ordered task list to release).
 

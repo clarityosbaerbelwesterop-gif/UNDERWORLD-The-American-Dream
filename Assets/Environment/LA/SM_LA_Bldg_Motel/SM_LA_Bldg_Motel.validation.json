@@ -2,14 +2,14 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T23:27:49+01:00",
-  "command": "export-all",
-  "profile": "gate",
+  "timestamp": "2026-12-17T05:58:50+01:00",
+  "command": "export",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.blend",
   "steps": {
     "validate": {
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
     "lods": [
       {
@@ -48,9 +48,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.glb",
-      "bytes": 2040816
+      "bytes": 2230068
     },
-    "preview": "skipped",
+    "preview": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.manifest.json",
     "verify": {
       "glb": {
@@ -90,20 +90,21 @@
         "meshes": 6,
         "materials": [
           "M_Prop_StuccoCream",
-          "M_Prop_Concrete",
+          "M_Prop_ConcreteWall",
           "M_Prop_MetalDark",
           "M_Prop_WindowGlass",
+          "M_Prop_Concrete",
           "M_Prop_PaintWhite",
           "M_Prop_LA_Bldg_Motel_Labels",
           "M_Prop_RoofGravel",
           "M_Prop_PaintRed"
         ],
-        "images": 22,
+        "images": 25,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 2040816
+        "bytes": 2230068
       },
       "reimport_objects": [
         "SM_LA_Bldg_Motel",
@@ -129,6 +130,12 @@
       "message": "2420 open boundary edges (mesh not closed)"
     },
     {
+      "severity": "warning",
+      "code": "MATERIAL_COUNT",
+      "object": null,
+      "message": "9 materials > recommended 8 (draw calls)"
+    },
+    {
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
@@ -137,10 +144,10 @@
   ],
   "summary": {
     "errors": 0,
-    "warnings": 0,
+    "warnings": 1,
     "infos": 2
   },
-  "seconds": 0.28,
+  "seconds": 0.83,
   "exit_code": 0,
   "result": "PASS"
 }

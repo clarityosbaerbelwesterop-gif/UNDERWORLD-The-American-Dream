@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T23:27:50+01:00",
-  "command": "export-all",
-  "profile": "gate",
+  "timestamp": "2026-12-17T05:59:00+01:00",
+  "command": "export",
+  "profile": "dev",
   "input": "Blender/Source/Environment/NY/SM_NY_Bldg_Brownstone/SM_NY_Bldg_Brownstone.blend",
   "steps": {
     "validate": {
@@ -47,9 +47,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/NY/SM_NY_Bldg_Brownstone/SM_NY_Bldg_Brownstone.glb",
-      "bytes": 1904836
+      "bytes": 1837952
     },
-    "preview": "skipped",
+    "preview": "Assets/Environment/NY/SM_NY_Bldg_Brownstone/SM_NY_Bldg_Brownstone_preview.png",
     "manifest": "Assets/Environment/NY/SM_NY_Bldg_Brownstone/SM_NY_Bldg_Brownstone.manifest.json",
     "verify": {
       "glb": {
@@ -89,7 +89,7 @@
         "materials": [
           "M_Prop_Brownstone",
           "M_Prop_WindowGlass",
-          "M_Prop_Concrete",
+          "M_Prop_ConcreteWall",
           "M_Prop_Wood",
           "M_Prop_MetalDark",
           "M_Prop_BrickNy",
@@ -100,7 +100,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1904836
+        "bytes": 1837952
       },
       "reimport_objects": [
         "SM_NY_Bldg_Brownstone",
@@ -136,7 +136,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.23,
+  "seconds": 0.82,
   "exit_code": 0,
   "result": "PASS"
 }

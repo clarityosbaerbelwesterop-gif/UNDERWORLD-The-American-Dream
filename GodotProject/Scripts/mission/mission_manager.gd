@@ -695,6 +695,10 @@ func _restore_checkpoint() -> void:
 			mission_car.angular_velocity = Vector3.ZERO
 		mission_car.health = _saved.get("car_health", mission_car.health)
 	_restore_package()
+	# A failed delivery can roll back to before pickup, across town from the
+	# package. Distance checks must follow the restored attempt, not the failed one.
+	if not (OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "stray"):
+		_package_ever_held = is_instance_valid(package) and package.is_held()
 	_revive_enemies()
 	# Waves go back to their pre-ambush state; Marco back into the car.
 	_prepare_waves()

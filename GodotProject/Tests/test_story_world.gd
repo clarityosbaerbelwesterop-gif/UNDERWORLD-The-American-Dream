@@ -177,9 +177,49 @@ func _run() -> void:
 	check(st.next_mission().is_empty(), "no chapter-1 mission left")
 	w.queue_free()
 	await seconds(0.5)
+	await _test_retry_before_pickup()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
 	else:
 		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
 		quit(1)
+
+# Use a fresh world so traffic and the previous mission car cannot mask a retry failure.
+func _test_retry_before_pickup() -> void:
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	w.story_done.append("M00_Arrival")
+	root.add_child(w)
+	await seconds(3.0)
+	var st := w.get_node("Story") as StoryMissions
+	_put(w, st.marker.global_position)
+	var started := await _wait_until(func(): return st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	check(started, "The Route starts from the Arrival save state")
+	if not started:
+		w.queue_free()
+		return
+	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
+	_put(w, crate.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried(), "Jason carries the stash crate")
+	# Roll back to the marker before pickup. The stash is hundreds of metres
+	# away again, but the new attempt must not fail for leaving it behind.
+	await seconds(0.1)
+	st.manager.fail("retry before delivery")
+	await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 6.0)
+	await seconds(0.25)
+	check(st.manager.state == MissionManager.State.RUNNING and not crate.is_held()
+		and _objective(st).begins_with("Pick up the stash"), "retry remains playable before the distant pickup")
+	if st.manager.state != MissionManager.State.RUNNING:
+		w.queue_free()
+		return
+	_put(w, crate.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried(), "Jason can collect the stash again after retry")
+	w.queue_free()
+	await seconds(0.5)

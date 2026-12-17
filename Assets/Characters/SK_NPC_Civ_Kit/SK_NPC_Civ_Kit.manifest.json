@@ -39,11 +39,269 @@
     ]
   },
   "triangles": {
-    "lod0": 23045,
+    "lod0": 22298,
     "budget": 25000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 22298,
+      "LOD1": 11144,
+      "LOD2": 4454,
+      "LOD3": 1776
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_NPC_Civ_Kit_Body",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Body",
+          "level": 0,
+          "triangles": 11462
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 5731
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 2292
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 915
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Eyes",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 95
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 38
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 183
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_TShirt",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_TShirt",
+          "level": 0,
+          "triangles": 2460
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1229
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 492
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 195
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Jeans",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Jeans",
+          "level": 0,
+          "triangles": 1816
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Jeans_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 907
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Jeans_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 363
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Jeans_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 145
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Boots",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Boots",
+          "level": 0,
+          "triangles": 1488
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Boots_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 744
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Boots_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 296
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Boots_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 118
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Hair",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Hair",
+          "level": 0,
+          "triangles": 2716
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1357
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 543
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 217
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Beard",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Beard",
+          "level": 0,
+          "triangles": 1108
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Beard_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 554
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Beard_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 221
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Beard_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 88
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
@@ -67,7 +325,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yyv05ur5/T_NPC_Civ_Kit_Boots_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_x961s049/T_NPC_Civ_Kit_Boots_D.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Boots_ORM",
@@ -77,7 +335,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_t8ucrcv7/T_NPC_Civ_Kit_Boots_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_ycwi4p9_/T_NPC_Civ_Kit_Boots_ORM.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Boots_N",
@@ -87,7 +345,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ciw6khke/T_NPC_Civ_Kit_Boots_N.png"
+      "filepath": "//../../../../../../uwp_tex_o7z2hdcx/T_NPC_Civ_Kit_Boots_N.png"
     },
     {
       "image": "T_NPC_Civ_Kit_BrowsLashes_D",
@@ -97,7 +355,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nwgkot7l/T_NPC_Civ_Kit_BrowsLashes_D.png"
+      "filepath": "//../../../../../../uwp_tex_sbbqh645/T_NPC_Civ_Kit_BrowsLashes_D.png"
     },
     {
       "image": "T_NPC_Civ_Kit_Eyes_D",
@@ -107,7 +365,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_c469xo8u/T_NPC_Civ_Kit_Eyes_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_1qdn5d1p/T_NPC_Civ_Kit_Eyes_D.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Hair_D",
@@ -117,7 +375,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_tm9rsmyz/T_NPC_Civ_Kit_Hair_D.png"
+      "filepath": "//../../../../../../uwp_tex_wg89zmev/T_NPC_Civ_Kit_Hair_D.png"
     },
     {
       "image": "T_NPC_Civ_Kit_Hair_N",
@@ -127,7 +385,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_fu9u8_vs/T_NPC_Civ_Kit_Hair_N.png"
+      "filepath": "//../../../../../../uwp_tex_5uahpzit/T_NPC_Civ_Kit_Hair_N.png"
     },
     {
       "image": "T_NPC_Civ_Kit_Jeans_D",
@@ -137,7 +395,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_tk1a3pql/T_NPC_Civ_Kit_Jeans_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_obh9i_p2/T_NPC_Civ_Kit_Jeans_D.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Jeans_ORM",
@@ -147,7 +405,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jfivwq5c/T_NPC_Civ_Kit_Jeans_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_ku7efd6y/T_NPC_Civ_Kit_Jeans_ORM.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Jeans_N",
@@ -157,7 +415,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_rhn5ayuw/T_NPC_Civ_Kit_Jeans_N.png"
+      "filepath": "//../../../../../../uwp_tex_8dqm8g1t/T_NPC_Civ_Kit_Jeans_N.png"
     },
     {
       "image": "T_NPC_Civ_Kit_Skin_D",
@@ -167,7 +425,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_a5lno_o3/T_NPC_Civ_Kit_Skin_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_4po4yooo/T_NPC_Civ_Kit_Skin_D.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Skin_ORM",
@@ -177,7 +435,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_i3y7vbqd/T_NPC_Civ_Kit_Skin_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_s94l94z_/T_NPC_Civ_Kit_Skin_ORM.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_Skin_N",
@@ -187,7 +445,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ja47hvne/T_NPC_Civ_Kit_Skin_N.png"
+      "filepath": "//../../../../../../uwp_tex_qum2e5lj/T_NPC_Civ_Kit_Skin_N.png"
     },
     {
       "image": "T_NPC_Civ_Kit_TShirt_D",
@@ -197,7 +455,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_vwdqplra/T_NPC_Civ_Kit_TShirt_D.jpg"
+      "filepath": "//../../../../../../uwp_tex_jmisvu1q/T_NPC_Civ_Kit_TShirt_D.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_TShirt_ORM",
@@ -207,7 +465,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_86s68aj9/T_NPC_Civ_Kit_TShirt_ORM.jpg"
+      "filepath": "//../../../../../../uwp_tex_hx75ei2e/T_NPC_Civ_Kit_TShirt_ORM.jpg"
     },
     {
       "image": "T_NPC_Civ_Kit_TShirt_N",
@@ -217,7 +475,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jj9l6od9/T_NPC_Civ_Kit_TShirt_N.png"
+      "filepath": "//../../../../../../uwp_tex_1ca_e3er/T_NPC_Civ_Kit_TShirt_N.png"
     }
   ],
   "uv_overlap": {
@@ -239,15 +497,15 @@
     },
     "SK_NPC_Civ_Kit_TShirt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4089
+      "uv_coverage": 0.4071
     },
     "SK_NPC_Civ_Kit_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3978
+      "uv_coverage": 0.396
     },
     "SK_NPC_Civ_Kit_Boots": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4002
+      "uv_coverage": 0.3996
     }
   },
   "texel_density": {
@@ -277,21 +535,21 @@
     },
     "SK_NPC_Civ_Kit_TShirt": {
       "texture_px": 512,
-      "median_px_per_m": 427.5,
-      "p10_px_per_m": 361.9,
-      "p90_px_per_m": 472.6
+      "median_px_per_m": 411.6,
+      "p10_px_per_m": 339.7,
+      "p90_px_per_m": 477.9
     },
     "SK_NPC_Civ_Kit_Jeans": {
       "texture_px": 512,
-      "median_px_per_m": 339.6,
-      "p10_px_per_m": 305.7,
+      "median_px_per_m": 339.3,
+      "p10_px_per_m": 303.7,
       "p90_px_per_m": 361.7
     },
     "SK_NPC_Civ_Kit_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 630.8,
-      "p10_px_per_m": 544.5,
-      "p90_px_per_m": 684.6
+      "median_px_per_m": 637.5,
+      "p10_px_per_m": 546.9,
+      "p90_px_per_m": 686.5
     },
     "SK_NPC_Civ_Kit_Hair": {
       "texture_px": 512,
@@ -304,7 +562,7 @@
     {
       "inner": "SK_NPC_Civ_Kit_Body",
       "outer": "SK_NPC_Civ_Kit_TShirt",
-      "tested_vertices": 851,
+      "tested_vertices": 55,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -406,7 +664,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 2.0,
+      "speed_mps": 1.9,
       "slots": [
         "OBArmature"
       ]
@@ -419,7 +677,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 2.0,
+      "speed_mps": 1.9,
       "slots": [
         "OBArmature"
       ]
@@ -432,7 +690,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 2.0,
+      "speed_mps": 1.5,
       "slots": [
         "OBArmature"
       ]
@@ -445,7 +703,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 2.0,
+      "speed_mps": 1.5,
       "slots": [
         "OBArmature"
       ]
@@ -471,7 +729,7 @@
       "duration_s": 1.2,
       "frames": 36,
       "loop": true,
-      "speed_mps": 1.2,
+      "speed_mps": 1.0,
       "slots": [
         "OBArmature"
       ]
@@ -575,7 +833,7 @@
       "duration_s": 0.5333,
       "frames": 16,
       "loop": true,
-      "speed_mps": 6.0,
+      "speed_mps": 5.8,
       "slots": [
         "OBArmature"
       ]
@@ -588,7 +846,7 @@
       "duration_s": 1.0667,
       "frames": 32,
       "loop": true,
-      "speed_mps": 1.4,
+      "speed_mps": 1.35,
       "slots": [
         "OBArmature"
       ]
@@ -662,16 +920,43 @@
     "Hips",
     "Root",
     "SK_NPC_Civ_Kit_Beard",
+    "SK_NPC_Civ_Kit_Beard_LOD1",
+    "SK_NPC_Civ_Kit_Beard_LOD2",
+    "SK_NPC_Civ_Kit_Beard_LOD3",
     "SK_NPC_Civ_Kit_Body",
+    "SK_NPC_Civ_Kit_Body_LOD1",
+    "SK_NPC_Civ_Kit_Body_LOD2",
+    "SK_NPC_Civ_Kit_Body_LOD3",
     "SK_NPC_Civ_Kit_Boots",
+    "SK_NPC_Civ_Kit_Boots_LOD1",
+    "SK_NPC_Civ_Kit_Boots_LOD2",
+    "SK_NPC_Civ_Kit_Boots_LOD3",
     "SK_NPC_Civ_Kit_Eyebrows",
+    "SK_NPC_Civ_Kit_Eyebrows_LOD1",
+    "SK_NPC_Civ_Kit_Eyebrows_LOD2",
+    "SK_NPC_Civ_Kit_Eyebrows_LOD3",
     "SK_NPC_Civ_Kit_Eyelashes",
+    "SK_NPC_Civ_Kit_Eyelashes_LOD1",
+    "SK_NPC_Civ_Kit_Eyelashes_LOD2",
+    "SK_NPC_Civ_Kit_Eyelashes_LOD3",
     "SK_NPC_Civ_Kit_Eyes",
+    "SK_NPC_Civ_Kit_Eyes_LOD1",
+    "SK_NPC_Civ_Kit_Eyes_LOD2",
+    "SK_NPC_Civ_Kit_Eyes_LOD3",
     "SK_NPC_Civ_Kit_Hair",
+    "SK_NPC_Civ_Kit_Hair_LOD1",
+    "SK_NPC_Civ_Kit_Hair_LOD2",
+    "SK_NPC_Civ_Kit_Hair_LOD3",
     "SK_NPC_Civ_Kit_Jeans",
+    "SK_NPC_Civ_Kit_Jeans_LOD1",
+    "SK_NPC_Civ_Kit_Jeans_LOD2",
+    "SK_NPC_Civ_Kit_Jeans_LOD3",
     "SK_NPC_Civ_Kit_TShirt",
+    "SK_NPC_Civ_Kit_TShirt_LOD1",
+    "SK_NPC_Civ_Kit_TShirt_LOD2",
+    "SK_NPC_Civ_Kit_TShirt_LOD3",
     "Armature",
     "SK_NPC_Civ_Kit"
   ],
-  "glb_bytes": 5311996
+  "glb_bytes": 6359584
 }

@@ -13,6 +13,12 @@ const LEVEL_TSCN := "res://Scenes/Levels/LA_CallowayAve.tscn"
 const HZ := 60.0
 const WATCHDOG := 60 * 400
 
+# Load classes with class_name that aren't autoloaded in headless script runs
+const LevelAudit := preload("res://Scripts/tools/level_audit.gd")
+const CoverPoint := preload("res://Scripts/ai/cover_point.gd")
+const PlayerController := preload("res://Scripts/player/player_controller.gd")
+const NPCController := preload("res://Scripts/ai/npc_controller.gd")
+
 var failures: Array[String] = []
 var _frames := 0
 var _done := false

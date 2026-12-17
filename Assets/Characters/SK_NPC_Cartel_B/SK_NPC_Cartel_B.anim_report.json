@@ -1,21 +1,20 @@
 {
   "asset": "SK_NPC_Cartel_B",
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Cartel_B.json)",
-  "height_m": 1.8635,
+  "height_m": 1.8395,
   "triangles": {
-    "SK_NPC_Cartel_B_Body": 10200,
+    "SK_NPC_Cartel_B_Body": 10194,
     "SK_NPC_Cartel_B_Eyes": 688,
-    "SK_NPC_Cartel_B_Eyebrows": 1024,
-    "SK_NPC_Cartel_B_Eyelashes_L": 192,
-    "SK_NPC_Cartel_B_Eyelashes_R": 192,
+    "SK_NPC_Cartel_B_Eyebrows": 192,
+    "SK_NPC_Cartel_B_Eyelashes": 368,
     "SK_NPC_Cartel_B_Hair": 1856,
-    "SK_NPC_Cartel_B_Beard": 1116,
-    "SK_NPC_Cartel_B_TShirt": 2469,
-    "SK_NPC_Cartel_B_Jacket": 3274,
-    "SK_NPC_Cartel_B_Jeans": 2056,
-    "SK_NPC_Cartel_B_Boots": 1680
+    "SK_NPC_Cartel_B_Beard": 1100,
+    "SK_NPC_Cartel_B_TShirt": 2173,
+    "SK_NPC_Cartel_B_Jacket": 2898,
+    "SK_NPC_Cartel_B_Jeans": 1820,
+    "SK_NPC_Cartel_B_Boots": 1488
   },
-  "triangles_total": 24747,
+  "triangles_total": 22777,
   "materials": [
     "M_NPC_Cartel_B_Boots",
     "M_NPC_Cartel_B_BrowsLashes",
@@ -87,24 +86,15 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0066,
-      "foot_sliding_m": 0.0367,
+      "reach_clamp_m": 0.0067,
+      "foot_sliding_m": 0.0037,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -119,8 +109,8 @@
       "frames": 16,
       "loop": true,
       "speed": 6.0,
-      "reach_clamp_m": 0.0234,
-      "foot_sliding_m": 0.02,
+      "reach_clamp_m": 0.0724,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
@@ -128,39 +118,39 @@
       "loop": true,
       "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0357,
+      "foot_sliding_m": 0.0002,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0162,
-      "foot_sliding_m": 0.0005,
+      "reach_clamp_m": 0.0161,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0159,
-      "foot_sliding_m": 0.0405,
+      "reach_clamp_m": 0.0158,
+      "foot_sliding_m": 0.0021,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0142,
-      "foot_sliding_m": 0.0489,
+      "reach_clamp_m": 0.0141,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0142,
-      "foot_sliding_m": 0.0489,
+      "reach_clamp_m": 0.0141,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -225,11 +215,11 @@
     "parent_bone": "RightHand",
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
-      -0.0429,
-      1.4272,
-      0.5714
+      -0.0424,
+      1.4088,
+      0.5641
     ]
   },
-  "max_foot_sliding_m": 0.0489,
-  "build_seconds": 12.8
+  "max_foot_sliding_m": 0.0037,
+  "build_seconds": 68.8
 }

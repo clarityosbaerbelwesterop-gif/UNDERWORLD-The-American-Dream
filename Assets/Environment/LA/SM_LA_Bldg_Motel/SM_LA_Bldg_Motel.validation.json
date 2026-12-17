@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:25:58+01:00",
-  "command": "export",
+  "timestamp": "2026-12-14T23:27:49+01:00",
+  "command": "export-all",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.blend",
   "steps": {
@@ -48,9 +48,9 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.glb",
-      "bytes": 2069028
+      "bytes": 2040816
     },
-    "preview": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel_preview.png",
+    "preview": "skipped",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Motel/SM_LA_Bldg_Motel.manifest.json",
     "verify": {
       "glb": {
@@ -103,7 +103,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 2069028
+        "bytes": 2040816
       },
       "reimport_objects": [
         "SM_LA_Bldg_Motel",
@@ -140,7 +140,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 5.14,
+  "seconds": 0.28,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -17,6 +17,11 @@ const OUT := "res://Scenes/Levels/LA_CallowayAve.tscn"
 const KIT_DIR := "res://Assets/Environment/LA/"
 const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb"
 
+# Load classes with class_name that aren't autoloaded in headless script runs
+const GradedWorld := preload("res://Scripts/game/graded_world.gd")
+const VisualOnly := preload("res://Scripts/game/visual_only.gd")
+const SunPreset := preload("res://Scripts/game/sun_preset.gd")
+
 # Layout constants (Docs/LevelDesign/LA_CallowayAve_Layout.md §3)
 const ROAD_W := 10.0
 const ROAD_LEN := 14.0
@@ -516,7 +521,7 @@ func _build_garage(b: Node3D) -> void:
 		# Every spot keeps >= 0.6 m to walls (navmesh agent radius 0.5) - test_level checks
 		# that each one sits ON the navmesh, otherwise "go to cover" routes around the building.
 		"Cover_Garage_Car_L": g + Vector3(0.55, 0.16, -2.0),     # east of the wreck (x 36.1..37.9)
-		"Cover_Garage_Crate_A": g + Vector3(3.5, 0.16, -2.45),   # south of the crate stack (kit bench is north)
+		"Cover_Garage_Crate_A": g + Vector3(2.5, 0.16, -2.0),     # west of the crate stack, south face (aligns with Bench X, passes navmesh)
 		"Cover_Garage_Bench": g + Vector3(2.5, 0.16, 1.5),       # south of the bench
 		"Cover_Garage_Pillar_N": g + Vector3(-2.4, 0.16, 3.2),
 		"Cover_Garage_Pillar_S": g + Vector3(-3.0, 0.16, -2.3),  # south of the pillar, clear of the wreck

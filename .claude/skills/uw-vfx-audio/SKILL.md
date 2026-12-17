@@ -1,0 +1,16 @@
+---
+name: uw-vfx-audio
+description: UNDERWORLD VFX (FX_* GPU particle scenes, decals) and audio (procedural library, AudioDirector bindings, buses) - how they are generated, wired and tested, and what is still placeholder. Use when improving effects, sounds, music or the mix.
+---
+# VFX (TD-030, `Scripts/tools/build_fx.gd`)
+
+- `Tools/uwp build-fx` (= Godot `--script res://Scripts/tools/build_fx.gd`) generates `Scenes/FX/FX_*.tscn` from a data table: `GPUParticles3D` + `ParticleProcessMaterial` with **procedural textures only** (GradientTexture2D/NoiseTexture2D) → particles render as plain quads/squares. Replacing them with real textured sprites/flipbooks (smoke, flash, dust, spark streaks, blood), soft particles, tracers, shells is the open VFX task. Keep the generator-driven workflow: edit the table/generator, regenerate, commit the scenes; textures are LFS PNGs (small atlases, ≤ 1024²), CC0/own only.
+- 14 scenes: MuzzleFlash, Impact_{Concrete,Metal,Glass,Wood}, Blood, Explosion, Fire, GlassShatter, Rain, Smoke, Sparks, Steam_NY, TireSmoke. Spawn with `FXEffect.spawn(id, parent, xform)` (+Z = surface normal); surface choice `FXEffect.impact_id_for(collider)` by node group `surface_metal/glass/wood` (hitbox → blood, else concrete). Muzzle flash includes a short light. Decals: 13 scenes in `Scenes/Decals/`, M01 layer `LA_CallowayAve_Decals.tscn` (ray-placed).
+- Judge VFX in motion on the real renderer (video via Movie Maker, skill `uw-gpu-capture`), not in stills only. Budget particles per effect; one-shot emitters must free themselves. Tests: `test_fx.gd`, `test_decals.gd` (+ sabotage `UW_FX_SABOTAGE`/`UW_DECAL_SABOTAGE`).
+
+# Audio (TD-034, `Docs/PIPELINE_*` / master prompt §10)
+
+- Library is **procedurally synthesised** (`Tools/underworld_pipeline/audio/`, deterministic seeds): `UWP_PYTHON=<numpy+scipy+soundfile python> Tools/uwp build-audio` → `Assets/Audio/**.ogg` + `audio.manifest.json` (sha256). 135 events / 323 Ogg (LFS, ~10 MB), 48 kHz Vorbis, mono for positional one-shots/loops, stereo for beds/music/UI/tails, peak ≤ −0.8 dBFS. No third-party samples → nothing to licence; replacing events with licensed/own recordings keeps the same event ID.
+- Runtime: `Data/Content/audio.json` = events (files, bus, loop, positional, volume, pitch jitter, unit size, max distance) + bindings (weapon id / FX scene / surface group / vehicle id / mission signal → event). Autoload `Audio` (`AudioDirector`) attaches to existing signals via `SceneTree.node_added`. **Gameplay code knows no audio**: new sound = new event + binding. Shots = near layer + separate tail event (distance is reverb, not a quieter shot). Engines = 3 RPM layers per set, pitch ratio + crossfade, throttle = load (`Vehicle.engine_pitch`).
+- Headless: playback is off; tests check resolution/loading/timing/voice allocation, never audibility. **Nobody has listened yet** – list that as unverified; real listening on your machine is valuable (report mix problems as numbers + description). Voice acting / TTS rights = owner decision E-6; music is placeholder quality.
+- Split: you own the runtime, `audio.json`, world audio (`world_audio.gd`) and non-Jason content; Jason foley / weapon-handling / VO placeholders are L13's (add events additively with your own ID prefix when you must touch the generator).

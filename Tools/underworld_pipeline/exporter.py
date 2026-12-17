@@ -14,7 +14,7 @@ GLTF_SETTINGS = dict(
     export_yup=True,                 # Blender Z-up -> glTF/Godot Y-up (TD-004)
     export_apply=True,               # apply modifiers (not the Armature modifier: skins are kept)
     export_materials="EXPORT",
-    export_image_format="AUTO",      # embed textures (PNG/JPEG as authored)
+    export_image_format="AUTO",      # let Blender choose (PNG for lossless, JPEG for photos)
     export_texcoords=True,
     export_normals=True,
     export_tangents=True,            # normal maps
@@ -40,7 +40,19 @@ def export_glb(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
-    res = bpy.ops.export_scene.gltf(filepath=path, **GLTF_SETTINGS)
+    # Workaround: Blender's GLTF exporter re-encodes images through the scene's
+    # color management (Filmic view transform), which darkens albedo textures.
+    # Temporarily set view_transform to 'Raw' to preserve linear/sRGB values.
+    sc = bpy.context.scene
+    prev_view_transform = sc.view_settings.view_transform
+    prev_look = sc.view_settings.look
+    sc.view_settings.view_transform = 'Raw'
+    sc.view_settings.look = 'None'
+    try:
+        res = bpy.ops.export_scene.gltf(filepath=path, **GLTF_SETTINGS)
+    finally:
+        sc.view_settings.view_transform = prev_view_transform
+        sc.view_settings.look = prev_look
     return "FINISHED" in res and os.path.isfile(path)
 
 

@@ -2,112 +2,25 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:27:32+01:00",
+  "timestamp": "2026-12-15T20:03:02+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_NewspaperBox/SM_LA_NewspaperBox.blend",
   "steps": {
     "validate": {
       "errors": 0,
-      "warnings": 0
+      "warnings": 1
     },
-    "lods": [
-      {
-        "object": "SM_LA_NewspaperBox_Mesh",
-        "levels": [
-          {
-            "name": "SM_LA_NewspaperBox_Mesh",
-            "level": 0,
-            "triangles": 138
-          },
-          {
-            "name": "SM_LA_NewspaperBox_Mesh_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 68
-          },
-          {
-            "name": "SM_LA_NewspaperBox_Mesh_LOD2",
-            "level": 2,
-            "ratio": 0.25,
-            "triangles": 34
-          }
-        ]
-      }
-    ],
+    "lods": "skipped (--no-lod)",
     "collision": {
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_NewspaperBox_00-convcolonly"
+        "UCX_SM_LA_NewspaperBox-colonly"
       ],
-      "micro_lips": 0
+      "micro_lips": 8
     },
-    "foot_slide": null,
-    "export": {
-      "glb": "Assets/Environment/LA/SM_LA_NewspaperBox/SM_LA_NewspaperBox.glb",
-      "bytes": 426484
-    },
-    "preview": "Assets/Environment/LA/SM_LA_NewspaperBox/SM_LA_NewspaperBox_preview.png",
-    "manifest": "Assets/Environment/LA/SM_LA_NewspaperBox/SM_LA_NewspaperBox.manifest.json",
-    "verify": {
-      "glb": {
-        "nodes": [
-          "SM_LA_NewspaperBox_Mesh_LOD1",
-          "SM_LA_NewspaperBox_Mesh_LOD2",
-          "SM_LA_NewspaperBox_Mesh",
-          "UCX_SM_LA_NewspaperBox_00-convcolonly",
-          "SM_LA_NewspaperBox"
-        ],
-        "node_extras": {
-          "SM_LA_NewspaperBox_Mesh_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              40.0,
-              100.0
-            ]
-          },
-          "SM_LA_NewspaperBox_Mesh_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              100.0,
-              300.0
-            ]
-          },
-          "SM_LA_NewspaperBox_Mesh": {
-            "uw_allow_uv_overlap": 1,
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              40.0
-            ]
-          }
-        },
-        "meshes": 4,
-        "materials": [
-          "M_Prop_MetalDark",
-          "M_Prop_MetalBlue",
-          "M_Prop_Glass",
-          "M_Prop_LA_NewspaperBox_Labels",
-          "M_Prop_Chrome"
-        ],
-        "images": 13,
-        "skins": [],
-        "joint_names": [],
-        "animations": [],
-        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 426484
-      },
-      "reimport_objects": [
-        "SM_LA_NewspaperBox",
-        "SM_LA_NewspaperBox_Mesh",
-        "SM_LA_NewspaperBox_Mesh_LOD1",
-        "SM_LA_NewspaperBox_Mesh_LOD2",
-        "UCX_SM_LA_NewspaperBox_00-convcolonly"
-      ],
-      "reimport_actions": [],
-      "problems": []
-    }
+    "foot_slide": null
   },
   "asset": "SM_LA_NewspaperBox",
   "category": "Environment/LA",
@@ -120,18 +33,72 @@
       "message": "4 open boundary edges (mesh not closed)"
     },
     {
+      "severity": "warning",
+      "code": "OPEN_BOUNDARY",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "4 open boundary edges (mesh not closed)"
+    },
+    {
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_NewspaperBox_00-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_NewspaperBox-colonly']"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [-0.255, -0.23, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [-0.255, 0.23, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [0.255, 0.23, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [0.255, -0.23, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [-0.26, 0.0, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [0.0, -0.235, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [0.0, 0.235, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
+    },
+    {
+      "severity": "error",
+      "code": "COLLISION_MICRO_LIP",
+      "object": "UCX_SM_LA_NewspaperBox-colonly",
+      "message": "20.0 mm vertical collision face at [0.26, 0.0, 1.0] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
     }
   ],
   "summary": {
-    "errors": 0,
-    "warnings": 0,
+    "errors": 8,
+    "warnings": 1,
     "infos": 2
   },
-  "seconds": 6.29,
-  "exit_code": 0,
-  "result": "PASS"
+  "seconds": 0.05,
+  "exit_code": 1,
+  "result": "VALIDATION_FAILED"
 }

@@ -625,6 +625,7 @@ def clip_vault(rig, k, t):
     One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
     18 frames @ 30fps = 0.6s."""
     r, ik = {}, {}
+    ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char (used across all phases)
     if t < 0.15:
         # Plant hands on ledge, crouch slightly to prepare
         u = smooth(t / 0.15)
@@ -635,7 +636,6 @@ def clip_vault(rig, k, t):
         r["Hips"] = q(X, 8 * u)
         r["Spine"] = q(X, 6 * u)
         # Hands plant on ledge at ~chest height forward
-        ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char
         for s, sx in (("Left", 1), ("Right", -1)):
             tgt = Vector((sx * 0.22 * k, -0.45 * k, ledge_h))
             hq = hand_world_q(rig, s, Vector((0, -1, -0.15)), Vector((-sx, 0, 0)))
@@ -830,7 +830,7 @@ def key_action(rig, name, frames, loop, fn):
     return act, rig.reach_clamp
 
 
-def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None):
+def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None, gait_overrides=None):
     gaits = _build_gaits(mocap_walk)
     clips_p1 = {
         "Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t)),
@@ -859,6 +859,13 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,
                            bob=0.015, sway=0.008, pelv_roll=2.2, twist=2.5, lean=2, offset=0.05, carry=True),
     }
+    if gait_overrides:
+        for gait_name, overrides in gait_overrides.items():
+            if gait_name in gaits:
+                gaits[gait_name].update(overrides)
+            elif gait_name in gaits_p2:
+                gaits_p2[gait_name].update(overrides)
+            # clips_p1 are static poses, not gaits - ignore
 
     out = {}
     gait_lookup = {}

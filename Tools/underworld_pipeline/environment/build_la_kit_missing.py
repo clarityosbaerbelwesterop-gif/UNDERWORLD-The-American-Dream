@@ -87,7 +87,7 @@ def build_awning(repo_root, cache_dir):
     # Canvas material (Poly Haven fabric_pattern_07) - default green, can be tinted via material override
     m_canvas = _ph_mat(cache_dir, "LA_AwningCanvas", "fabric_pattern_07", tint=(0.20, 0.35, 0.18), tile=0.8, rough_bias=0.05)
     m_metal = _ph_mat(cache_dir, "LA_AwningFrame", "metal_plate", tint=(0.45, 0.45, 0.48), tile=1.5, metallic=0.75)
-    m_valance = _flat_mat("LA_AwningValance", (0.18, 0.30, 0.14, 1.0), rough=0.85)
+    m_valance = m_canvas  # textured (9/9 surfaces): valance shares M_LA_AwningCanvas
 
     bm = bmesh.new()
 
@@ -108,16 +108,9 @@ def build_awning(repo_root, cache_dir):
 
     _finalize_mesh(bm, f"{name}_Mesh", root, [m_canvas, m_metal, m_valance])
 
-    # Authored collision: convex box around awning volume
-    col = bmesh.new()
-    _box(col, (0, -0.75, 3.35), (4.0, 1.5, 0.3), rot=(math.radians(14), 0, 0))
-    me = bpy.data.meshes.new(f"UCX_{name}-convcolonly")
-    col.to_mesh(me)
-    col.free()
-    cob = bpy.data.objects.new(f"UCX_{name}-convcolonly", me)
-    bpy.context.scene.collection.objects.link(cob)
-    cob.parent = root
-
+    # No authored collision: awning is a canopy placed above sidewalk level;
+# a solid UCX box underneath creates invisible walls at hip/chest height.
+# Collision must exist only where visible geometry exists (GLUA-27).
     return _save(repo_root, "Environment/LA", name)
 
 
@@ -192,10 +185,9 @@ def build_sign_wall(repo_root, cache_dir):
     # Optional: subtle neon edge glow (emissive strip)
     prop.box((0, -0.05, 3.82), (2.94, 0.08, 0.02), "signal_red", bevel=0.002)
 
-    # Collision: convex boxes around sign + brackets
-    prop.col_box((0, -0.05, 3.5), (2.9, 0.18, 0.55))  # main sign face
-    for sx in (-1.3, 1.3):
-        prop.col_box((sx, -0.2, 3.5), (0.12, 0.15, 0.12))  # brackets
+    # No authored collision: wall sign is a thin board mounted on facade;
+# a solid UCX box at street level creates invisible walls (GLUA-27).
+# Collision must exist only where visible geometry exists.
 
     prop.finish(repo_root, ground=True)
     return os.path.join(repo_root, "Blender", "Source", "Environment/LA", name, f"{name}.blend")
@@ -232,9 +224,9 @@ def build_sign_projecting(repo_root, cache_dir):
     for vz in (4.0, 3.0):
         prop.box((1.25, 0, vz), (0.15, 0.15, 0.1), "metal_dark", bevel=0.02)
 
-    # Collision: convex boxes around bracket + blade
-    prop.col_box((0.7, 0, 3.5), (1.4, 0.1, 0.12))  # mounting bracket
-    prop.col_box((1.4, 0, 3.5), (0.1, 1.2, 1.0))    # blade frame
+    # No authored collision: projecting blade sign is a thin board;
+# a solid UCX box creates invisible walls around it (GLUA-27).
+# Collision must exist only where visible geometry exists.
 
     prop.finish(repo_root, ground=True)
     return os.path.join(repo_root, "Blender", "Source", "Environment/LA", name, f"{name}.blend")

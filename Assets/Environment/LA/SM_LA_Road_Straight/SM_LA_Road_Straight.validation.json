@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-05T17:28:21+01:00",
+  "timestamp": "2026-12-14T09:01:32+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.blend",
@@ -23,7 +23,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.glb",
-      "bytes": 942340
+      "bytes": 942464
     },
     "preview": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Road_Straight/SM_LA_Road_Straight.manifest.json",
@@ -38,10 +38,25 @@
         ],
         "node_extras": {
           "SM_LA_Road_Straight_Mesh_LOD1": {
-            "uw_lod": 1
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
           },
           "SM_LA_Road_Straight_Mesh_LOD2": {
-            "uw_lod": 2
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Road_Straight_Mesh": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
           }
         },
         "meshes": 4,
@@ -55,7 +70,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 942340
+        "bytes": 942464
       },
       "reimport_objects": [
         "SM_LA_Road_Straight",
@@ -102,7 +117,7 @@
     "warnings": 0,
     "infos": 3
   },
-  "seconds": 4.88,
+  "seconds": 0.68,
   "exit_code": 0,
   "result": "PASS"
 }

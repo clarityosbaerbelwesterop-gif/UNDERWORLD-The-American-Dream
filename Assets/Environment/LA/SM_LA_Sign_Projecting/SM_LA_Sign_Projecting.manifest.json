@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -63,12 +63,15 @@
     }
   ],
   "collision": {
-    "mode": "authored",
-    "generated": [],
-    "existing": [
-      "UCX_SM_LA_Sign_Projecting_00-convcolonly",
-      "UCX_SM_LA_Sign_Projecting_01-convcolonly"
+    "mode": "trimesh",
+    "generated": [
+      {
+        "name": "UCX_SM_LA_Sign_Projecting_Mesh-colonly",
+        "vertices": 128,
+        "triangles": 224
+      }
     ],
+    "existing": [],
     "micro_lips": 0
   },
   "materials": [
@@ -85,7 +88,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_if6o5yb9/T_Prop_LA_Sign_Projecting_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -95,7 +98,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ri5fgktw/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -105,7 +108,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_fa7h6ckb/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -115,7 +118,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__1fkttc2/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintBlue_D",
@@ -125,7 +128,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_t0q3mmjr/T_Prop_PaintBlue_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintBlue_ORM",
@@ -135,7 +138,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5k21rjef/T_Prop_PaintBlue_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintBlue_N",
@@ -145,7 +148,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__2uj_7c4/T_Prop_PaintBlue_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -167,9 +170,8 @@
     "SM_LA_Sign_Projecting_Mesh_LOD1",
     "SM_LA_Sign_Projecting_Mesh_LOD2",
     "SM_LA_Sign_Projecting_Mesh",
-    "UCX_SM_LA_Sign_Projecting_00-convcolonly",
-    "UCX_SM_LA_Sign_Projecting_01-convcolonly",
+    "UCX_SM_LA_Sign_Projecting_Mesh-colonly",
     "SM_LA_Sign_Projecting"
   ],
-  "glb_bytes": 513248
+  "glb_bytes": 533112
 }

@@ -15,7 +15,7 @@ signal npc_died(npc: NPCController)
 @export var seed_value := 777
 
 const SCENE := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
-const BODIES := ["SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit", "SK_NPC_Kings_A", "SK_NPC_Kings_B", "SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit"]
+const BODIES := ["SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit", "SK_NPC_Civilian_C", "SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit", "SK_NPC_Civilian_C"]
 var peds: Array = []          # Array[NPCController]
 var rng := RandomNumberGenerator.new()
 var _world: WorldRoot

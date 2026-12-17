@@ -104,4 +104,5 @@ func back() -> void:
 func _world(fresh: bool) -> void:
 	if fresh:
 		SaveGame.delete(WorldRoot.SAVE_SLOT)
+		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
 	get_tree().change_scene_to_file(WORLD)

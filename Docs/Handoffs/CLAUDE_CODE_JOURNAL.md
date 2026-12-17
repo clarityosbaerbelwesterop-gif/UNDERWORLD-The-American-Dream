@@ -3,6 +3,7 @@
 Newest entry on top, ≤ 15 lines each. Format: `YYYY-MM-DD HH:MM MEZ · <task id> · IN PROGRESS|DONE|BLOCKED` · evidence (gate result + check count, sabotage table, images with renderer/GPU) · next step.
 Only Claude Code writes this file. The Regie journal is `AGENTS_TEAM1_JOURNAL.md` (read only for Claude Code). Handoff notes per finished task: `Docs/Handoffs/claude-code/<task>.md`.
 
+- 2026-12-17 14:35 MEZ · T-SAVE-02 · IN PROGRESS · 3a4adbdf auf agents/claude-code-campaign. Eingaben ab Arrival-Spielstand über The Route und Dead Drop bis The Raid, 4500 Dollar, dort erster Kampf offen. 68 Speicher-, 35 Story-, 132 Fahrzeugprüfungen grün. Gesamtprüfung ohne Abschluss. C8 weiter gesperrt. Details in Docs/Reports/BERICHT_T-SAVE-02.md.
 - 2026-12-17 10:20 MEZ · T-SAVE-02 · IN PROGRESS · SHARED-EDIT Docs/TASK_BOARD.md für eigene Zeile. Basis 62c9d35b, nur agents/claude-code-campaign. Erst die Kampagne, C8 zurückgestellt. L9 55af9a9d nicht in team-1 16c07c48. M00 per Eingabe bis zum Spielstand mit 500 Dollar, danach M02 über Marker gestartet.
 - 2026-12-16 12:45 MEZ · T-BUILD-03 · IN PROGRESS · SHARED-EDIT Docs/TASK_BOARD.md für eigene Zeile. Export 42397194 meldet 54 Fehler trotz Exit 0. L4-Szene f8e5a267 separat geprüft. P0 an L9 zu Materialien und Kollision. Linux-Skript soll Ressourcenfehler erkennen.
 - 2026-12-16 12:41 MEZ · T-QA-06 · IN PROGRESS · SHARED-EDIT Docs/TECHNICAL_DECISIONS.md, TD-040 PROPOSED reserviert für lokale Auswertung von Testprotokollen und kurze Arbeitsphasen. Keine Laufzeitabhängigkeit im Spiel.

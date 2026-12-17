@@ -438,7 +438,7 @@ def sticker(rng, w, h, words=("HOLLOW", "CITY")):
     d.text((w / 2, h * 0.19), words[0], font=f, fill=(236, 226, 96, 255), anchor="mm")
     f2 = font(int(h * 0.16))
     d.text((w / 2, h * 0.62), words[1], font=f2, fill=(34, 32, 38, 255), anchor="mm")
-    for i in 3:                                     # rough print lines under the name
+    for i in range(3):                              # rough print lines under the name
         y = h * (0.76 + 0.06 * i)
         d.line((w * 0.20, y, w * 0.80, y), fill=(90, 86, 92, 255), width=max(1, int(h / 90)))
     a = np.asarray(im, np.float32)[..., 3] / 255.0
@@ -476,19 +476,31 @@ def trash(rng, w, h):
 
 # id: (recipe, size_m (x, z), projection depth m, pixels (w, h), kind, args)
 DECALS = {
-    "DC_LA_Crack_01":     (crack, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Crack_02":     (crack, (3.0, 1.0), 0.12, (768, 256), "ground", {"long": True}),
-    "DC_LA_OilStain_01":  (oil, (1.6, 1.6), 0.12, (512, 512), "ground", {}),
-    "DC_LA_OilStain_02":  (oil, (2.6, 1.3), 0.12, (512, 256), "ground", {}),
-    "DC_LA_Puddle_01":    (puddle, (2.6, 1.8), 0.12, (512, 384), "ground", {}),
-    "DC_LA_Manhole_01":   (manhole, (0.9, 0.9), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Drain_01":     (drain, (0.9, 0.36), 0.12, (512, 192), "ground", {}),
-    "DC_LA_TireMarks_01": (tire_marks, (6.0, 2.0), 0.12, (1024, 340), "ground", {}),
-    "DC_LA_Trash_01":     (trash, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Graffiti_01":  (graffiti, (3.2, 1.3), 0.3, (1024, 416), "wall", {"words": ["EAST", "HOLLOW"], "fill": (0.95, 0.62, 0.10)}),
-    "DC_LA_Graffiti_02":  (graffiti, (2.4, 1.0), 0.3, (1024, 426), "wall", {"words": ["CUERVOS"], "fill": (0.08, 0.08, 0.09), "outline": (0.86, 0.86, 0.84)}),
-    "DC_NY_Graffiti_01":  (graffiti, (3.0, 1.4), 0.3, (1024, 478), "wall", {"words": ["KINGS", "FLATBUSH"], "fill": (0.20, 0.45, 0.90)}),
-    "DC_LA_Grime_01":     (grime, (4.0, 3.0), 0.3, (512, 384), "wall", {}),
+    "DC_LA_Crack_01":         (crack, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Crack_02":         (crack, (3.0, 1.0), 0.12, (768, 256), "ground", {"long": True}),
+    "DC_LA_OilStain_01":      (oil, (1.6, 1.6), 0.12, (512, 512), "ground", {}),
+    "DC_LA_OilStain_02":      (oil, (2.6, 1.3), 0.12, (512, 256), "ground", {}),
+    "DC_LA_Puddle_01":        (puddle, (2.6, 1.8), 0.12, (512, 384), "ground", {}),
+    "DC_LA_Manhole_01":       (manhole, (0.9, 0.9), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Drain_01":         (drain, (0.9, 0.36), 0.12, (512, 192), "ground", {}),
+    "DC_LA_TireMarks_01":     (tire_marks, (6.0, 2.0), 0.12, (1024, 340), "ground", {}),
+    "DC_LA_Trash_01":         (trash, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Graffiti_01":      (graffiti, (3.2, 1.3), 0.3, (1024, 416), "wall", {"words": ["EAST", "HOLLOW"], "fill": (0.95, 0.62, 0.10)}),
+    "DC_LA_Graffiti_02":      (graffiti, (2.4, 1.0), 0.3, (1024, 426), "wall", {"words": ["CUERVOS"], "fill": (0.08, 0.08, 0.09), "outline": (0.86, 0.86, 0.84)}),
+    "DC_NY_Graffiti_01":      (graffiti, (3.0, 1.4), 0.3, (1024, 478), "wall", {"words": ["KINGS", "FLATBUSH"], "fill": (0.20, 0.45, 0.90)}),
+    "DC_LA_Grime_01":         (grime, (4.0, 3.0), 0.3, (512, 384), "wall", {}),
+    # --- New decals from T-LOOK-OWN-TEXTURES §3.4 (P2) ---
+    "DC_LA_AsphaltPatch_01":  (asphalt_patch, (1.5, 1.5), 0.12, (512, 512), "ground", {}),
+    "DC_LA_AsphaltPatch_02":  (asphalt_patch, (2.0, 1.0), 0.12, (1024, 512), "ground", {}),
+    "DC_LA_TarSeam_01":       (tar_seam, (6.0, 0.4), 0.12, (1536, 128), "ground", {}),
+    "DC_LA_WaterStreak_01":   (water_streak, (1.0, 3.0), 0.3, (256, 768), "wall", {}),
+    "DC_LA_WaterStreak_02":   (water_streak, (0.6, 2.5), 0.3, (192, 768), "wall", {}),
+    "DC_LA_PaintPeel_01":     (paint_peel, (1.5, 1.5), 0.15, (512, 512), "wall", {}),
+    "DC_LA_Gum_01":           (gum, (0.3, 0.3), 0.08, (256, 256), "ground", {}),
+    "DC_LA_LeafLitter_01":    (leaf_litter, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_CurbGrime_01":     (curb_grime, (6.0, 0.3), 0.12, (1536, 96), "ground", {}),
+    "DC_LA_Stencil_01":       (stencil, (2.5, 1.0), 0.12, (512, 1280), "ground", {"text": "SLOW"}),
+    "DC_LA_Sticker_01":       (sticker, (0.4, 0.6), 0.15, (256, 384), "wall", {"words": ("HOLLOW", "CITY")}),
 }
 
 

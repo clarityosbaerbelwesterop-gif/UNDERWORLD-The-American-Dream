@@ -45,6 +45,7 @@ var music_state := ""
 var ambience_key := ""
 
 var _sabotage := false
+var _mix_detached := false
 var _streams: Dictionary = {}
 var _warned: Dictionary = {}
 var _last_variant: Dictionary = {}
@@ -86,6 +87,7 @@ func _ready() -> void:
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	output = DisplayServer.get_name() != "headless" and OS.get_environment("UW_AUDIO_OUTPUT") != "0"
+	_mix_detached = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "detached"
 	_sabotage = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "1"
 	if Weapon.replay_seed() != 0:
 		_rng.seed = Weapon.replay_seed() + 77
@@ -645,6 +647,10 @@ func _update_vehicles(delta: float) -> void:
 			_vehicles.remove_at(i)
 			continue
 		var veh := v as Vehicle
+		# A scene change detaches vehicles before freeing them. Skip spatial
+		# mixing until they rejoin the tree or are removed on the next pass.
+		if not _mix_detached and not veh.is_inside_tree():
+			continue
 		var target := 1.0 if engine_running(veh) else 0.0
 		rec["on"] = move_toward(float(rec["on"]), target, delta * 1.5)
 		var on := float(rec["on"])

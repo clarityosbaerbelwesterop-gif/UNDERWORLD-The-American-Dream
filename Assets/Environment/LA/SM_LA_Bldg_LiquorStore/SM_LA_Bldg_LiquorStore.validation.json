@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-17T05:58:49+01:00",
+  "timestamp": "2026-12-17T22:35:14+01:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore.blend",
   "steps": {
     "validate": {
@@ -58,7 +58,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore.glb",
-      "bytes": 1748036
+      "bytes": 1748596
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore.manifest.json",
@@ -123,7 +123,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1748036
+        "bytes": 1748596
       },
       "reimport_objects": [
         "SM_LA_Bldg_LiquorStore",
@@ -170,7 +170,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.88,
+  "seconds": 1.0,
   "exit_code": 0,
   "result": "PASS"
 }

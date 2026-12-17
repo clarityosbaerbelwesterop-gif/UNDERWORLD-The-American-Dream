@@ -40,3 +40,25 @@ Die Story-Suite setzt Positionen, erzwingt im Wiederholungstest einen Fehlschlag
 **Materialien.** 17 von 17 Materialien bestanden mit den Testtexturen und in einem zweiten Lauf mit den lokal vorhandenen Originaltexturen. Gezielte Fehler bei UV, Normalen und ORM wurden jeweils mit Exit 1 erkannt. Kein Einbau in den L9-Generator.
 
 **L.A. und Fußgänger.** 29 Manifest-Einträge geprüft. 16 Zellen, 562 Gebäude in Szenen und JSON, 93 Parkpunkte, keine Paare unter 6 m. test_world und test_street_life bestanden. test_world_collision meldet 2.631 Strahlen durch sichtbare Flächen und 12.846 Treffer an unsichtbaren Hindernissen, jeweils bei Referenzwert 0. Das sind Strahlen, keine Objektzahlen. Drei Prüfungen schlugen fehl. test_decals meldet vier schwebende Decals. Die älteren M01-Aufnahmen belegen weder diese Stadtversion noch Brooklyn.
+
+## Nachtrag zu e2bd61a7 · Wiederholung nach einem Tod
+
+Gegner waren nach einem Fehlschlag wieder da, verbrauchte Schüsse fehlten aber dauerhaft. Der gezielte Test in test_mission merkt sich vor dem Garagen-Checkpoint 7 Schuss im Magazin und 23 in Reserve, verbraucht alle und löst den Tod aus. Vor der Korrektur blieben 0 und 0. Jetzt kommen genau 7 und 23 zurück. Mit `UW_CAMPAIGN_SABOTAGE=depleted` bleiben erneut 0 und 0 und die Prüfung schlägt fehl. test_mission bestand mit 126 Prüfungen, test_save mit 68. Die Wiederherstellung gilt für den laufenden Prozess. Das Speicherformat auf der Festplatte wurde nicht erweitert.
+
+Beim Wiedereinstieg mit dem unveränderten L.A.-Spielstand nach Dead Drop standen im Kampf von The Raid bei Schritt 3.600 noch 1 und 36 Schuss zur Verfügung. Nach dem Tod bei Schritt 3.614 waren es bei Schritt 3.690 wieder 12 und 60. Das bestätigt die Rücksetzung, nicht den Abschluss der Mission.
+
+## Wiederverwendbare QA-Spielstände
+
+[Nach Arrival](T-SAVE-02/after-arrival) · [nach The Route](T-SAVE-02/after-route) · [Dead Drop CP 2](T-SAVE-02/dead-drop-2) · [Dead Drop CP 5](T-SAVE-02/dead-drop-5) · [vor The Raid](T-SAVE-02/after-dead-drop)
+
+Die fünf Ordner enthalten unveränderte Dateien aus dem Eingabelauf. Zu jedem Dead-Drop-Checkpoint gehört der L.A.-Stand vor Missionsbeginn. Alle sieben Prüfsummen wurden verifiziert. Zum Nachspielen nur mit einer Kopie arbeiten. Beispiel ab Repo-Stamm nach dem Import mit Godot 4.7.2.
+
+```bash
+export UW_SAVE_DIR="$(mktemp -d)"
+cp Docs/Reports/T-SAVE-02/after-dead-drop/*.json "$UW_SAVE_DIR/"
+UW_RNG_SEED=2 godot --path GodotProject res://Scenes/World/LA_World.tscn
+```
+
+Für die Level-Checkpoints den jeweiligen Ordner kopieren und den Missionsmarker in L.A. nutzen. Der direkte Levelstart liest den separaten Einzelspielstand.
+
+Beide Ordner wurden mit e2bd61a7 in getrennten Godot-Prozessen aus L.A. über den echten Marker geladen. Jeweils `resumed=true`, Slot `campaign_m01`, Exit 0 und keine Engine-Fehler. Auf Checkpoint 2 folgte Zielindex 3, auf Checkpoint 5 Zielindex 6.

@@ -15,13 +15,14 @@ Godot 4.7.2, importiertes Projekt, getrennte temporäre Speicherordner. Die Nega
 run_uw_test() {
     UW_SAVE_DIR="$(mktemp -d)" godot --headless --path GodotProject --fixed-fps 60 --script "res://Tests/$1.gd"
 }
-for test in test_save test_boot test_settings test_audio test_vehicle test_story_world
+for test in test_save test_boot test_settings test_audio test_vehicle test_mission test_story_world
 do
     run_uw_test "$test" || exit 1
 done
 UW_CAMPAIGN_SABOTAGE=mixed run_uw_test test_save
 UW_AUDIO_SABOTAGE=detached run_uw_test test_audio
 UW_CAMPAIGN_SABOTAGE=stray run_uw_test test_story_world
+UW_CAMPAIGN_SABOTAGE=depleted run_uw_test test_mission
 ```
 
 Der Eingabetest verwendet einen separaten Speicherordner und `UW_RNG_SEED=2`. Die normale Story-Suite und der standardmäßig unverwundbare M01-Test sind kein Ersatz für diesen Lauf.

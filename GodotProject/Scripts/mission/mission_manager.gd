@@ -643,6 +643,12 @@ func _check_failure_conditions() -> void:
 func _snapshot_initial() -> void:
 	_saved.clear()
 	_saved["player_pos"] = player.global_position if player != null else Vector3.ZERO
+	# Enemies respawn on a retry. Carrying ammunition losses across attempts
+	# can leave a mandatory fight with no rounds and no way to reload.
+	if player != null:
+		var inventory := player.get_node_or_null("WeaponController") as PlayerWeaponController
+		if inventory != null:
+			_saved["inventory"] = inventory.to_save()
 	# B-M01-05 (T-BUILD-02): the garage checkpoint is written while Jason sits in the car. His
 	# seat position restored as an on-foot position put his body INSIDE the car body - physics
 	# depenetration then launched the sedan ("Sedan destroyed" fail loop). Restore him at the
@@ -688,6 +694,11 @@ func _restore_checkpoint() -> void:
 		player_health.reset()
 	if player != null and player.has_method("revive"):
 		player.revive()
+	if player != null and _saved.has("inventory"):
+		var inventory := player.get_node_or_null("WeaponController") as PlayerWeaponController
+		var depleted := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "depleted"
+		if inventory != null and not depleted:
+			inventory.from_save(_saved["inventory"])
 	if mission_car != null:
 		if _saved.has("car_pos"):
 			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])

@@ -11,6 +11,9 @@ static func press(viewport: Viewport, key: Key) -> void:
 		viewport.push_input(event)
 
 static func dead_drop(game: Node) -> bool:
+	# SceneTree._initialize() can run before the root viewport has entered the tree.
+	if not game.is_node_ready():
+		await game.ready
 	var menu := game.get_node_or_null("MainMenu") as MainMenu
 	if menu == null:
 		return false

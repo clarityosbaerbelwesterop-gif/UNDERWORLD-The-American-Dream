@@ -145,8 +145,10 @@ func _run() -> void:
 	root.add_child(mm)
 	await process_frame
 	var labels := mm.find_children("*", "Button", true, false).map(func(b): return (b as Button).text)
-	check(labels.any(func(t): return String(t).contains("Free Roam")) and labels.any(func(t): return String(t).contains("Story")),
-		"main menu offers Story and Free Roam (%s)" % str(labels))
+	check(labels.has("Story") and not labels.any(func(t): return String(t).to_lower().contains("free roam")),
+		"Story opens the shared world, with no separate free-roam mode")
+	check(mm.items_box.get_child_count() == 4 and not mm.items_box.has_node("FreeRoam"),
+		"only Story, Dead Drop, settings and quit are top-level actions")
 	mm.queue_free()
 	# --- cleanup ---------------------------------------------------------------------------------
 	w.queue_free()

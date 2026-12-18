@@ -370,3 +370,11 @@ Windows resume instructions ecc0ba2 do not apply on Linux. No third-party code o
 ## TD-041 – Shared street and window materials in streamed cells (T-LOOK-06, 2026-12-18) – PROPOSED
 
 Keep the imported street meshes and glass materials intact. The streamer caches a mesh copy for each painted road batch and overrides building glass by mesh and surface. The street shader samples in world space so rotated batches join. Window UVs in the kit often span a whole wall. A small vertex lookup stores each pane's normalized coordinates and dimensions. The window shader can then draw view-dependent recesses and switch emissive rooms on at dusk. There are no additional room meshes or lights. Low and Medium omit interior relief and fine street detail. Verify changes to imported glass topology in a Forward+ capture, especially at LOD transitions. The headless suite measures coverage and sharing only.
+
+## TD-042 – Campaign profiles and the shipping entry (T-SAVE-03, 2026-12-18) – PROPOSED
+
+Keep GameBoot as the entry. The owner decided at 23:05 MEZ that exploration, jobs and missions share a single campaign world. Each of three profiles carries all three activities. The standalone Dead Drop autosave stays isolated. The first profile retains the existing v1 filenames. Select New York from the Wings completion flag, including recovery if the game stopped before the first Brooklyn write. Opening the menu never writes a save. Occupied files with invalid contents stay protected. The input driver enters the single mission with real menu keystrokes. Direct campaign transitions skip the menu.
+
+## TD-043 – Volatile RTX test host (T-BUILD-02, 2026-12-18) – PROPOSED
+
+Use the owner-provisioned RTX 4090 within the existing time allocation. Transfer tracked game inputs and the pinned Godot and Blender binaries over SSH. Keep all development commits local and on the project branch. Copy results to ignored Builds/pod-results via rsync after runs. Use only verified distribution packages for missing system libraries, X server and local rsync. Extract to scratch without running package installation scripts. Keep the host driver, select the device explicitly, log the actual renderer, and separate simulation tests from rendered evidence. No credentials in game files or reports.

@@ -1,4 +1,4 @@
-# UNDERWORLD - campaign profiles, standalone Dead Drop, separate free roam and settings.
+# UNDERWORLD - each story profile contains both missions and open-world activities.
 # T-UI-02: Settings swaps the item list for the full options panel (pad/keyboard focus, B/Esc back).
 class_name MainMenu
 extends Control
@@ -57,7 +57,6 @@ func _ready() -> void:
 	v.add_child(items_box)
 	_story_btn = _item(items_box, "Story", "Story", show_slots)
 	_item(items_box, "DeadDrop", "Dead Drop  ·  Single mission", _standalone)
-	_item(items_box, "FreeRoam", "Free Roam  ·  Los Angeles", _launch.bind(CampaignSlots.ROAM))
 	_settings_btn = _item(items_box, "Settings", "Settings", show_settings)
 	_item(items_box, "Quit", "Quit", func(): get_tree().quit())
 	slots_box = VBoxContainer.new()

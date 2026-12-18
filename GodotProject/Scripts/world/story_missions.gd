@@ -48,8 +48,6 @@ func done_ids() -> PackedStringArray:
 	return _world.story_done if _world != null else PackedStringArray()
 
 func next_mission() -> Dictionary:
-	if _world != null and _world.profile == CampaignSlots.ROAM:
-		return {}
 	for m in missions:
 		if not done_ids().has(String(m["id"])):
 			return m

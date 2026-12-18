@@ -4,7 +4,6 @@ class_name CampaignSlots
 extends RefCounted
 
 const COUNT := 3
-const ROAM := 0
 const LA := "world_la"
 const NY := "world_ny"
 const M01 := "campaign_m01"
@@ -15,10 +14,8 @@ const M01_SCENE := "res://Scenes/Game_M01.tscn"
 static var active := 1
 
 static func key(profile: int, slot: String) -> String:
-	if profile < ROAM or profile > COUNT or slot not in [LA, NY, M01]:
+	if profile < 1 or profile > COUNT or slot not in [LA, NY, M01]:
 		return ""
-	if profile == ROAM:
-		return "roam_" + slot
 	if profile == 1 or (OS.is_debug_build() and OS.get_environment("UW_SLOTS_SABOTAGE") == "alias"):
 		return slot
 	return "campaign%d_%s" % [profile, slot]
@@ -56,7 +53,7 @@ static func valid_world(data: Dictionary, kind: String) -> bool:
 
 ## No writes while browsing. In particular an unreadable file still occupies a slot.
 static func inspect(profile: int) -> Dictionary:
-	if profile < ROAM or profile > COUNT:
+	if profile < 1 or profile > COUNT:
 		return {"state": "invalid"}
 	var la := key(profile, LA)
 	var ny := key(profile, NY)

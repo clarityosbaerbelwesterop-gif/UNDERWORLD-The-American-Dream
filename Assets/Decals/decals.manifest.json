@@ -2,6 +2,46 @@
   "generator": "Tools/uwp build-decals",
   "decals": [
     {
+      "id": "DC_LA_AsphaltPatch_01",
+      "size_m": [
+        1.5,
+        1.5
+      ],
+      "depth_m": 0.12,
+      "px": [
+        512,
+        512
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "coverage": 0.686,
+      "px_per_m": 341.3
+    },
+    {
+      "id": "DC_LA_AsphaltPatch_02",
+      "size_m": [
+        2.0,
+        1.0
+      ],
+      "depth_m": 0.12,
+      "px": [
+        1024,
+        512
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "coverage": 0.687,
+      "px_per_m": 512.0
+    },
+    {
       "id": "DC_LA_Crack_01",
       "size_m": [
         2.0,
@@ -37,6 +77,25 @@
         "normal"
       ],
       "coverage": 0.09,
+      "px_per_m": 256.0
+    },
+    {
+      "id": "DC_LA_CurbGrime_01",
+      "size_m": [
+        6.0,
+        0.3
+      ],
+      "depth_m": 0.12,
+      "px": [
+        1536,
+        96
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.377,
       "px_per_m": 256.0
     },
     {
@@ -115,6 +174,43 @@
       "px_per_m": 128.0
     },
     {
+      "id": "DC_LA_Gum_01",
+      "size_m": [
+        0.3,
+        0.3
+      ],
+      "depth_m": 0.08,
+      "px": [
+        256,
+        256
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.338,
+      "px_per_m": 853.3
+    },
+    {
+      "id": "DC_LA_LeafLitter_01",
+      "size_m": [
+        2.0,
+        2.0
+      ],
+      "depth_m": 0.12,
+      "px": [
+        512,
+        512
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo"
+      ],
+      "coverage": 0.157,
+      "px_per_m": 256.0
+    },
+    {
       "id": "DC_LA_Manhole_01",
       "size_m": [
         0.9,
@@ -173,6 +269,26 @@
       "px_per_m": 196.9
     },
     {
+      "id": "DC_LA_PaintPeel_01",
+      "size_m": [
+        1.5,
+        1.5
+      ],
+      "depth_m": 0.15,
+      "px": [
+        512,
+        512
+      ],
+      "kind": "wall",
+      "maps": [
+        "albedo",
+        "normal",
+        "orm"
+      ],
+      "coverage": 0.571,
+      "px_per_m": 341.3
+    },
+    {
       "id": "DC_LA_Puddle_01",
       "size_m": [
         2.6,
@@ -190,6 +306,62 @@
       ],
       "coverage": 0.311,
       "px_per_m": 196.9
+    },
+    {
+      "id": "DC_LA_Stencil_01",
+      "size_m": [
+        2.5,
+        1.0
+      ],
+      "depth_m": 0.12,
+      "px": [
+        512,
+        1280
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.185,
+      "px_per_m": 204.8
+    },
+    {
+      "id": "DC_LA_Sticker_01",
+      "size_m": [
+        0.4,
+        0.6
+      ],
+      "depth_m": 0.15,
+      "px": [
+        256,
+        384
+      ],
+      "kind": "wall",
+      "maps": [
+        "albedo"
+      ],
+      "coverage": 0.802,
+      "px_per_m": 640.0
+    },
+    {
+      "id": "DC_LA_TarSeam_01",
+      "size_m": [
+        6.0,
+        0.4
+      ],
+      "depth_m": 0.12,
+      "px": [
+        1536,
+        128
+      ],
+      "kind": "ground",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.503,
+      "px_per_m": 256.0
     },
     {
       "id": "DC_LA_TireMarks_01",
@@ -226,6 +398,44 @@
       ],
       "coverage": 0.08,
       "px_per_m": 256.0
+    },
+    {
+      "id": "DC_LA_WaterStreak_01",
+      "size_m": [
+        1.0,
+        3.0
+      ],
+      "depth_m": 0.3,
+      "px": [
+        256,
+        768
+      ],
+      "kind": "wall",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.924,
+      "px_per_m": 256.0
+    },
+    {
+      "id": "DC_LA_WaterStreak_02",
+      "size_m": [
+        0.6,
+        2.5
+      ],
+      "depth_m": 0.3,
+      "px": [
+        192,
+        768
+      ],
+      "kind": "wall",
+      "maps": [
+        "albedo",
+        "orm"
+      ],
+      "coverage": 0.924,
+      "px_per_m": 320.0
     },
     {
       "id": "DC_NY_Graffiti_01",

@@ -176,7 +176,7 @@ def build_sign_wall(repo_root, cache_dir):
     prop.box((0, -0.05, 3.5), (2.9, 0.08, 0.55), "paint_red", bevel=0.005)  # face
 
     # Label quad (slightly in front of face)
-    prop.label((0, 0.005, 3.5), (2.8, 0.5), "label:SignFace:VEGA LIQUOR & DELI|fff2c2|7a1010|1024x112", rot=(0, 0, 0))
+    prop.label((0, -0.203, 3.5), (2.8, 0.5), "label:SignFace:VEGA LIQUOR & DELI|fff2c2|7a1010|1024x112", rot=(0, 0, 0))
 
     # Mounting brackets (2)
     for sx in (-1.3, 1.3):
@@ -185,9 +185,8 @@ def build_sign_wall(repo_root, cache_dir):
     # Optional: subtle neon edge glow (emissive strip)
     prop.box((0, -0.05, 3.82), (2.94, 0.08, 0.02), "signal_red", bevel=0.002)
 
-    # No authored collision: wall sign is a thin board mounted on facade;
-# a solid UCX box at street level creates invisible walls (GLUA-27).
-# Collision must exist only where visible geometry exists.
+    # Match the raised panel, excluding the narrow trim and brackets.
+    prop.col_box((0, -0.106, 3.515), (3.0, 0.192, 0.63))
 
     prop.finish(repo_root, ground=True)
     return os.path.join(repo_root, "Blender", "Source", "Environment/LA", name, f"{name}.blend")

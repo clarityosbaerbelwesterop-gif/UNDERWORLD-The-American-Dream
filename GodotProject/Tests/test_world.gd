@@ -43,6 +43,12 @@ func _run() -> void:
 		"side jobs (%d) and kerb parking (%d) recorded" % [(d.get("side_jobs", []) as Array).size(), (d.get("parking", []) as Array).size()])
 	check(WorldLayout.signal_green(1.0, true) and not WorldLayout.signal_green(1.0, false) and WorldLayout.signal_green(16.0, false),
 		"four-way signal: N-S green first, E-W green after amber")
+	for direction in WorldLayout.DIRS:
+		var turn := Vector2i(-direction.y, direction.x)
+		check(TrafficSystem.reached_turn(WorldLayout.LANE_OFFSET, direction, turn)
+			and not TrafficSystem.reached_turn(WorldLayout.LANE_OFFSET, direction, direction)
+			and not TrafficSystem.reached_turn(WorldLayout.INTERSECTION_HALF, direction, turn),
+			"right turn hands over at the outgoing lane, clear of the red stop line (%s)" % direction)
 	# --- B. boot + streaming ---------------------------------------------------------------
 	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
 	w.save_slot = ""

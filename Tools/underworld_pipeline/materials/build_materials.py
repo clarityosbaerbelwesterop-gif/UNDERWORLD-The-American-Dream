@@ -303,9 +303,10 @@ def _save_texture(out_dir, name, arr, non_color=False, file_format="PNG", jpeg_q
 
 
 def _write_tres(out_dir, mat_id, tile_m, albedo_img, normal_img, orm_img):
-    """Write Godot StandardMaterial3D .tres file."""
+    """Write Godot ORMMaterial3D .tres file."""
     tres_path = out_dir / f"MAT_{mat_id}.tres"
-    content = f"""[gd_resource type="Material" load_steps=4 format=3]
+    uv_scale = 1.0 / tile_m
+    content = f"""[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_{mat_id}/MAT_{mat_id}_albedo.png" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_{mat_id}/MAT_{mat_id}_normal.png" id="2_normal"]
@@ -313,24 +314,12 @@ def _write_tres(out_dir, mat_id, tile_m, albedo_img, normal_img, orm_img):
 
 [resource]
 resource_name = "M_{mat_id}"
-render_priority = 0
-transparent = false
-double_sided = false
-cull_mode = 0
-diffuse_mode = 0
-specular_mode = 0
-blend_mode = 0
-depth_draw_mode = 0
-grow = 0
-heightmap_scale = 0.0
-heightmap_deep_parallax_min_layers = 8
-heightmap_deep_parallax_max_layers = 32
-heightmap_deep_parallax_flip = false
 albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
 normal_texture = ExtResource("2_normal")
 orm_texture = ExtResource("3_orm")
-uv1_scale = Vector2(1.0 / {tile_m:.6f}, 1.0 / {tile_m:.6f})
-uv2_scale = Vector2(1, 1)
+uv1_scale = Vector3({uv_scale:.9g}, {uv_scale:.9g}, 1)
+uv2_scale = Vector3(1, 1, 1)
 """
     tres_path.write_text(content)
     print(f"[MAT] wrote {tres_path}")

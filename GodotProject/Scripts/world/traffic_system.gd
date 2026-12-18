@@ -205,6 +205,12 @@ func _choose_next(a: Vector2i, b: Vector2i) -> Vector2i:
 			return opts[k]
 	return opts[opts.size() - 1]
 
+## A right turn joins the outgoing lane before crossing the road centre.
+## Waiting for the centre can keep the target behind a car already on its new lane.
+static func reached_turn(remaining: float, incoming: Vector2i, outgoing: Vector2i) -> bool:
+	var right := Vector2i(-incoming.y, incoming.x)
+	return remaining < 1.5 + (WorldLayout.LANE_OFFSET if outgoing == right else 0.0)
+
 func _drive(d: Dictionary, delta: float) -> void:
 	var car: Vehicle = d["car"]
 	var a: Vector2i = d["a"]
@@ -215,9 +221,8 @@ func _drive(d: Dictionary, delta: float) -> void:
 	var seg := pb - pa
 	var t := clampf((pos - pa).dot(seg) / seg.length_squared(), 0.0, 1.2)
 	var to_node := (1.0 - t) * seg.length()
-	# hand over to the next edge once we are through the intersection centre
-	if to_node < 1.5:
-		var nxt: Vector2i = d["next"]
+	var nxt: Vector2i = d["next"]
+	if reached_turn(to_node, b - a, nxt - b):
 		d["a"] = b
 		d["b"] = nxt
 		d["next"] = _choose_next(b, nxt)
@@ -229,8 +234,7 @@ func _drive(d: Dictionary, delta: float) -> void:
 	if to_node - look > WorldLayout.INTERSECTION_HALF:
 		target = WorldLayout.lane_point(a, b, minf(1.0, t + look / seg.length()))
 	else:
-		var nxt2: Vector2i = d["next"]
-		target = WorldLayout.lane_point(b, nxt2, clampf((look - to_node + 4.0) / WorldLayout.PITCH, 0.0, 1.0))
+		target = WorldLayout.lane_point(b, nxt, clampf((look - to_node + 4.0) / WorldLayout.PITCH, 0.0, 1.0))
 	var turning: bool = (d["next"] - b) != (b - a)
 	var want := cruise_speed
 	if turning and to_node < 25.0:

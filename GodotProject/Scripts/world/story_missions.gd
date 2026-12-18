@@ -200,7 +200,8 @@ func start(m: Dictionary) -> bool:
 	set_root.add_child(manager)
 	manager.objective_started.connect(_on_objective_started)
 	manager.objective_completed.connect(_on_story_objective_completed)
-	if md.id == "M09_BankJob":
+	# Clear an interrupted cutscene before checkpoint retry can hand control back.
+	if md.id in ["M09_BankJob", "M15_Finale"]:
 		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):

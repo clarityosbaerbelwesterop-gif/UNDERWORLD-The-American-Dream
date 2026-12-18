@@ -199,7 +199,9 @@ func start(m: Dictionary) -> bool:
 			break
 	set_root.add_child(manager)
 	manager.objective_started.connect(_on_objective_started)
-	manager.objective_completed.connect(func(_i, _o): end_dialogue_cam())
+	manager.objective_completed.connect(_on_story_objective_completed)
+	if md.id == "M09_BankJob":
+		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):
 		var hp := _world.player.get_node_or_null("Health") as DamageReceiver
@@ -264,6 +266,41 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 # --- dialogue cameras (T-OW-08): a two-shot of Jason and the speaker, letterbox, input paused ---
 var dialogue_cam: Camera3D
 var _saved_input := true
+var _dialogue_return: Tween
+
+const BANK_CAMERA_RETURN_SECONDS := 0.32
+
+func _on_story_objective_completed(_index: int, _objective: ObjectiveData) -> void:
+	if String(current.get("id", "")) == "M09_BankJob":
+		_blend_dialogue_return()
+	else:
+		end_dialogue_cam()
+
+## Ease out of the Bank Job two-shot from the live camera to the live gameplay rig.
+## _on_completed and a new dialogue still own immediate cleanup during transitions.
+func _blend_dialogue_return() -> void:
+	if not is_instance_valid(dialogue_cam) or _dialogue_return != null:
+		return
+	var p := _world.player
+	var target := p.camera_rig.camera if p != null and p.camera_rig != null and p.vehicle == null else null
+	if not is_instance_valid(target):
+		end_dialogue_cam()
+		return
+	var shot := dialogue_cam
+	var start := shot.global_transform
+	var start_fov := shot.fov
+	_dialogue_return = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_dialogue_return.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_dialogue_return.tween_method(func(weight: float) -> void:
+		if not is_instance_valid(shot) or not is_instance_valid(target):
+			end_dialogue_cam()
+			return
+		shot.global_transform = start.interpolate_with(target.global_transform, weight)
+		shot.fov = lerpf(start_fov, target.fov, weight),
+		0.0, 1.0, BANK_CAMERA_RETURN_SECONDS)
+	_dialogue_return.finished.connect(func() -> void:
+		_dialogue_return = null
+		end_dialogue_cam())
 
 func start_dialogue_cam(npc_name: String) -> void:
 	end_dialogue_cam()
@@ -301,6 +338,9 @@ func start_dialogue_cam(npc_name: String) -> void:
 		hud.set_letterbox(true)
 
 func end_dialogue_cam() -> void:
+	if _dialogue_return != null:
+		_dialogue_return.kill()
+		_dialogue_return = null
 	if dialogue_cam == null or not is_instance_valid(dialogue_cam):
 		dialogue_cam = null
 		return

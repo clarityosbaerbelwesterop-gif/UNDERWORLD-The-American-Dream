@@ -178,6 +178,7 @@ func _run() -> void:
 	w.queue_free()
 	await seconds(0.5)
 	await _test_retry_before_pickup()
+	await _test_wings_retry()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
@@ -223,3 +224,78 @@ func _test_retry_before_pickup() -> void:
 	check(crate.is_carried(), "Jason can collect the stash again after retry")
 	w.queue_free()
 	await seconds(0.5)
+
+# M05 regression. Only the initial story and approach positions are fixtures.
+# Pilot input, wall impact, mission retry, boarding and the second flight are real.
+func _test_wings_retry() -> void:
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	w.story_done = PackedStringArray(["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid"])
+	root.add_child(w)
+	var st := w.get_node("Story") as StoryMissions
+	st.auto_chapter_switch = false
+	await seconds(2.0)
+	_put(w, st.marker.global_position)
+	var started := await _wait_until(func(): return st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	check(started, "Wings starts from the post-Raid save state")
+	if not started:
+		w.queue_free()
+		return
+	var plane := st.set_root.get_node("Plane") as Aircraft
+	var origin := plane.global_transform
+	# A wall across this test runway creates a real, reproducible takeoff crash.
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 8, 24)
+	shape.shape = box
+	wall.add_child(shape)
+	w.add_child(wall)
+	wall.global_position = origin.origin + Vector3(50, 3, 0)
+	await _board_plane(w, st, plane)
+	check(w.player.vehicle == plane, "vehicle action boards the plane on the first attempt")
+	check(_objective(st).contains(StoryMissions._control_hint("sprint")) and _objective(st).contains(
+		StoryMissions._control_hint("move_back")), "takeoff hint shows throttle and pitch inputs")
+	Input.action_press("sprint")
+	var crashed := await _wait_until(func(): return plane.is_wrecked, 8.0)
+	Input.action_release("sprint")
+	check(crashed, "runway impact wrecks the plane")
+	wall.queue_free()
+	var failed := await _wait_until(func(): return st.manager.state == MissionManager.State.FAILED, 1.0)
+	check(failed, "the crash fails the mission")
+	var retried := await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 5.0)
+	await seconds(0.25)
+	check(retried and st.manager.current_index == 0 and not w.story_done.has("M05_Wings"),
+		"retry starts before boarding without awarding Wings")
+	var released := plane.driver == null and w.player.vehicle == null and w.player.input_enabled \
+		and w.player.is_physics_processing() and w.player.camera_rig.camera.current
+	check(released, "Jason is back on foot with camera and input restored")
+	var ready := not plane.is_wrecked and plane.global_position.distance_to(origin.origin) < 0.3 \
+		and plane.global_basis.z.dot(origin.basis.z) > 0.99 and plane.speed < 0.1 and plane.throttle == 0.0
+	check(ready, "plane back on the runway, intact and stationary")
+	if ready and released:
+		await _board_plane(w, st, plane)
+		check(w.player.vehicle == plane, "Jason can board again after crashing")
+		Input.action_press("sprint")
+		await _wait_until(func(): return plane.speed > 31.0, 9.0)
+		Input.action_press("move_back")
+		await _wait_until(func(): return plane.pitch > 0.23, 3.0)
+		Input.action_release("move_back")
+		var climbing := await _wait_until(func(): return st.manager.current_index == 3, 12.0)
+		Input.action_release("sprint")
+		check(climbing and plane.altitude() > 40.0, "second takeoff reaches the eastbound objective")
+	w.queue_free()
+	await seconds(0.5)
+
+func _board_plane(w: WorldRoot, st: StoryMissions, plane: Aircraft) -> void:
+	_put(w, plane.get_socket(&"SOCKET_Exit_Left").global_position)
+	await _wait_until(func(): return st.manager.current_index == 1, 3.0)
+	await seconds(0.25)
+	var binding := UWSettings.label_of(UWSettings.current("enter_vehicle", false))
+	var pad := UWSettings.label_of(UWSettings.current("enter_vehicle", true))
+	check(_objective(st).contains("(%s / %s " % [binding, pad]), "boarding hint shows %s and %s" % [binding, pad])
+	Input.action_press("enter_vehicle")
+	await physics_frame
+	await physics_frame
+	Input.action_release("enter_vehicle")
+	await _wait_until(func(): return st.manager.current_index == 2, 1.0)

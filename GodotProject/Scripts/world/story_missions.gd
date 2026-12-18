@@ -124,6 +124,11 @@ func _physics_process(_delta: float) -> void:
 		if wanted != null and wanted.stars == 0 and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
 			manager.debug_complete_current()
 
+static func _control_hint(action: String) -> String:
+	var key := UWSettings.label_of(UWSettings.current(action, false))
+	var pad := UWSettings.label_of(UWSettings.current(action, true))
+	return "%s / %s" % [key, pad]
+
 func start(m: Dictionary) -> bool:
 	if m.is_empty() or not current.is_empty() or sabotage():
 		return false
@@ -157,6 +162,12 @@ func start(m: Dictionary) -> bool:
 		var od := ObjectiveData.new()
 		od.kind = ObjectiveData.Kind.get(String(o.get("kind", "NONE")), ObjectiveData.Kind.NONE)
 		od.text = String(o.get("text", ""))
+		if od.text.contains("{"):
+			od.text = od.text.format({
+				"board": _control_hint("enter_vehicle"),
+				"throttle": _control_hint("sprint"),
+				"pull_up": _control_hint("move_back"),
+			})
 		od.target_path = NodePath(String(o.get("target", "")))
 		od.checkpoint = bool(o.get("checkpoint", false))
 		od.auto_seconds = float(o.get("auto", 0.0))
@@ -181,6 +192,11 @@ func start(m: Dictionary) -> bool:
 	manager.name = "MissionManager"
 	manager.mission = md
 	manager.save_slot = ""
+	for child in set_root.get_children():
+		if child is Aircraft:
+			manager.mission_aircraft = child
+			child.wrecked.connect(manager.fail.bind("Plane destroyed"))
+			break
 	set_root.add_child(manager)
 	manager.objective_started.connect(_on_objective_started)
 	manager.objective_completed.connect(func(_i, _o): end_dialogue_cam())

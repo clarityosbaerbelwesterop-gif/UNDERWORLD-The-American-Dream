@@ -55,6 +55,7 @@ var level: Node
 var player: Node3D
 var player_health: DamageReceiver
 var mission_car: Vehicle
+var mission_aircraft: Aircraft
 ## True once the crate was picked up; gates the "left behind" failure.
 var _package_ever_held := false
 var package: CarriedItem
@@ -642,6 +643,8 @@ func _check_failure_conditions() -> void:
 
 func _snapshot_initial() -> void:
 	_saved.clear()
+	if is_instance_valid(mission_aircraft):
+		_saved["runway"] = mission_aircraft.global_transform
 	_saved["player_pos"] = player.global_position if player != null else Vector3.ZERO
 	# Enemies respawn on a retry. Carrying ammunition losses across attempts
 	# can leave a mandatory fight with no rounds and no way to reload.
@@ -681,6 +684,9 @@ func _save_checkpoint() -> void:
 	_snapshot_initial()
 
 func _restore_checkpoint() -> void:
+	if is_instance_valid(mission_aircraft) and _saved.has("runway"):
+		if not (OS.is_debug_build() and OS.get_environment("UW_AIR_SABOTAGE") == "retry"):
+			mission_aircraft.reset_on_runway(_saved["runway"])
 	# Died behind the wheel: take Jason out of the car first (B-M01-05).
 	if mission_car != null and player != null and mission_car.driver == player:
 		mission_car.eject_driver()
@@ -790,7 +796,7 @@ func _resolve_cast() -> void:
 	# T-OW-02: in the open world every traffic / parked car is in "vehicles"; a mission that
 	# brings its own car tags it "mission_car" (M01's level has exactly one car, unchanged)
 	var cars := get_tree().get_nodes_in_group(&"mission_car")
-	if cars.is_empty():
+	if cars.is_empty() and mission_aircraft == null:
 		cars = get_tree().get_nodes_in_group(VEHICLE_GROUP)
 	if not cars.is_empty():
 		mission_car = cars[0] as Vehicle

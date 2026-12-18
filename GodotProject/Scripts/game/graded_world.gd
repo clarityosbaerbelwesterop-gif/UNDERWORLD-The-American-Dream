@@ -12,3 +12,4 @@ func _ready() -> void:
 	if suspended:
 		return
 	environment = SunPreset.graded_environment(preset)
+	UWSettings.apply_environment(environment)

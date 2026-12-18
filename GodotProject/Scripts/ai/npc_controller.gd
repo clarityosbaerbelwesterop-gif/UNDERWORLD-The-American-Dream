@@ -26,6 +26,8 @@ const LOS_MASK := 1 | 8
 @export var rng_seed := 0
 ## Debug: print every state change as [AI] lines.
 @export var log_states := false
+## T-WPN-07: drop the held weapon as a pickup on death (off for scripted bodies that must keep it).
+@export var drops_weapon := true
 
 var fsm: AIStateMachine
 var health: DamageReceiver
@@ -270,6 +272,19 @@ func _on_damaged(info: DamageInfo) -> void:
 func _on_died(_info: DamageInfo) -> void:
 	_events.clear()
 	fsm.force("dead", "died")
+	_drop_weapon()
+
+## T-WPN-07: an armed NPC drops his weapon where he fell (one magazine, gone after DROP_LIFE s).
+## The gun in his hand is hidden so it is not there twice.
+const DROP_LIFE := 30.0
+var dropped: WeaponPickup = null
+func _drop_weapon() -> void:
+	if dropped != null or weapon == null or weapon.data == null or not drops_weapon:
+		return
+	var rounds := 0 if weapon.data.is_melee() else weapon.data.magazine_size
+	dropped = WeaponPickup.drop(get_parent(), global_position + Vector3(0, 0.02, 0), weapon.data.id, rounds, DROP_LIFE)
+	if dropped != null:
+		weapon.visible = false
 
 # --- main loop ----------------------------------------------------------------
 

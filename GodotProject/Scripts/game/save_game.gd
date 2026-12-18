@@ -22,6 +22,14 @@ extends RefCounted
 const FORMAT := "UW_SAVE"
 const VERSION := 1
 const DEFAULT_DIR := "user://saves"
+static var _new_game_consumed := false
+
+## Consume the process flag only at an actual entry point, never at scene reloads.
+static func consume_new_game() -> bool:
+	if _new_game_consumed or not OS.get_cmdline_user_args().has("--new-game"):
+		return false
+	_new_game_consumed = true
+	return true
 
 static func sabotage() -> int:
 	if not OS.is_debug_build():

@@ -26,6 +26,15 @@ if [[ "${1:-}" == "build-decals" ]]; then
   echo "uwp build-decals: no python with Pillow + numpy found (set UWP_PYTHON)" >&2
   exit 4
 fi
+# build-fx-textures is plain Python (numpy + Pillow): flipbooks / sprites for the FX scenes (C3, T-FX-02).
+if [[ "${1:-}" == "build-fx-textures" ]]; then
+  shift
+  for PYC in "${UWP_PYTHON:-}" /opt/uwtools/venv/bin/python python3; do
+    [[ -n "$PYC" ]] && "$PYC" -c "import PIL, numpy" 2>/dev/null && exec "$PYC" "$HERE/underworld_pipeline/fx/build_fx_textures.py" "$@"
+  done
+  echo "uwp build-fx-textures: no python with Pillow + numpy found (set UWP_PYTHON)" >&2
+  exit 2
+fi
 # build-audio is plain Python (numpy + scipy + soundfile): procedural SFX/ambience/music -> Ogg
 # Vorbis under Assets/Audio + runtime table GodotProject/Data/Content/audio.json (T-AUD-01).
 if [[ "${1:-}" == "build-audio" ]]; then

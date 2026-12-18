@@ -14,6 +14,11 @@ extends RefCounted
 const CLOTH := ["_Jacket", "_TShirt", "_Jeans", "_Suit", "_Hoodie", "_Shirt", "_Pants", "_Trousers",
 	"_Coat", "_Vest", "_Interior", "_Dress", "_Skirt", "_Sweater", "_Cap", "_Beanie"]
 const WET_KEYS := ["asphalt", "concrete", "road", "sidewalk", "kerb", "curb", "pavement"]
+## Wet film (rain): roughness without / with a roughness map, and how much of the grain's normal
+## relief survives under the water.
+const WET_ROUGHNESS := 0.18
+const WET_ROUGHNESS_MAPPED := 0.3
+const WET_NORMAL := 0.3
 
 ## Upgrades every StandardMaterial3D under `root` (surface + override materials). Returns the
 ## number of materials touched by a rule. UW_LOOK_SABOTAGE=1 (debug) disables it (negative control).
@@ -161,11 +166,17 @@ static func wet(mat: StandardMaterial3D, amount: float) -> void:
 		return
 	amount = clampf(amount, 0.0, 1.0)
 	if not mat.has_meta("uw_dry"):
-		mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular])
+		mat.set_meta("uw_dry", [mat.roughness, mat.albedo_color, mat.metallic_specular, mat.normal_scale])
 	var dry: Array = mat.get_meta("uw_dry")
-	mat.roughness = lerpf(float(dry[0]), 0.08, amount)
-	mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
-	mat.metallic_specular = lerpf(float(dry[2]), 0.7, amount)
+	# C1 GPU acceptance (shot 05): a mirror film (0.08) over the full asphalt-grain normal map made
+	# every street lamp a field of golden glitter. Water fills the grain: the normals flatten to 30 %,
+	# the film is glossy but not a mirror, and it reflects like water (specular 0.5 = F0 4 %).
+	# The lamps then draw long, coherent reflections down the road instead of sparkles.
+	mat.roughness = lerpf(float(dry[0]), WET_ROUGHNESS, amount)
 	if mat.roughness_texture != null:
-		# a roughness map would override the scalar: scale it down instead (wet film)
-		mat.roughness = lerpf(float(dry[0]), 0.15, amount)
+		# the scalar multiplies a roughness map (~0.6-0.9 here): a higher scalar, same wet look
+		mat.roughness = lerpf(float(dry[0]), WET_ROUGHNESS_MAPPED, amount)
+	mat.albedo_color = (dry[1] as Color).darkened(0.45 * amount)
+	mat.metallic_specular = lerpf(float(dry[2]), 0.5, amount)
+	if dry.size() > 3:
+		mat.normal_scale = float(dry[3]) * lerpf(1.0, WET_NORMAL, amount)

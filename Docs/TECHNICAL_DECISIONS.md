@@ -346,3 +346,23 @@ view drawn from the scene's real AABBs.
   - **Mehrere Städte auf demselben Raster:** `WorldLayout.city` ("LA"/"NY") wählt Datenpfad, Zellordner und Zonen. `WorldRoot.city` setzt den Wert, bevor ein System liest. Der Builder baut die Stadt mit `UW_WORLD_CITY`.
   - **Streaming:** Kit-Szenen bleiben für die Lebensdauer der Welt im Cache, und es ist immer nur eine Zelle im Ladevorgang. Zwei parallele Thread-Ladevorgänge derselben `.glb` schlugen mit „Parse Error: Failed“ fehl.
   - **Kapitelwechsel:** Eine Story-Mission mit `next_scene` lädt nach dem Abschluss die nächste Welt (M05 → `NY_World.tscn`).
+
+## TD-039 – Persist graphics quality across lighting changes (T-LOOK-05, 2026-12-15) – PROPOSED
+
+Keep the existing three choices. Low disables MSAA, TAA and SSR. Medium uses 2× MSAA. High uses 4× MSAA, TAA and SSR. Gate TAA with High initially so Medium avoids temporal reconstruction and its possible motion artifacts. Apply viewport flags when settings change and restore environment flags when the clock replaces the active preset, including cached presets. Preserve the preset's own SDFGI choice. No GI, fog or AO intensity changes in this decision.
+
+High is more expensive than the 2× project default. Before accepting it as a shipping default, compare motion and frame time on hardware. Owner GPU review deferred.
+
+## TD-040 – Local evidence filtering for development (T-QA-06, 2026-12-16) – PROPOSED
+
+Keep the original logs and exit codes. Use narrow searches, checkpointed tasks and independent reviews.
+Optional tools live outside the game checkout. Use a disposable home and offline processes for local
+log analysis. No global hooks, account access, remote inference, daemon or automatic retries of paid work.
+Only raw test evidence counts toward release. Remove the isolated tools to revert.
+
+Reviewed sources for this trial include HelloWorld668/codex-token-optimizer dd2129d, RTK v1.4.0,
+Headroom AI 0.46.0, ooples/token-optimizer-mcp f69998d, hakiyaka/capsule 06fb5e3,
+activeing123/mcptoon 1339bc0, saaranshM/unsnooze b7509bf (status only),
+MattMagg/ralph-wiggum-codex 1c6b68d and Th0rgal/open-ralph-wiggum 2390779 (task protocol),
+VoltAgent/awesome-codex-subagents 5594ced and affaan-m/everything-claude-code bf100d5.
+Windows resume instructions ecc0ba2 do not apply on Linux. No third-party code or data ships with the game.

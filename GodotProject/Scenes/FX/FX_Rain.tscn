@@ -56,11 +56,12 @@ billboard_keep_scale = true
 material = SubResource("StandardMaterial3D_2iqco")
 size = Vector2(0.015, 0.6)
 
-[node name="FX_Rain" type="Node3D" unique_id=1444323166]
+[node name="FX_Rain" type="Node3D" unique_id=1277057128]
 script = ExtResource("1_vxqh3")
 one_shot = false
 
-[node name="Rain" type="GPUParticles3D" parent="." unique_id=255749038]
+[node name="Rain" type="GPUParticles3D" parent="." unique_id=288591729]
+cast_shadow = 0
 emitting = false
 amount = 2400
 visibility_aabb = AABB(-30, -30, -30, 60, 60, 60)

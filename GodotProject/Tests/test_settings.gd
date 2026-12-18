@@ -6,6 +6,7 @@ extends SceneTree
 ## but never on pad B (B = crouch, and "back" inside the menu), every control in the main menu and
 ## the settings reachable with the D-pad alone, rebinding that swaps (and moves the shared Y pair
 ## together), a rebind made through the UI that the player then really uses, and reset to defaults.
+## T-LOOK-05: UW_QUALITY_SABOTAGE=high forces High even on Low and Medium -> FAIL.
 ## Negative control (manual): UW_SETTINGS_SABOTAGE=1 -> nothing is applied -> FAIL.
 const HZ := 60.0
 var failures: PackedStringArray = []
@@ -290,6 +291,7 @@ func _in_world() -> void:
 	await frames(1)
 	check(menu.settings_box.visible and menu.get_viewport().gui_get_focus_owner() == menu.settings_box.get_node("Back"),
 		"pad A presses the focused item (Settings opens, focus on Back)")
+	_quality(w, menu.settings_box)
 	_tap(_pad(JOY_BUTTON_B))
 	await frames(1)
 	check(menu.open and menu.main_box.visible and not menu.settings_box.visible, "B in Settings goes back to the pause list")
@@ -305,6 +307,41 @@ func _in_world() -> void:
 	paused = false
 	w.queue_free()
 	await frames(3)
+
+## Use the pause menu's real selection callback and the active environment, including
+## presets that were off screen when the player changed the graphics setting.
+func _quality(w: WorldRoot, panel: Control) -> void:
+	var graphics: OptionButton
+	for option in panel.find_children("*", "OptionButton", true, false):
+		if option.get_meta("uw_key", "") == "quality":
+			graphics = option as OptionButton
+	check(graphics != null, "Graphics selector exists in pause settings")
+	if graphics == null:
+		return
+	var we := w.get_node("Lighting/WorldEnvironment") as WorldEnvironment
+	var tod := w.get_node("TimeOfDay") as TimeOfDay
+	tod.set_hour(18.6)
+	var golden := we.environment
+	graphics.item_selected.emit(0)
+	check(root.msaa_3d == Viewport.MSAA_DISABLED and not root.use_taa and not golden.ssr_enabled,
+		"Low immediately disables MSAA, TAA and SSR")
+	tod.set_hour(12.0)
+	check(we.environment != golden and not we.environment.ssr_enabled and not we.environment.ssao_enabled,
+		"Low survives the switch to a new midday preset")
+	graphics.item_selected.emit(1)
+	check(root.msaa_3d == Viewport.MSAA_2X and not root.use_taa and not we.environment.ssr_enabled
+		and we.environment.ssao_enabled, "Medium uses 2x MSAA and SSAO without TAA or SSR")
+	UWSettings.values["quality"] = 2
+	UWSettings.apply(self)
+	UWSettings.load_and_apply(self)
+	check(UWSettings.values["quality"] == 1 and root.msaa_3d == Viewport.MSAA_2X
+		and not root.use_taa and not we.environment.ssr_enabled, "Medium survives settings reload")
+	graphics.item_selected.emit(2)
+	check(root.msaa_3d == Viewport.MSAA_4X and root.use_taa and we.environment.ssr_enabled,
+		"High uses 4x MSAA, TAA and SSR")
+	tod.set_hour(18.6)
+	check(we.environment == golden and golden.ssr_enabled and golden.ssil_enabled,
+		"High restores reflections and indirect lighting on the cached golden-hour preset")
 
 # --- 4. rebinding ---------------------------------------------------------------------------------
 func _rebinding() -> void:

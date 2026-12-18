@@ -116,7 +116,14 @@ class Config:
     def max_texture_size(self, category):
         sizes = self.get("max_texture_size") or {"default": 1024}
         hero = self.get("hero_categories") or []
-        tier = "hero" if self.top(category) in hero else "default"
+        world_mat = self.get("world_material_categories") or []
+        top_cat = self.top(category)
+        if top_cat in hero:
+            tier = "hero"
+        elif top_cat in world_mat:
+            tier = "world_material"
+        else:
+            tier = "default"
         return sizes.get(tier, sizes.get("default")), tier
 
     def reference_height(self, asset_name):

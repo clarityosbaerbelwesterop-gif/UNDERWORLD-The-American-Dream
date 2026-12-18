@@ -16,6 +16,7 @@ Everything is plain bpy/bmesh; no add-ons.
 """
 import math
 import os
+from pathlib import Path
 
 import bmesh
 import bpy
@@ -29,14 +30,16 @@ TEX_SIZE = 512          # per material; 512 px over 1-2 m = 256-512 px/m (budget
 
 # name: (poly haven id | None, tint/colour rgb, tile metres, metallic, roughness bias / value, normal strength)
 MATERIALS = {
-    "asphalt":        ("asphalt_02",        (1.20, 1.18, 1.15), 3.0, 0.0, 0.0, 0.9),   # T-DECAL-01: sun-bleached
-    "concrete":       ("concrete_pavement", (0.84, 0.82, 0.78), 2.0, 0.0, 0.0, 0.9),
-    "concrete_dirty": ("dirty_concrete",    (0.86, 0.84, 0.80), 2.0, 0.0, 0.0, 0.9),
-    "metal_dark":     ("metal_plate",       (0.30, 0.32, 0.34), 1.0, 0.85, 0.0, 0.7),
-    "metal_galv":     ("metal_plate",       (0.66, 0.68, 0.70), 1.0, 0.90, -0.05, 0.6),
-    "metal_rust":     ("rusty_metal_02",    (1.00, 1.00, 1.00), 1.0, 0.45, 0.0, 1.0),
-    "metal_green":    ("green_metal_rust",  (1.00, 1.00, 1.00), 1.5, 0.30, 0.0, 1.0),
-    "metal_blue":     ("blue_metal_plate",  (1.00, 1.00, 1.00), 1.0, 0.40, 0.0, 0.8),
+    # T-LOOK-OWN-TEXTURES P1: own material library (2K/1K, procedural, no scans)
+    "asphalt":        ("own:Asphalt_Worn",  (1.0, 1.0, 1.0), 4.0, 0.0, 0.0, 1.0),
+    "asphalt_patch":  ("own:Asphalt_Patch", (1.0, 1.0, 1.0), 4.0, 0.0, 0.0, 1.0),
+    "concrete":       ("own:Sidewalk_Slab", (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "concrete_dirty": ("own:Curb_Granite",  (1.0, 1.0, 1.0), 2.0, 0.0, 0.0, 1.0),
+    "metal_dark":     ("own:Metal_Painted", (0.30, 0.32, 0.34), 1.0, 0.85, 0.0, 1.0),
+    "metal_galv":     ("own:Metal_Painted", (0.66, 0.68, 0.70), 1.0, 0.90, -0.05, 1.0),
+    "metal_rust":     ("own:Metal_Painted", (0.55, 0.25, 0.15), 1.0, 0.45, 0.0, 1.0),
+    "metal_green":    ("own:Metal_Painted", (0.20, 0.40, 0.20), 1.5, 0.30, 0.0, 1.0),
+    "metal_blue":     ("own:Metal_Painted", (0.20, 0.30, 0.55), 1.0, 0.40, 0.0, 1.0),
     "corrugated":     ("corrugated_iron",   (0.85, 0.85, 0.86), 2.0, 0.60, 0.0, 1.0),
     "wood":           ("wood_planks",       (0.92, 0.86, 0.78), 1.2, 0.0, 0.0, 1.0),
     "wood_worn":      ("worn_planks",       (0.95, 0.90, 0.84), 1.2, 0.0, 0.0, 1.0),
@@ -70,20 +73,21 @@ MATERIALS = {
     "paint_road_yellow": (None, (0.85, 0.64, 0.14), 1.0, 0.0, 0.72, 0.0),
     # building library (T-BLDG-01).  Facade scan tints are calibrated target
     # sRGB albedos, not legacy multipliers (T-LOOK-OWN-TEXTURES P0).
-    "stucco_cream":   ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_cream"]["srgb"], 3.0, 0.0, 0.0, 0.8),
-    "stucco_peach":   ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_peach"]["srgb"], 3.0, 0.0, 0.0, 0.8),
-    "stucco_mint":    ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_mint"]["srgb"], 3.0, 0.0, 0.0, 0.8),
-    "stucco_sand":    ("plastered_wall",    FACADE_ALBEDO_TARGETS["stucco_sand"]["srgb"], 3.0, 0.0, 0.0, 0.8),
-    "plaster_white":  ("white_plaster_02",  FACADE_ALBEDO_TARGETS["plaster_white"]["srgb"], 3.0, 0.0, 0.0, 0.7),
-    "brick":          ("red_brick_03",      FACADE_ALBEDO_TARGETS["brick"]["srgb"], 2.0, 0.0, 0.0, 1.0),
-    "concrete_wall":  ("concrete_wall_008", FACADE_ALBEDO_TARGETS["concrete_wall"]["srgb"], 3.0, 0.0, 0.0, 0.8),
-    "roof_tiles":     ("clay_roof_tiles_02", FACADE_ALBEDO_TARGETS["roof_tiles"]["srgb"], 2.0, 0.0, 0.0, 1.0),
-    "roof_gravel":    ("gravel_concrete",   FACADE_ALBEDO_TARGETS["roof_gravel"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    # T-LOOK-OWN-TEXTURES P1: switched to own material library
+    "stucco_cream":   ("own:Stucco_Cream",   (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "stucco_peach":   ("own:Stucco_Peach",   (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "stucco_mint":    ("own:Stucco_Mint",    (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "stucco_sand":    ("own:Stucco_Sand",    (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "plaster_white":  ("own:Stucco_Cream",   FACADE_ALBEDO_TARGETS["plaster_white"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "brick":          ("own:Brick_Red",      (1.0, 1.0, 1.0), 2.0, 0.0, 0.0, 1.0),
+    "concrete_wall":  ("own:Concrete_Wall",  (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "roof_tiles":     ("own:Roof_Tile",      (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
+    "roof_gravel":    ("own:Roof_Gravel",    (1.0, 1.0, 1.0), 3.0, 0.0, 0.0, 1.0),
     # New York set (T-NY-01): brownstone = plaster scan tinted to Triassic sandstone, darker NY brick, limestone
-    "brownstone":     ("plastered_wall",    FACADE_ALBEDO_TARGETS["brownstone"]["srgb"], 2.5, 0.0, 0.05, 0.9),
-    "brick_ny":       ("red_brick_03",      FACADE_ALBEDO_TARGETS["brick_ny"]["srgb"], 2.0, 0.0, 0.0, 1.0),
-    "limestone":      ("white_plaster_02",  FACADE_ALBEDO_TARGETS["limestone"]["srgb"], 3.0, 0.0, 0.0, 0.7),
-    "window_glass":   (None, (0.045, 0.06, 0.07), 1.0, 0.0, 0.06, 0.0),
+    "brownstone":     ("own:Stucco_Sand",    FACADE_ALBEDO_TARGETS["brownstone"]["srgb"], 2.5, 0.0, 0.05, 0.9),
+    "brick_ny":       ("own:Brick_NY",       (1.0, 1.0, 1.0), 2.0, 0.0, 0.0, 1.0),
+    "limestone":      ("own:Concrete_Wall",  FACADE_ALBEDO_TARGETS["limestone"]["srgb"], 3.0, 0.0, 0.0, 0.8),
+    "window_glass":   ("own:Window_Glass_Dirty", (1.0, 1.0, 1.0), 1.0, 0.0, 0.0, 1.0),
     "curtain_glass":  ("gen:curtain",       (0.06, 0.09, 0.12), 3.0, 0.0, 0.08, 0.0),
     "rollup_door":    ("gen:rollup",        (0.62, 0.64, 0.66), 2.0, 0.70, 0.35, 1.0),
     # weapon library (T-WPN-01): small tiles -> ~2000 px/m on hand-held objects
@@ -300,6 +304,37 @@ class Prop:
             img_n = PBR.pack_np_image(f"T_{name}_N", nrm, True, "JPEG", 92)
             img_o = PBR.pack_np_image(f"T_{name}_ORM", orm, True, "JPEG", 88)
             return PBR.make_pbr_material(f"M_{name}", img_d, img_n, img_o, normal_strength=max(nstr, 0.01))
+        if ph and ph.startswith("own:"):
+            # Load own material library textures at native resolution
+            own_name = ph[4:]  # e.g. "Asphalt_Worn"
+            own_dir = Path(self.cache_dir).parent.parent / "Assets" / "Materials" / "Own" / f"MAT_{own_name}"
+            # Determine resolution from the albedo file
+            albedo_path = own_dir / f"MAT_{own_name}_albedo.png"
+            if not albedo_path.exists():
+                self.missing_textures.append(f"own:{own_name} (missing {albedo_path})")
+                s = TEX_SIZE
+            else:
+                from PIL import Image
+                with Image.open(albedo_path) as img:
+                    s = img.width
+            diff = _load(str(own_dir / f"MAT_{own_name}_albedo.png"), s, False, (0.5, 0.5, 0.5))[:, :, :3]
+            nrm = _load(str(own_dir / f"MAT_{own_name}_normal.png"), s, True, (0.5, 0.5, 1.0))[:, :, :3]
+            orm = _load(str(own_dir / f"MAT_{own_name}_orm.png"), s, True, (1.0, 0.5, 0.0))
+            # The ORM from own materials already has AO, roughness, metallic baked in.
+            # We respect the roughness range from the material spec, but keep the variation.
+            r = orm[:, :, 1]
+            # Apply roughness bias from MATERIALS entry
+            if isinstance(rough, str) and rough.startswith("flat:"):
+                base_r = float(rough.split(":")[1])
+                r = np.full((s, s), base_r, np.float32)
+            else:
+                r = np.clip(r + float(rough), 0.08, 0.97)
+            ao = orm[:, :, 0]
+            met_map = orm[:, :, 2]
+            img_d = PBR.pack_np_image(f"T_{name}_D", np.clip(diff, 0, 1), False, "JPEG", 86)
+            img_n = PBR.pack_np_image(f"T_{name}_N", nrm, True, "JPEG", 92)
+            img_o = PBR.pack_np_image(f"T_{name}_ORM", np.stack([ao, r, met_map], axis=2), True, "JPEG", 86)
+            return PBR.make_pbr_material(f"M_{name}", img_d, img_n, img_o, normal_strength=nstr)
         maps = find_maps(self.cache_dir, ph)
         if ph and not maps:
             self.missing_textures.append(ph)

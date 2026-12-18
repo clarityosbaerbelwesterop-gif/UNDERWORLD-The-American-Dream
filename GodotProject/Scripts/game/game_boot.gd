@@ -2,14 +2,13 @@
 #
 # The project's main scene used to be the pipeline smoke scene (PT crate), and nothing ever
 # called MissionManager.start() outside the tests - so the exported Linux build booted into a
-# test crate and M01 could not be played. This node is the shipping entry: it instances the
-# level, waits for the scene tree to settle and starts the mission through the same public API
-# the tests use. Tests keep loading the level directly and start the mission themselves.
+# test crate and M01 could not be played. GameBoot owns the title screen and the
+# standalone mission. Campaign handoffs bypass the title screen.
 class_name GameBoot
 extends Node
 
 # Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
-@export var level_scene: PackedScene = load("res://Scenes/Levels/LA_CallowayAve.tscn")
+@export var level_scene: PackedScene
 ## Frames to wait before starting, so physics bodies, the HUD binding and the AI are ready.
 @export var start_delay_frames := 3
 ## T-SAVE-01: checkpoint slot. MissionManager writes it at every checkpoint; on the next boot the
@@ -37,7 +36,16 @@ func _ready() -> void:
 		print("UNDERWORLD: GameBoot -> benchmark (--uw-bench)")
 		add_child(PerfBench.new())
 		return
+	if return_scene.is_empty() and not OS.get_cmdline_user_args().has("--new-game"):
+		var menu := (load("res://Scenes/UI/MainMenu.tscn") as PackedScene).instantiate() as MainMenu
+		add_child(menu)
+		print("UNDERWORLD: GameBoot -> Main Menu")
+		await menu.standalone_selected
+		menu.queue_free()
+		await get_tree().process_frame
 	print("UNDERWORLD: GameBoot -> M01 Dead Drop")
+	if level_scene == null:
+		level_scene = load("res://Scenes/Levels/LA_CallowayAve.tscn") as PackedScene
 	if level_scene == null:
 		push_error("GameBoot: no level_scene")
 		return

@@ -6,13 +6,14 @@
 class_name PauseMenu
 extends CanvasLayer
 
-const MAIN_MENU := "res://Scenes/UI/MainMenu.tscn"
+const MAIN_MENU := CampaignSlots.M01_SCENE # GameBoot hosts the title menu.
 var panel: PanelContainer
 var main_box: VBoxContainer
 var settings_box: VBoxContainer
 var open := false
 var _settings_btn: Button
 var _root: Control
+var _save_result: Label
 
 func _ready() -> void:
 	layer = 20
@@ -60,6 +61,10 @@ func _ready() -> void:
 		main_box.add_child(btn)
 		if b[0] == "Settings":
 			_settings_btn = btn
+	_save_result = Label.new()
+	_save_result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_save_result.visible = false
+	main_box.add_child(_save_result)
 	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
 	v.add_child(settings_box)
@@ -88,6 +93,7 @@ func toggle() -> void:
 	get_tree().paused = open
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 	if open:
+		_save_result.hide()
 		_show_main()
 	else:
 		var f := panel.get_viewport().gui_get_focus_owner()
@@ -118,15 +124,17 @@ func _on_joy_changed(_device: int, connected: bool) -> void:
 	if not connected and not open and is_inside_tree():
 		toggle()
 
-func _save() -> void:
+func _save() -> bool:
 	var w := WorldRoot.of(self)
-	if w != null:
-		w.save()
-		w.show_notice("Game saved.", 2.0)
+	if w == null:
+		return true
+	var result := w.save()
+	_save_result.show()
+	_save_result.text = "Game saved." if result == OK else "Save failed. Your previous file was kept."
+	return result == OK
 
 func _main_menu() -> void:
-	var w := WorldRoot.of(self)
-	if w != null:
-		w.save()
+	if not _save():
+		return
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU)

@@ -318,8 +318,13 @@ func test_invalid_saves_rejected() -> void:
 # --- 6. GameBoot ----------------------------------------------------------------------
 
 func _boot() -> Dictionary:
+	var standalone := GameBoot.return_scene.is_empty()
 	var game: Node = (load(str(ProjectSettings.get_setting("application/run/main_scene"))) as PackedScene).instantiate()
 	root.add_child(game)
+	if standalone:
+		check(await preload("res://Tests/tools/title_input.gd").dead_drop(game), "open standalone save through the title menu")
+	else:
+		check(not game.has_node("MainMenu"), "world handoff enters the level directly")
 	await frames(12)
 	var lvl := game.get_node("LA_CallowayAve")
 	var m := lvl.get_node("MissionManager") as MissionManager

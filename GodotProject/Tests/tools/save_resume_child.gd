@@ -10,6 +10,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var game: Node = (load(str(ProjectSettings.get_setting("application/run/main_scene"))) as PackedScene).instantiate()
 	root.add_child(game)
+	if not await preload("res://Tests/tools/title_input.gd").dead_drop(game):
+		quit(1)
+		return
 	for i in 12:
 		await physics_frame
 	var boot := game as GameBoot

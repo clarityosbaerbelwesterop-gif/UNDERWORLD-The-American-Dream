@@ -47,6 +47,11 @@ func _run() -> void:
 	check(main == "res://Scenes/Game_M01.tscn", "main scene is the shipping entry Game_M01 (%s)" % main)
 	var game: Node = (load(main) as PackedScene).instantiate()
 	root.add_child(game)
+	var entered := await preload("res://Tests/tools/title_input.gd").dead_drop(game)
+	check(entered, "shipping title -> Dead Drop by keyboard input only")
+	if not entered:
+		quit(1)
+		return
 	for i in 10:
 		await physics_frame
 	var level := game.get_node("LA_CallowayAve")

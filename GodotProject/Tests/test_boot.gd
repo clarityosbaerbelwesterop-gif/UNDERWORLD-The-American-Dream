@@ -54,7 +54,7 @@ func _run_all() -> void:
 		quit(1)
 
 func test_main_scene_boots_m01() -> void:
-	print("[GPTEST] == main scene boots straight into M01 (sabotage=%s)" % str(GameBoot.sabotage()))
+	print("[GPTEST] == main scene starts M01 through the title menu (sabotage=%s)" % str(GameBoot.sabotage()))
 	var path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
 	check(path != "" and not path.ends_with("Main.tscn"), "main scene is not the pipeline smoke scene (%s)" % path)
 	var packed := load(path) as PackedScene
@@ -63,6 +63,8 @@ func test_main_scene_boots_m01() -> void:
 		return
 	var game := packed.instantiate()
 	root.add_child(game)
+	check(game.has_node("MainMenu") and not game.has_node("LA_CallowayAve"), "title menu opens before the mission loads")
+	check(await preload("res://Tests/tools/title_input.gd").dead_drop(game), "Down and Enter select the standalone mission")
 	await frames(10)
 	await process_frame
 	await frames(2)
@@ -78,5 +80,6 @@ func test_main_scene_boots_m01() -> void:
 	check(mm != null and mm.state == MissionManager.State.RUNNING, "M01 is RUNNING without a test-side start() (state %s)" % (str(mm.state) if mm != null else "null"))
 	check(mm != null and mm.current_index >= 0, "an objective is active (index %d)" % (mm.current_index if mm != null else -99))
 	check(hud != null and hud.mission == mm, "HUD is bound to the running mission")
+	check(game.has_node("PauseMenu") and not game.has_node("MainMenu"), "Dead Drop has pause and no overlapping title menu")
 	game.queue_free()
 	await frames(3)

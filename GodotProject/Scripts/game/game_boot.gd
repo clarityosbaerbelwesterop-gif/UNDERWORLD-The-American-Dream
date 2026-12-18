@@ -20,7 +20,7 @@ extends Node
 ## On MISSION PASSED the world save gets `return_flag` in its story list and the game goes back.
 static var return_scene := ""
 static var return_flag := ""
-const CAMPAIGN_SLOT := "campaign_m01"
+const CAMPAIGN_SLOT := CampaignSlots.M01
 
 var level: Node
 var mission: MissionManager
@@ -43,6 +43,10 @@ func _ready() -> void:
 		return
 	level = level_scene.instantiate()
 	add_child(level)
+	var pause := PauseMenu.new()
+	pause.name = "PauseMenu"
+	add_child(pause)
+	pause.main_box.get_node("Save").visible = false # This level autosaves at checkpoints only.
 	mission = level.get_node_or_null("MissionManager") as MissionManager
 	if mission == null:
 		push_error("GameBoot: level has no MissionManager")
@@ -51,12 +55,13 @@ func _ready() -> void:
 	# instance even if the player leaves the level before passing the mission.
 	var campaign := return_scene != ""
 	if campaign:
-		mission.mission_completed.connect(_back_to_world.bind(return_scene, return_flag), CONNECT_ONE_SHOT)
+		var profile := CampaignSlots.active
+		mission.mission_completed.connect(_back_to_world.bind(return_scene, return_flag, profile), CONNECT_ONE_SHOT)
 		return_scene = ""
 		return_flag = ""
 		var mix_slots := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "mixed"
 		if save_slot != "" and not mix_slots:
-			save_slot = CAMPAIGN_SLOT
+			save_slot = CampaignSlots.key(profile, CAMPAIGN_SLOT)
 	mission.save_slot = save_slot
 	for i in start_delay_frames:
 		await get_tree().physics_frame
@@ -73,8 +78,12 @@ func _ready() -> void:
 		push_error("GameBoot: MissionManager.start() failed")
 
 
-func _back_to_world(_m: MissionData, cash: int, back: String, flag: String) -> void:
-	var d := SaveGame.read(WorldRoot.SAVE_SLOT)
+func _back_to_world(_m: MissionData, cash: int, back: String, flag: String, profile: int) -> void:
+	var slot := CampaignSlots.key(profile, WorldRoot.SAVE_SLOT)
+	var d := SaveGame.read(slot)
+	if SaveGame.exists(slot) and not CampaignSlots.valid_world(d, CampaignSlots.LA):
+		push_warning("Campaign save is unreadable. Kept the original file.")
+		return
 	if d.is_empty():
 		d = {"kind": "world_la", "cash": 0, "jobs": [], "story": []}
 	var story: Array = d.get("story", [])
@@ -82,6 +91,8 @@ func _back_to_world(_m: MissionData, cash: int, back: String, flag: String) -> v
 		story.append(flag)
 		d["story"] = story
 		d["cash"] = int(d.get("cash", 0)) + cash
-		SaveGame.write(WorldRoot.SAVE_SLOT, d)
+		if SaveGame.write(slot, d) != OK:
+			push_warning("Failed to save the Dead Drop reward.")
+			return
 	await get_tree().create_timer(6.0).timeout
 	get_tree().change_scene_to_file(back)

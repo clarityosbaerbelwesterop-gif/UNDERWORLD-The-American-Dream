@@ -6,8 +6,10 @@ extends Node3D
 signal cash_changed(cash: int, delta: int, reason: String)
 signal notice(text: String, seconds: float)
 
-const SAVE_SLOT := "world_la"
+const SAVE_SLOT := CampaignSlots.LA
 @export var save_slot := SAVE_SLOT
+var profile := 1
+var _save_blocked := false
 ## T-OW-04: "LA" or "NY" - selects the WorldLayout city (paths, zones, data).
 @export var city := "LA"
 var cash := 0
@@ -21,6 +23,9 @@ static func of(n: Node) -> WorldRoot:
 	return n.get_tree().get_first_node_in_group(&"world_root") as WorldRoot if n != null and n.is_inside_tree() else null
 
 func _enter_tree() -> void:
+	profile = CampaignSlots.active
+	if save_slot in [CampaignSlots.LA, CampaignSlots.NY]:
+		save_slot = CampaignSlots.key(profile, save_slot)
 	add_to_group(&"world_root")
 	WorldLayout.set_city(city)
 	# children (streamer, traffic, ...) run _ready before this node: everything they reach for
@@ -51,11 +56,15 @@ func _ready() -> void:
 	if car != null:
 		car.add_to_group(&"player_owned")
 	# Brooklyn is a separate slot; new campaign startup must not reset it.
-	var fresh_campaign := save_slot == SAVE_SLOT and SaveGame.consume_new_game()
+	var fresh_campaign := profile == 1 and save_slot == SAVE_SLOT and SaveGame.consume_new_game()
 	if fresh_campaign:
 		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
 	var d := SaveGame.read(save_slot) if save_slot != "" and not fresh_campaign else {}
-	if not d.is_empty() and String(d.get("kind", "")).begins_with("world_"):
+	if not fresh_campaign and SaveGame.exists(save_slot) and not CampaignSlots.valid_world(d, "world_" + city.to_lower()):
+		_save_blocked = true
+		show_notice.call_deferred("Save unreadable. Saving disabled to protect your progress.", 6.0)
+		return
+	if not d.is_empty():
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))
 		story_done = PackedStringArray(d.get("story", []))
@@ -79,11 +88,16 @@ func focus_position() -> Vector3:
 func show_notice(text: String, seconds := 3.0) -> void:
 	notice.emit(text, seconds)
 
-func save() -> void:
+func save() -> Error:
 	if save_slot == "" or player == null:
-		return
-	SaveGame.write(save_slot, {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
+		return ERR_UNAVAILABLE
+	if _save_blocked:
+		return ERR_FILE_CORRUPT
+	var result := SaveGame.write(save_slot, {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save()})
+	if result != OK:
+		show_notice("Save failed. Check available storage.", 5.0)
+	return result
 
 func _weapons_save() -> Dictionary:
 	var wc := player.get_node_or_null("WeaponController") if player != null else null

@@ -48,6 +48,8 @@ func done_ids() -> PackedStringArray:
 	return _world.story_done if _world != null else PackedStringArray()
 
 func next_mission() -> Dictionary:
+	if _world != null and _world.profile == CampaignSlots.ROAM:
+		return {}
 	for m in missions:
 		if not done_ids().has(String(m["id"])):
 			return m
@@ -133,7 +135,8 @@ func start(m: Dictionary) -> bool:
 	if m.is_empty() or not current.is_empty() or sabotage():
 		return false
 	if String(m.get("type", "")) == "level":
-		_world.save()
+		if _world.save_slot != "" and _world.save() != OK:
+			return false
 		GameBoot.return_scene = "res://Scenes/World/LA_World.tscn"
 		GameBoot.return_flag = String(m["id"])
 		get_tree().change_scene_to_file.call_deferred(String(m["scene"]))
@@ -393,12 +396,11 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 	var next_scene := String(_md_next_scene)
 	await get_tree().create_timer(4.0).timeout
 	if next_scene != "" and not OS.get_cmdline_user_args().has("--no-chapter-switch") and auto_chapter_switch:
-		if _world.save_slot == WorldRoot.SAVE_SLOT and id == "M05_Wings" and next_scene == "res://Scenes/World/NY_World.tscn":
-			# Only seed an absent slot. Even an unreadable existing file belongs to the player.
-			if not SaveGame.exists("world_ny"):
-				var result := SaveGame.write("world_ny", {"kind": "world_ny", "cash": _world.cash, "story": Array(_world.story_done)})
-				if result != OK:
-					push_warning("Brooklyn campaign handoff could not save: %s" % error_string(result))
+		if _world.save_slot == CampaignSlots.key(_world.profile, CampaignSlots.LA) and id == "M05_Wings" and next_scene == CampaignSlots.NY_SCENE:
+			var result := CampaignSlots.arrive_in_ny(_world.profile, _world.cash, Array(_world.story_done))
+			if result != OK:
+				_world.show_notice("New York save unavailable. Return to the menu to retry.", 8.0)
+				return
 		get_tree().change_scene_to_file(next_scene)    # chapter hand-over (M05 Wings -> New York)
 		return
 	if old != null and is_instance_valid(old):

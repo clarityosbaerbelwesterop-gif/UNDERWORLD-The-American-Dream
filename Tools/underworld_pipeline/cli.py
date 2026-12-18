@@ -133,6 +133,10 @@ def build_parser():
     sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
     sp_bm.add_argument("--seed", type=int, default=42, help="RNG seed for deterministic generation")
 
+    sp_bd = sub.add_parser("build-decals", help="Build decal library (decals/build_decals.py, T-DECAL-01)")
+    sp_bd.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+    sp_bd.add_argument("--only", default=None, help="comma list of decal ids (default: all)")
+
     sp_rt = sub.add_parser("retarget", help="Retarget a CC0 BVH clip onto a character .blend")
     sp_rt.add_argument("blend")
     sp_rt.add_argument("bvh")
@@ -422,6 +426,10 @@ def main(argv):
     if args.command == "build-materials":
         from underworld_pipeline.materials import build_materials as BM
         BM.build_all(repo_root=args.repo, only=args.only, seed=args.seed)
+        return C.EXIT_OK
+    if args.command == "build-decals":
+        from underworld_pipeline.decals import build_decals as BD
+        BD.build_all(repo=args.repo, only=args.only)
         return C.EXIT_OK
     if args.command == "retarget":
         from underworld_pipeline.characters import retarget as RT

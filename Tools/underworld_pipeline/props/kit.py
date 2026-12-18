@@ -234,12 +234,13 @@ def find_maps(cache_dir, ph_id):
 class Prop:
     """One prop = one root empty + one mesh (+ optional extra parts) + UCX collision."""
 
-    def __init__(self, name, category, cache_dir):
+    def __init__(self, name, category, cache_dir, repo_root=None):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         sc = bpy.context.scene
         sc.unit_settings.system, sc.unit_settings.scale_length = "METRIC", 1.0
         sc.render.fps = 30
         self.name, self.category, self.cache_dir = name, category, cache_dir
+        self.repo_root = repo_root
         self.root = bpy.data.objects.new(name, None)
         sc.collection.objects.link(self.root)
         self.bm = bmesh.new()
@@ -307,7 +308,10 @@ class Prop:
         if ph and ph.startswith("own:"):
             # Load own material library textures at native resolution
             own_name = ph[4:]  # e.g. "Asphalt_Worn"
-            own_dir = Path(self.cache_dir).parent.parent / "Assets" / "Materials" / "Own" / f"MAT_{own_name}"
+            if self.repo_root:
+                own_dir = Path(self.repo_root) / "Assets" / "Materials" / "Own" / f"MAT_{own_name}"
+            else:
+                own_dir = Path(self.cache_dir).parent.parent / "Assets" / "Materials" / "Own" / f"MAT_{own_name}"
             # Determine resolution from the albedo file
             albedo_path = own_dir / f"MAT_{own_name}_albedo.png"
             if not albedo_path.exists():

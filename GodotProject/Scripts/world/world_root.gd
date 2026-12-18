@@ -40,16 +40,29 @@ func _enter_tree() -> void:
 		var wa := WorldAudio.new()
 		wa.name = "WorldAudio"
 		add_child(wa)
+	# T-WPN-07: weapon pickups on the sidewalks (Data/Weapons/pickups.json) - same pattern
+	if get_node_or_null("Pickups") == null:
+		var ps := PickupSystem.new()
+		ps.name = "Pickups"
+		add_child(ps)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")
 	if car != null:
 		car.add_to_group(&"player_owned")
-	var d := SaveGame.read(save_slot) if save_slot != "" and not OS.get_cmdline_user_args().has("--new-game") else {}
+	# Brooklyn is a separate slot; new campaign startup must not reset it.
+	var fresh_campaign := save_slot == SAVE_SLOT and SaveGame.consume_new_game()
+	if fresh_campaign:
+		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
+	var d := SaveGame.read(save_slot) if save_slot != "" and not fresh_campaign else {}
 	if not d.is_empty() and String(d.get("kind", "")).begins_with("world_"):
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))
 		story_done = PackedStringArray(d.get("story", []))
+		# T-WPN-06: owned weapons and their rounds
+		var wc := player.get_node_or_null("WeaponController") if player != null else null
+		if wc != null and wc.has_method("from_save") and d.get("weapons") is Dictionary:
+			wc.from_save(d["weapons"])
 		if player != null and d.has("player"):
 			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
 
@@ -70,7 +83,11 @@ func save() -> void:
 	if save_slot == "" or player == null:
 		return
 	SaveGame.write(save_slot, {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
-		"player": SaveGame.vec3_to_json(focus_position())})
+		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save()})
+
+func _weapons_save() -> Dictionary:
+	var wc := player.get_node_or_null("WeaponController") if player != null else null
+	return wc.to_save() if wc != null and wc.has_method("to_save") else {}
 
 func system(name: String) -> Node:
 	return get_node_or_null(name)

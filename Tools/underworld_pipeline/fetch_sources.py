@@ -141,6 +141,13 @@ POLYHAVEN_TEXTURES = {
         "forest_ground_04",
         "aerial_rocks_02",
     ],
+    # C12/T-VEG-02 vegetation (props/vegetation.py), all CC0 (Poly Haven). bark_platanus = London
+    # plane bark, the Brooklyn street tree.
+    "vegetation": [
+        "forest_leaves_02",
+        "bark_brown_02",
+        "bark_platanus",
+    ],
     # P3/T-BLDG-01 building grammar (props/buildings.py), all CC0.
     "buildings": [
         "plastered_wall",

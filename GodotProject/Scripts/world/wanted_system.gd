@@ -6,6 +6,13 @@
 # within 22 m (or when the player is on foot and they stop) two officers dismount and engage with
 # the gunman brain. Evading: no officer / cruiser within the search radius for `evade_time()`
 # seconds clears the level; units far away are recalled.
+# Cruiser spawn (T-OW-11 follow-up, 14.12.): a cruiser used to appear at the first random lane spot
+# 90-190 m out, turned straight at the player across the block. Measured: one spawned 91 m away,
+# drove 42 m sideways to its first corner and gained only 20 m in 8 s (test_world_systems red once
+# T-OW-11 moved the pedestrians the test stands next to). Now every lane 90-190 m out is scored by
+# how far the cruiser drives on the streets until it is within 22 m of the player (where it stops
+# and the officers get out); it starts on its lane, heading for its first corner, at one of the
+# quickest spots. Sabotage UW_WANTED_SABOTAGE=spawn brings the old spawn back (debug builds only).
 class_name WantedSystem
 extends Node
 
@@ -32,7 +39,12 @@ var _spawn_cool := 0.0
 var _cop_profile: AIProfile
 
 static func sabotage() -> bool:
-	return OS.is_debug_build() and OS.get_environment("UW_WANTED_SABOTAGE").strip_edges() == "1"
+	return sabotage_mode() == "1"
+
+## UW_WANTED_SABOTAGE (debug builds only): "1" = crimes are not reported, "spawn" = the old
+## cruiser spawn (first random spot, turned at the player).
+static func sabotage_mode() -> String:
+	return OS.get_environment("UW_WANTED_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
 func _ready() -> void:
 	rng.seed = 911
@@ -150,29 +162,67 @@ func _physics_process(delta: float) -> void:
 			if (c as Node3D).global_position.distance_to(focus) > 90.0:
 				(c as Node).queue_free()
 
+const ARRIVE_REACH := 22.0     # the cruiser stops this close to a player on foot (_drive_cruiser)
+
 func _spawn_cruiser(focus: Vector3) -> void:
 	if _streamer == null:
 		return
+	var spot := _old_spawn_spot(focus) if sabotage_mode() == "spawn" else _quick_spawn_spot(focus)
+	if spot.is_empty():
+		return
+	var fwd: Vector3 = spot["fwd"]
+	var car := _streamer.make_car("VH_Police_01", Transform3D(Basis.looking_at(-fwd, Vector3.UP), (spot["pos"] as Vector3) + Vector3(0, 0.25, 0)))
+	if car == null:
+		return
+	car.add_to_group(&"police")
+	car.add_to_group(&"police_cars")
+	_world.vehicles_root.add_child(car)
+	cruisers.append({"car": car, "dismounted": false})
+
+func _spawn_ok(pos: Vector3, focus: Vector3) -> bool:
+	var dist := pos.distance_to(focus)
+	return dist >= 90.0 and dist <= 190.0 and pos.distance_to(last_known) <= 260.0 \
+		and _streamer.loaded.has(WorldLayout.cell_of(pos))
+
+## Every lane 90-190 m out, heading for its route's first corner, scored by the street distance
+## until the cruiser is within reach of the player; one of the quickest (within 15 %) at random.
+func _quick_spawn_spot(focus: Vector3) -> Dictionary:
+	var spots: Array = []
+	var best := INF
+	for i in WorldLayout.ROADS:
+		for j in WorldLayout.ROADS:
+			var a := Vector2i(i, j)
+			for dir in WorldLayout.DIRS:
+				var b: Vector2i = a + dir
+				if not WorldLayout.valid_node(b.x, b.y):
+					continue
+				var pos := WorldLayout.lane_point(a, b, 0.5)
+				if not _spawn_ok(pos, focus):
+					continue
+				var fwd := (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized()
+				var wps := route_to(pos, last_known)
+				if ((wps[0] as Vector3) - pos).dot(fwd) < 0.0:
+					continue           # would have to turn round first: the other lane is the one
+				var arrive := arrival_length(pos, wps, last_known, ARRIVE_REACH)
+				spots.append({"pos": pos, "fwd": fwd, "arrive": arrive})
+				best = minf(best, arrive)
+	var quick := spots.filter(func(sp): return float(sp["arrive"]) <= best * 1.15 + 5.0)
+	return {} if quick.is_empty() else quick[rng.randi() % quick.size()]
+
+## The pre-T-OW-11 spawn (sabotage only): first random lane spot, turned straight at the player.
+func _old_spawn_spot(focus: Vector3) -> Dictionary:
 	for attempt in 12:
 		var a := Vector2i(rng.randi_range(0, WorldLayout.ROADS - 1), rng.randi_range(0, WorldLayout.ROADS - 1))
 		var b := a + WorldLayout.DIRS[rng.randi() % 4]
 		if not WorldLayout.valid_node(b.x, b.y):
 			continue
 		var pos := WorldLayout.lane_point(a, b, 0.5)
-		var dist := pos.distance_to(focus)
-		if dist < 90.0 or dist > 190.0 or pos.distance_to(last_known) > 260.0 or not _streamer.loaded.has(WorldLayout.cell_of(pos)):
+		if not _spawn_ok(pos, focus):
 			continue
-		var fwd := (last_known - pos)
+		var fwd := last_known - pos
 		fwd.y = 0
-		fwd = fwd.normalized()
-		var car := _streamer.make_car("VH_Police_01", Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0)))
-		if car == null:
-			return
-		car.add_to_group(&"police")
-		car.add_to_group(&"police_cars")
-		_world.vehicles_root.add_child(car)
-		cruisers.append({"car": car, "dismounted": false})
-		return
+		return {"pos": pos, "fwd": fwd.normalized()}
+	return {}
 
 func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
 	var car: Vehicle = d["car"]
@@ -203,7 +253,7 @@ func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
 	d["replan"] = float(d.get("replan", 0.0)) - _delta
 	if wps.is_empty() or float(d["replan"]) <= 0.0:
 		d["replan"] = 2.5
-		wps = _route(car.global_position, focus)
+		wps = route_to(car.global_position, focus)
 		d["wps"] = wps
 	while wps.size() > 1 and Vector2((wps[0] as Vector3).x - car.global_position.x, (wps[0] as Vector3).z - car.global_position.z).length() < 9.0:
 		wps.pop_front()
@@ -222,7 +272,9 @@ func _node_near(p: Vector3) -> Vector2i:
 	return Vector2i(clampi(roundi((p.x - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1),
 		clampi(roundi((p.z - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1))
 
-func _route(from: Vector3, to: Vector3) -> Array:
+## Street route for a cruiser: nearest intersection, along x to the target's column, along z, then
+## straight at the target (cruisers never cut through blocks).
+func route_to(from: Vector3, to: Vector3) -> Array:
 	var a := _node_near(from)
 	var b := _node_near(to)
 	var out: Array = []
@@ -238,6 +290,29 @@ func _route(from: Vector3, to: Vector3) -> Array:
 		if v0.length() < 9.0 or (v0.dot(v1) < 0.0 and v1.length() < (out[1] - out[0]).length()):
 			out.pop_front()
 	return out
+
+## Ground distance along a route from `from` until it first comes within `reach` of `target`
+## (the whole route if it never does).
+static func arrival_length(from: Vector3, wps: Array, target: Vector3, reach: float) -> float:
+	var t := Vector2(target.x, target.z)
+	var p := Vector2(from.x, from.z)
+	if p.distance_to(t) <= reach:
+		return 0.0
+	var l := 0.0
+	for w in wps:
+		var q := Vector2((w as Vector3).x, (w as Vector3).z)
+		var seg_len := p.distance_to(q)
+		if seg_len > 0.001:
+			var d := (q - p) / seg_len
+			var m := (t - p).dot(d)                       # closest approach along this leg
+			var h2 := (t - p).length_squared() - m * m
+			if h2 <= reach * reach:
+				var s := m - sqrt(reach * reach - h2)     # first point within reach
+				if s <= seg_len:
+					return l + maxf(s, 0.0)
+		l += seg_len
+		p = q
+	return l
 
 func _spawn_cop(pos: Vector3) -> void:
 	var cop := (load(COP_SCENE) as PackedScene).instantiate() as NPCController

@@ -223,7 +223,9 @@ func test_marker() -> void:
 	await frames(4)
 	check(hud.marker.visible, "marker visible while the target is in front of the camera")
 	var expected := cam.unproject_position(target.global_position + Vector3(0, 2.0, 0))
-	var got := hud.marker.position + Vector2(20, 17)
+	# T-UI-03: the marker lives on the scaled reference canvas, so compare in window pixels
+	# (headless windows are 100x100, the canvas scale is then 0.052).
+	var got := hud.marker.get_global_transform_with_canvas() * Vector2(20, 17)
 	check(got.distance_to(expected) < 2.0,
 		"marker sits on the projected target (%.1f px off)" % got.distance_to(expected))
 	# Behind the camera -> hidden, never clamped to an edge.

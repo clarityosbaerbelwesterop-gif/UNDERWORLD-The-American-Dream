@@ -3,7 +3,12 @@
 #   * right-hand lanes, random turn at every intersection (no U-turns, never off the grid)
 #   * four-way signals (WorldLayout.signal_green) - stop at the line on red/amber
 #   * brake for anything in front (cars, the player, pedestrians) with a forward ray fan
-#   * spawn out of the player's near field (70-170 m) on loaded cells only, despawn > 230 m
+#   * T-OW-11: street life where the camera looks (StreetView). 75 % of the spawns go to the lane that
+#     lies best on the view axis (of 14 candidates); out of sight (round a corner, beside or behind the
+#     lens) a car may appear from 35 m, in plain view only from 110 m; cars off the view axis (on a
+#     parallel street, far behind) and out of sight (> 60 m) are recycled for the streets in view.
+#     At a junction the lane that stays in (or turns into) the picture is preferred.
+#     Up to 170 m out, loaded cells only, despawn > 230 m. Same car budget (max_cars) as before.
 # A traffic car the player drives into / shoots is just a Vehicle: it can be entered and stolen.
 class_name TrafficSystem
 extends Node
@@ -11,9 +16,15 @@ extends Node
 signal car_spawned(car: Vehicle)
 
 @export var max_cars := 10
-@export var spawn_min := 70.0
+@export var spawn_min := 70.0         # pre-T-OW-11 even spread: only for UW_TRAFFIC_SABOTAGE=uniform
 @export var spawn_max := 170.0
 @export var despawn_distance := 230.0
+@export var hidden_spawn_min := 35.0  # T-OW-11: nobody sees the spot (corner, beside / behind the lens)
+@export var seen_spawn_min := 110.0   # T-OW-11: the camera sees the spot - appear small, far down the street
+@export var view_share := 0.75        # T-OW-11: share of spawns placed by StreetView.affinity
+@export var recycle_distance := 60.0  # T-OW-11: farther, off the view axis and unseen - recycle the car
+@export var recycle_grace := 10.0     # T-OW-11: a new car is never recycled in its first seconds (no churn)
+const KEEP_AFFINITY := 0.1            # T-OW-11: below this (StreetView.affinity) a far, unseen car is recycled
 @export var cruise_speed := 11.0      # m/s (~40 km/h city)
 @export var turn_speed := 6.0
 @export var seed_value := 4242
@@ -37,6 +48,10 @@ var suspended := false:
 					(d["car"] as Node).queue_free()
 			drivers.clear()
 
+## Negative controls (debug builds only): UW_TRAFFIC_SABOTAGE=lights (cars ignore red lights),
+## =spawn (no ambient car ever spawns; test_world_ny proves the streets are not empty),
+## =uniform (the pre-T-OW-11 even spread around Jason; test_street_life sees too few cars in view),
+## =popin (cars may appear close in plain view; test_street_life catches the pop-in).
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
@@ -54,6 +69,7 @@ func _physics_process(delta: float) -> void:
 	if _world == null or _streamer == null:
 		return
 	var focus := _world.focus_position()
+	var cam := StreetView.camera_of(self) if sabotage() != "uniform" else null
 	# T-OW-10: drop cars freed from outside (cell unload, a script) FIRST - assigning a freed object to
 	# a typed `var car: Vehicle` aborts this function before any validity check, every frame, and the
 	# whole traffic system stops driving and spawning
@@ -67,7 +83,11 @@ func _physics_process(delta: float) -> void:
 			if not hijacked:
 				car.set_controls(0, 1, 0)
 			continue
-		if car.global_position.distance_to(focus) > despawn_distance or not _cell_loaded(car.global_position):
+		var dist := car.global_position.distance_to(focus)
+		var stale := cam != null and dist > recycle_distance and clock - float(d.get("born", 0.0)) > recycle_grace \
+			and StreetView.affinity(cam, car.global_position, car.global_basis.z) < KEEP_AFFINITY \
+			and not StreetView.sees(cam, car.global_position + Vector3(0, 1.0, 0))
+		if dist > despawn_distance or stale or not _cell_loaded(car.global_position):
 			drivers.erase(d)
 			car.queue_free()
 			continue
@@ -81,29 +101,67 @@ func _cell_loaded(pos: Vector3) -> bool:
 	return _streamer.loaded.has(WorldLayout.cell_of(pos)) and WorldLayout.in_district(pos)
 
 func _try_spawn(focus: Vector3) -> void:
+	var mode := sabotage()
+	if mode == "spawn":
+		return
+	if mode == "uniform":
+		_try_spawn_uniform(focus)
+		return
+	var cam := StreetView.camera_of(self)
+	var any_spot := rng.randf() >= view_share       # the rest keeps some life all round Jason
+	var near := Vector2i(clampi(roundi((focus.x - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1),
+		clampi(roundi((focus.z - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1))
+	var best := {}
+	var best_w := -1.0
+	for attempt in 14:
+		var a := near + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))   # lanes within 2 blocks
+		var b := a + WorldLayout.DIRS[rng.randi() % 4]
+		if not WorldLayout.valid_node(a.x, a.y) or not WorldLayout.valid_node(b.x, b.y):
+			continue
+		var pos := WorldLayout.lane_point(a, b, rng.randf_range(0.25, 0.75))
+		var dist := pos.distance_to(focus)
+		if dist > spawn_max or not _cell_loaded(pos) or _occupied(pos, 12.0):
+			continue
+		var seen := StreetView.sees(cam, pos + Vector3(0, 1.0, 0))
+		if dist < (seen_spawn_min if seen and mode != "popin" else hidden_spawn_min):
+			continue
+		var fwd := (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized()
+		var aff := StreetView.affinity(cam, pos, fwd)
+		if dist > recycle_distance and aff < KEEP_AFFINITY:
+			continue                                 # the recycler would take it straight back
+		var w := rng.randf_range(0.8, 1.0) * (1.0 if any_spot else aff)
+		if w > best_w:
+			best_w = w
+			best = {"a": a, "b": b, "pos": pos, "fwd": fwd}
+		if any_spot:
+			break
+	if not best.is_empty():
+		_spawn_car(best["a"], best["b"], best["pos"], best["fwd"])
+
+## Pre-T-OW-11 spawn (UW_TRAFFIC_SABOTAGE=uniform): any lane on the whole grid, kept if 70-170 m away.
+func _try_spawn_uniform(focus: Vector3) -> void:
 	for attempt in 8:
 		var a := Vector2i(rng.randi_range(0, WorldLayout.ROADS - 1), rng.randi_range(0, WorldLayout.ROADS - 1))
-		var dir := WorldLayout.DIRS[rng.randi() % 4]
-		var b := a + dir
+		var b := a + WorldLayout.DIRS[rng.randi() % 4]
 		if not WorldLayout.valid_node(b.x, b.y):
 			continue
 		var pos := WorldLayout.lane_point(a, b, 0.5)
 		var dist := pos.distance_to(focus)
-		if dist < spawn_min or dist > spawn_max or not _cell_loaded(pos):
+		if dist < spawn_min or dist > spawn_max or not _cell_loaded(pos) or _occupied(pos, 12.0):
 			continue
-		if _occupied(pos, 12.0):
-			continue
-		var fwd := (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized()
-		var xf := Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0))
-		var car := _streamer.make_car(BODIES[rng.randi() % BODIES.size()], xf)
-		if car == null:
-			return
-		car.add_to_group(&"traffic")
-		_world.vehicles_root.add_child(car)
-		car.linear_velocity = fwd * cruise_speed * 0.8
-		drivers.append({"car": car, "a": a, "b": b, "next": _choose_next(a, b), "stuck": 0.0, "stopped_red": false})
-		car_spawned.emit(car)
+		_spawn_car(a, b, pos, (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized())
 		return
+
+func _spawn_car(a: Vector2i, b: Vector2i, pos: Vector3, fwd: Vector3) -> void:
+	var xf := Transform3D(Basis.looking_at(-fwd, Vector3.UP), pos + Vector3(0, 0.25, 0))
+	var car := _streamer.make_car(BODIES[rng.randi() % BODIES.size()], xf)
+	if car == null:
+		return
+	car.add_to_group(&"traffic")
+	_world.vehicles_root.add_child(car)
+	car.linear_velocity = fwd * cruise_speed * 0.8
+	drivers.append({"car": car, "a": a, "b": b, "next": _choose_next(a, b), "stuck": 0.0, "stopped_red": false, "born": clock})
+	car_spawned.emit(car)
 
 func _occupied(pos: Vector3, r: float) -> bool:
 	for d in drivers:
@@ -125,10 +183,27 @@ func _choose_next(a: Vector2i, b: Vector2i) -> Vector2i:
 			opts.append(n)
 	if opts.is_empty():
 		return a      # dead end at the map corner: turn around
-	# straight on is twice as likely as a turn
-	if opts.has(b + dir) and rng.randf() < 0.5:
-		return b + dir
-	return opts[rng.randi() % opts.size()]
+	var cam := StreetView.camera_of(self) if sabotage() != "uniform" else null
+	if cam == null:
+		# straight on is twice as likely as a turn
+		if opts.has(b + dir) and rng.randf() < 0.5:
+			return b + dir
+		return opts[rng.randi() % opts.size()]
+	# T-OW-11: straight on still counts double, but the lane that stays in (or turns into) the
+	# picture is preferred - cars keep to the street the camera looks down instead of leaving it
+	var weights: Array[float] = []
+	var total := 0.0
+	for n in opts:
+		var heading := Vector3(n.x - b.x, 0.0, n.y - b.y)
+		var w := (2.0 if n == b + dir else 1.0) * (0.25 + StreetView.affinity(cam, WorldLayout.lane_point(b, n, 0.5), heading))
+		weights.append(w)
+		total += w
+	var r := rng.randf() * total
+	for k in opts.size():
+		r -= weights[k]
+		if r <= 0.0:
+			return opts[k]
+	return opts[opts.size() - 1]
 
 func _drive(d: Dictionary, delta: float) -> void:
 	var car: Vehicle = d["car"]

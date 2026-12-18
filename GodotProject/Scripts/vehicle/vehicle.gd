@@ -576,6 +576,19 @@ func request_exit() -> bool:
 	_set_state(State.EXITING)
 	return true
 
+## Wheel compression can put a door socket below the road. Only lift the feet
+## onto a walkable step; the full exit cylinder must still fit there.
+func _exit_position(socket: Node3D) -> Vector3:
+	var pos := socket.global_position
+	var player := driver as PlayerController
+	if player == null or player.step_height <= 0.0:
+		return pos
+	var ray := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * player.step_height, pos, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and (hit.normal as Vector3).angle_to(Vector3.UP) <= player.floor_max_angle:
+		return hit.position
+	return pos
+
 ## True if a standing player cylinder fits at the exit socket (own car included).
 func is_exit_free(socket_name: StringName) -> bool:
 	var s := get_socket(socket_name)
@@ -586,7 +599,7 @@ func is_exit_free(socket_name: StringName) -> bool:
 	probe.height = data.exit_check_height - 0.1
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = probe
-	q.transform = Transform3D(Basis.IDENTITY, s.global_position + Vector3.UP * (0.05 + probe.height * 0.5))
+	q.transform = Transform3D(Basis.IDENTITY, _exit_position(s) + Vector3.UP * (0.05 + probe.height * 0.5))
 	q.collision_mask = 1 | 4 | 8  # World | Characters | Vehicles
 	if driver is CollisionObject3D:
 		q.exclude = [(driver as CollisionObject3D).get_rid()]
@@ -662,14 +675,14 @@ func eject_driver() -> void:
 
 func _finish_exit() -> void:
 	var p := driver
-	var s := get_socket(_exit_socket)
+	var pos := _exit_position(get_socket(_exit_socket))
 	close_door(EXIT_DOORS[_exit_socket])
 	_seat_driver_visual(false)  # eject_driver() comes straight from DRIVING
 	driver = null
 	_set_state(State.IDLE)
 	chase_camera.current = false
 	var yaw := global_rotation.y
-	var at := Transform3D(Basis(Vector3.UP, yaw), s.global_position)
+	var at := Transform3D(Basis(Vector3.UP, yaw), pos)
 	if p.has_method("leave_vehicle"):
 		p.leave_vehicle(self, at)
 	else:

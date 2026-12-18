@@ -6,10 +6,17 @@
 # player's "No HUD" setting hides them in one switch, independent of cinema mode; only the fade and
 # the letterbox bars (they belong to the camera) stay. Subtitle size/background/on-off come from
 # UWSettings and every subtitle stays up long enough to read.
+# T-UI-03: everything sits on HudLayout's 1920x1080 reference canvas, scaled onto the window; the
+# minimap leaves room for the combat HUD's health bar under it, the objective line and the subtitle
+# band share one bottom-centre stack, and cash / stars / timer / clock one top-right stack.
+# T-UI-04 (GPU report bug 10): the minimap draws the city as it is built - road bands, sidewalks,
+# lots by district and every building footprint from the world builder's JSON - turned so the
+# camera's view points up (setting "minimap_rotate", off = north up), with an N marker on the rim
+# and a range that opens from 150 m on foot to 240 m in a fast car.
 class_name WorldHUD
 extends CanvasLayer
 
-const MAP_SIZE := 230.0
+const MAP_SIZE := HudLayout.MAP
 const MAP_RANGE := 150.0        # metres from the centre to the map edge
 var root_control: Control
 var info_root: Control
@@ -172,80 +179,71 @@ func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT
 func _build() -> void:
 	root_control = Control.new()
 	root_control.name = "WorldHUDRoot"
-	root_control.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_control)
+	# T-UI-03: laid out on the 1920x1080 reference canvas (HudLayout), scaled onto the window.
+	HudLayout.fit(root_control)
+	if not get_viewport().size_changed.is_connected(_on_view_resized):
+		get_viewport().size_changed.connect(_on_view_resized)
 	info_root = _layer("Info")
 	map_holder = _layer("MapHolder")
 	info_root.add_child(map_holder)
 	map = Minimap.new()
 	map.name = "Minimap"
 	map.hud = self
-	map.size = Vector2(MAP_SIZE, MAP_SIZE)
-	map.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	map.position = Vector2(24, -MAP_SIZE - 24)
-	map.anchor_top = 1.0
-	map.anchor_bottom = 1.0
-	map.offset_top = -MAP_SIZE - 24
-	map.offset_bottom = -24
-	map.offset_left = 24
-	map.offset_right = 24 + MAP_SIZE
+	# Bottom-left, above the combat HUD's health bar (UW_HUD_SABOTAGE=layout: back on top of it).
+	HudLayout.dock_bottom(map, false, MAP_SIZE, MAP_SIZE,
+		HudLayout.MARGIN if HudLayout.sabotage("layout") else HudLayout.MAP_BOTTOM)
 	map_holder.add_child(map)
+	# Top-right: cash, wanted stars, side-job timer, clock - one stack, so lines never overlap.
+	var top_right := VBoxContainer.new()
+	top_right.name = "TopRight"
+	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_right.add_theme_constant_override("separation", 0)
+	top_right.anchor_left = 1.0
+	top_right.anchor_right = 1.0
+	top_right.offset_left = -HudLayout.MARGIN - 300.0
+	top_right.offset_right = -HudLayout.MARGIN
+	top_right.offset_top = 18.0
+	top_right.offset_bottom = 18.0
+	top_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	info_root.add_child(top_right)
 	cash_label = _label("$0", 30, Color(0.55, 0.95, 0.55), HORIZONTAL_ALIGNMENT_RIGHT)
-	cash_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	cash_label.offset_left = -320
-	cash_label.offset_right = -24
-	cash_label.offset_top = 18
-	info_root.add_child(cash_label)
+	top_right.add_child(cash_label)
 	stars_label = _label("", 30, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_RIGHT)
-	stars_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	stars_label.offset_left = -320
-	stars_label.offset_right = -24
-	stars_label.offset_top = 56
-	info_root.add_child(stars_label)
+	top_right.add_child(stars_label)
+	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
+	top_right.add_child(timer_label)
+	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	top_right.add_child(clock_label)
 	notice_label = _label("", 34, Color(1, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
 	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	notice_label.offset_left = -500
 	notice_label.offset_right = 500
 	notice_label.offset_top = 90
+	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	info_root.add_child(notice_label)
+	# Bottom-centre: the side-job / mission objective above the subtitle band. One stack growing
+	# upward, so a long subtitle pushes the objective up instead of covering it.
+	var bottom := HudLayout.bottom_centre(info_root)
 	objective_label = _label("", 24, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
-	objective_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	objective_label.offset_left = -500
-	objective_label.offset_right = 500
-	objective_label.offset_top = -150
-	objective_label.offset_bottom = -118
-	info_root.add_child(objective_label)
-	timer_label = _label("", 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_RIGHT)
-	timer_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	timer_label.offset_left = -320
-	timer_label.offset_right = -24
-	timer_label.offset_top = 96
-	info_root.add_child(timer_label)
-	clock_label = _label("", 22, Color(0.9, 0.92, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
-	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	clock_label.offset_left = -320
-	clock_label.offset_right = -24
-	clock_label.offset_top = 128
-	info_root.add_child(clock_label)
-	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
-	area_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	area_label.offset_left = -520
-	area_label.offset_right = -28
-	area_label.offset_top = -70
-	area_label.offset_bottom = -30
-	info_root.add_child(area_label)
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bottom.add_child(objective_label)
 	subtitle_label = _label("", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
-	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	subtitle_label.offset_left = -560
-	subtitle_label.offset_right = 560
-	subtitle_label.offset_top = -100
-	subtitle_label.offset_bottom = -70
-	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_root.add_child(subtitle_label)
+	subtitle_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(subtitle_label)
 	UWSettings.set_subtitle(subtitle_label, "")
+	# Bottom-right: area name under the combat HUD's ammo counter.
+	area_label = _label("", 30, Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_RIGHT)
+	area_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	HudLayout.dock_bottom(area_label, true, HudLayout.RIGHT_W, HudLayout.AREA_H, HudLayout.MARGIN)
+	info_root.add_child(area_label)
 	top_root = _layer("Top")
+
+## T-UI-03: the window changed size - put the canvas back on it.
+func _on_view_resized() -> void:
+	HudLayout.fit(root_control)
 
 func _layer(n: String) -> Control:
 	var c := Control.new()
@@ -357,40 +355,131 @@ func target_blip() -> Variant:
 	return _target if _has_target else null
 
 
-## Minimap: north-up circle-ish square, player at the centre, heading arrow.
+## Minimap (T-UI-04, GPU-report bug 10: it was a placeholder grid). Drawn in world metres around
+## the player and turned with the camera, so "up" on the map is where the camera looks (the genre
+## default; the player can pick north-up in the settings). Layers, bottom to top: ground, lots
+## tinted by district, sidewalks, carriageways, the building footprints the world was built from
+## (Data/World/<city>.json, 562 in LA, 801 in NY), blips, the N marker and the player arrow.
+## In a car the view widens with speed (150 m -> 240 m from the centre to the edge).
+## Negative control UW_MINIMAP_SABOTAGE=1 (debug builds): the map turns the wrong way.
 class Minimap extends Control:
+	const C_GROUND := Color(0.05, 0.06, 0.07, 0.88)
+	const C_SIDEWALK := Color(0.34, 0.35, 0.36)
+	const C_ROAD := Color(0.56, 0.57, 0.58)
+	const C_BUILDING := Color(0.17, 0.18, 0.20)
+	const C_EDGE := Color(1, 1, 1, 0.35)
+	const LOT := {"crestmont": Color(0.20, 0.27, 0.16), "harbor": Color(0.24, 0.23, 0.22),
+		"downtown": Color(0.23, 0.24, 0.28), "east_hollow": Color(0.26, 0.24, 0.21),
+		"park_slope": Color(0.24, 0.22, 0.22), "flatbush": Color(0.23, 0.23, 0.25), "bk_downtown": Color(0.21, 0.22, 0.26),
+		"waterfront": Color(0.20, 0.22, 0.24)}
+	const RANGE_MAX := 240.0       ## metres, centre to edge, at full speed in a car
 	var hud: WorldHUD
+	var rot := 0.0                 ## map rotation (rad) used for the last frame
+	var range_m := WorldHUD.MAP_RANGE
+	static var _rects: Array[Rect2] = []
+	static var _rects_city := ""
+	static var _sabotage := "?"
+
+	## Negative control (debug builds only): UW_MINIMAP_SABOTAGE=rotation (or 1) turns the map the
+	## wrong way, =footprints reads the builder's rect as a centre instead of a corner.
+	static func sabotage(mode: String) -> bool:
+		if _sabotage == "?":
+			var e := OS.get_environment("UW_MINIMAP_SABOTAGE").strip_edges()
+			_sabotage = ("rotation" if e == "1" else e) if OS.is_debug_build() else ""
+		return _sabotage == mode
+
+	## Map rotation that puts a world direction `fwd` (the camera's view, XZ) at the top of the map.
+	## Screen y grows downward, world +X is screen right and world -Z (north) screen up when rot = 0.
+	static func rotation_for(fwd: Vector3) -> float:
+		var v := Vector2(fwd.x, fwd.z)
+		if v.length_squared() < 1e-8:
+			return 0.0
+		var r := -PI * 0.5 - v.angle()
+		return -r if sabotage("rotation") else r
+
+	## This frame's rotation: heading-up from the camera, north-up if the player switched it off.
+	static func view_rotation(cam: Camera3D) -> float:
+		if cam == null or not bool(UWSettings.values.get("minimap_rotate", true)):
+			return 0.0
+		return rotation_for(-cam.global_basis.z)
+
+	## Where the N marker sits on a map of size `s` turned by `r`: on the rim, towards world -Z.
+	static func north_marker(r: float, s: Vector2) -> Vector2:
+		return s * 0.5 + Vector2(0, -1).rotated(r) * (minf(s.x, s.y) * 0.5 - 10.0)
+
+	## World point -> map pixel (c = map centre, k = pixels per metre, r = map rotation).
+	static func map_point(p: Vector3, focus: Vector3, r: float, k: float, c: Vector2) -> Vector2:
+		return c + Vector2(p.x - focus.x, p.z - focus.z).rotated(r) * k
+
+	## View range (metres, centre to edge) at a ground speed (m/s): on foot 150 m, 240 m from 30 m/s.
+	static func range_for_speed(speed: float) -> float:
+		return lerpf(WorldHUD.MAP_RANGE, RANGE_MAX, clampf((speed - 8.0) / 22.0, 0.0, 1.0))
+
+	## Building footprints (min corner + size, metres) of the current city, cached per city.
+	static func footprints() -> Array[Rect2]:
+		if _rects_city != WorldLayout.city or _rects.is_empty():
+			_rects.clear()
+			for b in WorldLayout.data().get("buildings", []):
+				var q: Array = (b as Dictionary).get("rect", [])
+				if q.size() == 4:
+					var r := Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3]))
+					if sabotage("footprints"):
+						r.position -= r.size * 0.5
+					_rects.append(r)
+			_rects_city = WorldLayout.city
+		return _rects
+
+	func _ready() -> void:
+		clip_contents = true       # the turned map is cut to the square
+
+	## Rotation and range for this frame: the active camera's view direction, the car's speed.
+	func _update_view(w: WorldRoot) -> void:
+		rot = view_rotation(get_viewport().get_camera_3d() if get_viewport() != null else null)
+		var speed := 0.0
+		if w.player != null and w.player.vehicle != null and w.player.vehicle is RigidBody3D:
+			var lv := (w.player.vehicle as RigidBody3D).linear_velocity
+			speed = Vector2(lv.x, lv.z).length()
+		var target := range_for_speed(speed)
+		range_m = lerpf(range_m, target, 0.05) if absf(range_m - target) > 0.5 else target
+
 	func _draw() -> void:
 		var w := hud._world if hud != null else null
 		var s := size
 		var c := s * 0.5
-		draw_rect(Rect2(Vector2.ZERO, s), Color(0.06, 0.07, 0.08, 0.82))
+		draw_rect(Rect2(Vector2.ZERO, s), C_GROUND)
 		if w == null:
 			return
+		_update_view(w)
 		var focus := w.focus_position()
-		var k := (s.x * 0.5) / WorldHUD.MAP_RANGE
-		var to_map := func(p: Vector3) -> Vector2: return c + Vector2(p.x - focus.x, p.z - focus.z) * k
-		# blocks (lots) and buildings
+		var k := (s.x * 0.5) / range_m
+		var o := Vector2(focus.x, focus.z)
+		var reach := Rect2(o - Vector2.ONE * range_m * 1.5, Vector2.ONE * range_m * 3.0)   # turned square
+		# world layers, in metres relative to the focus, turned with the camera
+		draw_set_transform(c, rot, Vector2(k, k))
+		var first := WorldLayout.road_coord(0) - WorldLayout.ROAD_HALF - WorldLayout.SIDEWALK
+		var last := WorldLayout.road_coord(WorldLayout.ROADS - 1) + WorldLayout.ROAD_HALF + WorldLayout.SIDEWALK
+		var district := Rect2(first, first, last - first, last - first)
+		if district.intersects(reach):
+			draw_rect(Rect2(district.position - o, district.size), C_SIDEWALK)
 		for bz in WorldLayout.BLOCKS:
 			for bx in WorldLayout.BLOCKS:
 				var r := WorldLayout.block_rect(bx, bz)
-				var a: Vector2 = to_map.call(Vector3(r.position.x, 0, r.position.y))
-				var rr := Rect2(a, r.size * k)
-				if rr.intersects(Rect2(Vector2.ZERO, s)):
-					var col: Color = {"crestmont": Color(0.22, 0.30, 0.17), "harbor": Color(0.26, 0.25, 0.24),
-						"downtown": Color(0.25, 0.26, 0.30), "east_hollow": Color(0.28, 0.26, 0.23),
-						"park_slope": Color(0.26, 0.24, 0.24), "flatbush": Color(0.25, 0.25, 0.27), "bk_downtown": Color(0.23, 0.24, 0.28),
-						"waterfront": Color(0.22, 0.24, 0.26)}[WorldLayout.zone(bx, bz)]
-					draw_rect(rr.intersection(Rect2(Vector2.ZERO, s)), col)
-		# roads
+				if r.intersects(reach):
+					draw_rect(Rect2(r.position - o, r.size), LOT.get(WorldLayout.zone(bx, bz), C_SIDEWALK))
 		for i in WorldLayout.ROADS:
 			var rc := WorldLayout.road_coord(i)
-			var x0: Vector2 = to_map.call(Vector3(rc, 0, WorldLayout.ORIGIN))
-			var x1: Vector2 = to_map.call(Vector3(rc, 0, WorldLayout.road_coord(WorldLayout.ROADS - 1)))
-			_seg(x0, x1, Color(0.62, 0.62, 0.62), 10.0 * k + 1.0)
-			var z0: Vector2 = to_map.call(Vector3(WorldLayout.ORIGIN, 0, rc))
-			var z1: Vector2 = to_map.call(Vector3(WorldLayout.road_coord(WorldLayout.ROADS - 1), 0, rc))
-			_seg(z0, z1, Color(0.62, 0.62, 0.62), 10.0 * k + 1.0)
+			var hw := WorldLayout.ROAD_HALF
+			var along_z := Rect2(rc - hw, first, 2.0 * hw, last - first)
+			var along_x := Rect2(first, rc - hw, last - first, 2.0 * hw)
+			if along_z.intersects(reach):
+				draw_rect(Rect2(along_z.position - o, along_z.size), C_ROAD)
+			if along_x.intersects(reach):
+				draw_rect(Rect2(along_x.position - o, along_x.size), C_ROAD)
+		for r in footprints():
+			if r.intersects(reach):
+				draw_rect(Rect2(r.position - o, r.size), C_BUILDING)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var to_map := func(p: Vector3) -> Vector2: return map_point(p, focus, rot, k, c)
 		# side jobs
 		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
 		if jobs != null:
@@ -419,24 +508,18 @@ class Minimap extends Control:
 		for n in w.get_tree().get_nodes_in_group(&"police"):
 			if n is Node3D:
 				_blip(to_map.call((n as Node3D).global_position), Color(1, 0.15, 0.15) if flash else Color(0.2, 0.4, 1.0), 4.5, false)
-		# player arrow (camera / body yaw)
+		# N marker on the rim, in the direction of world north (-Z)
+		var np := north_marker(rot, s)
+		draw_circle(np, 8.0, Color(0, 0, 0, 0.75))
+		draw_string(get_theme_default_font(), np + Vector2(-4.5, 5.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1))
+		# player arrow: body / car heading, turned with the map
 		var yaw := 0.0
 		if w.player != null:
 			yaw = w.player.facing_yaw if w.player.vehicle == null else (w.player.vehicle as Node3D).global_rotation.y
-		var fwd := Vector2(sin(yaw), cos(yaw))
-		var rgt := Vector2(fwd.y, -fwd.x)
+		var fwd := Vector2(sin(yaw), cos(yaw)).rotated(rot)
+		var rgt := Vector2(-fwd.y, fwd.x)
 		draw_colored_polygon(PackedVector2Array([c + fwd * 9.0, c - fwd * 6.0 + rgt * 6.0, c - fwd * 3.0, c - fwd * 6.0 - rgt * 6.0]), Color(1, 1, 1))
-		draw_rect(Rect2(Vector2.ZERO, s), Color(1, 1, 1, 0.35), false, 2.0)
-	func _seg(a: Vector2, b: Vector2, col: Color, wd: float) -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		if not (r.has_point(a) or r.has_point(b) or Geometry2D.segment_intersects_segment(a, b, r.position, Vector2(r.end.x, r.position.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, r.position, Vector2(r.position.x, r.end.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, r.end, Vector2(r.end.x, r.position.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, r.end, Vector2(r.position.x, r.end.y)) != null):
-			return
-		a = a.clamp(Vector2.ZERO, size)
-		b = b.clamp(Vector2.ZERO, size)
-		draw_line(a, b, col, wd)
+		draw_rect(Rect2(Vector2.ZERO, s), C_EDGE, false, 2.0)
 	func _blip(p: Vector2, col: Color, r: float, clamp_edge: bool) -> void:
 		if clamp_edge:
 			p = p.clamp(Vector2(r, r), size - Vector2(r, r))

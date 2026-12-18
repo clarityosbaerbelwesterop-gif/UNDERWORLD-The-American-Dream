@@ -124,6 +124,11 @@ func _physics_process(_delta: float) -> void:
 		if wanted != null and wanted.stars == 0 and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
 			manager.debug_complete_current()
 
+static func _control_hint(action: String) -> String:
+	var key := UWSettings.label_of(UWSettings.current(action, false))
+	var pad := UWSettings.label_of(UWSettings.current(action, true))
+	return "%s / %s" % [key, pad]
+
 func start(m: Dictionary) -> bool:
 	if m.is_empty() or not current.is_empty() or sabotage():
 		return false
@@ -157,6 +162,12 @@ func start(m: Dictionary) -> bool:
 		var od := ObjectiveData.new()
 		od.kind = ObjectiveData.Kind.get(String(o.get("kind", "NONE")), ObjectiveData.Kind.NONE)
 		od.text = String(o.get("text", ""))
+		if od.text.contains("{"):
+			od.text = od.text.format({
+				"board": _control_hint("enter_vehicle"),
+				"throttle": _control_hint("sprint"),
+				"pull_up": _control_hint("move_back"),
+			})
 		od.target_path = NodePath(String(o.get("target", "")))
 		od.checkpoint = bool(o.get("checkpoint", false))
 		od.auto_seconds = float(o.get("auto", 0.0))
@@ -181,9 +192,17 @@ func start(m: Dictionary) -> bool:
 	manager.name = "MissionManager"
 	manager.mission = md
 	manager.save_slot = ""
+	for child in set_root.get_children():
+		if child is Aircraft:
+			manager.mission_aircraft = child
+			child.wrecked.connect(manager.fail.bind("Plane destroyed"))
+			break
 	set_root.add_child(manager)
 	manager.objective_started.connect(_on_objective_started)
-	manager.objective_completed.connect(func(_i, _o): end_dialogue_cam())
+	manager.objective_completed.connect(_on_story_objective_completed)
+	# Clear an interrupted cutscene before checkpoint retry can hand control back.
+	if md.id in ["M09_BankJob", "M15_Finale"]:
+		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):
 		var hp := _world.player.get_node_or_null("Health") as DamageReceiver
@@ -248,6 +267,41 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 # --- dialogue cameras (T-OW-08): a two-shot of Jason and the speaker, letterbox, input paused ---
 var dialogue_cam: Camera3D
 var _saved_input := true
+var _dialogue_return: Tween
+
+const BANK_CAMERA_RETURN_SECONDS := 0.32
+
+func _on_story_objective_completed(_index: int, _objective: ObjectiveData) -> void:
+	if String(current.get("id", "")) == "M09_BankJob":
+		_blend_dialogue_return()
+	else:
+		end_dialogue_cam()
+
+## Ease out of the Bank Job two-shot from the live camera to the live gameplay rig.
+## _on_completed and a new dialogue still own immediate cleanup during transitions.
+func _blend_dialogue_return() -> void:
+	if not is_instance_valid(dialogue_cam) or _dialogue_return != null:
+		return
+	var p := _world.player
+	var target := p.camera_rig.camera if p != null and p.camera_rig != null and p.vehicle == null else null
+	if not is_instance_valid(target):
+		end_dialogue_cam()
+		return
+	var shot := dialogue_cam
+	var start := shot.global_transform
+	var start_fov := shot.fov
+	_dialogue_return = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_dialogue_return.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_dialogue_return.tween_method(func(weight: float) -> void:
+		if not is_instance_valid(shot) or not is_instance_valid(target):
+			end_dialogue_cam()
+			return
+		shot.global_transform = start.interpolate_with(target.global_transform, weight)
+		shot.fov = lerpf(start_fov, target.fov, weight),
+		0.0, 1.0, BANK_CAMERA_RETURN_SECONDS)
+	_dialogue_return.finished.connect(func() -> void:
+		_dialogue_return = null
+		end_dialogue_cam())
 
 func start_dialogue_cam(npc_name: String) -> void:
 	end_dialogue_cam()
@@ -285,6 +339,9 @@ func start_dialogue_cam(npc_name: String) -> void:
 		hud.set_letterbox(true)
 
 func end_dialogue_cam() -> void:
+	if _dialogue_return != null:
+		_dialogue_return.kill()
+		_dialogue_return = null
 	if dialogue_cam == null or not is_instance_valid(dialogue_cam):
 		dialogue_cam = null
 		return
@@ -336,6 +393,12 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 	var next_scene := String(_md_next_scene)
 	await get_tree().create_timer(4.0).timeout
 	if next_scene != "" and not OS.get_cmdline_user_args().has("--no-chapter-switch") and auto_chapter_switch:
+		if _world.save_slot == WorldRoot.SAVE_SLOT and id == "M05_Wings" and next_scene == "res://Scenes/World/NY_World.tscn":
+			# Only seed an absent slot. Even an unreadable existing file belongs to the player.
+			if not SaveGame.exists("world_ny"):
+				var result := SaveGame.write("world_ny", {"kind": "world_ny", "cash": _world.cash, "story": Array(_world.story_done)})
+				if result != OK:
+					push_warning("Brooklyn campaign handoff could not save: %s" % error_string(result))
 		get_tree().change_scene_to_file(next_scene)    # chapter hand-over (M05 Wings -> New York)
 		return
 	if old != null and is_instance_valid(old):

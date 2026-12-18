@@ -62,6 +62,13 @@ static func bindings() -> Dictionary:
 		# never pauses. H toggles the HUD (also in Settings, first row).
 		"pause": [key(KEY_ESCAPE), key(KEY_P), joy_button(JOY_BUTTON_START)],
 		"toggle_hud": [key(KEY_H)],
+		# T-WPN-06: weapon switching. Wheel / D-pad left-right cycle (the D-pad is free on foot);
+		# number keys pick a slot (1 melee, 2 pistol, 3 SMG, 4 shotgun, 5 rifle, 6 sniper, 7 thrown).
+		"weapon_next": [mouse(MOUSE_BUTTON_WHEEL_DOWN), joy_button(JOY_BUTTON_DPAD_RIGHT)],
+		"weapon_prev": [mouse(MOUSE_BUTTON_WHEEL_UP), joy_button(JOY_BUTTON_DPAD_LEFT)],
+		"weapon_slot_1": [key(KEY_1)], "weapon_slot_2": [key(KEY_2)], "weapon_slot_3": [key(KEY_3)],
+		"weapon_slot_4": [key(KEY_4)], "weapon_slot_5": [key(KEY_5)], "weapon_slot_6": [key(KEY_6)],
+		"weapon_slot_7": [key(KEY_7)],
 		# T-UI-02: Godot 4.7's built-in ui_accept / ui_cancel are keyboard-only, so a pad could move
 		# focus in every menu but never press or leave anything. Pad A = accept, pad B = back.
 		"ui_accept": [key(KEY_ENTER), key(KEY_KP_ENTER), key(KEY_SPACE), joy_button(JOY_BUTTON_A)],

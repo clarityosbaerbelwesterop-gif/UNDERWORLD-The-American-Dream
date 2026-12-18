@@ -250,7 +250,14 @@ func _vehicle() -> void:
 	d.set_siren(car, true)
 	await frames(1)
 	check(car.get_node_or_null("UW_Siren") is AudioStreamPlayer3D, "set_siren() attaches the wail loop")
-	car.queue_free()
+	# SceneTree removes the old scene one frame before its nodes are freed.
+	# A detached but live car must not be mixed or queried for its global transform.
+	root.remove_child(car)
+	if not rec.is_empty():
+		rec["on"] = 0.5
+		d._update_vehicles(0.1)
+		check(is_equal_approx(float(rec["on"]), 0.5), "detached car skips spatial mixing")
+	car.free()
 	floor_body.queue_free()
 	await frames(2)
 

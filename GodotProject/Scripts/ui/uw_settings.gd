@@ -17,7 +17,7 @@ const DEFAULTS := {
 	"master": 100.0, "music": 80.0, "effects": 100.0, "ambience": 85.0, "voice": 100.0,
 	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2,
 	"aim_toggle": false, "sprint_toggle": false,
-	"hud": true, "minimap": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
+	"hud": true, "minimap": true, "minimap_rotate": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
 }
 const SUBTITLE_PX := [22, 30, 40]
 const BUS_GROUPS := {"master": ["Master"], "music": ["Music"], "effects": ["SFX", "Weapons", "Vehicles", "Foley", "UI"],
@@ -31,6 +31,11 @@ const ACTIONS := [
 	["jump", "Jump", "foot"], ["aim", "Aim", "foot"], ["fire", "Fire", "foot"], ["reload", "Reload", "foot"],
 	["interact", "Interact", "foot"], ["enter_vehicle", "Enter / exit vehicle", "foot"],
 	["shoulder_swap", "Swap shoulder", "foot"],
+	["weapon_next", "Next weapon", "foot"], ["weapon_prev", "Previous weapon", "foot"],
+	["weapon_slot_1", "Weapon slot 1 (melee)", "foot"], ["weapon_slot_2", "Weapon slot 2 (pistol)", "foot"],
+	["weapon_slot_3", "Weapon slot 3 (SMG)", "foot"], ["weapon_slot_4", "Weapon slot 4 (shotgun)", "foot"],
+	["weapon_slot_5", "Weapon slot 5 (rifle)", "foot"], ["weapon_slot_6", "Weapon slot 6 (sniper)", "foot"],
+	["weapon_slot_7", "Weapon slot 7 (thrown)", "foot"],
 	["vehicle_accelerate", "Accelerate", "vehicle"], ["vehicle_brake", "Brake / reverse", "vehicle"],
 	["vehicle_handbrake", "Handbrake", "vehicle"], ["toggle_hud", "Show / hide HUD", "any"],
 ]
@@ -97,19 +102,32 @@ static func apply(tree: SceneTree) -> void:
 		return
 	for rig in tree.root.find_children("*", "CameraRig", true, false):
 		apply_to_rig(rig as CameraRig)
-	var q := int(values["quality"])     # 0 low, 1 medium, 2 high
+	var q := _quality()
+	tree.root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	tree.root.use_taa = q >= 2
 	for we in tree.root.find_children("*", "WorldEnvironment", true, false):
-		var env := (we as WorldEnvironment).environment
-		if env == null:
-			continue
-		env.ssao_enabled = q >= 1
-		env.ssil_enabled = q >= 2
-		if not env.has_meta(&"uw_sdfgi"):
-			env.set_meta(&"uw_sdfgi", env.sdfgi_enabled)     # the scene's choice, so High brings it back
-		env.sdfgi_enabled = bool(env.get_meta(&"uw_sdfgi")) and q >= 2
-		env.glow_enabled = q >= 1
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][clampi(q, 0, 2)], true)
+		apply_environment((we as WorldEnvironment).environment)
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][q], true)
 	tree.call_group(GROUP, "_on_settings_applied")
+
+static func _quality() -> int:
+	# T-LOOK-05 negative control: ignore the menu and force the most expensive tier.
+	if OS.is_debug_build() and OS.get_environment("UW_QUALITY_SABOTAGE") == "high":
+		return 2
+	return clampi(int(values["quality"]), 0, 2)    # Low, Medium, High
+
+## Also called when a level loads or TimeOfDay switches to a new or cached preset.
+static func apply_environment(env: Environment) -> void:
+	if env == null or sabotaged():
+		return
+	var q := _quality()
+	env.ssao_enabled = q >= 1
+	env.ssil_enabled = q >= 2
+	env.ssr_enabled = q >= 2
+	if not env.has_meta(&"uw_sdfgi"):
+		env.set_meta(&"uw_sdfgi", env.sdfgi_enabled)     # the scene's choice, so High brings it back
+	env.sdfgi_enabled = bool(env.get_meta(&"uw_sdfgi")) and q >= 2
+	env.glow_enabled = q >= 1
 
 static func apply_audio() -> void:
 	if sabotaged():
@@ -151,6 +169,25 @@ static func set_subtitle(l: Label, text: String) -> void:
 		return
 	l.text = text
 	l.visible = text != ""
+	fit_subtitle(l)
+
+## T-UI-03: the dark band hugs its line (text + margins + outline), at most HudLayout.SUB_MAX_W
+## wide; a longer line wraps inside that width. The label sits in a container with
+## SIZE_SHRINK_CENTER, so its minimum width is its width.
+static func fit_subtitle(l: Label) -> void:
+	if l == null or l.text == "":
+		return
+	if HudLayout.sabotage("scale"):
+		l.custom_minimum_size.x = HudLayout.SUB_MAX_W
+		return
+	var font := l.get_theme_font("font")
+	var fs := l.get_theme_font_size("font_size")
+	var w := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else HudLayout.SUB_MAX_W
+	var sb := l.get_theme_stylebox("normal")
+	if sb != null:
+		w += sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
+	w += 2.0 * l.get_theme_constant("outline_size") + 4.0       # outline both sides + rounding slack
+	l.custom_minimum_size.x = minf(ceilf(w), HudLayout.SUB_MAX_W)
 
 ## Size (Small / Medium / Large) and a dark band behind the line (0-100 % opacity).
 static func style_subtitle(l: Label) -> void:
@@ -168,6 +205,7 @@ static func style_subtitle(l: Label) -> void:
 	sb.corner_radius_bottom_left = 4
 	sb.corner_radius_bottom_right = 4
 	l.add_theme_stylebox_override("normal", sb)
+	fit_subtitle(l)          # a new size changes the band's width
 
 # ------------------------------------------------------------------ bindings
 static func _is_pad(e: InputEvent) -> bool:
@@ -342,6 +380,7 @@ static func build_panel(on_back: Callable = Callable()) -> VBoxContainer:
 	_section(v, "Display")
 	_check(v, "Show HUD (off = nothing on screen, key H)", "hud", apply_now)
 	_check(v, "Minimap", "minimap", apply_now)
+	_check(v, "Minimap turns with the camera (off = north up)", "minimap_rotate", apply_now)
 	_check(v, "Subtitles", "subtitles", apply_now)
 	_option(v, "Subtitle size", "subtitle_size", ["Small", "Medium", "Large"], apply_now)
 	_slider(v, "Subtitle background (%)", "subtitle_bg", 0.0, 100.0, 5.0, apply_now)

@@ -32,6 +32,9 @@ Assets/**/*_T_*.jpg
 Assets/**/*_T_*.png
 Assets/**/*.import
 !Assets/Test/PT_PipelineTest_Crate.glb.import
+# T-FX-02: the FX flipbook sheets need mipmaps + VRAM compression, which the default import
+# (lossless, no mipmaps) does not give a fresh worktree -> their .import files are committed.
+!Assets/FX/Textures/*.png.import
 
 
 # Plan-view captures are regenerable from the scene (no GPU needed) and git-lfs is not

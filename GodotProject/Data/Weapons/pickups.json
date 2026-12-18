@@ -1,0 +1,28 @@
+{
+  "_doc": "T-WPN-07: weapon pickups in the open world. Position = WorldLayout.sidewalk_loop(block)[at] + sidewalk height (0..5 north side, 6..11 east, 12..17 south, 18..23 west; multiples of 6 are corners). rounds -1 = WeaponData default. respawn in seconds. Balance is DRAFT.",
+  "version": 1,
+  "LA": [
+    {"id": "PU_LA_Pistol_Spawn", "weapon": "WPN_Pistol_01", "block": [3, 4], "at": 3, "respawn": 180},
+    {"id": "PU_LA_Bat_EastHollow", "weapon": "WPN_Bat_01", "block": [2, 4], "at": 9, "respawn": 300},
+    {"id": "PU_LA_Knife_EastHollow", "weapon": "WPN_Knife_01", "block": [4, 3], "at": 15, "respawn": 300},
+    {"id": "PU_LA_SMG_EastHollow", "weapon": "WPN_SMG_01", "block": [5, 5], "at": 21, "respawn": 300},
+    {"id": "PU_LA_Molotov_EastHollow", "weapon": "WPN_Molotov_01", "block": [1, 5], "at": 15, "respawn": 300},
+    {"id": "PU_LA_Revolver_Crestmont", "weapon": "WPN_Revolver_01", "block": [1, 1], "at": 9, "respawn": 300},
+    {"id": "PU_LA_Shotgun_Harbor", "weapon": "WPN_Shotgun_01", "block": [2, 6], "at": 3, "respawn": 300},
+    {"id": "PU_LA_Grenade_Harbor", "weapon": "WPN_Grenade_01", "block": [4, 6], "at": 9, "respawn": 300},
+    {"id": "PU_LA_SMG_Harbor", "weapon": "WPN_SMG_01", "block": [6, 6], "at": 3, "respawn": 300},
+    {"id": "PU_LA_Rifle_Downtown", "weapon": "WPN_Rifle_01", "block": [6, 2], "at": 15, "respawn": 420},
+    {"id": "PU_LA_Sniper_Downtown", "weapon": "WPN_Sniper_01", "block": [7, 0], "at": 21, "respawn": 600},
+    {"id": "PU_LA_Shotgun_West", "weapon": "WPN_Shotgun_01", "block": [0, 3], "at": 21, "respawn": 300}
+  ],
+  "NY": [
+    {"id": "PU_NY_Pistol_Spawn", "weapon": "WPN_Pistol_01", "block": [3, 4], "at": 3, "respawn": 180},
+    {"id": "PU_NY_Bat_Flatbush", "weapon": "WPN_Bat_01", "block": [2, 3], "at": 9, "respawn": 300},
+    {"id": "PU_NY_Revolver_ParkSlope", "weapon": "WPN_Revolver_01", "block": [2, 1], "at": 15, "respawn": 300},
+    {"id": "PU_NY_SMG_Flatbush", "weapon": "WPN_SMG_01", "block": [4, 5], "at": 21, "respawn": 300},
+    {"id": "PU_NY_Shotgun_Waterfront", "weapon": "WPN_Shotgun_01", "block": [3, 6], "at": 9, "respawn": 300},
+    {"id": "PU_NY_Molotov_Waterfront", "weapon": "WPN_Molotov_01", "block": [5, 7], "at": 3, "respawn": 300},
+    {"id": "PU_NY_Rifle_Downtown", "weapon": "WPN_Rifle_01", "block": [7, 3], "at": 15, "respawn": 420},
+    {"id": "PU_NY_Grenade_Downtown", "weapon": "WPN_Grenade_01", "block": [6, 1], "at": 21, "respawn": 300}
+  ]
+}

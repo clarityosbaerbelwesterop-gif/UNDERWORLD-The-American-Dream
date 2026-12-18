@@ -45,6 +45,7 @@ var music_state := ""
 var ambience_key := ""
 
 var _sabotage := false
+var _mix_detached := false
 var _streams: Dictionary = {}
 var _warned: Dictionary = {}
 var _last_variant: Dictionary = {}
@@ -86,6 +87,7 @@ func _ready() -> void:
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	output = DisplayServer.get_name() != "headless" and OS.get_environment("UW_AUDIO_OUTPUT") != "0"
+	_mix_detached = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "detached"
 	_sabotage = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "1"
 	if Weapon.replay_seed() != 0:
 		_rng.seed = Weapon.replay_seed() + 77
@@ -403,6 +405,10 @@ func _register(n) -> void:
 		(n as DamageReceiver).died.connect(_on_receiver_died.bind(n))
 	elif n is MissionManager:
 		_hook_mission(n as MissionManager)
+	elif n is WeaponPickup:
+		var pu := n as WeaponPickup
+		pu.picked.connect(func(_by: PlayerController, _id: String, _r: int) -> void:
+			play_at(String(_char_b().get("weapon_pickup", _char_b().get("pickup", "SFX_FOL_Pickup_Item"))), pu.global_position))
 	elif n is CarriedItem:
 		var item := n as CarriedItem
 		item.picked_up.connect(func(_by: Node3D) -> void:
@@ -422,6 +428,11 @@ func _hook_weapon(w: Weapon) -> void:
 	w.fired.connect(_on_weapon_fired.bind(w))
 	w.dry_fired.connect(func() -> void: play_at(String(bindings.get("dry_fire", "SFX_WPN_DryFire")), w.global_position))
 	w.reload_started.connect(_on_reload_started.bind(w))
+	# T-WPN-06: a melee weapon's "hit" sound where the swing connects
+	w.hit_confirmed.connect(func(info: DamageInfo) -> void:
+		var hb := weapon_binding(w)
+		if w.data != null and w.data.is_melee() and hb.has("hit"):
+			play_at(String(hb["hit"]), info.position))
 	w.reload_cancelled.connect(func() -> void: _reload_gen[w.get_instance_id()] = int(_reload_gen.get(w.get_instance_id(), 0)) + 1)
 
 func _on_weapon_fired(shot: Dictionary, w: Weapon) -> void:
@@ -636,6 +647,10 @@ func _update_vehicles(delta: float) -> void:
 			_vehicles.remove_at(i)
 			continue
 		var veh := v as Vehicle
+		# A scene change detaches vehicles before freeing them. Skip spatial
+		# mixing until they rejoin the tree or are removed on the next pass.
+		if not _mix_detached and not veh.is_inside_tree():
+			continue
 		var target := 1.0 if engine_running(veh) else 0.0
 		rec["on"] = move_toward(float(rec["on"]), target, delta * 1.5)
 		var on := float(rec["on"])

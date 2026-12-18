@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:00+01:00",
-  "command": "export-all",
-  "profile": "gate",
+  "timestamp": "2026-12-17T05:58:53+01:00",
+  "command": "export",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.blend",
   "steps": {
     "validate": {
@@ -134,7 +134,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.58,
+  "seconds": 0.69,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -280,6 +280,174 @@ def grime(rng, w, h):
     return rgba(col, a * 0.75), None, (orm * 255).astype(np.uint8)
 
 
+def asphalt_patch(rng, w, h):
+    """A repaired square of tarmac: fresh, slightly darker asphalt with a ragged tar seam."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n = fbm(rng, h, w, 5, 4)                       # large blotches
+    grain = fbm(rng, h, w, 3, 26)                  # aggregate speckle
+    px, py = (xx / w - 0.5) * 2.0, (yy / h - 0.5) * 2.0
+    wob = 1.0 + 0.22 * (n - 0.5)                   # ragged outline
+    d = np.maximum(np.abs(px) / (0.88 * wob), np.abs(py) / (0.80 * wob))
+    m = smooth(1.0 - d, 0.0, 0.10)                # soft, chipped border
+    inner = smooth(m, 0.55, 0.88)                  # fresh surface (seam = the border band)
+    seam = m * (1.0 - inner)                       # black tar seal around the repair
+    base = 0.085 + 0.045 * n + 0.05 * (grain - 0.5)
+    col = np.stack([base, base * 0.99, base * 1.04], -1)
+    col = col * (1.0 - seam[..., None]) + np.array([0.035, 0.035, 0.038]) * seam[..., None]
+    hgt = 0.45 * inner - 0.55 * seam + 0.05 * (grain - 0.5)
+    orm = np.stack([np.ones_like(m), 0.86 - 0.12 * inner + 0.10 * seam, np.zeros_like(m)], -1)
+    return rgba(col, m * 0.95), normal_from_height(blur(hgt, 1.0), 4.0), (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def tar_seam(rng, w, h):
+    """A long, glossy black tar seam over a patched crack line."""
+    phase = rng.random() * 6.28
+    def draw(d):
+        pts = []
+        for i in range(90):
+            t = i / 89
+            x = w * (0.015 + 0.97 * t)
+            y = h * (0.5 + 0.16 * math.sin(t * 4.3 + phase) + 0.05 * math.sin(t * 11.0 + phase * 2.0))
+            pts.append((x, y))
+        d.line(pts, fill=255, width=int(h * 0.46), joint="curve")
+        for _ in range(int(w / 90)):                # squeezed-out tar blobs
+            x = rng.random() * w
+            y = h * (0.5 + 0.16 * math.sin(x / w * 4.3 + phase))
+            r = h * rng.uniform(0.18, 0.34)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    m = mask_from_draw(w, h, draw)
+    n = fbm(rng, h, w, 4, 8)
+    core = smooth(m, 0.35, 0.85)
+    a = blur(m, 1.2) * (0.72 + 0.28 * n)
+    col = np.stack([0.030 + 0.012 * n, 0.029 + 0.011 * n, 0.033 + 0.012 * n], -1)
+    orm = np.stack([np.ones_like(a), 0.30 + 0.35 * (1.0 - core), np.zeros_like(a)], -1)   # wet-looking tar
+    return rgba(col, a * 0.94), None, (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def water_streak(rng, w, h):
+    """Dirt and rust runs down the facade below a sill / window ledge."""
+    n = fbm(rng, h, w, 5, 6)
+    streak = fbm(rng, 1, w, 4, 18)[0]              # per-column strength
+    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    top = smooth(1.0 - yy, 0.0, 0.22)              # strongest right under the ledge
+    runs = smooth(streak[None, :] * (1.0 - 0.80 * yy), 0.40, 0.85)
+    a = np.clip(top * (0.30 + 0.70 * runs) * (0.55 + 0.45 * n), 0, 1)
+    rust = top * smooth(streak[None, :], 0.55, 0.9)
+    col = np.stack([0.105 + 0.035 * n + 0.10 * rust, 0.090 + 0.030 * n + 0.05 * rust,
+                    0.078 + 0.025 * n + 0.02 * rust], -1)
+    orm = np.stack([1.0 - 0.45 * a, 0.90 * np.ones_like(a), np.zeros_like(a)], -1)
+    return rgba(col, a * 0.80), None, (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def paint_peel(rng, w, h):
+    """Flaking paint: islands of bare substrate with curled, lifted edges."""
+    n = fbm(rng, h, w, 5, 5)
+    m = smooth(n, 0.47, 0.60)                     # flake islands
+    edge = np.clip(blur(m, 1.5) - blur(m, 5.0), 0, 1)   # lifted rim
+    paint = np.stack([0.30 + 0.05 * n, 0.33 + 0.05 * n, 0.31 + 0.04 * n], -1)   # old paint
+    base = np.stack([0.34 + 0.08 * n, 0.31 + 0.07 * n, 0.27 + 0.06 * n], -1)    # concrete under it
+    col = paint * (1.0 - m[..., None]) + base * m[..., None]
+    col = col * (1.0 - edge[..., None]) + np.array([0.52, 0.50, 0.47]) * edge[..., None]
+    hgt = 0.35 * m + 0.65 * edge
+    orm = np.stack([1.0 - 0.30 * edge, 0.72 + 0.18 * m, np.zeros_like(m)], -1)
+    return rgba(col, np.clip(m + edge * 0.9, 0, 1) * 0.92), normal_from_height(blur(hgt, 1.0), 5.0), (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def gum(rng, w, h):
+    """A flattened chewing-gum blob trodden into the pavement."""
+    n = fbm(rng, h, w, 4, 5)
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    m = smooth(1.0 - r + (n - 0.5) * 1.0, 0.30, 0.52)
+    col = np.stack([0.46 + 0.14 * n, 0.42 + 0.12 * n, 0.37 + 0.10 * n], -1)
+    orm = np.stack([np.ones_like(m), 0.38 + 0.22 * (1.0 - m), np.zeros_like(m)], -1)   # slightly glossy
+    return rgba(col, m * 0.85), None, (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def leaf_litter(rng, w, h):
+    """Dry leaves and twigs collected along the gutter / under a wall."""
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for _ in range(64):
+        cx, cy = rng.random() * w, rng.random() * h
+        ln = w * rng.uniform(0.035, 0.085)
+        wd = ln * rng.uniform(0.35, 0.6)
+        ang = rng.random() * math.tau
+        col = [(122, 84, 38), (146, 104, 48), (96, 62, 30), (168, 126, 62), (78, 54, 28)][rng.integers(5)]
+        c = tuple(int(v) for v in col) + (255,)
+        leaf = Image.new("RGBA", (int(ln * 2), int(ln * 2)), (0, 0, 0, 0))
+        ImageDraw.Draw(leaf).ellipse((ln * 0.5, ln * 0.5, ln * 1.5, ln * 0.5 + wd), fill=c)
+        leaf = leaf.rotate(-math.degrees(ang), resample=Image.BILINEAR)
+        im.alpha_composite(leaf, (int(cx - leaf.width / 2), int(cy - leaf.height / 2)))
+    for _ in range(7):                              # twigs
+        x, y = rng.random() * w, rng.random() * h
+        a = rng.random() * math.tau
+        ln = w * rng.uniform(0.08, 0.18)
+        d.line((x, y, x + math.cos(a) * ln, y + math.sin(a) * ln), fill=(62, 46, 28, 255), width=max(1, int(w / 180)))
+    a = np.asarray(im, np.float32)[..., 3] / 255.0
+    col = np.asarray(im, np.float32)[..., :3] / 255.0
+    col = col * a[..., None] + np.array([0.10, 0.09, 0.075]) * (1.0 - a[..., None])
+    return rgba(col, np.clip(a + blur(a, 5) * 0.25, 0, 1)), None, None
+
+
+def curb_grime(rng, w, h):
+    """The dirty gutter line along a kerb: tyre polish, dust and tar spots.
+    The band sits on the top edge of the image, so it runs along the kerb."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n = fbm(rng, h, w, 5, 5)
+    edge = 0.30 + 0.22 * n                        # ragged lower boundary of the band
+    band = smooth(1.0 - yy / h / edge, 0.0, 0.35)
+    spots = smooth(fbm(rng, h, w, 4, 14), 0.62, 0.82) * band
+    a = np.clip(band * (0.55 + 0.45 * n) + spots * 0.6, 0, 1)
+    col = np.stack([0.085 + 0.045 * n, 0.080 + 0.040 * n, 0.072 + 0.035 * n], -1)
+    col = col * (1.0 - spots[..., None]) + np.array([0.03, 0.03, 0.032]) * spots[..., None]
+    orm = np.stack([1.0 - 0.35 * a, 0.88 - 0.22 * spots, np.zeros_like(a)], -1)
+    return rgba(col, a * 0.80), None, (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def stencil(rng, w, h, text="SLOW"):
+    """A worn road stencil: paint eaten by traffic, letters stacked along the lane."""
+    tw, th = h, w                                   # draw wide, then rotate into the canvas
+    tm = Image.new("L", (tw, th), 0)
+    d = ImageDraw.Draw(tm)
+    size = int(th * 0.62)
+    f = font(size)
+    while max(d.textlength(t, font=f) for t in [text]) > tw * 0.84 and size > 10:
+        size -= 4
+        f = font(size)
+    d.text((tw / 2, th / 2), text, font=f, fill=255, anchor="mm")
+    tm = tm.rotate(90, expand=True)
+    if tm.size != (w, h):
+        tm = tm.resize((w, h))
+    m = np.asarray(tm, np.float32) / 255.0
+    n = fbm(rng, h, w, 5, 10)
+    wear = smooth(fbm(rng, h, w, 4, 9), 0.30, 0.62)   # traffic eats the paint
+    a = m * np.clip(0.35 + 0.75 * (1.0 - wear), 0, 1) * (0.75 + 0.25 * n)
+    col = np.stack([0.72 + 0.12 * n, 0.71 + 0.12 * n, 0.66 + 0.11 * n], -1)
+    orm = np.stack([np.ones_like(a), 0.80 * np.ones_like(a), np.zeros_like(a)], -1)
+    return rgba(col, a * 0.85), None, (np.clip(orm, 0, 1) * 255).astype(np.uint8)
+
+
+def sticker(rng, w, h, words=("HOLLOW", "CITY")):
+    """A pasted sticker / flyer on a pole or a door (fictional band names)."""
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((w * 0.06, h * 0.05, w * 0.94, h * 0.95), radius=int(w * 0.06), fill=(238, 232, 214, 255))
+    d.rectangle((w * 0.06, h * 0.05, w * 0.94, h * 0.34), fill=(28, 28, 34, 255))
+    f = font(int(h * 0.13))
+    d.text((w / 2, h * 0.19), words[0], font=f, fill=(236, 226, 96, 255), anchor="mm")
+    f2 = font(int(h * 0.16))
+    d.text((w / 2, h * 0.62), words[1], font=f2, fill=(34, 32, 38, 255), anchor="mm")
+    for i in range(3):                              # rough print lines under the name
+        y = h * (0.76 + 0.06 * i)
+        d.line((w * 0.20, y, w * 0.80, y), fill=(90, 86, 92, 255), width=max(1, int(h / 90)))
+    a = np.asarray(im, np.float32)[..., 3] / 255.0
+    col = np.asarray(im, np.float32)[..., :3] / 255.0
+    n = fbm(rng, h, w, 4, 8)
+    a = a * np.clip(0.55 + 0.55 * n, 0, 1)          # sun-bleached, torn edges
+    return rgba(col, a), None, None
+
+
 def trash(rng, w, h):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -308,19 +476,31 @@ def trash(rng, w, h):
 
 # id: (recipe, size_m (x, z), projection depth m, pixels (w, h), kind, args)
 DECALS = {
-    "DC_LA_Crack_01":     (crack, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Crack_02":     (crack, (3.0, 1.0), 0.12, (768, 256), "ground", {"long": True}),
-    "DC_LA_OilStain_01":  (oil, (1.6, 1.6), 0.12, (512, 512), "ground", {}),
-    "DC_LA_OilStain_02":  (oil, (2.6, 1.3), 0.12, (512, 256), "ground", {}),
-    "DC_LA_Puddle_01":    (puddle, (2.6, 1.8), 0.12, (512, 384), "ground", {}),
-    "DC_LA_Manhole_01":   (manhole, (0.9, 0.9), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Drain_01":     (drain, (0.9, 0.36), 0.12, (512, 192), "ground", {}),
-    "DC_LA_TireMarks_01": (tire_marks, (6.0, 2.0), 0.12, (1024, 340), "ground", {}),
-    "DC_LA_Trash_01":     (trash, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
-    "DC_LA_Graffiti_01":  (graffiti, (3.2, 1.3), 0.3, (1024, 416), "wall", {"words": ["EAST", "HOLLOW"], "fill": (0.95, 0.62, 0.10)}),
-    "DC_LA_Graffiti_02":  (graffiti, (2.4, 1.0), 0.3, (1024, 426), "wall", {"words": ["CUERVOS"], "fill": (0.08, 0.08, 0.09), "outline": (0.86, 0.86, 0.84)}),
-    "DC_NY_Graffiti_01":  (graffiti, (3.0, 1.4), 0.3, (1024, 478), "wall", {"words": ["KINGS", "FLATBUSH"], "fill": (0.20, 0.45, 0.90)}),
-    "DC_LA_Grime_01":     (grime, (4.0, 3.0), 0.3, (512, 384), "wall", {}),
+    "DC_LA_Crack_01":         (crack, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Crack_02":         (crack, (3.0, 1.0), 0.12, (768, 256), "ground", {"long": True}),
+    "DC_LA_OilStain_01":      (oil, (1.6, 1.6), 0.12, (512, 512), "ground", {}),
+    "DC_LA_OilStain_02":      (oil, (2.6, 1.3), 0.12, (512, 256), "ground", {}),
+    "DC_LA_Puddle_01":        (puddle, (2.6, 1.8), 0.12, (512, 384), "ground", {}),
+    "DC_LA_Manhole_01":       (manhole, (0.9, 0.9), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Drain_01":         (drain, (0.9, 0.36), 0.12, (512, 192), "ground", {}),
+    "DC_LA_TireMarks_01":     (tire_marks, (6.0, 2.0), 0.12, (1024, 340), "ground", {}),
+    "DC_LA_Trash_01":         (trash, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_Graffiti_01":      (graffiti, (3.2, 1.3), 0.3, (1024, 416), "wall", {"words": ["EAST", "HOLLOW"], "fill": (0.95, 0.62, 0.10)}),
+    "DC_LA_Graffiti_02":      (graffiti, (2.4, 1.0), 0.3, (1024, 426), "wall", {"words": ["CUERVOS"], "fill": (0.08, 0.08, 0.09), "outline": (0.86, 0.86, 0.84)}),
+    "DC_NY_Graffiti_01":      (graffiti, (3.0, 1.4), 0.3, (1024, 478), "wall", {"words": ["KINGS", "FLATBUSH"], "fill": (0.20, 0.45, 0.90)}),
+    "DC_LA_Grime_01":         (grime, (4.0, 3.0), 0.3, (512, 384), "wall", {}),
+    # --- New decals from T-LOOK-OWN-TEXTURES §3.4 (P2) ---
+    "DC_LA_AsphaltPatch_01":  (asphalt_patch, (1.5, 1.5), 0.12, (512, 512), "ground", {}),
+    "DC_LA_AsphaltPatch_02":  (asphalt_patch, (2.0, 1.0), 0.12, (1024, 512), "ground", {}),
+    "DC_LA_TarSeam_01":       (tar_seam, (6.0, 0.4), 0.12, (1536, 128), "ground", {}),
+    "DC_LA_WaterStreak_01":   (water_streak, (1.0, 3.0), 0.3, (256, 768), "wall", {}),
+    "DC_LA_WaterStreak_02":   (water_streak, (0.6, 2.5), 0.3, (192, 768), "wall", {}),
+    "DC_LA_PaintPeel_01":     (paint_peel, (1.5, 1.5), 0.15, (512, 512), "wall", {}),
+    "DC_LA_Gum_01":           (gum, (0.3, 0.3), 0.08, (256, 256), "ground", {}),
+    "DC_LA_LeafLitter_01":    (leaf_litter, (2.0, 2.0), 0.12, (512, 512), "ground", {}),
+    "DC_LA_CurbGrime_01":     (curb_grime, (6.0, 0.3), 0.12, (1536, 96), "ground", {}),
+    "DC_LA_Stencil_01":       (stencil, (2.5, 1.0), 0.12, (512, 1280), "ground", {"text": "SLOW"}),
+    "DC_LA_Sticker_01":       (sticker, (0.4, 0.6), 0.15, (256, 384), "wall", {"words": ("HOLLOW", "CITY")}),
 }
 
 

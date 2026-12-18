@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T01:34:41+01:00",
+  "timestamp": "2026-12-17T05:58:56+01:00",
   "command": "export",
-  "profile": "gate",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_Warehouse/SM_LA_Bldg_Warehouse.blend",
   "steps": {
     "validate": {
@@ -47,7 +47,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_Warehouse/SM_LA_Bldg_Warehouse.glb",
-      "bytes": 1760860
+      "bytes": 1696008
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_Warehouse/SM_LA_Bldg_Warehouse_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_Warehouse/SM_LA_Bldg_Warehouse.manifest.json",
@@ -91,8 +91,8 @@
           "M_Prop_MetalDark",
           "M_Prop_RollupDoor",
           "M_Prop_WindowGlass",
+          "M_Prop_ConcreteWall",
           "M_Prop_Concrete",
-          "M_Prop_PaintBlack",
           "M_Prop_LA_Bldg_Warehouse_Labels",
           "M_Prop_RoofGravel"
         ],
@@ -101,7 +101,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1760860
+        "bytes": 1696008
       },
       "reimport_objects": [
         "SM_LA_Bldg_Warehouse",
@@ -137,7 +137,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.98,
+  "seconds": 0.83,
   "exit_code": 0,
   "result": "PASS"
 }

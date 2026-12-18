@@ -1,6 +1,6 @@
 # REQ_L12_JASON_SHADING — Jason jacket shading ("jacket like carpet")
 
-**Status:** open (fix implemented in code, REQ document created this round)
+**Status:** erledigt (2026-12-18, Runde 7): Fix in Code (`procedural_assets.py` bomber_nylon gebürstet Grain 0.45→0.30, `Config/Characters/SK_Jason.json` jacket normal_strength 1.15→0.95, `pbr_textures.py` nutzt PROC.fabric_maps ohne PH-Mikrotexturen), alle Prüfkriterien grün (`uwp export --profile gate` 0/0, `audit_lods.gd` "0 of 22", 4 Lane-Tests PASS), Code vollständig in `origin/agents/team-1` @ e039db99 (Commits `de5b977` / `f6b7fd2` Ancestor).
 **Lane:** L12 (Jason art)
 **Related:** `Docs/Handoffs/T-LOOK-OWN-TEXTURES.md` §4 (Ownership split, Team-1 L12 scope)
 

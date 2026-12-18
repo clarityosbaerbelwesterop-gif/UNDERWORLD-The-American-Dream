@@ -50,7 +50,11 @@ func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")
 	if car != null:
 		car.add_to_group(&"player_owned")
-	var d := SaveGame.read(save_slot) if save_slot != "" and not OS.get_cmdline_user_args().has("--new-game") else {}
+	# Brooklyn is a separate slot; new campaign startup must not reset it.
+	var fresh_campaign := save_slot == SAVE_SLOT and SaveGame.consume_new_game()
+	if fresh_campaign:
+		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
+	var d := SaveGame.read(save_slot) if save_slot != "" and not fresh_campaign else {}
 	if not d.is_empty() and String(d.get("kind", "")).begins_with("world_"):
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))

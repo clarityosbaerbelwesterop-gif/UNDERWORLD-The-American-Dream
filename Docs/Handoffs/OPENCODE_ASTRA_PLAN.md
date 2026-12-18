@@ -1,0 +1,55 @@
+# UNDERWORLD – Gesamtplan
+
+Arbeitsstand 18.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Alle Zeilen bleiben offen, bis die Nachweise am integrierten Stand vorliegen. Der frühere M01-Meilenstein deckt nur Station 3 ab.
+
+## 1. Integration und Fehler mit hoher Priorität
+
+- [x] T-SYNC-01 · Ausgang `55b5aaad`, Team `052a16f1` über `fbe3657c` übernommen. Beide Reverts bleiben bestehen. L9 `fa5c4a83`, L11 `8b7b6593`, L12 `412e8167`, L13 `969d2c65` beim ersten Abruf. L10 ohne eigenen Vorsprung. Keine Lane direkt übernehmen.
+- [ ] C13 · Beide frischen Basisprüfungen auswerten und roten Schritt isolieren. Toolchain, Cache, kalter Import, Waffenausfuhr, Versionskontrolle der Generatorausgaben, LFS und Speicherbedarf einzeln nachweisen.
+- [ ] T-SYNC-02 · `dot-brooklyn-save-review` bei `04780bb6` enthält `519ef940` und `62c9d35b`. Als einen Kandidaten prüfen. Enthalten sind Arsenal, Funde, Effekte, Fahrzeugkorrekturen, HUD, Karte, Straßenleben, Look, Bench, QA, Export, Kampagnen-Checkpoints, Flug, Brooklyn, Bank- und Finalekamera. Übernahme nur auf eigenem Themenzweig bis zur Prüfung. Insbesondere neu erzeugte UIDs, NumPy-Auswahl, alle bisherigen Tests und Szenenwechsel kontrollieren.
+- [ ] C12 · `b2d479ae` gesondert auf eigenem Zweig prüfen. LA-Zellen mit Layout abgleichen, Kollision beidseitig und je Kit-Teil, Decals, Fenster, Straßen, Materialien und Export gegen Team prüfen. L9 arbeitet noch daran. Überschneidung auch an Fence_Chainlink und NewspaperBox. Keine Lane-Dateien direkt ändern. `34b24e2c` eigene Platanenmaterialien separat prüfen. Alte Prop-Bakes `3b44833d` und `0aafb2d5` nur nach Herkunfts-, Textur- und Qualitätsprüfung.
+- [ ] C13 · `a66537aa` Bildbelege und `04c7a5f6` Exportdiagnose mit aktuellem CI-Job vergleichen. `87630c5c` steckt in C12. `92eaa0a5` und `6745662e` wegen geschütztem run_all.sh zurückstellen. Exporttests außerhalb des geschützten Skripts nutzen.
+- [ ] T-SAVE-03 · C10/C9 · Mehrere getrennte Kampagnen, Einzelmission isolieren, alter Speicherstand bleibt lesbar, sicheres Fortsetzen in beiden Städten. Erstes Laden nach Wings und nach Prozessende prüfen. Keine Löschung durch Stadtauswahl. Danach vollständige Welt- und Missionszustände, Ausfall beim Schreiben und Rückkehr aus Checkpoints.
+
+## 2. P8 · Story und Spielverlauf (C7, C8)
+
+Jede Zeile braucht freigegebenes Design, Szenen und Dialoge, Spielkamera und Übergaben, Fehlschlag und Wiederholung, Speichern und Neustart, Eingabe-Durchlauf mit regulärem Schaden und beschriftete Aufnahmen. Direkt gesetzte Testzustände separat zählen. Am Ende einen verbundenen Durchlauf vom Hauptmenü bis zum Epilog archivieren.
+
+| Station | Prüfung und Ausbau |
+|---|---|
+| 1 M00 Arrival | Hangar, Sam, Wagen, Fahrt zur Bleibe, erster Weltstand |
+| 2 M02 The Route | Abholung, Übergabe, nördliche Route, Heimweg, Paket nach Unfall |
+| 3 M01 Dead Drop | Telefon, Marco, Garage und Hinterhalt, Dachschütze, Paket und Verfolgung, Auszahlung genau einmal, beide Checkpoints |
+| 4 M04 The Raid | Lagerhaus, Verwundung, Whitlock, erster Kampf bis Fluchtauto ohne Inszenieren eines Startzustands, Fahndung abschütteln |
+| 5 M05 Wings | Flugplatz, Einstieg, Unfall, Neustart und Flug, Übergabe ohne verlorenen Spielstand |
+| 6 M06 New York | Übergabe, Zimmer, Fenster, Taxigarage und erste Schicht |
+| 7 M07 Brooklyn | Kontakte, Lager, Wachen, Verkauf und Folgen |
+| 8 M08 Production | Kings, Warenfluss, 80/20 reproduzierbar abrechnen |
+| 9 M09 The Bank Job | Crew, Bank innen statt bisheriger Außenlösung, Verluste, Kamera, Fahndung |
+| 10 M10 The Farm | Versteck, eigenes Farmgelände, Überfall, Brand, Flucht |
+| 11 M11 Revenge | Rivalen, Kartell, Lieferung und Rückfahrt |
+| 12 M12 Taken | Entführung, Angebot, Absage und Ausbruch |
+| 13 M13 Gold Depot | Beide Fraktionen, Depot, Gold und Flucht |
+| 14 M14 Revelation | Belege für Sams Verrat, Begegnung und Inszenierung |
+| 15 M15 Finale | Beide Bosse, Sam, Kamerafreigabe bei Tod und Neustart |
+| 16 M16 Four Years Later | Familie, Zeitsprung, Abschluss, Abspann und erneutes Laden |
+
+## 3. Systeme, Welt, Produktion und Abnahme
+
+- [ ] P1/P2 · Katalog und Kampfdaten auf Vollständigkeit gegen beide Kapitel prüfen. Katalogbau, UVs, Texeldichte, Bakes, LOD/HLOD, Impostor, Kollision, Terrain/Erosion und Streaming messen. Generatoren samt Negativkontrollen im Gate.
+- [ ] P7 · C2/C4 · Alle zehn Waffen an der Hand, Griff und Mündung, Wechsel, Rad, Inventar, Funde, Munition, Wurf, Nahkampf, Deckung, Vault, Rüstung, Trefferzonen, Gesundheit, Ragdoll und Boss-Phasen. Spieler und KI zusammen prüfen. L10 bis Übergabe koordinieren.
+- [ ] P7 · C5/C6 · Limousine, Pickup, Van, Streife, Muscle-Car, Taxi, Motorrad und Flugzeug mit eigener Physik, Schaden, Ein-/Ausstieg. Ampeln, Stau, Verkehr, Fahrzeugdiebstahl, Fußgängerroutinen, Polizei, Suche, Krankenhaus und Festnahme. B-009 wiederholen.
+- [ ] P7 · C6/C8/C10/C12 · Fortschritt, Handel, Territorien, Jobs, Taxi, Tageszeit und Wetter speichern und testen. Kein mehrfaches Einkommen nach Wiederholung. Handy, Minimap und GPS mit Missionszielen verbinden.
+- [ ] P3/P8 · C12 · LA mit East Hollow, Crestmont, Downtown, Seaview, Flughafen, San Ardo, Freeways, Hafen und ländlichem Norden. Calloway, Hangar, Lagerhaus und Innenräume ausarbeiten. L9-Audit, Fassaden, Ampeln, Wege, Dichte, Schilder, Vegetation und Abnutzung prüfen.
+- [ ] P3/P8 · C8/C12 · Brooklyn ausarbeiten, Manhattan, Queens, Bronx, Staten Island, Park, U-Bahn und Brücken bauen. Kalter Look, nasse Straßen, Dampf. Für beide Städte Streaming, LOD, Tageszeiten, belebte Straßen und Grenzübergänge prüfen.
+- [ ] P4 · Jason nach Konzept, eigenes Gesicht, Bart, Haare, Kleidung und Rig. Marco, Sam, Whitlock, Kartelle samt Bossen, Kings, Polizei, FBI und mindestens 40 Zivilvarianten. Vergleichstafeln, Clipping, Animationen, Spielkamera. L12/L13 und L4-Übergabe beachten.
+- [ ] P5 · Alle Waffen, Fahrzeugkarosserien, Innenräume, Türen, Glas, Licht, Räder, Sockets, beschädigte Varianten und tragbare Requisiten bis zur unabhängigen Abnahme. Alle PT-Platzhalter aus dem Spiel und Export entfernen.
+- [ ] P6 · C3/C11 · L11/L13-Übergabe. Start/Stopp, Drehung, Deckung, Kampf, Fahrzeug, Tragen, Gesicht und Lippen, IK und Fußkontakt ≤ 1 cm. FX pro Waffe und Material, Feuer, Splitter, Regen, Dampf, Reifen. Synthese, Foley, Musik, Radio, Ambience, Mix, Hörprüfung.
+- [ ] P9 · C9 · Hauptmenü als Einstieg, Pause, Laden, Optionen, Bedienung mit Maus/Tastatur und Pad, Barrierefreiheit, Untertitel, DE/EN und HUD auf mehreren Auflösungen. B-010 bei Deckung, Fahrzeug und Dialog wiederholen.
+- [ ] P9/P10 · C12/C13 · Vorher/Nachher-Bilder und Fehlerliste, Regressionen, Langzeitbetrieb, CI, Linux-Export mit Spielstart und Ressourcenprüfung, Windows nach Plattformwahl. Lizenzen und Release-Checkliste einschließlich Signierung. Keine Veröffentlichung ohne Freigabe.
+
+## 4. Nachweis und Entscheidungen
+
+Für jeden Schritt frischer Commit, RUN_ALL: PASS, vergleichbare Check-Zahl, echte Debug-Gegenproben, saubere Generierung, Handoff und Bericht. Für Kunst zusätzlich Referenzen und Maße, eigene prozedurale PBR-Texturen, acht Phasen laut QUALITY_GATE, unabhängige Wertung ≥ 4 in jeder zutreffenden Kategorie, technischer Export und Godot-Bild unter Spiellicht. Softwarebilder immer mit Renderer und lavapipe bzw. llvmpipe beschriften. Keine FPS daraus ableiten.
+
+Offen bei Bärbel bleiben B-004, Schicksale und Namen aus den Entwürfen, Währung, B-008, Gegnertuning, Mocap E-3, Stimmen E-6, Altersziel E-8, Look, Plattformen und vorgeschlagene TDs. Kosten und Veröffentlichungen bleiben gesperrt. Erst nach den Kernnachweisen folgen C1 mit echter GPU, Arbeit am laufenden Spiel, menschliche und eigene Spieltests, weiterer Feinschliff, Side Quests und optionale Weltinhalte.

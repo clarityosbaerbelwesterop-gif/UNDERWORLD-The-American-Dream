@@ -103,6 +103,13 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 
 ## Detailed tasks
 
+### OpenCode Astra · Gesamtspiel
+
+| ID | Pri | Agent | Title | Depends on | Status |
+|---|---|---|---|---|---|
+| T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS |
+| T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
+
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)
 - **Description:** Install portable Blender LTS and Godot 4 stable under `/workspace/tools/`, verify headless.

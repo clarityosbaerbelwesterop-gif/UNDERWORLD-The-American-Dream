@@ -352,6 +352,12 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 	var next_scene := String(_md_next_scene)
 	await get_tree().create_timer(4.0).timeout
 	if next_scene != "" and not OS.get_cmdline_user_args().has("--no-chapter-switch") and auto_chapter_switch:
+		if _world.save_slot == WorldRoot.SAVE_SLOT and id == "M05_Wings" and next_scene == "res://Scenes/World/NY_World.tscn":
+			# Only seed an absent slot. Even an unreadable existing file belongs to the player.
+			if not SaveGame.exists("world_ny"):
+				var result := SaveGame.write("world_ny", {"kind": "world_ny", "cash": _world.cash, "story": Array(_world.story_done)})
+				if result != OK:
+					push_warning("Brooklyn campaign handoff could not save: %s" % error_string(result))
 		get_tree().change_scene_to_file(next_scene)    # chapter hand-over (M05 Wings -> New York)
 		return
 	if old != null and is_instance_valid(old):

@@ -86,11 +86,13 @@ jobs:
           key: uwtools-v1-godot4.7.2-bpy5.2.4-${{ hashFiles('Tools/sandbox/bootstrap_cloud.sh') }}
 
       - name: Toolchain (Blender 5.2.4 LTS + Godot 4.7.2 + templates)
+        id: toolchain
         run: |
           sudo mkdir -p /workspace && sudo chown -R "$USER" /workspace
           Tools/sandbox/bootstrap_cloud.sh --templates --prefix "$UWP_PREFIX"
 
       - name: Audio library (T-AUD-01, Tools/uwp build-audio - deterministic, not in git)
+        id: audio
         # *.ogg is LFS-tracked but the generating sandbox has no git-lfs, so the library is rendered
         # here (~1 min) before the gate; test_audio.gd then requires every file (UW_AUDIO_REQUIRE_FILES).
         run: |
@@ -133,7 +135,21 @@ jobs:
           done
 
       - name: Linux export + boot check
-        run: Tools/build/build_linux.sh
+        # Preserve the red merge gate, but collect independent export evidence even
+        # when the Blender pipeline fails. Never run after failed toolchain setup.
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' && steps.audio.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          rc=0
+          Tools/build/build_linux.sh || rc=$?
+          mkdir -p ci_export
+          for log in export smoke; do
+            if [[ -f "Builds/linux/$log.log" ]]; then
+              cp "Builds/linux/$log.log" "ci_export/$log.log"
+            fi
+          done
+          printf 'build_linux exit=%s\n' "$rc" | tee ci_export/status.txt
+          exit "$rc"
 
       - name: Forward Plus review shots (lavapipe, CPU - look only, never FPS)
         if: ${{ always() }}
@@ -152,4 +168,5 @@ jobs:
             Tests/logs/
             Builds/linux/smoke.log
             ci_shots/
+            ci_export/
           retention-days: 14

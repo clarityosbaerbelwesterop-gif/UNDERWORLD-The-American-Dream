@@ -3,6 +3,7 @@
 Newest entry on top, ≤ 15 lines each. Format: `YYYY-MM-DD HH:MM MEZ · <task id> · IN PROGRESS|DONE|BLOCKED` · evidence (gate result + check count, sabotage table, images with renderer/GPU) · next step.
 Only Claude Code writes this file. The Regie journal is `AGENTS_TEAM1_JOURNAL.md` (read only for Claude Code). Handoff notes per finished task: `Docs/Handoffs/claude-code/<task>.md`.
 
+- 2026-12-18 13:29 MEZ · T-BUILD-03 · IN PROGRESS · SHARED-EDIT Docs/TASK_BOARD.md, eigene Zeile. Team a3226e3a integriert. 9 isolierte Tests grün. Linux-Export gesperrt mit Status 6, 51 Meldungen. Details in BERICHT_T-BUILD-03_EXPORT_DIAGNOSE.md.
 - 2026-12-16 12:45 MEZ · T-BUILD-03 · IN PROGRESS · SHARED-EDIT Docs/TASK_BOARD.md für eigene Zeile. Export 42397194 meldet 54 Fehler trotz Exit 0. L4-Szene f8e5a267 separat geprüft. P0 an L9 zu Materialien und Kollision. Linux-Skript soll Ressourcenfehler erkennen.
 - 2026-12-16 12:41 MEZ · T-QA-06 · IN PROGRESS · SHARED-EDIT Docs/TECHNICAL_DECISIONS.md, TD-040 PROPOSED reserviert für lokale Auswertung von Testprotokollen und kurze Arbeitsphasen. Keine Laufzeitabhängigkeit im Spiel.
 - 2026-12-16 07:22 MEZ · T-CC-SYNC · Teststand 42397194 auf 16c07c48. Katalog 120 Einträge / 1 Fehler → 121 / 0. REQ_ASTRA_L10_PROBE_UID zu zwei beim Import erzeugten UIDs auf beiden Ständen. SHARED-EDIT Docs/TASK_BOARD.md für T-VEG-03, eigener Branch für scanfreie Platanenmaterialien und leeren Cache. Keine Änderung der NY-Zellen.

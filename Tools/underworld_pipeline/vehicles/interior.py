@@ -194,7 +194,7 @@ def glass_material(name):
     """Tinted see-through automotive glass (alpha blend, double-sided, clear coat)."""
     m = BV._mat(name, (0.05, 0.07, 0.085, 1.0), roughness=0.03, metallic=0.0, coat=1.0, coat_rough=0.01)
     bsdf = next(nd for nd in m.node_tree.nodes if nd.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Alpha"].default_value = 0.34
+    bsdf.inputs["Alpha"].default_value = 0.5      # T-VEH-06: 0.34 read as no glass at all in game (fleet test bound < 0.6)
     if hasattr(m, "surface_render_method"):
         m.surface_render_method = "BLENDED"
     if hasattr(m, "blend_method"):

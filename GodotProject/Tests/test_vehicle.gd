@@ -101,6 +101,7 @@ func _run_all() -> void:
 	test_steering_math()
 	check(min_car_y > -0.05, "car never fell through the floor (min body y %.3f m)" % min_car_y)
 	await test_negative_controls()
+	await test_low_exit_sockets()
 	_done = true
 	release_all()
 	if failures.is_empty():
@@ -559,4 +560,37 @@ func test_negative_controls() -> void:
 	await seconds(3.0)
 	check(weak.forward_speed < 8.0, "NEGATIVE: 15 %% engine fails the 3 s > 8 m/s criterion (%.1f m/s)" % weak.forward_speed)
 	weak.queue_free()
+	await frames(2)
+
+# Model suspension compression on level terrain with one side blocked.
+func test_low_exit_sockets() -> void:
+	range_scene.queue_free()
+	await frames(1)
+	range_scene = (load(RANGE) as PackedScene).instantiate()
+	root.add_child(range_scene)
+	car = range_scene.get_node("VH_Sedan_01") as Vehicle
+	player = range_scene.get_node("Player") as PlayerController
+	await frames(4)
+	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.6
+	await frames(3)
+	check(car.enter(player), "start driving")
+	await frames(ceili(car.enter_duration() * HZ) + 2)
+	car.freeze = true
+	await frames(2)
+	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
+		car.get_socket(sn).global_position.y = -0.40
+	check(not car.request_exit(), "40 cm above the socket exceeds step height")
+	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
+		car.get_socket(sn).global_position.y = -0.33
+	var wall := _block(car.get_socket(&"SOCKET_Exit_Left").global_position)
+	await frames(2)
+	check(not car.is_exit_free(&"SOCKET_Exit_Left"), "left exit wall still blocks the driver")
+	check(car.is_exit_free(&"SOCKET_Exit_Right"), "right exit free on 33 cm step")
+	var expected := car.get_socket(&"SOCKET_Exit_Right").global_position
+	expected.y = 0.0
+	check(car.request_exit(), "can leave car")
+	await frames(ceili(car.exit_duration() * HZ) + 1)
+	check(player.vehicle == null and player.global_position.distance_to(expected) < 0.05, "driver standing on right at ground level, got %s" % player.global_position)
+	wall.queue_free()
+	range_scene.queue_free()
 	await frames(2)

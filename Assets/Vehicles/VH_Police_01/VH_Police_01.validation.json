@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:34+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-14T06:45:26+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Vehicles/VH_Police_01/VH_Police_01.blend",
   "steps": {
@@ -31,28 +31,6 @@
             "level": 2,
             "ratio": 0.2,
             "triangles": 778
-          }
-        ]
-      },
-      {
-        "object": "Cabin",
-        "levels": [
-          {
-            "name": "Cabin",
-            "level": 0,
-            "triangles": 150
-          },
-          {
-            "name": "Cabin_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 74
-          },
-          {
-            "name": "Cabin_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 30
           }
         ]
       },
@@ -304,19 +282,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 2476
+            "triangles": 2732
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1238
+            "triangles": 1366
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 494
+            "triangles": 546
           }
         ]
       }
@@ -331,7 +309,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Vehicles/VH_Police_01/VH_Police_01.glb",
-      "bytes": 1221236
+      "bytes": 1217504
     },
     "preview": "Assets/Vehicles/VH_Police_01/VH_Police_01_preview.png",
     "manifest": "Assets/Vehicles/VH_Police_01/VH_Police_01.manifest.json",
@@ -343,8 +321,6 @@
           "Body",
           "Bumper_F",
           "Bumper_R",
-          "Cabin_LOD1",
-          "Cabin_LOD2",
           "Cabin",
           "Door_FL_LOD1",
           "Door_FL_LOD2",
@@ -367,12 +343,15 @@
           "Interior_LOD1",
           "Interior_LOD2",
           "Interior",
+          "SOCKET_Enter_Left",
+          "SOCKET_Enter_Right",
           "SOCKET_Exit_Left",
           "SOCKET_Exit_Right",
           "SOCKET_Headlight_L",
           "SOCKET_Headlight_R",
           "SOCKET_Seat_Driver",
           "SOCKET_Seat_Passenger",
+          "SOCKET_SteeringWheel",
           "SOCKET_Taillight_L",
           "SOCKET_Taillight_R",
           "Trunk_LOD1",
@@ -409,27 +388,6 @@
             ]
           },
           "Body": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              25.0
-            ]
-          },
-          "Cabin_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              25.0,
-              60.0
-            ]
-          },
-          "Cabin_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              60.0,
-              200.0
-            ]
-          },
-          "Cabin": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -700,7 +658,7 @@
             "uw_track_width_m": 1.58
           }
         },
-        "meshes": 45,
+        "meshes": 43,
         "materials": [
           "M_VH_Police_01_Paint",
           "M_VH_Police_01_Chrome",
@@ -722,7 +680,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1221236
+        "bytes": 1217504
       },
       "reimport_objects": [
         "Body",
@@ -731,8 +689,6 @@
         "Bumper_F",
         "Bumper_R",
         "Cabin",
-        "Cabin_LOD1",
-        "Cabin_LOD2",
         "Door_FL",
         "Door_FL_LOD1",
         "Door_FL_LOD2",
@@ -754,12 +710,15 @@
         "Interior",
         "Interior_LOD1",
         "Interior_LOD2",
+        "SOCKET_Enter_Left",
+        "SOCKET_Enter_Right",
         "SOCKET_Exit_Left",
         "SOCKET_Exit_Right",
         "SOCKET_Headlight_L",
         "SOCKET_Headlight_R",
         "SOCKET_Seat_Driver",
         "SOCKET_Seat_Passenger",
+        "SOCKET_SteeringWheel",
         "SOCKET_Taillight_L",
         "SOCKET_Taillight_R",
         "Trunk",
@@ -798,7 +757,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "Cabin",
-      "message": "24 open boundary edges (mesh not closed)"
+      "message": "28 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -828,13 +787,19 @@
       "severity": "info",
       "code": "TEXEL_DENSITY",
       "object": "Frame",
-      "message": "median texel density 99.0 px/m < target 256.0 px/m",
+      "message": "median texel density 85.8 px/m < target 256.0 px/m",
       "data": {
         "texture_px": 512,
-        "median_px_per_m": 99.0,
-        "p10_px_per_m": 87.7,
-        "p90_px_per_m": 115.0
+        "median_px_per_m": 85.8,
+        "p10_px_per_m": 74.9,
+        "p90_px_per_m": 97.8
       }
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP_SMALL",
+      "object": "Cabin",
+      "message": "30 tris < lod_min_triangles 64"
     },
     {
       "severity": "info",
@@ -858,9 +823,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 10
+    "infos": 11
   },
-  "seconds": 1.36,
+  "seconds": 2.13,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -1,6 +1,7 @@
 # UNDERWORLD - one visual effect instance (P6, T-FX-01). Root of every Scenes/FX/FX_*.tscn.
 #
-# On ready it restarts all GPUParticles3D children and fades its OmniLight3D flash. One-shot effects
+# On ready it restarts all GPUParticles3D children and fades its OmniLight3D flash. Since T-FX-02 the
+# layers draw flipbook sheets (Assets/FX/Textures) with Scripts/fx/spatial_fx_particle_*.gdshader. One-shot effects
 # free themselves after `lifetime`; looping ones (smoke, fire, rain, steam) live until removed.
 class_name FXEffect
 extends Node3D
@@ -14,8 +15,11 @@ var _age := 0.0
 var _light: OmniLight3D
 
 func _ready() -> void:
+	var notex := sabotage_mode() == "notex"
 	for c in find_children("*", "GPUParticles3D", true, false):
 		var p := c as GPUParticles3D
+		if notex and p.draw_pass_1 != null and p.draw_pass_1.surface_get_material(0) is ShaderMaterial:
+			p.draw_pass_1 = QuadMesh.new()          # negative control: the T-FX-02 sheets never draw
 		p.emitting = true
 		if p.one_shot:
 			p.restart()
@@ -29,6 +33,11 @@ func _process(delta: float) -> void:
 		_light.light_energy = light_energy * clampf(1.0 - _age / light_fade, 0.0, 1.0)
 	if one_shot and _age >= lifetime:
 		queue_free()
+
+## Debug builds only: UW_FX_SABOTAGE=notex drops the flipbook materials (test_fx_textures must FAIL).
+## "1" stays test_fx's own negative control (every surface -> concrete).
+static func sabotage_mode() -> String:
+	return OS.get_environment("UW_FX_SABOTAGE") if OS.is_debug_build() else ""
 
 ## Spawns Scenes/FX/<id>.tscn at `xform` under `parent` (top level). Returns the effect or null.
 static func spawn(id: String, parent: Node, xform: Transform3D, scale_mul := 1.0) -> FXEffect:

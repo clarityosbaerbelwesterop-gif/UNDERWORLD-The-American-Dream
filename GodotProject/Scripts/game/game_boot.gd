@@ -8,7 +8,8 @@
 class_name GameBoot
 extends Node
 
-@export var level_scene: PackedScene = preload("res://Scenes/Levels/LA_CallowayAve.tscn")
+# Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
+@export var level_scene: PackedScene = load("res://Scenes/Levels/LA_CallowayAve.tscn")
 ## Frames to wait before starting, so physics bodies, the HUD binding and the AI are ready.
 @export var start_delay_frames := 3
 ## T-SAVE-01: checkpoint slot. MissionManager writes it at every checkpoint; on the next boot the
@@ -19,6 +20,7 @@ extends Node
 ## On MISSION PASSED the world save gets `return_flag` in its story list and the game goes back.
 static var return_scene := ""
 static var return_flag := ""
+const CAMPAIGN_SLOT := "campaign_m01"
 
 var level: Node
 var mission: MissionManager
@@ -30,6 +32,11 @@ static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_BOOT_SABOTAGE").strip_edges() == "1"
 
 func _ready() -> void:
+	if PerfBench.requested():
+		# T-PERF-01: `-- --uw-bench` runs the frame-rate benchmark instead of M01 (and quits)
+		print("UNDERWORLD: GameBoot -> benchmark (--uw-bench)")
+		add_child(PerfBench.new())
+		return
 	print("UNDERWORLD: GameBoot -> M01 Dead Drop")
 	if level_scene == null:
 		push_error("GameBoot: no level_scene")
@@ -40,14 +47,22 @@ func _ready() -> void:
 	if mission == null:
 		push_error("GameBoot: level has no MissionManager")
 		return
+	# A world handoff belongs to exactly one boot. Keep the destination with this
+	# instance even if the player leaves the level before passing the mission.
+	var campaign := return_scene != ""
+	if campaign:
+		mission.mission_completed.connect(_back_to_world.bind(return_scene, return_flag), CONNECT_ONE_SHOT)
+		return_scene = ""
+		return_flag = ""
+		var mix_slots := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "mixed"
+		if save_slot != "" and not mix_slots:
+			save_slot = CAMPAIGN_SLOT
 	mission.save_slot = save_slot
-	if return_scene != "":
-		mission.mission_completed.connect(_back_to_world)
 	for i in start_delay_frames:
 		await get_tree().physics_frame
 	if sabotage():
 		return
-	if save_slot != "" and OS.get_cmdline_user_args().has("--new-game"):
+	if not campaign and save_slot != "" and SaveGame.consume_new_game():
 		SaveGame.delete(save_slot)
 	var data := SaveGame.read(save_slot) if save_slot != "" else {}
 	if not data.is_empty() and mission.resume_from_save(data):
@@ -58,17 +73,15 @@ func _ready() -> void:
 		push_error("GameBoot: MissionManager.start() failed")
 
 
-func _back_to_world(_m: MissionData, cash: int) -> void:
+func _back_to_world(_m: MissionData, cash: int, back: String, flag: String) -> void:
 	var d := SaveGame.read(WorldRoot.SAVE_SLOT)
 	if d.is_empty():
 		d = {"kind": "world_la", "cash": 0, "jobs": [], "story": []}
 	var story: Array = d.get("story", [])
-	if not story.has(return_flag):
-		story.append(return_flag)
-	d["story"] = story
-	d["cash"] = int(d.get("cash", 0)) + cash
-	SaveGame.write(WorldRoot.SAVE_SLOT, d)
-	var back := return_scene
-	return_scene = ""
+	if not story.has(flag):
+		story.append(flag)
+		d["story"] = story
+		d["cash"] = int(d.get("cash", 0)) + cash
+		SaveGame.write(WorldRoot.SAVE_SLOT, d)
 	await get_tree().create_timer(6.0).timeout
 	get_tree().change_scene_to_file(back)

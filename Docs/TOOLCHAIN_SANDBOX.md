@@ -1,4 +1,28 @@
-# Toolchain – Claude Code cloud container (2026-11-23, T-ENV-01) – CURRENT
+# Toolchain – Claude Code cloud container, 2026-12-13 (T-CC-ENV) – CURRENT
+
+Claude Code runs in an **Anthropic cloud container** (claude.ai/code), not on the owner's PC. Re-run `Tools/sandbox/bootstrap_cloud.sh --templates` after every container restart (idempotent).
+
+| Tool | Version measured 2026-12-13 | Note |
+|---|---|---|
+| Godot | `4.7.2.stable.official.ed1daf0bf` | official binary, `/opt/uwtools/bin/godot` → `/workspace/tools/godot` |
+| Export templates | 4.7.2.stable Linux + Windows | `~/.local/share/godot/export_templates/4.7.2.stable/` |
+| Blender | `5.2.4 LTS` | `bpy==5.2.4` wheel + CLI shim (no `download.blender.org` here) |
+| git-lfs | 3.4.1 | – |
+| UWP_PYTHON | `/opt/uwtools/venv/bin/python` | **scipy + soundfile were missing** after the restart; the bootstrap installed them |
+| Vulkan | Mesa lavapipe (`/opt/lavapipe/lvp_icd.json`) | Forward Plus on the **CPU** |
+| Machine | 4 vCPU, 15 GB RAM, **no GPU** (`nvidia-smi` missing, no `/dev/dri`) | – |
+
+**No GPU, and no user computer attached** (Remote Control listed no folders on 2026-12-13). Consequences for C1:
+- Every image from this container is `forward_plus-lavapipe`. It shows the look, never the frame rate.
+- Real GPU FPS, 1 % lows and driving feel need either a session on the owner's own computer with a GPU (Claude desktop app → Settings → Claude Code → Remote Control, then share the repo folder) or a person playing the exported build.
+
+**Baseline 2026-12-13:** `agents/claude-code` = `43a8ab9` (= `origin/agents/team-1`), fresh worktree, `--import` exit 0, `./Tests/run_all.sh` → **RUN_ALL: PASS**, GAMEPLAY TESTS: PASS, **1922 checks in 42 suites** (same as team-1), tree clean afterwards. Wall time 18 min on 4 vCPU (import 2 min, run_all 16 min; log times 22:04–22:23 UTC).
+
+**Branch naming:** `agents/claude-code/<task>` sub-branches cannot exist next to `agents/claude-code` in git (`cannot lock ref`), so Claude Code uses `agents/claude-code-<task>`.
+
+---
+
+# Toolchain – Claude Code cloud container (2026-11-23, T-ENV-01) – superseded by the section above
 
 **One command:** `Tools/sandbox/bootstrap_cloud.sh --templates` (idempotent, no root package manager).
 
@@ -247,3 +271,52 @@ No GPU, no display, no Mesa → **no Phase-8 capture** (`Tools/godot_phase8_capt
 llvmpipe), no Forward-Plus look, no FPS, no gameplay feel. Those stay "unverified" in the report.
 Everything else in the work order — headless logic, AI, vehicles, weapons, missions, the asset
 pipeline, `gdparse` — runs here.
+
+## 10. C13 isolated gate and negative controls (T-QA-06)
+
+Use absolute tool paths (`GODOT`, `BLENDER`, `UWP_PYTHON`). Prepare the texture cache once
+with `python3 Tools/underworld_pipeline/fetch_sources.py --groups textures` if needed.
+Set `UWP_CACHE` to share an existing absolute cache path across worktrees. By default
+the wrapper uses the invoking checkout's `.cache/uwp_sources`.
+
+```bash
+Tools/sandbox/gate_fresh.sh "$(git rev-parse HEAD)"
+# In an imported checkout, list every applicable mode, including older ones.
+python3 Tools/sandbox/sabotage_table.py test_minimap UW_MINIMAP_SABOTAGE rotation footprints
+python3 Tools/sandbox/test_qa.py
+```
+
+- **Gate.** Use a trusted commit. The wrapper creates a detached worktree under
+  `$TMPDIR` (default `/tmp`), pulls LFS, checks for leftover pointers, imports the
+  project and runs the unchanged `Tests/run_all.sh`. On early failure it runs just
+  the missing gameplay suites for diagnosis. The wrapper still exits nonzero.
+  `UW_TOOLCHAIN_SABOTAGE=1` exercises the existing preflight failure path.
+  Keep the printed directory for the commit ID, import and gate logs, per-suite
+  logs in `logs/`, and gameplay-only totals in `summary.log`. Clean worktrees are
+  removed automatically. Inspect any dirty worktree before removing it.
+- **Table.** The script prints Markdown to stdout and the log directory to stderr.
+  Each run has a fresh save directory. A clean run must pass. Each debug mode
+  must exit 1 with failed GPTEST checks and a FAIL result. Crashes, timeouts,
+  engine errors and undetected controls make the script exit nonzero.
+- **Tool tests.** The last command uses command doubles. It needs no game import.
+
+## 11. Cloud setup and review drafts (15 December 2026)
+
+Debian 13, CPU quota 2, RAM 8 GiB. Git LFS 3.6.1 works for both branches in this session. Godot 4.7.2.stable.official.ed1daf0bf was preinstalled. The system Blender was 4.3.2 and the default Python was 3.12. Instead we used the reviewed bootstrap with a seeded Python 3.13 venv (the Debian interpreter lacked ensurepip), the bpy 5.2.4 LTS shim, Pillow, numpy, scipy, soundfile and Linux/Windows x86_64 templates. Point GODOT, BLENDER and UWP_PYTHON at these local binaries. Keep the bootstrap HOME for template discovery. Only template installation was checked here.
+
+Share the source cache across worktrees via UWP_CACHE. Populate it with `python3 Tools/underworld_pipeline/fetch_sources.py --groups textures --cache "$UWP_CACHE"` for existing pipeline checks only. The Poly Haven fetcher skips a directory containing any image and does not check hashes in this path. Do not ship the cache. Use complete worktrees for tests. The fresh gate now removes any inherited sparse patterns inside its own new worktree before pulling LFS.
+
+Run `python3 Tools/sandbox/test_qa.py` for the standalone runner checks. Generate a journal and handoff draft with `python3 Tools/sandbox/handoff.py T-QA-06 "Summary" "Measured results" "Remaining work"`. After fetching and manually checking the gate, integration, handoffs and baseline, append `--reviewed <tested-sha>` to also print the proposed lane marker. The tool checks the local branch, commit and team ancestry. It cannot certify evidence or check remote freshness. Review and combine outstanding tasks before publishing the marker. It never writes files.
+
+### Renderer-labelled comparisons
+
+Run from an imported checkout with a rendering display. For the two revisions use the same script, fixed timestep, empty save folders and separate output directories.
+
+```bash
+UW_CAPTURE_DIR="$(mktemp -d)" UW_SAVE_DIR="$(mktemp -d)" "$GODOT" \
+  --path GodotProject --rendering-method forward_plus --rendering-driver vulkan \
+  --resolution 640x360 --fixed-fps 60 --audio-driver Dummy \
+  --script "$PWD/Tools/sandbox/capture_quality.gd"
+```
+
+For software Vulkan prefix the command with `xvfb-run -a env VK_ICD_FILENAMES="$UW_LAVAPIPE_ICD"`. Mesa lavapipe identifies the adapter as llvmpipe. Check the log for four CAPTURE records and inspect every frame. This tool uses one static cell in each city, High, midday LA and overcast NY. Jason is shown in bind pose and the taxi is staged. No live traffic, weather, animation, distant cells or performance claims. Use the existing full-world scripts for those checks.

@@ -13,7 +13,8 @@ signal entered(p: Node3D)
 signal exited(p: Node3D)
 signal wrecked
 
-@export var model_scene: PackedScene = preload("res://Assets/Vehicles/VH_Plane_Small_01/VH_Plane_Small_01.glb")
+# Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
+@export var model_scene: PackedScene = load("res://Assets/Vehicles/VH_Plane_Small_01/VH_Plane_Small_01.glb")
 @export var max_thrust := 7.0          # m/s^2 at full throttle
 @export var drag_k := 0.0018           # quadratic drag (top speed ~62 m/s)
 @export var v_rotate := 30.0
@@ -98,6 +99,23 @@ func request_exit() -> bool:
 		p.leave_vehicle(self, at)
 	exited.emit(p)
 	return true
+
+## Wings restarts on foot. Park before releasing the driver so normal flight
+## still forbids exiting in midair, and the camera returns to the player.
+func reset_on_runway(spawn: Transform3D) -> void:
+	global_transform = spawn
+	yaw = rotation.y
+	pitch = 0.0
+	bank = 0.0
+	speed = 0.0
+	throttle = 0.0
+	velocity = Vector3.ZERO
+	control_override = false
+	_ext = Vector3.ZERO
+	is_wrecked = false
+	on_ground = true
+	if driver != null:
+		request_exit()
 
 ## Tests / AI: throttle target 0..1, pitch stick -1..1 (+ = nose up), roll stick -1..1 (+ = right).
 func set_controls(p_throttle: float, p_pitch: float, p_roll: float) -> void:

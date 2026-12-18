@@ -27,7 +27,19 @@ run_uwp() { local log="$1"; shift; "$UWP" "$@" > "$log" 2>&1; echo $?; }
 
 rm -rf "$T"; mkdir -p "$T/src" "$T/out" "$T/logs"
 echo "== [0] facade albedo normalisation (REQ_L9_FACADE_ALBEDO P0)"
-rc=$(python3 "$HERE/test_facade_albedo.py" > "$T/logs/facade_albedo.log" 2>&1; echo $?)
+# CI preflights NumPy in the audio/toolchain interpreter; the outer runner's
+# python3 may not have NumPy. Use the same candidate order as Tools/uwp.
+albedo_python=""
+blender_python="$(head -1 "$(readlink -f "$BLENDER")" 2>/dev/null | sed -n 's/^#!//p' | awk '{print $1}')"
+for candidate in "${UWP_PYTHON:-}" python3 "$blender_python"; do
+  [[ -n "$candidate" ]] && "$candidate" -c 'import numpy' 2>/dev/null && { albedo_python="$candidate"; break; }
+done
+if [[ -n "$albedo_python" ]]; then
+  rc=$("$albedo_python" "$HERE/test_facade_albedo.py" > "$T/logs/facade_albedo.log" 2>&1; echo $?)
+else
+  printf '%s\n' 'Error: no Python with NumPy; set UWP_PYTHON to the toolchain environment' > "$T/logs/facade_albedo.log"
+  rc=1
+fi
 expect_rc "facade albedo target/luminance regression" 0 "$rc" "$T/logs/facade_albedo.log"
 
 echo "== [1] build test assets"

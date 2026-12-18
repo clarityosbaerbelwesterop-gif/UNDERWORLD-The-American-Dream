@@ -36,9 +36,15 @@ var _base := {}
 var _world: WorldRoot
 var _lamp_t := 0.0
 var _last_hour := -1
+var _haze_x := 1.0
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_TOD_SABOTAGE").strip_edges() == "1"
+
+## Negative control for test_look_haze (T-LOOK-04): UW_HAZE_SABOTAGE=1 (debug builds) brings back the
+## old haze, 2.5x the fog density (LA golden hour "Mars", milky New York).
+static func haze_sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_HAZE_SABOTAGE").strip_edges() == "1"
 
 func _ready() -> void:
 	_world = WorldRoot.of(self)
@@ -47,6 +53,7 @@ func _ready() -> void:
 	_sun = _world.get_node_or_null("Lighting/Sun") as DirectionalLight3D
 	_we = _world.get_node_or_null("Lighting/WorldEnvironment") as WorldEnvironment
 	hour = float(START.get(WorldLayout.city, 17.6))
+	_haze_x = 2.5 if haze_sabotage() else 1.0
 	for i in lamp_pool:
 		var l := OmniLight3D.new()
 		l.name = "StreetLamp_%d" % i
@@ -123,13 +130,14 @@ func apply() -> void:
 		if want != env_preset:
 			env_preset = want
 			_we.environment = _graded(want)
+			UWSettings.apply_environment(_we.environment)
 		var ea := _base_env(preset_a)
 		var eb := _base_env(preset_b)
 		var e := _we.environment
 		if e != null and ea != null and eb != null:
 			e.ambient_light_energy = lerpf(ea.ambient_light_energy, eb.ambient_light_energy, blend)
 			e.tonemap_exposure = lerpf(ea.tonemap_exposure, eb.tonemap_exposure, blend)
-			e.fog_density = lerpf(ea.fog_density, eb.fog_density, blend) * weather_fog
+			e.fog_density = lerpf(ea.fog_density, eb.fog_density, blend) * weather_fog * _haze_x
 
 ## Night practicals: the pool sits on the streetlights nearest to the player (loaded cells only).
 func _place_lamps() -> void:

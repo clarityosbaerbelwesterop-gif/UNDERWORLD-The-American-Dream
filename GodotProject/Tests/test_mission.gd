@@ -430,12 +430,15 @@ func test_player_death_fail_and_checkpoint() -> void:
 	mm.start()
 	await seconds(8.5)
 	await board_car()
+	var inventory := player.get_node("WeaponController") as PlayerWeaponController
+	inventory.weapon.set_ammo(7, 23)
 	car.global_position = level.get_node("Mission/Area_GarageArrival").global_position
 	await frames(8)
 	check(mm.current_index == 3, "reached step 3 before dying")
 	var cp := mm.checkpoint_index
 	# Pin the expected checkpoint: otherwise "restart at cp + 1" is true for any cp, including -1.
 	check(cp == 2, "checkpoint before dying is the garage arrival (2), got %d" % cp)
+	inventory.weapon.set_ammo(0, 0)  # spend the last rounds before losing the fight
 	# B-M01-08: a gunman that moved during the fight must be back at its spawn after the restart.
 	var g1 := level.get_node("Enemy_Wave1_1") as MissionEnemy if level.has_node("Enemy_Wave1_1") else null
 	if g1 == null:
@@ -456,6 +459,8 @@ func test_player_death_fail_and_checkpoint() -> void:
 	check(mm.state == MissionManager.State.RUNNING, "auto-restart after the fail delay")
 	check(mm.current_index == cp + 1, "restarted at the objective after the checkpoint (%d)" % mm.current_index)
 	check(not hp.is_dead, "player health restored on restart")
+	check(inventory.weapon.ammo == 7 and inventory.weapon.reserve == 23,
+		"retry restores exactly the checkpoint rounds (%d/%d)" % [inventory.weapon.ammo, inventory.weapon.reserve])
 	# B-M01-04: health alone is not a restart - the player must be able to move again.
 	check(player.input_enabled and not player.dying, "player control restored on restart (input_enabled=%s dying=%s)" % [player.input_enabled, player.dying])
 	var p0 := player.global_position

@@ -1,7 +1,14 @@
 # UNDERWORLD - ambient pedestrians (T-OW-01, M3 P0 "Fussgaenger"). Civilians walk the sidewalk
 # loop of their block (WorldLayout.sidewalk_loop) on the cell navmesh with the T-AI-02 civilian
-# brain (flee from gunshots / damage, calm down), spawn 35-110 m from the player on loaded cells,
+# brain (flee from gunshots / damage, calm down), up to 110 m from the player on loaded cells,
 # despawn beyond 140 m. Bodies vary over the civilian/gang character set.
+# T-OW-11: street life where the camera looks (StreetView). 80 % of the spawns go to the sidewalk spot
+# whose next ROUTE_LOOKAHEAD metres of walk lie best in the view (of 14 candidates), and walk that way:
+# round the corner into the street the camera looks down, toward the lens from ahead, into the view
+# from behind (the spot alone was not enough: with seed 99 most walked away down the cross streets,
+# 1.3 pedestrians in view). Out of sight (round a corner, beside or behind the lens) a pedestrian may
+# appear from 15 m, in plain view only from 70 m; pedestrians off the view axis (a parallel street,
+# far behind) and out of sight (> 40 m) are recycled. Same budget (max_peds).
 class_name PedestrianSystem
 extends Node
 
@@ -9,9 +16,16 @@ signal npc_spawned(npc: NPCController)
 signal npc_died(npc: NPCController)
 
 @export var max_peds := 18
-@export var spawn_min := 35.0
+@export var spawn_min := 35.0          # pre-T-OW-11 even spread: only for UW_PEDS_SABOTAGE=uniform
 @export var spawn_max := 110.0
 @export var despawn_distance := 140.0
+@export var hidden_spawn_min := 15.0   # T-OW-11: nobody sees the spot (corner, beside / behind the lens)
+@export var seen_spawn_min := 70.0     # T-OW-11: the camera sees the spot - appear far down the street
+@export var view_share := 0.8          # T-OW-11: share of spawns placed by StreetView.affinity
+@export var recycle_distance := 40.0   # T-OW-11: farther, off the view axis and unseen - recycle
+@export var recycle_grace := 10.0      # T-OW-11: a new pedestrian is never recycled in its first seconds
+const KEEP_AFFINITY := 0.1             # T-OW-11: below this (StreetView.affinity) far + unseen = recycle
+const ROUTE_LOOKAHEAD := 36.0          # T-OW-11: metres of the sidewalk loop a spawn is judged by (~30 s)
 @export var seed_value := 777
 
 const SCENE := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
@@ -22,10 +36,18 @@ var _world: WorldRoot
 var _streamer: WorldStreamer
 var _bodies: Dictionary = {}
 var _cool := 0.0
+var _clock := 0.0
 var _routes: Node3D
 
+## Negative controls (debug builds only): UW_PEDS_SABOTAGE=1 (nobody spawns), =uniform (the pre-T-OW-11
+## even spread; test_street_life sees too few people in view), =popin (people may appear close in
+## plain view; test_street_life catches it), =spot (the first T-OW-11 version: the spawn spot alone
+## decides, the walk goes either way; test_street_life with UW_STREET_SEED=99 sees too few people).
 static func sabotage() -> bool:
-	return OS.is_debug_build() and OS.get_environment("UW_PEDS_SABOTAGE").strip_edges() == "1"
+	return sabotage_mode() == "1"
+
+static func sabotage_mode() -> String:
+	return OS.get_environment("UW_PEDS_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
 func _ready() -> void:
 	rng.seed = seed_value
@@ -42,13 +64,19 @@ func alive() -> Array:
 func _physics_process(delta: float) -> void:
 	if _world == null or _streamer == null or _routes == null or not _routes.is_inside_tree():
 		return
+	_clock += delta
 	var focus := _world.focus_position()
+	var cam := StreetView.camera_of(self) if sabotage_mode() != "uniform" else null
 	for n in peds.duplicate():
 		if not is_instance_valid(n):
 			peds.erase(n)
 			continue
 		var npc := n as NPCController
-		var far := npc.global_position.distance_to(focus) > despawn_distance
+		var d := npc.global_position.distance_to(focus)
+		var stale := cam != null and d > recycle_distance and _clock - float(npc.get_meta(&"uw_born", 0.0)) > recycle_grace \
+			and StreetView.affinity(cam, npc.global_position) < KEEP_AFFINITY \
+			and not StreetView.sees(cam, npc.global_position + Vector3(0, 1.0, 0))
+		var far := d > despawn_distance or stale
 		if far or not _streamer.loaded.has(WorldLayout.cell_of(npc.global_position)):
 			peds.erase(npc)
 			var r := npc.get_meta(&"uw_route", null) as Node
@@ -67,8 +95,14 @@ func _body(id: String) -> PackedScene:
 	return _bodies[id]
 
 func _try_spawn(focus: Vector3) -> void:
+	var mode := sabotage_mode()
+	var uniform := mode == "uniform"        # pre-T-OW-11: first sidewalk spot 35-110 m away
+	var cam := StreetView.camera_of(self) if not uniform else null
+	var any_spot := uniform or rng.randf() >= view_share
 	var fb := Vector2i(int(floor((focus.x - WorldLayout.ORIGIN) / WorldLayout.PITCH)), int(floor((focus.z - WorldLayout.ORIGIN) / WorldLayout.PITCH)))
-	for attempt in 6:
+	var best := {}
+	var best_w := -1.0
+	for attempt in (6 if uniform else 14):
 		var b := fb + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
 		if b.x < 0 or b.y < 0 or b.x >= WorldLayout.BLOCKS or b.y >= WorldLayout.BLOCKS:
 			continue
@@ -76,10 +110,63 @@ func _try_spawn(focus: Vector3) -> void:
 		var i := rng.randi() % loop.size()
 		var p := loop[i] + Vector3(0, 0.25, 0)
 		var d := p.distance_to(focus)
-		if d < spawn_min or d > spawn_max or not _streamer.loaded.has(WorldLayout.cell_of(p)):
+		if d > spawn_max or not _streamer.loaded.has(WorldLayout.cell_of(p)):
 			continue
-		spawn_at(b, i, p)
-		return
+		if uniform:
+			if d < spawn_min:
+				continue
+		elif d < (seen_spawn_min if StreetView.sees(cam, p + Vector3(0, 1.0, 0)) and mode != "popin" else hidden_spawn_min):
+			continue
+		var aff := StreetView.affinity(cam, p)
+		if not uniform and d > recycle_distance and aff < KEEP_AFFINITY:
+			continue                                 # the recycler would take it straight back
+		var way := 0
+		if not any_spot:                             # judged by where the walk goes, not by the spot
+			var fwd := route_view(cam, loop, i, 1)
+			var back := route_view(cam, loop, i, -1)
+			way = 1 if fwd >= back else -1
+			aff = maxf(fwd, back)
+			if mode == "spot":                       # pre-fix negative control: the spot decides
+				aff = StreetView.affinity(cam, p)
+				way = 0
+		var w := rng.randf_range(0.8, 1.0) * (1.0 if any_spot else aff)
+		if w > best_w:
+			best_w = w
+			best = {"b": b, "i": i, "p": p, "way": way}
+		if any_spot:
+			break
+	if not best.is_empty():
+		var walk := StreetView.walk_dir(cam, best["p"]) if not any_spot and best["way"] == 0 else Vector3.ZERO
+		spawn_at(best["b"], best["i"], best["p"], walk, best["way"])
+
+## T-OW-11: how much of the picture the next ROUTE_LOOKAHEAD metres of the sidewalk loop give, walked
+## from point `i` in direction `way` (+1 = loop order, -1 = reverse): mean StreetView.affinity (with the
+## walking direction) over a sample every 4 m. Round a corner into the view street scores high, away
+## down a cross street or out of the view behind the lens low. No raycasts (cheap enough per spawn).
+static func route_view(cam: Camera3D, loop: Array, i: int, way: int) -> float:
+	var n := loop.size()
+	var at: Vector3 = loop[i]
+	var k := i
+	var walked := 0.0
+	var next_sample := 0.0
+	var total := 0.0
+	var samples := 0
+	while walked < ROUTE_LOOKAHEAD and samples < 32:
+		var nk := posmod(k + way, n)
+		var seg: Vector3 = (loop[nk] as Vector3) - at
+		var seg_len := seg.length()
+		if seg_len < 0.001:
+			k = nk
+			continue
+		var dir := seg / seg_len
+		while next_sample <= walked + seg_len and next_sample <= ROUTE_LOOKAHEAD:
+			total += StreetView.affinity(cam, at + dir * (next_sample - walked), dir)
+			samples += 1
+			next_sample += 4.0
+		walked += seg_len
+		at = loop[nk]
+		k = nk
+	return total / maxf(samples, 1)
 
 func _on_died(id: int) -> void:
 	var o := instance_from_id(id)
@@ -87,13 +174,21 @@ func _on_died(id: int) -> void:
 		npc_died.emit(o as NPCController)
 
 ## Spawns one civilian on block `b`'s sidewalk loop at point index `i`. Public for tests.
-func spawn_at(b: Vector2i, i: int, p: Vector3) -> NPCController:
+## `walk` (T-OW-11): the way the walk should go (StreetView.walk_dir); ZERO = either way at random.
+## `way` (T-OW-11): +1 loop order, -1 reverse (route_view picked it); 0 = decide by `walk`.
+func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -> NPCController:
 	var route := NPCRoute.new()
 	route.name = "PedRoute_%d_%d_%d" % [b.x, b.y, rng.randi() % 100000]
 	route.loop = true
 	_routes.add_child(route)
 	var loop := WorldLayout.sidewalk_loop(b.x, b.y)
-	if rng.randf() < 0.5:
+	var flip := rng.randf() < 0.5
+	if way != 0 and rng.randf() < 0.85:                   # mostly the way into the picture, never all
+		flip = way < 0
+	elif walk != Vector3.ZERO and rng.randf() < 0.85:
+		var step := loop[(i + 1) % loop.size()] - loop[i]
+		flip = step.x * walk.x + step.z * walk.z < 0.0
+	if flip:
 		loop.reverse()
 		i = loop.size() - 1 - i
 	for k in loop.size():
@@ -114,6 +209,7 @@ func spawn_at(b: Vector2i, i: int, p: Vector3) -> NPCController:
 	npc.add_to_group(&"pedestrians")
 	_world.add_child(npc)
 	peds.append(npc)
+	npc.set_meta(&"uw_born", _clock)
 	npc.died.connect(_on_died.bind(npc.get_instance_id()))
 	npc_spawned.emit(npc)
 	return npc

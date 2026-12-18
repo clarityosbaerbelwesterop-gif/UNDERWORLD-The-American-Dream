@@ -55,6 +55,7 @@ var level: Node
 var player: Node3D
 var player_health: DamageReceiver
 var mission_car: Vehicle
+var mission_aircraft: Aircraft
 ## True once the crate was picked up; gates the "left behind" failure.
 var _package_ever_held := false
 var package: CarriedItem
@@ -642,7 +643,15 @@ func _check_failure_conditions() -> void:
 
 func _snapshot_initial() -> void:
 	_saved.clear()
+	if is_instance_valid(mission_aircraft):
+		_saved["runway"] = mission_aircraft.global_transform
 	_saved["player_pos"] = player.global_position if player != null else Vector3.ZERO
+	# Enemies respawn on a retry. Carrying ammunition losses across attempts
+	# can leave a mandatory fight with no rounds and no way to reload.
+	if player != null:
+		var inventory := player.get_node_or_null("WeaponController") as PlayerWeaponController
+		if inventory != null:
+			_saved["inventory"] = inventory.to_save()
 	# B-M01-05 (T-BUILD-02): the garage checkpoint is written while Jason sits in the car. His
 	# seat position restored as an on-foot position put his body INSIDE the car body - physics
 	# depenetration then launched the sedan ("Sedan destroyed" fail loop). Restore him at the
@@ -675,6 +684,9 @@ func _save_checkpoint() -> void:
 	_snapshot_initial()
 
 func _restore_checkpoint() -> void:
+	if is_instance_valid(mission_aircraft) and _saved.has("runway"):
+		if not (OS.is_debug_build() and OS.get_environment("UW_AIR_SABOTAGE") == "retry"):
+			mission_aircraft.reset_on_runway(_saved["runway"])
 	# Died behind the wheel: take Jason out of the car first (B-M01-05).
 	if mission_car != null and player != null and mission_car.driver == player:
 		mission_car.eject_driver()
@@ -688,6 +700,11 @@ func _restore_checkpoint() -> void:
 		player_health.reset()
 	if player != null and player.has_method("revive"):
 		player.revive()
+	if player != null and _saved.has("inventory"):
+		var inventory := player.get_node_or_null("WeaponController") as PlayerWeaponController
+		var depleted := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "depleted"
+		if inventory != null and not depleted:
+			inventory.from_save(_saved["inventory"])
 	if mission_car != null:
 		if _saved.has("car_pos"):
 			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])
@@ -695,6 +712,10 @@ func _restore_checkpoint() -> void:
 			mission_car.angular_velocity = Vector3.ZERO
 		mission_car.health = _saved.get("car_health", mission_car.health)
 	_restore_package()
+	# A failed delivery can roll back to before pickup, across town from the
+	# package. Distance checks must follow the restored attempt, not the failed one.
+	if not (OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "stray"):
+		_package_ever_held = is_instance_valid(package) and package.is_held()
 	_revive_enemies()
 	# Waves go back to their pre-ambush state; Marco back into the car.
 	_prepare_waves()
@@ -775,7 +796,7 @@ func _resolve_cast() -> void:
 	# T-OW-02: in the open world every traffic / parked car is in "vehicles"; a mission that
 	# brings its own car tags it "mission_car" (M01's level has exactly one car, unchanged)
 	var cars := get_tree().get_nodes_in_group(&"mission_car")
-	if cars.is_empty():
+	if cars.is_empty() and mission_aircraft == null:
 		cars = get_tree().get_nodes_in_group(VEHICLE_GROUP)
 	if not cars.is_empty():
 		mission_car = cars[0] as Vehicle

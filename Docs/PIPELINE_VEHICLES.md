@@ -4,9 +4,14 @@ Spec-driven headless Blender 5.2 automotive generator (`Tools/underworld_pipelin
 
 ## Usage
 ```bash
+# the six cars on the street (sedan, police, NY taxi, muscle, pickup, van) are body profiles:
+Tools/uwp build-vehicles --only VH_Sedan_01          # vehicles/profiles.py + body_hero.py + interior.py
+Tools/uwp export --profile gate Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend
+# legacy spec builder (motorcycle, plane; the old sedan spec - NOT what the committed sedan is built from):
 Tools/uwp build-vehicle Config/Vehicles/VH_Sedan_01.json
-Tools/uwp export Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend
 ```
+> T-VEH-06 (2026-12-14): the committed `VH_Sedan_01.blend` is a profile build. `build-vehicles --only VH_Sedan_01` reproduces it exactly, apart from the T-VEH-06 changes. The legacy `build-vehicle` spec would drop the interior and `SOCKET_SteeringWheel`. `Config/Content/catalog.json` still names the legacy command; C5 may only add catalogue lines, so the change is requested from the Regie in `Docs/Handoffs/claude-code/T-VEH-06.md`.
+> **Never run `build-vehicles` without `--only`** when you mean one car: it rebuilds every profile, the sedan included.
 
 ## Contract & Hierarchy (`VH_Sedan_01`)
 - **Dimensions**: Original late-90s American full-size sedan (~5.0 × 1.88 × 1.44 m, zero real brands/badges). Faces Blender `-Y` → Godot `+Z`; tires rest on `z = 0.000`.

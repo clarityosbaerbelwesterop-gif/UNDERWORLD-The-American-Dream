@@ -1,0 +1,171 @@
+{
+  "T_FX_Blood_2x2": {
+    "frames_h": 2,
+    "frames_v": 2,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "0/1 droplet clusters, 2/3 mist",
+    "size": [
+      256,
+      256
+    ],
+    "coverage": 0.293,
+    "r95": 0.817,
+    "quad_scale": 1.06
+  },
+  "T_FX_BulletHole_01": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "decal",
+    "kind": "decal_albedo",
+    "baked_color": false,
+    "loop": false,
+    "note": "Decal albedo: core, spalled crater, cracks, halo",
+    "size": [
+      128,
+      128
+    ],
+    "coverage": 0.414,
+    "r95": 0.699,
+    "quad_scale": 1.24
+  },
+  "T_FX_BulletHole_01_N": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "decal",
+    "kind": "decal_normal",
+    "baked_color": false,
+    "loop": false,
+    "note": "Decal normal map (OpenGL +Y)",
+    "size": [
+      128,
+      128
+    ],
+    "coverage": 1.0,
+    "r95": 1.197,
+    "quad_scale": 1.0
+  },
+  "T_FX_BulletHole_02": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "decal",
+    "kind": "decal_albedo",
+    "baked_color": false,
+    "loop": false,
+    "note": "Decal albedo, second variant",
+    "size": [
+      128,
+      128
+    ],
+    "coverage": 0.409,
+    "r95": 0.697,
+    "quad_scale": 1.25
+  },
+  "T_FX_BulletHole_02_N": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "decal",
+    "kind": "decal_normal",
+    "baked_color": false,
+    "loop": false,
+    "note": "Decal normal map, second variant",
+    "size": [
+      128,
+      128
+    ],
+    "coverage": 1.0,
+    "r95": 1.197,
+    "quad_scale": 1.0
+  },
+  "T_FX_Chips_4x4": {
+    "frames_h": 4,
+    "frames_v": 4,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "16 debris chips, random frame per particle",
+    "size": [
+      256,
+      256
+    ],
+    "coverage": 0.326,
+    "r95": 0.67,
+    "quad_scale": 1.3
+  },
+  "T_FX_Explosion_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "mix",
+    "baked_color": true,
+    "loop": false,
+    "note": "one-shot fireball -> dark smoke",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.182,
+    "r95": 0.559,
+    "quad_scale": 1.56
+  },
+  "T_FX_Fire_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "add",
+    "baked_color": true,
+    "loop": true,
+    "note": "seamless 64-frame flame loop, temperature ramp baked",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.32,
+    "r95": 0.944,
+    "quad_scale": 1.0
+  },
+  "T_FX_Muzzle_2x2": {
+    "frames_h": 2,
+    "frames_v": 2,
+    "blend": "add",
+    "baked_color": true,
+    "loop": false,
+    "note": "0/1 front star (billboard), 2/3 side cone pointing up (velocity-aligned); random frame per particle",
+    "size": [
+      512,
+      512
+    ],
+    "coverage": 0.158,
+    "r95": 0.657,
+    "quad_scale": 1.32
+  },
+  "T_FX_Smoke_8x8": {
+    "frames_h": 8,
+    "frames_v": 8,
+    "blend": "mix",
+    "baked_color": false,
+    "loop": false,
+    "note": "billowing puff, grows + rises + thins; lit top-left; tint = vertex colour",
+    "size": [
+      1024,
+      1024
+    ],
+    "coverage": 0.147,
+    "r95": 0.477,
+    "quad_scale": 1.83
+  },
+  "T_FX_Streak": {
+    "frames_h": 1,
+    "frames_v": 1,
+    "blend": "add",
+    "baked_color": true,
+    "loop": false,
+    "note": "spark / tracer, head at the top; velocity-aligned quads",
+    "size": [
+      64,
+      256
+    ],
+    "coverage": 0.241,
+    "r95": 0.904,
+    "quad_scale": 1.0
+  }
+}

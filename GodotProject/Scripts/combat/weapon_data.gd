@@ -12,6 +12,12 @@ enum FireMode { SEMI, AUTO }
 ## Scene with the visual + Muzzle marker (PT_ stand-in now, Bot 2's .glb later).
 @export var scene: PackedScene
 
+## T-WPN-06: weapon family from combat.json "class" (pistol, smg, shotgun, rifle, sniper, melee,
+## explosive). Decides the inventory slot and how the weapon fires (rays, a swing or a throw).
+@export var weapon_class := "pistol"
+## Price at the gun shop (T-WPN-07), DRAFT.
+@export var price := 0
+
 @export_group("Fire")
 @export var fire_mode: FireMode = FireMode.SEMI
 ## Rounds per minute (minimum time between shots = 60 / rpm).
@@ -19,6 +25,11 @@ enum FireMode { SEMI, AUTO }
 @export var max_range := 150.0
 ## Gunshot loudness: AI within this radius hears the shot (T-AI-01; listeners cap it with AIProfile.hearing_range).
 @export var noise_radius := 40.0
+## T-WPN-06: rays per shot (shotgun pellets). Each pellet does `damage` and has its own spread.
+@export var pellets := 1
+## T-WPN-06 thrown weapons: explosion radius (grenade, molotov) and fire damage per second (molotov).
+@export var blast_radius := 0.0
+@export var burn_dps := 0.0
 
 @export_group("Damage")
 @export var damage := 25.0
@@ -68,6 +79,23 @@ enum FireMode { SEMI, AUTO }
 @export var recoil_aim_multiplier := 0.7
 ## Exponential recovery rate (1/s) back to the pre-shot aim.
 @export var recoil_recovery := 8.0
+
+## Inventory slots (T-WPN-06): 1 melee, 2 pistol, 3 smg, 4 shotgun, 5 rifle, 6 sniper, 7 thrown.
+const SLOTS := {"melee": 1, "pistol": 2, "smg": 3, "shotgun": 4, "rifle": 5, "sniper": 6, "explosive": 7}
+
+## Negative control for Tests/test_weapon_arsenal.gd (debug builds only): a switch forgets the
+## holstered weapon's rounds and a shotgun shell fires one pellet.
+static func arsenal_sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_ARSENAL_SABOTAGE") == "1"
+
+func slot() -> int:
+	return int(SLOTS.get(weapon_class, 2))
+
+func is_melee() -> bool:
+	return weapon_class == "melee"
+
+func is_thrown() -> bool:
+	return weapon_class == "explosive"
 
 func get_fire_interval() -> float:
 	return 60.0 / maxf(rpm, 1.0)

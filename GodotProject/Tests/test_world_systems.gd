@@ -4,6 +4,8 @@ extends SceneTree
 ## Negative controls (manual, see Docs/Reports/BERICHT_T-OW-01.md):
 ##   UW_WANTED_SABOTAGE=1 -> crimes are not reported -> FAIL (wanted level)
 ##   UW_JOBS_SABOTAGE=1   -> side jobs never start    -> FAIL (jobs)
+##   UW_WANTED_SABOTAGE=spawn -> old cruiser spawn (random spot, turned at the player across the
+##                           block) -> FAIL (cruiser start, closing in) - T-OW-11 follow-up
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -59,6 +61,15 @@ func _run() -> void:
 	var closing := false
 	if got_unit:
 		var car: Node3D = wanted.cruisers[0]["car"]
+		# the cruiser starts on its lane towards its first corner, on a short street route
+		var wps: Array = wanted.route_to(car.global_position, wanted.last_known)
+		var to0: Vector3 = (wps[0] as Vector3) - car.global_position
+		to0.y = 0.0
+		var head := car.global_basis.z.normalized().dot(to0.normalized())
+		# streets driven until it is within reach of the player, against the straight line to that circle
+		var straight := maxf(car.global_position.distance_to(wanted.last_known) - WantedSystem.ARRIVE_REACH, 1.0)
+		var detour := WantedSystem.arrival_length(car.global_position, wps, wanted.last_known, WantedSystem.ARRIVE_REACH) / straight
+		check(head > 0.9 and detour <= 1.3, "the cruiser starts on its lane towards its first corner (heading %.2f, streets %.2fx the straight line)" % [head, detour])
 		var d0 := car.global_position.distance_to(w.focus_position())
 		await seconds(8.0)
 		closing = is_instance_valid(car) and car.global_position.distance_to(w.focus_position()) < d0 - 40.0

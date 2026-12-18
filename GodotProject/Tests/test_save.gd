@@ -72,6 +72,7 @@ func _run() -> void:
 	await test_invalid_saves_rejected()
 	await test_game_boot_continue()
 	test_second_process()
+	await test_campaign_checkpoint()
 	_clean()
 	_done = true
 	if failures.is_empty():
@@ -373,3 +374,29 @@ func test_second_process() -> void:
 			print("[GPTEST] child error: ", l)
 	check(errs == 0, "second process logged no engine/script errors")
 	SaveGame.delete("autosave")
+
+
+# A campaign level and the stand-alone boot use the same scene. Neither may
+# resume the other one's checkpoint, including when both files exist.
+func test_campaign_checkpoint() -> void:
+	SaveGame.delete("campaign_m01")
+	check(SaveGame.write("autosave", saved_cp5) == OK, "seed standalone checkpoint")
+	GameBoot.return_scene = "res://Scenes/World/LA_World.tscn"
+	GameBoot.return_flag = "M01_DeadDrop"
+	var world_boot := await _boot()
+	check(world_boot.slot == "campaign_m01", "the marker selects the campaign checkpoint")
+	check(not world_boot.resumed and world_boot.index <= 1, "standalone checkpoint cannot skip the campaign introduction")
+	check(SaveGame.read("autosave") == saved_cp5, "standalone checkpoint unchanged by the campaign")
+	SaveGame.delete("autosave")
+	check(SaveGame.write("campaign_m01", saved_cp5) == OK, "seed campaign checkpoint")
+	GameBoot.return_scene = "res://Scenes/World/LA_World.tscn"
+	GameBoot.return_flag = "M01_DeadDrop"
+	world_boot = await _boot()
+	check(world_boot.resumed and world_boot.index == 6 and world_boot.carried, "campaign checkpoint restores the package")
+	check(GameBoot.return_scene.is_empty() and GameBoot.return_flag.is_empty(), "return handoff is consumed on boot")
+	GameBoot.return_scene = ""
+	GameBoot.return_flag = ""
+	var solo := await _boot()
+	check(not solo.resumed and solo.slot == "autosave", "standalone boot ignores campaign checkpoint")
+	check(SaveGame.read("campaign_m01") == saved_cp5, "campaign checkpoint unchanged by standalone play")
+	SaveGame.delete("campaign_m01")

@@ -50,6 +50,8 @@ static func weapon(id: String) -> WeaponData:
 		for k in w:
 			if props.has(String(k)) and String(k) != "scene":
 				wd.set(String(k), w[k])
+		# T-WPN-06: "class" is a GDScript keyword-ish name, so the property is weapon_class
+		wd.weapon_class = String(w.get("class", "pistol"))
 		# visual: the weapon-grammar .glb (T-WPN-01) - SOCKET_Muzzle, Magazine, Fire/Reload clips
 		var sp := String(w.get("scene", ""))
 		if sp != "" and ResourceLoader.exists(sp):

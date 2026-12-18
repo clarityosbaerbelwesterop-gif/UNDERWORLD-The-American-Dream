@@ -288,6 +288,18 @@
       "gate": "uwp --profile gate PASS 2026-11-24"
     },
     {
+      "id": "SM_Veg_PlaneTree_01",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-vegetation --only SM_Veg_PlaneTree_01",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "London plane for Brooklyn kerb pits, straight trunk and raised crown (T-VEG-02)",
+      "source": "Blender/Source/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01.blend",
+      "asset": "Assets/Environment/Vegetation/SM_Veg_PlaneTree_01/SM_Veg_PlaneTree_01.glb",
+      "gate": "uwp --profile gate PASS 2026-12-15"
+    },
+    {
       "id": "SM_LA_Bldg_Motel",
       "type": "environment",
       "milestone": "P3",

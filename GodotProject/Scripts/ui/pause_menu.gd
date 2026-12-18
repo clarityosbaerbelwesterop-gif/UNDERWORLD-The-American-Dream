@@ -12,6 +12,7 @@ var main_box: VBoxContainer
 var settings_box: VBoxContainer
 var open := false
 var _settings_btn: Button
+var _root: Control
 
 func _ready() -> void:
 	layer = 20
@@ -26,7 +27,14 @@ func _ready() -> void:
 	bg.set_corner_radius_all(6)
 	panel.add_theme_stylebox_override("panel", bg)
 	panel.visible = false
-	add_child(panel)
+	# T-UI-03: the menu sits on the 1920x1080 reference canvas (HudLayout), scaled onto the window.
+	_root = Control.new()
+	_root.name = "Root"
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	HudLayout.fit(_root)
+	get_viewport().size_changed.connect(_on_view_resized)
+	_root.add_child(panel)
 	var pad := MarginContainer.new()              # the list must not touch the panel edge
 	for side in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 18)
@@ -57,6 +65,9 @@ func _ready() -> void:
 	v.add_child(settings_box)
 	UISounds.wire(self)
 	Input.joy_connection_changed.connect(_on_joy_changed)
+
+func _on_view_resized() -> void:
+	HudLayout.fit(_root)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("toggle_hud"):

@@ -1,0 +1,30 @@
+{
+  "contract": "T-ANIM-01 / L13 Jason car enter-exit root motion",
+  "character_glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
+  "vehicle_glb": "Assets/Vehicles/VH_Sedan_01/VH_Sedan_01.glb",
+  "fps": 30,
+  "frames": 45,
+  "key_count": 46,
+  "duration_s": 1.5,
+  "endpoint_tolerance_m": 0.001,
+  "time_tolerance_s": 0.000001,
+  "root_bone": "Root",
+  "hips_bone": "Hips",
+  "seat_socket": "SOCKET_Seat_Driver",
+  "coordinate_space": "Godot character-local, origin at SOCKET_Enter_<side>, +Y up, +Z towards the front door; identical reference frame for enter and exit",
+  "interpolation": "smoothstep over frame / 45; enter = origin to seat, exit = exact reverse",
+  "sides": {
+    "L": {
+      "enter_socket": "SOCKET_Enter_Left",
+      "door_node": "Door_FL",
+      "enter_clip": "A_Jason_Car_Enter_L",
+      "exit_clip": "A_Jason_Car_Exit_L"
+    },
+    "R": {
+      "enter_socket": "SOCKET_Enter_Right",
+      "door_node": "Door_FR",
+      "enter_clip": "A_Jason_Car_Enter_R",
+      "exit_clip": "A_Jason_Car_Exit_R"
+    }
+  }
+}

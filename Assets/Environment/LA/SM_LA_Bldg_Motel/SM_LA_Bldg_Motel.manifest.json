@@ -74,6 +74,7 @@
   },
   "materials": [
     "M_Prop_Concrete",
+    "M_Prop_ConcreteWall",
     "M_Prop_LA_Bldg_Motel_Labels",
     "M_Prop_MetalDark",
     "M_Prop_PaintRed",
@@ -91,7 +92,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_f4s8hbew/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Concrete_ORM",
@@ -101,7 +102,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qawj2x8a/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Concrete_N",
@@ -111,7 +112,37 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_w76ggtca/T_Prop_Concrete_N.jpg"
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     },
     {
       "image": "T_Prop_LA_Bldg_Motel_Labels_D",
@@ -121,7 +152,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rgqj40pb/T_Prop_LA_Bldg_Motel_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -131,7 +162,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_dye9i5sk/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -141,7 +172,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_b7w1f08x/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -151,7 +182,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7yfq22t9/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_D",
@@ -161,7 +192,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3c229jso/T_Prop_PaintRed_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_ORM",
@@ -171,7 +202,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6rldtwmt/T_Prop_PaintRed_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintRed_N",
@@ -181,7 +212,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2xek57lr/T_Prop_PaintRed_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_D",
@@ -191,7 +222,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9ixci_lu/T_Prop_PaintWhite_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_ORM",
@@ -201,7 +232,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_q2audgsl/T_Prop_PaintWhite_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_N",
@@ -211,7 +242,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_f3eazctb/T_Prop_PaintWhite_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -221,7 +252,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ke1u3two/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -231,7 +262,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hqyw7amw/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -241,7 +272,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_t5zmq_x9/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoCream_D",
@@ -251,7 +282,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hjleubih/T_Prop_StuccoCream_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoCream_ORM",
@@ -261,7 +292,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jktqm72v/T_Prop_StuccoCream_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoCream_N",
@@ -271,7 +302,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1og70264/T_Prop_StuccoCream_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -281,7 +312,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_356sptw6/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -291,7 +322,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_sgb55zkw/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -301,14 +332,14 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3_q_qx4q/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
   "texel_density": {
     "SM_LA_Bldg_Motel_Mesh": {
       "texture_px": 1024,
-      "median_px_per_m": 512.0,
+      "median_px_per_m": 341.3,
       "p10_px_per_m": 341.3,
       "p90_px_per_m": 1024.0
     }
@@ -328,5 +359,5 @@
     "UCX_SM_LA_Bldg_Motel_02-convcolonly",
     "SM_LA_Bldg_Motel"
   ],
-  "glb_bytes": 2040816
+  "glb_bytes": 2230068
 }

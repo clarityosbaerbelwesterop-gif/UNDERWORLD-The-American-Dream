@@ -21,6 +21,19 @@ X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 FWD = Vector((0, -1, 0))  # Blender -Y = Godot +Z (TD-004)
 
 
+def scene_fps():
+    """Actual fps of the current scene (Blender factory default is 24, the build scripts set 30).
+
+    The glTF exporter converts frame -> seconds with the scene fps, so every frame->time
+    conversion (world-space correction in measure_sliding, cycle duration in locomotion_pose)
+    must use the scene's fps, not the FPS constant.
+    """
+    sc = bpy.context.scene
+    base = sc.render.fps_base if sc.render.fps_base else 1.0
+    fps = sc.render.fps / base
+    return fps if fps > 0 else FPS
+
+
 def q(axis, deg):
     return Quaternion(axis, math.radians(deg))
 
@@ -195,29 +208,41 @@ def fist_grip(r, s, curl=72):
 
 
 def pistol_primary_grip(r, s="Right"):
-    """Firing hand: middle/ring/little wrapped tightly around grip, index on trigger, thumb tucked along slide."""
-    fist_grip(r, s, 90)
+    """Firing hand: middle/ring/little wrapped tightly around grip, index on trigger, thumb tucked along slide.
+    Aligned to WPN_Pistol_01 SOCKET_Grip (origin at grip center, +Z forward along barrel)."""
+    fist_grip(r, s, 95)  # tighter overall curl
     sg = 1 if s == "Left" else -1
-    r[f"{s}IndexProximal"] = q(Y, sg * 56)
-    r[f"{s}IndexIntermediate"] = q(Y, sg * 68)
-    r[f"{s}IndexDistal"] = q(Y, sg * 32)
-    r[f"{s}ThumbMetacarpal"] = qmul(q(Z, -sg * 22), q(Y, sg * 24))
-    r[f"{s}ThumbProximal"] = q(Y, sg * 28)
-    r[f"{s}ThumbDistal"] = q(Y, sg * 22)
+    # Index finger on trigger: proximal curled, intermediate/distal extended to reach trigger
+    r[f"{s}IndexProximal"] = q(Y, sg * 65)
+    r[f"{s}IndexIntermediate"] = q(Y, sg * 45)
+    r[f"{s}IndexDistal"] = q(Y, sg * 20)
+    # Middle/ring/little wrap fully around grip
+    for i, f in enumerate(("Middle", "Ring", "Little")):
+        c = 95 + 5 * i
+        r[f"{s}{f}Proximal"] = q(Y, sg * c)
+        r[f"{s}{f}Intermediate"] = q(Y, sg * c * 1.05)
+        r[f"{s}{f}Distal"] = q(Y, sg * c * 0.75)
+    # Thumb high along slide, wrapped over middle finger
+    r[f"{s}ThumbMetacarpal"] = qmul(q(Z, -sg * 28), q(Y, sg * 20))
+    r[f"{s}ThumbProximal"] = q(Y, sg * 35)
+    r[f"{s}ThumbDistal"] = q(Y, sg * 28)
     return r
 
 
 def pistol_support_grip(r, s="Left"):
-    """Support hand: fingers curled tightly around OUTSIDE of right fingers, thumb aligned forward."""
+    """Support hand: fingers curled tightly around OUTSIDE of right fingers (zero interpenetration),
+    thumb forward along frame. Aligned to wrap around right hand at SOCKET_Grip level."""
     sg = 1 if s == "Left" else -1
+    # Support fingers wrap around outside of primary hand - slightly more open to clear primary fingers
     for i, f in enumerate(("Index", "Middle", "Ring", "Little")):
-        c = 70 + 4 * i
+        c = 75 + 4 * i  # slightly tighter than before
         r[f"{s}{f}Proximal"] = q(Y, sg * c)
-        r[f"{s}{f}Intermediate"] = q(Y, sg * c * 1.0)
-        r[f"{s}{f}Distal"] = q(Y, sg * c * 0.70)
-    r[f"{s}ThumbMetacarpal"] = qmul(q(Z, -sg * 10), q(X, 6))
-    r[f"{s}ThumbProximal"] = q(Y, sg * 14)
-    r[f"{s}ThumbDistal"] = q(Y, sg * 10)
+        r[f"{s}{f}Intermediate"] = q(Y, sg * c * 1.02)
+        r[f"{s}{f}Distal"] = q(Y, sg * c * 0.72)
+    # Thumb forward along frame, pressing against primary thumb base
+    r[f"{s}ThumbMetacarpal"] = qmul(q(Z, -sg * 14), q(X, 4))
+    r[f"{s}ThumbProximal"] = q(Y, sg * 18)
+    r[f"{s}ThumbDistal"] = q(Y, sg * 14)
     return r
 
 
@@ -327,7 +352,7 @@ def foot_track(rig, phase, speed, T, stance, move_dir, pitch_amp, lift, offset_f
 
 
 def locomotion_pose(rig, k, phase, P):
-    T = P["frames"] / FPS
+    T = P["frames"] / scene_fps()
     d = P.get("dir", FWD)
     r, ik = {}, {}
     st = P["stance"]
@@ -396,21 +421,21 @@ def _build_gaits(mocap_walk=None):
         "Run": dict(frames=20, speed=3.5, stance=0.36, pitch=40, lift=0.175, hips_z=0.885,
                     bob=0.032, sway=0.014, pelv_roll=4.5, twist=12.5,
                     arm_swing=40, elbow=80, elbow_gain=0.2, lean=10.5, offset=0.06, fist=True, bob_phase=0.18),
-        "Sprint": dict(frames=16, speed=6.0, stance=0.30, pitch=45, lift=0.26, hips_z=0.875,
+        "Sprint": dict(frames=16, speed=6.0, stance=0.35, pitch=48, lift=0.22, hips_z=0.875,
                        bob=0.036, sway=0.012, pelv_roll=5.0, twist=14.5,
                        arm_swing=56, elbow=90, elbow_gain=0.1, lean=16.5, offset=0.09, fist=True, bob_phase=0.15),
-        "Crouch_Walk": dict(frames=36, speed=1.2, stance=0.65, pitch=22, lift=0.06, hips_z=0.66,
+        "Crouch_Walk": dict(frames=36, speed=1.2, stance=0.70, pitch=32, lift=0.045, hips_z=0.66,
                             bob=0.012, sway=0.008, pelv_roll=2.0, twist=4.5,
                             arm_swing=12, elbow=42, lean=24, offset=0.03, foot_dx=0.03),
         "Aim_Pistol_Walk_F": dict(frames=24, speed=2.0, stance=0.55, pitch=20, lift=0.07, hips_z=0.89,
                                   bob=0.012, sway=0.007, pelv_roll=2.2, twist=0, lean=4.5, aim=True, offset=0.05),
-        "Aim_Pistol_Walk_B": dict(frames=24, speed=2.0, stance=0.55, pitch=15, lift=0.07, hips_z=0.89,
+        "Aim_Pistol_Walk_B": dict(frames=24, speed=2.0, stance=0.58, pitch=22, lift=0.065, hips_z=0.89,
                                   bob=0.012, sway=0.007, pelv_roll=2.0, twist=0, lean=4.5, aim=True,
                                   dir=Vector((0, 1, 0)), offset=0.0),
-        "Aim_Pistol_Walk_L": dict(frames=24, speed=2.0, stance=0.55, pitch=6, lift=0.07, hips_z=0.88,
+        "Aim_Pistol_Walk_L": dict(frames=24, speed=2.0, stance=0.58, pitch=18, lift=0.065, hips_z=0.88,
                                   bob=0.012, sway=0.0, pelv_roll=1.5, twist=0, lean=4.5, aim=True,
                                   dir=Vector((1, 0, 0)), offset=0.0, lateral_avoid=True, foot_dx=0.03),
-        "Aim_Pistol_Walk_R": dict(frames=24, speed=2.0, stance=0.55, pitch=6, lift=0.07, hips_z=0.88,
+        "Aim_Pistol_Walk_R": dict(frames=24, speed=2.0, stance=0.58, pitch=18, lift=0.065, hips_z=0.88,
                                   bob=0.012, sway=0.0, pelv_roll=1.5, twist=0, lean=4.5, aim=True,
                                   dir=Vector((-1, 0, 0)), offset=0.0, lateral_avoid=True, foot_dx=0.03),
     }
@@ -595,21 +620,125 @@ def clip_death(rig, k, t):
     return {"hips": Vector((0, 0.35 * k * v, hz)), "rot": r, "ik": ik}
 
 
-def clip_car(rig, k, t, enter=True):
+def clip_vault(rig, k, t):
+    """~0.5-0.6 s vault over low obstacle (0.5–1.1 m): hands plant on ledge, hips pop up and over, land forward.
+    One-shot action, no loop. Aligned to T-GP-01b vault-lite: vault_duration ~0.45 s, vault_land_offset 0.45 m past face.
+    18 frames @ 30fps = 0.6s."""
+    r, ik = {}, {}
+    ledge_h = 0.55 * k  # ledge height ~1.0m for 1.82m char (used across all phases)
+    if t < 0.15:
+        # Plant hands on ledge, crouch slightly to prepare
+        u = smooth(t / 0.15)
+        hz = -0.08 * k * u
+        for s, sx in (("Left", 1), ("Right", -1)):
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.05 * k * u, rig.ankle_h))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1)), q(X, 12 * u))
+        r["Hips"] = q(X, 8 * u)
+        r["Spine"] = q(X, 6 * u)
+        # Hands plant on ledge at ~chest height forward
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.45 * k, ledge_h))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.15)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.8)), hq)
+            fist_grip(r, s, 80)
+        return {"hips": Vector((0, 0, hz)), "rot": r, "ik": ik}
+    elif t < 0.55:
+        # Swing up and over - hips pop up, legs tuck, arms push
+        u = smooth((t - 0.15) / 0.40)
+        hz = -0.08 * k + 0.45 * k * u  # hips rise ~45cm
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs tuck tight under hips
+            a = Vector((sx * (rig.hip_x + 0.03 * k), 0.02 * k * u, rig.ankle_h + 0.35 * k * u))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.05, -0.3, 1.0)), q(X, 12 + 40 * u))
+        r["Hips"] = q(X, 8 - 50 * u)
+        r["Spine"] = q(X, 6 - 30 * u)
+        r["Chest"] = q(X, -10 * u)
+        # Arms push down on ledge to vault
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.20 * k, -0.35 * k * (1 - u), ledge_h - 0.15 * k * u))
+            hq = hand_world_q(rig, s, Vector((0, -0.5, -0.8)), Vector((-sx * 0.3, 0, -0.95)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.6, 0.5, -0.5)), hq)
+            fist_grip(r, s, 90)
+        return {"hips": Vector((0, 0.3 * k * u, hz)), "rot": r, "ik": ik}
+    else:
+        # Land and absorb - extend legs forward, touch down past ledge
+        u = smooth((t - 0.55) / 0.45)
+        hz = 0.37 * k - 0.45 * k * u  # drop from peak to ground
+        for s, sx in (("Left", 1), ("Right", -1)):
+            # Legs extend forward to land ~0.45m past ledge
+            a = Vector((sx * (rig.hip_x + 0.02 * k), -0.55 * k * u, rig.ankle_h + 0.05 * k * (1 - u)))
+            ik[s + "UpperLeg"] = (a, Vector((sx * 0.1, -1.0, 0.1 * (1 - u))), q(X, 52 * (1 - u)))
+        r["Hips"] = q(X, -42 * (1 - u))
+        r["Spine"] = q(X, -24 * (1 - u))
+        r["Chest"] = q(X, -10 * (1 - u))
+        # Arms come down, transition to relaxed
+        for s, sx in (("Left", 1), ("Right", -1)):
+            tgt = Vector((sx * 0.22 * k, -0.30 * k, rig.ankle_h + 0.4 * k * (1 - u)))
+            hq = hand_world_q(rig, s, Vector((0, -1, -0.3)), Vector((-sx, 0, 0)))
+            ik[s + "UpperArm"] = (tgt, Vector((sx * 0.4, 0.3, -0.6)), hq)
+            if u > 0.5:
+                relaxed_fingers(r, 25, side=(s,))
+            else:
+                fist_grip(r, s, 90 - 65 * u)
+        return {"hips": Vector((0, 0.45 * k * u, hz)), "rot": r, "ik": ik}
+
+
+def clip_car(rig, k, t, enter=True, side="L"):
+    """Car enter/exit clips aligned to VH_Sedan_01 sockets (CR-1).
+    
+    CR-1: SOCKET_Enter_Left/Right orientation: +Z = character facing (towards door).
+    In Godot: +Z = forward. In Blender: Godot +Z = Blender -Y.
+    So character faces -Y (Blender forward) at the door, same as seated forward.
+    No yaw rotation needed - only pitch to sit down.
+    
+    Duration: 1.5s = 45 frames @ 30fps (tied to Vehicle.enter_duration()/exit_duration()).
+    """
+    sx = 1 if side == "L" else -1  # Left door = +X (Blender), Right door = -X (Blender)
     tt = t if enter else 1.0 - t
     u = smooth(tt)
     r, ik = {}, {}
-    hz = -0.40 * k * u
-    for s, sx in (("Left", 1), ("Right", -1)):
-        a = Vector((sx * rig.hip_x, -0.40 * k * u, rig.ankle_h + 0.05 * k * u))
-        ik[s + "UpperLeg"] = (a, Vector((0, -1, 0.2)), q(X, -10 * u))
-    r["Hips"] = qmul(q(Z, -90 * smooth(min(1.0, tt * 1.6))), q(X, -10 * u))
-    r["Spine"] = q(X, 10 * math.sin(math.pi * tt))
-    r["Neck"] = q(X, -8 * math.sin(math.pi * tt))
-    r["Head"] = q(Z, 30 * smooth(min(1.0, tt * 1.6)))
-    r.update(arms_down(73 - 15 * u, 12 + 40 * u, fwd=35 * u))
+    
+    # Hips drop to seat height
+    hz = -0.42 * k * u
+    
+    # Feet: start outside door, end at seat floor
+    for s, fsx in (("Left", 1), ("Right", -1)):
+        if enter:
+            # Start: standing outside door, facing -Y (into car)
+            # End: seated, feet at seat floor
+            a = Vector((sx * (rig.hip_x + 0.08 * fsx) * k, 
+                        -0.30 * k * u, 
+                        rig.ankle_h + 0.03 * k * u))
+        else:
+            # Exit: reverse
+            a = Vector((sx * (rig.hip_x + 0.08 * fsx) * k, 
+                        -0.30 * k * (1-u), 
+                        rig.ankle_h + 0.03 * k * (1-u)))
+        ik[s + "UpperLeg"] = (a, Vector((0, -1, 0.2)), q(X, -12 * u))
+    
+    # Torso: NO YAW - character faces -Y (door direction = car forward) throughout
+    # Only pitch forward to sit
+    r["Hips"] = q(X, -10 * u)
+    r["Spine"] = q(X, 8 * math.sin(math.pi * tt))
+    r["Neck"] = q(X, -6 * math.sin(math.pi * tt))
+    r["Head"] = q(Z, 0)  # Head level, looking forward
+    
+    # Arms: reach for door handle (symmetric for both sides)
+    # Override arms_down asymmetry for door handle reach
+    r["LeftShoulder"] = q(Y, 4)
+    r["RightShoulder"] = q(Y, -4)
+    r["LeftUpperArm"] = qmul(q(X, -(35 * u)), q(Y, 73 - 15 * u))
+    r["RightUpperArm"] = qmul(q(X, -(35 * u)), q(Y, -(73 - 15 * u)))
+    r["LeftLowerArm"] = q(Z, -(12 + 40 * u))
+    r["RightLowerArm"] = q(Z, 12 + 40 * u)
+    r["LeftHand"] = q(Z, -5)
+    r["RightHand"] = q(Z, 5)
     relaxed_fingers(r, 25)
-    return {"hips": Vector((0.25 * k * u, 0.20 * k * u, hz)), "rot": r, "ik": ik}
+    
+    # Hips offset: move toward door centerline (sx * 0.15 = +X for left, -X for right)
+    hips_x = sx * 0.15 * k * u
+    hips_y = 0.25 * k * u  # Move forward into car
+    return {"hips": Vector((hips_x, hips_y, hz)), "rot": r, "ik": ik}
 
 
 # Sit contract (B-011 / T-VEH-02), metres relative to the seat socket (H-point), Blender axes.
@@ -701,7 +830,7 @@ def key_action(rig, name, frames, loop, fn):
     return act, rig.reach_clamp
 
 
-def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None):
+def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=None, gait_overrides=None):
     gaits = _build_gaits(mocap_walk)
     clips_p1 = {
         "Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t)),
@@ -716,16 +845,27 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
     clips_p2 = {
         "Carry_Idle": (60, True, lambda rg, kk, t: idle_pose(rg, kk, t, carry=True)),
         "Death": (45, False, clip_death),
-        "Car_Enter_L": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, True)),
-        "Car_Exit_L": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, False)),
+        "Car_Enter_L": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, True, "L")),
+        "Car_Exit_L": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, False, "L")),
+        "Car_Enter_R": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, True, "R")),
+        "Car_Exit_R": (45, False, lambda rg, kk, t: clip_car(rg, kk, t, False, "R")),
         # B-011: seated loops - the root is the seat socket (H-point), see sit_pose().
         "Sit_Driver": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, True)),
         "Sit_Passenger": (60, True, lambda rg, kk, t: sit_pose(rg, kk, t, False)),
+        # T-GP-01b: vault-lite over 0.5–1.1 m obstacles, ~0.6 s one-shot
+        "Vault": (18, False, clip_vault),
     }
     gaits_p2 = {
         "Carry_Walk": dict(frames=32, speed=1.4, stance=0.60, pitch=28, lift=0.06, hips_z=0.905,
                            bob=0.015, sway=0.008, pelv_roll=2.2, twist=2.5, lean=2, offset=0.05, carry=True),
     }
+    if gait_overrides:
+        for gait_name, overrides in gait_overrides.items():
+            if gait_name in gaits:
+                gaits[gait_name].update(overrides)
+            elif gait_name in gaits_p2:
+                gaits_p2[gait_name].update(overrides)
+            # clips_p1 are static poses, not gaits - ignore
 
     out = {}
     gait_lookup = {}
@@ -758,27 +898,51 @@ def build_all_actions(rig, k, prefix="A_Jason_", include_p2=True, mocap_walk=Non
     return out, gait_lookup
 
 
-def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.015):
+def dir_for_clip(name):
+    """Movement direction of a locomotion clip, derived from its gait suffix.
+
+    Only gaits carry a direction suffix (_F/_B/_L/_R); everything else (incl.
+    Car_Enter_L/Car_Exit_L, which have speed 0 and are never measured) is FWD.
+    Matches _build_gaits(): B = (0,1,0), L = (1,0,0), R = (-1,0,0) (TD-004 axes).
+    """
+    if "Walk" not in name and "Run" not in name and "Sprint" not in name:
+        return FWD
+    suf = name.rsplit("_", 1)[-1]
+    return {"F": FWD, "B": -FWD, "L": Vector((1, 0, 0)), "R": Vector((-1, 0, 0))}.get(suf, FWD)
+
+
+def measure_sliding(rig, name, speed, move_dir=FWD, thresh=0.005):
+    # thresh = plant test: a foot more than 5 mm above ground is already in motion
+    # (lift-off/heel-strike boundary frames sit ~1 cm up and move at full speed);
+    # counting them as planted produced spurious ~2 cm "sliding" on Sprint/Crouch_Walk.
     arm = rig.arm
     act = bpy.data.actions[name]
     arm.animation_data.action = act
     if act.slots:
         arm.animation_data.action_slot = act.slots[0]
     sc = bpy.context.scene
-    f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+    fps = sc.render.fps / sc.render.fps_base  # scene fps, not the FPS constant: correct for re-imported glbs too
+    # float frame range: re-imported glbs at a different scene fps have fractional
+    # frame ranges (e.g. 32 frames at 30 fps become 25.6 at 24 fps); int() truncation
+    # made the loop seam jump ~0.6 frames -> spurious ~3.5 cm "sliding" at the wrap.
+    f0, f1 = float(act.frame_range[0]), float(act.frame_range[1])
+    span = f1 - f0
+    n = int(math.ceil(span))
     d = move_dir.normalized()
     worst = 0.0
     for side in ("Left", "Right"):
         for off in (rig.heel_off, rig.ball_off):
             runs, cur = [], []
-            for f in range(f0, f1 * 2 + 1):
-                sc.frame_set(f0 + (f - f0) % (f1 - f0))
+            for i in range(0, 2 * n + 1):
+                f = f0 + i
+                fr = f0 + (f - f0) % span
+                sc.frame_set(int(fr), subframe=fr - int(fr))
                 pb = arm.pose.bones[side + "Foot"]
                 M = arm.matrix_world @ pb.matrix
                 R = pb.bone.matrix_local
                 local = R.inverted() @ (Vector(pb.bone.head_local) + off)
                 p = M @ local
-                world = p + d * speed * ((f - f0) / FPS)
+                world = p + d * speed * ((f - f0) / fps)
                 if p.z < thresh:
                     cur.append(world)
                 elif cur:

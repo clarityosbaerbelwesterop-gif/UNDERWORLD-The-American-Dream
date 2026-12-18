@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bldg_GasStation/SM_LA_Bldg_GasStation.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bldg_GasStation/SM_LA_Bldg_GasStation.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_Bldg_GasStation/SM_LA_Bldg_GasStation_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,36 +32,9 @@
   "triangles": {
     "lod0": 956,
     "budget": 10000,
-    "per_lod_total": {
-      "LOD0": 956,
-      "LOD1": 478,
-      "LOD2": 238
-    }
+    "per_lod_total": {}
   },
-  "lods": [
-    {
-      "object": "SM_LA_Bldg_GasStation_Mesh",
-      "levels": [
-        {
-          "name": "SM_LA_Bldg_GasStation_Mesh",
-          "level": 0,
-          "triangles": 956
-        },
-        {
-          "name": "SM_LA_Bldg_GasStation_Mesh_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 478
-        },
-        {
-          "name": "SM_LA_Bldg_GasStation_Mesh_LOD2",
-          "level": 2,
-          "ratio": 0.25,
-          "triangles": 238
-        }
-      ]
-    }
-  ],
+  "lods": [],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -74,7 +47,18 @@
       "UCX_SM_LA_Bldg_GasStation_05-convcolonly",
       "UCX_SM_LA_Bldg_GasStation_06-convcolonly",
       "UCX_SM_LA_Bldg_GasStation_07-convcolonly",
-      "UCX_SM_LA_Bldg_GasStation_08-convcolonly"
+      "UCX_SM_LA_Bldg_GasStation_08-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_09-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_10-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_11-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_12-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_13-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_14-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_15-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_16-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_17-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_18-convcolonly",
+      "UCX_SM_LA_Bldg_GasStation_19-convcolonly"
     ],
     "micro_lips": 0
   },
@@ -97,7 +81,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qf292_v1/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Concrete_ORM",
@@ -107,7 +91,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_c3mg595o/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Concrete_N",
@@ -117,7 +101,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cg8oak5j/T_Prop_Concrete_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_LA_Bldg_GasStation_Labels_D",
@@ -127,7 +111,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vkm2dv61/T_Prop_LA_Bldg_GasStation_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -137,7 +121,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1lmm_gvk/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -147,7 +131,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__xb37pg8/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -157,7 +141,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_a833_3sm/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_D",
@@ -167,7 +151,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_euhe_ns0/T_Prop_PaintWhite_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_ORM",
@@ -177,7 +161,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cmtgiwty/T_Prop_PaintWhite_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PaintWhite_N",
@@ -187,7 +171,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tooxfab5/T_Prop_PaintWhite_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -197,7 +181,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vpkcx8yi/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -207,7 +191,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_p0l4at5f/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -217,7 +201,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_grvpzmni/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoSand_D",
@@ -227,7 +211,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_coerfrnx/T_Prop_StuccoSand_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoSand_ORM",
@@ -237,7 +221,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_wqq9_a1z/T_Prop_StuccoSand_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_StuccoSand_N",
@@ -247,7 +231,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_lpn_byl_/T_Prop_StuccoSand_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -257,7 +241,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nkg2op8m/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -267,7 +251,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__6x3ukdc/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -277,7 +261,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_f_dse6ay/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -296,8 +280,6 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
-    "SM_LA_Bldg_GasStation_Mesh_LOD1",
-    "SM_LA_Bldg_GasStation_Mesh_LOD2",
     "SM_LA_Bldg_GasStation_Mesh",
     "UCX_SM_LA_Bldg_GasStation_00-convcolonly",
     "UCX_SM_LA_Bldg_GasStation_01-convcolonly",
@@ -308,7 +290,18 @@
     "UCX_SM_LA_Bldg_GasStation_06-convcolonly",
     "UCX_SM_LA_Bldg_GasStation_07-convcolonly",
     "UCX_SM_LA_Bldg_GasStation_08-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_09-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_10-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_11-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_12-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_13-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_14-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_15-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_16-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_17-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_18-convcolonly",
+    "UCX_SM_LA_Bldg_GasStation_19-convcolonly",
     "SM_LA_Bldg_GasStation"
   ],
-  "glb_bytes": 1751872
+  "glb_bytes": 1664864
 }

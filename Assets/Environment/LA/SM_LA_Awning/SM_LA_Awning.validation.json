@@ -1,0 +1,83 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-15T19:16:13+01:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_Awning/SM_LA_Awning.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_Awning_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Awning_Mesh",
+            "level": 0,
+            "triangles": 308
+          },
+          {
+            "name": "SM_LA_Awning_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 154
+          },
+          {
+            "name": "SM_LA_Awning_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 76
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "trimesh",
+      "generated": [
+        {
+          "name": "UCX_SM_LA_Awning_Mesh-colonly",
+          "vertices": 168,
+          "triangles": 308
+        }
+      ],
+      "existing": [],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning.glb",
+      "bytes": 781816
+    },
+    "preview": "skipped",
+    "manifest": "Assets/Environment/LA/SM_LA_Awning/SM_LA_Awning.manifest.json"
+  },
+  "asset": "SM_LA_Awning",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "TEXEL_DENSITY",
+      "object": "SM_LA_Awning_Mesh",
+      "message": "median texel density 89.8 px/m < target 128.0 px/m",
+      "data": {
+        "texture_px": 512,
+        "median_px_per_m": 89.8,
+        "p10_px_per_m": 83.8,
+        "p90_px_per_m": 106.6
+      }
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 1
+  },
+  "seconds": 0.18,
+  "exit_code": 0,
+  "result": "PASS"
+}

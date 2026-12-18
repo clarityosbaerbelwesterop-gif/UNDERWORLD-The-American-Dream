@@ -9,8 +9,17 @@
 ; [DOC]     acceptance (TASK_BOARD T-GP-03): throttle 3 s -> > 8 m/s, brake to < 0.5 m/s.
 ; [DEFAULT] everything else = Bot 3 starting tuning for a heavy RWD late-90s full-size sedan
 ;           (1450 kg, ~0-100 km/h in 8 s, 38 m/s top speed). Feel not tuned (no GPU, B-003).
+; [TUNED]   B-009 (T-ART-04): the car rolled over on a 16 cm kerb at ~14 m/s (M01 drive video
+;           0:22, autopilot cutting the corner). Two changes fix the rollover:
+;           center_of_mass 0.45 m -> 0.30 m above the road and 0.10 m behind the axle centre
+;           (lower + rearward = less roll moment around the contact patch), and
+;           roll_influence 0.1 -> 0.5 (the tyres' lateral force now mostly resists the roll
+;           instead of tipping the body). Measured in GodotProject/Tests/test_vehicle_kerb.gd:
+;           the old tuning tips over completely (180 deg), the new one stays at ~5 deg.
 [resource]
 script = ExtResource("1_vd")
 id = "VH_Sedan_01"
 display_name = "Sedan"
 model_scene = ExtResource("2_model")
+center_of_mass = Vector3(0, 0.3, -0.1)
+roll_influence = 0.5

@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_ParkingMeter/SM_LA_ParkingMeter.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_ParkingMeter/SM_LA_ParkingMeter.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_ParkingMeter/SM_LA_ParkingMeter_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,41 +32,14 @@
   "triangles": {
     "lod0": 154,
     "budget": 10000,
-    "per_lod_total": {
-      "LOD0": 154,
-      "LOD1": 76,
-      "LOD2": 38
-    }
+    "per_lod_total": {}
   },
-  "lods": [
-    {
-      "object": "SM_LA_ParkingMeter_Mesh",
-      "levels": [
-        {
-          "name": "SM_LA_ParkingMeter_Mesh",
-          "level": 0,
-          "triangles": 154
-        },
-        {
-          "name": "SM_LA_ParkingMeter_Mesh_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 76
-        },
-        {
-          "name": "SM_LA_ParkingMeter_Mesh_LOD2",
-          "level": 2,
-          "ratio": 0.25,
-          "triangles": 38
-        }
-      ]
-    }
-  ],
+  "lods": [],
   "collision": {
     "mode": "authored",
     "generated": [],
     "existing": [
-      "UCX_SM_LA_ParkingMeter_00-convcolonly"
+      "UCX_SM_LA_ParkingMeter-colonly"
     ],
     "micro_lips": 0
   },
@@ -86,7 +59,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_t8boj85s/T_Prop_Chrome_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_if0rv7mg/T_Prop_Chrome_D.jpg"
     },
     {
       "image": "T_Prop_Chrome_ORM",
@@ -96,7 +69,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_0zryex81/T_Prop_Chrome_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_wr9txmwf/T_Prop_Chrome_ORM.jpg"
     },
     {
       "image": "T_Prop_Chrome_N",
@@ -106,7 +79,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_gjapro1x/T_Prop_Chrome_N.jpg"
+      "filepath": "//../../../../../../../uwp_tex_uc40jwi6/T_Prop_Chrome_N.jpg"
     },
     {
       "image": "T_Prop_Glass_D",
@@ -116,7 +89,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_zeh1nvvc/T_Prop_Glass_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_v19agcbv/T_Prop_Glass_D.jpg"
     },
     {
       "image": "T_Prop_Glass_ORM",
@@ -126,7 +99,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_orq1vf7a/T_Prop_Glass_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_ea388xw0/T_Prop_Glass_ORM.jpg"
     },
     {
       "image": "T_Prop_Glass_N",
@@ -136,7 +109,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qea9oht7/T_Prop_Glass_N.jpg"
+      "filepath": "//../../../../../../../uwp_tex_tjapppmd/T_Prop_Glass_N.jpg"
     },
     {
       "image": "T_Prop_LA_ParkingMeter_Labels_D",
@@ -146,7 +119,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_q00fo3ew/T_Prop_LA_ParkingMeter_Labels_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_zyf8cp21/T_Prop_LA_ParkingMeter_Labels_D.jpg"
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -156,7 +129,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_olcnhc3y/T_Prop_MetalDark_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_1hd_3ke7/T_Prop_MetalDark_D.jpg"
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -166,7 +139,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ptx5k5me/T_Prop_MetalDark_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_3amltdgf/T_Prop_MetalDark_ORM.jpg"
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -176,7 +149,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7mtrott1/T_Prop_MetalDark_N.jpg"
+      "filepath": "//../../../../../../../uwp_tex_h8eexai9/T_Prop_MetalDark_N.jpg"
     },
     {
       "image": "T_Prop_MetalGalv_D",
@@ -186,7 +159,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_wi_a0bha/T_Prop_MetalGalv_D.jpg"
+      "filepath": "//../../../../../../../uwp_tex_aj5etc7j/T_Prop_MetalGalv_D.jpg"
     },
     {
       "image": "T_Prop_MetalGalv_ORM",
@@ -196,7 +169,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_eh3h60vs/T_Prop_MetalGalv_ORM.jpg"
+      "filepath": "//../../../../../../../uwp_tex_tmdz8kk4/T_Prop_MetalGalv_ORM.jpg"
     },
     {
       "image": "T_Prop_MetalGalv_N",
@@ -206,7 +179,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_srqs57ft/T_Prop_MetalGalv_N.jpg"
+      "filepath": "//../../../../../../../uwp_tex_nxgoi0rf/T_Prop_MetalGalv_N.jpg"
     }
   ],
   "uv_overlap": {},
@@ -225,11 +198,9 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
-    "SM_LA_ParkingMeter_Mesh_LOD1",
-    "SM_LA_ParkingMeter_Mesh_LOD2",
     "SM_LA_ParkingMeter_Mesh",
-    "UCX_SM_LA_ParkingMeter_00-convcolonly",
+    "UCX_SM_LA_ParkingMeter-colonly",
     "SM_LA_ParkingMeter"
   ],
-  "glb_bytes": 588228
+  "glb_bytes": 572712
 }

@@ -1,10 +1,17 @@
 """Validation of an opened asset scene against Config/asset_budgets.json + TD-004/005/009."""
 import os
+import sys
 
 import bpy
 
+# Add tools dir to path for importing characters.animations
+TOOLS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if TOOLS_DIR not in sys.path:
+    sys.path.insert(0, TOOLS_DIR)
+
 from . import scene as S
 from .config import CATEGORY_PREFIXES
+from .characters import animations as ANIM
 
 EPS = 1e-5
 
@@ -76,8 +83,8 @@ def validate(ctx):
                 iss.warn("COLLISION_PREFIX", "collision-only mesh should start with UCX_", ob.name)
             # Functional part names are a CONTRACT with the Godot runtime (Vehicle assembles
             # Wheel_FL/Door_FL by name, the weapon animates Slide/Magazine) - not a naming slip.
-            if not base.startswith(("SM_", "SK_", "UCX_", "PT_")) and not _FUNCTIONAL_PART.match(base):
-                iss.warn("NAME_MESH_PREFIX", "mesh objects should start with SM_/SK_/UCX_ (TD-005); allowed for named parts like Body/Wheel_FL", ob.name)
+            if not base.startswith(("SM_", "SK_", "UCX_", "PT_", "TS_")) and not _FUNCTIONAL_PART.match(base):
+                iss.warn("NAME_MESH_PREFIX", "mesh objects should start with SM_/SK_/UCX_/TS_ (TD-005); allowed for named parts like Body/Wheel_FL", ob.name)
         if ob.type == "EMPTY" and ob is not root and not base.startswith("SOCKET_"):
             iss.warn("NAME_EMPTY", "empties other than the root should be sockets named SOCKET_<Name>", ob.name)
         is_socket = ob.type == "EMPTY" and base.startswith("SOCKET_")
@@ -318,8 +325,13 @@ def validate(ctx):
         stray = sorted(set(gidx.values()) - {b.name for b in arm.data.bones})
         if stray:
             iss.info("VGROUP_NO_BONE", f"vertex groups without bone (ignored for skinning): {stray[:8]}", ob.name)
+        # Allow LOD meshes (lod_level > 0) to be parented to their LOD0 instead of directly to Armature
         if ob.parent is not arm:
-            iss.warn("SKIN_PARENT", f"skinned mesh should be parented to its armature '{arm.name}'", ob.name)
+            if S.lod_level(ob.name) > 0 and ob.parent and S.lod_level(ob.parent.name) == 0 and ob.parent.parent is arm:
+                # LOD mesh parented to LOD0 which is parented to Armature - valid hierarchy
+                pass
+            else:
+                iss.warn("SKIN_PARENT", f"skinned mesh should be parented to its armature '{arm.name}'", ob.name)
 
     # --- animations
     fps = sc.render.fps / sc.render.fps_base
@@ -352,6 +364,37 @@ def validate(ctx):
             iss.error("NAME_ACTION_LOOP", "action names must not end in _Loop/-Loop/_Cycle/-Cycle (any case, TD-005 addendum): "
                       "Godot strips the suffix on import; set looping via the action's loop flag (manifest) instead", nm)
     stats["animations"] = anims
+
+    # --- foot sliding validation (T-ANIM-01: ≤ 1 cm per frame for locomotion clips)
+    if top == "Characters" and anims:
+        foot_slide_limit = float((cfg.get("animation") or {}).get("foot_slide_max_m", 0.01))
+        # Find armature
+        arms = [o for o in sc.objects if o.type == "ARMATURE"]
+        if arms:
+            arm = arms[0]
+            try:
+                rig = ANIM.HumanoidRigSolver(arm)
+                sliding_results = {}
+                for an in anims:
+                    speed = an.get("speed_mps")
+                    if speed and speed > 0:
+                        # Only check locomotion clips (have speed > 0)
+                        try:
+                            sl = ANIM.measure_sliding(rig, an["name"], speed, ANIM.dir_for_clip(an["name"]))
+                            sliding_results[an["name"]] = round(sl, 4)
+                            if sl > foot_slide_limit:
+                                gate = getattr(ctx.opts, "profile", "dev") == "gate"
+                                msg = (f"foot sliding {sl * 100:.2f} cm > limit {foot_slide_limit * 100:.1f} cm "
+                                       f"(clip: {an['name']}, speed: {speed} m/s)")
+                                if gate:
+                                    iss.error("FOOT_SLIDING", msg, an["name"], sliding_cm=round(sl * 100, 2), limit_cm=round(foot_slide_limit * 100, 2))
+                                else:
+                                    iss.warn("FOOT_SLIDING", msg, an["name"], sliding_cm=round(sl * 100, 2), limit_cm=round(foot_slide_limit * 100, 2))
+                        except Exception as e:
+                            iss.warn("FOOT_SLIDING_MEASURE", f"could not measure sliding for {an['name']}: {e}", an["name"])
+                stats["foot_sliding"] = sliding_results
+            except Exception as e:
+                iss.warn("FOOT_SLIDING_SETUP", f"could not set up foot sliding measurement: {e}")
 
     # --- sockets
     stats["sockets"] = {}

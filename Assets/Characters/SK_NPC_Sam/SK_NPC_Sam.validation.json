@@ -1,24 +1,283 @@
 {
   "tool": "underworld_pipeline",
   "version": "1.0.0",
-  "blender": "5.0.1",
-  "timestamp": "2026-11-22T20:50:39+00:00",
-  "command": "export-all",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-13T13:03:19+01:00",
+  "command": "export",
+  "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Sam/SK_NPC_Sam.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [],
+    "lods": [
+      {
+        "object": "SK_NPC_Sam_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Body",
+            "level": 0,
+            "triangles": 10796
+          },
+          {
+            "name": "SK_NPC_Sam_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 5398
+          },
+          {
+            "name": "SK_NPC_Sam_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 2158
+          },
+          {
+            "name": "SK_NPC_Sam_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 863
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Sam_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Sam_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Sam_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 54
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Sam_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 95
+          },
+          {
+            "name": "SK_NPC_Sam_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 38
+          },
+          {
+            "name": "SK_NPC_Sam_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 15
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Sam_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 183
+          },
+          {
+            "name": "SK_NPC_Sam_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 73
+          },
+          {
+            "name": "SK_NPC_Sam_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_TShirt",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_TShirt",
+            "level": 0,
+            "triangles": 2186
+          },
+          {
+            "name": "SK_NPC_Sam_TShirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1093
+          },
+          {
+            "name": "SK_NPC_Sam_TShirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 436
+          },
+          {
+            "name": "SK_NPC_Sam_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 174
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Jeans",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Jeans",
+            "level": 0,
+            "triangles": 1828
+          },
+          {
+            "name": "SK_NPC_Sam_Jeans_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 914
+          },
+          {
+            "name": "SK_NPC_Sam_Jeans_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 365
+          },
+          {
+            "name": "SK_NPC_Sam_Jeans_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 146
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Boots",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Boots",
+            "level": 0,
+            "triangles": 1488
+          },
+          {
+            "name": "SK_NPC_Sam_Boots_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 744
+          },
+          {
+            "name": "SK_NPC_Sam_Boots_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 296
+          },
+          {
+            "name": "SK_NPC_Sam_Boots_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 118
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Jacket",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Jacket",
+            "level": 0,
+            "triangles": 3304
+          },
+          {
+            "name": "SK_NPC_Sam_Jacket_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1652
+          },
+          {
+            "name": "SK_NPC_Sam_Jacket_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 659
+          },
+          {
+            "name": "SK_NPC_Sam_Jacket_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 263
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Sam_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Sam_Hair",
+            "level": 0,
+            "triangles": 1996
+          },
+          {
+            "name": "SK_NPC_Sam_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 997
+          },
+          {
+            "name": "SK_NPC_Sam_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 399
+          },
+          {
+            "name": "SK_NPC_Sam_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 159
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "none",
       "generated": [],
       "existing": []
     },
+    "foot_slide": {
+      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Sam/SK_NPC_Sam.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam.glb",
-      "bytes": 6752368
+      "bytes": 8147844
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Sam/SK_NPC_Sam_preview_front.png",
@@ -34,50 +293,6 @@
     "verify": {
       "glb": {
         "nodes": [
-          "Head",
-          "Neck",
-          "LeftThumbDistal",
-          "LeftThumbProximal",
-          "LeftThumbMetacarpal",
-          "LeftIndexDistal",
-          "LeftIndexIntermediate",
-          "LeftIndexProximal",
-          "LeftMiddleDistal",
-          "LeftMiddleIntermediate",
-          "LeftMiddleProximal",
-          "LeftRingDistal",
-          "LeftRingIntermediate",
-          "LeftRingProximal",
-          "LeftLittleDistal",
-          "LeftLittleIntermediate",
-          "LeftLittleProximal",
-          "LeftHand",
-          "LeftLowerArm",
-          "LeftUpperArm",
-          "LeftShoulder",
-          "RightThumbDistal",
-          "RightThumbProximal",
-          "RightThumbMetacarpal",
-          "RightIndexDistal",
-          "RightIndexIntermediate",
-          "RightIndexProximal",
-          "RightMiddleDistal",
-          "RightMiddleIntermediate",
-          "RightMiddleProximal",
-          "RightRingDistal",
-          "RightRingIntermediate",
-          "RightRingProximal",
-          "RightLittleDistal",
-          "RightLittleIntermediate",
-          "RightLittleProximal",
-          "SOCKET_RightHand_Weapon",
-          "RightHand",
-          "RightLowerArm",
-          "RightUpperArm",
-          "RightShoulder",
-          "UpperChest",
-          "Chest",
-          "Spine",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -86,39 +301,350 @@
           "RightFoot",
           "RightLowerLeg",
           "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
           "Hips",
           "Root",
           "SK_NPC_Sam_Body",
+          "SK_NPC_Sam_Body_LOD1",
+          "SK_NPC_Sam_Body_LOD2",
+          "SK_NPC_Sam_Body_LOD3",
           "SK_NPC_Sam_Boots",
+          "SK_NPC_Sam_Boots_LOD1",
+          "SK_NPC_Sam_Boots_LOD2",
+          "SK_NPC_Sam_Boots_LOD3",
           "SK_NPC_Sam_Eyebrows",
-          "SK_NPC_Sam_Eyelashes_L",
-          "SK_NPC_Sam_Eyelashes_R",
+          "SK_NPC_Sam_Eyebrows_LOD1",
+          "SK_NPC_Sam_Eyebrows_LOD2",
+          "SK_NPC_Sam_Eyebrows_LOD3",
+          "SK_NPC_Sam_Eyelashes",
+          "SK_NPC_Sam_Eyelashes_LOD1",
+          "SK_NPC_Sam_Eyelashes_LOD2",
+          "SK_NPC_Sam_Eyelashes_LOD3",
           "SK_NPC_Sam_Eyes",
+          "SK_NPC_Sam_Eyes_LOD1",
+          "SK_NPC_Sam_Eyes_LOD2",
+          "SK_NPC_Sam_Eyes_LOD3",
           "SK_NPC_Sam_Hair",
+          "SK_NPC_Sam_Hair_LOD1",
+          "SK_NPC_Sam_Hair_LOD2",
+          "SK_NPC_Sam_Hair_LOD3",
           "SK_NPC_Sam_Jacket",
+          "SK_NPC_Sam_Jacket_LOD1",
+          "SK_NPC_Sam_Jacket_LOD2",
+          "SK_NPC_Sam_Jacket_LOD3",
           "SK_NPC_Sam_Jeans",
+          "SK_NPC_Sam_Jeans_LOD1",
+          "SK_NPC_Sam_Jeans_LOD2",
+          "SK_NPC_Sam_Jeans_LOD3",
           "SK_NPC_Sam_TShirt",
+          "SK_NPC_Sam_TShirt_LOD1",
+          "SK_NPC_Sam_TShirt_LOD2",
+          "SK_NPC_Sam_TShirt_LOD3",
           "Armature",
           "SK_NPC_Sam"
         ],
         "node_extras": {
+          "SK_NPC_Sam_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_Boots": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Boots_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Boots_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Boots_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
           "SK_NPC_Sam_Eyebrows": {
-            "uw_allow_uv_overlap": true
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
           },
-          "SK_NPC_Sam_Eyelashes_L": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Sam_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
           },
-          "SK_NPC_Sam_Eyelashes_R": {
-            "uw_allow_uv_overlap": true
+          "SK_NPC_Sam_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_Eyes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Sam_Hair": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_Jacket": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Jacket_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Jacket_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Jacket_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_Jeans_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_Jeans_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_Jeans_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Sam_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Sam_TShirt_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Sam_TShirt_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Sam_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
           },
           "SK_NPC_Sam": {
             "uw_character_spec": "Config/Characters/SK_NPC_Sam.json"
           }
         },
-        "meshes": 10,
+        "meshes": 36,
         "materials": [
           "M_NPC_Sam_Skin",
           "M_NPC_Sam_Boots",
@@ -209,23 +735,49 @@
           "A_Humanoid_Sprint",
           "A_Humanoid_Walk"
         ],
-        "asset_generator": "Khronos glTF Blender I/O v5.0.21",
-        "bytes": 6752368
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 8147844
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Sam",
         "SK_NPC_Sam_Body",
+        "SK_NPC_Sam_Body_LOD1",
+        "SK_NPC_Sam_Body_LOD2",
+        "SK_NPC_Sam_Body_LOD3",
         "SK_NPC_Sam_Boots",
+        "SK_NPC_Sam_Boots_LOD1",
+        "SK_NPC_Sam_Boots_LOD2",
+        "SK_NPC_Sam_Boots_LOD3",
         "SK_NPC_Sam_Eyebrows",
-        "SK_NPC_Sam_Eyelashes_L",
-        "SK_NPC_Sam_Eyelashes_R",
+        "SK_NPC_Sam_Eyebrows_LOD1",
+        "SK_NPC_Sam_Eyebrows_LOD2",
+        "SK_NPC_Sam_Eyebrows_LOD3",
+        "SK_NPC_Sam_Eyelashes",
+        "SK_NPC_Sam_Eyelashes_LOD1",
+        "SK_NPC_Sam_Eyelashes_LOD2",
+        "SK_NPC_Sam_Eyelashes_LOD3",
         "SK_NPC_Sam_Eyes",
+        "SK_NPC_Sam_Eyes_LOD1",
+        "SK_NPC_Sam_Eyes_LOD2",
+        "SK_NPC_Sam_Eyes_LOD3",
         "SK_NPC_Sam_Hair",
+        "SK_NPC_Sam_Hair_LOD1",
+        "SK_NPC_Sam_Hair_LOD2",
+        "SK_NPC_Sam_Hair_LOD3",
         "SK_NPC_Sam_Jacket",
+        "SK_NPC_Sam_Jacket_LOD1",
+        "SK_NPC_Sam_Jacket_LOD2",
+        "SK_NPC_Sam_Jacket_LOD3",
         "SK_NPC_Sam_Jeans",
+        "SK_NPC_Sam_Jeans_LOD1",
+        "SK_NPC_Sam_Jeans_LOD2",
+        "SK_NPC_Sam_Jeans_LOD3",
         "SK_NPC_Sam_TShirt",
+        "SK_NPC_Sam_TShirt_LOD1",
+        "SK_NPC_Sam_TShirt_LOD2",
+        "SK_NPC_Sam_TShirt_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -269,25 +821,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Sam_Eyebrows",
-      "message": "1536 open boundary edges (mesh not closed)"
+      "message": "52 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Sam_Eyelashes_L",
-      "message": "288 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Sam_Eyelashes_R",
-      "message": "288 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Sam_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Sam_TShirt",
-      "message": "173 open boundary edges (mesh not closed)"
+      "message": "178 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -299,7 +845,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Sam_Jacket",
-      "message": "192 open boundary edges (mesh not closed)"
+      "message": "220 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -309,62 +855,17 @@
     },
     {
       "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_NPC_Sam_Body",
-      "message": "SK_NPC_Sam_Body vs SK_NPC_Sam_TShirt: 1/658 verts (0.15%)",
-      "data": {
-        "inner": "SK_NPC_Sam_Body",
-        "outer": "SK_NPC_Sam_TShirt",
-        "tested_vertices": 658,
-        "clipped_vertices": 1,
-        "clipped_fraction": 0.0015
-      }
-    },
-    {
-      "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_NPC_Sam_Body",
-      "message": "SK_NPC_Sam_Body vs SK_NPC_Sam_Jacket: 3/18 verts (16.67%)",
-      "data": {
-        "inner": "SK_NPC_Sam_Body",
-        "outer": "SK_NPC_Sam_Jacket",
-        "tested_vertices": 18,
-        "clipped_vertices": 3,
-        "clipped_fraction": 0.1667
-      }
-    },
-    {
-      "severity": "info",
-      "code": "MESH_CLIPPING",
-      "object": "SK_NPC_Sam_TShirt",
-      "message": "SK_NPC_Sam_TShirt vs SK_NPC_Sam_Jacket: 2/151 verts (1.32%)",
-      "data": {
-        "inner": "SK_NPC_Sam_TShirt",
-        "outer": "SK_NPC_Sam_Jacket",
-        "tested_vertices": 151,
-        "clipped_vertices": 2,
-        "clipped_fraction": 0.0132
-      }
-    },
-    {
-      "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_NONE",
-      "object": null,
-      "message": "no LOD ratios configured for Characters"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 14
+    "infos": 9
   },
-  "seconds": 92.58,
+  "seconds": 31.0,
   "exit_code": 0,
   "result": "PASS"
 }

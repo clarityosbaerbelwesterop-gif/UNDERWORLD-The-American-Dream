@@ -43,6 +43,7 @@ Loop flags are set by Bot 3 in the Godot import settings (T-PIPE-02) – **do no
 | `A_Jason_Carry_Idle` / `A_Jason_Carry_Walk` | yes | 1.4 m/s, 0.6×0.4×0.4 m crate | P2 (M01 step 5) | **new** |
 | `A_Jason_Death` | no | ~1.5 s | P2 (M01 fail state) | **new** |
 | `A_Jason_Car_Enter_L` / `A_Jason_Car_Exit_L` | no | aligned to `SOCKET_Exit_Left` / `SOCKET_Seat_Driver` | P2 (T-GP-03) | **new** |
+| `A_Jason_Vault` | no | ~0.45–0.6 s, hands on the ledge, over and down | P2 (T-GP-01b) | **new, requested 2026-12-05 by Lane L10 (Vault-Dev) for vault-lite** – until delivered, `PlayerController` vaults without the clip (`CharacterVisual.VAULT_CLIP` no-ops) |
 
 Clips not delivered yet fall back to `A_Jason_Idle` and are reported as a warning by `CharacterVisual` (tested), so a partial delivery is still integrable.
 

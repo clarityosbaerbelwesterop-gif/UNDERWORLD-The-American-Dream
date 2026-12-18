@@ -50,13 +50,33 @@ def build_shared_library(repo_root=REPO_ROOT, cache_dir=None):
     rig = ANIM.HumanoidRigSolver(arm)
     bvh_path = os.path.join(cache_dir, "mocap/makehuman_walk1.bvh")
     mocap_walk = RETARGET.extract_walk_mocap_profile(bvh_path) if os.path.isfile(bvh_path) else None
-    clips, _ = ANIM.build_all_actions(rig, 1.0, prefix="A_Humanoid_", include_p2=True, mocap_walk=mocap_walk)
+    clips, gait_lookup = ANIM.build_all_actions(rig, 1.0, prefix="A_Humanoid_", include_p2=True, mocap_walk=mocap_walk)
+
+    # Measure foot sliding for locomotion clips (T-ANIM-01: ≤ 1 cm)
+    sliding = {}
+    for cname, info in clips.items():
+        if info["speed"] > 0:
+            P_ = gait_lookup[cname]
+            sl = ANIM.measure_sliding(rig, cname, info["speed"], P_.get("dir", ANIM.FWD))
+            info["foot_sliding_m"] = round(sl, 4)
+            sliding[cname] = sl
+            print(f"[ANIMLIB] {cname}: speed={info['speed']} m/s, {info['frames']}f, sliding={sl * 100:.2f} cm")
 
     out_dir = os.path.join(repo_root, "Assets", "Characters", "Shared")
     os.makedirs(out_dir, exist_ok=True)
     glb_path = os.path.join(out_dir, "A_Humanoid_Locomotion.glb")
     if not EXP.export_glb(glb_path):
         raise RuntimeError("Failed to export shared animation library GLB")
+
+    # Write anim_report.json for gate validation (T-PIPE-06)
+    anim_report = {
+        "asset": "A_Humanoid_Locomotion",
+        "clips": {nm: {"foot_sliding_m": info.get("foot_sliding_m")} for nm, info in clips.items()},
+        "max_foot_sliding_m": round(max(sliding.values()) if sliding else 0.0, 4),
+    }
+    with open(os.path.join(out_dir, "A_Humanoid_Locomotion.anim_report.json"), "w") as f:
+        json.dump(anim_report, f, indent=2)
+    print(f"[ANIMLIB] max foot sliding: {anim_report['max_foot_sliding_m'] * 100:.2f} cm")
 
     # Manifest compatible with uw_post_import.gd (auto-sets all 21 loop modes on Godot import!)
     anims_man = []

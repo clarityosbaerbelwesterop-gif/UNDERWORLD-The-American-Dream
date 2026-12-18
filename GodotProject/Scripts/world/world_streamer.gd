@@ -18,6 +18,8 @@ var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
 var _models: Dictionary = {}
 var _world: WorldRoot
+var windows := preload("res://Scripts/game/city_windows.gd").new()
+var street_surfaces := preload("res://Scripts/game/street_surfaces.gd").new()
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE").strip_edges() == "stream"
@@ -36,7 +38,13 @@ func _warm_cache() -> void:
 	_keep.append(load("res://Scripts/world/building_variant.gd"))
 	_keep.append(load("res://Scripts/world/street_batch.gd"))
 
+func _on_settings_applied() -> void:
+	street_surfaces.set_quality(UWSettings._quality())
+	windows.set_quality(UWSettings._quality())
+
 func _ready() -> void:
+	add_to_group(UWSettings.GROUP)
+	_on_settings_applied()
 	_world = WorldRoot.of(self)
 	_warm_cache()
 	# the spawn cell (and its ring) synchronously, so nobody falls through the first frame
@@ -97,6 +105,8 @@ func _attach(c: Vector2i, ps: PackedScene) -> void:
 	if ps == null or loaded.has(c):
 		return
 	var n := ps.instantiate() as Node3D
+	street_surfaces.prepare(n)
+	windows.prepare(n)
 	add_child(n)
 	loaded[c] = n
 	_spawn_parked(c, n)

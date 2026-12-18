@@ -2,25 +2,111 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T20:02:58+01:00",
+  "timestamp": "2026-12-18T12:44:14+00:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.blend",
   "steps": {
     "validate": {
       "errors": 0,
-      "warnings": 1
+      "warnings": 0
     },
-    "lods": "skipped (--no-lod)",
+    "lods": [
+      {
+        "object": "SM_LA_Sign_Wall_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Sign_Wall_Mesh",
+            "level": 0,
+            "triangles": 222
+          },
+          {
+            "name": "SM_LA_Sign_Wall_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 110
+          },
+          {
+            "name": "SM_LA_Sign_Wall_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 54
+          }
+        ]
+      }
+    ],
     "collision": {
       "mode": "authored",
       "generated": [],
       "existing": [
         "UCX_SM_LA_Sign_Wall-colonly"
       ],
-      "micro_lips": 8
+      "micro_lips": 0
     },
-    "foot_slide": null
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.glb",
+      "bytes": 517232
+    },
+    "preview": "skipped",
+    "manifest": "Assets/Environment/LA/SM_LA_Sign_Wall/SM_LA_Sign_Wall.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Sign_Wall_Mesh_LOD1",
+          "SM_LA_Sign_Wall_Mesh_LOD2",
+          "SM_LA_Sign_Wall_Mesh",
+          "UCX_SM_LA_Sign_Wall-colonly",
+          "SM_LA_Sign_Wall"
+        ],
+        "node_extras": {
+          "SM_LA_Sign_Wall_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Sign_Wall_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Sign_Wall_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
+        "materials": [
+          "M_Prop_MetalDark",
+          "M_Prop_PaintRed",
+          "M_Prop_LA_Sign_Wall_Labels",
+          "M_Prop_SignalRed"
+        ],
+        "images": 7,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 517232
+      },
+      "reimport_objects": [
+        "SM_LA_Sign_Wall",
+        "SM_LA_Sign_Wall_Mesh",
+        "SM_LA_Sign_Wall_Mesh_LOD1",
+        "SM_LA_Sign_Wall_Mesh_LOD2",
+        "UCX_SM_LA_Sign_Wall-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
   },
   "asset": "SM_LA_Sign_Wall",
   "category": "Environment/LA",
@@ -33,72 +119,18 @@
       "message": "4 open boundary edges (mesh not closed)"
     },
     {
-      "severity": "warning",
-      "code": "OPEN_BOUNDARY",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "4 open boundary edges (mesh not closed)"
-    },
-    {
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
       "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Sign_Wall-colonly']"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [1.469, -0.089, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [1.469, -0.011, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [-1.469, -0.089, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [-1.469, -0.011, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [0.0, -0.01, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [1.47, -0.05, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [0.0, -0.09, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
-    },
-    {
-      "severity": "error",
-      "code": "COLLISION_MICRO_LIP",
-      "object": "UCX_SM_LA_Sign_Wall-colonly",
-      "message": "16.0 mm vertical collision face at [-1.47, -0.05, 0.62] snags the player (walkable collision must be coplanar or >= 2 cm; author a flat UCX_ proxy)"
     }
   ],
   "summary": {
-    "errors": 8,
-    "warnings": 1,
+    "errors": 0,
+    "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.04,
-  "exit_code": 1,
-  "result": "VALIDATION_FAILED"
+  "seconds": 0.81,
+  "exit_code": 0,
+  "result": "PASS"
 }

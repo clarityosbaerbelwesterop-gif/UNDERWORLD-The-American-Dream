@@ -1,5 +1,8 @@
 # Development Log
 
+## 2026-12-18 · Codex / Astra · T-BUILD-03, T-QA-27, T-LOOK-06
+- Repaired 17 material resources and their generator. Restored LA with building and street preflight checks. Repaired collisions, street furniture, pedestrian spacing and right turns. Added per-streamer street and glass shaders for LA and Brooklyn. See TD-041 and BERICHT_T-LOOK-06_STADTBILD.md for scope and checks.
+
 ## 2026-12-11 · Claude Code · T-WPN-06 all ten weapons playable, inventory + switching
 - `PlayerWeaponController`: `owned {id: {ammo, reserve}}`, `give/take/select/cycle/select_slot`, `to_save/from_save`, 0.3 s draw; `Weapon`: pellets loop, `_swing` (melee), `_throw` -> new `ThrownExplosive` (RigidBody3D, fuse / impact) + new `Explosion` (falloff, LOS on the world mask, aim at the hitbox shape centre - the Area3D origin sits at the feet, FireZone for molotov); `WeaponData` gets `weapon_class`, `pellets`, `blast_radius`, `burn_dps`, `slot()`; input `weapon_next/prev`, `weapon_slot_1..7` (setup_input_map + project.godot), rebindable; HUD weapon name; save key `weapons`. Test `test_weapon_arsenal.gd` 47/47, sabotage `UW_ARSENAL_SABOTAGE=1` FAIL (4). Report `Docs/Reports/BERICHT_T-WPN-06.md`.
 

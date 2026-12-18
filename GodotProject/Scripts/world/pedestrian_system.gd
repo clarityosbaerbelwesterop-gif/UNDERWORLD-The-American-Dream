@@ -24,6 +24,8 @@ signal npc_died(npc: NPCController)
 @export var view_share := 0.8          # T-OW-11: share of spawns placed by StreetView.affinity
 @export var recycle_distance := 40.0   # T-OW-11: farther, off the view axis and unseen - recycle
 @export var recycle_grace := 10.0      # T-OW-11: a new pedestrian is never recycled in its first seconds
+const SPAWN_GAP := 2.0                 # metres, includes room for a walker approaching the spawn
+const PASS_OFFSET := 0.45              # two 0.7 m capsules can pass on a straight sidewalk
 const KEEP_AFFINITY := 0.1             # T-OW-11: below this (StreetView.affinity) far + unseen = recycle
 const ROUTE_LOOKAHEAD := 36.0          # T-OW-11: metres of the sidewalk loop a spawn is judged by (~30 s)
 @export var seed_value := 777
@@ -94,6 +96,14 @@ func _body(id: String) -> PackedScene:
 		_bodies[id] = load(p) if ResourceLoader.exists(p) else null
 	return _bodies[id]
 
+func _occupied(p: Vector3) -> bool:
+	for npc in peds:
+		if is_instance_valid(npc):
+			var delta := (npc as Node3D).global_position - p
+			if delta.x * delta.x + delta.z * delta.z < SPAWN_GAP * SPAWN_GAP:
+				return true
+	return false
+
 func _try_spawn(focus: Vector3) -> void:
 	var mode := sabotage_mode()
 	var uniform := mode == "uniform"        # pre-T-OW-11: first sidewalk spot 35-110 m away
@@ -110,7 +120,7 @@ func _try_spawn(focus: Vector3) -> void:
 		var i := rng.randi() % loop.size()
 		var p := loop[i] + Vector3(0, 0.25, 0)
 		var d := p.distance_to(focus)
-		if d > spawn_max or not _streamer.loaded.has(WorldLayout.cell_of(p)):
+		if d > spawn_max or not _streamer.loaded.has(WorldLayout.cell_of(p)) or _occupied(p):
 			continue
 		if uniform:
 			if d < spawn_min:
@@ -193,7 +203,9 @@ func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -
 		i = loop.size() - 1 - i
 	for k in loop.size():
 		var m := Marker3D.new()
-		m.position = loop[k] + Vector3(0, 0.16, 0)
+		# Reversing the loop also reverses the side of the sidewalk.
+		var tangent := (loop[(k + 1) % loop.size()] - loop[k - 1]).normalized()
+		m.position = loop[k] + Vector3(0, 0.16, 0) + tangent.cross(Vector3.UP) * PASS_OFFSET
 		route.add_child(m)
 	var npc := (load(SCENE) as PackedScene).instantiate() as NPCController
 	npc.name = "Ped_%d" % (rng.randi() % 1000000)

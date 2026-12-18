@@ -27,6 +27,7 @@ var seen_car_spawn := INF                 # closest car / pedestrian that appear
 var seen_ped_spawn := INF
 var car_spawns := 0                       # instancing churn while sampling
 var ped_spawns := 0
+var high_ped_samples := 0
 var sampling := false
 var cam: Camera3D
 var screen: SubViewport                   # the game screen: 1920x1080 (headless windows are 64x64)
@@ -115,6 +116,7 @@ func _view(w: WorldRoot, at: Vector3, look: Vector3, settle_s: float) -> Array:
 		most_cars = maxi(most_cars, tr.drivers.size())
 		for n in pd.alive():
 			if (n as Node3D).global_position.y > 1.2:
+				high_ped_samples += 1
 				print("[GPTEST][INFO] pedestrian above the street at %s" % str((n as Node3D).global_position.snapped(Vector3.ONE * 0.1)))
 		most_peds = maxi(most_peds, pd.peds.size())
 	sampling = false
@@ -155,6 +157,7 @@ func _run() -> void:
 		"street life catches up after a 220 m move: Flatbush %.1f cars and %.1f pedestrians in view 10 s later (>= %.0f / %.0f; even spread %s)" % [e[0], e[1], MIN_CARS, MIN_PEDS, EVEN_FLATBUSH])
 	check(seen_car_spawn >= CAR_POPIN,
 		"no car appeared in plain view closer than %.0f m (closest: %s)" % [CAR_POPIN, ("%.0f m" % seen_car_spawn) if seen_car_spawn < INF else "none in view"])
+	check(high_ped_samples == 0, "pedestrians stay at street level (%d elevated samples)" % high_ped_samples)
 	check(seen_ped_spawn >= PED_POPIN,
 		"no pedestrian appeared in plain view closer than %.0f m (closest: %s)" % [PED_POPIN, ("%.0f m" % seen_ped_spawn) if seen_ped_spawn < INF else "none in view"])
 	# 48 s sampled in all: instancing a car or a person costs a frame, so recycling must not churn

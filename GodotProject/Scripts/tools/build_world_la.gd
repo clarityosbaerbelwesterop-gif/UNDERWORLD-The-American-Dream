@@ -7,6 +7,7 @@ extends SceneTree
 ## Seeded (same seed -> same city). Run: godot --headless --path GodotProject --script res://Scripts/tools/build_world_la.gd
 ## Then the world root scene is written by the same run: res://Scenes/World/LA_World.tscn.
 
+const CellCollision := preload("res://Scripts/world/cell_collision.gd")
 const KIT := "res://Assets/Environment/LA/"
 const KIT_NY := "res://Assets/Environment/NY/"
 const VEG := "res://Assets/Environment/Vegetation/"
@@ -41,6 +42,7 @@ var kit := {}          # name -> PackedScene
 var aabb := {}         # name -> AABB of the visible meshes (local)
 var shared := {}       # key -> Mesh (saved, external)
 var mats := {}
+var _mounts: Array[Dictionary] = []
 var data := {"version": 1, "seed": SEED, "buildings": [], "parking": [], "anchors": {}, "side_jobs": [],
 	"grid": {"origin": L.ORIGIN, "pitch": L.PITCH, "roads": L.ROADS}}
 
@@ -60,7 +62,9 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(L.cell_dir()))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHARED))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Data/World/"))
-	_load_kit()
+	if not _load_kit():
+		quit(1)
+		return
 	_make_shared()
 	var only := OS.get_environment("UW_WORLD_ONLY_CELL")   # "x,z" for quick iteration
 	for cz in L.CELLS:
@@ -68,6 +72,9 @@ func _run() -> void:
 			if only != "" and only != "%d,%d" % [cx, cz]:
 				continue
 			await _build_cell(Vector2i(cx, cz))
+	if only != "":
+		quit(0)
+		return
 	_anchors_and_jobs()
 	var f := FileAccess.open(L.data_path(), FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
@@ -79,14 +86,30 @@ func _run() -> void:
 
 
 # --- kit ------------------------------------------------------------------------------------
-func _load_kit() -> void:
+func _load_kit() -> bool:
 	for dir in [KIT, KIT_NY, VEG]:
 		for n in DirAccess.get_directories_at(dir):
 			var p: String = dir + n + "/" + n + ".glb"
 			if (n.begins_with("SM_LA_") or n.begins_with("SM_NY_") or n.begins_with("SM_Veg_")) and ResourceLoader.exists(p):
 				kit[n] = load(p)
+				if kit[n] == null:
+					push_error("[WORLD] failed to load " + p)
+					return false
 				aabb[n] = _scene_aabb(kit[n])
 	print("[WORLD] kit: %d pieces" % kit.size())
+	# Preflight before rewriting shared meshes, scenes or layout. Missing imports
+	# used to produce empty cells and thousands of zero-sized building records.
+	var required := ["SM_LA_Road_Straight", "SM_LA_Road_Crosswalk", "SM_LA_Road_Intersection", "SM_LA_Sidewalk_Curb"]
+	for z in L.BLOCKS:
+		for x in L.BLOCKS:
+			required.append_array(ZONE_BUILDINGS[L.zone(x, z)])
+	if OS.is_debug_build() and OS.get_environment("UW_KIT_SABOTAGE") == "1":
+		aabb.erase("SM_LA_Road_Straight")
+	for piece in required:
+		if not aabb.has(piece) or not (aabb[piece] as AABB).has_volume():
+			push_error("[WORLD] missing or empty kit mesh: %s. Run Godot --import first." % piece)
+			return false
+	return true
 
 
 func _scene_aabb(ps: PackedScene) -> AABB:
@@ -256,14 +279,18 @@ func _build_cell(c: Vector2i) -> void:
 	var nm := NavigationMesh.new()
 	nm.cell_size = 0.25
 	nm.cell_height = 0.25
-	nm.agent_radius = 0.45
-	nm.agent_height = 1.9
+	nm.agent_radius = 0.5
+	nm.agent_height = 2.0
 	nm.agent_max_climb = 0.25
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
 	nm.filter_baking_aabb = AABB(cc - Vector3(h + 2, 2, h + 2), Vector3(L.CELL_SIZE + 4, 60, L.CELL_SIZE + 4))
+	if CITY == "LA":
+		CellCollision.prepare(cell)
+		cell.set_script(CellCollision)
 	await process_frame
 	await physics_frame
+	_mount_on_facades(props, buildings)
 	var src := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nm, src, cell)
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
@@ -466,8 +493,34 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 			if e == "SM_NY_SubwayEntrance":
 				p3 = kerb - to_road * 2.0 + run * t + Vector3(0, 0.16, 0)
 			if e == "SM_LA_BusStop":
-				p3 = kerb - to_road * 1.6 + run * t + Vector3(0, 0.16, 0)
-			_prop(e, props, p3, rot_road if e in ["SM_LA_BusStop", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth"] else rng.randf() * TAU)
+				p3 = kerb - to_road * 3.05 + run * t + Vector3(0, 0.16, 0)
+			# Consume the original seeded draw so the next block keeps its layout.
+			var angle := rot_road if e in ["SM_LA_BusStop", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth"] else rng.randf() * TAU
+			if e in ["SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning"]:
+				_mounts.append({"piece": e, "kerb": kerb + run * t, "out": to_road, "angle": rot_road})
+				continue
+			if e in ["SM_LA_Fence_Chainlink", "SM_LA_Dumpster"]:
+				angle = rot_road
+			_prop(e, props, p3, angle)
+
+
+## The kit pivots are at the bottom of the mesh. Seat the bracket against
+## the actual frontage and leave a gap in the row wherever there is no wall.
+func _mount_on_facades(props: Node3D, buildings: Node3D) -> void:
+	var space := props.get_world_3d().direct_space_state
+	for mount in _mounts:
+		var piece: String = mount.piece
+		var outward: Vector3 = mount.out
+		var height := 2.8 if piece == "SM_LA_Awning" else 3.5
+		var start: Vector3 = mount.kerb + Vector3.UP * height
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start, start - outward * 9.0, 1))
+		if hit.is_empty() or not buildings.is_ancestor_of(hit.collider) or outward.dot(hit.normal) < 0.8:
+			continue
+		var angle: float = mount.angle
+		if piece == "SM_LA_Sign_Projecting":
+			angle -= PI * 0.5
+		_prop(piece, props, hit.position - Vector3.UP * 0.12, angle)
+	_mounts.clear()
 
 
 ## Parking: kerb-side spots on the road along the block (lane - 2.4 m), recorded in the JSON.

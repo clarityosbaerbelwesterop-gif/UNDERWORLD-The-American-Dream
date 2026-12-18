@@ -3,7 +3,9 @@
 extends RefCounted
 
 const GLASS := preload("res://Scripts/game/city_window.gdshader")
-const GRIME := preload("res://Assets/Materials/Own/MAT_Window_Glass_Dirty/MAT_Window_Glass_Dirty_orm.png")
+# The Audio autoload compiles the streamer before PNG imports on a new checkout.
+const GRIME_PATH := "res://Assets/Materials/Own/MAT_Window_Glass_Dirty/MAT_Window_Glass_Dirty_orm.png"
+var _grime: Texture2D
 const ROLES := ["WindowGlass", "CurtainGlass", "StoreGlass"]
 var _variants := {}
 var _night := 0.0
@@ -54,7 +56,10 @@ func _make_overrides(mesh: Mesh) -> Dictionary:
 		mat.shader = GLASS
 		mat.resource_name = "M_City_" + role
 		mat.set_shader_parameter("panes", lookup)
-		mat.set_shader_parameter("grime", GRIME)
+		if _grime == null:
+			_grime = load(GRIME_PATH) as Texture2D
+		if not (OS.is_debug_build() and OS.get_environment("UW_WINDOWS_SABOTAGE") == "grime"):
+			mat.set_shader_parameter("grime", _grime)
 		mat.set_shader_parameter("office", role == "CurtainGlass")
 		mat.set_shader_parameter("night", _night)
 		mat.set_shader_parameter("detailed", _detailed)

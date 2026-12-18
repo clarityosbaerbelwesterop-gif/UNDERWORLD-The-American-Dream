@@ -1,6 +1,7 @@
 extends SceneTree
 ## Verify coverage, pane coordinates and shared materials on the saved buildings.
 ## UW_WINDOWS_SABOTAGE=1 leaves the original glass and must fail in both cities.
+## UW_WINDOWS_SABOTAGE=grime drops the shared ORM from every window material.
 var failures := 0
 
 func check(ok: bool, label: String) -> void:
@@ -56,6 +57,9 @@ func _run() -> void:
 		print("[GPTEST][INFO] %s window setup across 16 cells %.2f ms" % [city, setup_us / 1000.0])
 		check(covered > 0 and covered >= total * 0.75, "%s buildings with window glass %d/%d" % [city, covered, total])
 		check(reused and not seen.is_empty() and seen.size() < covered, "%s shared variants (%d)" % [city, seen.size()])
+		var grime := load(windows.GRIME_PATH) as Texture2D
+		check(grime != null and not seen.is_empty() and seen.values().all(func(mat): return mat.get_shader_parameter("grime") == grime),
+			city + " glass shares the imported window ORM texture")
 		check(mapped and not seen.is_empty(), city + " pane data and low quality at night, original materials intact")
 		windows.set_night(0.0)
 		windows.set_quality(2)

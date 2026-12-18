@@ -3,6 +3,13 @@
 Regeln: Eintrag pro Iteration, neueste oben, ≤ 15 Zeilen: Datum Europe/Berlin, Task-ID, Status (IN PROGRESS | DONE | BLOCKED), Beweise, nächster Schritt. Regie (Lead) plant, delegiert an Gameplay/Asset3D/AnimAudio/QA, reviewt, committet nur bei `RUN_ALL: PASS` gezielt auf `agents/team-1` (nie pushen).
 
 ## Einträge
+- 2026-12-18 21:16 CET, Iteration 32 – Lane-Review + L9/L10 Merge-Versuche + Task 3 Start, Status: IN PROGRESS.
+  Review gegen Master-Prompt §14/§14.0, Lane-Handoffs/-Logs und QUALITY_GATE: L8 `e741ff50`, L4 `fa671425`, L5 `fde0c427` sind Ancestors von `agents/team-1`; kein Merge nötig. `origin/agents/claude-code` @ `62c9d35b` hat weiterhin `READY-TO-MERGE: none yet` in Zeile 1, daher nicht übernommen.
+  L9 `agents/lane-9-docs` Merge `eb36e462` → Gesamt-Gate **FAIL (pipeline tool tests)**: `export-all` über 101 Assets findet `COLLISION_MICRO_LIP` in `SM_LA_Fence_Chainlink` (2×16 mm), `SM_LA_NewspaperBox` (8×20 mm), `SM_LA_Sign_Wall` (8×16 mm). **Revert `5f46fcd7`**; konkretes REGIE-FEEDBACK + Fixauftrag in `l9.md`, Commit `7afd1555`.
+  L10 `agents/lane-10-vault-ragdoll` Merge `55b5aaad` → Gesamt-Gate **FAIL an denselben drei L9-Assets** vor den Gameplay-Suites; L10-Delta waren ausschließlich 26 ergänzende `l10.md`-Zeilen, keine L10-Code-Regression. **Revert `052a16f1`**; Fehler/Revert in `l10.md` dokumentiert.
+  L11 `agents/lane-11-anim-pipeline` abgewiesen: Merge-Tree konfliktfrei, aber Handoff-Delta `+18/-476` löscht 476 gemeinsame Nachweiszeilen und es fehlt ein eigener grüner Gesamt-Gate-Lauf. L12/L13: vorhandene Jason-Inhalte/Nachweise geprüft; Task 3 wird als Gap-Audit + fehlende AbNAHME an Asset3D/AnimAudio gestellt.
+  **Aktuell keine Lane merge-ready.** HEAD vor diesem Doku-Commit `052a16f1`; Arbeitsbaum sauber; kein Push durch die Regie. Commits in diesem Block: `eb36e462`, `5f46fcd7`, `7afd1555`, `55b5aaad`, `052a16f1`, dieser Journal-/L10-Handoff-Commit.
+  Nächster Schritt: T-ART-01b an L12/L13 mit `REQ_T-ART-01b_JASON_NEU.md` delegieren; L9-Mikro-Lip-Fix abwarten, danach exakten Merge-Head per `flock /tmp/uw_gate.lock Tests/run_all.sh` prüfen und freigegebene Lanes nacheinander mit `git merge --no-ff` integrieren.
 - 2026-12-15 22:15 CET, Iteration 31 – L9/L10/L12 Merges + QA-Baseline-Verifikation + Task 3 T-ART-01b Fortsetzung, Status: DONE.
   Baseline-check (GLUA-27): `test_world_collision` WAR Baseline-FAIL auf team-1 HEAD `49a4fbd` (L9-seitig 666/742 walk, 3810/4092 invisible). **3 Merges** (alle merge-tree konfliktfrei, `--no-ff`):
   1) L9 `agents/lane-9-docs` → Merge `09f6822`: UCX-Kollision 13 SM_LA_* Pieces gefixt (T-QA-27) — **`test_world_collision` jetzt PASS** (28224 Punkte, 0/0 walk/invisible, Baseline auf 0/0 gesunken).

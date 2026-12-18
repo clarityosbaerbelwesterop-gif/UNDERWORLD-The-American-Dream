@@ -50,6 +50,10 @@ run 0 model; calls 'run_asset_import_tests.sh '
 run 0 levels; calls 'python3 run_level_manifest_tests.py' 'run_gameplay_tests.sh test_level test_world test_world_ny test_world_collision'
 FAIL_STEP=python3 run 23 levels; calls 'python3 run_level_manifest_tests.py'
 run 0 gameplay; calls 'run_gameplay_tests.sh '
+run 0 animation; calls 'run_gameplay_tests.sh test_sit_clips test_carry_clips test_enter_exit test_foot_ik test_foot_slip test_hand_ik test_vault test_fence_vault test_ragdoll'
+run 0 effects; calls 'run_gameplay_tests.sh test_time_of_day test_weather test_look_haze test_fx test_fx_textures test_shot_fx test_decals'
+FAIL_STEP=run_gameplay_tests.sh run 23 animation
+FAIL_STEP=run_gameplay_tests.sh run 23 effects
 run 0 build; calls 'build_linux.sh '
 run 0 polish; calls 'godot_phase8_capture.sh --renderer fwdplus --script res://Tests/tools/capture_m01_review.gd'
 grep -q 'independent art/play review and GPU performance still open' "$sandbox/output.log"

@@ -17,6 +17,17 @@ func seconds(s: float) -> void:
 func _initialize() -> void:
 	_run()
 
+func _first_window(w: WorldRoot) -> ShaderMaterial:
+	var streamer := w.get_node("WorldStreamer") as WorldStreamer
+	for cell in streamer.loaded.values():
+		for node in cell.get_node("Buildings").find_children("*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(i) as ShaderMaterial
+				if mat != null and mat.shader == streamer.windows.GLASS:
+					return mat
+	return null
+
 func _run() -> void:
 	print("[GPTEST] == time of day (T-OW-06)")
 	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
@@ -38,11 +49,16 @@ func _run() -> void:
 	check(tod.preset_a == "midday" and tod.preset_b == "golden_hour" and -sun.rotation_degrees.x < 30.0,
 		"evening: the sun sinks toward the golden hour (%.0f deg)" % -sun.rotation_degrees.x)
 	check(sun.rotation_degrees.y > 220.0, "the evening sun stands in the west (azimuth %.0f)" % sun.rotation_degrees.y)
+	var window := _first_window(w)
+	tod.set_hour(19.5)
+	check(window != null and is_equal_approx(window.get_shader_parameter("night"), 0.5), "LA windows fade halfway through dusk")
 	tod.set_hour(23.0)
+	check(window != null and is_equal_approx(window.get_shader_parameter("night"), 1.0), "LA windows reach full night lighting")
 	await seconds(1.5)
 	check(tod.env_preset == "night" and we.environment.adjustment_enabled, "night: graded night environment (%s)" % tod.env_preset)
 	check(tod.lit_lamps() >= 6, "street lamps are on around the player at night (%d)" % tod.lit_lamps())
 	tod.set_hour(12.0)
+	check(window != null and is_zero_approx(window.get_shader_parameter("night")), "window lights go out by day")
 	await seconds(1.5)
 	check(tod.lit_lamps() == 0, "lamps are off by day (%d)" % tod.lit_lamps())
 	var hud := w.get_node("WorldHUD") as WorldHUD

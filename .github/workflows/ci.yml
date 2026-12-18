@@ -116,7 +116,8 @@ jobs:
       - name: Merge gate - Tests/run_all.sh
         run: |
           set -o pipefail
-          ./Tests/run_all.sh 2>&1 | tee run_all.log
+          # The facade tests import NumPy, installed by bootstrap in this venv.
+          PATH="$UWP_PREFIX/venv/bin:$PATH" ./Tests/run_all.sh 2>&1 | tee run_all.log
           grep -q "RUN_ALL: PASS" run_all.log
 
       - name: Failure digest (check annotations - readable via the API when log/artifact hosts are blocked)

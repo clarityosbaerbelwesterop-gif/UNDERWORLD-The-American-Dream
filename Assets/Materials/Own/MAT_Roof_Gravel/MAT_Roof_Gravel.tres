@@ -1,4 +1,4 @@
-[gd_resource type="Material" load_steps=4 format=3]
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_Roof_Gravel/MAT_Roof_Gravel_albedo.png" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_Roof_Gravel/MAT_Roof_Gravel_normal.png" id="2_normal"]
@@ -6,21 +6,9 @@
 
 [resource]
 resource_name = "M_Roof_Gravel"
-render_priority = 0
-transparent = false
-double_sided = false
-cull_mode = 0
-diffuse_mode = 0
-specular_mode = 0
-blend_mode = 0
-depth_draw_mode = 0
-grow = 0
-heightmap_scale = 0.0
-heightmap_deep_parallax_min_layers = 8
-heightmap_deep_parallax_max_layers = 32
-heightmap_deep_parallax_flip = false
 albedo_texture = ExtResource("1_albedo")
+normal_enabled = true
 normal_texture = ExtResource("2_normal")
 orm_texture = ExtResource("3_orm")
-uv1_scale = Vector2(1.0 / 3.000000, 1.0 / 3.000000)
-uv2_scale = Vector2(1, 1)
+uv1_scale = Vector3(0.333333333, 0.333333333, 1)
+uv2_scale = Vector3(1, 1, 1)

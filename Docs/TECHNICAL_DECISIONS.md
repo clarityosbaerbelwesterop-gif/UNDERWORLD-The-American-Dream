@@ -366,3 +366,7 @@ activeing123/mcptoon 1339bc0, saaranshM/unsnooze b7509bf (status only),
 MattMagg/ralph-wiggum-codex 1c6b68d and Th0rgal/open-ralph-wiggum 2390779 (task protocol),
 VoltAgent/awesome-codex-subagents 5594ced and affaan-m/everything-claude-code bf100d5.
 Windows resume instructions ecc0ba2 do not apply on Linux. No third-party code or data ships with the game.
+
+## TD-041 – Shared street and window materials in streamed cells (T-LOOK-06, 2026-12-18) – PROPOSED
+
+Keep the imported street meshes and glass materials intact. The streamer caches a mesh copy for each painted road batch and overrides building glass by mesh and surface. The street shader samples in world space so rotated batches join. Window UVs in the kit often span a whole wall. A small vertex lookup stores each pane's normalized coordinates and dimensions. The window shader can then draw view-dependent recesses and switch emissive rooms on at dusk. There are no additional room meshes or lights. Low and Medium omit interior relief and fine street detail. Verify changes to imported glass topology in a Forward+ capture, especially at LOD transitions. The headless suite measures coverage and sharing only.

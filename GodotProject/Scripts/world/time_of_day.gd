@@ -121,6 +121,13 @@ func apply() -> void:
 	var day := hour >= 5.5 and hour <= 20.5
 	var az := lerpf(80.0, 280.0, clampf((hour - 6.0) / 13.0, 0.0, 1.0)) if day else float(pa[1])
 	darkness = clampf(1.0 - energy / 1.1, 0.0, 1.0) if not day or energy < 0.6 else 0.0
+	if _world != null:
+		var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+		if streamer != null:
+			# Use the continuous preset blend. The lamp threshold jumps at dusk.
+			var a := 1.0 if preset_a.ends_with("night") else 0.0
+			var b := 1.0 if preset_b.ends_with("night") else 0.0
+			streamer.windows.set_night(lerpf(a, b, blend))
 	if _sun != null:
 		_sun.rotation_degrees = Vector3(-elev, az, 0.0)
 		_sun.light_color = col

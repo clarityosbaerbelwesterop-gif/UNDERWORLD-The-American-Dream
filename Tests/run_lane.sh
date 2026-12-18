@@ -8,10 +8,12 @@ cd "$REPO"
 
 usage() {
   cat <<'HELP'
-Usage: bash Tests/run_lane.sh {model|levels|gameplay|build|polish|full}
+Usage: bash Tests/run_lane.sh {model|levels|gameplay|animation|effects|build|polish|full}
   model      Run the existing Blender-to-Godot asset import fixtures
   levels     Run the existing L.A., New York, level and world collision tests
   gameplay   Run all top-level gameplay regressions
+  animation  Run character clip, foot/hand IK and movement-transition tests
+  effects    Run time, weather, haze, particles, decals and shot-effect tests
   build      Run one Linux export and executable boot check
   polish     Capture M01 Forward Plus review shots; human/GPU review stays open
   full       Run the existing required regression suite and ONE build
@@ -35,6 +37,16 @@ case "$1" in
     ;;
   gameplay)
     exec "$DIR/run_gameplay_tests.sh"
+    ;;
+  animation)
+    echo "[LANE] animation: clips, IK and movement transitions; not an animation art review"
+    exec "$DIR/run_gameplay_tests.sh" test_sit_clips test_carry_clips test_enter_exit \
+      test_foot_ik test_foot_slip test_hand_ik test_vault test_fence_vault test_ragdoll
+    ;;
+  effects)
+    echo "[LANE] effects: headless behavior, not water, rendered VFX or GPU performance"
+    exec "$DIR/run_gameplay_tests.sh" test_time_of_day test_weather test_look_haze \
+      test_fx test_fx_textures test_shot_fx test_decals
     ;;
   build)
     exec "$REPO/Tools/build/build_linux.sh"

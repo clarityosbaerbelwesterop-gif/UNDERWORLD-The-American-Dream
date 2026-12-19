@@ -213,3 +213,6 @@ func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	jobs.complete()
 	await _redraw()
 	check(_empty(hud, mm), "completion removes the taxi route")
+	# M06 still owns its mission set until the transition back to exploration.
+	var restored := await _until(func(): return is_instance_valid(story.marker), 360)
+	check(restored and _empty(hud, mm), "the next story offer leaves the finished taxi route clear")

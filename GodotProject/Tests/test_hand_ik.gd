@@ -3,6 +3,7 @@
 # hands on the steering wheel (which follows steer_angle_deg).
 # Sabotage (debug builds only): UW_HAND_IK_SABOTAGE=1 disables the modifier -> the steering
 # checks at non-zero angles must FAIL with rc=1; a normal run stays PASS.
+# UW_HAND_IK_SABOTAGE=cross swaps the driver's palm targets.
 # UW_AIM_SABOTAGE=arm leaves the pistol at the spine's partial tilt.
 
 extends SceneTree
@@ -178,35 +179,16 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	car.position = Vector3(0.0, 0.5, 2.0)
 	await frames(2)
 
-	# VH_Sedan_01 has no SOCKET_* nodes in its scene, so enter() cannot find an
-	# enter/exit socket and returns false. Add them here (CR-1 / T-ART-04 v1).
-	var exit_l := Marker3D.new()
-	exit_l.name = "SOCKET_Exit_Left"
-	exit_l.position = Vector3(-1.2, 0.0, 0.0)
-	var exit_r := Marker3D.new()
-	exit_r.name = "SOCKET_Exit_Right"
-	exit_r.position = Vector3(1.2, 0.0, 0.0)
-	var enter_l := Marker3D.new()
-	enter_l.name = "SOCKET_Enter_Left"
-	enter_l.position = Vector3(-1.2, 0.0, 1.0)
-	var enter_r := Marker3D.new()
-	enter_r.name = "SOCKET_Enter_Right"
-	enter_r.position = Vector3(1.2, 0.0, 1.0)
-	var seat := Marker3D.new()
-	seat.name = "SOCKET_Seat_Driver"
-	seat.position = Vector3(0.0, 0.0, -0.5)
-	var model: Node3D = car.model
-	model.add_child(exit_l)
-	model.add_child(exit_r)
-	model.add_child(enter_l)
-	model.add_child(enter_r)
-	model.add_child(seat)
-	car.sockets["SOCKET_Exit_Left"] = exit_l
-	car.sockets["SOCKET_Exit_Right"] = exit_r
-	car.sockets["SOCKET_Enter_Left"] = enter_l
-	car.sockets["SOCKET_Enter_Right"] = enter_r
-	car.sockets["SOCKET_Seat_Driver"] = seat
-	check(seat.get_parent() == car.model,
+	# T-VEH-06: use the real glTF assembly. The old duplicate seat displaced
+	# the driver by more than half a metre from the actual interior.
+	var enter_l := car.get_socket(&"SOCKET_Enter_Left")
+	var seat := car.get_socket(&"SOCKET_Seat_Driver")
+	check(enter_l != null and seat != null and car.get_socket(&"SOCKET_SteeringWheel") != null,
+		"Sedan provides entry, seat and wheel sockets")
+	if enter_l == null or seat == null:
+		car.queue_free()
+		return
+	check(car.model.is_ancestor_of(seat),
 		"Driver seat socket is parented under the vehicle model")
 	check(CharacterVisual.find_vehicle_ancestor(seat) == car,
 		"Vehicle resolved through the seat socket ancestor chain")
@@ -231,11 +213,14 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	await frames(2)
 	check(hand_ik.ik_mode == "steering", "Hand-IK steering mode engaged")
 
-	# Simulate steering: the wheel (and with it the IK hand targets) rotates.
+	# Hold synthetic angles beyond road lock without the drive controller
+	# centring them on the next physics tick. Leave the rigid body live.
+	car.set_physics_process(false)
 	var steer_angles := [0.0, 45.0, -45.0, 90.0, -90.0, 0.0]
 	for angle in steer_angles:
 		car.steer_angle_deg = angle
-		await frames(5)  # Let IK converge.
+		await frames(5)
+		check(is_equal_approx(hand_ik.steer_angle_deg, angle), "modifier receives %.0f deg steering" % angle)
 
 		var errors: Vector2 = hand_ik.get_position_errors()
 		var applied: Dictionary = hand_ik.get_applied_hand_poses()
@@ -254,8 +239,10 @@ func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 			"Steering right hand error %.6f m exceeds 2 cm at %.0f deg" % [errors.y, angle])
 
 	# Exit vehicle.
+	car.set_physics_process(true)
 	car.request_exit()
-	await frames(30)
+	await seconds(car.exit_duration() + 0.1)
+	check(not vis.is_seated() and hand_ik.ik_mode == "none", "exit releases both hands")
 	car.queue_free()
 	await frames(2)
 

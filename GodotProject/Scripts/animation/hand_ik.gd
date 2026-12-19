@@ -4,8 +4,8 @@
 #   - Support hand on pistol grip (wraps around primary hand)
 #   - Both hands on steering wheel (9-and-3 position, follows wheel rotation)
 #
-# It runs after the animated pose and the spine layer. The pistol uses arm
-# rotations so the grip stays attached to the hand and limb lengths stay fixed.
+# It runs after the animated pose and the spine layer. Both modes solve the
+# full arms so grip contact does not change the length of the forearms.
 #
 # It has to be a child of the Skeleton3D it modifies - SkeletonModifier3D only accepts its parent.
 # CharacterVisual creates it there.
@@ -31,14 +31,14 @@ var _aim_strength := 0.0
 var _skip_arm := OS.is_debug_build() and OS.get_environment("UW_AIM_SABOTAGE") == "arm"
 ## Steering wheel target (global transform of vehicle SOCKET_SteeringWheel).
 var steering_wheel_target := Transform3D.IDENTITY
-## Steering column axis (from rim centre towards driver seat).
-var steering_column_axis := Vector3.FORWARD
+## Wheel geometry in vehicles/interior.py. Bone origins are wrists; the grip
+## centre is 8 cm along local hand +Y, just behind the knuckles.
+const RIM_RADIUS := 0.19
+const PALM := Vector3(0.0, 0.08, 0.0)
+var _rim_axis := Vector3.FORWARD
+var _cross_hands := OS.is_debug_build() and OS.get_environment("UW_HAND_IK_SABOTAGE") == "cross"
 ## Current steering angle (degrees).
 var steer_angle_deg := 0.0
-## Smoothing factor for hand adjustments (1/s).
-@export var smoothing_rate := 20.0
-## IK position error threshold for gate validation (metres). Gate requires < 0.02.
-@export var position_error_threshold := 0.02
 
 ## Internal: bone indices.
 var _left_hand_idx := -1
@@ -48,11 +48,7 @@ var _right_lower_arm_idx := -1
 var _left_upper_arm_idx := -1
 var _right_upper_arm_idx := -1
 
-## Internal: smoothed target rotations.
-var _left_hand_target_rot := Quaternion()
-var _right_hand_target_rot := Quaternion()
-var _left_wrist_target_rot := Quaternion()
-var _right_wrist_target_rot := Quaternion()
+var _spine_idx := -1
 
 ## Internal: world poses actually applied by this modifier.
 ## Godot 4.7 re-evaluates the animation tracks after SkeletonModifier3D runs, so
@@ -72,7 +68,7 @@ static func _is_sabotaged() -> bool:
 		_sabotage_hand_ik = 1 if OS.is_debug_build() and OS.get_environment("UW_HAND_IK_SABOTAGE").strip_edges() == "1" else 0
 	return _sabotage_hand_ik == 1
 
-func _process_modification_with_delta(delta: float) -> void:
+func _process_modification_with_delta(_delta: float) -> void:
 	if _is_sabotaged() or ik_mode == "none":
 		_invalidate_applied_poses()
 		return
@@ -91,7 +87,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		"pistol":
 			_process_pistol_ik(sk)
 		"steering":
-			_process_steering_ik(sk, delta)
+			_process_steering_ik(sk)
 
 func _process_pistol_ik(sk: Skeleton3D) -> void:
 	if _right_upper_arm_idx < 0 or _right_lower_arm_idx < 0 or _left_upper_arm_idx < 0 or _left_lower_arm_idx < 0:
@@ -161,82 +157,40 @@ func _solve_arm(sk: Skeleton3D, upper_id: int, lower_id: int, wrist_id: int, tar
 	wrist.basis = swing * wrist.basis
 	sk.set_bone_global_pose(wrist_id, wrist)
 
-func _process_steering_ik(sk: Skeleton3D, delta: float) -> void:
-	# Both hands on steering wheel at 9-and-3.
-	# The steering_wheel_target is the rim centre (SOCKET_SteeringWheel).
-	# Hands rotate around the steering_column_axis by steer_angle_deg.
-	var rim_center = steering_wheel_target.origin
-	var axis = steering_column_axis.normalized()
+func _rim_offset() -> Vector3:
+	# Forward is vehicle +Z, so 9 o'clock is vehicle +X, even on a slope.
+	return Basis(_rim_axis, deg_to_rad(steer_angle_deg)) * steering_wheel_target.basis.x.normalized() * RIM_RADIUS
 
-	# Hand positions relative to rim center (9-and-3).
-	# Left hand: +X (left side of wheel), Right hand: -X (right side).
-	# In vehicle space: wheel faces forward (+Z), up is +Y.
-	# Left hand at 9 o'clock = (-rim_radius, 0, 0) in wheel local space.
-	# Right hand at 3 o'clock = (+rim_radius, 0, 0).
-	# But we need to account for the wheel rotation.
-
-	var rim_radius = 0.18  # Approximate steering wheel radius.
-
-	# Compute hand positions on the rotated wheel.
-	var rot_basis = Basis(axis, deg_to_rad(steer_angle_deg))
-	var left_local = rot_basis * Vector3(-rim_radius, 0.0, 0.0)
-	var right_local = rot_basis * Vector3(rim_radius, 0.0, 0.0)
-
-	var left_target_pos = rim_center + left_local
-	var right_target_pos = rim_center + right_local
-
-	# Hand orientations: palms facing inward (toward each other), thumbs up.
-	# For a wheel facing forward (+Z), palms face +X (left) and -X (right).
-	var left_palm_dir = (right_target_pos - left_target_pos).normalized()
-	var right_palm_dir = (left_target_pos - right_target_pos).normalized()
-	var up_dir = Vector3.UP
-
-	# Left hand target rotation.
-	var left_target_basis = Basis.looking_at(-left_palm_dir, up_dir)
-	var left_target_transform = Transform3D(left_target_basis, left_target_pos)
-
-	# Right hand target rotation.
-	var right_target_basis = Basis.looking_at(-right_palm_dir, up_dir)
-	var right_target_transform = Transform3D(right_target_basis, right_target_pos)
-
-	# Convert world targets to Skeleton3D space (the space used by bone global poses).
-	var sk_inv = sk.global_transform.affine_inverse()
-	var left_local_target = sk_inv * left_target_transform
-	var right_local_target = sk_inv * right_target_transform
-
-	# Smooth and apply left hand.
-	var left_hand_bone = sk.get_bone_global_pose(_left_hand_idx)
-	var left_current_rot = left_hand_bone.basis.get_rotation_quaternion()
-	var left_target_rot = left_local_target.basis.get_rotation_quaternion()
-	_left_hand_target_rot = left_current_rot.slerp(left_target_rot, minf(smoothing_rate * delta, 1.0))
-	var left_new_pose = left_hand_bone
-	left_new_pose.basis = Basis(_left_hand_target_rot)
-	# Bone "global" poses are relative to the Skeleton3D, not world space.
-	left_new_pose.origin = left_local_target.origin
-	sk.set_bone_global_pose(_left_hand_idx, left_new_pose)
-
-	# Smooth and apply right hand.
-	var right_hand_bone = sk.get_bone_global_pose(_right_hand_idx)
-	var right_current_rot = right_hand_bone.basis.get_rotation_quaternion()
-	var right_target_rot = right_local_target.basis.get_rotation_quaternion()
-	_right_hand_target_rot = right_current_rot.slerp(right_target_rot, minf(smoothing_rate * delta, 1.0))
-	var right_new_pose = right_hand_bone
-	right_new_pose.basis = Basis(_right_hand_target_rot)
-	right_new_pose.origin = right_local_target.origin
-	sk.set_bone_global_pose(_right_hand_idx, right_new_pose)
-
-	# Measure the poses we actually applied, in world space (get_bone_global_pose
-	# returns the re-animated pose after this frame).
-	var left_world = sk.global_transform * left_new_pose
-	var right_world = sk.global_transform * right_new_pose
-	_applied_left_world_pose = left_world
-	_applied_right_world_pose = right_world
+func _process_steering_ik(sk: Skeleton3D) -> void:
+	if _spine_idx < 0 or _left_upper_arm_idx < 0 or _right_upper_arm_idx < 0 or _left_lower_arm_idx < 0 or _right_lower_arm_idx < 0:
+		_invalidate_applied_poses()
+		return
+	var inv := sk.global_transform.affine_inverse()
+	var angle := deg_to_rad(steer_angle_deg)
+	var roll := Basis((inv.basis * _rim_axis).normalized(), angle)
+	# Follow the far side of the tilted wheel with the torso. At the sedan's
+	# normal 35 degree lock this is a 6 degree lean. Keep elbows pointing down.
+	var lean := Basis((inv.basis * steering_wheel_target.basis.x).normalized(), 0.32 * sin(angle) * sin(angle))
+	var spine := sk.get_bone_global_pose(_spine_idx)
+	spine.basis = lean * spine.basis
+	sk.set_bone_global_pose(_spine_idx, spine)
+	var wrist_turn := roll * lean.transposed()
+	var centre := inv * steering_wheel_target.origin
+	var offset := inv.basis * _rim_offset()
+	if _cross_hands:
+		offset = -offset
+	_steer_arm(sk, _left_upper_arm_idx, _left_lower_arm_idx, _left_hand_idx, centre + offset, wrist_turn)
+	_steer_arm(sk, _right_upper_arm_idx, _right_lower_arm_idx, _right_hand_idx, centre - offset, wrist_turn)
+	_applied_left_world_pose = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+	_applied_right_world_pose = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
 	_applied_left_valid = true
 	_applied_right_valid = true
-	var left_error = left_world.origin.distance_to(left_target_transform.origin)
-	var right_error = right_world.origin.distance_to(right_target_transform.origin)
-	if left_error > position_error_threshold or right_error > position_error_threshold:
-		push_warning("HandIK steering hand error: left=%.4f m, right=%.4f m" % [left_error, right_error])
+
+func _steer_arm(sk: Skeleton3D, upper: int, lower: int, hand: int, grip: Vector3, turn: Basis) -> void:
+	var wrist := sk.get_bone_global_pose(hand)
+	wrist.basis = turn * wrist.basis
+	sk.set_bone_global_pose(hand, wrist)
+	_solve_arm(sk, upper, lower, hand, grip - wrist.basis * PALM, Basis.IDENTITY)
 
 ## The rigid grip offset is relative to the right-hand attachment.
 func set_pistol_mode(grip_in_hand: Transform3D, direction: Vector3, strength: float) -> void:
@@ -245,11 +199,11 @@ func set_pistol_mode(grip_in_hand: Transform3D, direction: Vector3, strength: fl
 	_aim_direction = direction
 	_aim_strength = strength
 
-## Sets steering IK mode with wheel target and column axis.
-func set_steering_mode(wheel_target: Transform3D, column_axis: Vector3, angle_deg: float) -> void:
+## Sets steering IK mode with the wheel centre and the normal of the drawn rim.
+func set_steering_mode(wheel_target: Transform3D, rim_axis: Vector3, angle_deg: float) -> void:
 	ik_mode = "steering"
 	steering_wheel_target = wheel_target
-	steering_column_axis = column_axis
+	_rim_axis = rim_axis.normalized()
 	steer_angle_deg = angle_deg
 	_invalidate_applied_poses()
 
@@ -268,6 +222,7 @@ func _invalidate_applied_poses() -> void:
 ## against the animated hand pose instead of an INF sentinel.
 func _ensure_bone_indices(sk: Skeleton3D) -> bool:
 	if _left_hand_idx < 0:
+		_spine_idx = sk.find_bone("Spine")
 		_left_hand_idx = sk.find_bone("LeftHand")
 		_right_hand_idx = sk.find_bone("RightHand")
 		_left_lower_arm_idx = sk.find_bone("LeftLowerArm")
@@ -308,20 +263,15 @@ func get_position_errors() -> Vector2:
 			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
 		left_error = left_world.origin.distance_to(support_pos)
 	elif ik_mode == "steering":
-		var rim_radius = 0.18
-		var rot_basis = Basis(steering_column_axis.normalized(), deg_to_rad(steer_angle_deg))
-		var left_local = rot_basis * Vector3(-rim_radius, 0.0, 0.0)
-		var right_local = rot_basis * Vector3(rim_radius, 0.0, 0.0)
-		var left_target_pos = steering_wheel_target.origin + left_local
-		var right_target_pos = steering_wheel_target.origin + right_local
+		var offset := _rim_offset()
 		var left_world = _applied_left_world_pose
 		var right_world = _applied_right_world_pose
 		if not _applied_left_valid:
 			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
 		if not _applied_right_valid:
 			right_world = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
-		left_error = left_world.origin.distance_to(left_target_pos)
-		right_error = right_world.origin.distance_to(right_target_pos)
+		left_error = (left_world * PALM).distance_to(steering_wheel_target.origin + offset)
+		right_error = (right_world * PALM).distance_to(steering_wheel_target.origin - offset)
 	else:
 		return Vector2(INF, INF)
 

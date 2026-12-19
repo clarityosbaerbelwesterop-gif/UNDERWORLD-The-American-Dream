@@ -6,6 +6,7 @@
 # UW_VEHICLE_SABOTAGE=1 (drive: engine x0.3, no steering, no brakes) or =2 (+ exit socket
 # moved into the car) to sabotage the real car -> the suite must FAIL (exit 1).
 # UW_PARK_SABOTAGE=wake keeps a sleeping car on the idle path after new input.
+# UW_HAND_IK_SABOTAGE=cross swaps the two real steering grip targets.
 extends SceneTree
 
 const RANGE := "res://Scenes/Test/PT_VehicleTestRange.tscn"
@@ -300,6 +301,7 @@ func test_enter_too_far() -> void:
 	await frames(2)
 
 func test_enter() -> void:
+	var joints := _attach_arm_probes(player.visual.find_skeleton())
 	var opened := []
 	car.door_changed.connect(func(d, o): opened.append([d, o]))
 	var d := car.get_socket(&"SOCKET_Exit_Left").global_position.distance_to(player.global_position)
@@ -328,20 +330,32 @@ func test_enter() -> void:
 			roof = maxf(roof, (mi.global_transform * mi.get_aabb()).end.y)
 	check(hips.distance_to(seat.global_position) < 0.15, "driver pelvis on the seat (%.2f m off)" % hips.distance_to(seat.global_position))
 	check(head.y + 0.22 < roof, "driver head top under the roof (%.2f + 0.22 < %.2f)" % [head.y, roof])
-	var lh := v.bone_global_position("LeftHand")
-	var rh := v.bone_global_position("RightHand")
-	# Steering hand-IK engaged (L11 ancestor-walk in character_visual): the hands must sit
-	# on the wheel rim targets (9 and 3 o'clock, same targets hand_ik.gd computes), not
-	# merely somewhere forward of the seat — the old forward-only check passed even with
-	# ik_mode=none and failed once IK actually pulled the hands onto the rim sides.
-	var wheel := car.get_steering_wheel_pose()
-	var rot := Basis(car.get_steering_column_axis().normalized(), deg_to_rad(car.steer_angle_deg))
-	var left_target := wheel.origin + rot * Vector3(-0.18, 0.0, 0.0)
-	var right_target := wheel.origin + rot * Vector3(0.18, 0.0, 0.0)
-	check(lh.distance_to(left_target) < 0.05 and rh.distance_to(right_target) < 0.05, "both hands on the wheel rim (L %.3f m, R %.3f m off target)" % [lh.distance_to(left_target), rh.distance_to(right_target)])
+	# The hand origin is the wrist. The generated wheel meets the palm 8 cm
+	# along hand +Y, at radius 19 cm (vehicles/interior.py). Inspect the skin
+	# attachments: Godot restores the original clip after the modifiers run.
+	var lh: Vector3 = joints.LeftHand.global_transform * Vector3(0, 0.08, 0)
+	var rh: Vector3 = joints.RightHand.global_transform * Vector3(0, 0.08, 0)
+	var wheel := car.get_socket(&"SOCKET_SteeringWheel").global_position
+	var left_target := wheel + car.global_basis.x * 0.19
+	var right_target := wheel - car.global_basis.x * 0.19
+	check(lh.distance_to(left_target) < 0.02 and rh.distance_to(right_target) < 0.02, "both hands on the wheel rim (L %.5f m, R %.5f m off target)" % [lh.distance_to(left_target), rh.distance_to(right_target)])
+	check((lh - rh).dot(car.global_basis.x) > 0.35, "driver's left palm is on the left (+X)")
+	check(minf((lh - seat.global_position).dot(car.global_basis.z), (rh - seat.global_position).dot(car.global_basis.z)) > 0.2, "both palms forward of the seat")
 	# capture of the first sit clip: the left elbow stuck out through the driver door
-	var side := absf((v.bone_global_position("LeftLowerArm") - seat.global_position).dot(car.global_basis.x))
+	var side := absf((joints.LeftLowerArm.global_position - seat.global_position).dot(car.global_basis.x))
 	check(side < 0.30, "left elbow inside the door card (%.2f m from the seat centre, < 0.30)" % side)
+	for joint in joints.values():
+		joint.queue_free()
+
+func _attach_arm_probes(sk: Skeleton3D) -> Dictionary:
+	var joints := {}
+	for side in ["Left", "Right"]:
+		for part in ["UpperArm", "LowerArm", "Hand"]:
+			var probe := BoneAttachment3D.new()
+			sk.add_child(probe)
+			probe.bone_name = side + part
+			joints[probe.bone_name] = probe
+	return joints
 
 # --- 5. drive --------------------------------------------------------------------
 
@@ -386,6 +400,13 @@ func test_brake() -> void:
 	check(absf(car.forward_speed) < 0.5, "car stays stopped with no input (%.2f m/s)" % car.forward_speed)
 
 func test_steer() -> void:
+	# Sample AFTER the modifier and before the next physics tick, so the
+	# moving wheel and both arms belong to the same rendered frame.
+	var sk := player.visual.find_skeleton()
+	var joints := _attach_arm_probes(sk)
+	var stats := {"count": 0, "left": 0, "right": 0, "gap": 0.0, "stretch": 0.0}
+	var sample := _sample_driver.bind(sk, joints, stats)
+	sk.skeleton_updated.connect(sample)
 	var yaw0 := car.global_rotation.y
 	Input.action_press("vehicle_accelerate")
 	Input.action_press("move_left")
@@ -403,11 +424,41 @@ func test_steer() -> void:
 	await seconds(2.0)
 	var dyaw2 := rad_to_deg(wrapf(car.global_rotation.y - yaw1, -PI, PI))
 	check(dyaw2 < -20.0, "steer right -> yaw %.1f deg in 2 s" % dyaw2)
+	sk.skeleton_updated.disconnect(sample)
+	check(stats.count >= 220 and stats.left > 60 and stats.right > 60, "live steering sampled through both turns (%d poses)" % stats.count)
+	check(stats.gap < 0.02, "both palms follow the tilted rim in motion (max %.6f m)" % stats.gap)
+	check(stats.stretch < 0.001, "upper and lower arm lengths preserved while steering (max %.6f m)" % stats.stretch)
+	for joint in joints.values():
+		joint.queue_free()
 	Input.action_release("move_right")
 	Input.action_release("vehicle_accelerate")
 	var t := await hold_until("vehicle_brake", func(): return car.forward_speed < 0.3, 6.0)
 	check(t > 0.0, "stopped again after the steering run")
 	await seconds(0.3)
+
+func _sample_driver(sk: Skeleton3D, joints: Dictionary, stats: Dictionary) -> void:
+	stats.count += 1
+	if car.steer_angle_deg > 20.0:
+		stats.left += 1
+	elif car.steer_angle_deg < -20.0:
+		stats.right += 1
+	# Independent of HandIK's targets: project onto the two axes of the
+	# torus built by vehicles/interior.py, in the car's own frame.
+	var a := deg_to_rad(car.steer_angle_deg)
+	var up := Vector3(0.0, 0.83, 0.55).normalized()
+	var radius := (Vector3.RIGHT * cos(a) - up * sin(a)) * 0.19
+	var centre := car.get_socket(&"SOCKET_SteeringWheel").global_position
+	for side in ["Left", "Right"]:
+		var wrist: Transform3D = joints[side + "Hand"].global_transform
+		var grip := wrist * Vector3(0, 0.08, 0)
+		var target := centre + car.global_basis * (radius if side == "Left" else -radius)
+		stats.gap = maxf(stats.gap, grip.distance_to(target))
+		var previous: Vector3 = joints[side + "UpperArm"].global_position
+		for part in ["LowerArm", "Hand"]:
+			var current: Vector3 = joints[side + part].global_position
+			var length := sk.get_bone_rest(sk.find_bone(side + part)).origin.length()
+			stats.stretch = maxf(stats.stretch, absf(previous.distance_to(current) - length))
+			previous = current
 
 # --- 6. exit ---------------------------------------------------------------------
 

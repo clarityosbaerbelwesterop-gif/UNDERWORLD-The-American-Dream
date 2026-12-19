@@ -281,7 +281,7 @@ func _read_controls() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
-	# Finish one full update on entering sleep. Jolt still owns the live body:
+	# Finish one full update on entering sleep. The physics body stays live:
 	# a contact, driver or external control resumes the usual path immediately.
 	var parked := sleeping and state == State.IDLE and driver == null and passenger == null \
 		and not control_override and steer_angle_deg == 0.0
@@ -531,6 +531,11 @@ func get_steering_column_axis() -> Vector3:
 	if s == null or seat == null:
 		return global_basis.z
 	return (seat.global_position - s.global_position).normalized()
+
+## The rim tilts towards the driver's shoulders. The line to the seat socket
+## points at the hips instead. See wheel_frame() in vehicles/interior.py.
+func get_steering_rim_axis() -> Vector3:
+	return (global_basis * Vector3(0.0, 0.55, -0.83)).normalized()
 
 ## Called by PlayerController (enter_vehicle pressed near the car).
 func enter(p: Node3D) -> bool:

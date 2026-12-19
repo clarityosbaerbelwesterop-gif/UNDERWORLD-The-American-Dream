@@ -30,7 +30,7 @@ const POOL_2D := 16
 const HISTORY := 128
 const COMBAT_STATES := ["engage", "take_cover", "in_cover"]
 const DEFAULT_LAYER_RPM := {"Idle": 800.0, "Low": 2500.0, "High": 5200.0}
-const PARKED_SPEED := 0.05 # m/s; sleeping Jolt suspensions retain a few mm/s
+const PARKED_SPEED := 0.05 # m/s; sleeping suspensions can retain a few mm/s
 
 static var instance: AudioDirector
 

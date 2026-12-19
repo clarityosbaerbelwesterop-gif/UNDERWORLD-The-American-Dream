@@ -567,8 +567,7 @@ func _sync_hand_ik(p: PlayerController) -> void:
 		var vehicle := find_vehicle_ancestor(_seat)
 		if vehicle != null:
 			var wheel_pose := vehicle.get_steering_wheel_pose()
-			var column_axis := vehicle.get_steering_column_axis()
-			hand_ik.set_steering_mode(wheel_pose, column_axis, vehicle.steer_angle_deg)
+			hand_ik.set_steering_mode(wheel_pose, vehicle.get_steering_rim_axis(), vehicle.steer_angle_deg)
 			return
 	# No IK active.
 	hand_ik.clear_ik()

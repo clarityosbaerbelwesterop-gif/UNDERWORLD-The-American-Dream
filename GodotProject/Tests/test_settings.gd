@@ -7,6 +7,7 @@ extends SceneTree
 ## the settings reachable with the D-pad alone, rebinding that swaps (and moves the shared Y pair
 ## together), a rebind made through the UI that the player then really uses, and reset to defaults.
 ## T-LOOK-05: UW_QUALITY_SABOTAGE=high forces High even on Low and Medium -> FAIL.
+## T-PERF-05: UW_RENDER_SCALE_SABOTAGE=native keeps the active viewport at 100% -> FAIL.
 ## Negative control (manual): UW_SETTINGS_SABOTAGE=1 -> nothing is applied -> FAIL.
 const HZ := 60.0
 var failures: PackedStringArray = []
@@ -99,8 +100,9 @@ func _persistence() -> void:
 	UWSettings.load_and_apply(self)
 	check(UWSettings.values["hud"] == true and is_equal_approx(float(UWSettings.values["fov"]), 70.0),
 		"a fresh profile starts on the defaults (HUD on, FOV 70)")
+	check(_native(), "a fresh profile renders the world at native resolution")
 	var want := {"hud": false, "master": 0.0, "effects": 50.0, "invert_y": true, "subtitle_size": 2,
-		"fov": 90.0, "aim_toggle": true, "subtitles": false, "pad_sens": 7.0}
+		"fov": 90.0, "aim_toggle": true, "subtitles": false, "pad_sens": 7.0, "render_scale": 75}
 	for k in want:
 		UWSettings.values[k] = want[k]
 	UWSettings.save()
@@ -112,6 +114,7 @@ func _persistence() -> void:
 			same = false
 			print("   mismatch ", k, ": ", UWSettings.values[k], " != ", want[k])
 	check(same, "every value survives save + reload, including false and 0 (%d keys)" % want.size())
+	check(is_equal_approx(root.scaling_3d_scale, 0.75), "reloading 75% changes the 3D viewport")
 	var sfx := AudioServer.get_bus_index("SFX")
 	var master := AudioServer.get_bus_index("Master")
 	check(sfx != -1 and absf(AudioServer.get_bus_volume_db(sfx) - linear_to_db(0.5)) < 0.05,
@@ -124,6 +127,12 @@ func _persistence() -> void:
 	UWSettings.load_and_apply(self)
 	check(absf(float(UWSettings.values["master"]) - 50.0) < 0.5 and UWSettings.values["hud"] == true,
 		"an old settings file (volume_db) migrates to master %.1f %%, the rest defaults" % float(UWSettings.values["master"]))
+	check(_native(), "a legacy file without render_scale restores native rendering after 75%")
+	cf.set_value("settings", "quality", 1)
+	cf.set_value("settings", "render_scale", 150)
+	cf.save(UWSettings.path())
+	UWSettings.load_and_apply(self)
+	check(_native() and UWSettings.values["quality"] == 1, "unsupported render_scale falls back to native and retains Medium")
 	UWSettings.reset_to_defaults(self)
 	check(not AudioServer.is_bus_mute(master) and absf(AudioServer.get_bus_volume_db(sfx)) < 0.05,
 		"restore defaults: master unmuted, SFX back to 0 dB")
@@ -144,6 +153,14 @@ func _main_menu() -> void:
 	check(vp.gui_get_focus_owner() == back, "Settings opens with focus on Back")
 	miss = _dpad_walk(back, mm.settings_box)
 	check(miss.is_empty(), "D-pad reaches every control in Settings (rebind buttons, sliders, checks) %s" % str(miss))
+	var resolution := _option(mm.settings_box, "render_scale")
+	check(resolution != null and resolution.get_selected_id() == 100, "main menu offers native 3D resolution by default")
+	if resolution != null:
+		await _next_resolution(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+		var cfg := ConfigFile.new()
+		check(resolution.get_selected_id() == 85 and is_equal_approx(root.scaling_3d_scale, 0.85)
+			and cfg.load(UWSettings.path()) == OK and cfg.get_value("settings", "render_scale", -1) == 85,
+			"keyboard picks 85% in the main menu and saves the percentage")
 	back.grab_focus()
 	_tap(_pad(JOY_BUTTON_B))
 	await frames(1)
@@ -292,6 +309,7 @@ func _in_world() -> void:
 	check(menu.settings_box.visible and menu.get_viewport().gui_get_focus_owner() == menu.settings_box.get_node("Back"),
 		"pad A presses the focused item (Settings opens, focus on Back)")
 	_quality(w, menu.settings_box)
+	await _render_scale(w, menu.settings_box)
 	_tap(_pad(JOY_BUTTON_B))
 	await frames(1)
 	check(menu.open and menu.main_box.visible and not menu.settings_box.visible, "B in Settings goes back to the pause list")
@@ -308,13 +326,70 @@ func _in_world() -> void:
 	w.queue_free()
 	await frames(3)
 
+func _option(panel: Control, key: String) -> OptionButton:
+	for option in panel.find_children("*", "OptionButton", true, false):
+		if option.get_meta("uw_key", "") == key:
+			return option as OptionButton
+	return null
+
+func _native() -> bool:
+	return UWSettings.values["render_scale"] == 100 and is_equal_approx(root.scaling_3d_scale, 1.0) \
+		and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR
+
+## PopupMenu checks Input's just-pressed state for D-pad repeat. Viewport.push_input alone
+## dispatches the event without updating that state.
+func _menu_tap(event: InputEvent) -> void:
+	for pressed: bool in [true, false]:
+		var e := event.duplicate() as InputEvent
+		e.set("pressed", pressed)
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+
+func _next_resolution(option: OptionButton, accept: InputEvent, down: InputEvent) -> void:
+	option.grab_focus()
+	_menu_tap(accept)
+	await process_frame
+	var popup := option.get_popup()
+	check(popup.visible, "accept opens the 3D resolution list at " + option.text)
+	if popup.visible:
+		_menu_tap(down)
+		_menu_tap(accept)
+		await process_frame
+
+func _render_scale(w: WorldRoot, panel: Control) -> void:
+	var resolution := _option(panel, "render_scale")
+	check(resolution != null and resolution.get_selected_id() == 85 and is_equal_approx(root.scaling_3d_scale, 0.85),
+		"85% carries into LA and survives Low, Medium, reload and High")
+	if resolution == null:
+		return
+	var traffic := w.get_node("Traffic") as TrafficSystem
+	var pedestrians := w.get_node("Pedestrians") as PedestrianSystem
+	var budgets := Vector2i(traffic.max_cars, pedestrians.max_peds)
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	var combat := w.get_node("HUD") as HUD
+	var output := root.get_visible_rect()
+	var minimap := HudLayout.screen_rect(hud.map)
+	var health := HudLayout.screen_rect(combat.health_label)
+	await _next_resolution(resolution, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_DOWN))
+	var camera := root.get_camera_3d()
+	check(camera != null and w.is_ancestor_of(camera) and resolution.get_selected_id() == 75
+		and is_equal_approx(camera.get_viewport().scaling_3d_scale, 0.75)
+		and camera.get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR,
+		"pad picks spatial FSR at 75%% on the active LA camera while paused (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
+	await _next_resolution(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+	check(is_equal_approx(root.scaling_3d_scale, 0.67) and root.msaa_3d == Viewport.MSAA_4X and root.use_taa
+		and budgets == Vector2i(traffic.max_cars, pedestrians.max_peds),
+		"67%% keeps High AA and both street-life budgets (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
+	(panel.get_node("Scroll/List/ResetDefaults") as Button).pressed.emit()
+	await process_frame
+	check(_native() and resolution.get_selected_id() == 100, "Restore defaults returns viewport and selector to native")
+	check(root.get_visible_rect() == output and HudLayout.screen_rect(hud.map) == minimap
+		and HudLayout.screen_rect(combat.health_label) == health, "native and reduced 3D use identical output and HUD pixel rectangles")
+
 ## Use the pause menu's real selection callback and the active environment, including
 ## presets that were off screen when the player changed the graphics setting.
 func _quality(w: WorldRoot, panel: Control) -> void:
-	var graphics: OptionButton
-	for option in panel.find_children("*", "OptionButton", true, false):
-		if option.get_meta("uw_key", "") == "quality":
-			graphics = option as OptionButton
+	var graphics := _option(panel, "quality")
 	check(graphics != null, "Graphics selector exists in pause settings")
 	if graphics == null:
 		return

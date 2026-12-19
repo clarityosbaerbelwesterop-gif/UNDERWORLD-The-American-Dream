@@ -14,6 +14,9 @@ import tempfile
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from underworld_pipeline.cycles_device import configure
+
 VIEWS = {   # (azimuth deg around Z, elevation deg); 0 = looking from +X (right side of a -Y-forward asset)
     "right": (0, 4), "left": (180, 4), "q3": (-38, 22), "q3back": (140, 20), "top": (0, 88), "front": (-90, 6),
 }
@@ -43,13 +46,15 @@ def main(argv):
         bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend))
     sc = bpy.context.scene
     for o in sc.objects:
-        if o.name.startswith(("UCX_", "UBX_", "USP_")):
+        if o.name.startswith(("UCX_", "UBX_", "USP_")) or "_LOD" in o.name:
             o.hide_render = True
     lo, hi = _bbox()
     c, ext = (lo + hi) / 2, (hi - lo)
     r = max(ext.length / 2, 0.02)
     sc.render.engine = "CYCLES"
-    sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = "CPU", a.samples, True
+    engine = configure(sc)
+    sc.cycles.samples, sc.cycles.use_denoising = a.samples, True
+    sc.render.resolution_percentage = 100
     sc.render.resolution_x, sc.render.resolution_y = a.res, int(a.res * 0.66)
     sc.view_settings.view_transform = "AgX" if "AgX" in [i.identifier for i in sc.view_settings.bl_rna.properties["view_transform"].enum_items] else "Filmic"
     w = bpy.data.worlds.new("UW_Studio")
@@ -110,7 +115,7 @@ def main(argv):
     sheet = Image.new("RGB", (W * cols, H * rows + 28), (18, 18, 20))
     dr = ImageDraw.Draw(sheet)
     title = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
-    dr.text((8, 8), f"{title} - Cycles review ({a.samples} spp), auto-framed", fill=(230, 230, 230))
+    dr.text((8, 8), f"{title} - {engine} ({a.samples} spp), auto-framed", fill=(230, 230, 230))
     for i, im in enumerate(ims):
         sheet.paste(im, ((i % cols) * W, 28 + (i // cols) * H))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

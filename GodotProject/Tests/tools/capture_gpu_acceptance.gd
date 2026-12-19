@@ -18,10 +18,14 @@ func frames(n: int) -> void:
 	for i in n:
 		await process_frame
 
-func shot(name: String) -> void:
-	await frames(6)
-	var img := root.get_viewport().get_texture().get_image()
-	img.save_png(out.path_join(name + ".png"))
+func shot(name: String, settle := 6) -> void:
+	if settle > 0:
+		await frames(settle)
+	var img := root.get_texture().get_image()
+	if img == null or img.is_empty() or img.save_png(out.path_join(name + ".png")) != OK:
+		push_error("Could not capture " + name)
+		quit(1)
+		return
 	var m := {
 		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
@@ -51,6 +55,10 @@ func stream_at(p: Vector3) -> void:
 	await frames(30)
 
 func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		printerr("GPU capture requires a window and a rendering device.")
+		quit(2)
+		return
 	var d := OS.get_environment("UW_CAPTURE_DIR")
 	if d != "":
 		out = d
@@ -114,19 +122,16 @@ func _run() -> void:
 		for c in cars:
 			if (c as Node3D).global_position.distance_to(w.player.global_position) < car.global_position.distance_to(w.player.global_position):
 				car = c
-		# hold just this car still (TrafficSystem.suspended would delete every ambient car)
-		var body := car as RigidBody3D
-		if body != null:
-			body.linear_velocity = Vector3.ZERO
-			body.freeze = true
-		var c3 := car.global_position
-		cam.global_position = c3 + car.global_basis.x * 4.5 + car.global_basis.z * 3.5 + Vector3(0, 1.6, 0)
-		cam.look_at(c3 + Vector3(0, 0.7, 0), Vector3.UP)
 		cam.make_current()
-		await frames(10)
-		await shot("04_la_traffic_car")
-		if body != null and is_instance_valid(body):
-			body.freeze = false
+		# Freezing a moving VehicleBody3D gives the wheels invalid RPM on Godot 4.7.2.
+		# Track the live car for the whole exposure, including temporal settling.
+		for i in 16:
+			if not track_car(cam, car):
+				push_error("Traffic car lost or wheel invalid during capture")
+				quit(1)
+				return
+			await process_frame
+		await shot("04_la_traffic_car", 0)
 	# 5. rainy night through the gameplay camera
 	var wx := w.get_node_or_null("Weather") as Weather
 	if wx != null:
@@ -158,7 +163,23 @@ func _run() -> void:
 	f.store_string(JSON.stringify(metrics, "  "))
 	f.close()
 	print("[GPU_ACC] done ", metrics.size(), " shots -> ", out)
-	quit(0)
+	await AudioDirector.quit_game(self, 0 if metrics.size() == 6 else 1)
+
+static func track_car(cam: Camera3D, car: Variant) -> bool:
+	if not is_instance_valid(car) or not car.is_inside_tree() or not car.global_transform.is_finite():
+		return false
+	var vehicle := car as Vehicle
+	if vehicle == null or vehicle.wheels.is_empty():
+		return false
+	for wheel: VehicleWheel3D in vehicle.wheels.values():
+		if not wheel.global_transform.is_finite() or not is_finite(wheel.get_rpm()):
+			return false
+	if OS.is_debug_build() and OS.get_environment("UW_CAPTURE_SABOTAGE") == "stationary":
+		return true
+	var center := vehicle.global_position
+	cam.global_position = center + vehicle.global_basis.x * 4.5 + vehicle.global_basis.z * 3.5 + Vector3.UP * 1.6
+	cam.look_at(center + Vector3.UP * 0.7, Vector3.UP)
+	return true
 
 func _player_camera_current() -> void:
 	for n in w.player.find_children("*", "Camera3D", true, false):

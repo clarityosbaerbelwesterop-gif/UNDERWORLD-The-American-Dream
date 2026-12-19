@@ -334,6 +334,16 @@ func test_accelerate() -> void:
 	check(absf(car.global_position.x) < 0.3, "straight line holds (x drift %.2f m)" % car.global_position.x)
 	var rpm := (car.wheels[&"Wheel_RL"] as VehicleWheel3D).get_rpm()
 	check(rpm > 100.0 and not spin0.is_equal_approx(spin1), "asset wheel meshes spin (rear rpm %.0f)" % rpm)
+	# UW_CAPTURE_SABOTAGE=stationary stops the review camera following the car.
+	var review := Camera3D.new()
+	root.add_child(review)
+	var velocity_before := car.linear_velocity
+	var tracked := preload("res://Tests/tools/capture_gpu_acceptance.gd").track_car(review, car)
+	var target := car.global_position + Vector3.UP * 0.7
+	check(tracked and review.global_position.distance_to(target) < 6.0 and -review.global_basis.z.dot((target - review.global_position).normalized()) > 0.999,
+		"traffic capture follows the moving car and centres its cabin")
+	check(not car.freeze and car.linear_velocity == velocity_before, "traffic capture leaves wheel physics and velocity untouched")
+	review.free()
 	var behind := (car.global_position - car.chase_camera.global_position).dot(car.global_basis.z)
 	check(behind > 3.0 and car.chase_camera.global_position.y > car.global_position.y + 1.0, "chase camera follows behind and above (%.1f m behind)" % behind)
 	check(car.engine_pitch > car.data.pitch_idle, "engine pitch rises with speed (%.2f)" % car.engine_pitch)

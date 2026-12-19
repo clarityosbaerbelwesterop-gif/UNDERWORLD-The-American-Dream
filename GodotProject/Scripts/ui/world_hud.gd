@@ -343,14 +343,18 @@ func _process(delta: float) -> void:
 	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
 	timer_label.text = ("%d:%02d" % [int(jobs.time_left) / 60, int(jobs.time_left) % 60]) \
 		if jobs != null and jobs.is_active() and String(jobs.active.get("type", "")) == "courier" else ""
-	map.queue_redraw()
+	if map.is_visible_in_tree():
+		map.queue_redraw()
 
 func target_blip() -> Variant:
 	if _mission != null and is_instance_valid(_mission) and _mission.state == MissionManager.State.RUNNING:
 		var obj := _mission.current_objective()
-		if obj != null and not obj.target_path.is_empty() and _mission.level != null:
-			var n := _mission.level.get_node_or_null(obj.target_path) as Node3D
-			if n != null:
+		if obj != null and is_instance_valid(_mission.level):
+			var path := obj.marker_path if not obj.marker_path.is_empty() else obj.target_path
+			if path.is_empty() and obj.has_meta(&"uw_require_in"):
+				path = NodePath(str(obj.get_meta(&"uw_require_in")))
+			var n := _mission.level.get_node_or_null(path) as Node3D if not path.is_empty() else null
+			if n != null and not n.is_queued_for_deletion():
 				return n.global_position
 	return _target if _has_target else null
 
@@ -376,6 +380,10 @@ class Minimap extends Control:
 	var hud: WorldHUD
 	var rot := 0.0                 ## map rotation (rad) used for the last frame
 	var range_m := WorldHUD.MAP_RANGE
+	const C_ROUTE := Color(0.12, 0.88, 1.0)
+	const C_TARGET := Color(0.95, 0.3, 0.95)
+	var gps := GPSRoute.new()
+	var road_pixels := PackedVector2Array()
 	static var _rects: Array[Rect2] = []
 	static var _rects_city := ""
 	static var _sabotage := "?"
@@ -431,6 +439,11 @@ class Minimap extends Control:
 
 	func _ready() -> void:
 		clip_contents = true       # the turned map is cut to the square
+		visibility_changed.connect(_clear_gps)
+
+	func _clear_gps() -> void:
+		gps.clear()
+		road_pixels.clear()
 
 	## Rotation and range for this frame: the active camera's view direction, the car's speed.
 	func _update_view(w: WorldRoot) -> void:
@@ -480,6 +493,15 @@ class Minimap extends Control:
 				draw_rect(Rect2(r.position - o, r.size), C_BUILDING)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var to_map := func(p: Vector3) -> Vector2: return map_point(p, focus, rot, k, c)
+		# T-UI-05: resolve once per visible frame, below every blip and the player arrow.
+		var t = hud.target_blip()
+		var goal_px := Vector2.ZERO
+		if t != null:
+			goal_px = to_map.call(t)
+			gps.update(o, Vector2(t.x, t.z))
+			_draw_gps(focus, c, k, goal_px)
+		else:
+			_clear_gps()
 		# side jobs
 		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
 		if jobs != null:
@@ -490,9 +512,6 @@ class Minimap extends Control:
 		var story := w.get_node_or_null("Story") as StoryMissions
 		if story != null and story.marker != null and is_instance_valid(story.marker):
 			_blip(to_map.call(story.marker.global_position), Color(0.95, 0.2, 0.15), 7.0, true)
-		var t = hud.target_blip()
-		if t != null:
-			_blip(to_map.call(t), Color(0.95, 0.3, 0.95), 7.0, true)
 		# T-OW-09: hospital (white cross) and police station (blue square) - where Jason comes back
 		var hc: Vector2 = to_map.call(RespawnSystem.hospital_pos())
 		if Rect2(Vector2.ZERO, size).has_point(hc):
@@ -510,6 +529,19 @@ class Minimap extends Control:
 				_blip(to_map.call((n as Node3D).global_position), Color(1, 0.15, 0.15) if flash else Color(0.2, 0.4, 1.0), 4.5, false)
 		# N marker on the rim, in the direction of world north (-Z)
 		var np := north_marker(rot, s)
+		if t != null:
+			var pin := target_pin(goal_px, s)
+			if pin.distance_to(np) < 18.0:
+				np = np.move_toward(c, 20.0)
+			if pin == goal_px:
+				_blip(pin, C_TARGET, 7.0, false)
+			else:
+				var d := (goal_px - c).normalized()
+				var side := d.orthogonal() * 7.0
+				var arrow := PackedVector2Array([pin + d * 9.0, pin - d * 6.0 + side, pin - d * 6.0 - side])
+				draw_colored_polygon(arrow, C_TARGET)
+				arrow.append(arrow[0])
+				draw_polyline(arrow, Color.BLACK, 1.5, true)
 		draw_circle(np, 8.0, Color(0, 0, 0, 0.75))
 		draw_string(get_theme_default_font(), np + Vector2(-4.5, 5.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1))
 		# player arrow: body / car heading, turned with the map
@@ -527,3 +559,32 @@ class Minimap extends Control:
 			return
 		draw_circle(p, r, col)
 		draw_arc(p, r, 0, TAU, 16, Color(0, 0, 0, 0.8), 1.5)
+
+	## A bearing-preserving rim pin. Clamping X and Y independently would put most far
+	## targets in a corner. The road itself is clipped by the existing Control instead.
+	static func target_pin(p: Vector2, s: Vector2) -> Vector2:
+		var c := s * 0.5
+		var d := p - c
+		var extent := d.abs() / (c - Vector2.ONE * 11.0)
+		var ratio := maxf(extent.x, extent.y)
+		return c + d / ratio if ratio > 1.0 else p
+
+	## Reproject at most four points with the exact blip transform. Keep the width in
+	## HUD pixels across both zoom levels, with a dark casing against the light roads.
+	func _draw_gps(focus: Vector3, c: Vector2, k: float, goal_px: Vector2) -> void:
+		road_pixels.resize(gps.road.size())
+		for i in gps.road.size():
+			var p := gps.road[i]
+			road_pixels[i] = map_point(Vector3(p.x, 0, p.y), focus, rot, k, c)
+		if road_pixels.is_empty():
+			_approach(c, goal_px)
+			return
+		_approach(c, road_pixels[0])
+		if road_pixels.size() > 1:
+			draw_polyline(road_pixels, Color(0.02, 0.09, 0.14, 0.95), 6.0, true)
+			draw_polyline(road_pixels, C_ROUTE, 3.5, true)
+		_approach(road_pixels[-1], goal_px)
+
+	func _approach(a: Vector2, b: Vector2) -> void:
+		if a.distance_squared_to(b) > 4.0:
+			draw_dashed_line(a, b, C_ROUTE, 2.5, 5.0)

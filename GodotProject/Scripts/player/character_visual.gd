@@ -544,7 +544,7 @@ static func find_vehicle_ancestor(node: Node) -> Vehicle:
 
 
 ## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
-func _sync_hand_ik(p: PlayerController, delta: float) -> void:
+func _sync_hand_ik(p: PlayerController) -> void:
 	if hand_ik == null:
 		return
 	# Pistol support hand: active when aiming with pistol equipped.
@@ -552,11 +552,14 @@ func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 	var weapon := wctrl.weapon if wctrl != null else null
 	var weapon_data := weapon.data if weapon != null else null
 	var is_pistol := weapon_data != null and weapon_data.id.begins_with("WPN_Pistol")
-	if _aim > 0.5 and is_pistol:
-		# Get pistol grip socket from the weapon.
-		var grip_socket: Node3D = weapon.find_socket("SOCKET_Grip") if weapon != null else null
-		if grip_socket != null:
-			hand_ik.set_pistol_mode(grip_socket.global_transform)
+	if _aim > 0.5 and is_pistol and not weapon.is_reloading and not p.dying and not carrying \
+			and p.vehicle == null and p.camera_rig != null and weapon.grip != null:
+		# The attachment still has the preceding frame's world pose. Its child
+		# socket is rigid; HandIK composes it with this frame's animated hand.
+		var socket := weapon.get_parent() as Node3D
+		if socket != null and socket.get_parent() is BoneAttachment3D:
+			var grip_local := socket.transform * (socket.global_transform.affine_inverse() * weapon.grip.global_transform)
+			hand_ik.set_pistol_mode(grip_local, p.camera_rig.get_aim_ray()[1], smoothstep(0.5, 0.97, _aim))
 			return
 	# Steering wheel: active when seated as driver. Vehicle sockets are authored
 	# below the vehicle model, so walk up until the owning Vehicle is found.
@@ -595,12 +598,11 @@ func update_from_player(p: PlayerController, delta: float) -> void:
 	# not towards the body facing, which is why the camera rig owns the angles.
 	if p.camera_rig != null:
 		var fwd := p.camera_rig.get_flat_forward()
-		# Camera pitch is negative when looking up; the modifier wants + = up.
-		aim_pitch = -p.camera_rig.get_effective_pitch()
+		# Both CameraRig and the upper body use positive pitch for looking up.
+		aim_pitch = p.camera_rig.get_effective_pitch()
 		# Signed angle from the body facing to the look direction (+ = looking left of the body).
-		aim_yaw = wrapf(p.facing_yaw - atan2(fwd.x, fwd.z), -PI, PI)
+		aim_yaw = wrapf(atan2(fwd.x, fwd.z) - p.facing_yaw, -PI, PI)
 	_sync_aim_modifier(t)
-	_sync_hand_ik(p, delta)
 	_carry = lerpf(_carry, 1.0 if carrying else 0.0, t)
 	_tick_one_shots(delta)
 	_shoot_blend(t)
@@ -703,12 +705,10 @@ func _pin_to_seat() -> void:
 func _process(_delta: float) -> void:
 	if seated_slot != "":
 		_pin_to_seat()
-	# Re-apply Hand-IK after the animation tree has posed the skeleton,
-	# so the IK adjustment is not overwritten by the animated aim/walk pose.
-	# (SkeletonModifier3D runs before AnimationPlayer in the frame.)
+	# Feed the current camera (including recoil) once per rendered frame.
+	# Skeleton3D runs the modifier after the animation and the spine layer.
 	if hand_ik != null and _player != null:
-		_sync_hand_ik(_player, _delta)
-		hand_ik._process_modification_with_delta(_delta)
+		_sync_hand_ik(_player)
 
 
 # --- shared animation library (T-ANIM-01) -----------------------------------------

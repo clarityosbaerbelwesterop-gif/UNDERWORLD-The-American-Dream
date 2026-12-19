@@ -186,8 +186,8 @@ func _player_camera_current() -> void:
 		(n as Camera3D).make_current()
 		return
 
-## Where the held weapon points while aiming: angle between the barrel (SOCKET_Grip -> SOCKET_Muzzle)
-## and the camera's aim ray, and the grip height relative to the camera (C2 / REQ to L11/L13).
+## The muzzle's local +Z is the barrel axis. The old grip-to-muzzle diagonal
+## includes the pistol's 41 mm rise and is kept separately for comparisons.
 func _aim_metrics(key: String) -> void:
 	var wc: PlayerWeaponController = null
 	for n in w.player.find_children("*", "PlayerWeaponController", true, false):
@@ -195,10 +195,12 @@ func _aim_metrics(key: String) -> void:
 	if wc == null or wc.weapon == null or wc.weapon.muzzle == null:
 		return
 	var grip := wc.weapon.grip if wc.weapon.grip != null else wc.weapon
-	var barrel := (wc.weapon.muzzle.global_position - grip.global_position).normalized()
+	var barrel := wc.weapon.muzzle.global_basis.z.normalized()
+	var diagonal := (wc.weapon.muzzle.global_position - grip.global_position).normalized()
 	var ray: Array = w.player.camera_rig.get_aim_ray()
 	var aim := (ray[1] as Vector3).normalized()          # [origin, direction]
 	metrics[key]["barrel_vs_aim_deg"] = snappedf(rad_to_deg(barrel.angle_to(aim)), 0.1)
+	metrics[key]["grip_to_muzzle_vs_aim_deg"] = snappedf(rad_to_deg(diagonal.angle_to(aim)), 0.1)
 	metrics[key]["barrel_dir"] = [snappedf(barrel.x, 0.01), snappedf(barrel.y, 0.01), snappedf(barrel.z, 0.01)]
 	metrics[key]["aim_dir"] = [snappedf(aim.x, 0.01), snappedf(aim.y, 0.01), snappedf(aim.z, 0.01)]
 	metrics[key]["grip_above_feet_m"] = snappedf(grip.global_position.y - w.player.global_position.y, 0.01)

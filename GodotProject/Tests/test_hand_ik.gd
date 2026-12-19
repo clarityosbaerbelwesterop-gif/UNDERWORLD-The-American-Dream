@@ -3,6 +3,7 @@
 # hands on the steering wheel (which follows steer_angle_deg).
 # Sabotage (debug builds only): UW_HAND_IK_SABOTAGE=1 disables the modifier -> the steering
 # checks at non-zero angles must FAIL with rc=1; a normal run stays PASS.
+# UW_AIM_SABOTAGE=arm leaves the pistol at the spine's partial tilt.
 
 extends SceneTree
 
@@ -54,6 +55,7 @@ func _run() -> void:
 	# Test 1: Pistol support hand IK (aiming with pistol).
 	print("[HANDIK] Test 1: Pistol support hand")
 	await _test_pistol_ik(p, vis, hand_ik)
+	await _test_aim_pose(p, sk)
 
 	# Test 2: Steering wheel IK (seated as driver).
 	print("[HANDIK] Test 2: Steering wheel")
@@ -97,6 +99,76 @@ func _test_pistol_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	Input.action_release("aim")
 	await frames(2)
 
+
+func _test_aim_pose(p: PlayerController, sk: Skeleton3D) -> void:
+	var weapon := (p.get_node("WeaponController") as PlayerWeaponController).weapon
+	var rig := p.camera_rig
+	var nodes := {}
+	for side in ["Left", "Right"]:
+		for joint in ["UpperArm", "LowerArm", "Hand"]:
+			var attachment := BoneAttachment3D.new()
+			sk.add_child(attachment)
+			attachment.bone_name = side + joint
+			nodes[side + joint] = attachment
+	Input.action_press("aim")
+	await frames(48)
+	# Compare the actual skin attachments against their rest lengths, independent
+	# of the modifier's own bookkeeping. The muzzle is 41 mm above the grip.
+	var lengths := {}
+	for side in ["Left", "Right"]:
+		for joint in ["LowerArm", "Hand"]:
+			var id: String = side + joint
+			lengths[id] = sk.get_bone_rest(sk.find_bone(id)).origin.length()
+	var right: BoneAttachment3D = nodes["RightHand"]
+	var left: BoneAttachment3D = nodes["LeftHand"]
+	var worst_contact := 0.0
+	var worst_length := 0.0
+	var before := weapon.ammo
+	var start := p.global_position
+	for pitch in [-12, 0, 25, -40, 50, -70]:
+		rig.apply_look(Vector2(0.0, deg_to_rad(pitch) - rig.pitch))
+		await frames(3)
+		var worst_angle := 0.0
+		for action in ["", "move_left", "move_right", "move_forward", "fire"]:
+			if action != "":
+				Input.action_press(action)
+			for i in 24:
+				await physics_frame
+				var dir: Vector3 = rig.get_aim_ray()[1]
+				var angle := rad_to_deg(weapon.muzzle.global_basis.z.angle_to(dir))
+				worst_angle = maxf(worst_angle, angle)
+				var support := right.global_position + weapon.grip.global_basis * Vector3(0.036, -0.018, 0.018)
+				worst_contact = maxf(worst_contact, support.distance_to(left.global_position))
+				for side in ["Right", "Left"]:
+					var upper: Vector3 = nodes[side + "UpperArm"].global_position
+					var lower: Vector3 = nodes[side + "LowerArm"].global_position
+					var wrist: Vector3 = nodes[side + "Hand"].global_position
+					worst_length = maxf(worst_length, absf(upper.distance_to(lower) - lengths[side + "LowerArm"]))
+					worst_length = maxf(worst_length, absf(lower.distance_to(wrist) - lengths[side + "Hand"]))
+			if action != "":
+				Input.action_release(action)
+		check(worst_angle < 0.5, "muzzle axis follows camera at %d deg walking and firing (max %.3f deg)" % [pitch, worst_angle])
+	check(before - weapon.ammo == 6 and p.global_position.distance_to(start) > 1.0, "six live shots and real movement sampled")
+	check(worst_contact < POSITION_ERROR_THRESHOLD, "left wrist stays on the two-hand grip (max %.5f m)" % worst_contact)
+	check(worst_length < 0.001, "bone lengths preserved on both arms (max %.5f m)" % worst_length)
+	Input.action_press("reload")
+	await frames(2)
+	Input.action_release("reload")
+	check(weapon.is_reloading and p.visual.hand_ik.ik_mode == "none", "reload frees the support hand for the magazine")
+	await seconds(weapon.data.reload_time * 0.4)
+	check(left.global_position.distance_to(right.global_position) > 0.15, "reload animation reaches away from the grip")
+	await seconds(weapon.data.reload_time * 0.6 + 0.2)
+	check(not weapon.is_reloading and p.visual.hand_ik.ik_mode == "pistol" and
+		rad_to_deg(weapon.muzzle.global_basis.z.angle_to(rig.get_aim_ray()[1])) < 0.5, "aim returns after reload")
+	Input.action_release("aim")
+	await frames(30)
+	check(p.visual.hand_ik.ik_mode == "none", "releasing aim restores the idle clip")
+	for node in nodes.values():
+		node.queue_free()
+	p.global_position = Vector3(0, 0.1, 0)
+	p.velocity = Vector3.ZERO
+	rig.apply_look(Vector2(0.0, deg_to_rad(-12.0) - rig.pitch))
+	await frames(5)
 
 func _test_steering_ik(p: Node, vis: Node, hand_ik: Node) -> void:
 	# Create a vehicle and seat the player as driver.

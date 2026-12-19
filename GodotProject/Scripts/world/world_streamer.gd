@@ -20,6 +20,8 @@ var _models: Dictionary = {}
 var _world: WorldRoot
 var windows := preload("res://Scripts/game/city_windows.gd").new()
 var street_surfaces := preload("res://Scripts/game/street_surfaces.gd").new()
+var occlusion := preload("res://Scripts/world/city_occlusion.gd").new()
+var _previous_culling := false
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE").strip_edges() == "stream"
@@ -43,6 +45,8 @@ func _on_settings_applied() -> void:
 	windows.set_quality(UWSettings._quality())
 
 func _ready() -> void:
+	_previous_culling = get_viewport().use_occlusion_culling
+	get_viewport().use_occlusion_culling = true
 	add_to_group(UWSettings.GROUP)
 	_on_settings_applied()
 	_world = WorldRoot.of(self)
@@ -54,6 +58,9 @@ func _ready() -> void:
 			var cc := c + Vector2i(dx, dz)
 			if _valid(cc):
 				_attach(cc, load(WorldLayout.cell_path(cc)) as PackedScene)
+
+func _exit_tree() -> void:
+	get_viewport().use_occlusion_culling = _previous_culling
 
 func _focus() -> Vector3:
 	if _world != null:
@@ -107,6 +114,7 @@ func _attach(c: Vector2i, ps: PackedScene) -> void:
 	var n := ps.instantiate() as Node3D
 	street_surfaces.prepare(n)
 	windows.prepare(n)
+	occlusion.prepare(n)
 	add_child(n)
 	loaded[c] = n
 	_spawn_parked(c, n)

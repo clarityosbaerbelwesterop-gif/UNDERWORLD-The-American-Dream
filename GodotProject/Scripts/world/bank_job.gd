@@ -20,12 +20,18 @@ func begin(jobs: SideJobManager, wanted: WantedSystem) -> void:
 	_wanted = wanted
 	_wanted.evaded.connect(_on_evaded)
 	var j := jobs.active
-	_jobs.stage = "collect"
+	_jobs.stage = "start_bank"
 	_jobs.time_left = PICKUP_SECONDS
+	_jobs._set_target(WorldLayout.v3(j.start), "[%s] Rob the bank for $%d. Walk away to cancel." % [jobs.interact_hint(), j.reward])
+
+func start_transfer() -> void:
+	var j := _jobs.active
 	_bag = _place_bag(WorldLayout.v3(j.pickup), "CashTransfer")
 	_extra = _place_bag(WorldLayout.v3(j.extra), "ExtraCash")
-	_jobs._set_target(_bag.global_position, "Alarm! Take the marked bag [%s]." % jobs.interact_hint())
+	_jobs.stage = "collect"
+	_jobs.time_left = PICKUP_SECONDS
 	_alarm(int(j.stars))
+	_jobs._set_target(_bag.global_position, "Alarm! Take the marked cash bag [%s]." % _jobs.interact_hint())
 
 func _place_bag(pos: Vector3, label: String) -> Node3D:
 	var bag := (load(BAG) as PackedScene).instantiate() as Node3D
@@ -46,13 +52,16 @@ func _on_evaded() -> void:
 
 func interact(position: Vector3) -> bool:
 	var j := _jobs.active
+	if _jobs.stage == "start_bank" and position.distance_to(WorldLayout.v3(j.start)) <= 2.2:
+		start_transfer()
+		return true
 	if _jobs.stage == "collect" and position.distance_to(_bag.global_position) <= REACH:
 		_bag.queue_free()
 		_jobs.stage = "escape"
 		_jobs.time_left = ESCAPE_SECONDS
 		_extra_time = EXTRA_SECONDS
 		_alarm(int(j.stars))
-		_jobs._set_target(WorldLayout.v3(j.dropoff), "Escape with $%d or take the other bag [%s] for $%d more." % [j.reward, _jobs.interact_hint(), j.bonus])
+		_jobs._set_target(WorldLayout.v3(j.dropoff), "Escape with $%d or take the second bag [%s] for $%d more." % [j.reward, _jobs.interact_hint(), j.bonus])
 		return true
 	if _extra_time > 0.0 and is_instance_valid(_extra) and position.distance_to(_extra.global_position) <= REACH:
 		j.reward = int(j.reward) + int(j.bonus)
@@ -70,9 +79,16 @@ func _finish_choice() -> void:
 func tick(focus: Vector3, delta: float) -> void:
 	_jobs.time_left -= delta
 	if _jobs.time_left <= 0.0:
-		_jobs.fail("The transfer window closed.")
+		if _jobs.stage == "start_bank":
+			_jobs.cancel_offer()
+		else:
+			_jobs.fail("The transfer window closed.")
 		return
 	var away := focus.distance_to(WorldLayout.v3(_jobs.active.start))
+	if _jobs.stage == "start_bank":
+		if away > 5.0:
+			_jobs.cancel_offer()
+		return
 	if _jobs.stage == "collect":
 		if away > 35.0:
 			_jobs.fail("You left the cash behind.")

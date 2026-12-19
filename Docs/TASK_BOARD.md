@@ -138,8 +138,9 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-MIS-05 / T-SAVE-02 | P0 | OpenCode Astra | Verify on-foot Route entry, Raid retry, checkpoint health across death and fresh process, Wings inputs | T-SYNC-02 | IN PROGRESS (Raid 65 → 65 HP, one HUD update; M01 47.5 HP in second process; Wings 12/12, full campaign open) |
 | T-PERF-04 | P0 | OpenCode Astra | Reduce NPC route allocations and pedestrian spawn hitches; retain navigation, density and streaming | T-PERF-03 | IN PROGRESS (ref36c → prof36d: route 239 → 46 µs/tick, peak spawn 732 → 18 ms plus 650 ms preload; no consistent FPS gain, see `Handoffs/astra/npc-perf.md`) |
 | T-PERF-05 | P0 | OpenCode Astra | Reach the PS5-PC proxy at good settings: 1080p/60 target, frame-time and hitch budget beside RTX 4090 | T-PERF-02 / T-PERF-03 | PLANNED (proxy hardware and exact measurements required) |
-| T-OW-13 | P0 | OpenCode Astra | Persist side activities, progress and rewards together in each campaign | T-SAVE-03 | IN PROGRESS |
-| T-OW-14 | P0 | OpenCode Astra | Optional bank branches, alarm, loot and police escape independent of M09 | T-OW-13 | PLANNED before final polish |
+| T-OW-13 | P0 | OpenCode Astra | Persist side activities, progress and rewards together in each campaign | T-SAVE-03 | IN PROGRESS (23/23, duplicate and failed write covered; `Handoffs/astra/activities.md`) |
+| T-UI-05 | P0 | OpenCode Astra | GPS for active missions, taxi and jobs; release route on return to the street | T-UI-04 | IN PROGRESS (32/32; shortcut caught, GPU review pending) |
+| T-OW-14 | P0 | OpenCode Astra | Optional bank branches, alarm, loot and police escape independent of M09 | T-OW-13 | IN PROGRESS (two forecourts, 30 checks, two negative controls, staged travel; interiors pending) |
 | T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Multi-mission dealer and garage stories; unlock gang operations, lab control and sales | T-OW-13 | PLANNED before final polish |
 | T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | PLANNED before final polish |
 | T-OW-17 | P0 | OpenCode Astra | Rare vehicles with distinct handling and persistent garage access | T-MIS-06 | PLANNED before final polish |

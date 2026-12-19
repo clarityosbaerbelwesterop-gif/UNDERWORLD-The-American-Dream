@@ -15,6 +15,12 @@ signal job_failed(job: Dictionary, reason: String)
 signal objective(text: String, target: Vector3)
 
 const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
+const NEIGHBORHOOD := "res://Data/World/neighborhood_jobs.json"
+const BANK_JOB := preload("res://Scripts/world/bank_job.gd")
+var _bank: BANK_JOB
+var _offers: Array = []
+var _story: StoryMissions
+var _wanted: WantedSystem
 var jobs: Array = []
 var active: Dictionary = {}
 var stage := ""
@@ -35,10 +41,56 @@ func _ready() -> void:
 	jobs = WorldLayout.data().get("side_jobs", []).duplicate(true)
 	if _world == null:
 		return
+	_story = _world.get_node_or_null("Story") as StoryMissions
+	_wanted = _world.get_node_or_null("Wanted") as WantedSystem
+	add_to_group(&"interaction_handlers")
 	await get_tree().process_frame
 	cooldown = _world.job_cooldowns
 	for j in jobs:
 		_make_marker(j)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NEIGHBORHOOD))
+	_offers = data.get(_world.city, [])
+	for offer in _offers:
+		offer.manual = true
+		jobs.append(offer)
+	if _story != null:
+		_story.story_mission_completed.connect(_refresh_offers)
+	_refresh_offers()
+
+func _available(j: Dictionary) -> bool:
+	if j.has("after") and not _world.story_done.has(j.after):
+		return false
+	if j.get("once", false) and _world.completed_jobs.has(j.id):
+		return false
+	for required in j.get("requires", []):
+		if not _world.completed_jobs.has(required):
+			return false
+	return not cooldown.has(j.id) and active.get("id") != j.id
+
+func _refresh_offers(_mission_id := "") -> void:
+	for offer in _offers:
+		var available := _available(offer)
+		if available and not markers.has(offer.id):
+			_make_marker(offer)
+		elif markers.has(offer.id):
+			markers[offer.id].visible = available
+
+func interact_hint() -> String:
+	return "%s / %s" % [UWSettings.label_of(UWSettings.current("interact", false)), UWSettings.label_of(UWSettings.current("interact", true))]
+
+func try_interact(by: Node3D) -> bool:
+	if by != _world.player or _world.player.vehicle != null or not _world.player.input_enabled or _world.player.is_dead():
+		return false
+	if _story != null and _story.is_active():
+		return false
+	if is_active():
+		return _bank != null and _bank.interact(by.global_position)
+	for j in _offers:
+		var marker := markers.get(j.id) as Node3D
+		if marker != null and marker.visible and marker.global_position.distance_to(by.global_position) <= 2.2:
+			start(j)
+			return is_active()
+	return false
 
 func _make_marker(j: Dictionary) -> void:
 	var m := Node3D.new()
@@ -62,6 +114,10 @@ func _make_marker(j: Dictionary) -> void:
 	m.add_child(mi)
 	var lbl := Label3D.new()
 	lbl.text = "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))]
+	if j.get("manual", false):
+		lbl.text += " [%s]" % interact_hint()
+		lbl.visibility_range_end = 32.0
+		mi.visibility_range_end = 65.0
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.position.y = 2.6
 	lbl.font_size = 48
@@ -79,12 +135,16 @@ func is_active() -> bool:
 func _physics_process(delta: float) -> void:
 	if _world == null or _world.player == null:
 		return
+	var refresh := false
 	for id in cooldown.keys():
 		cooldown[id] = float(cooldown[id]) - delta
 		if cooldown[id] <= 0.0:
 			cooldown.erase(id)
+			refresh = true
 			if markers.has(id):
 				(markers[id] as Node3D).visible = true
+	if refresh:
+		_refresh_offers()
 	var focus := _world.focus_position()
 	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
 	if _world.player.is_dead() or (respawn != null and respawn.busy):
@@ -96,6 +156,8 @@ func _physics_process(delta: float) -> void:
 		if story != null and story.is_active():
 			return
 		for j in jobs:
+			if j.get("manual", false):
+				continue
 			var m: Node3D = markers.get(j["id"])
 			if m == null or not m.visible:
 				continue
@@ -105,6 +167,8 @@ func _physics_process(delta: float) -> void:
 				break
 		return
 	match String(active["type"]):
+		"bank":
+			_bank.tick(focus, delta)
 		"courier":
 			_tick_courier(focus, delta)
 		"bounty":
@@ -115,15 +179,21 @@ func _physics_process(delta: float) -> void:
 			_tick_taxi(focus, delta)
 
 func start(j: Dictionary) -> void:
-	if sabotage() or is_active() or _settling or not markers.has(j.id) or cooldown.has(j.id):
+	if sabotage() or is_active() or _settling or not markers.has(j.id) or not _available(j):
 		return
-	var story := _world.get_node_or_null("Story") as StoryMissions
-	if story != null and story.is_active():
+	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
+	if (_story != null and _story.is_active()) or (respawn != null and respawn.busy) or _world.player.is_dead():
+		return
+	if j.get("manual", false) and (_world.player.vehicle != null or not _world.player.input_enabled \
+			or _world.player.global_position.distance_to(WorldLayout.v3(j.start)) > 2.2 or _wanted == null):
 		return
 	_run_number = int(_world.job_runs.get(j.id, 0)) + 1
 	active = j.duplicate()
 	(markers[j["id"]] as Node3D).visible = false
 	match String(j["type"]):
+		"bank":
+			_bank = BANK_JOB.new()
+			_bank.begin(self, _wanted)
 		"courier":
 			stage = "pickup"
 			time_left = float(j.get("time_limit", 90.0))
@@ -306,6 +376,10 @@ func complete() -> void:
 	job_completed.emit(j, reward)
 	_end(j, delay)
 
+func cancel_offer() -> void:
+	if not _settling and stage == "start_bank":
+		_end(active, 0.0)
+
 func fail(reason: String) -> void:
 	if not is_active() or _settling:
 		return
@@ -316,7 +390,11 @@ func fail(reason: String) -> void:
 	_end(j, 20.0)
 
 func _end(j: Dictionary, cd: float) -> void:
-	cooldown[j["id"]] = cd
+	if _bank != null:
+		_bank.end()
+		_bank = null
+	if cd > 0.0:
+		cooldown[j["id"]] = cd
 	active = {}
 	_settling = false
 	_run_number = 0
@@ -327,3 +405,4 @@ func _end(j: Dictionary, cd: float) -> void:
 		if is_instance_valid(n) and (n as Node) != _world.player.vehicle:
 			(n as Node).queue_free()
 	_spawned.clear()
+	_refresh_offers()

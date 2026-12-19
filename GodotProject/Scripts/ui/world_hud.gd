@@ -342,7 +342,7 @@ func _process(delta: float) -> void:
 		clock_label.text = tod.clock_text()
 	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
 	timer_label.text = ("%d:%02d" % [int(jobs.time_left) / 60, int(jobs.time_left) % 60]) \
-		if jobs != null and jobs.is_active() and String(jobs.active.get("type", "")) == "courier" else ""
+		if jobs != null and jobs.is_active() and jobs.active.type in ["courier", "bank"] else ""
 	if map.is_visible_in_tree():
 		map.queue_redraw()
 

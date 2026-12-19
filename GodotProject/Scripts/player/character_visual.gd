@@ -160,6 +160,7 @@ func set_model(scene: PackedScene) -> void:
 		# Foot-IK (T-ANIM-01 Teil 2): adjusts feet on uneven terrain.
 		foot_ik = FootIK.new()
 		foot_ik.name = "FootIK"
+		foot_ik.set_seated(is_seated())
 		sk.add_child(foot_ik)
 		# Hand-IK (T-ANIM-01 Teil 2): pistol support hand + steering wheel.
 		hand_ik = HandIK.new()
@@ -649,6 +650,8 @@ func set_seated(slot: String, seat: Node3D = null) -> bool:
 			return true
 		seated_slot = ""
 		_seat = null
+		if foot_ik != null:
+			foot_ik.set_seated(false)
 		top_level = _saved_top_level
 		transform = _saved_xform
 		if animation_player != null:
@@ -667,6 +670,8 @@ func set_seated(slot: String, seat: Node3D = null) -> bool:
 		_seat_scale = global_basis.get_scale()
 	seated_slot = slot
 	_seat = seat
+	if foot_ik != null:
+		foot_ik.set_seated(true)
 	if animation_tree != null:
 		animation_tree.active = false
 	if aim_modifier != null:

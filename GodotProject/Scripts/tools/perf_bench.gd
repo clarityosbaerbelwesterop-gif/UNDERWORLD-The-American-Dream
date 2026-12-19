@@ -209,7 +209,7 @@ func _run() -> void:
 		o.get("p99_ms", 0.0), o.get("frames", 0), out_path])
 	finished.emit(out_path, report)
 	if quit_when_done:
-		get_tree().quit(0)
+		await AudioDirector.quit_game(get_tree())
 
 ## Flies the route for WARMUP + segment_secs seconds; returns the measured frame times (ms).
 func _measure(seg_name: String) -> PackedFloat32Array:

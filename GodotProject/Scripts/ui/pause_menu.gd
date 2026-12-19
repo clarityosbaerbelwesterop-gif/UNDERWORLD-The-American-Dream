@@ -52,7 +52,7 @@ func _ready() -> void:
 	main_box.name = "Main"
 	main_box.add_theme_constant_override("separation", 10)
 	v.add_child(main_box)
-	for b in [["Resume", toggle], ["Save", _save], ["Settings", show_settings], ["Main Menu", _main_menu], ["Quit", func(): get_tree().quit()]]:
+	for b in [["Resume", toggle], ["Save", _save], ["Settings", show_settings], ["Main Menu", _main_menu], ["Quit", AudioDirector.quit_game.bind(get_tree())]]:
 		var btn := Button.new()
 		btn.name = String(b[0]).replace(" ", "")
 		btn.text = b[0]

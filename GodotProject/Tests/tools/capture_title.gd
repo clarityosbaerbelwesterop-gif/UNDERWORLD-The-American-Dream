@@ -36,4 +36,4 @@ func _run() -> void:
 		print("[TITLE] ", file, " ", image.get_size())
 		if page == "title":
 			preload("res://Tests/tools/title_input.gd").press(root, KEY_ENTER)
-	quit(0)
+	await AudioDirector.quit_game(self)

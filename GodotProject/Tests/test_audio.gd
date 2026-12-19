@@ -10,6 +10,7 @@ extends SceneTree
 ##     vehicle gets the 3 engine layers with a correct RPM crossfade, crash/door play, mission
 ##     signals play UI + stingers, combat switches the score, the voice pool steals
 ## Negative control: UW_AUDIO_SABOTAGE=1 resolves every event to UI_Click -> the event checks fail.
+## UW_AUDIO_SABOTAGE=shutdown leaves the menu score and external emitters attached.
 
 var failures: PackedStringArray = []
 var d: AudioDirector
@@ -47,12 +48,28 @@ func _run() -> void:
 	await _vehicle()
 	await _mission_and_music()
 	_pool()
+	await _shutdown()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
 	else:
 		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
 		quit(1)
+
+func _shutdown() -> void:
+	var car := Node3D.new()
+	root.add_child(car)
+	var loop := d.attach("SFX_VEH_Road_Roll", car)
+	d.set_music("menu")
+	var theme := d._music[d._music_active]
+	check(theme.stream != null and loop != null and loop.stream != null, "menu theme and external loop are loaded before exit")
+	paused = true
+	await d.stop_for_exit()
+	check(not d.output and not d.enabled and not d.is_physics_processing(), "shutdown blocks playback and mixing while paused")
+	check(theme.stream == null and d._streams.is_empty(), "shutdown releases music and cached streams")
+	check(loop != null and loop.stream == null, "shutdown releases emitters attached outside the director")
+	paused = false
+	car.free()
 
 # --- data --------------------------------------------------------------------------
 

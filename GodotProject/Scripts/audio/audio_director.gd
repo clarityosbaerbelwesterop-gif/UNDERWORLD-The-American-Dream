@@ -66,6 +66,7 @@ var _amb_os_left := 0.0
 var _chars: Array[Dictionary] = []
 var _vehicles: Array[Dictionary] = []
 var _reload_gen: Dictionary = {}
+var _closing := false
 
 # --- lifecycle -----------------------------------------------------------------
 
@@ -82,11 +83,50 @@ func _exit_tree() -> void:
 		if c is AudioStreamPlayer or c is AudioStreamPlayer3D:
 			c.call(&"stop")
 
+## The mixer holds playback references past stop(). It must consume the stop
+## command before the scene tree is torn down, including from a paused menu.
+static func quit_game(tree: SceneTree, code := 0) -> void:
+	if instance != null:
+		if instance._closing:
+			return
+		await instance.stop_for_exit()
+	tree.quit(code)
+
+func stop_for_exit() -> void:
+	_closing = true
+	var was_playing := output
+	output = false
+	enabled = false
+	set_process(false)
+	set_physics_process(false)
+	if OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "shutdown":
+		return
+	var tree := get_tree()
+	# Includes positional loops attached to vehicles and effects outside the pools.
+	for type in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in tree.root.find_children("*", type, true, false):
+			player.stop()
+			player.stream = null
+	_streams.clear()
+	if not was_playing:
+		return
+	var start := Time.get_ticks_usec()
+	while Time.get_ticks_usec() - start < 350000:
+		await tree.process_frame
+		var elapsed := (Time.get_ticks_usec() - start) * 0.000001
+		if AudioServer.get_time_since_last_mix() < elapsed:
+			# Give the main thread one update to release the retired playback.
+			await tree.process_frame
+			break
+
 func _ready() -> void:
 	if instance != self:
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	output = DisplayServer.get_name() != "headless" and OS.get_environment("UW_AUDIO_OUTPUT") != "0"
+	if output:
+		get_tree().auto_accept_quit = false
+		get_tree().root.close_requested.connect(quit_game.bind(get_tree()))
 	_mix_detached = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "detached"
 	_sabotage = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "1"
 	if Weapon.replay_seed() != 0:

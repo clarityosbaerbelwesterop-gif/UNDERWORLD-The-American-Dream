@@ -58,7 +58,7 @@ func _ready() -> void:
 	_story_btn = _item(items_box, "Story", "Story", show_slots)
 	_item(items_box, "DeadDrop", "Dead Drop  ·  Single mission", _standalone)
 	_settings_btn = _item(items_box, "Settings", "Settings", show_settings)
-	_item(items_box, "Quit", "Quit", func(): get_tree().quit())
+	_item(items_box, "Quit", "Quit", AudioDirector.quit_game.bind(get_tree()))
 	slots_box = VBoxContainer.new()
 	slots_box.name = "Slots"
 	slots_box.hide()

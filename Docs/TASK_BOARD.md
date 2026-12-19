@@ -130,6 +130,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 |---|---|---|---|---|---|
 | T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS |
 | T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
+| T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws with conservative building occlusion and compare identical routes and camera views | T-PERF-01 | IN PROGRESS (2abe46a6: 8.4 FPS on RTX 4090 / Xvfb, 2,077 day and 2,825 night draws) |
 
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)

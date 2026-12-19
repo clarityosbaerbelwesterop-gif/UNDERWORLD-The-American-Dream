@@ -1,15 +1,16 @@
 # UNDERWORLD – Gesamtplan
 
-Arbeitsstand 18.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Alle Zeilen bleiben offen, bis die Nachweise am integrierten Stand vorliegen. Der frühere M01-Meilenstein deckt nur Station 3 ab.
+Arbeitsstand 19.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Der frühere M01-Meilenstein deckt nur Station 3 ab.
 
 ## 1. Integration und Fehler mit hoher Priorität
 
 - [x] T-SYNC-01 · Ausgang `55b5aaad`, Team `052a16f1` über `fbe3657c` übernommen. Beide Reverts bleiben bestehen. L9 `fa5c4a83`, L11 `8b7b6593`, L12 `412e8167`, L13 `969d2c65` beim ersten Abruf. L10 ohne eigenen Vorsprung. Keine Lane direkt übernehmen.
-- [ ] C13 · Beide frischen Basisprüfungen auswerten und roten Schritt isolieren. Toolchain, Cache, kalter Import, Waffenausfuhr, Versionskontrolle der Generatorausgaben, LFS und Speicherbedarf einzeln nachweisen.
-- [ ] T-SYNC-02 · `dot-brooklyn-save-review` bei `04780bb6` enthält `519ef940` und `62c9d35b`. Als einen Kandidaten prüfen. Enthalten sind Arsenal, Funde, Effekte, Fahrzeugkorrekturen, HUD, Karte, Straßenleben, Look, Bench, QA, Export, Kampagnen-Checkpoints, Flug, Brooklyn, Bank- und Finalekamera. Übernahme nur auf eigenem Themenzweig bis zur Prüfung. Insbesondere neu erzeugte UIDs, NumPy-Auswahl, alle bisherigen Tests und Szenenwechsel kontrollieren.
-- [ ] C12 · `b2d479ae` gesondert auf eigenem Zweig prüfen. LA-Zellen mit Layout abgleichen, Kollision beidseitig und je Kit-Teil, Decals, Fenster, Straßen, Materialien und Export gegen Team prüfen. L9 arbeitet noch daran. Überschneidung auch an Fence_Chainlink und NewspaperBox. Keine Lane-Dateien direkt ändern. `34b24e2c` eigene Platanenmaterialien separat prüfen. Alte Prop-Bakes `3b44833d` und `0aafb2d5` nur nach Herkunfts-, Textur- und Qualitätsprüfung.
+- [x] C13 · Ausgangsläufe scheiterten beim Gesamtexport. Kaltimport und Decal-Neubau korrigiert. Frischer Worktree `2abe46a6`: `RUN_ALL: PASS`, 2.718 Gameplay-Prüfungen, sauberer Baum. Für jeden Folge-Stand neu prüfen.
+- [x] T-SYNC-02 · `dot-brooklyn-save-review` mit `04780bb6` über `dca3ef5f` integriert. Kampagnen- und Brooklyn-Arbeit enthalten. Der reguläre Durchlauf mit Schaden bleibt in Abschnitt 2 offen.
+- [ ] C12 · `748f1b5d` integriert, 562 Gebäude, 16 Zellen und 299.600 Strahlenpaare in LA geprüft, keine durchlässigen oder unsichtbaren Hindernisse. Optische Abnahme, Platanenmaterialien und alte Prop-Bakes gesondert prüfen.
+- [ ] T-PERF-02 · RTX 4090 / Forward+ / Vulkan: Linux-Build `2abe46a6` in 1080p bei 8,4 FPS. Bildausgabe, CPU und GPU-Zeit trennen. Verdeckte Geometrie in beiden Städten reduzieren, Auftauchen/Verschwinden durch identische Kameras prüfen. Weitere Fahr-, Kampf- und Verfolgungsstrecken offen.
 - [ ] C13 · `a66537aa` Bildbelege und `04c7a5f6` Exportdiagnose mit aktuellem CI-Job vergleichen. `87630c5c` steckt in C12. `92eaa0a5` und `6745662e` wegen geschütztem run_all.sh zurückstellen. Exporttests außerhalb des geschützten Skripts nutzen.
-- [ ] T-SAVE-03 · C10/C9 · Mehrere getrennte Kampagnen, Einzelmission isolieren, alter Speicherstand bleibt lesbar, sicheres Fortsetzen in beiden Städten. Erstes Laden nach Wings und nach Prozessende prüfen. Keine Löschung durch Stadtauswahl. Danach vollständige Welt- und Missionszustände, Ausfall beim Schreiben und Rückkehr aus Checkpoints.
+- [ ] T-SAVE-03 · C10/C9 · `7065efea`: drei Profile, Story und Erkundung gemeinsam, Dead Drop mit isoliertem Autosave. Kein getrennter Freispielmodus. Erstes Laden nach Wings und nach Prozessende, vollständige Welt- und Missionszustände, Ausfall beim Schreiben und Rückkehr aus Checkpoints weiter prüfen.
 
 ## 2. P8 · Story und Spielverlauf (C7, C8)
 

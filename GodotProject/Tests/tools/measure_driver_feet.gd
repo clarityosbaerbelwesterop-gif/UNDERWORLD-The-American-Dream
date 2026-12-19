@@ -1,0 +1,199 @@
+extends SceneTree
+## Run headless with --fixed-fps 60. Add -- --require-fit for a regression check.
+## Compare with UW_FOOT_IK_SABOTAGE=1 (existing debug switch, separate process).
+## All lengths in metres. Vehicle axes: +X driver side, +Y up, +Z forward.
+
+const LEVEL := "res://Scenes/Levels/LA_CallowayAve.tscn"
+const RANGE := "res://Scenes/Test/PT_VehicleTestRange.tscn"
+const SEDAN := "VH_Sedan_01"
+const SIDES := ["Left", "Right"]
+var _ticks := 0
+var _through_floor := 0
+var _through_road := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _process(_delta: float) -> bool:
+	_ticks += 1
+	if _ticks > 3600:
+		push_error("Driver feet: no complete measurement within 3600 frames")
+		quit(2)
+	return false
+
+
+func _run() -> void:
+	var ids: Array = [SEDAN, "VH_Police_01"]
+	for id in TrafficSystem.BODIES:
+		if id not in ids:
+			ids.append(id)
+	print("[FEET] UW_FOOT_IK_SABOTAGE=", OS.get_environment("UW_FOOT_IK_SABOTAGE"))
+	for id in ids:
+		var scene := (load(LEVEL if id == SEDAN else RANGE) as PackedScene).instantiate()
+		var car := scene.get_node(SEDAN) as Vehicle
+		if id != SEDAN:
+			var factory := WorldStreamer.new()
+			var other := factory.make_car(id, car.transform)
+			factory.free()
+			car.free()
+			car = other
+			if car != null:
+				scene.add_child(car)
+		root.add_child(scene)
+		var ok := car != null and await _measure(scene, car, id)
+		scene.queue_free()
+		await process_frame
+		await process_frame
+		if not ok:
+			push_error("Driver feet: incomplete data for " + str(id))
+			quit(2)
+			return
+	print("[FEET] measured=", ids.size(), " through_floor=", _through_floor, " through_road=", _through_road)
+	var violated := _through_floor > 0 or _through_road > 0
+	quit(1 if violated and "--require-fit" in OS.get_cmdline_user_args() else 0)
+
+
+# interior.py builds a 6 cm slab across the cabin. Identify both broad horizontal
+# faces on the imported Interior mesh; seats extend below it, so AABB.min is wrong.
+func _floor_pan(car: Vehicle) -> AABB:
+	var interior := car.model.find_child("Interior", true, false) as MeshInstance3D
+	if interior == null or interior.mesh == null:
+		return AABB()
+	var xf := car.global_transform.affine_inverse() * interior.global_transform
+	var faces := interior.mesh.get_faces()
+	var pan := AABB()
+	for i in range(0, faces.size(), 3):
+		var a := xf * faces[i]
+		var b := xf * faces[i + 1]
+		var c := xf * faces[i + 2]
+		var bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
+		if bounds.size.y < 0.001 and bounds.size.x > 1.0 and bounds.size.z > 0.8:
+			pan = bounds if pan.size.x == 0.0 else pan.merge(bounds)
+	return pan
+
+
+func _measure(scene: Node, car: Vehicle, id: String) -> bool:
+	var player := scene.get_node("Player") as PlayerController
+	for i in 18:
+		await physics_frame
+	if id == SEDAN:
+		(scene.get_node("MissionManager") as MissionManager).start()
+	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
+	for i in 6:
+		await physics_frame
+	if not car.enter(player):
+		return false
+	for i in ceili((car.enter_duration() + 1.0) * Engine.physics_ticks_per_second):
+		await physics_frame
+		if car.state == Vehicle.State.DRIVING:
+			break
+	car.control_override = true
+	var vis := player.visual
+	var sk := vis.find_skeleton()
+	if sk == null or vis.foot_ik == null:
+		return false
+	# Armature also has a Node3D of this name holding the unskinned LODs.
+	var boots := sk.get_node_or_null("SK_Jason_Boots") as MeshInstance3D
+	var seat := car.get_socket(&"SOCKET_Seat_Driver")
+	var pan := _floor_pan(car)
+	print("[FEET] ", id, " seat=", car.to_local(seat.global_position), " pan=", pan,
+		" clip=", vis.animation_player.current_animation)
+	if vis.seated_slot != "sit_driver" or boots == null or boots.skin == null \
+			or not boots.is_visible_in_tree() or absf(pan.size.y - 0.06) > 0.002:
+		print("[FEET] missing sit pose, boot skin or slab: ", vis.seated_slot, " ", sk, " ", boots)
+		return false
+	# Sample at the end of the modifier stack, before Godot restores the clip pose.
+	for sample in 3:
+		for i in 30:
+			await physics_frame
+		await sk.skeleton_updated
+		if not _sample(car, vis, sk, boots, pan, sample):
+			return false
+	return true
+
+
+func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInstance3D,
+		pan: AABB, sample: int) -> bool:
+	# Reconstruct the deformed LOD0 vertices on CPU, including toe and shin weights.
+	# The headless renderer has no GPU skin buffer. Joint indices address Skin binds.
+	var skin := boots.skin
+	var matrices: Array[Transform3D] = []
+	var side_of: Array[int] = []
+	var to_car := car.global_transform.affine_inverse() * sk.global_transform
+	for bind in skin.get_bind_count():
+		var joint := skin.get_bind_bone(bind)
+		if not skin.get_bind_name(bind).is_empty():
+			joint = sk.find_bone(skin.get_bind_name(bind))
+		if joint < 0:
+			print("[FEET] unresolved joint ", bind, " ", skin.get_bind_name(bind))
+			return false
+		matrices.append(to_car * sk.get_bone_global_pose(joint) * skin.get_bind_pose(bind))
+		var bone := sk.get_bone_name(joint)
+		side_of.append(0 if bone.begins_with("Left") else (1 if bone.begins_with("Right") else -1))
+	var low: Array[Vector3] = [Vector3.INF, Vector3.INF]
+	var count := [0, 0]
+	var outside := [0, 0]
+	for surface in boots.mesh.get_surface_count():
+		var data := boots.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var joints: PackedInt32Array = data[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = data[Mesh.ARRAY_WEIGHTS]
+		var stride := joints.size() / vertices.size()
+		for i in vertices.size():
+			var v := Vector3.ZERO
+			# A few vertices are weighted to both legs. Keep every influence
+			# for skinning and use the summed weights only to label the boot.
+			var left_weight := 0.0
+			var total := 0.0
+			for k in range(i * stride, (i + 1) * stride):
+				if weights[k] <= 0.0:
+					continue
+				var j := joints[k]
+				if side_of[j] < 0:
+					print("[FEET] unclassified joint ", j)
+					return false
+				if side_of[j] == 0:
+					left_weight += weights[k]
+				v += (matrices[j] * vertices[i]) * weights[k]
+				total += weights[k]
+			if absf(total - 1.0) > 0.001:
+				print("[FEET] invalid skin weight sum ", total)
+				return false
+			var side := 0 if left_weight >= 0.5 * total else 1
+			count[side] += 1
+			if v.y < low[side].y:
+				low[side] = v
+			if v.x < pan.position.x or v.x > pan.end.x or v.z < pan.position.z or v.z > pan.end.z:
+				outside[side] += 1
+	var applied := vis.foot_ik.get_applied_foot_positions()
+	var ik_active := vis.foot_ik.active and bool(applied.valid)
+	for side in 2:
+		if count[side] == 0:
+			return false
+		if not pan.has_point(Vector3(low[side].x, pan.get_center().y, low[side].z)):
+			print("[FEET] lowest point outside the floor pan: ", low[side])
+			return false
+		var foot := sk.find_bone(SIDES[side] + "Foot")
+		var ankle := (to_car * sk.get_bone_global_pose(foot)).origin
+		var knee := (to_car * sk.get_bone_global_pose(sk.find_bone(SIDES[side] + "LowerLeg"))).origin
+		if ik_active and car.to_global(ankle).distance_to(applied[SIDES[side].to_lower()]) > 0.001:
+			push_error("Skeleton sample disagrees with applied FootIK")
+			return false
+		var world := car.to_global(low[side])
+		var ray := PhysicsRayQueryParameters3D.create(world + Vector3.UP, world + Vector3.DOWN, 1)
+		var hit := car.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty():
+			print("[FEET] no world hit at ", world)
+			return false
+		var road := world.y - (hit.position as Vector3).y
+		var gap := low[side].y - pan.end.y
+		if gap < -0.005:
+			_through_floor += 1
+		if road < 0.0:
+			_through_road += 1
+		print("[FEET] %s %d %s ik=%s ankle=%s sole=%s shin=%.4f floor_gap=%.4f road_gap=%.4f outside=%d/%d" % [
+			car.data.id, sample, SIDES[side], ik_active, ankle, low[side], knee.distance_to(ankle),
+			gap, road, outside[side], count[side]])
+	return true

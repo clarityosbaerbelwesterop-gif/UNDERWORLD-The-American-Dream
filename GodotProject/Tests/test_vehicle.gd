@@ -5,6 +5,7 @@
 # Negative controls run in the suite (sabotaged copies must be detected); set
 # UW_VEHICLE_SABOTAGE=1 (drive: engine x0.3, no steering, no brakes) or =2 (+ exit socket
 # moved into the car) to sabotage the real car -> the suite must FAIL (exit 1).
+# UW_PARK_SABOTAGE=wake keeps a sleeping car on the idle path after new input.
 extends SceneTree
 
 const RANGE := "res://Scenes/Test/PT_VehicleTestRange.tscn"
@@ -88,6 +89,7 @@ func _run_all() -> void:
 	await test_asset_contract()
 	await test_cr1_cr2_sockets()
 	await test_parked_on_floor()
+	await test_parked_wake()
 	await test_door_hinges()
 	await test_enter_too_far()
 	await test_enter()
@@ -237,6 +239,28 @@ func test_parked_on_floor() -> void:
 	check(all_contact, "all 4 wheels touch the ground")
 	check(worst < 0.01, "drawn wheels sit at the asset wheel positions when parked (worst %.4f m)" % worst)
 	check(car.linear_velocity.length() < 0.05, "parked car does not creep (%.3f m/s)" % car.linear_velocity.length())
+
+func test_parked_wake() -> void:
+	var parked := (load(SEDAN) as PackedScene).instantiate() as Vehicle
+	parked.position = car.position + Vector3.RIGHT * 5.0
+	range_scene.add_child(parked)
+	for i in 240:
+		await physics_frame
+		if parked._parked_idle:
+			break
+	check(parked._parked_idle and parked.sleeping and not parked.freeze, "settled sedan idles with a live physics body")
+	parked.open_door(&"Door_FL")
+	await seconds(parked.data.door_swing_time + 0.1)
+	check(parked.get_door_open(&"Door_FL") == 1.0, "opening a parked door finishes while idle")
+	parked.close_door(&"Door_FL")
+	await seconds(parked.data.door_swing_time + 0.1)
+	check(parked.get_door_open(&"Door_FL") == 0.0 and not parked._doors_moving, "parked door closes and stops updating")
+	parked.set_controls(1.0, 0.0, 0.25)
+	await frames(3)
+	check(not parked._parked_idle and parked.throttle == 1.0 and parked.steer_angle_deg > 0.0,
+		"external control resumes drive and steering immediately after sleep")
+	parked.queue_free()
+	await frames(2)
 
 # --- 3. doors --------------------------------------------------------------------
 

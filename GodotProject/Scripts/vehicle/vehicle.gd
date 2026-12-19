@@ -88,6 +88,9 @@ var _door_target: Dictionary = {}   # name -> 0..1
 var _door_closed: Dictionary = {}   # name -> closed Transform3D
 var _door_sign: Dictionary = {}     # name -> +1/-1 (outward swing)
 var _prev_velocity := Vector3.ZERO
+var _parked_idle := false
+var _doors_moving := false
+var _stuck_parked := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "wake"
 var _cam_pos := Vector3.ZERO
 var _engine_audio: AudioStreamPlayer3D
 
@@ -258,6 +261,8 @@ func get_socket(socket_name: StringName) -> Node3D:
 func set_controls(p_throttle: float, p_brake: float, p_steer: float, p_handbrake := 0.0) -> void:
 	control_override = true
 	_ext = Vector4(clampf(p_throttle, 0, 1), clampf(p_brake, 0, 1), clampf(p_steer, -1, 1), clampf(p_handbrake, 0, 1))
+	if _parked_idle and sleeping and (_ext.x > 0.0 or _ext.y > 0.0):
+		sleeping = false
 
 func is_wrecked() -> bool:
 	return health <= data.max_health * data.wreck_health_fraction
@@ -276,6 +281,15 @@ func _read_controls() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	# Finish one full update on entering sleep. Jolt still owns the live body:
+	# a contact, driver or external control resumes the usual path immediately.
+	var parked := sleeping and state == State.IDLE and driver == null and passenger == null \
+		and not control_override and steer_angle_deg == 0.0
+	if _parked_idle and (parked or _stuck_parked):
+		if _doors_moving:
+			_update_doors(delta)
+		return
+	_parked_idle = parked
 	forward_speed = linear_velocity.dot(global_basis.z)
 	_read_controls()
 	_update_state()
@@ -435,11 +449,13 @@ func _update_audio() -> void:
 func open_door(door: StringName) -> void:
 	if doors.has(door) and _door_target[door] != 1.0:
 		_door_target[door] = 1.0
+		_doors_moving = true
 		door_changed.emit(door, true)
 
 func close_door(door: StringName) -> void:
 	if doors.has(door) and _door_target[door] != 0.0:
 		_door_target[door] = 0.0
+		_doors_moving = true
 		door_changed.emit(door, false)
 
 ## 0 = closed .. 1 = fully open.
@@ -447,6 +463,7 @@ func get_door_open(door: StringName) -> float:
 	return float(_door_open.get(door, 0.0))
 
 func _update_doors(delta: float) -> void:
+	_doors_moving = false
 	var rate := 1.0 / maxf(data.door_swing_time, 0.01)
 	for dn in doors:
 		var cur: float = _door_open[dn]
@@ -454,6 +471,8 @@ func _update_doors(delta: float) -> void:
 		if cur == tgt:
 			continue
 		cur = move_toward(cur, tgt, rate * delta)
+		if cur != tgt:
+			_doors_moving = true
 		_door_open[dn] = cur
 		var closed: Transform3D = _door_closed[dn]
 		var yaw: float = _door_sign[dn] * deg_to_rad(data.door_open_deg) * cur

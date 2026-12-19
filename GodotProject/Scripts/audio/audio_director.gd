@@ -46,6 +46,7 @@ var ambience_key := ""
 
 var _sabotage := false
 var _mix_detached := false
+var _stuck_silent := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "silent"
 var _streams: Dictionary = {}
 var _warned: Dictionary = {}
 var _last_variant: Dictionary = {}
@@ -626,7 +627,7 @@ func engine_set_for(v: Vehicle) -> String:
 
 func _hook_vehicle(v: Vehicle) -> void:
 	var kind := engine_set_for(v)
-	var rec := {"node": v, "kind": kind, "on": 0.0, "layers": {}, "rpm": {}}
+	var rec := {"node": v, "kind": kind, "on": 0.0, "quiet": false, "layers": {}, "rpm": {}}
 	var rpms: Dictionary = ((bindings.get("vehicles", {}) as Dictionary).get("layer_rpm", {}) as Dictionary).get(kind, {})
 	for layer in ["Idle", "Low", "High"]:
 		var p := attach("SFX_VEH_%s_Engine_%s" % [kind, layer], v, -80.0, false)
@@ -691,6 +692,11 @@ func _update_vehicles(delta: float) -> void:
 		# mixing until they rejoin the tree or are removed on the next pass.
 		if not _mix_detached and not veh.is_inside_tree():
 			continue
+		# Skip the RPM crossfade and five emitter updates only after the final
+		# silent mix. Keep rolling cars, engine fade-out and sirens independent.
+		var parked := veh.sleeping and veh.driver == null and not veh.control_override
+		if rec["quiet"] and (parked or _stuck_silent):
+			continue
 		var target := 1.0 if engine_running(veh) else 0.0
 		rec["on"] = move_toward(float(rec["on"]), target, delta * 1.5)
 		var on := float(rec["on"])
@@ -714,6 +720,7 @@ func _update_vehicles(delta: float) -> void:
 				skid = maxf(skid, clampf(speed / 12.0, 0.0, 1.0))
 		_drive_loop(rec.get("skid"), skid, 0.9 + 0.2 * clampf(speed / 30.0, 0.0, 1.0))
 		_drive_loop(rec.get("roll"), clampf(speed / 25.0, 0.0, 1.0), 0.7 + 0.6 * clampf(speed / 35.0, 0.0, 1.0))
+		rec["quiet"] = parked and on == 0.0 and speed == 0.0
 
 func _drive_loop(p, gain: float, pitch: float) -> void:
 	if p == null or not is_instance_valid(p):

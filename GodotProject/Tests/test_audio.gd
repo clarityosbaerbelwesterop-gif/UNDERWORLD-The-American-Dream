@@ -11,6 +11,7 @@ extends SceneTree
 ##     signals play UI + stingers, combat switches the score, the voice pool steals
 ## Negative control: UW_AUDIO_SABOTAGE=1 resolves every event to UI_Click -> the event checks fail.
 ## UW_AUDIO_SABOTAGE=shutdown leaves the menu score and external emitters attached.
+## UW_PARK_SABOTAGE=silent keeps a parked car muted after its engine restarts.
 
 var failures: PackedStringArray = []
 var d: AudioDirector
@@ -267,6 +268,20 @@ func _vehicle() -> void:
 	d.set_siren(car, true)
 	await frames(1)
 	check(car.get_node_or_null("UW_Siren") is AudioStreamPlayer3D, "set_siren() attaches the wail loop")
+	if not rec.is_empty():
+		car.control_override = false
+		car.linear_velocity = Vector3.ZERO
+		car.sleeping = true
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["on"] > 0.0, "engine fades before the parked mixer goes idle")
+		d._update_vehicles(1.0)
+		check(rec["quiet"] and rec["on"] == 0.0 and rec["roll"].volume_db <= -79.0,
+			"parked mixer retires only after road and engine loops fall silent")
+		car.set_controls(1.0, 0.0, 0.0)
+		car.engine_pitch = car.data.pitch_idle
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["on"] > 0.0 and rec["layers"]["Idle"].volume_db > -60.0,
+			"engine mix resumes on the first controlled step")
 	# SceneTree removes the old scene one frame before its nodes are freed.
 	# A detached but live car must not be mixed or queried for its global transform.
 	root.remove_child(car)

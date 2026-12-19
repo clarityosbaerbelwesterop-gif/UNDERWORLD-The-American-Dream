@@ -137,12 +137,15 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-ANIM-01 / T-VEH-06 | P0 | OpenCode Astra | Verify steering and seated bodies against the visible vehicle | REQ_L11_STEERING_HANDS | IN PROGRESS (`531ec5b4` 240 poses; `85cfdd65` gun stowed; seated35: no boot below door, 0/72 road penetrations; interior floor, bulkhead, fingers and pedals open) |
 | T-MIS-05 / T-SAVE-02 | P0 | OpenCode Astra | Verify on-foot Route entry, Raid retry, checkpoint health across death and fresh process, Wings inputs | T-SYNC-02 | IN PROGRESS (Raid 65 → 65 HP, one HUD update; M01 47.5 HP in second process; Wings 12/12, full campaign open) |
 | T-PERF-04 | P0 | OpenCode Astra | Reduce NPC route allocations and pedestrian spawn hitches; retain navigation, density and streaming | T-PERF-03 | IN PROGRESS (ref36c → prof36d: route 239 → 46 µs/tick, peak spawn 732 → 18 ms plus 650 ms preload; no consistent FPS gain, see `Handoffs/astra/npc-perf.md`) |
+| T-PERF-05 | P0 | OpenCode Astra | Reach the PS5-PC proxy at good settings: 1080p/60 target, frame-time and hitch budget beside RTX 4090 | T-PERF-02 / T-PERF-03 | PLANNED (proxy hardware and exact measurements required) |
 | T-OW-13 | P0 | OpenCode Astra | Persist side activities, progress and rewards together in each campaign | T-SAVE-03 | IN PROGRESS |
 | T-OW-14 | P0 | OpenCode Astra | Optional bank branches, alarm, loot and police escape independent of M09 | T-OW-13 | PLANNED before final polish |
 | T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Multi-mission dealer and garage stories; unlock gang operations, lab control and sales | T-OW-13 | PLANNED before final polish |
 | T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | PLANNED before final polish |
 | T-OW-17 | P0 | OpenCode Astra | Rare vehicles with distinct handling and persistent garage access | T-MIS-06 | PLANNED before final polish |
 | T-BUILD-04 | P0 | OpenCode Astra | Validate private browser streaming and deliver a playable RTX 4090 link to Bärbel | T-BUILD-03 | PLANNED for polished export; GPU availability required |
+| T-NY-02 | P0 | OpenCode Astra | Preserve Brooklyn layout and clear the direct M06 route through the landlord scene to the taxi garage | T-MIS-05 | IN PROGRESS (140 checks, three negative controls; `Handoffs/astra/ny-m06.md`) |
+| T-REL-01 | P0 | OpenCode Astra | Finish → polish → two-profile performance gate → no-ff merge → playable copies → Bärbel playtest → feedback merge | T-OW-14 / T-OW-15 / T-OW-16 / T-OW-17 / T-PERF-05 | PLANNED; trailer and store work blocked until explicit owner release |
 
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)

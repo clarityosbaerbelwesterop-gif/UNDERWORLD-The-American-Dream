@@ -129,6 +129,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | ID | Pri | Agent | Title | Depends on | Status |
 |---|---|---|---|---|---|
 | T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS |
+| T-OW-09 / T-SYNC-02 | P0 | OpenCode Astra | Align slow motion and fades; verify hospital bills from the driver seat and on foot, then bail | T-OW-09 | IN PROGRESS (18/18 twice, 4.05 s, fees 100/100/250, both negative controls detected; fresh gate pending) |
 | T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
 | T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws, sleeping vehicle and mixer costs | T-PERF-01 | IN PROGRESS (RTX 4090 / Xvfb, 2abe46a6: 8.4 FPS; cc83c928: 8.1 default, 12.0 with 8 workers. No sign-off.) |
 | T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic after a change of street without extra cars, pop-in or churn | T-OW-11 | READY FOR REVIEW (`e1a47e17` Flatbush 4.5–7.2 cars across eight runs; fresh `531ec5b4` 2841 checks PASS) |

@@ -3,6 +3,7 @@ extends SceneTree
 ## officer at 1-2 stars -> police station; bill / bail, wanted cleared, a side job fails; a story
 ## mission keeps its own checkpoint retry (the respawn system stays out of it).
 ## Negative control (manual): UW_RESPAWN_SABOTAGE=1 -> Jason stays dead -> FAIL.
+## UW_RESPAWN_SABOTAGE=scaled stretches the title by the slow-motion factor.
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -16,8 +17,8 @@ func seconds(s: float) -> void:
 		await physics_frame
 
 func _wait_until(cond: Callable, max_s: float) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+	# The suite runs at fixed 60 Hz. Use the same unscaled clock as the title and fade.
+	for i in int(max_s * HZ):
 		if cond.call():
 			return true
 		await physics_frame
@@ -43,13 +44,19 @@ func _run() -> void:
 	var wanted := w.get_node("Wanted") as WantedSystem
 	var hp := w.player.get_node("Health") as DamageReceiver
 	check(rs != null, "the world has a respawn system")
+	var fees: Array[int] = []
+	rs.respawned.connect(func(_kind: String, _at: Vector3, fee: int): fees.append(fee))
 	w.cash = 1000
 	# --- WASTED on foot --------------------------------------------------------------------------
 	wanted.set_level(1, "test")
 	_kill(w)
 	var titled := await _wait_until(func(): return hud.title_text() == "WASTED", 2.0)
 	check(titled and Engine.time_scale < 0.5, "Jason dies: WASTED, slow motion (time scale %.2f)" % Engine.time_scale)
+	var start := Engine.get_physics_frames()
 	var back := await _wait_until(func(): return rs != null and not rs.busy and rs.last_kind == "wasted", 10.0)
+	var duration := (Engine.get_physics_frames() - start) / HZ
+	check(back and absf(duration - rs.slowmo_seconds - rs.fade_seconds) < 0.15,
+		"unscaled title and fade through hospital exit (%.2f s)" % duration)
 	await seconds(0.3)
 	var d := w.player.global_position.distance_to(RespawnSystem.hospital_pos())
 	check(back and not w.player.is_dead() and hp.health >= hp.max_health and w.player.input_enabled,
@@ -67,12 +74,13 @@ func _run() -> void:
 	w.player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
 	await seconds(0.5)
 	check(car.enter(w.player), "Jason gets into a car")
-	await _wait_until(func(): return w.player.vehicle == car, 4.0)
+	var driving := await _wait_until(func(): return w.player.vehicle == car and car.state == Vehicle.State.DRIVING, car.enter_duration() + 0.5)
+	check(driving and w.player.visual.is_seated(), "the entry clip finished and Jason is seated before the fatal hit")
 	wanted.set_level(2, "test")
 	_kill(w)
 	var out_ok := func() -> bool: return not rs.busy and rs.last_kind == "wasted" and w.player.vehicle == null and not w.player.is_dead()
 	back = await _wait_until(out_ok, 12.0)
-	check(back and w.player.global_position.distance_to(RespawnSystem.hospital_pos()) < 3.0 and w.cash == 800,
+	check(back and w.player.global_position.distance_to(RespawnSystem.hospital_pos()) < 3.0 and w.cash == 800 and fees == [100, 100],
 		"killed at the wheel: out of the car, back at the hospital (cash %d)" % w.cash)
 	# --- BUSTED: an officer walks up to Jason (1 star, on foot, hands empty) ------------------------
 	await seconds(1.0)
@@ -92,7 +100,7 @@ func _run() -> void:
 	check(hp.health >= hp0, "no shots at a man walking up to an arrest (hp %.0f -> %.0f)" % [hp0, hp.health])
 	back = await _wait_until(func(): return not rs.busy and rs.last_kind == "busted", 10.0)
 	await seconds(0.3)
-	check(back and w.player.global_position.distance_to(RespawnSystem.police_pos()) < 3.0 and w.cash == 550 and wanted.stars == 0,
+	check(back and w.player.global_position.distance_to(RespawnSystem.police_pos()) < 3.0 and w.cash == 550 and wanted.stars == 0 and fees == [100, 100, 250],
 		"out on bail at the police station (cash %d, stars %d)" % [w.cash, wanted.stars])
 	check(not jobs.is_active(), "the side job failed with the arrest")
 	# --- story missions keep their own retry --------------------------------------------------------
@@ -101,7 +109,7 @@ func _run() -> void:
 	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 6.0)
 	check(st.is_active(), "Arrival runs")
 	_kill(w)
-	var retried := await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING and not w.player.is_dead(), 6.0)
+	var retried := await _wait_until(func(): return st.manager != null and st.manager.state == MissionManager.State.RUNNING and not w.player.is_dead(), 6.0)
 	check(retried and rs.last_kind == "busted" and not rs.busy and hud.title_text() == "",
 		"a death in a story mission restarts its checkpoint - no WASTED, no hospital")
 	w.queue_free()

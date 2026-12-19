@@ -36,6 +36,21 @@ static func valid_inventory(data: Variant) -> bool:
 				return false
 	return true
 
+## JSON decodes even whole numbers as floats. Reject fractional run counts,
+## non-finite timers and malformed saves before the profile can be overwritten.
+static func valid_activity_state(data: Dictionary) -> bool:
+	for field in ["job_runs", "job_cooldowns"]:
+		var entries: Variant = data.get(field, {})
+		if not entries is Dictionary or entries.size() > 256:
+			return false
+		for id in entries:
+			var value: Variant = entries[id]
+			if not id is String or id.is_empty() or id.length() > 96 or not _number(value):
+				return false
+			if value < 0 or value > 2147483647 or (field == "job_runs" and value != floor(value)):
+				return false
+	return true
+
 static func valid_world(data: Dictionary, kind: String) -> bool:
 	if data.get("kind") != kind or not _number(data.get("cash", 0)):
 		return false
@@ -49,7 +64,7 @@ static func valid_world(data: Dictionary, kind: String) -> bool:
 		var pos: Variant = data["player"]
 		if not pos is Array or pos.size() != 3 or not pos.all(_number):
 			return false
-	return valid_inventory(data.get("weapons", {}))
+	return valid_inventory(data.get("weapons", {})) and valid_activity_state(data)
 
 ## No writes while browsing. In particular an unreadable file still occupies a slot.
 static func inspect(profile: int) -> Dictionary:
@@ -88,7 +103,16 @@ static func arrive_in_ny(profile: int, cash: int, story: Array) -> Error:
 		return ERR_INVALID_PARAMETER
 	if SaveGame.exists(ny):
 		return OK if valid_world(SaveGame.read(ny), NY) else ERR_FILE_CORRUPT
-	return SaveGame.write(ny, {"kind": NY, "cash": cash, "story": story})
+	var arrival := {"kind": NY, "cash": cash, "story": story}
+	var la := key(profile, LA)
+	if SaveGame.exists(la):
+		var source := SaveGame.read(la)
+		if not valid_world(source, LA):
+			return ERR_FILE_CORRUPT
+		for field in ["jobs", "job_runs", "job_cooldowns"]:
+			if source.has(field):
+				arrival[field] = source[field]
+	return SaveGame.write(ny, arrival)
 
 static func launch(tree: SceneTree, profile: int) -> Error:
 	var info := inspect(profile)

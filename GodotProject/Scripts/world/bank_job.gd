@@ -1,0 +1,89 @@
+## T-OW-14. Cash in hand is at risk until delivery. The campaign save only
+## receives a reward when SideJobManager commits the completed job.
+extends RefCounted
+
+const BAG := "res://Assets/Props/SM_Prop_Duffel/SM_Prop_Duffel.glb"
+const REACH := 1.9
+const EXTRA_SECONDS := 8.0
+const PICKUP_SECONDS := 25.0
+const ESCAPE_SECONDS := 180.0
+
+var _jobs: SideJobManager
+var _wanted: WantedSystem
+var _bag: Node3D
+var _extra: Node3D
+var _evaded := false
+var _extra_time := 0.0
+
+func begin(jobs: SideJobManager, wanted: WantedSystem) -> void:
+	_jobs = jobs
+	_wanted = wanted
+	_wanted.evaded.connect(_on_evaded)
+	var j := jobs.active
+	_jobs.stage = "collect"
+	_jobs.time_left = PICKUP_SECONDS
+	_bag = _place_bag(WorldLayout.v3(j.pickup), "CashTransfer")
+	_extra = _place_bag(WorldLayout.v3(j.extra), "ExtraCash")
+	_jobs._set_target(_bag.global_position, "Alarm! Take the marked bag [%s]." % jobs.interact_hint())
+	_alarm(int(j.stars))
+
+func _place_bag(pos: Vector3, label: String) -> Node3D:
+	var bag := (load(BAG) as PackedScene).instantiate() as Node3D
+	bag.name = label
+	bag.position = pos
+	_jobs._world.add_child(bag)
+	_jobs._spawned.append(bag)
+	return bag
+
+func _alarm(level: int) -> void:
+	_evaded = false
+	if OS.is_debug_build() and OS.get_environment("UW_BANK_SABOTAGE") == "silent":
+		return
+	_wanted.set_level(maxi(level, _wanted.stars), "bank_alarm")
+
+func _on_evaded() -> void:
+	_evaded = _jobs.stage == "escape"
+
+func interact(position: Vector3) -> bool:
+	var j := _jobs.active
+	if _jobs.stage == "collect" and position.distance_to(_bag.global_position) <= REACH:
+		_bag.queue_free()
+		_jobs.stage = "escape"
+		_jobs.time_left = ESCAPE_SECONDS
+		_extra_time = EXTRA_SECONDS
+		_alarm(int(j.stars))
+		_jobs._set_target(WorldLayout.v3(j.dropoff), "Escape with $%d or take the other bag [%s] for $%d more." % [j.reward, _jobs.interact_hint(), j.bonus])
+		return true
+	if _extra_time > 0.0 and is_instance_valid(_extra) and position.distance_to(_extra.global_position) <= REACH:
+		j.reward = int(j.reward) + int(j.bonus)
+		_alarm(int(j.stars) + 1)
+		_finish_choice()
+		return true
+	return false
+
+func _finish_choice() -> void:
+	_extra_time = 0.0
+	if is_instance_valid(_extra):
+		_extra.queue_free()
+	_jobs._set_target(_jobs.target, "Lose the police and deliver the $%d haul." % _jobs.active.reward)
+
+func tick(focus: Vector3, delta: float) -> void:
+	_jobs.time_left -= delta
+	if _jobs.time_left <= 0.0:
+		_jobs.fail("The transfer window closed.")
+		return
+	var away := focus.distance_to(WorldLayout.v3(_jobs.active.start))
+	if _jobs.stage == "collect":
+		if away > 35.0:
+			_jobs.fail("You left the cash behind.")
+		return
+	if _extra_time > 0.0:
+		_extra_time -= delta
+		if _extra_time <= 0.0 or away > 18.0:
+			_finish_choice()
+	if _evaded and _wanted.stars == 0 and focus.distance_to(_jobs.target) < 6.0:
+		_jobs.complete()
+
+func end() -> void:
+	if is_instance_valid(_wanted) and _wanted.evaded.is_connected(_on_evaded):
+		_wanted.evaded.disconnect(_on_evaded)

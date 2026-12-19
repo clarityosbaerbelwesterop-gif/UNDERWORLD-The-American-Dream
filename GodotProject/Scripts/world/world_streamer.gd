@@ -17,6 +17,8 @@ var loaded: Dictionary = {}     # Vector2i -> Node3D
 var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
 var _models: Dictionary = {}
+const CAR_SCENE := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
+var _car_scene: PackedScene
 var _world: WorldRoot
 var windows := preload("res://Scripts/game/city_windows.gd").new()
 var street_surfaces := preload("res://Scripts/game/street_surfaces.gd").new()
@@ -174,7 +176,12 @@ func make_car(id: String, xf: Transform3D) -> Vehicle:
 	var model := _model(id)
 	if model == null:
 		return null
-	var car := (load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene).instantiate() as Vehicle
+	# Instances keep their subresources alive, but release the packed scene itself.
+	if _car_scene == null:
+		_car_scene = load(CAR_SCENE) as PackedScene
+	var car := _car_scene.instantiate() as Vehicle
+	if OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE") == "fleet":
+		_car_scene = null
 	if id != "VH_Sedan_01":
 		var d := car.data.duplicate() as VehicleData
 		d.id = id

@@ -2,6 +2,7 @@ extends SceneTree
 ## T-OW-01 - open-world LA, part 1: generated layout, cell streaming, traffic, pedestrians, menus.
 ## Negative controls (manual, see Docs/Reports/BERICHT_T-OW-01.md):
 ##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
+##   UW_WORLD_SABOTAGE=fleet    -> base scene released between spawns    -> FAIL (car cache)
 ##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
 ##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
 ##   UW_PEDS_SABOTAGE=cold      -> pedestrian assets load during movement instead of world setup
@@ -67,6 +68,16 @@ func _run() -> void:
 	check(ready_models, "all weighted body choices loaded before the first spawn")
 	await seconds(4.0)
 	var st := w.get_node("WorldStreamer") as WorldStreamer
+	var cached: WeakRef = weakref(st._car_scene) if st._car_scene != null else null
+	var taxi := st.make_car("VH_Taxi_NY_01", Transform3D.IDENTITY)
+	var police := st.make_car("VH_Police_01", Transform3D.IDENTITY)
+	check(taxi != null and police != null and taxi.data != police.data and taxi.data.id == "VH_Taxi_NY_01"
+		and police.data.id == "VH_Police_01" and taxi.data.model_scene != police.data.model_scene,
+		"shared vehicle scene still creates independent taxi and cruiser bodies")
+	if taxi != null:
+		taxi.free()
+	if police != null:
+		police.free()
 	var spawn_cell := WorldLayout.cell_of(w.player.global_position)
 	check(st.loaded.size() >= 9 and st.loaded.has(spawn_cell), "spawn: %d cells streamed in around cell %s" % [st.loaded.size(), str(spawn_cell)])
 	check(w.player.global_position.y > -0.3 and w.player.global_position.y < 1.5 and w.player.is_on_floor(),
@@ -76,6 +87,8 @@ func _run() -> void:
 	check(st.loaded.has(Vector2i(3, 0)) and not st.loaded.has(Vector2i(0, 3)),
 		"moving 500 m north-east streams cell 3,0 in and cell 0,3 out (loaded %s)" % str(st.loaded.keys()))
 	check(st.pending.is_empty(), "no threaded load left pending")
+	check(cached != null and cached.get_ref() != null and cached.get_ref() == st._car_scene
+		and ResourceLoader.has_cached(WorldStreamer.CAR_SCENE), "car scene survives spawns and cell changes")
 	check(w.player.global_position.y > -0.5, "player did not fall through the world while streaming (y %.2f)" % w.player.global_position.y)
 	# --- C. traffic -----------------------------------------------------------------------------
 	_teleport(w, WorldLayout.v3(d["anchors"]["spawn"]))

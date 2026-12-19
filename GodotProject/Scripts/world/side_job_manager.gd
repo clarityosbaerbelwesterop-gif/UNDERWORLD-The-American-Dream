@@ -24,16 +24,19 @@ var markers: Dictionary = {}      # id -> Node3D
 var cooldown: Dictionary = {}     # id -> seconds
 var _spawned: Array = []
 var _world: WorldRoot
+var _run_number := 0
+var _settling := false
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_JOBS_SABOTAGE").strip_edges() == "1"
 
 func _ready() -> void:
 	_world = WorldRoot.of(self)
-	jobs = WorldLayout.data().get("side_jobs", [])
+	jobs = WorldLayout.data().get("side_jobs", []).duplicate(true)
 	if _world == null:
 		return
 	await get_tree().process_frame
+	cooldown = _world.job_cooldowns
 	for j in jobs:
 		_make_marker(j)
 
@@ -66,6 +69,7 @@ func _make_marker(j: Dictionary) -> void:
 	lbl.outline_size = 10
 	m.add_child(lbl)
 	m.position = WorldLayout.v3(j["start"])
+	m.visible = not cooldown.has(j.id)
 	_world.add_child(m)
 	markers[j["id"]] = m
 
@@ -82,6 +86,11 @@ func _physics_process(delta: float) -> void:
 			if markers.has(id):
 				(markers[id] as Node3D).visible = true
 	var focus := _world.focus_position()
+	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
+	if _world.player.is_dead() or (respawn != null and respawn.busy):
+		if is_active():
+			fail("You died." if _world.player.is_dead() else "Busted.")
+		return
 	if active.is_empty():
 		var story := _world.get_node_or_null("Story") as StoryMissions
 		if story != null and story.is_active():
@@ -95,9 +104,6 @@ func _physics_process(delta: float) -> void:
 				start(j)
 				break
 		return
-	if _world.player.is_dead():
-		fail("You died.")
-		return
 	match String(active["type"]):
 		"courier":
 			_tick_courier(focus, delta)
@@ -109,9 +115,13 @@ func _physics_process(delta: float) -> void:
 			_tick_taxi(focus, delta)
 
 func start(j: Dictionary) -> void:
-	if sabotage() or not active.is_empty():
+	if sabotage() or is_active() or _settling or not markers.has(j.id) or cooldown.has(j.id):
 		return
-	active = j
+	var story := _world.get_node_or_null("Story") as StoryMissions
+	if story != null and story.is_active():
+		return
+	_run_number = int(_world.job_runs.get(j.id, 0)) + 1
+	active = j.duplicate()
 	(markers[j["id"]] as Node3D).visible = false
 	match String(j["type"]):
 		"courier":
@@ -145,6 +155,7 @@ func start(j: Dictionary) -> void:
 		"taxi":
 			stage = "get_in"
 			fares_done = 0
+			_out_of_cab = 0.0
 			var st2 := _world.get_node_or_null("WorldStreamer") as WorldStreamer
 			var cab: Vehicle = null
 			if st2 != null:
@@ -255,14 +266,17 @@ func _tick_taxi(focus: Vector3, delta: float) -> void:
 			if in_cab and Vector2(cab.global_position.x - fare_dest.x, cab.global_position.z - fare_dest.z).length() < 8.0 and absf(cab.forward_speed) < 3.0:
 				var pay := int(active.get("fare_reward", 150))
 				var tip := int(pay * 0.3) if time_left > float(active.get("time_per_fare", 75.0)) * 0.5 else 0
-				_world.add_cash(pay + tip, String(active["id"]))
+				if fares_done + 1 >= int(active.get("fares", 3)):
+					active["reward"] = pay + tip
+					complete()
+					return
+				if _world.settle_activity(active.id, _run_number, pay + tip, 0.0, false) != OK:
+					fail("Fare could not be saved.")
+					return
+				_run_number += 1
 				fares_done += 1
 				_world.show_notice("FARE +$%d%s" % [pay + tip, ("  (tip $%d)" % tip) if tip > 0 else ""], 3.0)
-				if fares_done >= int(active.get("fares", 3)):
-					active["reward"] = 0
-					complete()
-				else:
-					_next_fare(cab.global_position)
+				_next_fare(cab.global_position)
 
 func _next_fare(around: Vector3) -> void:
 	stage = "pickup"
@@ -276,16 +290,26 @@ func _next_fare(around: Vector3) -> void:
 	_set_target(p, "Pick up the fare waving on the sidewalk.")
 
 func complete() -> void:
+	if not is_active() or _settling:
+		return
+	_settling = true
 	var reward := int(active.get("reward", 0))
 	var j := active
-	_world.add_cash(reward, String(j["id"]))
-	if not _world.completed_jobs.has(String(j["id"])):
-		_world.completed_jobs.append(String(j["id"]))
+	var delay := float(j.get("cooldown", 45.0))
+	if _world.settle_activity(j.id, _run_number, reward, delay) != OK:
+		_settling = false
+		fail("Reward could not be saved. Check available storage.")
+		return
+	if j.type == "taxi":
+		fares_done += 1
 	_world.show_notice("JOB COMPLETE  +$%d" % reward, 4.0)
 	job_completed.emit(j, reward)
-	_end(j, 45.0)
+	_end(j, delay)
 
 func fail(reason: String) -> void:
+	if not is_active() or _settling:
+		return
+	_settling = true
 	var j := active
 	_world.show_notice("JOB FAILED - " + reason, 4.0)
 	job_failed.emit(j, reason)
@@ -294,7 +318,10 @@ func fail(reason: String) -> void:
 func _end(j: Dictionary, cd: float) -> void:
 	cooldown[j["id"]] = cd
 	active = {}
+	_settling = false
+	_run_number = 0
 	stage = ""
+	target = Vector3.ZERO
 	objective.emit("", Vector3.ZERO)
 	for n in _spawned:
 		if is_instance_valid(n) and (n as Node) != _world.player.vehicle:

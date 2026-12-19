@@ -21,7 +21,7 @@ func _run() -> void:
 		await physics_frame
 	if not car.enter(player):
 		push_error("cannot enter the sedan")
-		quit(1)
+		await AudioDirector.quit_game(self, 1)
 		return
 	for i in ceili((car.enter_duration() + 1.0) * 60):
 		await physics_frame
@@ -29,7 +29,7 @@ func _run() -> void:
 			break
 	if player.visual.seated_slot != "sit_driver":
 		push_error("driver not seated")
-		quit(1)
+		await AudioDirector.quit_game(self, 1)
 		return
 	var camera := Camera3D.new()
 	car.add_child(camera)
@@ -44,7 +44,7 @@ func _run() -> void:
 			await physics_frame
 		if absf(car.steer_angle_deg - steer * car.data.steer_max_deg) > 0.2:
 			push_error("steering did not reach lock")
-			quit(1)
+			await AudioDirector.quit_game(self, 1)
 			return
 		for view in views:
 			camera.position = rim + views[view]
@@ -57,9 +57,7 @@ func _run() -> void:
 			var result := root.get_texture().get_image().save_png(out.path_join(name))
 			if result != OK:
 				push_error("save failed: " + name)
-				quit(1)
+				await AudioDirector.quit_game(self, 1)
 				return
 			print("[STEERING] ", name, " errors_m=", player.visual.hand_ik.get_position_errors())
-	level.queue_free()
-	await process_frame
-	quit(0)
+	await AudioDirector.quit_game(self)

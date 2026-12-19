@@ -131,9 +131,10 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS |
 | T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
 | T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws, sleeping vehicle and mixer costs | T-PERF-01 | IN PROGRESS (RTX 4090 / Xvfb, 2abe46a6: 8.4 FPS; cc83c928: 8.1 default, 12.0 with 8 workers. No sign-off.) |
-| T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic after a change of street without extra cars, pop-in or churn | T-OW-11 | IN PROGRESS (`e1a47e17` Flatbush 4.5–7.2 cars across eight runs; fresh gate stopped in vehicle) |
+| T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic after a change of street without extra cars, pop-in or churn | T-OW-11 | READY FOR REVIEW (`e1a47e17` Flatbush 4.5–7.2 cars across eight runs; fresh `531ec5b4` 2841 checks PASS) |
 | T-PERF-03 | P0 | OpenCode Astra | Keep the benchmark route independent of slow frames and report actual segment distances | T-PERF-01 | IN PROGRESS (`7111ea0e` 39 checks; 960 m per phase, drive20) |
-| T-ANIM-01 / T-VEH-06 | P0 | OpenCode Astra | Fix crossed hands on the steering wheel and verify contact in turns on the rendered skeleton | REQ_L11_STEERING_HANDS | IN PROGRESS |
+| T-ANIM-01 / T-VEH-06 | P0 | OpenCode Astra | Fix crossed hands on the steering wheel and verify contact in turns on the rendered skeleton | REQ_L11_STEERING_HANDS | IN PROGRESS (`531ec5b4` 240 poses, wheel30 shows gun on rim and finger gaps) |
+| T-PERF-04 | P0 | OpenCode Astra | Reduce NPC route allocations and pedestrian spawn hitches; retain navigation, density and streaming | T-PERF-03 | IN PROGRESS (`profile31` observed 79,420 point-list queries and a 711.6 ms spawn spike) |
 
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)

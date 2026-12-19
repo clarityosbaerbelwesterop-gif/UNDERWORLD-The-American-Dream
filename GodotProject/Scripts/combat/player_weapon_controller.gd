@@ -18,11 +18,13 @@ signal shot_fired(shot: Dictionary)
 var player: PlayerController
 var weapon: Weapon
 var last_hitmarker: Dictionary = {}
+var _drawn_before_entry := false
 
 func _ready() -> void:
 	player = get_parent() as PlayerController
 	weapon = get_node_or_null(weapon_path) as Weapon
 	if weapon != null:
+		player.vehicle_changed.connect(_on_vehicle_changed)
 		weapon.hit_confirmed.connect(_on_hit)
 		weapon.fired.connect(_on_weapon_fired)
 		# T-GP-04: the reload CLIP is driven by the weapon's own reload, so animation and
@@ -43,6 +45,17 @@ func _ready() -> void:
 			attach_to_model_socket()
 
 var _stand_in_parent: Node
+
+## The driver's visual returns as soon as the sit clip starts. Stow the whole
+## attachment, leaving the inventory and the thrown model's ammo visibility alone.
+func _on_vehicle_changed(current: Node3D) -> void:
+	if OS.is_debug_build() and OS.get_environment("UW_DRIVER_SABOTAGE") == "drawn":
+		return
+	if current != null:
+		_drawn_before_entry = weapon.visible
+		weapon.hide()
+	else:
+		weapon.visible = _drawn_before_entry
 
 func _visual() -> CharacterVisual:
 	if player == null:

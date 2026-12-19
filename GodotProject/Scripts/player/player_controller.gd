@@ -19,6 +19,7 @@ signal jumped
 signal interacted
 signal landed(impact_speed: float)
 signal aim_changed(aiming: bool)
+signal vehicle_changed(current: Node3D)
 signal crouch_changed(crouching: bool)
 signal move_state_changed(state: MoveState)
 ## Emitted when the body was lifted onto a step (T-GP-01c).
@@ -622,6 +623,7 @@ func try_enter_vehicle() -> bool:
 ## vehicle keeps it on the seat socket.
 func set_in_vehicle(v: Node3D) -> void:
 	vehicle = v
+	vehicle_changed.emit(vehicle)
 	input_enabled = false
 	velocity = Vector3.ZERO
 	_set_aiming(false)
@@ -641,6 +643,7 @@ func set_in_vehicle(v: Node3D) -> void:
 ## car's heading, camera behind the player looking the same way.
 func leave_vehicle(_v: Node3D, at: Transform3D) -> void:
 	vehicle = null
+	vehicle_changed.emit(vehicle)
 	global_transform = Transform3D(Basis.IDENTITY, at.origin)
 	facing_yaw = at.basis.get_euler().y
 	velocity = Vector3.ZERO

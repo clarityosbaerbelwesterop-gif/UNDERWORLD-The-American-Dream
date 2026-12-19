@@ -7,6 +7,7 @@
 # moved into the car) to sabotage the real car -> the suite must FAIL (exit 1).
 # UW_PARK_SABOTAGE=wake keeps a sleeping car on the idle path after new input.
 # UW_HAND_IK_SABOTAGE=cross swaps the two real steering grip targets.
+# UW_DRIVER_SABOTAGE=drawn leaves the weapon visible while driving.
 extends SceneTree
 
 const RANGE := "res://Scenes/Test/PT_VehicleTestRange.tscn"
@@ -302,6 +303,9 @@ func test_enter_too_far() -> void:
 
 func test_enter() -> void:
 	var joints := _attach_arm_probes(player.visual.find_skeleton())
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	check(held.model.is_visible_in_tree(), "drawn weapon visible before entry")
+	var rounds := held.ammo
 	var opened := []
 	car.door_changed.connect(func(d, o): opened.append([d, o]))
 	var d := car.get_socket(&"SOCKET_Exit_Left").global_position.distance_to(player.global_position)
@@ -321,6 +325,7 @@ func test_enter() -> void:
 	await frames(3)
 	var v := player.visual
 	check(v.visible and v.is_seated() and v.seated_slot == "sit_driver", "driver drawn seated (sit_driver) while DRIVING")
+	check(not held.model.is_visible_in_tree() and held.ammo == rounds, "weapon stowed while driver visible, rounds preserved")
 	var hips := v.bone_global_position("Hips")
 	var head := v.bone_global_position("Head")
 	var roof := -INF
@@ -480,6 +485,8 @@ func test_exit_too_fast_and_exit() -> void:
 	await frames(3)
 	check(player.input_enabled and player.visual.visible and player.collision_layer == 2 and player.collision_mask == 13 and player.is_physics_processing(), "player visible, collision + input back on")
 	check(not player.visual.is_seated() and not player.visual.top_level, "player stands again (sit clip released, visual back under the body)")
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	check(held.model.is_visible_in_tree(), "drawn weapon visible again after exit")
 	check(player.camera_rig.camera.current and not car.chase_camera.current, "player camera active again")
 	var face := player.get_facing_direction().dot(car.global_basis.z)
 	check(face > 0.95, "player faces the car's heading after exit")
@@ -506,6 +513,8 @@ func _block(pos: Vector3) -> StaticBody3D:
 
 func test_exit_blocked_sides() -> void:
 	# Re-enter (player is next to the left door), block the left exit -> leave on the right.
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	held.hide()
 	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.6
 	await frames(2)
 	await tap("enter_vehicle")
@@ -518,6 +527,8 @@ func test_exit_blocked_sides() -> void:
 	await seconds(car.exit_duration() + 0.1)
 	var r := car.get_socket(&"SOCKET_Exit_Right").global_position
 	check(player.vehicle == null and player.global_position.distance_to(r) < 0.05, "left blocked -> player exits at SOCKET_Exit_Right")
+	check(not held.visible, "a weapon already hidden before entry stays hidden on exit")
+	held.show()
 	# Both blocked -> stays in.
 	await frames(3)
 	player.global_position = r + (-car.global_basis.x) * 0.6

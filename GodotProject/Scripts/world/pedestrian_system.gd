@@ -4,6 +4,7 @@
 # despawn beyond 140 m. Bodies vary over the civilian/gang character set.
 # T-OW-11: street life where the camera looks (StreetView). 80 % of the spawns go to the sidewalk spot
 # whose next ROUTE_LOOKAHEAD metres of walk lie best in the view (of 14 candidates), and walk that way:
+# a street-aligned view includes both pavements ahead in that shortlist.
 # round the corner into the street the camera looks down, toward the lens from ahead, into the view
 # from behind (the spot alone was not enough: with seed 99 most walked away down the cross streets,
 # 1.3 pedestrians in view). Out of sight (round a corner, beside or behind the lens) a pedestrian may
@@ -117,20 +118,41 @@ func _occupied(p: Vector3) -> bool:
 				return true
 	return false
 
+## One candidate per pavement near the far end of the visible street. Random
+## draws alone can miss both, especially near a junction. The same occupancy,
+## streaming and pop-in tests apply as for all other spawn attempts.
+static func approaching_sidewalk(focus: Vector3, axis: Vector2i, side: int) -> Vector2i:
+	var ahead := Vector2(focus.x, focus.z) + Vector2(axis) * 90.0
+	var grid := (ahead - Vector2.ONE * WorldLayout.ORIGIN) / WorldLayout.PITCH
+	if axis.x == 0:
+		return Vector2i(roundi(grid.x) - side, floori(grid.y))
+	return Vector2i(floori(grid.x), roundi(grid.y) - side)
+
 func _try_spawn(focus: Vector3) -> void:
 	var mode := sabotage_mode()
 	var uniform := mode == "uniform"        # pre-T-OW-11: first sidewalk spot 35-110 m away
 	var cam := StreetView.camera_of(self) if not uniform else null
 	var any_spot := uniform or rng.randf() >= view_share
+	var axis := Vector2i.ZERO
+	if not any_spot and cam != null and mode != "crossroads":
+		axis = TrafficSystem.approach_axis(-cam.global_basis.z)
 	var fb := Vector2i(int(floor((focus.x - WorldLayout.ORIGIN) / WorldLayout.PITCH)), int(floor((focus.z - WorldLayout.ORIGIN) / WorldLayout.PITCH)))
 	var best := {}
 	var best_w := -1.0
 	for attempt in (6 if uniform else 14):
 		var b := fb + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
+		var approach := axis != Vector2i.ZERO and attempt < 2
+		if approach:
+			b = approaching_sidewalk(focus, axis, attempt)
 		if b.x < 0 or b.y < 0 or b.x >= WorldLayout.BLOCKS or b.y >= WorldLayout.BLOCKS:
 			continue
 		var loop := WorldLayout.sidewalk_loop(b.x, b.y)
 		var i := rng.randi() % loop.size()
+		if approach:
+			var goal := focus + Vector3(axis.x, 0, axis.y) * rng.randf_range(78.0, 103.0)
+			for k in loop.size():
+				if loop[k].distance_squared_to(goal) < loop[i].distance_squared_to(goal):
+					i = k
 		var p := loop[i] + Vector3(0, 0.25, 0)
 		var d := p.distance_to(focus)
 		if d > spawn_max or not _streamer.loaded.has(WorldLayout.cell_of(p)) or _occupied(p):

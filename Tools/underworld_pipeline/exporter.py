@@ -8,6 +8,7 @@ import bpy
 from mathutils import Vector
 
 from . import scene as S
+from .cycles_device import configure
 
 GLTF_SETTINGS = dict(
     export_format="GLB",
@@ -128,7 +129,7 @@ def _setup_studio_lighting(sc):
 
 
 def render_character_previews(ctx, out_dir, name, bbox):
-    """Render studio Cycles CPU multi-view previews for Characters (front, 3/4, side, back, face, face_side, aim).
+    """Render studio Cycles multi-view previews for Characters (front, 3/4, side, back, face, face_side, aim).
 
     Writes `<Name>_preview.png` (= 3/4 view for backwards compatibility) plus dedicated view PNGs.
     Returns dict {view_name: filepath}.
@@ -146,7 +147,7 @@ def render_character_previews(ctx, out_dir, name, bbox):
 
     r = sc.render
     r.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.samples = 32
     try:
         sc.view_settings.view_transform = "Standard"
@@ -245,7 +246,7 @@ def render_character_previews(ctx, out_dir, name, bbox):
 
 
 def render_preview(ctx, path, bbox):
-    """Cycles CPU 3/4 front view (front = Blender -Y). LOD>0 and collision hidden."""
+    """Cycles 3/4 front view (front = Blender -Y). LOD>0 and collision hidden."""
     sc = bpy.context.scene
     pv = ctx.cfg.get("preview") or {}
     for ob in sc.objects:
@@ -278,7 +279,7 @@ def render_preview(ctx, path, bbox):
         bg.inputs["Strength"].default_value = 0.8
     r = sc.render
     r.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.samples = int(pv.get("samples", 16))
     sc.cycles.use_denoising = True
     r.resolution_x = r.resolution_y = int(pv.get("resolution", 320))

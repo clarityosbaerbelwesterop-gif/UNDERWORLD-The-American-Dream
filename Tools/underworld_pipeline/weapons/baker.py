@@ -1,4 +1,4 @@
-"""High-to-low Cycles CPU baker for hard-surface weapons (one shared UV atlas / one material).
+"""High-to-low Cycles baker for hard-surface weapons (one shared UV atlas / one material).
 
 Passes per part (selected-to-active, HP -> LP, only the pair visible so moving parts don't bake onto each
 other): base colour, roughness, metallic, AO (EMIT of labelled HP shader outputs, see hs_materials) and a
@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 
 from . import hs_materials as HM
+from ..cycles_device import configure
 
 
 def _sheet_seams(ob, mat_name):
@@ -84,7 +85,7 @@ def bake_all(pairs, res, samples_ao=48, cage=0.0015, max_ray=0.004):
     """pairs: {node: (hp_ob, lp_ob)}. Returns dict of numpy arrays (H, W, 4) + timings."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.use_denoising = False
     sc.render.bake.margin = 6
     sc.render.bake.margin_type = "EXTEND"

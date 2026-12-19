@@ -5,7 +5,7 @@ Input: the low-poly game parts a grammar generator built (any Principled materia
      (the 'no razor-sharp CG edges' tell), materials and tiling UVs kept
   2. low-poly finish: triangulated (same triangulation for bake and glTF), hard edges > 30 deg = UV seams,
      ONE shared atlas for all parts
-  3. Cycles CPU selected-to-active bakes: base colour / roughness / metallic with curvature edge wear
+  3. Cycles selected-to-active bakes: base colour / roughness / metallic with curvature edge wear
      (Bevel-node curvature x noise breakup: handled edges polish brighter and smoother on metal, lighter on
      wood/polymer, painted surfaces chip to bare metal), tangent normal (bevels + every material normal map),
      ambient occlusion; cavity darkening + dilation from weapons/baker.post
@@ -24,6 +24,7 @@ import numpy as np
 
 from ..characters import pbr_textures as PBR
 from ..weapons import baker as BK
+from ..cycles_device import configure
 
 LP_SHARP_DEG = 30.0
 
@@ -176,7 +177,7 @@ def _bake_chain(mat, radius, noise_scale, amount):
 def _bake(pairs, res, samples_ao, cage, max_ray, chains):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.use_denoising = False
     sc.render.bake.margin_type = "EXTEND"
     if sc.world is None:

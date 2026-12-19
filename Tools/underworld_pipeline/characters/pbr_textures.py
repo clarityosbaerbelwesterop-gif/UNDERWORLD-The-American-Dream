@@ -253,7 +253,8 @@ def _bake_3d_position_uv(ob, size=1024):
     sc = bpy.context.scene
     prev_engine = sc.render.engine
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    from underworld_pipeline.cycles_device import configure
+    configure(sc)
     sc.cycles.samples = 1
     sc.cycles.use_denoising = False
 

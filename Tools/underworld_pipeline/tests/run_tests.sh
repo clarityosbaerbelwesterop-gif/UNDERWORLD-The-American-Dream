@@ -42,6 +42,9 @@ else
 fi
 expect_rc "facade albedo target/luminance regression" 0 "$rc" "$T/logs/facade_albedo.log"
 
+python3 "$HERE/test_cycles_device.py" > "$T/logs/cycles_device.log" 2>&1
+expect_rc "Cycles backend selection and missing device handling" 0 $? "$T/logs/cycles_device.log"
+
 echo "== [1] build test assets"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/make_test_assets.py" -- --out-dir "$T/src" > "$T/logs/make.log" 2>&1
 expect_rc "make_test_assets.py" 0 $? "$T/logs/make.log"

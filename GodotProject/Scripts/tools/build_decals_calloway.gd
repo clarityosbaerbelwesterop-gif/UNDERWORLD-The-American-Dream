@@ -39,6 +39,8 @@ func _run() -> void:
 		_own(c, layer)
 	var ps := PackedScene.new()
 	var err := ps.pack(layer)
+	if err == OK:
+		err = _stable_ids(ps)
 	err = err if err != OK else ResourceSaver.save(ps, OUT)
 	print("[DECALS] saved %s (%d decals) err=%d" % [OUT, layer.get_child_count(), err])
 	layer.free()
@@ -46,6 +48,22 @@ func _run() -> void:
 
 func _own(n: Node, owner_node: Node) -> void:
 	n.owner = owner_node
+
+## Godot 4.7 assigns random node IDs on pack. This layer is flat and its
+## names are unique. Key IDs to names so inserting a mark preserves the rest.
+func _stable_ids(ps: PackedScene) -> Error:
+	var state := ps.get_state()
+	var data := ps._bundled
+	var ids := PackedInt32Array()
+	for i in state.get_node_count():
+		var id := String(state.get_node_name(i)).hash() & 0x7fffffff
+		if id == 0 or ids.has(id):
+			push_error("Decal ID collision at %s" % state.get_node_name(i))
+			return ERR_INVALID_DATA
+		ids.append(id)
+	data.node_ids = ids
+	ps._bundled = data
+	return OK
 
 ## What is under (x, z): "road", "sidewalk" or "" (plus the hit point).
 func _ground(x: float, z: float) -> Array:
@@ -89,6 +107,19 @@ func _put(id: String, pos: Vector3, yaw: float, normal := Vector3.UP, min_gap :=
 	counts[id] = int(counts.get(id, 0)) + 1
 	placed.append(pos)
 	return true
+
+## The kerb ray finds a candidate at eye level. A higher mark can land above
+## a low crate, in a window opening or on a recessed storey. Recast there.
+func _wall_mark(id: String, hit: Dictionary, lift: float) -> void:
+	var pos: Vector3 = hit.position + Vector3.UP * lift
+	var normal: Vector3 = hit.normal
+	if OS.is_debug_build() and OS.get_environment("UW_DECAL_SABOTAGE") == "height":
+		_put(id, pos, 0.0, normal, 4.0)
+		return
+	var ray := PhysicsRayQueryParameters3D.create(pos + normal * 0.25, pos - normal * 0.25, 1)
+	var surface := space.intersect_ray(ray)
+	if not surface.is_empty() and normal.dot(surface.normal) > 0.98:
+		_put(id, surface.position, 0.0, surface.normal, 4.0)
 
 func _street(cx: float) -> void:
 	# manholes in the lanes, drains in the gutters, every ~24 m
@@ -136,7 +167,7 @@ func _street(cx: float) -> void:
 				var roll := rng.randf()
 				if roll < 0.45:
 					var tag := "DC_LA_Graffiti_01" if rng.randf() < 0.55 else "DC_LA_Graffiti_02"
-					_put(tag, hit.position + Vector3(0, rng.randf_range(-0.3, 0.2), 0), 0.0, hit.normal, 4.0)
+					_wall_mark(tag, hit, rng.randf_range(-0.3, 0.2))
 				elif roll < 0.8:
-					_put("DC_LA_Grime_01", hit.position + Vector3(0, 1.4, 0), 0.0, hit.normal, 4.0)
+					_wall_mark("DC_LA_Grime_01", hit, 1.4)
 			zw += rng.randf_range(4.0, 7.0)

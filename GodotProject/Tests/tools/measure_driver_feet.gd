@@ -78,6 +78,24 @@ func _floor_pan(car: Vehicle) -> AABB:
 	return pan
 
 
+# interior.py: the firewall is a 4 cm box across the full cabin, from floor
+# to dash. Recover its two faces from the imported mesh, independent of profile.
+func _firewall(car: Vehicle, pan: AABB) -> AABB:
+	var interior := car.model.find_child("Interior", true, false) as MeshInstance3D
+	var xf := car.global_transform.affine_inverse() * interior.global_transform
+	var faces := interior.mesh.get_faces()
+	var wall := AABB()
+	for i in range(0, faces.size(), 3):
+		var a := xf * faces[i]
+		var b := xf * faces[i + 1]
+		var c := xf * faces[i + 2]
+		var bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
+		if bounds.size.z < 0.001 and absf(bounds.size.x - pan.size.x) < 0.001 \
+				and bounds.size.y > 0.25 and absf(bounds.position.y - pan.end.y) < 0.001:
+			wall = bounds if wall.size.x == 0.0 else wall.merge(bounds)
+	return wall
+
+
 func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
 	var player := scene.get_node("Player") as PlayerController
 	for i in 18:
@@ -118,6 +136,10 @@ func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
 			or not boots.is_visible_in_tree() or absf(pan.size.y - 0.06) > 0.002:
 		print("[FEET] missing sit pose, boot skin or slab: ", vis.seated_slot, " ", sk, " ", boots)
 		return false
+	var wall := _firewall(car, pan)
+	print("[WALL] ", id, " ", slot, " ", wall)
+	if absf(wall.size.z - 0.04) > 0.001:
+		return false
 	# Sample at the end of the modifier stack, before Godot restores the clip pose.
 	for sample in 3:
 		for i in 30:
@@ -131,13 +153,13 @@ func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
 		await sk.skeleton_updated
 		if vis.seated_slot != slot or vis.global_position.distance_to(seat.global_position) > 0.005:
 			return false
-		if not _sample(car, vis, sk, boots, pan, sample, reference):
+		if not _sample(car, vis, sk, boots, pan, wall, sample, reference):
 			return false
 	return true
 
 
 func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInstance3D,
-		pan: AABB, sample: int, reference: PackedFloat32Array) -> bool:
+		pan: AABB, wall: AABB, sample: int, reference: PackedFloat32Array) -> bool:
 	# Reconstruct the deformed LOD0 vertices on CPU, including toe and shin weights.
 	# The headless renderer has no GPU skin buffer. Joint indices address Skin binds.
 	var skin := boots.skin
@@ -157,6 +179,8 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 	var low: Array[Vector3] = [Vector3.INF, Vector3.INF]
 	var count := [0, 0]
 	var outside := [0, 0]
+	var boot_hits := [0, 0]
+	var boxes: Array[AABB] = [AABB(), AABB()]
 	var outsole: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
 	# clothing.py:_build_one_boot: bottom rings at 0/7/8 mm in bind space.
 	var bottom := boots.mesh.get_aabb().position.y + 0.010
@@ -187,6 +211,9 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 				print("[FEET] invalid skin weight sum ", total)
 				return false
 			var side := 0 if left_weight >= 0.5 * total else 1
+			boxes[side] = AABB(v, Vector3.ZERO) if count[side] == 0 else boxes[side].expand(v)
+			if wall.has_point(v):
+				boot_hits[side] += 1
 			count[side] += 1
 			if vertices[i].y <= bottom:
 				outsole[side].append(v)
@@ -225,16 +252,20 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 		print("[FEET] %s ik=%s ankle=%s sole=%s shin=%.5f clip_shin=%.5f delta=%.6f floor_gap=%.4f road_gap=%.4f outside=%d/%d" % [
 			label, ik_active, ankle, low[side], length, reference[side], length - reference[side],
 			gap, road, outside[side], count[side]])
-		_print_outsole(label, outsole[side], pan)
+		_print_outsole(label, outsole[side], pan, wall, boxes[side], boot_hits[side])
 	return true
 
 
-func _print_outsole(label: String, points: PackedVector3Array, pan: AABB) -> void:
+func _print_outsole(label: String, points: PackedVector3Array, pan: AABB, wall: AABB,
+		boot: AABB, boot_hits: int) -> void:
 	# Heel and toe = lowest point in the rear and front 20% of the sole's +Z span.
 	var bounds := AABB(points[0], Vector3.ZERO)
 	var outside := 0
+	var hits := 0
 	for point in points:
 		bounds = bounds.expand(point)
+		if wall.has_point(point):
+			hits += 1
 		if not pan.has_point(Vector3(point.x, pan.get_center().y, point.z)):
 			outside += 1
 	var heel := Vector3.INF
@@ -248,3 +279,6 @@ func _print_outsole(label: String, points: PackedVector3Array, pan: AABB) -> voi
 	print("[SOLE] %s heel=%s toe=%s front_margin=%.4f rear_margin=%.4f side_margin=%.4f outside=%d/%d" % [
 		label, heel, toe, pan.end.z - bounds.end.z, bounds.position.z - pan.position.z,
 		lateral, outside, points.size()])
+	print("[WALL_FIT] %s sole_gap=%.5f boot_gap=%.5f sole_inside=%d boot_inside=%d min=%s max=%s" % [
+		label, wall.position.z - bounds.end.z, wall.position.z - boot.end.z, hits, boot_hits,
+		boot.position, boot.end])

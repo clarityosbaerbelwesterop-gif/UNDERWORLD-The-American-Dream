@@ -136,7 +136,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-PERF-03 | P0 | OpenCode Astra | Keep the benchmark route independent of slow frames and report actual segment distances | T-PERF-01 | IN PROGRESS (`7111ea0e` 39 checks; 960 m per phase, drive20) |
 | T-ANIM-01 / T-VEH-06 | P0 | OpenCode Astra | Verify steering and seated bodies against the visible vehicle | REQ_L11_STEERING_HANDS | IN PROGRESS (`531ec5b4` 240 poses; `85cfdd65` gun stowed; seated35: no boot below door, 0/72 road penetrations; interior floor, bulkhead, fingers and pedals open) |
 | T-MIS-05 / T-SAVE-02 | P0 | OpenCode Astra | Verify on-foot Route entry, Raid retry, checkpoint health across death and fresh process, Wings inputs | T-SYNC-02 | IN PROGRESS (Raid 65 → 65 HP, one HUD update; M01 47.5 HP in second process; Wings 12/12, full campaign open) |
-| T-PERF-04 | P0 | OpenCode Astra | Reduce NPC route allocations and pedestrian spawn hitches; retain navigation, density and streaming | T-PERF-03 | IN PROGRESS (`profile31` observed 79,420 point-list queries and a 711.6 ms spawn spike) |
+| T-PERF-04 | P0 | OpenCode Astra | Reduce NPC route allocations and pedestrian spawn hitches; retain navigation, density and streaming | T-PERF-03 | IN PROGRESS (ref36c → prof36d: route 239 → 46 µs/tick, peak spawn 732 → 18 ms plus 650 ms preload; no consistent FPS gain, see `Handoffs/astra/npc-perf.md`) |
 
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)

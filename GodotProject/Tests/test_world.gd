@@ -4,6 +4,7 @@ extends SceneTree
 ##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
 ##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
 ##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
+##   UW_PEDS_SABOTAGE=cold      -> pedestrian assets load during movement instead of world setup
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -53,6 +54,17 @@ func _run() -> void:
 	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
 	w.save_slot = ""
 	root.add_child(w)
+	# _initialize can run before the viewport has entered the tree. Wait for child
+	# _ready methods, still before the first physics tick can spawn a pedestrian.
+	if not w.is_node_ready():
+		await w.ready
+	var ps := w.get_node("Pedestrians") as PedestrianSystem
+	check(ps.peds.is_empty() and ResourceLoader.has_cached(PedestrianSystem.SCENE)
+		and ResourceLoader.has_cached(CharacterVisual.SHARED_LIBRARY), "civilian and shared clips ready before the first pedestrian")
+	var ready_models := true
+	for id in PedestrianSystem.BODIES:
+		ready_models = ready_models and ResourceLoader.has_cached("res://Assets/Characters/%s/%s.glb" % [id, id])
+	check(ready_models, "all weighted body choices loaded before the first spawn")
 	await seconds(4.0)
 	var st := w.get_node("WorldStreamer") as WorldStreamer
 	var spawn_cell := WorldLayout.cell_of(w.player.global_position)
@@ -114,7 +126,6 @@ func _run() -> void:
 	check(freed and stale == 0 and tr.drivers.size() >= 1,
 		"a car freed from outside leaves the traffic list and traffic keeps running (%d stale, %d -> %d cars)" % [stale, spawns0, tr.drivers.size()])
 	# --- D. pedestrians -------------------------------------------------------------------------
-	var ps := w.get_node("Pedestrians") as PedestrianSystem
 	check(ps.alive().size() >= 8, "pedestrians: %d walking near the player (>= 8)" % ps.alive().size())
 	var before := {}
 	for n in ps.alive():

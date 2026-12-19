@@ -36,6 +36,8 @@ var peds: Array = []          # Array[NPCController]
 var rng := RandomNumberGenerator.new()
 var _world: WorldRoot
 var _streamer: WorldStreamer
+var _civilian: PackedScene
+var _locomotion: PackedScene
 var _bodies: Dictionary = {}
 var _cool := 0.0
 var _clock := 0.0
@@ -56,9 +58,20 @@ func _ready() -> void:
 	_world = WorldRoot.of(self)
 	if _world != null:
 		_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
+		if max_peds > 0 and sabotage_mode() != "cold":
+			_warm_models()
 		_routes = Node3D.new()
 		_routes.name = "PedRoutes"
 		_world.add_child.call_deferred(_routes)
+
+## Load alongside the initial cells. Hold the scenes for this world only; ResourceLoader's
+## cache alone releases the civilian and shared clip library between spawns.
+func _warm_models() -> void:
+	_civilian = load(SCENE) as PackedScene
+	_locomotion = load(CharacterVisual.SHARED_LIBRARY) as PackedScene
+	for id in BODIES:
+		if not _bodies.has(id):
+			_body(id)
 
 func alive() -> Array:
 	return peds.filter(func(n): return is_instance_valid(n) and not (n as NPCController).is_dead())
@@ -212,7 +225,9 @@ func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -
 		var tangent := (loop[(k + 1) % loop.size()] - loop[k - 1]).normalized()
 		m.position = loop[k] + Vector3(0, 0.16, 0) + tangent.cross(Vector3.UP) * PASS_OFFSET
 		route.add_child(m)
-	var npc := (load(SCENE) as PackedScene).instantiate() as NPCController
+	if _civilian == null:
+		_civilian = load(SCENE) as PackedScene
+	var npc := _civilian.instantiate() as NPCController
 	npc.name = "Ped_%d" % (rng.randi() % 1000000)
 	var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
 	var body := _body(BODIES[rng.randi() % BODIES.size()])

@@ -470,13 +470,13 @@ func _tick_state(delta: float) -> void:
 func _tick_route(delta: float) -> void:
 	if route == null:
 		return
-	var pts := route.get_points()
-	if pts.is_empty():
+	var marker := route.marker_at(_route_idx)
+	if marker == null:
 		return
 	if _route_wait > 0.0:
 		_route_wait -= delta
 		return
-	var p: Vector3 = pts[_route_idx % pts.size()]
+	var p := marker.global_position
 	if _flat_dist(p) < 1.0:  # >= NavigationAgent3D target_desired_distance (0.75)
 		_route_wait = profile.route_idle_time
 		_route_idx = route.next_index(_route_idx)

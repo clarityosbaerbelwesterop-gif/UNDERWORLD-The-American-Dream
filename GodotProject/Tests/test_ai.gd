@@ -3,6 +3,7 @@
 # T-AI-03 in-car targeting: a seated player is represented by his car (TD-015), so gunmen aim
 # at the vehicle and hits go to Vehicle.health. Negative control UW_AI_SABOTAGE=incar restores
 # the old behaviour (aim at the player's capsule) -> the ordinary in-car checks FAIL.
+# UW_NPC_ROUTE_SABOTAGE=reverse changes the order in which NPCs visit markers.
 # profile tables, 3 integration in res://Scenes/Test/PT_AITestRange.tscn (navmesh, LOS, hearing,
 # cover, shooting, damage, death, civilians). Run via Tests/run_gameplay_tests.sh (fixed 60 fps).
 # Arena: gunmen at (-3,0,36) (3,0,36) (0,0,37.5) facing -Z; CoverWall_A/B at z 24 (x -5 / 5),
@@ -225,6 +226,7 @@ func _run_all() -> void:
 	test_l1_accuracy_math()
 	test_l2_state_machine()
 	test_l2_profiles_validate()
+	test_route_edits()
 	await test_scene_contract()
 	await test_detection_within_2s()
 	await test_los_blocked_and_view_cone()
@@ -583,6 +585,29 @@ func _dmg(amount: float) -> DamageInfo:
 	var i := DamageInfo.new()
 	i.amount = amount
 	return i
+
+func test_route_edits() -> void:
+	var route := NPCRoute.new()
+	root.add_child(route)
+	route.add_child(Node.new())
+	check(route.marker_at(0) == null and route.next_index(0) == 0, "route ignores non-spatial children")
+	var a := Marker3D.new()
+	var b := Node3D.new()
+	route.add_child(a)
+	a.add_child(Marker3D.new())
+	check(route.marker_at(1) == a and route.get_points().size() == 1, "route indexes direct children only")
+	route.add_child(b)
+	check(route.marker_at(2) == a and route.marker_at(3) == b and route.next_index(1) == 0, "new points wrap in child order")
+	route.position = Vector3(4, 0, 1)
+	b.position = Vector3(2, 0, 7)
+	check(route.marker_at(1).global_position == Vector3(6, 0, 8), "route and marker movement remain live")
+	route.move_child(b, 0)
+	check(route.marker_at(0) == b and route.get_points() == [b.global_position, a.global_position], "patrol and nearest-point search see reordered markers")
+	b.free()
+	check(route.marker_at(1) == a and route.next_index(0) == 0, "removing a marker preserves cyclic access")
+	a.free()
+	check(route.marker_at(0) == null and route.get_points().is_empty(), "deleting the last marker leaves an empty route")
+	route.free()
 
 func test_civilians_route_and_flee() -> void:
 	print("[GPTEST] == civilians: walk routes, idle at points, flee from gunshots within 25 m")

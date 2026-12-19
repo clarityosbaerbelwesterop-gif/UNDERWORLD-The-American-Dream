@@ -4,7 +4,8 @@
 #   * four-way signals (WorldLayout.signal_green) - stop at the line on red/amber
 #   * brake for anything in front (cars, the player, pedestrians) with a forward ray fan
 #   * T-OW-11: street life where the camera looks (StreetView). 75 % of the spawns go to the lane that
-#     lies best on the view axis (of 14 candidates); out of sight (round a corner, beside or behind the
+#     lies best on the view axis (of 14 candidates, including the approaches along the street);
+#     out of sight (round a corner, beside or behind the
 #     lens) a car may appear from 35 m, in plain view only from 110 m; cars off the view axis (on a
 #     parallel street, far behind) and out of sight (> 60 m) are recycled for the streets in view.
 #     At a junction the lane that stays in (or turns into) the picture is preferred.
@@ -51,6 +52,7 @@ var suspended := false:
 ## Negative controls (debug builds only): UW_TRAFFIC_SABOTAGE=lights (cars ignore red lights),
 ## =spawn (no ambient car ever spawns; test_world_ny proves the streets are not empty),
 ## =uniform (the pre-T-OW-11 even spread around Jason; test_street_life sees too few cars in view),
+## =approach (omit the approaching lanes from the shortlist),
 ## =popin (cars may appear close in plain view; test_street_life catches the pop-in).
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
@@ -100,6 +102,15 @@ func _physics_process(delta: float) -> void:
 func _cell_loaded(pos: Vector3) -> bool:
 	return _streamer.loaded.has(WorldLayout.cell_of(pos)) and WorldLayout.in_district(pos)
 
+## A random draw out of the 5x5 grid can miss both approaches entirely. Reserve
+## two of the usual trials for the block ahead (oncoming) and behind (following).
+## Keep the same occupancy, visibility, road bounds and cell checks for both.
+static func approach_axis(view: Vector3) -> Vector2i:
+	var flat := Vector2(view.x, view.z).normalized()
+	if sabotage() == "approach" or maxf(absf(flat.x), absf(flat.y)) < 0.9:
+		return Vector2i.ZERO  # no street axis when looking vertically or diagonally
+	return Vector2i(roundi(flat.x), roundi(flat.y))
+
 func _try_spawn(focus: Vector3) -> void:
 	var mode := sabotage()
 	if mode == "spawn":
@@ -111,11 +122,18 @@ func _try_spawn(focus: Vector3) -> void:
 	var any_spot := rng.randf() >= view_share       # the rest keeps some life all round Jason
 	var near := Vector2i(clampi(roundi((focus.x - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1),
 		clampi(roundi((focus.z - WorldLayout.ORIGIN) / WorldLayout.PITCH), 0, WorldLayout.ROADS - 1))
+	var axis := approach_axis(-cam.global_basis.z) if cam != null and not any_spot else Vector2i.ZERO
 	var best := {}
 	var best_w := -1.0
 	for attempt in 14:
-		var a := near + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))   # lanes within 2 blocks
-		var b := a + WorldLayout.DIRS[rng.randi() % 4]
+		var a: Vector2i
+		var b: Vector2i
+		if axis != Vector2i.ZERO and attempt < 2:
+			a = near + axis * (2 if attempt == 0 else -1)
+			b = near + axis if attempt == 0 else near
+		else:
+			a = near + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
+			b = a + WorldLayout.DIRS[rng.randi() % 4]
 		if not WorldLayout.valid_node(a.x, a.y) or not WorldLayout.valid_node(b.x, b.y):
 			continue
 		var pos := WorldLayout.lane_point(a, b, rng.randf_range(0.25, 0.75))

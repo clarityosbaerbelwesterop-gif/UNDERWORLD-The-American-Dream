@@ -44,7 +44,7 @@ var _routes: Node3D
 ## Negative controls (debug builds only): UW_PEDS_SABOTAGE=1 (nobody spawns), =uniform (the pre-T-OW-11
 ## even spread; test_street_life sees too few people in view), =popin (people may appear close in
 ## plain view; test_street_life catches it), =spot (the first T-OW-11 version: the spawn spot alone
-## decides, the walk goes either way; test_street_life with UW_STREET_SEED=99 sees too few people).
+## decides, the walk goes either way; test_street_life compares both directions at the same spot).
 static func sabotage() -> bool:
 	return sabotage_mode() == "1"
 
@@ -131,13 +131,11 @@ func _try_spawn(focus: Vector3) -> void:
 		if not uniform and d > recycle_distance and aff < KEEP_AFFINITY:
 			continue                                 # the recycler would take it straight back
 		var way := 0
-		if not any_spot:                             # judged by where the walk goes, not by the spot
-			var fwd := route_view(cam, loop, i, 1)
-			var back := route_view(cam, loop, i, -1)
-			way = 1 if fwd >= back else -1
-			aff = maxf(fwd, back)
-			if mode == "spot":                       # pre-fix negative control: the spot decides
-				aff = StreetView.affinity(cam, p)
+		if not any_spot:
+			var scores := route_scores(cam, loop, i)
+			way = 1 if scores.x >= scores.y else -1
+			aff = maxf(scores.x, scores.y)
+			if mode == "spot":
 				way = 0
 		var w := rng.randf_range(0.8, 1.0) * (1.0 if any_spot else aff)
 		if w > best_w:
@@ -148,6 +146,13 @@ func _try_spawn(focus: Vector3) -> void:
 	if not best.is_empty():
 		var walk := StreetView.walk_dir(cam, best["p"]) if not any_spot and best["way"] == 0 else Vector3.ZERO
 		spawn_at(best["b"], best["i"], best["p"], walk, best["way"])
+
+## Scores in forward/reverse order. The old spot-only decision cannot tell two
+## walkers starting at the same point but heading in opposite directions apart.
+static func route_scores(cam: Camera3D, loop: Array, i: int) -> Vector2:
+	if sabotage_mode() == "spot":
+		return Vector2.ONE * StreetView.affinity(cam, loop[i])
+	return Vector2(route_view(cam, loop, i, 1), route_view(cam, loop, i, -1))
 
 ## T-OW-11: how much of the picture the next ROUTE_LOOKAHEAD metres of the sidewalk loop give, walked
 ## from point `i` in direction `way` (+1 = loop order, -1 = reverse): mean StreetView.affinity (with the

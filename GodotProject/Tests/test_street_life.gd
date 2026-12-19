@@ -10,10 +10,10 @@ extends SceneTree
 ## After, seven seeds (default, UW_STREET_SEED 1 2 3 5 42 99): LA 2.6-4.6 / 3.4-8.9, turned
 ## 2.9-6.4 / 5.1-9.7, NY 3.9-6.6 / 5.8-8.5, Flatbush after the move 2.7-6.0 / 4.2-8.7. Same budgets.
 ## Negative controls (debug builds only):
+##   UW_TRAFFIC_SABOTAGE=approach -> the shortlist loses incoming lanes in all four directions
 ##   UW_TRAFFIC_SABOTAGE=uniform UW_PEDS_SABOTAGE=uniform  -> the old even spread   -> FAIL (in view)
 ##   UW_TRAFFIC_SABOTAGE=popin   UW_PEDS_SABOTAGE=popin    -> appear close in view  -> FAIL (pop-in)
-##   UW_PEDS_SABOTAGE=spot UW_STREET_SEED=99   -> the first T-OW-11 pedestrians (the spawn spot alone
-##       decides, the walk goes either way: most walked away down the cross streets) -> FAIL (LA 1.3)
+##   UW_PEDS_SABOTAGE=spot -> both walking directions get the same score at the same spot
 
 const SAMPLES := 24                       # one every 0.5 s
 const MIN_CARS := 2.0                     # per view, on average (worst of 7 new seeds 2.6, best old 1.2)
@@ -132,6 +132,24 @@ func _run() -> void:
 	await process_frame
 	var vs := screen.get_visible_rect().size
 	check(absf(vs.x / vs.y - 16.0 / 9.0) < 0.01, "the test camera sees a 16:9 frame like the game screen (%dx%d)" % [int(vs.x), int(vs.y)])
+	for axis in WorldLayout.DIRS:
+		var look := Vector3(axis.x + 0.03, -0.6, axis.y - 0.02).normalized()
+		check(TrafficSystem.approach_axis(look) == axis, "pitched street view includes traffic approaching along %s" % axis)
+	check(TrafficSystem.approach_axis(Vector3.DOWN) == Vector2i.ZERO and
+		TrafficSystem.approach_axis(Vector3(1, 0, 1)) == Vector2i.ZERO, "overhead and diagonal views keep the full grid search")
+	var lens := Camera3D.new()
+	screen.add_child(lens)
+	lens.global_position = Vector3(0, 1.6, 160)
+	var sidewalk := WorldLayout.sidewalk_loop(4, 4)
+	# Left edge, midway along the block. In reverse the walker heads towards
+	# the lens. At the opposite end of this street the preference must flip.
+	var mid := sidewalk.size() * 7 / 8
+	var south := PedestrianSystem.route_scores(lens, sidewalk, mid)
+	lens.global_position = Vector3(0, 1.6, -80)
+	lens.rotate_y(PI)
+	var north := PedestrianSystem.route_scores(lens, sidewalk, mid)
+	check(south.y > south.x and north.x > north.y, "walkers at the same spot prefer the route towards the camera from either end of the block")
+	lens.free()
 	var la := await _world("res://Scenes/World/LA_World.tscn")
 	var tr := la.get_node("Traffic") as TrafficSystem
 	var pd := la.get_node("Pedestrians") as PedestrianSystem

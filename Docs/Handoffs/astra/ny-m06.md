@@ -1,5 +1,17 @@
 # T-MIS-05 · Brooklyn nach Prozessende · 19.12.2026 17:47 MEZ
 
+## Korrektur und erneute Prüfung · 19:32 MEZ
+
+**Der direkte Weg funktioniert.** Die Telefonzelle steht jetzt bei X/Z −75,6/26, der gedrehte U-Bahn-Zugang bei −77,45/37 zwischen Baum und Lampe. Der Zylinder und die durchgehende Prüfbox im unten beschriebenen Korridor treffen kein Hindernis. `test_ny_m06_restart.gd` prüft den kurzen Weg und alle drei Ziele bis zur Taxigarage in jedem Gesamtprüfungslauf. Frühere Angaben zum Umweg und zum Ende am Marker dokumentieren den Ausgangsstand.
+
+- Der alte Neubau verschob durch zusätzliche Zufallsziehungen für Markisen und Schilder die Gebäude und ergab 817 statt 801. In NY bekommen diese Details eine eigene Zufallsfolge. Einzelzellen durchlaufen vorausgehende Blöcke ohne Navigationsbacken oder Speichern. Die NY-Szenen-IDs stammen aus den vollständigen Knotenpfaden.
+- Zweimal Vollbau und einmal `UW_WORLD_CITY=NY UW_WORLD_ONLY_CELL=1,2 "$GODOT" --headless --path GodotProject --script res://Scripts/tools/build_world_la.gd`: Zelle 1,2 bytegleich (SHA-256 `1239dfcb5dbdb99d408f2e4ae55079ebbbbfbd976aedb274394135eb4b8c3b3b`), 53 Gebäude, 193 Requisiten, 4 Stellplätze, 2.332 Navigationspolygone. Acht zusätzliche Auslegerschilder. Nur diese Zelle übernommen. `NY_Brooklyn.json` identisch: 801 Gebäude, 64 Parkplätze, 2 Jobs.
+- Profil 2 nach Wings in neuem Prozess, vom Spawn direkt zum Marker. Gespräch mit Kameraschnitt und Eingabesperre, danach normale Steuerung. Ankunft `(76.17466, 0.160859, 182.8643)` mit 100 HP. Gespeichert: sechs Missionen, 4.500 Dollar. Die Miethöhe fehlt in den Missionsdaten, die Zahlung ist offen.
+- Godot 4.7.2 headless: 140/140 Prüfungen in `ny_m06_restart` (10), `world_ny` (38), `story_ny_finale` (22), `city_occlusion` (12), `city_windows` (10), `minimap` (18), `street_tree` (7), `street_surfaces` (16) und `world_collision` (7). Gegenproben: `UW_WORLD_SABOTAGE=m06` beim Neubau, `UW_SLOTS_SABOTAGE=city` und `UW_STORY_SABOTAGE=1` beim Fortsetzen jeweils Exit 1, ein Fehler. Protokolle `/tmp/opencode/astra-ny41{live-lyplbY,checks-I1LqHF,neg-0NPdgb}`.
+- Spielbilder auf Forward+ / Vulkan / RTX 4090 / 595.112.13: unter `Builds/pod-results/m06_before41` blockiert das Geländer; `m06_candidate41` zeigt freien Weg, Gespräch und Folgeziel. 5/5 und 8/8 Prüfsummen lokal bestätigt. Bildlauf ohne Profil; Geld und Speichern belegt der separate Eingabetest.
+
+## Ausgangsbefund vor der Korrektur
+
 **Teilprüfung ab `0757aec8`.** Zwei getrennte Durchläufe, jeweils Godot 4.7.2 headless mit 60 festen Schritten/s, CPU 0–1, pro Durchlauf ein leeres `UW_SAVE_DIR` für beide Prozesse. Regulärer Schaden. Keine Positionsänderungen durch den Test in Brooklyn.
 
 1. `res://Tests/test_la_wings_resume.gd` bis Prozessende laufen lassen. Beide Male Exit 0. Ausgangslage: Profil 2 nach Raid, Wings per Eingabe abgeschlossen. Gespeicherte LA-Flugposition `(701.5253, 225.0687, 336)`, NY ohne Flugkoordinaten.

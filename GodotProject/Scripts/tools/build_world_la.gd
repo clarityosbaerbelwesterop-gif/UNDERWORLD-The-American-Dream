@@ -38,6 +38,10 @@ const ZONE_GROUND := {   # lot surface colour behind / between buildings
 const PARK_CARS := ["VH_Sedan_01", "VH_Muscle_01", "VH_Pickup_01", "VH_Van_01", "VH_Taxi_NY_01"]
 
 var rng := RandomNumberGenerator.new()
+# These pieces were added after Brooklyn's streets and mission anchors were laid out.
+# Their placement must never re-roll the next building, tree, parking spot or subway.
+const NY_TRIM := ["SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning", "SM_LA_Sign_Pole"]
+var trim_rng := RandomNumberGenerator.new()
 var kit := {}          # name -> PackedScene
 var aabb := {}         # name -> AABB of the visible meshes (local)
 var shared := {}       # key -> Mesh (saved, external)
@@ -59,6 +63,7 @@ func _run() -> void:
 	SHARED = L.cell_dir() + "Shared/"
 	WORLD_SCENE = "res://Scenes/World/%s_World.tscn" % CITY
 	rng.seed = SEED + (0 if CITY == "LA" else 1)
+	trim_rng.seed = SEED + 2
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(L.cell_dir()))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHARED))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Data/World/"))
@@ -66,14 +71,19 @@ func _run() -> void:
 		quit(1)
 		return
 	_make_shared()
-	var only := OS.get_environment("UW_WORLD_ONLY_CELL")   # "x,z" for quick iteration
+	# A single-cell build must consume the preceding blocks' random draws and
+	# generated node names. Only bake and save the requested cell in this mode.
+	var only := OS.get_environment("UW_WORLD_ONLY_CELL")   # e.g. "1,2"
 	for cz in L.CELLS:
 		for cx in L.CELLS:
-			if only != "" and only != "%d,%d" % [cx, cz]:
-				continue
-			await _build_cell(Vector2i(cx, cz))
+			var selected := only == "%d,%d" % [cx, cz]
+			await _build_cell(Vector2i(cx, cz), only == "" or selected)
+			if selected:
+				quit(0)
+				return
 	if only != "":
-		quit(0)
+		push_error("[WORLD] no such cell: " + only)
+		quit(1)
 		return
 	_anchors_and_jobs()
 	var f := FileAccess.open(L.data_path(), FileAccess.WRITE)
@@ -198,7 +208,7 @@ func _make_shared() -> void:
 
 
 # --- cell -----------------------------------------------------------------------------------
-func _build_cell(c: Vector2i) -> void:
+func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	var cell := Node3D.new()
 	cell.name = "Cell_%d_%d" % [c.x, c.y]
 	root.add_child(cell)
@@ -291,6 +301,10 @@ func _build_cell(c: Vector2i) -> void:
 	await process_frame
 	await physics_frame
 	_mount_on_facades(props, buildings)
+	if not write_cell:
+		cell.queue_free()
+		await process_frame
+		return
 	var src := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nm, src, cell)
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
@@ -485,9 +499,10 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 			"waterfront":
 				extras = ["SM_LA_Hydrant", "SM_LA_Dumpster", "SM_LA_Fence_Chainlink", "SM_LA_PowerPole", "SM_LA_Sign_Pole"]
 		for e in extras:
-			if not kit.has(e) or rng.randf() < 0.35:
+			var draws := trim_rng if CITY == "NY" and e in NY_TRIM else rng
+			if not kit.has(e) or draws.randf() < 0.35:
 				continue
-			var t := rng.randf_range(4.0, 62.0)
+			var t := draws.randf_range(4.0, 62.0)
 			var inset := 0.5 if e in ["SM_LA_Hydrant", "SM_LA_ParkingMeter"] else (L.SIDEWALK - 0.6)
 			var p3: Vector3 = kerb - to_road * inset + run * t + Vector3(0, 0.16, 0)
 			if e == "SM_NY_SubwayEntrance":
@@ -495,12 +510,24 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 			if e == "SM_LA_BusStop":
 				p3 = kerb - to_road * 3.05 + run * t + Vector3(0, 0.16, 0)
 			# Consume the original seeded draw so the next block keeps its layout.
-			var angle := rot_road if e in ["SM_LA_BusStop", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth"] else rng.randf() * TAU
+			var angle := rot_road if e in ["SM_LA_BusStop", "SM_LA_NewspaperBox", "SM_LA_PhoneBooth"] else draws.randf() * TAU
 			if e in ["SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning"]:
 				_mounts.append({"piece": e, "kerb": kerb + run * t, "out": to_road, "angle": rot_road})
 				continue
 			if e in ["SM_LA_Fence_Chainlink", "SM_LA_Dumpster"]:
 				angle = rot_road
+			# Flatbush west pavement: keep the walk from the room to M06 clear.
+			# The stairwell is 5.2 m long: align it with the pavement between the
+			# oak at z=31 and the lamp at z=42. Leave a walking lane along the
+			# facade and point the open end north. Keep the booth above the oak.
+			if CITY == "NY" and bx == 3 and bz == 4 and to_road == Vector3.LEFT \
+					and not (OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE") == "m06"):
+				if e == "SM_NY_SubwayEntrance":
+					p3.x = kerb.x + 1.55
+					p3.z = kerb.z + 28.0
+					angle = PI
+				elif e == "SM_LA_PhoneBooth":
+					p3.z = kerb.z + 17.0
 			_prop(e, props, p3, angle)
 
 
@@ -565,10 +592,30 @@ func _save_cell(cell: Node3D, c: Vector2i) -> void:
 	_own(cell, cell)
 	var ps := PackedScene.new()
 	var err := ps.pack(cell)
+	if err == OK and CITY == "NY":
+		err = _stable_ny_ids(ps)
 	if err == OK:
 		err = ResourceSaver.save(ps, L.cell_path(c))
 	if err != OK:
 		push_error("[WORLD] save %s failed: %d" % [L.cell_path(c), err])
+
+
+## Godot 4.7 generates new IDs on every pack. Use the complete scene path, as
+## different branches of a cell can contain nodes with the same name.
+func _stable_ny_ids(ps: PackedScene) -> Error:
+	var state := ps.get_state()
+	var bundle := ps._bundled
+	var ids := PackedInt32Array()
+	for i in state.get_node_count():
+		var path := state.get_node_path(i)
+		var id := String(path).hash() & 0x7fffffff
+		if id == 0 or ids.has(id):
+			push_error("[WORLD] duplicate scene ID at %s" % path)
+			return ERR_INVALID_DATA
+		ids.append(id)
+	bundle["node_ids"] = ids
+	ps._bundled = bundle
+	return OK
 
 
 func _own(n: Node, o: Node) -> void:
@@ -721,6 +768,8 @@ func _build_world_root() -> void:
 			_own(ch, w)
 	var ps := PackedScene.new()
 	var err := ps.pack(w)
+	if err == OK and CITY == "NY":
+		err = _stable_ny_ids(ps)
 	if err == OK:
 		err = ResourceSaver.save(ps, WORLD_SCENE)
 	print("[WORLD] world root -> %s err=%d" % [WORLD_SCENE, err])

@@ -1,6 +1,6 @@
 extends "res://Tests/tools/ny_m06_continue.gd"
-## Manual only. Use a scratch copy of both profile-2 saves from test_la_wings_resume.
-## -- --straight skips the detour around the original subway entrance.
+## Use a scratch copy of both profile-2 saves from test_la_wings_resume.
+## The two-process gate uses -- --straight. The detour reproduces the pre-fix route.
 var world: WorldRoot
 var story: StoryMissions
 var player: PlayerController

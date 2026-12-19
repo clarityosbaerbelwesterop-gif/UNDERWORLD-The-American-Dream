@@ -130,7 +130,9 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 |---|---|---|---|---|---|
 | T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS |
 | T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
-| T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws with conservative building occlusion and compare identical routes and camera views | T-PERF-01 | IN PROGRESS (2abe46a6: 8.4 FPS on RTX 4090 / Xvfb, 2,077 day and 2,825 night draws) |
+| T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws, sleeping vehicle and mixer costs | T-PERF-01 | IN PROGRESS (RTX 4090 / Xvfb, 2abe46a6: 8.4 FPS; cc83c928: 8.1 default, 12.0 with 8 workers. No sign-off.) |
+| T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic after a change of street without extra cars, pop-in or churn | T-OW-11 | IN PROGRESS (Flatbush intermittently 1.8 cars after a 220 m move) |
+| T-PERF-03 | P0 | OpenCode Astra | Keep the benchmark route independent of slow frames and report actual segment distances | T-PERF-01 | IN PROGRESS |
 
 ### T-BOOT-01 – Install Blender + Godot headless
 - **Agent:** Bot 1 · **Deps:** – · **Status:** COMPLETED (2026-11-22)

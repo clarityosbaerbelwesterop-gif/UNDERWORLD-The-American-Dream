@@ -30,6 +30,7 @@ const POOL_2D := 16
 const HISTORY := 128
 const COMBAT_STATES := ["engage", "take_cover", "in_cover"]
 const DEFAULT_LAYER_RPM := {"Idle": 800.0, "Low": 2500.0, "High": 5200.0}
+const PARKED_SPEED := 0.05 # m/s; sleeping Jolt suspensions retain a few mm/s
 
 static var instance: AudioDirector
 
@@ -694,7 +695,8 @@ func _update_vehicles(delta: float) -> void:
 			continue
 		# Skip the RPM crossfade and five emitter updates only after the final
 		# silent mix. Keep rolling cars, engine fade-out and sirens independent.
-		var parked := veh.sleeping and veh.driver == null and not veh.control_override
+		var parked := veh.sleeping and veh.driver == null and not veh.control_override \
+			and veh.linear_velocity.length_squared() < PARKED_SPEED * PARKED_SPEED
 		if rec["quiet"] and (parked or _stuck_silent):
 			continue
 		var target := 1.0 if engine_running(veh) else 0.0
@@ -711,7 +713,7 @@ func _update_vehicles(delta: float) -> void:
 				_play(p)
 			elif gain <= 0.001 and p.playing:
 				p.stop()
-		var speed := veh.linear_velocity.length()
+		var speed := 0.0 if parked else veh.linear_velocity.length()
 		var lateral := absf(veh.linear_velocity.dot(veh.global_basis.x))
 		var skid := 0.0
 		if speed > 3.0:
@@ -720,7 +722,7 @@ func _update_vehicles(delta: float) -> void:
 				skid = maxf(skid, clampf(speed / 12.0, 0.0, 1.0))
 		_drive_loop(rec.get("skid"), skid, 0.9 + 0.2 * clampf(speed / 30.0, 0.0, 1.0))
 		_drive_loop(rec.get("roll"), clampf(speed / 25.0, 0.0, 1.0), 0.7 + 0.6 * clampf(speed / 35.0, 0.0, 1.0))
-		rec["quiet"] = parked and on == 0.0 and speed == 0.0
+		rec["quiet"] = parked and on == 0.0
 
 func _drive_loop(p, gain: float, pitch: float) -> void:
 	if p == null or not is_instance_valid(p):

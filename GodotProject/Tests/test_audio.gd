@@ -270,13 +270,22 @@ func _vehicle() -> void:
 	check(car.get_node_or_null("UW_Siren") is AudioStreamPlayer3D, "set_siren() attaches the wail loop")
 	if not rec.is_empty():
 		car.control_override = false
-		car.linear_velocity = Vector3.ZERO
+		# Jolt can still report non-zero wheel/suspension drift while asleep.
+		car.linear_velocity = Vector3(0.0035, 0.0, 0.0)
 		car.sleeping = true
 		d._update_vehicles(0.1)
 		check(not rec["quiet"] and rec["on"] > 0.0, "engine fades before the parked mixer goes idle")
 		d._update_vehicles(1.0)
 		check(rec["quiet"] and rec["on"] == 0.0 and rec["roll"].volume_db <= -79.0,
 			"parked mixer retires only after road and engine loops fall silent")
+		car.sleeping = false
+		car.linear_velocity = Vector3(0, 0, 4.0)
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["roll"].volume_db > -30.0 and rec["on"] == 0.0,
+			"rolling away without a driver resumes only the road sound")
+		car.linear_velocity = Vector3.ZERO
+		car.sleeping = true
+		d._update_vehicles(0.1)
 		car.set_controls(1.0, 0.0, 0.0)
 		car.engine_pitch = car.data.pitch_idle
 		d._update_vehicles(0.1)

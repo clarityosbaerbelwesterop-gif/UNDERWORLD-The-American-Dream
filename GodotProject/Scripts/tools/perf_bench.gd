@@ -15,7 +15,7 @@
 class_name PerfBench
 extends Node
 
-const VERSION := 1
+const VERSION := 2
 const WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
 ## Road-grid nodes of the loop (WorldLayout, LA): north through East Hollow, east into Downtown,
 ## south, and back west along the harbour edge. 16 blocks of 84 m = 1344 m.
@@ -27,7 +27,7 @@ const WARMUP := 3.0            # s discarded at the start of every segment (stre
 const HITCH_MS := 50.0
 ## Segments: name, hour, rain 0..1.
 const SEGMENTS := [["la_day_drive", 12.0, 0.0], ["la_night_rain_drive", 21.5, 1.0]]
-const DEFINITION := "avg_fps = frames / measured seconds; low1_fps = 1000 / mean of the slowest 1 % frame times; low01_fps likewise for 0.1 %; pNN_ms = frame-time percentile; warm-up seconds per segment are not measured but their hitches are counted in warmup_hitches"
+const DEFINITION := "avg_fps = frames / measured seconds; low1_fps = 1000 / mean of the slowest 1 % frame times; low01_fps likewise for 0.1 %; pNN_ms = frame-time percentile; warm-up seconds per segment are not measured but their hitches are counted in warmup_hitches. Route distances are cumulative metres from the start of the loop, excluding warm-up from distance_m. The camera uses engine time, frame statistics use wall time."
 
 signal finished(path: String, report: Dictionary)
 
@@ -51,7 +51,7 @@ static func requested(args: PackedStringArray = OS.get_cmdline_user_args()) -> b
 	return args.has("--uw-bench")
 
 ## Negative control (debug builds only): "low" takes the 1 % low from the FASTEST frames, "warmup"
-## measures the warm-up seconds too. test_perf_bench.gd must then fail.
+## measures the warm-up seconds too, "route" loses distance on frames over 100 ms.
 static func sabotage() -> String:
 	return OS.get_environment("UW_BENCH_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
@@ -187,7 +187,8 @@ func _run() -> void:
 		"hardware": hardware(), "settings": {
 			"resolution": "%dx%d" % [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
 			"window_mode": DisplayServer.window_get_mode(), "vsync": DisplayServer.window_get_vsync_mode(),
-			"segment_secs": segment_secs, "warmup_secs": WARMUP, "route_m": snappedf(_route_len, 1.0), "speed_mps": SPEED},
+			"segment_secs": segment_secs, "warmup_secs": WARMUP, "route_m": snappedf(_route_len, 1.0), "speed_mps": SPEED,
+			"quality": UWSettings._quality(), "worker_limit": ProjectSettings.get_setting("threading/worker_pool/max_threads", -1)},
 		"segments": {}}
 	var all := PackedFloat32Array()
 	for seg in SEGMENTS:
@@ -211,17 +212,27 @@ func _run() -> void:
 	if quit_when_done:
 		await AudioDirector.quit_game(get_tree())
 
+## Cover the same road on slow and fast machines. Clip only at a phase boundary,
+## so the first measured frame starts at exactly the same position in every run.
+static func step_distance(delta: float, remaining: float) -> float:
+	if sabotage() == "route":
+		delta = minf(delta, 0.1)
+	return SPEED * minf(delta, remaining)
+
 ## Flies the route for WARMUP + segment_secs seconds; returns the measured frame times (ms).
 func _measure(seg_name: String) -> PackedFloat32Array:
 	var ms := PackedFloat32Array()
 	var warm_hitches := 0
-	var t := 0.0
+	var remaining := WARMUP
+	var measuring := false
+	var start_m := _dist
+	_place(_dist)
 	var last := Time.get_ticks_usec()
 	var dc := 0.0
 	var prims := 0.0
 	var samples := 0
 	var measure_warmup := sabotage() == "warmup"
-	while t < WARMUP + segment_secs:
+	while remaining > 0.000001:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		var f := (now - last) / 1000.0
@@ -229,18 +240,26 @@ func _measure(seg_name: String) -> PackedFloat32Array:
 		# Route and segment clock run on the engine's frame delta: on a normal run that is the real frame
 		# time; under --fixed-fps / Movie Maker it is fixed, so a recorded drive plays at true speed.
 		var delta := get_process_delta_time()
-		t += delta
-		_dist += SPEED * minf(delta, 0.1)          # the camera never jumps more than 1.6 m
+		_dist += step_distance(delta, remaining)
+		remaining -= delta
 		_place(_dist)
-		if t <= WARMUP and not measure_warmup:
-			if f > HITCH_MS:
-				warm_hitches += 1
-			continue
+		if not measuring:
+			if remaining <= 0.000001:
+				measuring = true
+				remaining = segment_secs
+				start_m = _dist
+			if not measure_warmup:
+				if f > HITCH_MS:
+					warm_hitches += 1
+				continue
 		ms.append(f)
 		dc += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		prims += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		samples += 1
 	var s := stats(ms)
+	s["start_m"] = snappedf(start_m, 0.001)
+	s["end_m"] = snappedf(_dist, 0.001)
+	s["distance_m"] = snappedf(_dist - start_m, 0.001)
 	s["warmup_hitches"] = warm_hitches
 	s["draw_calls_avg"] = int(dc / maxi(samples, 1))
 	s["primitives_avg"] = int(prims / maxi(samples, 1))

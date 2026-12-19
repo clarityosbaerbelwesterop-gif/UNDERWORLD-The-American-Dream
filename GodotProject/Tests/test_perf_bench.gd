@@ -10,7 +10,7 @@ extends SceneTree
 ##    boot into M01 stays covered by test_boot.gd).
 ##   $GODOT --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_perf_bench.gd
 ## Negative control: UW_BENCH_SABOTAGE=low (1 % low taken from the fastest frames) or =warmup (warm-up
-## measured) -> this suite must FAIL with rc=1 (debug builds only).
+## measured) or =route (distance lost below 10 FPS) -> this suite must FAIL with rc=1 (debug builds only).
 
 var failures: Array[String] = []
 var _t0 := Time.get_ticks_msec()
@@ -35,6 +35,7 @@ func _run_all() -> void:
 		print("[GPTEST] SABOTAGE MODE %s" % PerfBench.sabotage())
 	_test_stats_on_known_frames()
 	_test_stats_edge_cases()
+	_test_route_clock()
 	_test_switch()
 	await _test_short_run_writes_report()
 	if failures.is_empty():
@@ -74,6 +75,15 @@ func _test_stats_edge_cases() -> void:
 	check(int(PerfBench.stats(PackedFloat32Array())["frames"]) == 0, "no frames -> frames 0, no division by zero")
 	var one := PerfBench.stats(PackedFloat32Array([16.0]))
 	check(absf(float(one["avg_fps"]) - 62.5) < 0.05 and absf(float(one["low1_fps"]) - 62.5) < 0.05, "a single 16 ms frame -> 62.5 FPS avg and low")
+
+func _test_route_clock() -> void:
+	for delta in [0.016, 0.125, 0.250, 0.370]:
+		var remaining := 60.0
+		var distance := 0.0
+		while remaining > 0.000001:
+			distance += PerfBench.step_distance(delta, remaining)
+			remaining -= delta
+		check(absf(distance - 960.0) < 0.001, "%.0f ms frames cover 960 m, including a partial last step (%.3f m)" % [delta * 1000.0, distance])
 
 func _test_switch() -> void:
 	check(PerfBench.requested(PackedStringArray(["--uw-bench"])), "`-- --uw-bench` starts the benchmark")
@@ -122,9 +132,14 @@ func _test_short_run_writes_report() -> void:
 	for k in ["gpu", "gpu_vendor", "rendering_method", "cpu", "cpu_threads", "ram_mb", "os", "engine"]:
 		check(hw.has(k), "hardware block names %s" % k)
 	var segs: Dictionary = r.get("segments", {})
+	check(int(r.get("version", 0)) == 2 and r.settings.has("quality") and r.settings.has("worker_limit"),
+		"report distinguishes version 2 routes and records the quality and worker settings")
 	check(segs.has("la_day_drive") and segs.has("la_night_rain_drive"), "both segments measured (day, night rain)")
 	for sn in segs:
 		var s: Dictionary = segs[sn]
+		var start_m := 48.0 if sn == "la_day_drive" else 120.0
+		check(is_equal_approx(float(s.get("start_m", -1)), start_m) and is_equal_approx(float(s.get("end_m", -1)), start_m + 24.0)
+			and is_equal_approx(float(s.get("distance_m", -1)), 24.0), "%s covers exactly 24 m after its own 48 m warm-up" % sn)
 		# --fixed-fps 60: the segment clock advances 1/60 s per frame, so exactly the frames after the
 		# warm-up are measured: 1.5 s -> 90 (+1) frames; with the warm-up it would be 270
 		var nf := int(s.get("frames", 0))

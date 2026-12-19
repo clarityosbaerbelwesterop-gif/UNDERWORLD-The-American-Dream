@@ -1,4 +1,4 @@
-# T-MIS-05 · Brooklyn nach Prozessende · 19.12.2026 17:41 MEZ
+# T-MIS-05 · Brooklyn nach Prozessende · 19.12.2026 17:47 MEZ
 
 **Teilprüfung ab `0757aec8`.** Zwei getrennte Durchläufe, jeweils Godot 4.7.2 headless mit 60 festen Schritten/s, CPU 0–1, pro Durchlauf ein leeres `UW_SAVE_DIR` für beide Prozesse. Regulärer Schaden. Keine Positionsänderungen durch den Test in Brooklyn.
 
@@ -12,4 +12,8 @@
 
 **Generator:** Für die Spielerachse X = −77 ± 0,50 m, Z = 12–21 m einschließlich Körperradius X = −77,85…−76,15 und Z = 11,65…21,35 freihalten. Die durchgehende Box (1,70 × 1,80 × 9,70 m) trifft genau die zwei Geländer. Gedrehte Geometrie berücksichtigen.
 
-Kein Nachweis für Vermieter, Mietzahlung oder Taxigarage. `CH2_World_NY.json:60–101` definiert ein Gebiet, eine Kamerasequenz und die Garage; kein Mietbetrag angegeben. Nach zwei Versuchen gestoppt, keine fehlgeschlagene Suite ins Gate aufgenommen.
+## Manueller Lauf ab `2766e6d6`
+
+`ny_m06_walk.gd` verwendet eine frische Kopie beider Profil-2-Dateien nach Wings. Nur Eingaben, normaler Verkehr und Schaden. Über die offene Westseite des Geländers (X/Z `−80,65/19` → `−80,65/12`) startet M06. Der Zimmerbereich löst die Vermieterkamera aus, die Eingabe wird gesperrt und kehrt mit dem Garagenziel zurück. Über `−84/14` → `−84/168` → `76/168` erreicht Jason die Taxigarage. **Exit 0, 8 Prüfungen:** alle drei Ziele in Reihenfolge, 100 HP, sechs Missionskennungen im Spiel und auf Platte. Geld durchgehend 4.500 Dollar. Keine Abbuchung beim Vermieter beobachtet; `CH2_World_NY.json:60–101` nennt keinen Mietbetrag. Keine Taxischicht geprüft.
+
+Aufruf mit eigenem `UW_SAVE_DIR` nach `test_ny_m06_restart.gd`: `taskset -c 0,1 "$GODOT" --headless --fixed-fps 60 --path GodotProject --script res://Tests/tools/ny_m06_walk.gd`. Für jeden Lauf eine unbespielte Kopie nehmen, da der Abschluss speichert. `-- --straight` anhängen für den direkten Weg nach der Generatoränderung. Vor der Änderung: Exit 1 bei `(-76.031, 0.161, 16.445)` am Geländer `_00`. Gegenprobe `UW_STORY_SABOTAGE=1` mit Umweg: Exit 1 am Marker, M06 startet nicht. Beide Laufvarianten bleiben außerhalb des Gates.

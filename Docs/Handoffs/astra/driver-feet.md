@@ -1,4 +1,45 @@
-# T-ANIM-01 · Jason am Steuer · 19.12.2026, 16:42 MEZ
+# T-ANIM-01 · Jason am Steuer · 19.12.2026
+
+## Fußraum an LOD0 geprüft · 19:19 MEZ · Basis `6e4605a0`
+
+**Der isolierte Entwurf passt in den sechs vermessenen Karosserien für beide Sitzposen im Stand.** Im Spiel bleibt der alte Innenraum. Von 72 Schuhmessungen treffen 48 den alten Boden, 36/36 beim Fahrer die alte Spritzwand, 0/36 beim Beifahrer. Die alte 60-mm-Platte schneidet im vorderen Abschnitt bei allen sechs Autos `Body`, die alte Spritzwand zusätzlich beim Van. Auf diesem Branch fehlt der Sitzpatch: `UW_FOOT_IK_SABOTAGE=1` unterdrückt die Gelände-IK nur zur Diagnose.
+
+**Entwurf für den nächsten Generatorversuch:** `Tools/underworld_pipeline/vehicles/footwell.py:panels` liefert Quader in Fahrzeugmetern (Godot-Achsen), ausgehend vom Sitzpunkt. Er ersetzt den Vorschlag von 17:13. Alte Platte und Wand im betroffenen Bereich entfernen. 3 mm Material, Rücksprung ab +442 mm; Fahrer Ferse −255 mm, ab +697 bis +700 mm Stufe auf −243 mm, Tasche unter der Spritzwand bis +890 mm. Beifahrer −239 mm, Wand bei +820 mm. Vorzeichen: Höhe relativ zum Sitz, Tiefe nach vorn. Beim Van den hinteren Abschluss auf X = −695 mm begrenzen, die Auflage bis −700 mm führen. Seitlicher Schnitt bei Y = 558 mm und Z = 1780 mm: Radkasten bei X = −704,78 mm.
+
+| Fahrzeug | `Body`-Dreiecke | Einsatz → `Body` F / B (mm) | Schuh → `Body` F / B (mm) |
+|---|---:|---:|---:|
+| Sedan, Polizei, Taxi NY | je 3896 | 6,69 / 18,06 | 7,63 / 23,42 |
+| Muscle | 3920 | 8,87 / 23,05 | 14,19 / 27,36 |
+| Pickup | 3992 | 44,14 / 42,41 | 76,08 / 94,15 |
+| Van | 3144 | 25,37 / **4,73** | 43,04 / **7,96** |
+
+F / B = Fahrer / Beifahrer, jeweils kleinste konservative Abstände, gerundet. Schuh → neue Rückwand mindestens 9,98 / 34,80 mm, Fersenluft 1,38 / 1,05–1,06 mm, Randreserve in der Draufsicht 6,96 / 2,97 mm. **Engste Stelle: Van rechts am Radkasten.** Weitere 10 mm Breite führen dort zum Schnitt. Empfehlung: die alte Platte auch am Übergang hinter den Einsätzen beschneiden. Seitliche Anschlüsse, Motorraum, Pedale, Lenkeinschlag, Einfedern, Fahrt, andere Figuren und das spätere Exportmesh bleiben ungeprüft. Keine Produktionsintegration, kein Gesamtgate.
+
+**Prüfweg:** Vorhandene Messung von `measure_footwell.gd` (mit `6e4605a0` eingecheckt), `godot.log` und 42 `.f32`-Dateien unter `/tmp/opencode/uw-footwell-body-58c4e956-KW315K`. `Body` enthält die eingezogenen Radkästen (`profiles.py` → `body_hero.wheel_wells`). Drei Zeitpunkte je Sitz, je 2400 verformte Schuhdreiecke für beide Füße zusammen. Trennachsenprüfung aller Karosseriedreiecke gegen Einsatzvolumen bis zur Mittellinie und Sitzhöhe sowie je einen Hüllquader pro Schuh. Schuhdreiecke gegen alle Einsätze der jeweiligen Seite und die bisherige Wand. Positive Werte sind Untergrenzen, negative Werte keine Eindringtiefen. Mindestabstand zur Karosserie und zum Rand 2 mm, zu den Einsätzen 1 mm, Fersenluft höchstens 2 mm je Schuh und Zeitpunkt.
+
+```bash
+source /opt/uw/kit/env.sh
+export UW_SAVE_DIR=$(mktemp -d /tmp/opencode/feet.XXXXXX)
+export UW_FOOTWELL_DIR=/tmp/opencode/uw-footwell-body-58c4e956-KW315K
+export TMPDIR=$UW_SAVE_DIR OPENBLAS_NUM_THREADS=1
+# Für neue Daten im importierten Projekt statt des vorhandenen Ordners:
+# export UW_FOOTWELL_DIR=$(mktemp -d /tmp/opencode/footwell.XXXXXX)
+# UW_FOOT_IK_SABOTAGE=1 taskset -c 2,3 "$GODOT" --headless --fixed-fps 60 --path GodotProject --script res://Tests/tools/measure_footwell.gd -- --both-seats
+check_feet() { taskset -c 2,3 "$UWP_PYTHON" -B Tools/underworld_pipeline/tests/test_footwell.py -v; }
+check_feet
+UW_FOOTWELL_SABOTAGE=wall check_feet
+UW_FOOTWELL_SABOTAGE=slab check_feet
+UW_FOOTWELL_SABOTAGE=arch check_feet
+```
+
+| Lauf | Exit | Fehlgeschlagene Sitzfälle |
+|---|---:|---:|
+| normal, 8/8 Tests inkl. 12 Sitzfällen | 0 | 0 |
+| `wall` alte Wand in der Fahrertasche | 1 | 6 Fahrer |
+| `slab` 60 mm unter der Fersenauflage | 1 | 4 Fahrer, 5 Beifahrer |
+| `arch` Beifahrerboden außen 10 mm breiter | 1 | 1 Beifahrer (Van) |
+
+Lokale Protokolle: `/tmp/opencode/uw-footwell-6e4605a0-tCYWqu/{normal,wall,slab,arch}.log`. Ohne `UW_FOOTWELL_DIR` entfällt der Flottentest. Nach einem Umbau müssen die Flächenerkennung und die erwarteten Altkollisionen an die neue Geometrie angepasst werden.
 
 ## Nachmessung Spritzwand · 17:13 MEZ · ab 8d1cd6c3
 
@@ -27,6 +68,8 @@ Sohle = unterste 10 mm in Bindepose, 109 Vertices je Seite. Ferse/Spitze = tiefs
 
 3. **Keine durchgehende 60-mm-Platte absenken.** Sedan: Unterkante dann 206 mm, `Body` beginnt bereits bei 240 mm. Muscle: 146 statt mindestens 180 mm. Dünne, seitlich und vorn ansteigende Mulden für die niedrigen Autos; erhöhte Podeste für Pickup und Van. Boden für jeden Eckpunkt an tatsächlicher `Body`-Innenseite begrenzen, auch bisherigen Plattenrand beschneiden: am Van bei Z≈1,78 m liegt der eingezogene Radkasten bei X≈±0,70 m auf Y≈0,49 m, bisherige Platte bis ±0,87 m. Beifahrerschuh außen bis X=−0,697 m. Keine pauschale Freigabe für eine rechteckige Wanne.
 4. Vor Bau: aus LOD0-`Body` mit vertikalen und seitlichen Schnitten Innenkontur bestimmen, Einsätze einschließlich Rand und Unterseite mindestens 2 mm innen halten. Alle Einsätze gegen Karosserie-Dreiecke auf Schnitt und gegen Schuhmesh auf Freiheit prüfen. Bei zu kleinem Platz Kontur lokal verengen oder Entwurf verwerfen. Keine bestätigte Wandstärke oder Kollisionsfreiheit des Entwurfs. Sitz, Lenkrad und Clips unverändert. Das Messwerkzeug erkennt die aktuelle ebene Platte und durchgehende Wand; nach Umbau getrennte Flächen auswerten.
+
+## Ausgangsmessung · 16:42 MEZ
 
 Diagnose auf `968f0b0b`, Godot 4.7.2 headless, 60 Hz. Anlass: brauner Schuh unter der Fahrertür im RTX-Bild `astra-seated31.jpg`. **Die Gelände-Fuß-IK zieht beide Schuhe im Sedan um 30 cm nach unten.** Ohne sie bleibt eine zweite Abweichung von 3,36 cm im Innenboden.
 

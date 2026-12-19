@@ -6,8 +6,9 @@
 #   controls   hold or toggle for aim and sprint; every gameplay action rebindable for keyboard/mouse
 #              and pad separately - a binding taken from another action SWAPS (never two on one key)
 #   display    show HUD (off = nothing drawn, also no subtitles / notices; key H), minimap,
-#              subtitles on/off, size, background; graphics quality
+#              subtitles on/off, size, background; graphics quality and independent 3D resolution
 # Negative control: UW_SETTINGS_SABOTAGE=1 (debug builds) -> nothing is applied.
+# T-PERF-05: UW_RENDER_SCALE_SABOTAGE=native ignores reduced 3D resolution in debug builds.
 class_name UWSettings
 extends RefCounted
 
@@ -15,11 +16,12 @@ const FILE := "settings.cfg"
 const GROUP := "uw_settings_listeners"      ## nodes with _on_settings_applied() re-read the values
 const DEFAULTS := {
 	"master": 100.0, "music": 80.0, "effects": 100.0, "ambience": 85.0, "voice": 100.0,
-	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2,
+	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2, "render_scale": 100,
 	"aim_toggle": false, "sprint_toggle": false,
 	"hud": true, "minimap": true, "minimap_rotate": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
 }
 const SUBTITLE_PX := [22, 30, 40]
+const RENDER_SCALES := {100: "Native (100%)", 85: "85%", 75: "75%", 67: "67%"}
 const BUS_GROUPS := {"master": ["Master"], "music": ["Music"], "effects": ["SFX", "Weapons", "Vehicles", "Foley", "UI"],
 	"ambience": ["Ambience"], "voice": ["VO"]}
 ## Rebindable actions: [action, label, context]. Conflicts (and swaps) only inside one context;
@@ -64,6 +66,8 @@ static func load_and_apply(tree: SceneTree) -> void:
 	if cf.load(path()) == OK:
 		for k in values:
 			values[k] = cf.get_value("settings", k, values[k])
+		if not RENDER_SCALES.has(values["render_scale"]):
+			values["render_scale"] = DEFAULTS["render_scale"]
 		# pre-T-UI-02 files stored one master volume in dB
 		if not cf.has_section_key("settings", "master") and cf.has_section_key("settings", "volume_db"):
 			values["master"] = clampf(db_to_linear(float(cf.get_value("settings", "volume_db"))) * 100.0, 0.0, 100.0)
@@ -105,10 +109,20 @@ static func apply(tree: SceneTree) -> void:
 	var q := _quality()
 	tree.root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	tree.root.use_taa = q >= 2
+	_apply_render_scale(tree.root)
 	for we in tree.root.find_children("*", "WorldEnvironment", true, false):
 		apply_environment((we as WorldEnvironment).environment)
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][q], true)
 	tree.call_group(GROUP, "_on_settings_applied")
+
+## Scale the 3D pass only. Spatial FSR keeps the preset's own AA and the HUD's full-size canvas.
+static func _apply_render_scale(view: Viewport) -> void:
+	var percent: int = values["render_scale"]
+	if OS.is_debug_build() and OS.get_environment("UW_RENDER_SCALE_SABOTAGE") == "native":
+		percent = 100
+	var fsr := percent < 100 and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr else Viewport.SCALING_3D_MODE_BILINEAR
+	view.scaling_3d_scale = percent / 100.0
 
 static func _quality() -> int:
 	# T-LOOK-05 negative control: ignore the menu and force the most expensive tier.
@@ -382,10 +396,11 @@ static func build_panel(on_back: Callable = Callable()) -> VBoxContainer:
 	_check(v, "Minimap", "minimap", apply_now)
 	_check(v, "Minimap turns with the camera (off = north up)", "minimap_rotate", apply_now)
 	_check(v, "Subtitles", "subtitles", apply_now)
-	_option(v, "Subtitle size", "subtitle_size", ["Small", "Medium", "Large"], apply_now)
+	_option(v, "Subtitle size", "subtitle_size", {0: "Small", 1: "Medium", 2: "Large"}, apply_now)
 	_slider(v, "Subtitle background (%)", "subtitle_bg", 0.0, 100.0, 5.0, apply_now)
 	_slider(v, "Field of view", "fov", 55.0, 100.0, 1.0, apply_now)
-	_option(v, "Graphics", "quality", ["Low", "Medium", "High"], apply_now)
+	_option(v, "Graphics", "quality", {0: "Low", 1: "Medium", 2: "High"}, apply_now)
+	_option(v, "3D resolution", "render_scale", RENDER_SCALES, apply_now)
 	_section(v, "Audio")
 	for s in [["Master", "master"], ["Music", "music"], ["Effects", "effects"], ["Ambience", "ambience"], ["Voice", "voice"]]:
 		_slider(v, s[0] + " (%)", s[1], 0.0, 100.0, 5.0, apply_now)
@@ -450,7 +465,8 @@ static func refresh(list: Control) -> void:
 		elif n is CheckButton:
 			(n as CheckButton).set_pressed_no_signal(bool(values[k]))
 		elif n is OptionButton:
-			(n as OptionButton).select(int(values[k]))
+			var option := n as OptionButton
+			option.select(option.get_item_index(int(values[k])))
 	for row in list.get_children():
 		if String(row.name).begins_with("Bind_"):
 			var act := String(row.name).trim_prefix("Bind_")
@@ -497,19 +513,20 @@ static func _slider(v: VBoxContainer, text: String, key: String, lo: float, hi: 
 		done.call())
 	v.add_child(sl)
 
-static func _option(v: VBoxContainer, text: String, key: String, items: Array, done: Callable) -> void:
+## Store the item's ID (e.g. 75 percent), independent of its position in the menu.
+static func _option(v: VBoxContainer, text: String, key: String, items: Dictionary, done: Callable) -> void:
 	var h := HBoxContainer.new()
 	var l := Label.new()
 	l.text = text
 	l.custom_minimum_size = Vector2(190, 0)
 	h.add_child(l)
 	var o := OptionButton.new()
-	for it in items:
-		o.add_item(it)
+	for id in items:
+		o.add_item(items[id], id)
 	o.set_meta("uw_key", key)
-	o.select(int(values[key]))
+	o.select(o.get_item_index(int(values[key])))
 	o.item_selected.connect(func(i: int):
-		values[key] = i
+		values[key] = o.get_item_id(i)
 		done.call())
 	h.add_child(o)
 	v.add_child(h)

@@ -1,5 +1,7 @@
 extends SceneTree
-## Run headless with --fixed-fps 60. Add -- --require-fit for a regression check.
+## Run headless with --fixed-fps 60. Optional arguments after -- :
+## --both-seats repeats the measurement with Jason in the passenger seat.
+## --require-fit exits 1 on penetration (not a test for pedal contact).
 ## Compare with UW_FOOT_IK_SABOTAGE=1 (existing debug switch, separate process).
 ## All lengths in metres. Vehicle axes: +X driver side, +Y up, +Z forward.
 
@@ -26,30 +28,32 @@ func _process(_delta: float) -> bool:
 
 func _run() -> void:
 	var ids: Array = [SEDAN, "VH_Police_01"]
+	var both := "--both-seats" in OS.get_cmdline_user_args()
 	for id in TrafficSystem.BODIES:
 		if id not in ids:
 			ids.append(id)
 	print("[FEET] UW_FOOT_IK_SABOTAGE=", OS.get_environment("UW_FOOT_IK_SABOTAGE"))
 	for id in ids:
-		var scene := (load(LEVEL if id == SEDAN else RANGE) as PackedScene).instantiate()
-		var car := scene.get_node(SEDAN) as Vehicle
-		if id != SEDAN:
-			var factory := WorldStreamer.new()
-			var other := factory.make_car(id, car.transform)
-			factory.free()
-			car.free()
-			car = other
-			if car != null:
-				scene.add_child(car)
-		root.add_child(scene)
-		var ok := car != null and await _measure(scene, car, id)
-		scene.queue_free()
-		await process_frame
-		await process_frame
-		if not ok:
-			push_error("Driver feet: incomplete data for " + str(id))
-			quit(2)
-			return
+		for passenger in ([false, true] if both else [false]):
+			var scene := (load(LEVEL if id == SEDAN else RANGE) as PackedScene).instantiate()
+			var car := scene.get_node(SEDAN) as Vehicle
+			if id != SEDAN:
+				var factory := WorldStreamer.new()
+				var other := factory.make_car(id, car.transform)
+				factory.free()
+				car.free()
+				car = other
+				if car != null:
+					scene.add_child(car)
+			root.add_child(scene)
+			var ok := car != null and await _measure(scene, car, id, passenger)
+			scene.queue_free()
+			await process_frame
+			await process_frame
+			if not ok:
+				push_error("Incomplete feet data for %s passenger=%s" % [id, passenger])
+				quit(2)
+				return
 	print("[FEET] measured=", ids.size(), " through_floor=", _through_floor, " through_road=", _through_road)
 	var violated := _through_floor > 0 or _through_road > 0
 	quit(1 if violated and "--require-fit" in OS.get_cmdline_user_args() else 0)
@@ -74,33 +78,43 @@ func _floor_pan(car: Vehicle) -> AABB:
 	return pan
 
 
-func _measure(scene: Node, car: Vehicle, id: String) -> bool:
+func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
 	var player := scene.get_node("Player") as PlayerController
 	for i in 18:
 		await physics_frame
-	if id == SEDAN:
-		(scene.get_node("MissionManager") as MissionManager).start()
-	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
-	for i in 6:
-		await physics_frame
-	if not car.enter(player):
-		return false
-	for i in ceili((car.enter_duration() + 1.0) * Engine.physics_ticks_per_second):
-		await physics_frame
-		if car.state == Vehicle.State.DRIVING:
-			break
-	car.control_override = true
+	var seat := car.get_socket(Vehicle.PASSENGER_SOCKET if passenger else Vehicle.SEAT_SOCKET)
+	var slot := "sit_passenger" if passenger else "sit_driver"
 	var vis := player.visual
+	if seat == null:
+		return false
+	if passenger:
+		# Separate scene, mission stopped so Marco cannot occupy the seat.
+		if not car.enter_passenger(player):
+			return false
+		player.set_in_vehicle(car)
+		vis.visible = vis.set_seated(slot, seat)
+	else:
+		if id == SEDAN:
+			(scene.get_node("MissionManager") as MissionManager).start()
+		player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
+		for i in 6:
+			await physics_frame
+		if not car.enter(player):
+			return false
+		for i in ceili((car.enter_duration() + 1.0) * Engine.physics_ticks_per_second):
+			await physics_frame
+			if car.state == Vehicle.State.DRIVING:
+				break
+	car.control_override = true
 	var sk := vis.find_skeleton()
 	if sk == null or vis.foot_ik == null:
 		return false
 	# Armature also has a Node3D of this name holding the unskinned LODs.
 	var boots := sk.get_node_or_null("SK_Jason_Boots") as MeshInstance3D
-	var seat := car.get_socket(&"SOCKET_Seat_Driver")
 	var pan := _floor_pan(car)
 	print("[FEET] ", id, " seat=", car.to_local(seat.global_position), " pan=", pan,
 		" clip=", vis.animation_player.current_animation)
-	if vis.seated_slot != "sit_driver" or boots == null or boots.skin == null \
+	if vis.seated_slot != slot or boots == null or boots.skin == null \
 			or not boots.is_visible_in_tree() or absf(pan.size.y - 0.06) > 0.002:
 		print("[FEET] missing sit pose, boot skin or slab: ", vis.seated_slot, " ", sk, " ", boots)
 		return false
@@ -108,14 +122,22 @@ func _measure(scene: Node, car: Vehicle, id: String) -> bool:
 	for sample in 3:
 		for i in 30:
 			await physics_frame
+		# Outside skeleton_updated Godot exposes the original, restored clip pose.
+		var reference := PackedFloat32Array()
+		for side in SIDES:
+			var ankle := sk.get_bone_global_pose(sk.find_bone(side + "Foot")).origin
+			var knee := sk.get_bone_global_pose(sk.find_bone(side + "LowerLeg")).origin
+			reference.append((sk.global_basis * (ankle - knee)).length())
 		await sk.skeleton_updated
-		if not _sample(car, vis, sk, boots, pan, sample):
+		if vis.seated_slot != slot or vis.global_position.distance_to(seat.global_position) > 0.005:
+			return false
+		if not _sample(car, vis, sk, boots, pan, sample, reference):
 			return false
 	return true
 
 
 func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInstance3D,
-		pan: AABB, sample: int) -> bool:
+		pan: AABB, sample: int, reference: PackedFloat32Array) -> bool:
 	# Reconstruct the deformed LOD0 vertices on CPU, including toe and shin weights.
 	# The headless renderer has no GPU skin buffer. Joint indices address Skin binds.
 	var skin := boots.skin
@@ -135,6 +157,9 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 	var low: Array[Vector3] = [Vector3.INF, Vector3.INF]
 	var count := [0, 0]
 	var outside := [0, 0]
+	var outsole: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+	# clothing.py:_build_one_boot: bottom rings at 0/7/8 mm in bind space.
+	var bottom := boots.mesh.get_aabb().position.y + 0.010
 	for surface in boots.mesh.get_surface_count():
 		var data := boots.mesh.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -163,6 +188,8 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 				return false
 			var side := 0 if left_weight >= 0.5 * total else 1
 			count[side] += 1
+			if vertices[i].y <= bottom:
+				outsole[side].append(v)
 			if v.y < low[side].y:
 				low[side] = v
 			if v.x < pan.position.x or v.x > pan.end.x or v.z < pan.position.z or v.z > pan.end.z:
@@ -170,7 +197,7 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 	var applied := vis.foot_ik.get_applied_foot_positions()
 	var ik_active := vis.foot_ik.active and bool(applied.valid)
 	for side in 2:
-		if count[side] == 0:
+		if count[side] == 0 or outsole[side].is_empty():
 			return false
 		if not pan.has_point(Vector3(low[side].x, pan.get_center().y, low[side].z)):
 			print("[FEET] lowest point outside the floor pan: ", low[side])
@@ -193,7 +220,31 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 			_through_floor += 1
 		if road < 0.0:
 			_through_road += 1
-		print("[FEET] %s %d %s ik=%s ankle=%s sole=%s shin=%.4f floor_gap=%.4f road_gap=%.4f outside=%d/%d" % [
-			car.data.id, sample, SIDES[side], ik_active, ankle, low[side], knee.distance_to(ankle),
+		var length := knee.distance_to(ankle)
+		var label := "%s %s %d %s" % [car.data.id, vis.seated_slot, sample, SIDES[side]]
+		print("[FEET] %s ik=%s ankle=%s sole=%s shin=%.5f clip_shin=%.5f delta=%.6f floor_gap=%.4f road_gap=%.4f outside=%d/%d" % [
+			label, ik_active, ankle, low[side], length, reference[side], length - reference[side],
 			gap, road, outside[side], count[side]])
+		_print_outsole(label, outsole[side], pan)
 	return true
+
+
+func _print_outsole(label: String, points: PackedVector3Array, pan: AABB) -> void:
+	# Heel and toe = lowest point in the rear and front 20% of the sole's +Z span.
+	var bounds := AABB(points[0], Vector3.ZERO)
+	var outside := 0
+	for point in points:
+		bounds = bounds.expand(point)
+		if not pan.has_point(Vector3(point.x, pan.get_center().y, point.z)):
+			outside += 1
+	var heel := Vector3.INF
+	var toe := Vector3.INF
+	for point in points:
+		if point.z <= bounds.position.z + bounds.size.z * 0.2 and point.y < heel.y:
+			heel = point
+		if point.z >= bounds.end.z - bounds.size.z * 0.2 and point.y < toe.y:
+			toe = point
+	var lateral := minf(bounds.position.x - pan.position.x, pan.end.x - bounds.end.x)
+	print("[SOLE] %s heel=%s toe=%s front_margin=%.4f rear_margin=%.4f side_margin=%.4f outside=%d/%d" % [
+		label, heel, toe, pan.end.z - bounds.end.z, bounds.position.z - pan.position.z,
+		lateral, outside, points.size()])

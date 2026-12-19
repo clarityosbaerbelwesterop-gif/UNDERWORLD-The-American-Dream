@@ -18,6 +18,7 @@
 #   UW_SAVE_SABOTAGE=1  MissionManager never writes the checkpoint to disk
 #   UW_SAVE_SABOTAGE=2  restoring a checkpoint ignores the package state (crate back on the bench)
 #   UW_SAVE_SABOTAGE=3  SaveGame.read() skips the checksum (tampered/corrupt files load)
+#   UW_CAMPAIGN_SABOTAGE=refill  checkpoint retries always restore full health
 extends SceneTree
 
 const LEVEL := "res://Scenes/Levels/LA_CallowayAve.tscn"
@@ -176,6 +177,7 @@ func play_to_pickup(check_cp2 := false) -> void:
 	await frames(8)
 	player.global_position = pkg.global_position + Vector3(0, -1.0, 0.9)
 	await frames(3)
+	player.health.health = 47.5 # Wounded at the pickup, independent of the gunmen's aim.
 	mm.try_interact(player)
 	await frames(6)
 
@@ -234,6 +236,7 @@ func test_checkpoints_written() -> void:
 	check(n_enemies == 5 and (d.get("dead_enemies", []) as Array).size() == n_enemies,
 		"all %d gunmen saved as dead (%d)" % [n_enemies, (d.get("dead_enemies", []) as Array).size()])
 	check(String(d.get("mission_id", "")) == "M01_DeadDrop", "save names the mission")
+	check(is_equal_approx(float(d.get("player", {}).get("health", 0)), 47.5), "checkpoint stores fractional health")
 	saved_cp5 = d
 	await unload()
 
@@ -248,6 +251,7 @@ func test_quit_and_continue() -> void:
 	var ok := mm.resume_from_save(d)
 	await frames(6)
 	check(ok and mm.state == MissionManager.State.RUNNING, "resume_from_save() accepted the file")
+	check(is_equal_approx(player.health.health, 47.5), "continue restores checkpoint health")
 	check(mm.checkpoint_index == 5 and mm.current_index == 6, "continues at objective 6 'Deliver' (cp %d, obj %d)" % [mm.checkpoint_index, mm.current_index])
 	check(mm.objective_text() == "Deliver the package to the warehouse.", "HUD objective after continue: %s" % mm.objective_text())
 	check(pkg.is_carried() and pkg.carrier == player, "package is in Jason's hands again (state %s)" % CarriedItem.State.keys()[pkg.state])
@@ -284,6 +288,7 @@ func test_death_after_pickup_keeps_package() -> void:
 	check(mm.state == MissionManager.State.FAILED, "Jason died -> FAILED")
 	await seconds(2.0)
 	check(mm.state == MissionManager.State.RUNNING and mm.current_index == 6, "restart at objective 6")
+	check(not hp.is_dead and is_equal_approx(hp.health, 47.5), "death rolls back health to the pickup checkpoint")
 	check(pkg.is_carried() and pkg.carrier == player, "restart gives Jason the package back (state %s)" % CarriedItem.State.keys()[pkg.state])
 	check(_dead_enemies() == 5 and _active_enemies() == 0, "restart keeps the garage cleared (%d dead, %d active)" % [_dead_enemies(), _active_enemies()])
 	check(await board_car(), "back into the sedan")
@@ -312,7 +317,20 @@ func test_invalid_saves_rejected() -> void:
 	var bad_pkg := base.duplicate(true)
 	bad_pkg["package"] = {"state": "EXPLODED"}
 	check(not mm.resume_from_save(bad_pkg), "unknown package state rejected")
+	for invalid in [0.0, -1.0, NAN, INF, "47", null]:
+		var bad_hp := base.duplicate(true)
+		bad_hp["player"]["health"] = invalid
+		check(not mm.validate_save(bad_hp).is_empty(), "invalid health rejected: %s" % str(invalid))
 	check(mm.state == MissionManager.State.IDLE and mm.current_index == -1, "rejected saves left the mission untouched")
+	var legacy := base.duplicate(true)
+	legacy["player"].erase("health")
+	player.health.health = 13.0
+	check(mm.resume_from_save(legacy) and is_equal_approx(player.health.health, player.health.max_health), "legacy save without health starts alive at full health")
+	await unload()
+	await load_level()
+	var high := base.duplicate(true)
+	high["player"]["health"] = 10000
+	check(mm.resume_from_save(high) and is_equal_approx(player.health.health, player.health.max_health), "health above the current limit is clamped on load")
 	await unload()
 
 # --- 6. GameBoot ----------------------------------------------------------------------
@@ -344,6 +362,9 @@ func test_game_boot_continue() -> void:
 	r = await _boot()
 	check(r["resumed"] and r["index"] == 6 and r["carried"], "boot continues at objective 6 with the package (resumed %s, obj %d)" % [str(r["resumed"]), r["index"]])
 	# Tampered autosave (other checkpoint, stale checksum) -> refuse, start fresh.
+	if not FileAccess.file_exists(SaveGame.path("autosave")):
+		check(false, "the autosave must exist before altering the checkpoint")
+		return
 	var text := FileAccess.get_file_as_string(SaveGame.path("autosave"))
 	var w: Dictionary = JSON.parse_string(text)
 	w["payload"] = String(w["payload"]).replace("\"checkpoint_index\":5", "\"checkpoint_index\":2")
@@ -369,6 +390,7 @@ func test_second_process() -> void:
 			line = l
 	print("[GPTEST] child: %s (exit %d)" % [line, code])
 	check(code == 0, "second process exited 0")
+	check(line.contains("hp=47.50"), "second process restores the wound from disk")
 	check(line.contains("resumed=true") and line.contains("index=6") and line.contains("checkpoint=5")
 		and line.contains("carried=true") and line.contains("dead=5"),
 		"restarted game continues at objective 6 with the package and a cleared garage")

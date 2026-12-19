@@ -23,8 +23,8 @@ func _run() -> void:
 	for n in get_nodes_in_group("mission_enemy"):
 		if (n as MissionEnemy).is_dead():
 			dead += 1
-	print("[SAVECHILD] resumed=%s index=%d checkpoint=%d carried=%s dead=%d" % [
-		str(boot.resumed), mm.current_index, mm.checkpoint_index, str(pkg.is_carried()), dead])
+	print("[SAVECHILD] resumed=%s index=%d checkpoint=%d carried=%s dead=%d hp=%.2f" % [
+		str(boot.resumed), mm.current_index, mm.checkpoint_index, str(pkg.is_carried()), dead, mm.player_health.health])
 	game.queue_free()
 	for i in 3:
 		await physics_frame

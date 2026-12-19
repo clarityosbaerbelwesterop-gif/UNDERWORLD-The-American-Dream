@@ -209,8 +209,11 @@ func validate_save(data: Dictionary) -> String:
 		return "checkpoint index %d out of range" % idx
 	if idx >= 0 and not mission.objectives[idx].checkpoint:
 		return "objective %d is not a checkpoint" % idx
-	if not data.has("player"):
+	if not data.get("player") is Dictionary:
 		return "no player state"
+	var hp = data["player"].get("health", 1.0) # Older saves can omit health.
+	if typeof(hp) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(hp)) or float(hp) <= 0.0:
+		return "invalid player health"
 	var pkg = data.get("package", {})
 	if typeof(pkg) == TYPE_DICTIONARY and pkg.has("state") and not CarriedItem.State.keys().has(pkg["state"]):
 		return "unknown package state '%s'" % str(pkg["state"])
@@ -242,7 +245,7 @@ func resume_from_save(data: Dictionary) -> bool:
 func _import_checkpoint(data: Dictionary) -> void:
 	var p: Dictionary = data.get("player", {})
 	_saved["player_pos"] = SaveGame.vec3_from_json(p.get("pos"), _saved.get("player_pos", Vector3.ZERO))
-	_saved["player_health"] = float(p.get("health", _saved.get("player_health", 0.0)))
+	_saved["player_health"] = float(p.get("health", player_health.max_health if player_health != null else 0.0))
 	var c = data.get("car", null)
 	if typeof(c) == TYPE_DICTIONARY:
 		_saved["car_pos"] = SaveGame.vec3_from_json(c.get("pos"), _saved.get("car_pos", Vector3.ZERO))
@@ -697,7 +700,9 @@ func _restore_checkpoint() -> void:
 		if mission_car != null and _saved.has("pkg_vehicle") and _saved["pkg_vehicle"] == mission_car:
 			player.global_position = _saved["car_pos"]
 	if player_health != null:
-		player_health.reset()
+		# Reset once, so the HUD and listeners never see a spurious full heal.
+		var refill := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "refill"
+		player_health.reset(0.0 if refill else float(_saved.get("player_health", 0.0)))
 	if player != null and player.has_method("revive"):
 		player.revive()
 	if player != null and _saved.has("inventory"):

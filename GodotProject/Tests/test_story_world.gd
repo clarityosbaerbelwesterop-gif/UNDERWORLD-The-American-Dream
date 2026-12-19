@@ -244,6 +244,7 @@ func _test_retry_before_pickup() -> void:
 	check(started, "The Route starts by walking from the post-Arrival fixture")
 	if not started:
 		w.queue_free()
+		await w.tree_exited
 		return
 	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
 	_put(w, crate.global_position + Vector3(0, 0, -1.0))
@@ -261,6 +262,7 @@ func _test_retry_before_pickup() -> void:
 		and _objective(st).begins_with("Pick up the stash"), "retry remains playable before the distant pickup")
 	if st.manager.state != MissionManager.State.RUNNING:
 		w.queue_free()
+		await w.tree_exited
 		return
 	_put(w, crate.global_position + Vector3(0, 0, -1.0))
 	await seconds(0.8)

@@ -1,6 +1,7 @@
 extends SceneTree
 ## T-MIS-05: expose Jason to the opening volley, then observe the real retry.
 ## Only the prior missions and approach position are fixtures. UW_STORY_SABOTAGE=1 blocks entry.
+## UW_CAMPAIGN_SABOTAGE=refill revives a wounded Jason at full health.
 
 func _initialize() -> void:
 	_run()
@@ -40,6 +41,8 @@ func _run() -> void:
 		ok = hp.is_dead and mm.state == MissionManager.State.FAILED and mm.fail_reason == "Jason died"
 		print("[GPTEST][%s] exposed to FBI fire: %s, HP %.0f" % ["PASS" if ok else "FAIL", mm.fail_reason, hp.health])
 	if ok:
+		var updates: Array[float] = []
+		hp.health_changed.connect(func(value: float, _max: float): updates.append(value))
 		for i in 300:
 			await physics_frame
 			if mm.state == MissionManager.State.RUNNING:
@@ -47,8 +50,9 @@ func _run() -> void:
 		ok = mm.state == MissionManager.State.RUNNING and mm.current_index == 0 and w.player.input_enabled \
 			and not hp.is_dead and not w.story_done.has("M04_TheRaid") and not w.story_done.has("M05_Wings")
 		print("[GPTEST][%s] retry at first fight without completing Raid or Wings" % ["PASS" if ok else "FAIL"])
-		# Observe the health policy separately; restoring the wound needs a gameplay decision.
-		print("[GPTEST] Raid HP: opening %.0f, retry %.0f" % [initial, hp.health])
+		if ok:
+			ok = is_equal_approx(hp.health, initial) and updates.size() == 1 and is_equal_approx(updates[0], initial)
+			print("[GPTEST][%s] Raid HP: opening %.0f, retry %.0f, HUD %s" % ["PASS" if ok else "FAIL", initial, hp.health, updates])
 	await _finish(w, ok)
 
 func _finish(w: WorldRoot, ok: bool) -> void:

@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector
 from underworld_pipeline import config
 from underworld_pipeline.vehicles import build_vehicle as BV
 from underworld_pipeline.vehicles import footwell
+from underworld_pipeline.vehicles.mesh_cleanup import duplicate_face_indices
 
 
 def _box(bm, center, size, rot=(0, 0, 0), bevel=0.02, segs=2):
@@ -168,6 +169,33 @@ def _floor_mesh(pan):
     return bm
 
 
+def triangulate_ngons(bm):
+    """Triangulate faces above quads before glTF tangent generation."""
+    ngons = [face for face in bm.faces if len(face.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(bm, faces=ngons, quad_method='BEAUTY', ngon_method='BEAUTY')
+    return len(ngons)
+
+
+def _remove_duplicate_mesh_faces(mesh):
+    """Drop exact repeated faces before the exporter repairs mesh data."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.faces.ensure_lookup_table()
+    duplicate_ids = duplicate_face_indices(tuple(vertex.index for vertex in face.verts) for face in bm.faces)
+    if __debug__ and os.environ.get("UW_FOOTWELL_SABOTAGE") == "duplicate":
+        duplicate_ids = []
+    if duplicate_ids:
+        bmesh.ops.delete(bm, geom=[bm.faces[index] for index in duplicate_ids], context='FACES_ONLY')
+        bm.normal_update()
+        bm.to_mesh(mesh)
+        mesh.update()
+    bm.free()
+    if mesh.validate(verbose=False, clean_customdata=False):
+        raise ValueError(f"{mesh.name}: mesh validation still requires a repair after duplicate-face cleanup")
+    return len(duplicate_ids)
+
+
 def _cabin_mesh(seat, cab, gh, rear_bench, pan):
     sx, sy, sz = seat
     hw = cab["half_w"]
@@ -205,6 +233,7 @@ def _cabin_mesh(seat, cab, gh, rear_bench, pan):
     for f in bm.faces:
         f.smooth = True
         f.material_index = 0 if f in fabric else 1
+    triangulate_ngons(bm)
     return bm
 
 
@@ -231,6 +260,9 @@ def _interior_object(cabin, floor, parent, materials, level, ratio, distances):
     floor.from_mesh(ob.data)
     floor.to_mesh(ob.data)
     floor.free()
+    removed_faces = _remove_duplicate_mesh_faces(ob.data)
+    if removed_faces:
+        print(f"[INTERIOR] {name}: removed {removed_faces} duplicate faces")
     BV._smart_uv(ob)
     ob.data.calc_loop_triangles()
     return ob

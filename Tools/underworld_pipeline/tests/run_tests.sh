@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-PIPE-01 end-to-end test for Tools/underworld_pipeline (owner Bot 2).
 #   Tools/underworld_pipeline/tests/run_tests.sh [--no-godot]
-# (... 8. catalogue, 9. prop/building/weapon generators, 10. audio library T-AUD-01)
+# (... 8. catalogue, 9. prop/building/weapon generators, 9b. vehicle interiors, 10. audio library T-AUD-01)
 # 1. builds test assets procedurally (bpy)        5. Blender re-import check (verify_glb.py)
 # 2. runs the exporter (good assets -> exit 0)     6. Godot headless import in a throw-away project
 # 3. runs it on a broken asset (-> exit 1 + codes)    (+ LOD post-import script) and node/anim checks
@@ -415,6 +415,44 @@ grep -q "T_Prop_LA_StreetSign_Labels_D" "$T/out/props/SM_LA_StreetSign/SM_LA_Str
 UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant > "$T/logs/props_nocache.log" 2>&1
 rc=$?
 [ $rc -ne 0 ] && grep -q "CC0 texture sets missing" "$T/logs/props_nocache.log" && ok "build-props without texture cache fails loudly" || bad "build-props without cache did not fail (rc $rc)"
+
+echo "== [9b] six vehicle interiors: clean LODs, tangents, duplicate-face sabotage"
+FOOTWELL_PYTHON="${UWP_PYTHON:-$albedo_python}"
+mkdir -p "$T/vehiclerepo/Config/Content" "$T/vehiclerepo/GodotProject/Data/Content"
+cp "$REPO/Config/asset_budgets.json" "$T/vehiclerepo/Config/asset_budgets.json"
+cp "$REPO/Config/Content/catalog.json" "$T/vehiclerepo/Config/Content/catalog.json"
+cp "$REPO/GodotProject/Data/Content/combat.json" "$T/vehiclerepo/GodotProject/Data/Content/combat.json"
+ids="VH_Sedan_01,VH_Police_01,VH_Taxi_NY_01,VH_Muscle_01,VH_Pickup_01,VH_Van_01"
+UWP_CACHE="$T/propcache" "$UWP" build-vehicles --repo "$T/vehiclerepo" --only "$ids" > "$T/logs/vehicles_build.log" 2>&1
+expect_rc "build six vehicles with repaired Interior LODs" 0 $? "$T/logs/vehicles_build.log"
+for lod in 1 2; do
+  expected=4; [ "$lod" -eq 2 ] && expected=7
+  n=$(grep -c "removed $expected duplicate faces" "$T/logs/vehicles_build.log" || true)
+  [ "$n" -eq 6 ] && ok "Interior LOD$lod removes $expected duplicate faces for all six vehicles" \
+    || bad "Interior LOD$lod duplicate cleanup reported $n vehicles (expected 6)"
+done
+UWP_CACHE="$T/propcache" "$UWP" export-all --category Vehicles \
+  --source-root "$T/vehiclerepo/Blender/Source" --out-root "$T/vehiclerepo/Assets" \
+  --profile gate --no-preview > "$T/logs/vehicles_export.log" 2>&1
+expect_rc "export repaired six-vehicle LOD meshes" 0 $? "$T/logs/vehicles_export.log"
+if grep -Eq 'WARNING: Mesh Interior_LOD[12] is not valid|Could not calculate tangents' "$T/logs/vehicles_export.log"; then
+  bad "vehicle export emitted duplicate-mesh or tangent warnings"
+else
+  ok "vehicle export has no invalid-LOD or tangent warnings"
+fi
+UW_FOOTWELL_ASSET_ROOT="$T/vehiclerepo/Assets/Vehicles" \
+  "$FOOTWELL_PYTHON" -B "$HERE/test_footwell.py" -v > "$T/logs/footwell_glb.log" 2>&1
+expect_rc "six vehicle GLB tangents, duplicate-free LODs and footwell geometry" 0 $? "$T/logs/footwell_glb.log"
+set +e
+UWP_CACHE="$T/propcache" UW_FOOTWELL_SABOTAGE=duplicate \
+  "$UWP" build-vehicles --repo "$T/vehiclerepo" --only VH_Sedan_01 \
+  > "$T/logs/footwell_duplicate_sabotage.log" 2>&1
+sabotage_rc=$?
+set -e
+[ "$sabotage_rc" -eq 5 ] && grep -q 'mesh validation still requires a repair after duplicate-face cleanup' \
+  "$T/logs/footwell_duplicate_sabotage.log" \
+  && ok "duplicate-face sabotage keeps invalid faces in the production LOD builder (exit 5)" \
+  || bad "duplicate-face sabotage was not detected by generated-mesh validation (exit $sabotage_rc)"
 
 echo "== [10] audio library (T-AUD-01; plain Python: numpy + scipy + soundfile, no Blender)"
 rc=$(run_uwp "$T/logs/audio_list.log" build-audio --list)

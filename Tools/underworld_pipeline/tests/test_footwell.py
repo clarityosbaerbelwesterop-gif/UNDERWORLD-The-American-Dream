@@ -1,7 +1,10 @@
-"""Run with UWP_PYTHON. Set UW_FOOTWELL_DIR to the measure_footwell.gd dump for the fleet.
+"""Run with UWP_PYTHON.
 
-UW_FOOTWELL_SABOTAGE=wall|slab|arch restores the wall, thickens the floor
-or widens the passenger tray. All controls alter the production panel profile.
+Set UW_FOOTWELL_ASSET_ROOT to check exported vehicle GLBs. Set UW_FOOTWELL_DIR
+to the measure_footwell.gd dump to run the imported-cabin clearance checks.
+
+UW_FOOTWELL_SABOTAGE=wall|slab|arch alters the production panel profiles.
+The duplicate mode is tested through the vehicle generator by run_tests.sh.
 """
 import json
 import os
@@ -15,12 +18,21 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underworld_pipeline.vehicles.footwell import Box, cabin_pan, panels, shell_quads
+from underworld_pipeline.vehicles.mesh_cleanup import duplicate_face_indices
 
 
 # Pin the complete imported meshes used for this study. A changed vehicle or
 # boot needs a new survey; a truncated file or a lower LOD must not pass.
 BODY_TRIANGLES = {'Sedan': 3896, 'Police': 3896, 'Taxi_NY': 3896,
                   'Muscle': 3920, 'Pickup': 3992, 'Van': 3144}
+INTERIOR_TRIANGLES = {
+    'VH_Sedan_01': (1504, 746, 291),
+    'VH_Police_01': (1504, 746, 291),
+    'VH_Taxi_NY_01': (1504, 746, 291),
+    'VH_Muscle_01': (1528, 758, 297),
+    'VH_Pickup_01': (1392, 690, 269),
+    'VH_Van_01': (1388, 688, 269),
+}
 PROFILE = {
     # |half width|, rear deck Y, back and front of the original full slab.
     'Sedan': (.83, .30, -1.36, .92), 'Police': (.83, .30, -1.36, .92), 'Taxi_NY': (.83, .30, -1.36, .92),
@@ -100,7 +112,7 @@ def read_glb(path):
 
 
 def glb_meshes(path):
-    """Return each generated node's measured mesh triangles in Godot metres."""
+    """Return each generated node's mesh triangles, materials, attributes and node data."""
     doc, binary = read_glb(path)
 
     def accessor(index):
@@ -117,6 +129,7 @@ def glb_meshes(path):
     result = {}
     for node in doc['nodes']:
         if node.get('name') not in ('Body', 'Body_LOD1', 'Body_LOD2',
+                                    'Frame', 'Frame_LOD1', 'Frame_LOD2',
                                     'Interior', 'Interior_LOD1', 'Interior_LOD2'):
             continue
         if 'mesh' not in node:
@@ -124,11 +137,13 @@ def glb_meshes(path):
         mesh = doc['meshes'][node['mesh']]
         triangles = []
         materials = {}
+        attributes = []
         for primitive in mesh['primitives']:
             if primitive.get('mode', 4) != 4 or 'indices' not in primitive:
                 raise ValueError(f"{node['name']} is not an indexed triangle mesh")
             indices = accessor(primitive['indices']).reshape(-1).astype(np.int64)
             points = accessor(primitive['attributes']['POSITION'])
+            attributes.append(set(primitive.get('attributes', {})))
             if len(indices) % 3 or not len(indices):
                 raise ValueError(f"{node['name']} has incomplete or empty triangles")
             tri = points[indices].reshape(-1, 3, 3)
@@ -136,8 +151,14 @@ def glb_meshes(path):
             mat = primitive.get('material', -1)
             mat_name = doc.get('materials', [{}])[mat].get('name', '') if mat >= 0 else ''
             materials[mat_name] = materials.get(mat_name, 0) + len(tri)
-        result[node['name']] = (np.asarray(triangles, dtype=float), materials, node)
+        result[node['name']] = (np.asarray(triangles, dtype=float), materials, node, attributes)
     return result
+
+
+def duplicate_triangle_count(triangles):
+    keys = [tuple(sorted(tuple(float(x) for x in np.round(vertex, 7)) for vertex in face))
+            for face in triangles]
+    return len(keys) - len(set(keys))
 
 
 def foot_samples(samples, seat_x):
@@ -218,6 +239,13 @@ def survey(folder):
 
 
 class FootwellTest(unittest.TestCase):
+    def test_duplicate_face_indices(self):
+        # Same triangle in reverse order still occupies the same surface.
+        faces = [(0, 1, 2), (0, 2, 3), (2, 1, 0), (4, 5, 6), (6, 5, 4)]
+        found = duplicate_face_indices(faces)
+        self.assertEqual(found, [2, 4])
+        self.assertEqual(len(faces) - len(found), 3)
+
     def test_triangle_interior_and_clearance(self):
         face = np.array([[[-3., 0, -2], [3., 0, -2], [0, 0, 3]]])
         self.assertLess(separation(face, Box((-.2, -.1, -.2), (.2, .1, .2))), 0)
@@ -302,6 +330,28 @@ class FootwellTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(foot_samples([sample], 0))
 
+    @unittest.skipUnless(os.getenv('UW_FOOTWELL_ASSET_ROOT'), 'Export the six vehicle profiles first')
+    def test_exported_vehicle_mesh_cleanup(self):
+        asset_root = Path(os.environ['UW_FOOTWELL_ASSET_ROOT'])
+        names = ('Frame', 'Frame_LOD1', 'Frame_LOD2',
+                 'Interior', 'Interior_LOD1', 'Interior_LOD2')
+        for vehicle, lod_counts in INTERIOR_TRIANGLES.items():
+            glb_path = asset_root / vehicle / f'{vehicle}.glb'
+            meshes = glb_meshes(glb_path)
+            for mesh_name in names:
+                with self.subTest(vehicle=vehicle, mesh=mesh_name):
+                    self.assertIn(mesh_name, meshes)
+                    triangles, _materials, _node, attributes = meshes[mesh_name]
+                    self.assertTrue(np.isfinite(triangles).all())
+                    self.assertTrue(all('TANGENT' in primitive for primitive in attributes),
+                                    f'{vehicle} {mesh_name}: tangent data missing')
+                    if mesh_name.startswith('Interior_LOD'):
+                        self.assertEqual(duplicate_triangle_count(triangles), 0,
+                                         f'{vehicle} {mesh_name}: duplicate triangles remain')
+            self.assertEqual(tuple(len(meshes[f'Interior{suffix}'][0])
+                                   for suffix in ('', '_LOD1', '_LOD2')),
+                             lod_counts, f'{vehicle}: LOD triangle counts')
+
     @unittest.skipUnless(os.getenv('UW_FOOTWELL_DIR'), 'Run the Godot survey first')
     def test_imported_cars(self):
         results = list(survey(Path(os.environ['UW_FOOTWELL_DIR'])))
@@ -330,14 +380,25 @@ class FootwellTest(unittest.TestCase):
             name = f'VH_{model}_01'
             meshes = glb_meshes(asset_root / name / f'{name}.glb')
             for mesh_name in ('Body', 'Body_LOD1', 'Body_LOD2',
+                              'Frame', 'Frame_LOD1', 'Frame_LOD2',
                               'Interior', 'Interior_LOD1', 'Interior_LOD2'):
                 self.assertIn(mesh_name, meshes, f'{name}: missing {mesh_name}')
-                tri, _materials, _node = meshes[mesh_name]
+                tri, _materials, _node, attributes = meshes[mesh_name]
                 self.assertGreater(len(tri), 0, f'{name}: empty {mesh_name}')
                 self.assertTrue(np.isfinite(tri).all(), f'{name}: non-finite {mesh_name}')
+                if mesh_name in ('Frame', 'Frame_LOD1', 'Frame_LOD2',
+                                 'Interior', 'Interior_LOD1', 'Interior_LOD2'):
+                    self.assertTrue(all('TANGENT' in attrs for attrs in attributes),
+                                    f'{name} {mesh_name}: tangent data missing')
+                if mesh_name.startswith('Interior_LOD'):
+                    self.assertEqual(duplicate_triangle_count(tri), 0,
+                                     f'{name} {mesh_name}: duplicate triangles remain')
             self.assertEqual(len(meshes['Body'][0]), lod0_count, name)
+            self.assertEqual(tuple(len(meshes[f'Interior{suffix}'][0])
+                                   for suffix in ('', '_LOD1', '_LOD2')),
+                             INTERIOR_TRIANGLES[name], f'{name} interior triangle counts')
             for level, limit in ((1, .5), (2, .2)):
-                _tri, materials, node = meshes[f'Interior_LOD{level}']
+                _tri, materials, node, _attributes = meshes[f'Interior_LOD{level}']
                 total = sum(materials.values())
                 self.assertLessEqual(total, len(meshes['Interior'][0]) * limit + 1,
                                      f'{name} Interior LOD{level}: {total} > {limit:.0%} of LOD0')

@@ -294,6 +294,7 @@ def build_from_profile(name, repo_root):
         mats.append(m_paint)
     BH.pillars(bm, P, rings, mats.index(m_paint), idx["trim"])      # T-VEH-06: shells on the glass
     if bm.faces:
+        INT.triangulate_ngons(bm)
         # 'Frame' is an allowed functional name (TD-005): light bar, racks, scoops ride on it
         fr = BV._make_obj(bm, "Frame", root, mats[0], subsurf=0)
         for m in mats[1:]:

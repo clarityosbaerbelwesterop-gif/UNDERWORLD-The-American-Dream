@@ -170,7 +170,7 @@ func _sidewalk_candidates(districts: Array, streamer: WorldStreamer, around: Vec
 				if distance >= min_m and distance <= max_m:
 					candidates.append(spot)
 					if candidates.size() >= MAX_CANDIDATES:
-					return candidates
+						return candidates
 	return candidates
 
 func _start_event(event: Dictionary, run: int, pickup_pos: Vector3, dropoff_pos: Vector3) -> void:

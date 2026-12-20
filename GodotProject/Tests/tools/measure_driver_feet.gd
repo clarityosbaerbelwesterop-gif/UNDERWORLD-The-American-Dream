@@ -59,41 +59,82 @@ func _run() -> void:
 	quit(1 if violated and "--require-fit" in OS.get_cmdline_user_args() else 0)
 
 
-# interior.py builds a 6 cm slab across the cabin. Identify both broad horizontal
-# faces on the imported Interior mesh; seats extend below it, so AABB.min is wrong.
-func _floor_pan(car: Vehicle) -> AABB:
+# Find the surveyed 3 mm heel tray in the imported production Interior.
+func _floor_pan(car: Vehicle, seat: Node3D, passenger: bool) -> AABB:
 	var interior := car.model.find_child("Interior", true, false) as MeshInstance3D
 	if interior == null or interior.mesh == null:
 		return AABB()
 	var xf := car.global_transform.affine_inverse() * interior.global_transform
 	var faces := interior.mesh.get_faces()
+	var h := car.to_local(seat.global_position)
+	var y := h.y - (0.239 if passenger else 0.255)
+	var min_x := h.x - 0.240 if passenger else 0.0
+	var max_x := 0.0 if passenger else h.x + 0.211
 	var pan := AABB()
 	for i in range(0, faces.size(), 3):
 		var a := xf * faces[i]
 		var b := xf * faces[i + 1]
 		var c := xf * faces[i + 2]
 		var bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
-		if bounds.size.y < 0.001 and bounds.size.x > 1.0 and bounds.size.z > 0.8:
+		if bounds.size.y < 0.0002 and absf(bounds.position.y - y) < 0.0002 \
+				and bounds.position.z >= h.z + 0.440 \
+				and bounds.end.z <= h.z + (0.824 if passenger else 0.702) \
+				and bounds.position.x >= min_x - 0.0002 and bounds.end.x <= max_x + 0.0042:
 			pan = bounds if pan.size.x == 0.0 else pan.merge(bounds)
 	return pan
 
 
 # interior.py: the firewall is a 4 cm box across the full cabin, from floor
 # to dash. Recover its two faces from the imported mesh, independent of profile.
-func _firewall(car: Vehicle, pan: AABB) -> AABB:
+func _firewall(car: Vehicle, seat: Node3D, passenger: bool) -> AABB:
 	var interior := car.model.find_child("Interior", true, false) as MeshInstance3D
+	if interior == null or interior.mesh == null:
+		return AABB()
 	var xf := car.global_transform.affine_inverse() * interior.global_transform
 	var faces := interior.mesh.get_faces()
+	var h := car.to_local(seat.global_position)
+	var z := h.z + (0.820 if passenger else 0.890)
 	var wall := AABB()
 	for i in range(0, faces.size(), 3):
 		var a := xf * faces[i]
 		var b := xf * faces[i + 1]
 		var c := xf * faces[i + 2]
 		var bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
-		if bounds.size.z < 0.001 and absf(bounds.size.x - pan.size.x) < 0.001 \
-				and bounds.size.y > 0.25 and absf(bounds.position.y - pan.end.y) < 0.001:
+		var wall_shape := bounds.size.y > (0.25 if passenger else 0.15) \
+				and ((passenger and bounds.end.x <= 0.004) \
+				or (not passenger and bounds.position.x >= -0.004))
+		if bounds.size.z < 0.0002 and wall_shape \
+				and (absf(bounds.position.z - z) < 0.0002 \
+				or absf(bounds.position.z - z - 0.003) < 0.0002):
 			wall = bounds if wall.size.x == 0.0 else wall.merge(bounds)
 	return wall
+
+
+func _write_production_meshes(car: Vehicle, path: String, names: Array[String]) -> bool:
+	for mesh_name in names:
+		var mi := car.model.find_child(mesh_name, true, false) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			push_error("Missing generated mesh " + mesh_name)
+			return false
+		var xf := car.global_transform.affine_inverse() * mi.global_transform
+		var faces := mi.mesh.get_faces()
+		for i in faces.size():
+			faces[i] = xf * faces[i]
+		if faces.is_empty() or not _write_points(path + "_" + mesh_name.to_lower() + ".f32", faces):
+			return false
+	return true
+
+
+func _write_points(path: String, points: PackedVector3Array) -> bool:
+	if FileAccess.file_exists(path):
+		push_error("Choose a fresh measurement directory: " + path)
+		return false
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var ok := file.store_buffer(points.to_byte_array())
+	file.close()
+	return ok
 
 
 func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
@@ -129,17 +170,17 @@ func _measure(scene: Node, car: Vehicle, id: String, passenger: bool) -> bool:
 		return false
 	# Armature also has a Node3D of this name holding the unskinned LODs.
 	var boots := sk.get_node_or_null("SK_Jason_Boots") as MeshInstance3D
-	var pan := _floor_pan(car)
+	var pan := _floor_pan(car, seat, passenger)
+	var wall := _firewall(car, seat, passenger)
 	print("[FEET] ", id, " seat=", car.to_local(seat.global_position), " pan=", pan,
 		" clip=", vis.animation_player.current_animation)
 	if vis.seated_slot != slot or boots == null or boots.skin == null \
-			or not boots.is_visible_in_tree() or absf(pan.size.y - 0.06) > 0.002:
-		print("[FEET] missing sit pose, boot skin or slab: ", vis.seated_slot, " ", sk, " ", boots)
+			or not boots.is_visible_in_tree() or absf(pan.size.y) > 0.0002 \
+			or pan.size.x < 0.20 or pan.size.z < 0.20 or absf(wall.size.z - 0.003) > 0.0002:
+		print("[FEET] missing sit pose, boot skin, heel tray or firewall: ", vis.seated_slot, " ", sk, " ", boots,
+			" pan=", pan, " wall=", wall)
 		return false
-	var wall := _firewall(car, pan)
 	print("[WALL] ", id, " ", slot, " ", wall)
-	if absf(wall.size.z - 0.04) > 0.001:
-		return false
 	# Sample at the end of the modifier stack, before Godot restores the clip pose.
 	for sample in 3:
 		for i in 30:

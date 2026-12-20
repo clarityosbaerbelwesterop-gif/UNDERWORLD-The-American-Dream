@@ -142,7 +142,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-UI-05 | P0 | OpenCode Astra | GPS for active missions, taxi and jobs; release route on return to the street | T-UI-04 | IN PROGRESS (32/32; shortcut caught, GPU review pending) |
 | T-OW-14 | P0 | OpenCode Astra | Optional bank branches, alarm, loot and police escape independent of M09 | T-OW-13 | IN PROGRESS (`42803514` fresh 2987 PASS; both RTX input runs through bonus, poor bag visibility; escape drive and interiors pending) |
 | T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Multi-mission dealer and garage stories; unlock gang operations, lab control and sales | T-OW-13 | IN PROGRESS (dealer DRAFT: three episodes after M08, two labs; garage pending) |
-| T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | PLANNED before final polish |
+| T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | IN PROGRESS (T-OW-16-17-01 vertical slice: data-driven LA/NY courier offer, streaming cleanup and atomic reward; focused CPU proof in handoff) |
 | T-OW-17 | P0 | OpenCode Astra | Rare vehicles with distinct handling and persistent garage access | T-MIS-06 | PLANNED before final polish |
 | T-BUILD-04 | P0 | OpenCode Astra | Validate private browser streaming and deliver a playable RTX 4090 link to Bärbel | T-BUILD-03 | PLANNED for polished export; GPU availability required |
 | T-NY-02 | P0 | OpenCode Astra | Preserve Brooklyn layout and clear the direct M06 route through the landlord scene to the taxi garage | T-MIS-05 | IN PROGRESS (140 checks, three negative controls; `Handoffs/astra/ny-m06.md`) |

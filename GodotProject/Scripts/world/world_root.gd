@@ -55,6 +55,11 @@ func _enter_tree() -> void:
 		var ps := PickupSystem.new()
 		ps.name = "Pickups"
 		add_child(ps)
+	# T-OW-16: optional roadside encounters live in the ordinary streamed campaign world.
+	if get_node_or_null("StreetEncounters") == null:
+		var encounters := StreetEncounterSystem.new()
+		encounters.name = "StreetEncounters"
+		add_child(encounters)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

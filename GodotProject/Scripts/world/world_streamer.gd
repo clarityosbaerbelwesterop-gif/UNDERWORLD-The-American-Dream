@@ -16,6 +16,7 @@ signal cell_unloaded(cell: Vector2i)
 var loaded: Dictionary = {}     # Vector2i -> Node3D
 var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
+var last_attach_us := 0         # synchronous main-thread cost, published with cell_loaded
 var _models: Dictionary = {}
 const CAR_SCENE := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
 var _car_scene: PackedScene
@@ -113,6 +114,7 @@ func _process(_delta: float) -> void:
 func _attach(c: Vector2i, ps: PackedScene) -> void:
 	if ps == null or loaded.has(c):
 		return
+	var started := Time.get_ticks_usec()
 	var n := ps.instantiate() as Node3D
 	street_surfaces.prepare(n)
 	windows.prepare(n)
@@ -120,6 +122,7 @@ func _attach(c: Vector2i, ps: PackedScene) -> void:
 	add_child(n)
 	loaded[c] = n
 	_spawn_parked(c, n)
+	last_attach_us = Time.get_ticks_usec() - started
 	cell_loaded.emit(c, n)
 
 func _detach(c: Vector2i) -> void:

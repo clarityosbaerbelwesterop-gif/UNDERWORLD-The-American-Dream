@@ -6,7 +6,7 @@ Beim Bereinigen doppelter Faces nach der Interior-LOD-Decimation blieben freiste
 
 ## Verifikation
 
-- Frischer Scratch-Build und Strict-Export für sechs Fahrzeuge: **6/6 PASS**. Pro Fahrzeug werden 4 doppelte + 4 isolierte LOD1-Dreiecke und 7 doppelte + 7 isolierte LOD2-Dreiecke entfernt.
+- Frischer Scratch-Build und Strict-Export für sechs Fahrzeuge (`/tmp/opencode/astra-boundary-final-clean`): **6/6 PASS**. Pro Fahrzeug werden 4 doppelte + 4 isolierte LOD1-Dreiecke und 7 doppelte + 7 isolierte LOD2-Dreiecke entfernt.
 - Export enthält keine offenen Boundary-Kanten an `Interior_LOD1/2`, keine ungültigen LOD-Meshmeldungen und keine Tangentenfehler. Produktions-`.blend` und `.glb` blieben unberührt.
 - Normaler GLB-Meshcheck: **10 PASS**, zwei Survey-Tests ohne Godot-Dumps übersprungen. Geprüft werden Tangentenattribute, doppelte Dreiecke, offene Kanten und LOD-Triangle-Counts.
 - Vollständiger Lauf `Tools/underworld_pipeline/tests/run_tests.sh`: **UWP TESTS: PASS**, 110 `[TEST][PASS]`-Zeilen. Log: `/tmp/opencode/astra-uwp-boundary-regression-clean.log`.
@@ -22,7 +22,7 @@ Beim Bereinigen doppelter Faces nach der Interior-LOD-Decimation blieben freiste
 | `slab` | 1 | 73 fehlgeschlagene Assertions + 1 erwarteter `ValueError` zur Fersenauflage. |
 | `arch` | 1 | 33 fehlgeschlagene Assertions. |
 
-Die beiden neuen Gegenproben sind in UWP-Stufe 9b integriert. Einzelprotokolle: `/tmp/opencode/astra-uwp-boundary-regression-clean/logs/footwell_duplicate_sabotage.log` und `footwell_boundary_sabotage_check.log`. Vollständiger UWP-Log: `/tmp/opencode/astra-uwp-boundary-regression-clean.log`.
+Die beiden neuen Gegenproben sind in UWP-Stufe 9b integriert. Einzelprotokolle: `/tmp/opencode/astra-uwp-boundary-regression-clean/logs/footwell_duplicate_sabotage.log` und `/tmp/opencode/astra-uwp-boundary-regression-clean/logs/footwell_boundary_sabotage_check.log`. Vollständiger UWP-Log: `/tmp/opencode/astra-uwp-boundary-regression-clean.log` (**110 PASS**).
 
 ## Gesamtgate und offene Prüfung
 

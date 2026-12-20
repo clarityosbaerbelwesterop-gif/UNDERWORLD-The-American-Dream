@@ -1,0 +1,156 @@
+{
+	"_note": "DRAFT - owner review. Brooklyn, stations 11-13. Replace the matching IDs in place. Dialogue, locations and staging are proposals.",
+	"missions": [
+		{
+			"id": "M11_Revenge",
+			"title": "Revenge",
+			"reward": 8000,
+			"logline": "After the farm burns, Jason hits the rival supply line and steals a cartel shipment on the waterfront.",
+			"start": [-79.0, 0.16, 60.0],
+			"set": [
+				{"type": "area", "name": "Area_Waterfront", "pos": [-189.0, 0.5, 168.0], "radius": 10.0},
+				{"type": "area", "name": "Area_Supplies", "pos": [-226.0, 0.5, 174.0], "radius": 6.0},
+				{"type": "npc", "name": "Rival_1", "body": "SK_NPC_Hermandad_Soldier", "pos": [-226.0, 0.3, 174.5], "rot": 1.9, "group": "rival", "hostile": true},
+				{"type": "npc", "name": "Rival_2", "body": "SK_NPC_Hermandad_Soldier", "pos": [-218.0, 0.3, 174.0], "rot": 1.9, "group": "rival", "hostile": true},
+				{"type": "npc", "name": "Rival_3", "body": "SK_NPC_Hermandad_Heavy", "pos": [-237.0, 0.3, 174.5], "rot": 2.4, "group": "rival", "hostile": true},
+				{"type": "area", "name": "Area_LoadingBay", "pos": [-284.0, 0.5, 216.0], "radius": 5.0},
+				{"type": "npc", "name": "Lab_1", "body": "SK_NPC_Cuervos_Soldier", "pos": [-295.0, 0.3, 214.0], "rot": 1.57, "group": "lab", "hostile": true},
+				{"type": "npc", "name": "Lab_2", "body": "SK_NPC_Cuervos_Soldier", "pos": [-287.0, 0.3, 216.0], "rot": 1.57, "group": "lab", "hostile": true},
+				{"type": "npc", "name": "Lab_3", "body": "SK_NPC_Cuervos_Heavy", "pos": [-304.0, 0.3, 211.0], "rot": 1.4, "group": "lab", "hostile": true},
+				{"type": "npc", "name": "Lab_4", "body": "SK_NPC_Cuervos_Soldier", "pos": [-280.0, 0.3, 210.0], "rot": 1.0, "group": "lab", "hostile": true},
+				{"type": "package", "name": "Pickup_Shipment", "pos": [-282.0, 0.4, 216.5]},
+				{"type": "car", "name": "Car_Shipment", "car": "VH_Van_01", "pos": [-255.7, 0.05, 217.0], "rot": 3.14159, "mission_car": true},
+				{"type": "area", "name": "Area_Kings", "pos": [-293.0, 0.5, 170.0], "radius": 8.0}
+			],
+			"objectives": [
+				{
+					"kind": "ENTER_AREA", "target": "Area_Waterfront",
+					"text": "Head to the warehouses on the waterfront.",
+					"subtitles": [[3.5, "Jason", "I can still smell the smoke on my jacket."]]
+				},
+				{
+					"kind": "SURVIVE", "group": "rival", "target": "Area_Supplies", "checkpoint": true,
+					"text": "Clear La Hermandad's supply point by the loading doors."
+				},
+				{
+					"kind": "SURVIVE", "group": "lab", "target": "Area_LoadingBay", "checkpoint": true,
+					"text": "Take out the Cuervos in the next warehouse yard.",
+					"subtitles": [[3.25, "Jason", "There's the shipment. Around the back."]]
+				},
+				{
+					"kind": "INTERACT", "target": "Pickup_Shipment/Interact",
+					"text": "Pick up the shipment at the loading bay."
+				},
+				{
+					"kind": "DELIVER", "target": "Area_Kings", "package": true, "checkpoint": true,
+					"text": "Load the shipment into a vehicle and deliver it to the Kings.",
+					"subtitles": [[3.0, "Jason", "Van's on the street. East side of the yard."]]
+				},
+				{
+					"kind": "NONE", "auto": 6.5, "consume_package": true,
+					"subtitles": [
+						[3.5, "Lieutenant", "All that in one run? Both cartels will be looking for you."],
+						[2.5, "Jason", "They already found me once."]
+					]
+				}
+			]
+		},
+		{
+			"id": "M12_Taken",
+			"title": "Taken",
+			"reward": 0,
+			"logline": "La Hermandad kidnaps Jason. The offer comes through Sam. Jason refuses.",
+			"start": [-77.0, 0.16, 12.0],
+			"set": [
+				{"type": "area", "name": "Area_Room", "pos": [-76.1, 0.6, 18.0], "radius": 1.5},
+				{"type": "npc", "name": "Patron", "body": "SK_Boss_Hermandad_Patron", "pos": [278.0, 0.2, 205.0], "rot": 1.57, "friendly": true},
+				{"type": "area", "name": "Area_Exit", "pos": [329.0, 0.5, 216.5], "radius": 4.5}
+			],
+			"objectives": [
+				{
+					"kind": "REACH", "target": "Area_Room", "text": "Walk back to your room.",
+					"subtitles": [[2.0, "Jason", "The door's open."]]
+				},
+				{
+					"kind": "NONE", "auto": 2.5, "notice": "TAKEN", "wanted": 0,
+					"subtitles": [[1.5, "Guard", "Don't turn around."]]
+				},
+				{
+					"kind": "NONE", "auto": 10.5, "teleport": [282.0, 0.2, 205.0], "player_health": 0.5, "cam_on": "Patron",
+					"subtitles": [
+						[2.5, "Patron", "Despierta. Recognize the docks?"],
+						[2.0, "Jason", "Who gave you my address?"],
+						[3.5, "Patron", "Sam says you're worth more alive. Work for us."],
+						[2.0, "Jason", "Tell Sam I said no."]
+					]
+				},
+				{
+					"kind": "NONE", "auto": 0.65, "checkpoint": true, "text": "Get to cover.",
+					"spawn": [
+						{"type": "npc", "name": "Guard_A", "body": "SK_NPC_Hermandad_Soldier", "pos": [306.0, 0.3, 204.5], "rot": -1.57, "group": "captors", "hostile": true},
+						{"type": "npc", "name": "Guard_B", "body": "SK_NPC_Hermandad_Soldier", "pos": [307.0, 0.3, 216.0], "rot": -1.9, "group": "captors", "hostile": true},
+						{"type": "npc", "name": "Guard_C", "body": "SK_NPC_Hermandad_Heavy", "pos": [313.5, 0.3, 210.0], "rot": -1.75, "group": "captors", "hostile": true}
+					]
+				},
+				{
+					"kind": "SURVIVE", "group": "captors", "checkpoint": true,
+					"text": "Break through the guards at the east gate."
+				},
+				{
+					"kind": "ENTER_AREA", "target": "Area_Exit", "text": "Slip past the garage and reach the street."
+				}
+			]
+		},
+		{
+			"id": "M13_GoldDepot",
+			"title": "Gold Depot",
+			"reward": 60000,
+			"logline": "Jason plays the two cartels against each other at the gold depot and gets away with the gold.",
+			"start": [262.0, 0.16, -161.0],
+			"set": [
+				{"type": "area", "name": "Area_Lookout", "pos": [238.0, 0.5, -161.0], "radius": 3.0},
+				{"type": "area", "name": "Area_Depot", "pos": [272.0, 0.5, -161.0], "radius": 6.0},
+				{"type": "package", "name": "Pickup_Gold", "pos": [268.0, 0.4, -161.0]},
+				{"type": "car", "name": "Car_Gold", "car": "VH_Van_01", "pos": [238.0, 0.05, -164.25], "rot": -1.5708, "mission_car": true},
+				{"type": "area", "name": "Area_Stash", "pos": [-293.0, 0.5, 170.0], "radius": 8.0}
+			],
+			"objectives": [
+				{
+					"kind": "REACH", "target": "Area_Lookout", "text": "Watch the depot from the van across the intersection.",
+					"subtitles": [
+						[3.25, "Jason", "I told the Cuervos whose gold was moving tonight."],
+						[3.0, "Jason", "Then I called La Hermandad and switched the names."]
+					]
+				},
+				{
+					"kind": "NONE", "auto": 0.65, "checkpoint": true, "notice": "BOTH CARTELS AT THE DEPOT",
+					"spawn": [
+						{"type": "npc", "name": "Hermandad_1", "body": "SK_NPC_Hermandad_Soldier", "pos": [264.0, 0.3, -161.0], "rot": 1.57, "group": "depot", "hostile": true},
+						{"type": "npc", "name": "Hermandad_2", "body": "SK_NPC_Hermandad_Heavy", "pos": [270.0, 0.3, -162.0], "rot": 1.57, "group": "depot", "hostile": true},
+						{"type": "npc", "name": "Cuervos_1", "body": "SK_NPC_Cuervos_Soldier", "pos": [278.0, 0.3, -161.5], "rot": -1.57, "group": "depot", "hostile": true},
+						{"type": "npc", "name": "Cuervos_2", "body": "SK_NPC_Cuervos_Heavy", "pos": [289.0, 0.3, -161.5], "rot": -1.57, "group": "depot", "hostile": true}
+					]
+				},
+				{
+					"kind": "SURVIVE", "group": "depot", "target": "Area_Depot", "checkpoint": true,
+					"text": "Clear both crews from the depot entrance."
+				},
+				{
+					"kind": "INTERACT", "target": "Pickup_Gold/Interact", "text": "Take the gold from the depot steps."
+				},
+				{
+					"kind": "DELIVER", "target": "Area_Stash", "package": true, "checkpoint": true,
+					"text": "Load the gold and drive it to the Kings' warehouse."
+				},
+				{
+					"kind": "NONE", "auto": 2.75, "consume_package": true, "checkpoint": true,
+					"subtitles": [[2.5, "Lieutenant", "We've got it. Get those sirens away from here!"]]
+				},
+				{
+					"kind": "NONE", "wanted": 3, "require_wanted_clear": true,
+					"text": "Lose the police before you collect your cut."
+				}
+			]
+		}
+	]
+}

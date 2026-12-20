@@ -140,8 +140,8 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-PERF-05 | P0 | OpenCode Astra | Measure RTX and PS5-PC proxy at 1080p; target 60 fps with frame-time/hitch budget | T-PERF-02 / T-PERF-03 | IN PROGRESS (A1; actual pod/proxy measurements required; 60 fps not claimed) |
 | T-OW-13 | P0 | OpenCode Astra | Persist side activities, progress and rewards together in each campaign | T-SAVE-03 | IN PROGRESS (23/23, duplicate and failed write covered; `Handoffs/astra/activities.md`) |
 | T-UI-05 | P0 | OpenCode Astra | GPS for active missions, taxi and jobs; release route on return to the street | T-UI-04 | IN PROGRESS (32/32; shortcut caught, GPU review pending) |
-| T-OW-14 | P0 | OpenCode Astra | Bank interiors, optional alarm/loot, police escape drive and persistent reward | T-OW-13 | IN PROGRESS (A5; bank gameplay + tests; pod capture/drive serialized by main Astra) |
-| T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Dealer multi-job chain, gang labs, garage and sales | T-OW-13 | IN PROGRESS (A5; existing DRAFT remains non-canon until owner review) |
+| T-OW-14 | P0 | OpenCode Astra | Bank interiors, optional alarm/loot, police escape drive and persistent reward | T-OW-13 | IN PROGRESS (P0 bag-locator slice 38/38; `unmarked` sabotage 1 FAIL; escape drive/interiors and GPU review pending; `Handoffs/astra/ow-bank-dealer-p0.md`) |
+| T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Dealer multi-job chain, gang labs, garage and sales | T-OW-13 | IN PROGRESS (existing dealer/lab chain 194/194 CPU; DRAFT not owner-approved, garage chain pending; B-012) |
 | T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | IN PROGRESS (A6, separate encounter modules/data/tests) |
 | T-OW-17 | P0 | OpenCode Astra | Rare usable vehicles with distinct handling and persistent garage access | T-MIS-06 | IN PROGRESS (A6 with T-SAVE-03, separate rare-car/garage modules) |
 | T-BUILD-04 | P0 | OpenCode Astra | Validate private browser streaming and deliver a playable RTX 4090 link to Bärbel | T-BUILD-03 | PLANNED for polished export; GPU availability required |

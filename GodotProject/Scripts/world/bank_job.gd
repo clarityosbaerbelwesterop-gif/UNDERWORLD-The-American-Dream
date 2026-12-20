@@ -40,6 +40,7 @@ func start_transfer() -> void:
 	var j := _jobs.active
 	_bag = _place_bag(WorldLayout.v3(j.pickup), "CashTransfer")
 	_extra = _place_bag(WorldLayout.v3(j.extra), "ExtraCash")
+	_extra.visible = false
 	_jobs.stage = "collect"
 	_jobs.time_left = PICKUP_SECONDS
 	_alarm(int(j.stars))
@@ -50,6 +51,17 @@ func _place_bag(pos: Vector3, label: String) -> Node3D:
 	bag.name = label
 	bag.position = pos
 	_jobs._world.add_child(bag)
+	if not (OS.is_debug_build() and OS.get_environment("UW_BANK_SABOTAGE") == "unmarked"):
+		var locator := Label3D.new()
+		locator.name = "CashBagLocator"
+		locator.text = "CASH"
+		locator.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		locator.font_size = 44
+		locator.pixel_size = 0.008
+		locator.outline_size = 10
+		locator.modulate = Color(1.0, 0.84, 0.42)
+		locator.position = Vector3.UP * 1.15
+		bag.add_child(locator)
 	_jobs._spawned.append(bag)
 	return bag
 
@@ -69,6 +81,7 @@ func interact(position: Vector3) -> bool:
 		return true
 	if _jobs.stage == "collect" and position.distance_to(_bag.global_position) <= REACH:
 		_bag.queue_free()
+		_extra.visible = true
 		_jobs.stage = "escape"
 		_jobs.time_left = ESCAPE_SECONDS
 		_extra_time = EXTRA_SECONDS

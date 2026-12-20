@@ -61,16 +61,74 @@ static func _read_missions(path: String) -> Array:
 static func _position_valid(pos: Variant) -> bool:
 	return pos is Array and pos.size() == 3 and pos.all(func(n): return (n is float or n is int) and is_finite(n))
 
+static func _add_target(e: Variant, targets: Dictionary, groups: Dictionary) -> bool:
+	if not e is Dictionary or not e.get("name") is String or e.name.is_empty() or targets.has(e.name) \
+			or e.name.validate_node_name() != e.name or not _position_valid(e.get("pos")):
+		return false
+	match e.get("type"):
+		"area":
+			if not _positive(e.get("radius", 4)):
+				return false
+		"npc":
+			if not e.get("body") is String or e.body.is_empty():
+				return false
+			if e.get("hostile", false) and e.get("group") is String:
+				groups[e.group] = true
+		"action", "prop":
+			if not e.get("kit") is String or e.kit.is_empty():
+				return false
+		"car", "package", "bank_lobby":
+			pass
+		_:
+			return false
+	targets[e.name] = e.type
+	return true
+
+static func _positive(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(value) and value > 0
+
 static func _station_valid(entry: Dictionary) -> bool:
 	if not entry.get("title") is String or entry.title.is_empty() or not _position_valid(entry.get("start")):
 		return false
-	if not entry.get("set", []) is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
+	if not entry.get("set") is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
 		return false
-	for e in entry.get("set", []):
-		if not e is Dictionary or not e.has_all(["name", "type"]) or not _position_valid(e.get("pos")):
+	if entry.get("game_end", false) != (entry.get("id") == "M16_Epilogue") or entry.has("next_scene"):
+		return false
+	var targets := {}
+	var groups := {}
+	for e in entry.set:
+		if not _add_target(e, targets, groups):
 			return false
 	for o in entry.objectives:
-		if not o is Dictionary or o.get("kind") not in ObjectiveData.Kind:
+		if not o is Dictionary or o.get("kind") not in ObjectiveData.Kind or not o.get("spawn", []) is Array \
+				or not o.get("subtitles", []) is Array or not o.get("target", "") is String:
+			return false
+		for e in o.get("spawn", []):
+			if not e is Dictionary or e.get("type") != "npc" or not _add_target(e, targets, groups):
+				return false
+		for line in o.get("subtitles", []):
+			if not line is Array or line.size() != 3 or not _positive(line[0]) or not line[1] is String or not line[2] is String:
+				return false
+		if o.has("cam_on") and targets.get(o.cam_on) != "npc":
+			return false
+		if o.has("teleport") and not _position_valid(o.teleport):
+			return false
+		var target: String = o.get("target", "")
+		match o.kind:
+			"INTERACT":
+				if not target.ends_with("/Interact") or targets.get(target.trim_suffix("/Interact")) not in ["action", "package"]:
+					return false
+			"REACH", "ENTER_AREA", "DELIVER":
+				if targets.get(target) not in ["area", "car"]:
+					return false
+			"SURVIVE":
+				if not groups.has(o.get("group")) or (target != "" and not targets.has(target)):
+					return false
+			"NONE":
+				if not _positive(o.get("auto")) and not o.get("require_wanted_clear", false):
+					return false
+		if o.has("credits") and (not entry.get("game_end", false) or not o.credits is Array or o.credits.is_empty() \
+				or not o.credits.all(func(c): return c is Array and c.size() == 2 and c[0] is String and c[1] is String)):
 			return false
 	return true
 

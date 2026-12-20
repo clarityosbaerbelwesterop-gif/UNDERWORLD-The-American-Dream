@@ -1,5 +1,5 @@
-# UNDERWORLD - chapter-1 story missions in the open world (T-OW-02). Data: Data/Missions/
-# CH1_World_LA.json (DRAFT - owner review). The next unfinished mission shows a red marker; walking
+# UNDERWORLD - story missions in the open world. Data: Data/Missions/CH*_World_*.json
+# (DRAFT - owner review). The next unfinished mission shows a red marker; walking
 # or driving into it builds the mission set at its place in the world (areas, cast, cars, the
 # stash crate, enemies) and runs the SAME MissionManager as M01 on generated MissionData.
 # Extras per objective (JSON): "wanted" (set the wanted level when it starts),
@@ -14,6 +14,12 @@ signal game_finished
 
 const DATA := "res://Data/Missions/CH1_World_LA.json"
 const DATA_BY_CITY := {"LA": "res://Data/Missions/CH1_World_LA.json", "NY": "res://Data/Missions/CH2_World_NY.json"}
+## The base list owns progression and legacy save IDs. Each optional file may replace
+## whole stations in its own range, never append, reorder or remove a station.
+const NY_PACKS := {
+	"res://Data/Missions/CH2_Missions_M11_M13.json": ["M11_Revenge", "M12_Taken", "M13_GoldDepot"],
+	"res://Data/Missions/CH2_Missions_M14_M16.json": ["M14_Revelation", "M15_Finale", "M16_Epilogue"],
+}
 const CIV := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
 const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
 const ALLY := "res://Scenes/NPC/Ally_Marco.tscn"
@@ -33,12 +39,55 @@ var auto_chapter_switch := true
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_STORY_SABOTAGE").strip_edges() == "1"
 
+static func _read_missions(path: String) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary \
+			or not json.data.get("missions") is Array:
+		push_warning("StoryMissions: invalid mission file: " + path)
+		return []
+	return json.data.missions
+
+static func _position_valid(pos: Variant) -> bool:
+	return pos is Array and pos.size() == 3 and pos.all(func(n): return (n is float or n is int) and is_finite(n))
+
+static func _station_valid(entry: Dictionary) -> bool:
+	if not entry.get("title") is String or entry.title.is_empty() or not _position_valid(entry.get("start")):
+		return false
+	if not entry.get("set", []) is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
+		return false
+	for e in entry.get("set", []):
+		if not e is Dictionary or not e.has_all(["name", "type"]) or not _position_valid(e.get("pos")):
+			return false
+	for o in entry.objectives:
+		if not o is Dictionary or o.get("kind") not in ObjectiveData.Kind:
+			return false
+	return true
+
+static func load_chain(city: String, packs: Dictionary = NY_PACKS) -> Array:
+	var chain := _read_missions(DATA_BY_CITY.get(city, DATA))
+	if city != "NY" or (OS.is_debug_build() and OS.get_environment("UW_CH2_SABOTAGE") == "packs"):
+		return chain
+	for path in packs:
+		var replacements := {}
+		for entry in _read_missions(path):
+			if not entry is Dictionary or entry.get("id") not in packs[path]:
+				continue
+			# Ambiguous or incomplete replacements keep this station's base definition.
+			if replacements.has(entry.id) or not _station_valid(entry):
+				replacements[entry.id] = null
+			else:
+				replacements[entry.id] = entry
+		for i in chain.size():
+			var replacement: Variant = replacements.get(chain[i].id)
+			if replacement != null:
+				chain[i] = replacement
+	return chain
+
 func _ready() -> void:
 	_world = WorldRoot.of(self)
-	var path: String = DATA_BY_CITY.get(WorldLayout.city, DATA)
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if parsed is Dictionary:
-		missions = parsed.get("missions", [])
+	missions = load_chain(WorldLayout.city)
 	if _world == null:
 		return
 	await get_tree().process_frame

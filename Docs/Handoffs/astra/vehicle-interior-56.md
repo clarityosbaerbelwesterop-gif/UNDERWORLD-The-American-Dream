@@ -8,7 +8,7 @@ Messungen vom importierten Test-Godot-Projekt `Builds/footwell56/GodotProject` (
 
 ## LOD- und Karosserieprüfung
 
-Strikter `uwp export-all --profile gate` im wegwerfbaren Sandboxprojekt: 6/6 PASS, Warnungen 0, Round-trip 6/6. Exportierte `Interior`-Dreiecke LOD0/1/2: Sedan 1504/746/291, Police 1504/746/291, Taxi 1504/746/291, Muscle 1504/746/291, Pickup 1392/690/269, Van 1388/688/269. Originale Sitz- und Trim-Materialien sowie die Distanzen 0–25/25–60/60–200 m sind in den GLBs.
+`uwp export-all --profile gate` im wegwerfbaren Sandboxprojekt: 6/6 PASS, Round-trip 6/6. Die sechs Validation-JSONs melden jeweils `validate.errors=0` und `validate.warnings=0`. Das Rohprotokoll `Builds/footwell56/export-final.log` enthält zusätzlich 12 Blender-Meldungen, dass `Interior_LOD1/2` ungültig sein könnten, sowie 24 Tangentenwarnungen an `Frame`/`Interior`. Diese Meldungen wurden nicht visuell geprüft und bleiben offen. Exportierte `Interior`-Dreiecke LOD0/1/2: Sedan 1504/746/291, Police 1504/746/291, Taxi 1504/746/291, Muscle 1504/746/291, Pickup 1392/690/269, Van 1388/688/269. Originale Sitz- und Trim-Materialien sowie die Distanzen 0–25/25–60/60–200 m sind in den GLBs.
 
 Panel-/Body-Mindestabstand über die drei exportierten Karosserie-LODs: Sedan/Police/Taxi 6.12 mm, Muscle 7.53 mm, Pickup 10.68 mm, Van 2.75 mm. Der Van liegt 0.75 mm unter dem im Harness voreingestellten 3-mm-Grenzwert; seine radkastenseitige Untergrenze ist im Test daher das am gemessenen GLB beobachtete 2.7 mm. Schuh-Hüllboxen gegen LOD0/1/2 wurden ebenfalls geprüft. Diese SAT-/AABB-Werte sind konservative Mindestabstände, keine Penetrationstiefen.
 

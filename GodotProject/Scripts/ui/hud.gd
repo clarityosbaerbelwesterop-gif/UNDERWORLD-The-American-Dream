@@ -41,6 +41,8 @@ var marker: Label
 var center_label: Label
 var fail_label: Label
 var frame_label: Label
+const ControlHints := preload("res://Scripts/ui/control_hints.gd")
+var control_hints: ControlHints
 var _last_us := 0
 var _elapsed_us := 0
 var _peak_us := 0
@@ -144,6 +146,8 @@ func _build() -> void:
 	frame_label = _label("FrameTimes", "", 18, C_TEXT)
 	frame_label.position = Vector2(44, 8)
 	root_control.add_child(frame_label)
+	control_hints = ControlHints.new()
+	root_control.add_child(control_hints)
 
 	# Subtitles (bottom-centre stack; the band hugs the line - HudLayout / UWSettings.fit_subtitle)
 	subtitle_label = _label("SubtitleLabel", "", 22, C_TEXT)
@@ -212,6 +216,7 @@ func _bind() -> void:
 		return
 	player = _resolve(player_path, &"player") as PlayerController
 	if player != null:
+		control_hints.bind_player(player)
 		health = player.get_node_or_null("Health") as DamageReceiver
 		camera = _resolve(camera_path, &"__none__") as Camera3D
 		if camera == null:
@@ -233,6 +238,7 @@ func _bind() -> void:
 		_on_ammo_changed(weapon.ammo, weapon.reserve)
 	mission = _resolve(mission_path, &"mission_manager") as MissionManager
 	if mission != null:
+		control_hints.bind_mission(mission)
 		mission.objective_text_changed.connect(_on_objective_text)
 		mission.subtitle.connect(_on_subtitle)
 		mission.mission_completed.connect(_on_mission_completed)
@@ -362,7 +368,7 @@ func _sample_frame(now: int) -> void:
 ## HUD elements actually drawn (zero-HUD proof by count).
 func drawn_elements() -> int:
 	var n := 0
-	for c in [health_bar, health_label, ammo_label, objective_label, subtitle_label, crosshair, marker, center_label, fail_label, frame_label]:
+	for c in [health_bar, health_label, ammo_label, objective_label, subtitle_label, crosshair, marker, center_label, fail_label, frame_label, control_hints]:
 		if c == null or not (c as CanvasItem).is_visible_in_tree():
 			continue
 		if c is Label and (c as Label).text.strip_edges() == "":

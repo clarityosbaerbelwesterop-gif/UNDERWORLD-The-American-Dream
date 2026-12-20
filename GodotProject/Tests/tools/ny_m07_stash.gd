@@ -213,9 +213,10 @@ func _board() -> bool:
 			"enter_vehicle loaded Pickup_Brick in the cab, driving at %s" % cab.global_position)
 
 func _drive() -> bool:
-	# Follow the open east-west lane to Downtown, then turn south into the
-	# buyer's block. This route completed the same input run with traffic active.
-	var route: Array[Vector2] = [Vector2(-166.5, 85.5), Vector2(253.5, 85.5), Vector2(253.5, 39), Vector2(250, 20)]
+	# Bypass the traffic pinch on z=85 via the parallel north street. Keep eastbound
+	# travel on its right-hand lane (z=road+2), then approach the buyer from Downtown.
+	var route: Array[Vector2] = [Vector2(-166.5, 85.5), Vector2(-84, 85.5), Vector2(-82, 2),
+		Vector2(252, 2), Vector2(250, 20)]
 	var leg := 0
 	for frame in 60 * 135:
 		if mm.current_index != 4:
@@ -233,7 +234,7 @@ func _drive() -> bool:
 		var angle := forward.signed_angle_to(Vector3(to.x, 0, to.y), Vector3.UP)
 		var steer := clampf(angle * 2.3, -1, 1)
 		var speed := 6.0 if absf(angle) > 0.25 else minf(11.0, 5.0 + maxf(remaining - 10.0, 0.0) * 0.3)
-		if leg == 3:
+		if leg == route.size() - 1:
 			speed = 3.0
 		# Follow cars ahead rather than pinning an oncoming vehicle to the kerb.
 		for offset in [-0.7, 0.0, 0.7]:

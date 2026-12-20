@@ -2,6 +2,7 @@ extends SceneTree
 ## T-OW-16: district/time-gated street courier encounter, deterministic placement, expiry,
 ## streamed-cell cleanup, and atomically persisted reward. Sabotage:
 ## UW_ENCOUNTER_SABOTAGE=spawn prevents the real spawn path; =reward removes the real payout.
+## =tools settles at the toolbox instead of after the repair. UW_PLAYTHROUGH_SABOTAGE=1 skips E.
 
 const SLOT := "campaign3_world_la"
 const EVENT_ID := "encounter_courier_la_east_hollow"
@@ -20,6 +21,15 @@ func frames(count: int) -> void:
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+func _tap(at: Vector3) -> void:
+	world.player.global_position = at + Vector3.UP * 0.18
+	world.player.velocity = Vector3.ZERO
+	await frames(3)
+	Input.action_press("interact")
+	await physics_frame
+	Input.action_release("interact")
+	await frames(2)
 
 func _run() -> void:
 	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").strip_edges().is_empty():
@@ -85,6 +95,10 @@ func _run() -> void:
 	var used := world.player.try_interact()
 	check(used and encounters.is_accepted() and get_nodes_in_group(&"street_encounter_markers").size() == 1,
 		"normal player interaction accepts the delivery and moves its marker to the drop-off")
+	var hud := world.get_node("WorldHUD") as WorldHUD
+	var jobs := world.get_node("SideJobs") as SideJobManager
+	check(jobs.is_active() and jobs.target == encounters.dropoff_position() and hud.target_blip() == jobs.target,
+		"acceptance takes the single ordinary side-job route")
 	if used:
 		world.player.global_position = encounters.dropoff_position() + Vector3(0.0, 0.3, 0.0)
 		world.player.velocity = Vector3.ZERO
@@ -97,7 +111,64 @@ func _run() -> void:
 		and saved.get("job_cooldowns", {}).get(EVENT_ID, 0.0) > 250.0,
 		"cash, completion, run count and retry cooldown are present together in the saved profile")
 	check(not encounters.attempt_spawn(), "persisted cooldown prevents immediate duplicate event spawn")
+	check(not jobs.is_active() and hud.target_blip() == null, "delivery releases the GPS")
+	await _breakdown()
 	await _finish()
+
+func _breakdown() -> void:
+	world.queue_free()
+	await frames(5)
+	world = (load(CampaignSlots.NY_SCENE) as PackedScene).instantiate() as WorldRoot
+	root.add_child(world)
+	(world.get_node("TimeOfDay") as TimeOfDay).set_hour(9.0)
+	await frames(90)
+	var jobs := world.get_node("SideJobs") as SideJobManager
+	var hud := world.get_node("WorldHUD") as WorldHUD
+	var encounters := world.get_node("StreetEncounters") as StreetEncounterSystem
+	var wanted := world.get_node("Wanted") as WantedSystem
+	var cam := root.get_camera_3d()
+	wanted.set_level(2, "fixture")
+	check(not encounters.attempt_spawn(), "police search suppresses offers")
+	wanted.clear()
+	var offer := encounters.attempt_spawn()
+	check(offer and encounters.event_id() == "encounter_breakdown_ny" and is_instance_valid(encounters._car)
+		and not jobs.is_active() and hud.target_blip() == null, "morning breakdown uses a real parked vehicle; GPS stays free")
+	if not offer:
+		return
+	var id := encounters.event_id()
+	var at := encounters.pickup_position()
+	var car := encounters._car
+	var condition := car.health
+	world.player.global_position = at + Vector3(155 if at.x < -60 else -155, 0.1, 0)
+	await frames(2)
+	check(not encounters.is_active() and car.health == condition and root.get_camera_3d() == cam
+		and world.cash == 0 and not jobs.is_active(), "pass-by removes offer without vehicle, camera or job changes")
+	world.player.global_position = Vector3(-77, 0.3, 18)
+	await frames(4)
+	if not encounters.attempt_spawn():
+		check(false, "retry the ignored offer")
+		return
+	at = encounters.pickup_position()
+	car = encounters._car
+	car.apply_hit_damage(70, car.global_position)
+	await _tap(at)
+	check(encounters.is_accepted() and jobs.stage == "errand" and hud.target_blip() == encounters.dropoff_position()
+		and hud.timer_label.text != "" and car.health < car.data.max_health, "interact accepts a timed run for tools")
+	if not encounters.is_accepted():
+		return
+	await _tap(at)
+	check(jobs.stage == "errand" and world.cash == 0, "no repair before tools")
+	await _tap(encounters.dropoff_position())
+	check(jobs.stage == "repair" and hud.target_blip() == at and not world.completed_jobs.has(id), "collecting tools changes the route without paying")
+	await _tap(at)
+	var saved := SaveGame.read(world.save_slot)
+	check(car.health == car.data.max_health and saved.get("cash") == 275 and saved.get("jobs") == [id]
+		and saved.get("job_runs", {}).get(id) == 1 and not jobs.is_active(), "return, repair and pay once in Brooklyn")
+	check(not encounters.attempt_spawn() and hud.target_blip() == null and get_nodes_in_group(&"street_encounter_markers").is_empty()
+		and root.get_camera_3d() == cam, "cooldown and complete GPS/marker cleanup; camera unchanged")
+	await frames(60)
+	check(absf(float(world.job_cooldowns.get(id, 0)) - 239.0) < 0.15, "one cooldown clock advances exactly one second")
+	check(SaveGame.read(SLOT).get("cash") == 350 and not SaveGame.exists(CampaignSlots.key(2, CampaignSlots.NY)), "two city files and other profile isolated")
 
 func _finish() -> void:
 	if world != null and is_instance_valid(world):

@@ -1,5 +1,18 @@
 {
+	"_status": "DRAFT - owner review, OPTIONAL_BROOKLYN.md",
 	"events": [
+		{
+			"id": "encounter_breakdown_ny", "kind": "breakdown", "city": "NY",
+			"districts": ["flatbush", "waterfront", "bk_downtown", "park_slope"],
+			"start_hour": 6.0, "end_hour": 11.5, "spawn_min": 20, "spawn_max": 110,
+			"ttl": 95, "cooldown": 240, "reward": 275, "seed": 17018
+		},
+		{
+			"id": "encounter_breakdown_la", "kind": "breakdown", "city": "LA",
+			"districts": ["harbor", "downtown", "crestmont"],
+			"start_hour": 7.0, "end_hour": 16.0, "spawn_min": 20, "spawn_max": 110,
+			"ttl": 95, "cooldown": 240, "reward": 275, "seed": 16018
+		},
 		{
 			"id": "encounter_courier_la_east_hollow",
 			"city": "LA",

@@ -1,6 +1,6 @@
 # UNDERWORLD - open-world cell streaming (T-OW-01, M4 P0). Keeps the cells around the player
 # loaded (Chebyshev radius `load_radius`), loads new ones with ResourceLoader's threaded requests
-# and instantiates at most one per frame, unloads cells beyond `unload_radius`. Parked cars of a
+# and stages construction off-tree, unloads cells beyond `unload_radius`. Parked cars of a
 # cell are spawned as real Vehicles when the cell comes in and removed with it (unless the player
 # uses or stands near one).
 class_name WorldStreamer
@@ -17,6 +17,17 @@ var loaded: Dictionary = {}     # Vector2i -> Node3D
 var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
 var last_attach_us := 0         # synchronous main-thread cost, published with cell_loaded
+var last_prepare_us := 0        # one off-tree step in this frame (instantiate or prepare)
+var _staged: Node3D
+var _prepared := false
+var _settled := false
+var _center := Vector2i(-1, -1)
+var _radii_at_center := Vector2i(-1, -1)
+var _wanted: Array[Vector2i] = []
+var _burst := false
+var _wet_cells := {}
+var _wetness := 0.0
+var streetlights := {}          # Vector2i -> Array[Node3D], same order as Props
 var _models: Dictionary = {}
 const CAR_SCENE := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
 var _car_scene: PackedScene
@@ -48,6 +59,7 @@ func _on_settings_applied() -> void:
 	windows.set_quality(UWSettings._quality())
 
 func _ready() -> void:
+	_burst = OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE") == "burst"
 	_previous_culling = get_viewport().use_occlusion_culling
 	get_viewport().use_occlusion_culling = true
 	add_to_group(UWSettings.GROUP)
@@ -63,6 +75,14 @@ func _ready() -> void:
 				_attach(cc, load(WorldLayout.cell_path(cc)) as PackedScene)
 
 func _exit_tree() -> void:
+	if _staged != null:
+		_staged.free()
+	else:
+		# Balance each outstanding threaded request even on an early return to the menu.
+		for path in pending.values():
+			ResourceLoader.load_threaded_get(path)
+	pending.clear()
+	_settled = false
 	get_viewport().use_occlusion_culling = _previous_culling
 
 func _focus() -> Vector3:
@@ -76,64 +96,147 @@ func _valid(c: Vector2i) -> bool:
 		and ResourceLoader.exists(WorldLayout.cell_path(c))
 
 func wanted_cells() -> Array[Vector2i]:
+	return _ring(WorldLayout.cell_of(_focus()))
+
+func _ring(c: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var c := WorldLayout.cell_of(_focus())
+	# On a teleport, give the ground under the player priority over a distant corner.
+	if _valid(c):
+		out.append(c)
 	for dz in range(-load_radius, load_radius + 1):
 		for dx in range(-load_radius, load_radius + 1):
 			var cc := c + Vector2i(dx, dz)
-			if _valid(cc):
+			if cc != c and _valid(cc):
 				out.append(cc)
 	return out
 
 func _process(_delta: float) -> void:
+	last_prepare_us = 0
 	if sabotage():
 		return
 	var c := WorldLayout.cell_of(_focus())
-	for cc in wanted_cells():
-		if pending.size() >= 1:
-			break                    # one cell in flight at a time
-		if not loaded.has(cc) and not pending.has(cc):
-			var p := WorldLayout.cell_path(cc)
-			if ResourceLoader.load_threaded_request(p) == OK:
-				pending[cc] = p
-	var attached := false
-	for cc in pending.keys():
-		var st := ResourceLoader.load_threaded_get_status(pending[cc])
-		if st == ResourceLoader.THREAD_LOAD_LOADED and not attached:
-			var ps := ResourceLoader.load_threaded_get(pending[cc]) as PackedScene
-			pending.erase(cc)
-			_attach(cc, ps)
-			attached = true          # one instantiate per frame (hitch budget)
-		elif st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			push_warning("WorldStreamer: cell %s failed to load" % str(cc))
-			pending.erase(cc)
-	for cc in loaded.keys():
-		if maxi(absi(cc.x - c.x), absi(cc.y - c.y)) > unload_radius:
+	var radii := Vector2i(load_radius, unload_radius)
+	if _center != c or _radii_at_center != radii:
+		_center = c
+		_radii_at_center = radii
+		_wanted = _ring(c)
+		_settled = false
+	elif _settled:
+		return # avoid probing nine scene files on every frame of the same street
+	var complete := true
+	if pending.is_empty():
+		for cc in _wanted:
+			if loaded.has(cc):
+				continue
+			complete = false
+			var path := WorldLayout.cell_path(cc)
+			if ResourceLoader.load_threaded_request(path) == OK:
+				pending[cc] = path
+				break # single request, including while its cell is staged
+	if not pending.is_empty():
+		complete = false
+		if _advance(pending.keys()[0]) and not _burst:
+			return # never pay for destruction in a construction frame
+	for cc: Vector2i in loaded.keys():
+		if maxi(absi(cc.x - c.x), absi(cc.y - c.y)) > maxi(load_radius, unload_radius):
 			_detach(cc)
+			if not _burst:
+				return
+	_settled = complete
+
+## One expensive operation per frame. Nothing is exposed to traffic, navigation or
+## pedestrians until the cell is complete. A new centre cell bypasses the delay.
+func _advance(c: Vector2i) -> bool:
+	var start := Time.get_ticks_usec()
+	var urgent := c == _center or _burst
+	if _staged == null:
+		var path: String = pending[c]
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+		var ps := ResourceLoader.load_threaded_get(path) as PackedScene if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else null
+		if ps == null or not _wanted.has(c) or loaded.has(c):
+			if ps == null:
+				push_warning("WorldStreamer: cell %s failed to load" % str(c))
+			pending.erase(c)
+			return false
+		_staged = ps.instantiate() as Node3D
+		_prepared = false
+		if not urgent:
+			last_prepare_us = Time.get_ticks_usec() - start
+			return true
+	elif not _wanted.has(c) or loaded.has(c):
+		_staged.free()
+		pending.erase(c)
+		last_prepare_us = Time.get_ticks_usec() - start
+		return true
+	if not _prepared:
+		_prepare(_staged)
+		_prepared = true
+		if not urgent:
+			last_prepare_us = Time.get_ticks_usec() - start
+			return true
+	var cell := _staged
+	_staged = null
+	pending.erase(c)
+	_publish(c, cell, start)
+	return true
 
 func _attach(c: Vector2i, ps: PackedScene) -> void:
 	if ps == null or loaded.has(c):
 		return
 	var started := Time.get_ticks_usec()
 	var n := ps.instantiate() as Node3D
+	_prepare(n)
+	_publish(c, n, started)
+
+func _prepare(n: Node3D) -> void:
 	street_surfaces.prepare(n)
 	windows.prepare(n)
 	occlusion.prepare(n)
+	if n.has_method("prepare_for_stream"):
+		n.prepare_for_stream()
+
+func _publish(c: Vector2i, n: Node3D, started: int) -> void:
 	add_child(n)
+	# BuildingVariant has now applied its overrides. Bind new cells to an ongoing
+	# shower immediately, even when the weather value has already stabilised.
+	var materials := MaterialPass.wet_materials(n)
+	_wet_cells[c] = materials
+	if not (OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE") == "dry"):
+		for mat in materials:
+			MaterialPass.wet(mat, _wetness)
+	var lamps: Array[Node3D] = []
+	for prop in n.get_node("Props").get_children():
+		if prop is Node3D and prop.scene_file_path.contains("Streetlight"):
+			lamps.append(prop)
+	streetlights[c] = lamps
 	loaded[c] = n
 	_spawn_parked(c, n)
 	last_attach_us = Time.get_ticks_usec() - started
 	cell_loaded.emit(c, n)
 
+func set_wetness(amount: float) -> void:
+	_wetness = amount
+	street_surfaces.set_wetness(amount)
+	var seen := {}
+	for materials in _wet_cells.values():
+		for mat: StandardMaterial3D in materials:
+			if not seen.has(mat):
+				seen[mat] = true
+				MaterialPass.wet(mat, amount)
+
 func _detach(c: Vector2i) -> void:
+	_settled = false
 	var n: Node3D = loaded[c]
 	loaded.erase(c)
-	var keep: Array = []
+	_wet_cells.erase(c)
+	streetlights.erase(c)
 	for v in parked.get(c, []):
 		if not is_instance_valid(v):
 			continue
 		if _in_use(v):
-			keep.append(v)           # the player took it: it leaves the cell's lifetime
+			# The player took it: it leaves the cell's lifetime.
 			v.remove_meta(&"uw_cell")
 		else:
 			v.queue_free()

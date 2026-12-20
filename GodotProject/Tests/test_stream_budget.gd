@@ -1,0 +1,105 @@
+extends SceneTree
+## Real LA cell transitions. UW_STREAM_SABOTAGE=burst performs every step at once.
+## Check units of work per frame instead of timings that depend on the host.
+
+var failures := 0
+var stream: WorldStreamer
+var world: WorldRoot
+var changes := 0
+var max_changes := 0
+var stages := 0
+var atomic := true
+var unloaded := 0
+
+func check(ok: bool, msg: String) -> void:
+	print("[GPTEST][PASS] " if ok else "[GPTEST][FAIL] ", msg)
+	if not ok:
+		failures += 1
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _published(cell: Vector2i, n: Node3D) -> void:
+	changes += 1
+	var nav := n.get_node("NavRegion") as NavigationRegion3D
+	var count := mini(stream.cars_per_cell, n.get_node("Parked").get_child_count())
+	atomic = atomic and stream.loaded.get(cell) == n and not stream.pending.has(cell) \
+		and nav.is_inside_tree() and nav.navigation_mesh != null and nav.navigation_mesh.get_polygon_count() > 0 \
+		and stream.parked[cell].size() == count and n.find_child("UCX_Detail", true, false) != null \
+		and n.find_child("WallOccluder", true, false) != null
+	for car: Vehicle in stream.parked[cell]:
+		atomic = atomic and car.is_inside_tree() and car.get_meta(&"uw_cell") == cell and car.collision_shape != null
+
+func _unloaded(_cell: Vector2i) -> void:
+	changes += 1
+	unloaded += 1
+
+func _step() -> void:
+	await process_frame
+	if stream.last_prepare_us > 0:
+		stages += 1
+		changes += 1
+		atomic = atomic and stream.pending.size() == 1 and stream._staged != null and not stream._staged.is_inside_tree() \
+			and not stream.loaded.has(stream.pending.keys()[0]) and not stream.parked.has(stream.pending.keys()[0])
+	max_changes = maxi(max_changes, changes)
+	changes = 0
+
+func _settle() -> void:
+	for i in 480:
+		await _step()
+		if stream._settled and stream.pending.is_empty():
+			break
+	check(stream._settled and stream.pending.is_empty() and stream.wanted_cells().all(func(c): return stream.loaded.has(c)),
+		"all requested cells arrive; no work left in flight at %s" % stream._center)
+
+func _run() -> void:
+	world = (load(PerfBench.WORLD_SCENE) as PackedScene).instantiate() as WorldRoot
+	world.save_slot = ""
+	root.add_child(world)
+	stream = world.get_node("WorldStreamer")
+	stream.cell_loaded.connect(_published)
+	stream.cell_unloaded.connect(_unloaded)
+	world.player.set_physics_process(false)
+	var old := world.player.global_position
+	var keep: Vehicle = stream.parked[Vector2i(0, 3)][0]
+	keep.add_to_group(&"player_owned")
+	check(stream.loaded.size() == 9 and stream.parked.size() == 9, "full spawn ring and its parking ready synchronously")
+	world.player.global_position = WorldLayout.cell_center(Vector2i(3, 0))
+	await _settle()
+	check(stages >= 4 and unloaded >= 4 and max_changes == 1, "at most one new cell phase or unload per process frame (peak %d, staged %d, unloaded %d)" % [max_changes, stages, unloaded])
+	check(is_instance_valid(keep) and keep.is_inside_tree() and not keep.has_meta(&"uw_cell"), "owned vehicle survives staggered unload")
+	stream.load_radius = 3
+	stream.unload_radius = 3
+	await _settle()
+	check(atomic and stream.loaded.size() == 16 and stream.parked.size() == 16, "radius changes refresh the ring; publication includes navigation, precise hulls, occlusion and all parked cars")
+	stream.load_radius = 1
+	stream.unload_radius = 1
+	await _settle()
+	check(stream.loaded.size() == 4, "radius contraction drains distant cells without moving the player")
+	var lamps_ok := stream.streetlights.keys() == stream.loaded.keys() and stream._wet_cells.keys() == stream.loaded.keys()
+	for cell in stream.loaded:
+		var props: Node3D = stream.loaded[cell].get_node("Props")
+		var lamps := props.get_children().filter(func(n): return n.scene_file_path.contains("Streetlight"))
+		lamps_ok = lamps_ok and lamps == stream.streetlights[cell]
+	check(lamps_ok, "lamp order and weather bindings match the remaining cells after unloading")
+	world.player.global_position = old
+	for i in 300:
+		await _step()
+		if stream._staged != null:
+			break
+	var discarded := stream._staged
+	world.player.global_position = WorldLayout.cell_center(Vector2i(3, 0))
+	await _settle()
+	check(not is_instance_valid(discarded) and stream.loaded.size() == 4, "turning around drops an obsolete off-tree cell")
+	stream.load_radius = 2
+	for i in 300:
+		await _step()
+		if stream._staged != null:
+			break
+	var prepared := stream._staged
+	var held := is_instance_valid(prepared)
+	world.free()
+	await process_frame
+	check(held and not is_instance_valid(prepared), "returning to the menu frees off-tree preparation")
+	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)

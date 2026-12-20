@@ -144,20 +144,22 @@ static func _upgrade(m: StandardMaterial3D) -> bool:
 static func set_wetness(root: Node, amount: float) -> int:
 	if root == null or _sabotaged():
 		return 0
-	amount = clampf(amount, 0.0, 1.0)
-	var n := 0
+	var selected := wet_materials(root)
+	for mat in selected:
+		wet(mat, amount)
+	return selected.size()
+
+## Streamed cells have immutable surface assignments once their building tints
+## are ready. Keep references, not copies, so shared and overridden materials work.
+static func wet_materials(root: Node) -> Array[StandardMaterial3D]:
+	var selected: Array[StandardMaterial3D] = []
 	for m in _materials(root):
 		var low := (m as StandardMaterial3D).resource_name.to_lower()
-		var hit := false
 		for k in WET_KEYS:
 			if low.contains(k):
-				hit = true
+				selected.append(m)
 				break
-		if not hit:
-			continue
-		wet(m as StandardMaterial3D, amount)
-		n += 1
-	return n
+	return selected
 
 ## One material's wet film (T-OW-07 weather also wets the open world's shared street materials,
 ## which are drawn by MultiMeshes and have no resource name for the key rules above).

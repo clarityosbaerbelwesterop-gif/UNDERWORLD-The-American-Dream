@@ -39,6 +39,12 @@ static func _tinted(mat: BaseMaterial3D, tint: Color) -> BaseMaterial3D:
 	var key := "%d|%s" % [mat.get_instance_id(), tint.to_html()]
 	if not _cache.has(key):
 		var d := mat.duplicate() as BaseMaterial3D
-		d.albedo_color = Color(mat.albedo_color.r * tint.r, mat.albedo_color.g * tint.g, mat.albedo_color.b * tint.b, mat.albedo_color.a)
+		# A new facade can stream in after its shared base has already been wet.
+		# Preserve the tinted *dry* colour separately; never darken it twice.
+		if mat.has_meta(&"uw_dry"):
+			var dry: Array = mat.get_meta(&"uw_dry").duplicate()
+			dry[1] = (dry[1] as Color) * tint
+			d.set_meta(&"uw_dry", dry)
+		d.albedo_color = mat.albedo_color * tint
 		_cache[key] = d
 	return _cache[key]

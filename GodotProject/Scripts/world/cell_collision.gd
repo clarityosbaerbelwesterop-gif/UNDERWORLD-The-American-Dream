@@ -7,8 +7,17 @@ const DETAILED := [
 	"SM_LA_StreetSign", "SM_LA_PowerPole", "SM_LA_Sign_Pole"
 ]
 
+var _prepared := false
+
 func _ready() -> void:
-	prepare(self)
+	prepare_for_stream()
+
+## Replace the many provisional bodies before they enter the physics space.
+## Standalone scenes and the world builder still use the same collision recipe.
+func prepare_for_stream() -> void:
+	if not _prepared:
+		prepare(self)
+		_prepared = true
 
 static func prepare(cell: Node3D) -> void:
 	for group in ["Buildings", "Props"]:

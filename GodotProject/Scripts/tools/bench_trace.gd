@@ -4,7 +4,7 @@ extends RefCounted
 const DEFINITION := "One row per measured process_frame interval. Distance is the camera position at its start. Wall windows: process_frame to frame_pre_draw, frame_pre_draw to frame_post_draw, first physics_frame to next process_frame (includes any additional physics steps). -1 = unavailable. Windows omit gaps and are not pure CPU times. Viewport CPU/GPU times may lag and overlap; never add them to wall times. Attach cost includes parked cars."
 const COLUMNS := ["m", "wall_us", "physics_steps", "process_to_draw_us", "draw_wall_us", "physics_window_us",
 	"viewport_cpu_ms", "viewport_gpu_ms", "visible_calls", "shadow_calls", "canvas_calls", "visible_primitives", "shadow_primitives",
-	"traffic", "pedestrians", "loaded_cells", "attached", "detached", "attach_us", "pipeline_draw_compiles"]
+	"traffic", "pedestrians", "loaded_cells", "attached", "detached", "attach_us", "pipeline_draw_compiles", "prepare_us"]
 
 var _rows: Array = []
 var _view: Viewport
@@ -67,7 +67,8 @@ func record(prev: int, now: int, distance: float, steps: int, passes: Vector3i, 
 		_view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 		_view.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 		cars, peds, _stream.loaded.size(), _attached, _detached, _attach_us,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - _compiles])
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - _compiles,
+		_stream.last_prepare_us])
 	reset_frame()
 
 func finish() -> Array:

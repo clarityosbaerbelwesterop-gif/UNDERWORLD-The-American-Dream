@@ -159,15 +159,13 @@ func _place_lamps() -> void:
 		return
 	var focus := _world.focus_position()
 	var cands: Array = []
-	for c in st.loaded.values():
-		var props := (c as Node).get_node_or_null("Props")
-		if props == null:
-			continue
-		for n in props.get_children():
-			if n is Node3D and String(n.scene_file_path).contains("Streetlight"):   # instanced kit piece (duplicates are named "@Node3D@N")
-				var d := (n as Node3D).global_position.distance_squared_to(focus)
-				if d < 120.0 * 120.0:
-					cands.append([d, n])
+	for group in st.streetlights.values():
+		for n: Node3D in group:
+			if not is_instance_valid(n):
+				continue
+			var d := n.global_position.distance_squared_to(focus)
+			if d < 120.0 * 120.0:
+				cands.append([d, n])
 	cands.sort_custom(func(a, b): return a[0] < b[0])
 	for i in lamps.size():
 		if i < cands.size():

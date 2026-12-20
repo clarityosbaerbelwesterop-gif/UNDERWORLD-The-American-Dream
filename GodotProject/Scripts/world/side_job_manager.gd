@@ -180,6 +180,21 @@ func _make_marker(j: Dictionary) -> void:
 func is_active() -> bool:
 	return not active.is_empty()
 
+## Only an accepted encounter owns the GPS, timer and payout. The offer itself
+## never competes with a story objective. StreetEncounters owns the props.
+func accept_encounter(event: Dictionary, seconds: float, point: Vector3, text: String) -> bool:
+	if sabotage() or _settling or is_active() or cooldown.has(event.id) or not _can_interact():
+		return false
+	active = event.duplicate()
+	active.type = "street"
+	active.manual = true
+	_run_number = int(_world.job_runs.get(event.id, 0)) + 1
+	stage = "errand"
+	time_left = seconds
+	_set_target(point, text)
+	job_started.emit(active)
+	return true
+
 func _physics_process(delta: float) -> void:
 	if _world == null or _world.player == null:
 		return
@@ -451,6 +466,10 @@ func fail(reason: String) -> void:
 	_end(j, 20.0)
 
 func _end(j: Dictionary, cd: float) -> void:
+	if j.type == "street":
+		var encounters := _world.get_node_or_null("StreetEncounters") as StreetEncounterSystem
+		if encounters != null:
+			encounters.clear_markers()
 	_dealer = null
 	if _bank != null:
 		_bank.end()

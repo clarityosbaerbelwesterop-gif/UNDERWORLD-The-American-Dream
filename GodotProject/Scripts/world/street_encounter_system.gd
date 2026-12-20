@@ -1,6 +1,5 @@
 # T-OW-16: optional, short-lived street encounters in the ordinary campaign world.
-# Events use sidewalk points from the active district, never take over the camera or GPS,
-# and settle their reward through WorldRoot's atomic activity save.
+# Offers leave the camera and GPS alone. Accepted jobs use the ordinary SideJobs channel.
 class_name StreetEncounterSystem
 extends Node
 
@@ -13,8 +12,11 @@ const MAX_TTL := 180.0
 const MAX_REWARD := 5000
 const MAX_COOLDOWN := 1800.0
 const MAX_CANDIDATES := 512
+const TOOLBOX := "res://Assets/Props/SM_Prop_Toolbox/SM_Prop_Toolbox.glb"
 
 var _world: WorldRoot
+var _jobs: SideJobManager
+var _car: Vehicle
 var _events: Array[Dictionary] = []
 var _event: Dictionary = {}
 var _pickup: Node3D
@@ -23,10 +25,7 @@ var _pickup_cell := Vector2i(-1, -1)
 var _dropoff_cell := Vector2i(-1, -1)
 var _remaining := 0.0
 var _check_left := CHECK_INTERVAL
-var _run := 0
 var _accepted := false
-var _cooldowns: Dictionary = {}
-var _saved_cooldowns: Dictionary = {}
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE").strip_edges() == "spawn"
@@ -53,6 +52,7 @@ func _ready() -> void:
 	_world = WorldRoot.of(self)
 	if _world == null:
 		return
+	_jobs = _world.get_node_or_null("SideJobs") as SideJobManager
 	add_to_group(&"interaction_handlers")
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	if parsed is Dictionary and parsed.get("events", []) is Array:
@@ -60,12 +60,6 @@ func _ready() -> void:
 			if row is Dictionary and not String(row.get("id", "")).is_empty():
 				_events.append(row.duplicate(true))
 	await get_tree().process_frame
-	for event in _events:
-		var id := String(event.id)
-		var left := maxf(float(_world.job_cooldowns.get(id, 0.0)), 0.0)
-		if left > 0.0:
-			_cooldowns[id] = left
-			_saved_cooldowns[id] = left
 	var streamer := _streamer()
 	if streamer != null and not streamer.cell_unloaded.is_connected(_on_cell_unloaded):
 		streamer.cell_unloaded.connect(_on_cell_unloaded)
@@ -73,19 +67,22 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _world == null or _world.player == null:
 		return
-	_tick_cooldowns(delta)
 	if not _event.is_empty():
 		_remaining -= delta
-		if _remaining <= 0.0:
-			_world.show_notice("The street delivery has expired.", 3.0)
-			_clear_event()
+		if _remaining <= 0.0 or not _can_offer():
+			_cancel("Time ran out." if _remaining <= 0 else "Street job interrupted.")
 			return
-		if not _can_offer():
-			_clear_event()
+		if _is_breakdown() and (not is_instance_valid(_car) or _car.driver != null or _car.is_wrecked() \
+				or _car.global_position.distance_to(pickup_position()) > 5.0):
+			_cancel("The car is gone.")
 			return
-		if _accepted and _dropoff != null and is_instance_valid(_dropoff) \
-				and _near(_world.focus_position(), _dropoff.global_position, DELIVERY_DISTANCE):
-			_complete()
+		if not _accepted:
+			if _world.focus_position().distance_to(pickup_position()) > float(_event.spawn_max) + 30.0:
+				_cancel("Left the area.")
+			return
+		_jobs.time_left = _remaining
+		if not _is_breakdown() and _world.focus_position().distance_to(dropoff_position()) <= DELIVERY_DISTANCE:
+			_jobs.complete()
 		return
 	_check_left -= delta
 	if _check_left <= 0.0:
@@ -99,13 +96,17 @@ func _time_of_day() -> TimeOfDay:
 	return _world.get_node_or_null("TimeOfDay") as TimeOfDay if _world != null else null
 
 func _can_offer() -> bool:
-	if _world == null or _world.player == null or _world.player.is_dead() or not _world.player.input_enabled:
+	if _jobs == null or _world.player == null or _world.player.is_dead():
+		return false
+	if not _accepted and not _world.player.input_enabled and _world.player.vehicle == null:
+		return false
+	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+	if wanted != null and wanted.stars > 0:
 		return false
 	var story := _world.get_node_or_null("Story") as StoryMissions
 	if story != null and story.is_active():
 		return false
-	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
-	if jobs != null and jobs.is_active():
+	if _jobs.is_active() and not (_accepted and _jobs.active.id == event_id()):
 		return false
 	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
 	return respawn == null or not respawn.busy
@@ -133,15 +134,19 @@ func attempt_spawn() -> bool:
 	var matches := matching_events(WorldLayout.city, _district_at(focus), tod.hour)
 	for event in matches:
 		var id := String(event.id)
-		if float(_cooldowns.get(id, 0.0)) > 0.0:
+		if _world.job_cooldowns.has(id):
+			continue
+		var run := int(_world.job_runs.get(id, 0)) + 1
+		var seed := int(event.get("seed", 1)) + run * 104729
+		if event.get("kind") == "breakdown":
+			if _offer_breakdown(event, focus, seed, streamer):
+				return true
 			continue
 		var district_list: Array = event.get("districts", [])
 		var pickups := _sidewalk_candidates(district_list, streamer, focus,
 			float(event.get("spawn_min", 25.0)), float(event.get("spawn_max", 105.0)))
 		if pickups.is_empty():
 			continue
-		var run := int(_world.job_runs.get(id, 0)) + 1
-		var seed := int(event.get("seed", 1)) + run * 104729
 		var pickup_pos: Vector3 = pickups[deterministic_index(pickups.size(), seed)]
 		var drop_districts: Array = event.get("dropoff_districts", district_list)
 		var dropoffs := _sidewalk_candidates(drop_districts, streamer, pickup_pos,
@@ -149,9 +154,33 @@ func attempt_spawn() -> bool:
 		if dropoffs.is_empty():
 			continue
 		var dropoff_pos: Vector3 = dropoffs[deterministic_index(dropoffs.size(), seed ^ 1597334677)]
-		_start_event(event, run, pickup_pos, dropoff_pos)
+		_start_event(event, pickup_pos, dropoff_pos)
 		return true
 	return false
+
+func _is_breakdown() -> bool:
+	return _event.get("kind") == "breakdown"
+
+## Borrow an existing parked car. Passing by never changes vehicle health, owner or controls.
+func _offer_breakdown(event: Dictionary, focus: Vector3, seed: int, streamer: WorldStreamer) -> bool:
+	var parked: Array[Vehicle] = []
+	for car: Vehicle in get_tree().get_nodes_in_group(&"parked_cars"):
+		if car.driver != null or car.is_wrecked() or car.is_queued_for_deletion() or car.linear_velocity.length() > 0.5:
+			continue
+		var d := focus.distance_to(car.global_position)
+		if d >= event.spawn_min and d <= event.spawn_max and _district_at(car.global_position) in event.districts:
+			parked.append(car)
+	if parked.is_empty():
+		return false
+	var car := parked[deterministic_index(parked.size(), seed)]
+	var curb := car.global_position - car.global_basis.x * 2.7
+	curb.y = 0.16
+	var spots := _sidewalk_candidates(event.districts, streamer, curb, 10.0, 25.0)
+	if spots.is_empty() or not streamer.loaded.has(WorldLayout.cell_of(curb)):
+		return false
+	_car = car
+	_start_event(event, curb, spots[deterministic_index(spots.size(), seed + 1)])
+	return true
 
 func _sidewalk_candidates(districts: Array, streamer: WorldStreamer, around: Vector3,
 		min_distance: float, max_distance: float) -> Array[Vector3]:
@@ -170,19 +199,19 @@ func _sidewalk_candidates(districts: Array, streamer: WorldStreamer, around: Vec
 				if distance >= min_m and distance <= max_m:
 					candidates.append(spot)
 					if candidates.size() >= MAX_CANDIDATES:
-					return candidates
+						return candidates
 	return candidates
 
-func _start_event(event: Dictionary, run: int, pickup_pos: Vector3, dropoff_pos: Vector3) -> void:
+func _start_event(event: Dictionary, pickup_pos: Vector3, dropoff_pos: Vector3) -> void:
 	_event = event.duplicate(true)
 	_event["_pickup_pos"] = pickup_pos
 	_event["_dropoff_pos"] = dropoff_pos
-	_run = run
 	_accepted = false
 	_remaining = clampf(float(event.get("ttl", 90.0)), MIN_TTL, MAX_TTL)
 	_pickup_cell = WorldLayout.cell_of(pickup_pos)
 	_dropoff_cell = WorldLayout.cell_of(dropoff_pos)
-	_pickup = _make_marker(pickup_pos, "QUICK DELIVERY\n[%s]" % _interact_label(), Color(1.0, 0.68, 0.16))
+	var title := "ROADSIDE HELP" if _is_breakdown() else "QUICK DELIVERY"
+	_pickup = _make_marker(pickup_pos, "%s\n[%s]" % [title, _jobs.interact_hint()], Color(1.0, 0.68, 0.16))
 	_world.add_child(_pickup)
 
 func _make_marker(pos: Vector3, text: String, color: Color) -> Node3D:
@@ -218,78 +247,77 @@ func _make_marker(pos: Vector3, text: String, color: Color) -> Node3D:
 	marker.add_child(label)
 	return marker
 
-func _interact_label() -> String:
-	return UWSettings.label_of(UWSettings.current("interact", false))
-
 func try_interact(by: Node3D) -> bool:
-	if by != _world.player or _event.is_empty() or _accepted or not _can_offer() \
-			or _pickup == null or not is_instance_valid(_pickup):
+	if by != _world.player or _event.is_empty() or not _can_offer() or _world.player.vehicle != null:
 		return false
-	if by.global_position.distance_to(_pickup.global_position) > INTERACT_DISTANCE:
+	if _accepted:
+		return _is_breakdown() and _help_driver(by.global_position)
+	if not is_instance_valid(_pickup) or by.global_position.distance_to(pickup_position()) > INTERACT_DISTANCE:
+		return false
+	_event.reward = clampi(int(_event.reward), 0, MAX_REWARD)
+	if OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE") == "reward":
+		_event.reward = 0
+	_event.cooldown = clampf(float(_event.cooldown), MIN_TTL, MAX_COOLDOWN)
+	var text := "Collect the toolbox [%s]." % _jobs.interact_hint() if _is_breakdown() else "Deliver the parcel before time runs out."
+	if not _jobs.accept_encounter(_event, _remaining, dropoff_position(), text):
 		return false
 	_accepted = true
-	_pickup.queue_free()
+	_remove_marker(_pickup)
 	_pickup = null
-	var dropoff_pos: Vector3 = _event["_dropoff_pos"]
-	_dropoff = _make_marker(dropoff_pos, "DELIVER THE PARCEL", Color(0.26, 0.85, 1.0))
+	_dropoff = _make_marker(dropoff_position(), "TOOLS" if _is_breakdown() else "DELIVER THE PARCEL", Color(0.26, 0.85, 1.0))
+	if _is_breakdown():
+		_dropoff.add_child((load(TOOLBOX) as PackedScene).instantiate())
 	_world.add_child(_dropoff)
-	_world.show_notice("Quick delivery. Reach the marked drop-off.", 4.0)
 	return true
 
-func _near(a: Vector3, b: Vector3, radius: float) -> bool:
-	return Vector2(a.x - b.x, a.z - b.z).length() <= radius
-
-func _complete() -> void:
-	if _event.is_empty() or not _accepted:
-		return
-	var id := String(_event.id)
-	var reward := clampi(int(_event.get("reward", 0)), 0, MAX_REWARD)
-	if OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE").strip_edges() == "reward":
-		reward = 0
-	var delay := clampf(float(_event.get("cooldown", 300.0)), MIN_TTL, MAX_COOLDOWN)
-	var result := _world.settle_activity(id, _run, reward, delay, true)
-	if result == OK:
-		_cooldowns[id] = delay
-		_saved_cooldowns[id] = delay
-		_world.job_cooldowns[id] = delay
-		_world.show_notice("DELIVERY COMPLETE  +$%d" % reward, 4.0)
+func _help_driver(at: Vector3) -> bool:
+	if not is_instance_valid(_car) or _car.is_wrecked() or _car.driver != null or at.distance_to(_jobs.target) > INTERACT_DISTANCE:
+		return false
+	if _jobs.stage == "errand":
+		if OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE") == "tools":
+			_jobs.complete()
+			return true
+		_remove_marker(_dropoff)
+		_dropoff = _make_marker(pickup_position(), "REPAIR", Color(0.4, 1.0, 0.6))
+		_world.add_child(_dropoff)
+		_jobs.stage = "repair"
+		_jobs._set_target(pickup_position(), "Return to the car. Fit the spare [%s]." % _jobs.interact_hint())
 	else:
-		_world.show_notice("Delivery could not be saved.", 4.0)
-	_clear_event()
-
-func _tick_cooldowns(delta: float) -> void:
-	if _cooldowns.is_empty():
-		return
-	var expired := false
-	for id in _cooldowns.keys():
-		var left := maxf(float(_cooldowns[id]) - delta, 0.0)
-		if left <= 0.0:
-			_cooldowns.erase(id)
-			_world.job_cooldowns.erase(id)
-			_saved_cooldowns.erase(id)
-			expired = true
-		else:
-			_cooldowns[id] = left
-			_world.job_cooldowns[id] = left
-			_saved_cooldowns[id] = left
-	if expired and _world.save_slot != "":
-		_world.save()
+		var car := _car
+		var id := event_id()
+		var previous := int(_world.job_runs.get(id, 0))
+		_jobs.complete()
+		if int(_world.job_runs.get(id, 0)) > previous:
+			car.health = car.data.max_health
+	return true
 
 func _on_cell_unloaded(cell: Vector2i) -> void:
-	if not _event.is_empty() and (cell == _pickup_cell or cell == _dropoff_cell):
-		_clear_event()
+	if not _event.is_empty() and (cell == _dropoff_cell or (cell == _pickup_cell and (not _accepted or _is_breakdown()))):
+		_cancel("Left the area.")
 
-func _clear_event() -> void:
+func _cancel(reason: String) -> void:
+	if _accepted and _jobs.active.get("id") == event_id():
+		_jobs.fail(reason)
+	else:
+		clear_markers()
+
+func _remove_marker(marker: Node3D) -> void:
+	marker.hide()
+	marker.remove_from_group(&"street_encounter_markers")
+	marker.queue_free()
+
+func clear_markers() -> void:
 	for marker in [_pickup, _dropoff]:
 		if marker != null and is_instance_valid(marker):
-			marker.queue_free()
+			_remove_marker(marker)
+	_car = null
 	_pickup = null
 	_dropoff = null
 	_event.clear()
 	_pickup_cell = Vector2i(-1, -1)
 	_dropoff_cell = Vector2i(-1, -1)
 	_remaining = 0.0
-	_run = 0
+	_check_left = 20.0
 	_accepted = false
 
 func is_active() -> bool:

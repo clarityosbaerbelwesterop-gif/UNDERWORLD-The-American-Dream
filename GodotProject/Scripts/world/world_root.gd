@@ -157,9 +157,16 @@ func save() -> Error:
 	return _write_world(_world_data())
 
 func _world_data() -> Dictionary:
-	return {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
+	var data := {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save(),
 		"job_runs": job_runs.duplicate(), "job_cooldowns": job_cooldowns.duplicate(), "trade": trade.duplicate()}
+	var story := get_node_or_null("Story")
+	var omit := OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "checkpoint"
+	if not omit and story != null and story.has_method("checkpoint_for_save"):
+		var checkpoint: Variant = story.call("checkpoint_for_save")
+		if checkpoint is Dictionary and not checkpoint.is_empty():
+			data.story_checkpoint = checkpoint.duplicate(true)
+	return data
 
 func _write_world(data: Dictionary) -> Error:
 	if save_slot == "" or player == null:

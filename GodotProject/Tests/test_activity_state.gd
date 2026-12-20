@@ -1,6 +1,12 @@
 extends SceneTree
 ## T-OW-13: actual job settlement, fresh world reload, interrupted writes and city transfer.
 ## UW_ACTIVITY_SABOTAGE=duplicate lets an already paid run settle twice.
+## =checkpoint drops the optional story data during a normal world save.
+
+class CheckpointSource extends Node:
+	var snapshot: Dictionary = {}
+	func checkpoint_for_save() -> Dictionary:
+		return snapshot
 
 const SLOT := "campaign2_world_la"
 const JOB := "SJ_Courier_01"
@@ -37,6 +43,36 @@ func _unload() -> void:
 	check(streamer.pending.is_empty() and streamer.wanted_cells().all(attached), "all requested cells attached before unload")
 	world.queue_free()
 	await frames(4)
+
+## Exercise the storage contract separately from the story lane's mission tests.
+func _checkpoint_contract() -> void:
+	const NY := "campaign2_world_ny"
+	world = (load(CampaignSlots.NY_SCENE) as PackedScene).instantiate() as WorldRoot
+	world.get_node("Story").free()
+	var source := CheckpointSource.new()
+	source.name = "Story"
+	world.add_child(source)
+	root.add_child(world)
+	await frames(4)
+	check(not world._world_data().has("story_checkpoint"), "empty checkpoint is omitted")
+	# JSON decodes numbers as floats, including nested checkpoint fields.
+	source.snapshot = {"mission_id": "M08_Production", "progress": {"step": 2.0}}
+	var snapshot := world._world_data()
+	check(world.save() == OK and SaveGame.read(NY).get("story_checkpoint") == source.snapshot,
+		"manual save retains the current NY checkpoint")
+	source.snapshot.progress.step = 3.0
+	check(snapshot.get("story_checkpoint", {}).get("progress", {}).get("step") == 2, "snapshot owns a deep copy")
+	var tmp := SaveGame.path(NY) + ".tmp"
+	check(DirAccess.make_dir_absolute(tmp) == OK, "block retry save")
+	check(world.save() != OK and SaveGame.read(NY).get("story_checkpoint") == snapshot.get("story_checkpoint"),
+		"failed save keeps the previous checkpoint on disk")
+	DirAccess.remove_absolute(tmp)
+	check(world.settle_activity("SJ_Courier_NY_01", 1, 350, 45) == OK and SaveGame.read(NY).get("story_checkpoint") == source.snapshot,
+		"activity commit includes the latest retry snapshot")
+	source.snapshot.clear()
+	check(world.save() == OK and not SaveGame.read(NY).has("story_checkpoint") and SaveGame.read(NY).jobs.has("SJ_Courier_NY_01"),
+		"cleared story snapshot disappears on next save; activity stays")
+	await _unload()
 
 func _run() -> void:
 	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").strip_edges().is_empty():
@@ -94,5 +130,6 @@ func _run() -> void:
 		check(not CampaignSlots.valid_activity_state({"job_runs": {JOB: bad}}), "reject invalid payout counter %s" % str(bad))
 	check(not CampaignSlots.valid_activity_state({"job_cooldowns": {JOB: -0.5}}), "negative saved cooldown rejected")
 	await _unload()
+	await _checkpoint_contract()
 	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(0 if failures == 0 else 1)

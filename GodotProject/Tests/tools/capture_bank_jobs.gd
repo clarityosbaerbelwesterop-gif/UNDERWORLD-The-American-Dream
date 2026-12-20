@@ -15,9 +15,15 @@ func _snap(label: String, expected: String) -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var code := root.get_texture().get_image().save_png(out.path_join(label + ".png"))
+	var hud := w.get_node("WorldHUD") as WorldHUD
 	print("[GPU_ACC] ", label, " feet=", w.player.global_position, " phase=", jobs.stage,
-		" target=", jobs.target, " cash=", w.cash, " stars=", w.get_node("Wanted").stars, " png=", code)
+		" target=", jobs.target, " cash=", w.cash, " stars=", w.get_node("Wanted").stars, " png=", code,
+		" timer=", hud.timer_label.text, " prompt=", hud.interaction_label.text.replace("\n", " / "))
 	failed = failed or code != OK or jobs.stage != expected
+	if expected in ["", "collect"] or jobs.bonus_seconds() > 0:
+		failed = failed or hud.interaction_label.text.is_empty() or not root.get_visible_rect().encloses(HudLayout.screen_rect(hud.interaction_label))
+	if jobs.bonus_seconds() > 0:
+		failed = failed or not hud.timer_label.text.begins_with("Bonus ")
 
 func _tap() -> void:
 	Input.action_press("interact")
@@ -62,13 +68,19 @@ func _run() -> void:
 		await physics_frame
 	await _snap("01_offer", "")
 	await _walk(pos)
+	await _snap("01_ready", "")
 	await _tap()
 	await _snap("02_confirm", "start_bank")
 	await _tap()
 	await _snap("03_alarm", "collect")
+	var rig := w.player.camera_rig
+	rig.apply_look(Vector2(PI / 2, deg_to_rad(-10)))
+	await _snap("03_bag", "collect")
 	await _walk(WorldLayout.v3(job.pickup))
 	await _tap()
 	await _snap("04_escape", "escape")
+	rig.apply_look(Vector2(PI, 0))
+	await _snap("04_extra", "escape")
 	await _walk(WorldLayout.v3(job.extra))
 	await _tap()
 	await _snap("05_bonus", "escape")

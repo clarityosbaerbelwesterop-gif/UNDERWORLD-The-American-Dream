@@ -17,6 +17,9 @@ signal objective(text: String, target: Vector3)
 const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
 const NEIGHBORHOOD := "res://Data/World/neighborhood_jobs.json"
 const BANK_JOB := preload("res://Scripts/world/bank_job.gd")
+const OFFER_REACH := 2.2
+const DEALER_JOB := preload("res://Scripts/world/dealer_job.gd")
+var _dealer: DEALER_JOB
 var _bank: BANK_JOB
 var _offers: Array = []
 var _story: StoryMissions
@@ -58,6 +61,8 @@ func _ready() -> void:
 	_refresh_offers()
 
 func _available(j: Dictionary) -> bool:
+	if j.type == "operation" and OS.is_debug_build() and OS.get_environment("UW_TRADE_SABOTAGE") == "early":
+		return true
 	if j.has("after") and not _world.story_done.has(j.after):
 		return false
 	if j.get("once", false) and _world.completed_jobs.has(j.id):
@@ -75,22 +80,64 @@ func _refresh_offers(_mission_id := "") -> void:
 		elif markers.has(offer.id):
 			markers[offer.id].visible = available
 
+func subtitle(speaker: String, text: String) -> void:
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if hud != null:
+		hud.show_subtitle(speaker, text)
+
 func interact_hint() -> String:
 	return "%s / %s" % [UWSettings.label_of(UWSettings.current("interact", false)), UWSettings.label_of(UWSettings.current("interact", true))]
 
-func try_interact(by: Node3D) -> bool:
-	if by != _world.player or _world.player.vehicle != null or not _world.player.input_enabled or _world.player.is_dead():
-		return false
-	if _story != null and _story.is_active():
-		return false
-	if is_active():
-		return _bank != null and _bank.interact(by.global_position)
+func bonus_seconds() -> int:
+	return _bank.bonus_seconds() if _bank != null else 0
+
+func _can_interact() -> bool:
+	var p := _world.player
+	return p != null and p.vehicle == null and p.input_enabled and not p.is_dead() and (_story == null or not _story.is_active())
+
+func _closest_offer(radius: float) -> Dictionary:
+	var best := radius * radius
+	var result := {}
 	for j in _offers:
 		var marker := markers.get(j.id) as Node3D
-		if marker != null and marker.visible and marker.global_position.distance_to(by.global_position) <= 2.2:
-			start(j)
-			return is_active()
-	return false
+		if marker != null and marker.visible:
+			var d := marker.global_position.distance_squared_to(_world.player.global_position)
+			if d <= best:
+				best = d
+				result = j
+	return result
+
+## A nearby interaction can be in a different direction from the escape GPS.
+func nearby_hint() -> Dictionary:
+	if _offers.is_empty() or not _can_interact():
+		return {}
+	if _bank != null:
+		return _bank.bag_hint()
+	if _dealer != null:
+		return _dealer.nearby_hint(_world.player.global_position)
+	if is_active():
+		return {}
+	var j := _closest_offer(22.0)
+	if j.is_empty():
+		return {}
+	var action := String(j.giver)
+	if j.type == "operation" and _world.trade.has(j.id):
+		var count := int(_world.trade[j.id])
+		action = "Sell stock (%d/3)" % count if count > 0 else "Defend shipment"
+	return {"at": markers[j.id].global_position, "text": "%s\n%s" % [j.title, action], "reach": OFFER_REACH, "height": 2.55}
+
+func try_interact(by: Node3D) -> bool:
+	if by != _world.player or not _can_interact():
+		return false
+	if is_active():
+		if _dealer != null:
+			return _dealer.interact(by.global_position)
+		return _bank != null and _bank.interact(by.global_position)
+	var offer := _closest_offer(OFFER_REACH)
+	if offer.is_empty():
+		return false
+	start(offer)
+	return is_active()
 
 func _make_marker(j: Dictionary) -> void:
 	var m := Node3D.new()
@@ -112,18 +159,19 @@ func _make_marker(j: Dictionary) -> void:
 	mi.position.y = 0.8
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi)
-	var lbl := Label3D.new()
-	lbl.text = "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))]
 	if j.get("manual", false):
-		lbl.text += " [%s]" % interact_hint()
-		lbl.visibility_range_end = 32.0
+		cyl.height = 0.04
+		mi.position.y = 0.03
 		mi.visibility_range_end = 65.0
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.position.y = 2.6
-	lbl.font_size = 48
-	lbl.pixel_size = 0.006
-	lbl.outline_size = 10
-	m.add_child(lbl)
+	else:
+		var lbl := Label3D.new()
+		lbl.text = "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))]
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl.position.y = 2.6
+		lbl.font_size = 48
+		lbl.pixel_size = 0.006
+		lbl.outline_size = 10
+		m.add_child(lbl)
 	m.position = WorldLayout.v3(j["start"])
 	m.visible = not cooldown.has(j.id)
 	_world.add_child(m)
@@ -167,6 +215,8 @@ func _physics_process(delta: float) -> void:
 				break
 		return
 	match String(active["type"]):
+		"recover", "rescue", "consignment", "operation":
+			_dealer.tick(focus, delta)
 		"bank":
 			_bank.tick(focus, delta)
 		"courier":
@@ -185,12 +235,15 @@ func start(j: Dictionary) -> void:
 	if (_story != null and _story.is_active()) or (respawn != null and respawn.busy) or _world.player.is_dead():
 		return
 	if j.get("manual", false) and (_world.player.vehicle != null or not _world.player.input_enabled \
-			or _world.player.global_position.distance_to(WorldLayout.v3(j.start)) > 2.2 or _wanted == null):
+			or _world.player.global_position.distance_to(WorldLayout.v3(j.start)) > OFFER_REACH or _wanted == null):
 		return
 	_run_number = int(_world.job_runs.get(j.id, 0)) + 1
 	active = j.duplicate()
 	(markers[j["id"]] as Node3D).visible = false
 	match String(j["type"]):
+		"recover", "rescue", "consignment", "operation":
+			_dealer = DEALER_JOB.new()
+			_dealer.begin(self)
 		"bank":
 			_bank = BANK_JOB.new()
 			_bank.begin(self, _wanted)
@@ -240,7 +293,7 @@ func start(j: Dictionary) -> void:
 	job_started.emit(j)
 	_world.show_notice(String(j["title"]).to_upper(), 3.0)
 	var barks := _world.get_node_or_null("Barks")
-	if barks != null and barks.has_method("say_line"):
+	if barks != null and barks.has_method("say_line") and not j.has("line"):
 		barks.say_line("Jason", "job_start")
 
 func _set_target(p: Vector3, text: String) -> void:
@@ -366,14 +419,22 @@ func complete() -> void:
 	var reward := int(active.get("reward", 0))
 	var j := active
 	var delay := float(j.get("cooldown", 45.0))
-	if _world.settle_activity(j.id, _run_number, reward, delay) != OK:
+	var change := _dealer.change if _dealer != null else {}
+	if _world.settle_activity(j.id, _run_number, reward, delay, true, change) != OK:
 		_settling = false
 		fail("Reward could not be saved. Check available storage.")
 		return
 	if j.type == "taxi":
 		fares_done += 1
-	_world.show_notice("JOB COMPLETE  +$%d" % reward, 4.0)
+	var result := "JOB COMPLETE  +$%d" % reward
+	if j.type == "operation":
+		result = "Lab secured • Stock: 3/3" if reward == 0 else "+$%d • Stock: %d/3" % [reward, change.stock]
+	elif j.id == "dealer_03":
+		result = "Gang operations unlocked • +$%d" % reward
+	_world.show_notice(result, 4.0)
 	job_completed.emit(j, reward)
+	if j.has("finish"):
+		subtitle("Runner" if j.type == "rescue" else "Dealer", j.finish)
 	_end(j, delay)
 
 func cancel_offer() -> void:
@@ -390,6 +451,7 @@ func fail(reason: String) -> void:
 	_end(j, 20.0)
 
 func _end(j: Dictionary, cd: float) -> void:
+	_dealer = null
 	if _bank != null:
 		_bank.end()
 		_bank = null

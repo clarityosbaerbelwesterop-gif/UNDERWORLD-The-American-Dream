@@ -75,6 +75,13 @@ func _exercise() -> void:
 	check(north.distance_to(south) > 150 and north.distance_to(Vector3(192, 0.16, -90.5)) > 15, "separate locations away from M09")
 	await _move(north)
 	check(not jobs.is_active() and wanted.stars == 0 and hud.target_blip() == null, "passing a bank is harmless")
+	check(north.distance_to(Vector3(210, 0.16, -78.4)) > 2.5, "north offer clears the streetlight")
+	await _frames(2)
+	check(hud.interaction_label.text.contains(jobs.interact_hint()) and hud.interaction_label.text.contains("North")
+		and root.get_visible_rect().encloses(HudLayout.screen_rect(hud.interaction_label)), "bank and current bindings on the HUD within reach")
+	hud.set_hud_hidden(true)
+	check(not hud.interaction_label.is_visible_in_tree(), "cinematics also suppress the interaction hint")
+	hud.set_hud_hidden(false)
 	await _tap()
 	if not check(jobs.stage == "start_bank" and wanted.stars == 0, "the accepted bank offer waits for deliberate entry"):
 		return
@@ -88,15 +95,20 @@ func _exercise() -> void:
 		return
 	check(await _wait_until(func(): return not wanted.cruisers.is_empty(), 4.0), "a police cruiser is dispatched")
 	check(w.cash == 4500 and hud.target_blip() == jobs.target and hud.timer_label.text != "", "target and timer, no premature cash")
+	check(hud.interaction_label.text.contains("Cash bag") and jobs.nearby_hint().get("at") == jobs.target, "first bag indicated even off-screen")
 	await _tap()
 	check(jobs.stage == "collect", "interaction out of reach cannot take a bag")
 	await _move(jobs.target)
 	await _tap()
 	if not check(jobs.stage == "escape" and w.cash == 4500 and jobs.active.reward == 1600, "first bag at risk until escape"):
 		return
+	check(jobs.bonus_seconds() == 8 and hud.timer_label.text.contains("Bonus 8s") and hud.timer_label.text.contains("3:00")
+		and hud.interaction_label.text.contains("$900") and jobs.nearby_hint().get("at") == WorldLayout.v3(jobs.active.extra)
+		and hud.target_blip() == WorldLayout.v3(jobs.active.dropoff), "eight-second extra bag hint leaves escape timer and GPS intact")
 	await _move(WorldLayout.v3(jobs.active.extra))
 	await _tap()
 	check(jobs.active.reward == 2500 and wanted.stars == 3, "optional second bag increases both risk and haul")
+	check(jobs.bonus_seconds() == 0 and not hud.timer_label.text.contains("Bonus") and hud.interaction_label.text == "", "collecting the second bag clears its prompt and countdown")
 	await _tap()
 	check(jobs.active.reward == 2500, "extra bag can only be collected once")
 	await _move(jobs.target)
@@ -120,6 +132,10 @@ func _exercise() -> void:
 	await _move(jobs.target)
 	await _tap()
 	check(jobs.stage == "escape" and w.save() == OK and SaveGame.read(SLOT).cash == 7000, "manual save cannot cash out a pending haul")
+	jobs._bank.tick(w.focus_position(), 8.01)
+	await _frames(2)
+	check(jobs.bonus_seconds() == 0 and hud.interaction_label.text == "" and not hud.timer_label.text.contains("Bonus")
+		and jobs.active.reward == 2400 and wanted.stars == 3, "expired second bag clears only the optional choice")
 	var damage := DamageInfo.new()
 	damage.amount = 1000.0
 	w.player.health.apply_damage(damage)

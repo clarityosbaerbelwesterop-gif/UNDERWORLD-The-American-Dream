@@ -10,6 +10,9 @@ const M01 := "campaign_m01"
 const LA_SCENE := "res://Scenes/World/LA_World.tscn"
 const NY_SCENE := "res://Scenes/World/NY_World.tscn"
 const M01_SCENE := "res://Scenes/Game_M01.tscn"
+const DEALER_STEPS := ["dealer_01", "dealer_02", "dealer_03"]
+const LABS := ["lab_west", "lab_east"]
+const LAB_CAPACITY := 3
 
 static var active := 1
 
@@ -38,7 +41,28 @@ static func valid_inventory(data: Variant) -> bool:
 
 ## JSON decodes even whole numbers as floats. Reject fractional run counts,
 ## non-finite timers and malformed saves before the profile can be overwritten.
+static func valid_stock(value: Variant) -> bool:
+	return _number(value) and value >= 0 and value <= LAB_CAPACITY and value == floor(value)
+
 static func valid_activity_state(data: Dictionary) -> bool:
+	var trade: Variant = data.get("trade", {})
+	var jobs: Variant = data.get("jobs", [])
+	var story: Variant = data.get("story", [])
+	if not trade is Dictionary or not jobs is Array or not story is Array:
+		return false
+	var unlocked: bool = "M08_Production" in story
+	for step in DEALER_STEPS:
+		if step in jobs and not unlocked:
+			return false
+		unlocked = step in jobs
+	if unlocked != trade.has("buyer") or (unlocked and trade.buyer not in ["local", "port"]):
+		return false
+	for key in trade:
+		if key != "buyer" and key not in LABS:
+			return false
+	for lab in LABS:
+		if trade.has(lab) != (lab in jobs) or (lab in jobs and (not unlocked or not valid_stock(trade[lab]))):
+			return false
 	for field in ["job_runs", "job_cooldowns"]:
 		var entries: Variant = data.get(field, {})
 		if not entries is Dictionary or entries.size() > 256:
@@ -109,7 +133,7 @@ static func arrive_in_ny(profile: int, cash: int, story: Array) -> Error:
 		var source := SaveGame.read(la)
 		if not valid_world(source, LA):
 			return ERR_FILE_CORRUPT
-		for field in ["jobs", "job_runs", "job_cooldowns"]:
+		for field in ["jobs", "job_runs", "job_cooldowns", "trade"]:
 			if source.has(field):
 				arrival[field] = source[field]
 	return SaveGame.write(ny, arrival)

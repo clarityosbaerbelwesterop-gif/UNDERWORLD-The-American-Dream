@@ -17,6 +17,8 @@ import os
 import bpy
 from mathutils import Matrix, Vector
 
+from .handheld_finishes import FINISHES
+
 AX_Y = (math.pi / 2, 0, 0)          # cylinder axis -> Y (barrels, tubes, scopes)
 FPS = 30
 
@@ -599,16 +601,16 @@ def knife(P, repo_root):
     # blade: spine plate (thick) + bevel plates thinning to the edge + fuller groove
     blade = _spline([(-0.066, 0.016), (-0.150, 0.016), (-0.196, 0.012), (-0.236, 0.001), (-0.212, -0.006),
                      (-0.150, -0.014), (-0.078, -0.015), (-0.072, -0.008), (-0.066, -0.010)], 4)
-    _prism_yz(P, blade, 0.0012, "steel_bright", bevel=0.0003)
-    _plate(P, [(-0.068, 0.0155), (-0.150, 0.0155), (-0.150, 0.004), (-0.068, 0.004)], 0.0, 0.0024, "gunmetal", bevel=0.0005)  # spine
+    _prism_yz(P, blade, 0.0012, "knife_blade", bevel=0.0003)
+    _plate(P, [(-0.068, 0.0155), (-0.150, 0.0155), (-0.150, 0.004), (-0.068, 0.004)], 0.0, 0.0024, "knife_guard", bevel=0.0005)  # spine
     for sx in (-1, 1):
-        _plate(P, [(-0.084, 0.0085), (-0.168, 0.0085), (-0.168, 0.0055), (-0.084, 0.0055)], sx * 0.0013, 0.0004, "parkerized")  # fuller
+        _plate(P, [(-0.084, 0.0085), (-0.168, 0.0085), (-0.168, 0.0055), (-0.084, 0.0055)], sx * 0.0013, 0.0004, "knife_groove")  # fuller
     # guard + handle + pommel
-    _prism_yz(P, _spline([(-0.058, 0.026), (-0.066, 0.026), (-0.066, -0.030), (-0.058, -0.034), (-0.054, -0.012), (-0.056, 0.012)], 3), 0.010, "gunmetal", bevel=0.0012)
+    _prism_yz(P, _spline([(-0.058, 0.026), (-0.066, 0.026), (-0.066, -0.030), (-0.058, -0.034), (-0.054, -0.012), (-0.056, 0.012)], 3), 0.010, "knife_guard", bevel=0.0012)
     handle = _spline([(-0.056, 0.014), (-0.010, 0.016), (0.030, 0.019), (0.058, 0.016), (0.060, -0.016), (0.030, -0.020),
                       (0.004, -0.015), (-0.020, -0.019), (-0.040, -0.015), (-0.056, -0.016)], 4)
-    _prism_yz(P, handle, 0.0125, "polymer_grip", bevel=0.004)
-    P.box((0, 0.068, 0.0), (0.026, 0.016, 0.034), "gunmetal", bevel=0.003)                          # pommel
+    _prism_yz(P, handle, 0.0125, "knife_grip", bevel=0.004)
+    P.box((0, 0.068, 0.0), (0.026, 0.016, 0.034), "knife_guard", bevel=0.003)                     # pommel
     P.tube([(0.0, 0.076 + 0.006 * math.cos(t), 0.006 * math.sin(t)) for t in [k * math.tau / 12 for k in range(13)]], 0.0016, "steel_bright", segs=5)
     P.col_box((0, -0.08, 0.0), (0.04, 0.32, 0.06))
     return dict(muzzle=(0, -0.236, 0.0))
@@ -620,10 +622,10 @@ def bat(P, repo_root):
     P.part("Frame")
     mk = P.mark()
     P.lathe([(0.0, -0.1), (0.022, -0.098), (0.024, -0.09), (0.014, -0.082), (0.0125, 0.05), (0.016, 0.25),
-             (0.031, 0.5), (0.033, 0.7), (0.03, 0.735), (0.0, 0.74)], "wood_stock", segs=16)
+             (0.031, 0.5), (0.033, 0.7), (0.03, 0.735), (0.0, 0.74)], "bat_ash", segs=16)
     P.transform_since(mk, lambda co: mathutils.Vector((co.x, -co.z, co.y)))
     mk = P.mark()
-    P.lathe([(0.0136, -0.08), (0.0136, 0.1)], "grip_tape", segs=16, cap_top=False, cap_bottom=False)
+    P.lathe([(0.0136, -0.08), (0.0136, 0.1)], "bat_tape", segs=16, cap_top=False, cap_bottom=False)
     P.transform_since(mk, lambda co: mathutils.Vector((co.x, -co.z, co.y)))
     P.col_box((0, -0.32, 0.0), (0.07, 0.85, 0.07))
     return dict(muzzle=(0, -0.74, 0.0))
@@ -680,6 +682,17 @@ WEAPONS = {
 
 def build_weapons(repo_root, only=None, cache_dir=None):
     from . import kit
+    # Weapon-specific material registrations stay in the weapon generator. The
+    # shared LA prop kit remains owned by the environment lane.
+    kit.MATERIALS.update({
+        "bat_ash": ("gen:ash", (0.74, 0.53, 0.32), 0.40, 0.0, 0.0, 0.65),
+        "bat_tape": ("gen:tape", (0.14, 0.13, 0.12), 0.08, 0.0, 0.0, 0.85),
+        "knife_grip": ("gen:stipple", (0.16, 0.17, 0.16), 0.04, 0.0, 0.0, 1.0),
+        "knife_blade": ("gen:satin", (0.80, 0.81, 0.83), 0.12, 1.0, 0.0, 0.6),
+        "knife_guard": ("gen:oxide", (0.29, 0.30, 0.32), 0.09, 0.85, 0.0, 0.6),
+        "knife_groove": ("gen:oxide", (0.20, 0.21, 0.23), 0.09, 0.80, 0.0, 0.4),
+    })
+    kit.GENERATED.update(FINISHES)
     cache_dir = cache_dir or os.environ.get("UWP_CACHE") or os.path.join(repo_root, ".cache", "uwp_sources")
     names = list(WEAPONS) if not only else [n.strip() for n in only.split(",")]
     bad = [n for n in names if n not in WEAPONS]

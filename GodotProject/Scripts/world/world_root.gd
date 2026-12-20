@@ -17,6 +17,8 @@ var completed_jobs: PackedStringArray = []
 ## One paid run count per activity, independent of play time and number of repeats.
 var job_runs: Dictionary = {}
 var job_cooldowns: Dictionary = {}
+## A lab key records ownership even when its last crate has been sold.
+var trade: Dictionary = {}
 ## Story missions finished in the world (T-OW-02) - also written by GameBoot after a level mission.
 var story_done: PackedStringArray = []
 var player: PlayerController
@@ -73,6 +75,7 @@ func _ready() -> void:
 		story_done = PackedStringArray(d.get("story", []))
 		job_runs = d.get("job_runs", {})
 		job_cooldowns = d.get("job_cooldowns", {})
+		trade = d.get("trade", {})
 		# T-WPN-06: owned weapons and their rounds
 		var wc := player.get_node_or_null("WeaponController") if player != null else null
 		if wc != null and wc.has_method("from_save") and d.get("weapons") is Dictionary:
@@ -87,13 +90,29 @@ func add_cash(amount: int, reason: String) -> void:
 
 ## Commit the whole result before notifying the HUD or making another job available.
 ## A fare can pay independently; only the last one completes a taxi shift.
-func settle_activity(id: String, run: int, amount: int, delay: float, finished := true) -> Error:
+func settle_activity(id: String, run: int, amount: int, delay: float, finished := true, trade_change := {}) -> Error:
 	var previous := int(job_runs.get(id, 0))
 	var duplicate := OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "duplicate"
 	if run <= previous and not duplicate:
 		return ERR_ALREADY_EXISTS
 	if run > previous + 1 or amount < 0 or amount > 2147483647 - cash:
 		return ERR_INVALID_PARAMETER
+	if id in CampaignSlots.DEALER_STEPS and (not finished or id in completed_jobs):
+		return ERR_INVALID_DATA
+	if id in CampaignSlots.LABS:
+		if not finished or trade_change.size() != 1 or not CampaignSlots.valid_stock(trade_change.get("stock")):
+			return ERR_INVALID_DATA
+		var before := int(trade.get(id, 0))
+		if before == 0:
+			if trade_change.stock != CampaignSlots.LAB_CAPACITY or amount != 0:
+				return ERR_INVALID_DATA
+		elif trade_change.stock != before - 1 or amount <= 0:
+			return ERR_INVALID_DATA
+	elif id == "dealer_03":
+		if trade_change.size() != 1 or trade_change.get("buyer") not in ["local", "port"]:
+			return ERR_INVALID_DATA
+	elif not trade_change.is_empty():
+		return ERR_INVALID_DATA
 	var next := _world_data()
 	next.cash = cash + amount
 	next.job_runs[id] = run
@@ -101,6 +120,11 @@ func settle_activity(id: String, run: int, amount: int, delay: float, finished :
 		if id not in next.jobs:
 			next.jobs.append(id)
 		next.job_cooldowns[id] = delay
+		if id == "dealer_03":
+			next.trade.buyer = trade_change.buyer
+		elif id in CampaignSlots.LABS:
+			if not (OS.is_debug_build() and OS.get_environment("UW_TRADE_SABOTAGE") == "stock" and amount > 0):
+				next.trade[id] = int(trade_change.stock)
 	if not CampaignSlots.valid_activity_state(next):
 		return ERR_INVALID_DATA
 	if save_slot != "":
@@ -111,6 +135,7 @@ func settle_activity(id: String, run: int, amount: int, delay: float, finished :
 	if finished:
 		completed_jobs = PackedStringArray(next.jobs)
 		job_cooldowns[id] = delay
+		trade = next.trade
 	cash += amount
 	cash_changed.emit(cash, amount, id)
 	return OK
@@ -129,7 +154,7 @@ func save() -> Error:
 func _world_data() -> Dictionary:
 	return {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save(),
-		"job_runs": job_runs.duplicate(), "job_cooldowns": job_cooldowns.duplicate()}
+		"job_runs": job_runs.duplicate(), "job_cooldowns": job_cooldowns.duplicate(), "trade": trade.duplicate()}
 
 func _write_world(data: Dictionary) -> Error:
 	if save_slot == "" or player == null:

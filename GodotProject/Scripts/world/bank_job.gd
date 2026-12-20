@@ -15,6 +15,18 @@ var _extra: Node3D
 var _evaded := false
 var _extra_time := 0.0
 
+func bonus_seconds() -> int:
+	if OS.is_debug_build() and OS.get_environment("UW_BANK_SABOTAGE") == "clock":
+		return 0
+	return ceili(_extra_time)
+
+func bag_hint() -> Dictionary:
+	if _jobs.stage == "collect":
+		return {"at": _bag.global_position, "text": "Cash bag", "reach": REACH}
+	if _extra_time > 0.0:
+		return {"at": _extra.global_position, "text": "+$%d  •  +1 star" % _jobs.active.bonus, "reach": REACH}
+	return {}
+
 func begin(jobs: SideJobManager, wanted: WantedSystem) -> void:
 	_jobs = jobs
 	_wanted = wanted
@@ -52,7 +64,7 @@ func _on_evaded() -> void:
 
 func interact(position: Vector3) -> bool:
 	var j := _jobs.active
-	if _jobs.stage == "start_bank" and position.distance_to(WorldLayout.v3(j.start)) <= 2.2:
+	if _jobs.stage == "start_bank" and position.distance_to(WorldLayout.v3(j.start)) <= SideJobManager.OFFER_REACH:
 		start_transfer()
 		return true
 	if _jobs.stage == "collect" and position.distance_to(_bag.global_position) <= REACH:
@@ -61,7 +73,7 @@ func interact(position: Vector3) -> bool:
 		_jobs.time_left = ESCAPE_SECONDS
 		_extra_time = EXTRA_SECONDS
 		_alarm(int(j.stars))
-		_jobs._set_target(WorldLayout.v3(j.dropoff), "Escape with $%d or take the second bag [%s] for $%d more." % [j.reward, _jobs.interact_hint(), j.bonus])
+		_jobs._set_target(WorldLayout.v3(j.dropoff), "Escape with $%d or take the second bag for +$%d and one more star." % [j.reward, j.bonus])
 		return true
 	if _extra_time > 0.0 and is_instance_valid(_extra) and position.distance_to(_extra.global_position) <= REACH:
 		j.reward = int(j.reward) + int(j.bonus)

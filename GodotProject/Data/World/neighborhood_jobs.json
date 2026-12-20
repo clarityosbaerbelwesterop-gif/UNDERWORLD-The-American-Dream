@@ -3,7 +3,7 @@
 		{
 			"id": "bank_north", "type": "bank", "title": "Holloway & Stern • North",
 			"giver": "Rob the cash transfer", "after": "M06_NewYork",
-			"start": [210.77, 0.16, -77.2], "pickup": [215.5, 0.16, -77.2],
+			"start": [212.6, 0.16, -77.2], "pickup": [217.3, 0.16, -77.2],
 			"extra": [206.0, 0.16, -77.2], "dropoff": [7.0, 0.16, -144.0],
 			"reward": 1600, "bonus": 900, "stars": 2, "cooldown": 360
 		},
@@ -13,6 +13,41 @@
 			"start": [287.98, 0.16, 77.2], "pickup": [283.2, 0.16, 77.2],
 			"extra": [292.8, 0.16, 77.2], "dropoff": [91.0, 0.16, 226.0],
 			"reward": 2400, "bonus": 1300, "stars": 3, "cooldown": 540
+		},
+		{
+			"id": "dealer_01", "type": "recover", "title": "The Short Count • 1/3", "once": true,
+			"giver": "Meet the weed dealer", "after": "M08_Production", "start": [-161, 0.16, 45],
+			"pickup": [-77, 0.16, 145], "reward": 300, "limit": 160,
+			"line": "My runner left a bag by the bus stop. Keep the bills. I need the book inside.",
+			"found": "Same initials on every page. Someone's charging both sides of the block.",
+			"finish": "That's my runner's handwriting. He went down to the pier to make it right."
+		},
+		{
+			"id": "dealer_02", "type": "rescue", "title": "The Short Count • 2/3", "once": true,
+			"giver": "Find the missing runner", "after": "M08_Production", "requires": ["dealer_01"],
+			"start": [7, 0.16, 229], "target": [77, 0.16, 276], "reward": 550, "limit": 130,
+			"line": "He called from the water. He said he could hear the ferry. Then the line went dead.",
+			"finish": "They wanted the book. I told them it went in the river. Don't make me a liar."
+		},
+		{
+			"id": "dealer_03", "type": "consignment", "title": "The Short Count • 3/3", "once": true,
+			"giver": "Choose a buyer", "after": "M08_Production", "requires": ["dealer_01", "dealer_02"],
+			"start": [-161, 0.16, 45], "pickup": [-245, 0.16, 135], "reward": 650, "limit": 200,
+			"local": [-77, 0.16, 145], "port": [77, 0.16, 276], "bonus": 450,
+			"line": "One buyer pays more. The other kept the lights on here all winter. Your call.",
+			"finish": "No more middleman. Both crews left their keys in the book. See what you can hold."
+		},
+		{
+			"id": "lab_west", "type": "operation", "title": "West • Weed lab", "giver": "Take over the lab",
+			"requires": ["dealer_01", "dealer_02", "dealer_03"], "start": [-245, 0.16, 135],
+			"target": [-245, 0.16, 145], "reward": 0, "limit": 165, "cooldown": 12,
+			"local": [-161, 0.16, 45], "port": [77, 0.16, 276], "price": 420, "bonus": 260
+		},
+		{
+			"id": "lab_east", "type": "operation", "title": "East • Weed lab", "giver": "Take over the lab",
+			"requires": ["dealer_01", "dealer_02", "dealer_03"], "start": [161, 0.16, 138],
+			"target": [161, 0.16, 148], "reward": 0, "limit": 150, "cooldown": 12,
+			"local": [77, 0.16, 224], "port": [-77, 0.16, 145], "price": 500, "bonus": 350
 		}
 	]
 }

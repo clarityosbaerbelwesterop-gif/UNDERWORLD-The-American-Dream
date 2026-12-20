@@ -108,6 +108,9 @@ func _build_world() -> void:
 
 ## Long but realistic text in every read-out, the subtitle at its Large size.
 func _fill(h: HUD, w: WorldHUD) -> void:
+	UWSettings.values["frame_times"] = true
+	h._on_settings_applied()
+	h.frame_label.text = "Bild: 100.7 ms   ·   Spitze: 500.0 ms"
 	h.health_label.text = "100"
 	h.weapon_label.text = "ASSAULT RIFLE"
 	h.ammo_label.text = "999 / 999"
@@ -132,7 +135,7 @@ func _resize(v: SubViewport, size: Vector2i) -> void:
 ## The read-outs that can be on screen together, by name (only the ones drawing something count).
 func _elements(h: HUD, w: WorldHUD) -> Dictionary:
 	var d := {"health": h.get_node("Root/HealthBox"), "weapon": h.weapon_label, "ammo": h.ammo_label,
-		"objective_top": h.objective_label, "subtitle_combat": h.subtitle_label}
+		"objective_top": h.objective_label, "subtitle_combat": h.subtitle_label, "frame_times": h.frame_label}
 	if w != null:
 		d.merge({"minimap": w.map, "cash": w.cash_label, "stars": w.stars_label, "timer": w.timer_label,
 			"clock": w.clock_label, "notice": w.notice_label, "objective": w.objective_label,

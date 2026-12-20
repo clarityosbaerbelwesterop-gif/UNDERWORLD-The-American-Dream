@@ -19,8 +19,10 @@
 #   UW_SAVE_SABOTAGE=2  restoring a checkpoint ignores the package state (crate back on the bench)
 #   UW_SAVE_SABOTAGE=3  SaveGame.read() skips the checksum (tampered/corrupt files load)
 #   UW_CAMPAIGN_SABOTAGE=refill  checkpoint retries always restore full health
+#   UW_CAMPAIGN_SABOTAGE=early / repay  delete checkpoint on failure / pay a committed flag twice
 extends SceneTree
 
+const PAD := preload("res://Tests/tools/demo_pad.gd")
 const LEVEL := "res://Scenes/Levels/LA_CallowayAve.tscn"
 const HZ := 60.0
 const WATCHDOG := 60 * 400
@@ -74,6 +76,8 @@ func _run() -> void:
 	await test_game_boot_continue()
 	test_second_process()
 	await test_campaign_checkpoint()
+	if not saved_cp5.is_empty():
+		await test_campaign_reward()
 	_clean()
 	_done = true
 	if failures.is_empty():
@@ -427,3 +431,91 @@ func test_campaign_checkpoint() -> void:
 	check(not solo.resumed and solo.slot == "autosave", "standalone boot ignores campaign checkpoint")
 	check(SaveGame.read("campaign_m01") == saved_cp5, "campaign checkpoint unchanged by standalone play")
 	SaveGame.delete("campaign_m01")
+
+func _hash(slot: String) -> String:
+	return FileAccess.get_sha256(SaveGame.path(slot)) if SaveGame.exists(slot) else ""
+
+func test_campaign_reward() -> void:
+	const LA := "campaign2_world_la"
+	const CP := "campaign2_campaign_m01"
+	const FLAGS := ["M00_Arrival", "M02_TheRoute"]
+	var world := {"kind": "world_la", "cash": 2000, "story": FLAGS, "jobs": ["taxi"], "job_runs": {"taxi": 1}}
+	check(SaveGame.write(LA, world) == OK and SaveGame.write(CP, saved_cp5) == OK, "campaign with a real delivery checkpoint in profile two")
+	SaveGame.write("world_la", world)
+	SaveGame.write("autosave", saved_cp5)
+	var untouched := [_hash("world_la"), _hash("autosave")]
+	var original := _hash(LA)
+	var checkpoint := _hash(CP)
+	if CampaignSlots.launch(self, 2) != OK:
+		check(false, "launch Dead Drop in profile two")
+		return
+	await scene_changed
+	await frames(10)
+	var game := current_scene as GameBoot
+	check(game != null and game.resumed and game.mission.current_index == 6 and game.mission.save_slot == CP,
+		"campaign reopens the delivery in its own profile")
+	if game == null:
+		return
+	var m := game.mission
+	var hud := game.level.get_node("HUD") as HUD
+	var menu := game.get_node("PauseMenu") as PauseMenu
+	var payments: Array[int] = []
+	m.mission_completed.connect(func(_data: MissionData, cash: int): payments.append(cash))
+	var lock := SaveGame.path(LA) + ".tmp"
+	check(DirAccess.make_dir_absolute(lock) == OK, "block the actual atomic write with a directory in place of the temp file")
+	# The real pickup fixture was earned earlier in this suite. Skip the return drive here.
+	m.debug_complete_current()
+	m.debug_complete_current()
+	await process_frame
+	check(paused and menu.open and m.state == MissionManager.State.AWAITING_SAVE and payments.is_empty() and hud.passed_cash == 0,
+		"failed write pauses before HUD, completion and reward")
+	check(_hash(CP) == checkpoint and _hash(LA) == original and CampaignSlots.inspect(2).get("checkpoint", false),
+		"both files unchanged and delivery still resumable")
+	if not paused:
+		DirAccess.remove_absolute(lock)
+		game.queue_free()
+		await frames(3)
+		return
+	var retry := menu.main_box.get_node("Resume") as Button
+	check(root.gui_get_focus_owner() == retry and retry.text == "Retry save" and menu._save_result.visible,
+		"retry has gamepad focus and explains the error")
+	PAD.tap(JOY_BUTTON_A)
+	await process_frame
+	check(paused and _hash(CP) == checkpoint and _hash(LA) == original, "A while still blocked keeps both files safe")
+	DirAccess.remove_absolute(lock)
+	UWSettings.set_language("de", self)
+	check(retry.text == "Erneut speichern" and menu._save_result.text.contains("Belohnung"), "live German recovery text")
+	_write_raw(LA, "{broken")
+	var damaged := _hash(LA)
+	PAD.tap(JOY_BUTTON_A)
+	check(_hash(LA) == damaged and _hash(CP) == checkpoint and paused, "retry never overwrites an unreadable world")
+	SaveGame.delete(LA)
+	PAD.tap(JOY_BUTTON_A)
+	check(not SaveGame.exists(LA) and _hash(CP) == checkpoint and paused, "temporarily missing city cannot be replaced with an empty campaign")
+	SaveGame.write(LA, world)
+	CampaignSlots.active = 1
+	PAD.tap(JOY_BUTTON_A)
+	check(paused and _hash(LA) == original and _hash(CP) == checkpoint and _hash("world_la") == untouched[0], "stale callback cannot write through a different active profile")
+	CampaignSlots.active = 2
+	PAD.tap(JOY_BUTTON_A)
+	await process_frame
+	var paid := SaveGame.read(LA)
+	check(not paused and not menu.open and not SaveGame.exists(CP) and payments == [2500] and hud.passed_cash == 2500,
+		"A completes exactly once, unpauses and releases the checkpoint after payment")
+	check(paid.get("cash") == 4500 and paid.get("story") == FLAGS + ["M01_DeadDrop"] and paid.get("jobs") == ["taxi"] and paid.get("job_runs", {}).get("taxi") == 1,
+		"world file has $4500, the earned flag, and prior side work")
+	var committed := _hash(LA)
+	check(game._save_reward(m.mission, "M01_DeadDrop", 2) and _hash(LA) == committed and not m.retry_completion() and payments.size() == 1,
+		"replaying a committed result neither writes nor pays a second time")
+	for i in 450:
+		if current_scene is WorldRoot:
+			break
+		await process_frame
+	var la := current_scene as WorldRoot
+	check(la != null and la.save_slot == LA and la.cash == 4500 and la.get_node("Story").next_mission().get("id") == "M04_TheRaid",
+		"automatic return to Los Angeles opens The Raid in profile two")
+	check(untouched == [_hash("world_la"), _hash("autosave")], "first profile and standalone checkpoint untouched throughout")
+	paused = false
+	if current_scene != null:
+		current_scene.queue_free()
+	await frames(4)

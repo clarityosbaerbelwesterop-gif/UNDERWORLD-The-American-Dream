@@ -1,6 +1,6 @@
 extends "res://Tests/tools/ny_m06_walk.gd"
-## Manual follow-up in a fresh process with a private copy of both saves after M06.
-## Only reuse the keyboard, stick and wait helpers. The inherited _walk logs [M06].
+## Input-driven M07 follow-up with a private copy of both saves after M06.
+## Reuses the keyboard, stick and wait helpers from the M06 route. The inherited _walk logs [M06].
 ## Negative control: UW_STORY_SABOTAGE=1 prevents the ordinary marker from starting M07.
 const AT_GARAGE := AFTER + ["M06_NewYork"]
 const MEET := "Meet Dre on the Flatbush corner."
@@ -10,20 +10,42 @@ var mm: MissionManager
 var completed: Array[int] = []
 var failures: Array[String] = []
 var start_pos: Vector3
+var capture_failed := false
 
 func _run() -> void:
 	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").strip_edges().is_empty() \
 			or not OS.get_environment("UW_AI_DAMAGE_SCALE").is_empty():
 		quit(2)
 		return
-	print("[M07] pid=", OS.get_process_id(), " damage=", Difficulty.ai_damage_scale())
-	var ok := await _resume_garage() and await _meet_dre() and await _approach()
+	print("[M07] pid=", OS.get_process_id(), " damage=", Difficulty.ai_damage_scale(), " replay seed=", Weapon.replay_seed())
+	var ok := await _play_m07()
 	if current_scene != null:
 		current_scene.queue_free()
 	for i in 5:
 		await process_frame
+	ok = ok and not capture_failed
 	print("[GPTEST] RESULT: ", "PASS" if ok else "FAIL (1)")
-	quit(0 if ok else 1)
+	await AudioDirector.quit_game(self, 0 if ok else 1)
+
+func _play_m07() -> bool:
+	return await _resume_garage() and await _meet_dre() and await _approach()
+
+# Optional stills of the live viewport, even with --disable-render-loop. Never
+# hold an input for an extra tick waiting for a picture or change the camera.
+func _snap(label: String) -> void:
+	var out := OS.get_environment("UW_CAPTURE_DIR")
+	if out.is_empty():
+		return
+	if DisplayServer.get_name() == "headless" or (not DirAccess.dir_exists_absolute(out)
+			and DirAccess.make_dir_recursive_absolute(out) != OK):
+		capture_failed = true
+		return
+	await process_frame
+	RenderingServer.force_draw(false)
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty() or image.save_png(out.path_join(label + ".png")) != OK:
+		capture_failed = true
+	print("[M07] still=", label, " frame=", Engine.get_physics_frames(), " capture_failed=", capture_failed)
 
 func _resume_garage() -> bool:
 	var la := SaveGame.read(LA)
@@ -73,24 +95,31 @@ func _meet_dre() -> bool:
 	mm.mission_failed.connect(func(reason: String):
 		failures.append(reason)
 		print("[M07] failure=", reason, " at=", player.global_position, " HP=", player.health.health, " checkpoint=", mm.checkpoint_index))
+	return await _talk([])
+
+func _talk(previous: Array) -> bool:
 	var speakers: Array[String] = []
-	mm.subtitle.connect(func(speaker: String, _line: String):
-		if not speaker.is_empty(): speakers.append(speaker))
+	var record := func(speaker: String, _line: String):
+		if not speaker.is_empty(): speakers.append(speaker)
+	mm.subtitle.connect(record)
 	var area := story.set_root.get_node("Area_Dre") as Area3D
 	var dre := area.global_position
 	if not _check(await _walk(Vector2(dre.x, dre.z), func(): return mm.current_index != 0), "reach Dre at %s" % dre):
 		return false
 	var cut := await _wait(func(): return is_instance_valid(story.dialogue_cam), 2)
-	if not _check(cut and mm.current_index == 1 and completed == [0] and area.overlaps_body(player)
+	if not _check(cut and mm.current_index == 1 and completed == previous + [0] and area.overlaps_body(player)
 			and story.dialogue_cam.current and not player.camera_rig.camera.current and hud.letterbox_on()
 			and not player.input_enabled and speakers == ["Dre"],
 			"Dre dialogue, camera %s and input lock at %s" % [story.dialogue_cam.global_position if cut else Vector3.INF, player.global_position]):
 		return false
+	if previous.is_empty():
+		_snap("01_dre")
 	var back := await _wait(func(): return mm.current_index == 2 and story.dialogue_cam == null, 11)
+	mm.subtitle.disconnect(record)
 	var guards := get_nodes_in_group(&"stash")
 	for g in guards:
 		print("[M07] ", g.name, " at=", g.global_position, " HP=", g.health.health)
-	return _check(back and completed == [0, 1] and speakers == ["Dre", "Jason", "Dre"] and _in_control()
+	return _check(back and completed == previous + [0, 1] and speakers == ["Dre", "Jason", "Dre"] and _in_control()
 			and hud.objective_label.text == STASH and mm.checkpoint_index == -1 and guards.size() == 3
 			and guards.all(func(g): return g is MissionEnemy and g.active and g.is_visible_in_tree() and not g.is_dead()),
 			"three live guards, camera and controls returned: %s" % hud.objective_label.text)
@@ -112,7 +141,9 @@ func _approach() -> bool:
 			and mm.checkpoint_index == -1 and not hits.is_empty(),
 			"death before first checkpoint at %s, hits from %s" % [player.global_position, hits]):
 		return false
+	_snap("02_death")
 	var retry := await _wait(func(): return mm.state == MissionManager.State.RUNNING and _in_control(), 6)
+	_snap("03_retry")
 	return _check(retry and mm.current_index == 0 and hud.objective_label.text == MEET and mm.checkpoint_index == -1
 			and completed == [0, 1] and story.manager == mm and story.current.get("id") == "M07_Brooklyn"
 			and player.global_position.distance_to(start_pos) < 0.5 and player.health.health == player.health.max_health

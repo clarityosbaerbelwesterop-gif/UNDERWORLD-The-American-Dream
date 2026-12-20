@@ -43,6 +43,20 @@ func tap(action: StringName) -> void:
 	Input.action_release(action)
 	await physics_frame
 
+func pad_y() -> void:
+	for pressed in [true, false]:
+		await process_frame
+		var event := InputEventJoypadButton.new()
+		event.device = 0
+		event.button_index = JOY_BUTTON_Y
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await physics_frame
+		if pressed:
+			print("[NY] Y: interact=", Input.is_action_just_pressed("interact"), " enter=", Input.is_action_just_pressed("enter_vehicle"), " pos=", w.player.global_position)
+	await physics_frame
+
 func arrive(pos: Vector3) -> void:
 	w.player.global_position = pos + Vector3.UP * 0.12
 	w.player.velocity = Vector3.ZERO
@@ -95,11 +109,11 @@ func production() -> bool:
 	await tap("interact")
 	if not check(at(0) and not m.package.is_held(), "no pickup from the other end of the block"):
 		return false
-	if not check(await walk(-77.5, 22.7), "walk up to supplies with regular movement"):
+	if not check(await walk(-76, 16.7), "walk up to supplies with regular movement"):
 		return false
 	hurt(w.player.health, 27)
-	await tap("interact")
-	if not check(at(1) and m.package.is_carried() and m.checkpoint_index == 0, "interact picks up the supplies once"):
+	await pad_y()
+	if not check(at(1) and m.package.is_carried() and m.checkpoint_index == 0, "pad Y picks up the supplies once on foot"):
 		return false
 	var saved := SaveGame.read(SLOT)
 	check(VALIDATE.valid(saved.story_checkpoint, story.current) and saved.cash == 7500, "valid unpaid pickup checkpoint embedded in world")
@@ -124,10 +138,10 @@ func delivery() -> bool:
 	if not check(m.package != null and m.package.is_carried() and w.player.health.health == w.player.health.max_health - 27, "reloaded health and supplies are from the checkpoint"):
 		return false
 	var van := m.level.get_node("Car_Supplies") as Vehicle
-	if not check(await walk(-77.5, 28) and await walk(-78.55, 28), "walk down the street to the delivery van"):
+	if not check(await walk(-77.5, 17) and await walk(-77.5, 29.7) and await walk(-78.55, 29.7), "walk down the street to the delivery van"):
 		return false
-	await tap("enter_vehicle")
-	if not check(await wait_for(func(): return van.state == Vehicle.State.DRIVING and m.package.is_loaded(), 200), "enter_vehicle loads the real mission supplies into the van"):
+	await pad_y()
+	if not check(await wait_for(func(): return van.state == Vehicle.State.DRIVING and m.package.is_loaded(), 200), "pad Y boards the van and loads the real mission supplies"):
 		return false
 	van.global_position = Vector3(-293, 0.5, 170)
 	van.linear_velocity = Vector3.ZERO
@@ -190,7 +204,7 @@ func bank() -> bool:
 	m.mission_car.health = 0
 	if not check(await wait_for(func(): return m.state == STATE.FAILED), "wrecked getaway car fails M09"):
 		return false
-	await tap("interact")
+	await pad_y()
 	await frames(20)
 	var saved := SaveGame.read(SLOT)
 	if not check(not story.is_active() and story.marker != null and w.player.input_enabled and w.player.camera_rig.camera.current \

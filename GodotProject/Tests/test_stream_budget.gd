@@ -76,6 +76,12 @@ func _run() -> void:
 	stream.unload_radius = 1
 	await _settle()
 	check(stream.loaded.size() == 4, "radius contraction drains distant cells without moving the player")
+	var lamps_ok := stream.streetlights.keys() == stream.loaded.keys() and stream._wet_cells.keys() == stream.loaded.keys()
+	for cell in stream.loaded:
+		var props: Node3D = stream.loaded[cell].get_node("Props")
+		var lamps := props.get_children().filter(func(n): return n.scene_file_path.contains("Streetlight"))
+		lamps_ok = lamps_ok and lamps == stream.streetlights[cell]
+	check(lamps_ok, "lamp order and weather bindings match the remaining cells after unloading")
 	world.player.global_position = old
 	for i in 300:
 		await _step()

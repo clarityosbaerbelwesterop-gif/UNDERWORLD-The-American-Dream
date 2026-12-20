@@ -25,6 +25,9 @@ var _center := Vector2i(-1, -1)
 var _radii_at_center := Vector2i(-1, -1)
 var _wanted: Array[Vector2i] = []
 var _burst := false
+var _wet_cells := {}
+var _wetness := 0.0
+var streetlights := {}          # Vector2i -> Array[Node3D], same order as Props
 var _models: Dictionary = {}
 const CAR_SCENE := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
 var _car_scene: PackedScene
@@ -196,15 +199,39 @@ func _prepare(n: Node3D) -> void:
 
 func _publish(c: Vector2i, n: Node3D, started: int) -> void:
 	add_child(n)
+	# BuildingVariant has now applied its overrides. Bind new cells to an ongoing
+	# shower immediately, even when the weather value has already stabilised.
+	var materials := MaterialPass.wet_materials(n)
+	_wet_cells[c] = materials
+	if not (OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE") == "dry"):
+		for mat in materials:
+			MaterialPass.wet(mat, _wetness)
+	var lamps: Array[Node3D] = []
+	for prop in n.get_node("Props").get_children():
+		if prop is Node3D and prop.scene_file_path.contains("Streetlight"):
+			lamps.append(prop)
+	streetlights[c] = lamps
 	loaded[c] = n
 	_spawn_parked(c, n)
 	last_attach_us = Time.get_ticks_usec() - started
 	cell_loaded.emit(c, n)
 
+func set_wetness(amount: float) -> void:
+	_wetness = amount
+	street_surfaces.set_wetness(amount)
+	var seen := {}
+	for materials in _wet_cells.values():
+		for mat: StandardMaterial3D in materials:
+			if not seen.has(mat):
+				seen[mat] = true
+				MaterialPass.wet(mat, amount)
+
 func _detach(c: Vector2i) -> void:
 	_settled = false
 	var n: Node3D = loaded[c]
 	loaded.erase(c)
+	_wet_cells.erase(c)
+	streetlights.erase(c)
 	for v in parked.get(c, []):
 		if not is_instance_valid(v):
 			continue

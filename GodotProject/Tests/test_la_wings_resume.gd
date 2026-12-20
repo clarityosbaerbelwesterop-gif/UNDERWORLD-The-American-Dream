@@ -3,11 +3,42 @@ extends SceneTree
 ## Only fixture: profile 2 after The Raid, on the street south of the Wings marker.
 ## UW_AIR_SABOTAGE=1 disables pitch; UW_SLOTS_SABOTAGE=city sends Continue back to LA.
 const KEYS := preload("res://Tests/tools/title_input.gd")
+const PAD := preload("res://Tests/tools/demo_pad.gd")
 const LA := "campaign2_world_la"
 const NY := "campaign2_world_ny"
 const BEFORE := ["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid"]
 const AFTER := BEFORE + ["M05_Wings"]
 const CASH := 4500
+
+# The controller suite shares the exact runway, damage and arrival assertions.
+func _use_pad() -> bool:
+	return false
+
+func _menu(key: Key, button: JoyButton) -> void:
+	if _use_pad():
+		PAD.tap(button)
+	else:
+		KEYS.press(root, key)
+
+func _move(stick: Vector2) -> void:
+	if _use_pad():
+		PAD.move(stick)
+		return
+	for action in ["move_forward", "move_back", "move_left", "move_right"]:
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+	if stick.x != 0:
+		Input.action_press("move_right" if stick.x > 0 else "move_left", absf(stick.x))
+	if stick.y != 0:
+		Input.action_press("move_back" if stick.y > 0 else "move_forward", absf(stick.y))
+
+func _hold(action: StringName, button: JoyButton, down: bool) -> void:
+	if _use_pad():
+		PAD.button(button, down)
+	elif down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -45,13 +76,13 @@ func _run() -> void:
 
 func _continue_profile() -> WorldRoot:
 	await process_frame
-	KEYS.press(root, KEY_ENTER)
+	_menu(KEY_ENTER, JOY_BUTTON_A)
 	await process_frame
-	KEYS.press(root, KEY_DOWN)
+	_menu(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
 	var focus := root.gui_get_focus_owner()
 	if focus == null or focus.name != &"Slot2":
 		return null
-	KEYS.press(root, KEY_ENTER)
+	_menu(KEY_ENTER, JOY_BUTTON_A)
 	if not await _wait(func(): return current_scene is WorldRoot, 3):
 		return null
 	return current_scene as WorldRoot
@@ -66,40 +97,58 @@ func _play() -> bool:
 	var ready := await _wait(func(): return la.player.is_on_floor() and is_instance_valid(story.marker), 4)
 	if not _check(ready and not hp.invulnerable and not story.is_active(), "on foot outside the trigger with normal damage"):
 		return false
-	Input.action_press("move_forward")
+	_move(Vector2.UP)
 	var started := await _wait(func(): return story.manager != null and story.manager.state == MissionManager.State.RUNNING, 3)
-	Input.action_release("move_forward")
+	_move(Vector2.ZERO)
 	if not _check(started and story.current.get("id") == "M05_Wings", "walked into Wings at %s" % la.player.global_position):
 		return false
 	var plane := story.set_root.get_node("Plane") as Aircraft
 	var door := plane.get_socket(&"SOCKET_Exit_Left").global_position
 	var stick := (door - la.player.global_position).slide(Vector3.UP).normalized()
-	Input.action_press("move_left", -stick.x)
-	Input.action_press("move_back", stick.z)
+	_move(Vector2(stick.x, stick.z))
 	var near := await _wait(func(): return story.manager.current_index == 1 and plane.get_enter_distance(la.player) < 2.0, 9)
-	Input.action_release("move_left")
-	Input.action_release("move_back")
+	_move(Vector2.ZERO)
 	if not _check(near, "walked to the aircraft door at %s (player %s)" % [door, la.player.global_position]):
 		return false
-	Input.action_press("enter_vehicle")
+	_hold(&"enter_vehicle", JOY_BUTTON_Y, true)
 	await physics_frame
 	await physics_frame
-	Input.action_release("enter_vehicle")
+	_hold(&"enter_vehicle", JOY_BUTTON_Y, false)
 	var boarded := await _wait(func(): return la.player.vehicle == plane and story.manager.current_index == 2, 2)
 	if not _check(boarded and not plane.control_override, "boarded with flight controls live"):
 		return false
-	Input.action_press("sprint")
+	_hold(&"sprint", JOY_BUTTON_LEFT_STICK, true)
+	if _use_pad():
+		await _wait(func(): return plane.throttle > 0.12, 1)
+		_hold(&"sprint", JOY_BUTTON_LEFT_STICK, false)
+		PAD.button(JOY_BUTTON_B, true)
+		var cut := await _wait(func(): return is_zero_approx(plane.throttle), 1)
+		PAD.button(JOY_BUTTON_B, false)
+		if not _check(cut and not paused and plane.driver == la.player, "L3 spools up and B cuts power at the runway"):
+			return false
+		_hold(&"sprint", JOY_BUTTON_LEFT_STICK, true)
 	var rolling := await _wait(func(): return plane.speed > 31.0, 9)
-	Input.action_press("move_back")
+	_move(Vector2.DOWN)
 	var rotated := await _wait(func(): return plane.pitch > 0.23, 3)
-	Input.action_release("move_back")
-	Input.action_release("sprint") # Aircraft retains throttle until the pilot reduces it.
+	_move(Vector2.ZERO)
+	_hold(&"sprint", JOY_BUTTON_LEFT_STICK, false) # Retains throttle until the pilot reduces it.
 	if not _check(rolling and rotated, "pulled up after takeoff speed (pitch %.2f)" % plane.pitch):
 		return false
 	var east := await _wait(func(): return story.manager.current_index == 3, 12)
 	if not _check(east and plane.altitude() > 40.0 and SaveGame.read(LA).get("story") == BEFORE and not SaveGame.exists(NY),
 			"climb alone earns no Wings completion or Brooklyn save"):
 		return false
+	if _use_pad():
+		var before := plane.pitch
+		_move(Vector2(0.65, -0.55))
+		var banked := await _wait(func(): return plane.bank > 0.09 and plane.pitch < before - 0.01, 1)
+		_move(Vector2.LEFT)
+		var reversed := await _wait(func(): return plane.bank < -0.09, 1)
+		_move(Vector2.ZERO)
+		PAD.tap(JOY_BUTTON_Y)
+		await physics_frame
+		if not _check(banked and reversed and plane.driver == la.player, "stick lowers the nose and banks both ways; Y cannot exit in flight"):
+			return false
 	var crossed := await _wait(func(): return la.story_done.has("M05_Wings"), 40)
 	var saved := SaveGame.read(LA)
 	var pos := SaveGame.vec3_from_json(saved.get("player"))
@@ -108,6 +157,11 @@ func _play() -> bool:
 			and saved.get("story") == AFTER and saved.get("cash") == CASH and not SaveGame.exists(NY),
 			"LA autosaved the live flight before Brooklyn existed (position %s)" % pos):
 		return false
+	if _use_pad():
+		var switched := await _wait(func(): return current_scene is WorldRoot and current_scene.city == "NY", 8)
+		if not _check(switched, "automatic chapter switch after a gamepad-only flight"):
+			return false
+		return await _arrival(current_scene as WorldRoot)
 	# Interrupt the four-second chapter card through the normal menu, without touching its timer.
 	KEYS.press(root, KEY_P)
 	await process_frame
@@ -123,10 +177,13 @@ func _play() -> bool:
 	var ny := await _continue_profile()
 	if not _check(ny != null and ny.city == "NY" and ny.save_slot == NY, "Continue recovers the interrupted flight into Brooklyn on profile 2"):
 		return false
+	return await _arrival(ny)
+
+func _arrival(ny: WorldRoot) -> bool:
 	var arrival := SaveGame.read(NY)
 	var next := ny.get_node("Story") as StoryMissions
 	var playable := await _wait(func(): return ny.player.is_on_floor() and is_instance_valid(next.marker), 4)
-	return _check(playable and ny.player.vehicle == null and ny.player.input_enabled and ny.player.camera_rig.camera.current
+	return _check(playable and ny.save_slot == NY and ny.player.vehicle == null and ny.player.input_enabled and ny.player.camera_rig.camera.current
 			and next.next_mission().get("id") == "M06_NewYork" and ny.cash == CASH and Array(ny.story_done) == AFTER
 			and arrival.get("cash") == CASH and arrival.get("story") == AFTER and not arrival.has("player"),
 			"Brooklyn starts on foot with M06, all five LA flags and $4500, without the plane coordinates")

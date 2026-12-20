@@ -128,9 +128,10 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 
 | ID | Pri | Agent | Title | Depends on | Status |
 |---|---|---|---|---|---|
-| T-SYNC-02 | P0 | OpenCode Astra | Verify integrated campaign/Brooklyn and parallel work against common baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (M07 29/29 twice, sale Continue 4/4; d5 gate 3,202/68 PASS; T-VEH follow-up UWP 110 PASS; six #max packages assigned at 13:33; RunPod gate pending) |
+| T-SYNC-02 | P0 | OpenCode Astra | Verify integrated campaign/Brooklyn and parallel work against common baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (`01a2ad9e` cold import failed; `d5f257fd` import fixed. Fresh isolated checks: `555e6984` encounters 28, `979f1b70` bench 46. Last passing baseline `d5d189f4`: 3,202/68.) |
+| T-BUILD-02 / itch.io + Ko-fi | P0 | OpenCode Astra | Capture three HUD-free 16:9 stills in Godot on RTX: a live mission, city traffic and a hero shot | T-SYNC-02 | ON HOLD (GPU paused until owner reconnects; private review only, keep Docs/Kickstarter/screenshots/) |
 | T-OW-09 / T-SYNC-02 | P0 | OpenCode Astra | Align Wasted/Busted slow motion/fades and verify bills/escape paths | T-OW-09 | IN PROGRESS (18/18 twice; fresh gate on follow-up pending) |
-| T-SAVE-03 | P0 | OpenCode Astra | Profile-isolated campaign slots; resume correct chapter/city | T-SYNC-02 | IN PROGRESS (A6 alongside rare-car garage persistence; profile/city saves may not cross-write) |
+| T-SAVE-03 | P0 | OpenCode Astra | Profile-isolated campaign slots; resume correct chapter/city | T-SYNC-02 | IN PROGRESS (M01: preserve checkpoint through reward write, retry storage error and verify one payment in the right profile) |
 | T-PERF-02 | P0 | OpenCode Astra | Profile exported LA drive on RTX; fix measured CPU/GPU/draw bottlenecks | T-PERF-01 | IN PROGRESS (A1; queued for serial RunPod profiling and optimization, no FPS claim yet) |
 | T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic/pedestrians on street changes without extra actors/pop-in/churn | T-OW-11 | IN PROGRESS (A1 with perf package; benchmark only after code fixes) |
 | T-PERF-03 | P0 | OpenCode Astra | Benchmark route independent of slow frames; report measured segments | T-PERF-01 | IN PROGRESS (A1, shared perf task) |
@@ -143,7 +144,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 | T-OW-14 | P0 | OpenCode Astra | Bank interiors, optional alarm/loot, police escape drive and persistent reward | T-OW-13 | IN PROGRESS (P0 bag-locator slice 38/38; `unmarked` sabotage 1 FAIL; escape drive/interiors and GPU review pending; `Handoffs/astra/ow-bank-dealer-p0.md`) |
 | T-OW-15 / T-MIS-06 | P0 | OpenCode Astra | Dealer multi-job chain, gang labs, garage and sales | T-OW-13 | IN PROGRESS (existing dealer/lab chain 194/194 CPU; DRAFT not owner-approved, garage chain pending; B-012) |
 | T-OW-16 | P0 | OpenCode Astra | Optional street encounters with district, time, expiry and cleanup | T-OW-13 | IN PROGRESS (T-OW-16-17-01 vertical slice: data-driven LA/NY courier offer, streaming cleanup and atomic reward; focused CPU proof in handoff) |
-| T-OW-17 | P0 | OpenCode Astra | Rare usable vehicles with distinct handling and persistent garage access | T-MIS-06 | IN PROGRESS (A6 with T-SAVE-03, separate rare-car/garage modules) |
+| T-OW-17 | P0 | OpenCode Astra | Rare usable vehicles with distinct handling and persistent garage access | T-MIS-06 | IN PROGRESS (r61-world with T-SAVE-03, separate rare-car/garage modules) |
 | T-BUILD-04 | P0 | OpenCode Astra | Validate private browser streaming and deliver a playable RTX 4090 link to Bärbel | T-BUILD-03 | PLANNED for polished export; GPU availability required |
 | T-NY-02 | P0 | OpenCode Astra | Preserve Brooklyn layout and clear the direct M06 route through the landlord scene to the taxi garage | T-MIS-05 | IN PROGRESS (140 checks, three negative controls; `Handoffs/astra/ny-m06.md`) |
 | T-REL-01 | P0 | OpenCode Astra | Finish → polish → two-profile performance gate → no-ff merge → playable copies → Bärbel playtest → feedback merge | T-OW-14 / T-OW-15 / T-OW-16 / T-OW-17 / T-PERF-05 | PLANNED; trailer and store work blocked until explicit owner release |

@@ -1,6 +1,10 @@
 # UNDERWORLD – Gesamtplan
 
-Arbeitsstand 19.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Der frühere M01-Meilenstein deckt nur Station 3 ab.
+Arbeitsstand 20.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Der frühere M01-Meilenstein deckt nur Station 3 ab.
+
+Seit 18:10 MEZ ab `01a2ad9e`: drei Arbeitsbäume mit `#max`. `r61-story` betreut M08–M16, `r61-perf` Leistung und Bedienung, `r61-world` optionale Aufträge, Fahrzeuge und PBR. Haupt-Astra koordiniert Eingabetests M01–M07, Spielstände, GPU, Sicherung und Integration. Nach Prüfung je Paket `git merge --no-ff` und Folgeauftrag an dieselbe Sitzung.
+
+Änderung 18:40 MEZ: ausschließlich lokale Arbeit bis mindestens 21:40 MEZ und neuer Portmeldung von Bärbel. Keine SSH-Verbindung oder automatische Wiederholung zum Pod. Danach 1080p-Leistungsmessung, eigene prozedurale PBR-Materialien, privater Spieltest auf der 4090 und drei HUD-freie Bilder für itch.io und Ko-fi unter `Docs/Kickstarter/screenshots/`. Ergebnisse nach jedem Auftrag lokal sichern. Trailer und Veröffentlichung bleiben gesperrt.
 
 ## 1. Integration und Fehler mit hoher Priorität
 

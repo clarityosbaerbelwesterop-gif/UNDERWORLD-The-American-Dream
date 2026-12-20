@@ -427,9 +427,9 @@ UWP_CACHE="$T/propcache" "$UWP" build-vehicles --repo "$T/vehiclerepo" --only "$
 expect_rc "build six vehicles with repaired Interior LODs" 0 $? "$T/logs/vehicles_build.log"
 for lod in 1 2; do
   expected=4; [ "$lod" -eq 2 ] && expected=7
-  n=$(grep -c "removed $expected duplicate faces" "$T/logs/vehicles_build.log" || true)
-  [ "$n" -eq 6 ] && ok "Interior LOD$lod removes $expected duplicate faces for all six vehicles" \
-    || bad "Interior LOD$lod duplicate cleanup reported $n vehicles (expected 6)"
+  n=$(grep -c "removed $expected duplicate faces, $expected isolated LOD triangles" "$T/logs/vehicles_build.log" || true)
+  [ "$n" -eq 6 ] && ok "Interior LOD$lod removes $expected duplicate faces and isolated triangles for all six vehicles" \
+    || bad "Interior LOD$lod cleanup reported $n vehicles (expected 6)"
 done
 UWP_CACHE="$T/propcache" "$UWP" export-all --category Vehicles \
   --source-root "$T/vehiclerepo/Blender/Source" --out-root "$T/vehiclerepo/Assets" \
@@ -449,10 +449,37 @@ UWP_CACHE="$T/propcache" UW_FOOTWELL_SABOTAGE=duplicate \
   > "$T/logs/footwell_duplicate_sabotage.log" 2>&1
 sabotage_rc=$?
 set -e
-[ "$sabotage_rc" -eq 5 ] && grep -q 'mesh validation still requires a repair after duplicate-face cleanup' \
+[ "$sabotage_rc" -eq 5 ] && grep -q 'mesh validation still requires a repair after interior face cleanup' \
   "$T/logs/footwell_duplicate_sabotage.log" \
   && ok "duplicate-face sabotage keeps invalid faces in the production LOD builder (exit 5)" \
   || bad "duplicate-face sabotage was not detected by generated-mesh validation (exit $sabotage_rc)"
+mkdir -p "$T/footwell_boundary/Assets/Vehicles"
+for vehicle in VH_Sedan_01 VH_Police_01 VH_Taxi_NY_01 VH_Muscle_01 VH_Pickup_01 VH_Van_01; do
+  mkdir -p "$T/footwell_boundary/Assets/Vehicles/$vehicle"
+  if [ "$vehicle" != VH_Sedan_01 ]; then
+    cp "$T/vehiclerepo/Assets/Vehicles/$vehicle/$vehicle.glb" "$T/footwell_boundary/Assets/Vehicles/$vehicle/$vehicle.glb"
+  fi
+done
+UWP_CACHE="$T/propcache" UW_FOOTWELL_SABOTAGE=boundary \
+  "$UWP" build-vehicles --repo "$T/vehiclerepo" --only VH_Sedan_01 \
+  > "$T/logs/footwell_boundary_sabotage_build.log" 2>&1
+expect_rc "boundary sabotage builds Sedan with isolated LOD triangles restored" 0 $? "$T/logs/footwell_boundary_sabotage_build.log"
+"$UWP" export "$T/vehiclerepo/Blender/Source/Vehicles/VH_Sedan_01/VH_Sedan_01.blend" \
+  --category Vehicles --profile gate --no-preview \
+  --out "$T/footwell_boundary/Assets/Vehicles/VH_Sedan_01/VH_Sedan_01.glb" \
+  > "$T/logs/footwell_boundary_sabotage_export.log" 2>&1
+expect_rc "export Sedan with isolated LOD triangles restored" 0 $? "$T/logs/footwell_boundary_sabotage_export.log"
+set +e
+UW_FOOTWELL_ASSET_ROOT="$T/footwell_boundary/Assets/Vehicles" \
+  "$FOOTWELL_PYTHON" -B "$HERE/test_footwell.py" -v \
+  > "$T/logs/footwell_boundary_sabotage_check.log" 2>&1
+boundary_rc=$?
+set -e
+[ "$boundary_rc" -eq 1 ] && grep -q '^FAIL: test_exported_vehicle_mesh_cleanup' \
+  "$T/logs/footwell_boundary_sabotage_check.log" \
+  && grep -q 'open boundary edges remain' "$T/logs/footwell_boundary_sabotage_check.log" \
+  && ok "boundary sabotage fails the normal GLB mesh checks (exit 1)" \
+  || bad "boundary sabotage was not detected by GLB mesh checks (exit $boundary_rc)"
 
 echo "== [10] audio library (T-AUD-01; plain Python: numpy + scipy + soundfile, no Blender)"
 rc=$(run_uwp "$T/logs/audio_list.log" build-audio --list)

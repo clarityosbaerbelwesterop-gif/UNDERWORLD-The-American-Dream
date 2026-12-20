@@ -26,12 +26,12 @@ from underworld_pipeline.vehicles.mesh_cleanup import duplicate_face_indices
 BODY_TRIANGLES = {'Sedan': 3896, 'Police': 3896, 'Taxi_NY': 3896,
                   'Muscle': 3920, 'Pickup': 3992, 'Van': 3144}
 INTERIOR_TRIANGLES = {
-    'VH_Sedan_01': (1504, 746, 291),
-    'VH_Police_01': (1504, 746, 291),
-    'VH_Taxi_NY_01': (1504, 746, 291),
-    'VH_Muscle_01': (1528, 758, 297),
-    'VH_Pickup_01': (1392, 690, 269),
-    'VH_Van_01': (1388, 688, 269),
+    'VH_Sedan_01': (1504, 742, 284),
+    'VH_Police_01': (1504, 742, 284),
+    'VH_Taxi_NY_01': (1504, 742, 284),
+    'VH_Muscle_01': (1528, 754, 290),
+    'VH_Pickup_01': (1392, 686, 262),
+    'VH_Van_01': (1388, 684, 262),
 }
 PROFILE = {
     # |half width|, rear deck Y, back and front of the original full slab.
@@ -159,6 +159,16 @@ def duplicate_triangle_count(triangles):
     keys = [tuple(sorted(tuple(float(x) for x in np.round(vertex, 7)) for vertex in face))
             for face in triangles]
     return len(keys) - len(set(keys))
+
+
+def open_boundary_edge_count(triangles):
+    from collections import Counter
+    edges = Counter()
+    for triangle in np.round(triangles, 7):
+        points = [tuple(float(x) for x in point) for point in triangle]
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            edges[tuple(sorted((points[a], points[b])))] += 1
+    return sum(count == 1 for count in edges.values())
 
 
 def foot_samples(samples, seat_x):
@@ -348,6 +358,8 @@ class FootwellTest(unittest.TestCase):
                     if mesh_name.startswith('Interior_LOD'):
                         self.assertEqual(duplicate_triangle_count(triangles), 0,
                                          f'{vehicle} {mesh_name}: duplicate triangles remain')
+                        self.assertEqual(open_boundary_edge_count(triangles), 0,
+                                         f'{vehicle} {mesh_name}: open boundary edges remain')
             self.assertEqual(tuple(len(meshes[f'Interior{suffix}'][0])
                                    for suffix in ('', '_LOD1', '_LOD2')),
                              lod_counts, f'{vehicle}: LOD triangle counts')
@@ -393,6 +405,8 @@ class FootwellTest(unittest.TestCase):
                 if mesh_name.startswith('Interior_LOD'):
                     self.assertEqual(duplicate_triangle_count(tri), 0,
                                      f'{name} {mesh_name}: duplicate triangles remain')
+                    self.assertEqual(open_boundary_edge_count(tri), 0,
+                                     f'{name} {mesh_name}: open boundary edges remain')
             self.assertEqual(len(meshes['Body'][0]), lod0_count, name)
             self.assertEqual(tuple(len(meshes[f'Interior{suffix}'][0])
                                    for suffix in ('', '_LOD1', '_LOD2')),

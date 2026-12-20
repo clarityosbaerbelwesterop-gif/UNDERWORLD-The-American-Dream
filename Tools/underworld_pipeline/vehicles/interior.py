@@ -177,8 +177,8 @@ def triangulate_ngons(bm):
     return len(ngons)
 
 
-def _remove_duplicate_mesh_faces(mesh):
-    """Drop exact repeated faces before the exporter repairs mesh data."""
+def _cleanup_mesh_faces(mesh, *, remove_isolated_triangles=False):
+    """Remove duplicate faces and disconnected one-face LOD fragments before export."""
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bm.faces.ensure_lookup_table()
@@ -187,13 +187,28 @@ def _remove_duplicate_mesh_faces(mesh):
         duplicate_ids = []
     if duplicate_ids:
         bmesh.ops.delete(bm, geom=[bm.faces[index] for index in duplicate_ids], context='FACES_ONLY')
+    bm.faces.ensure_lookup_table()
+    isolated_ids = [face.index for face in bm.faces
+                    if remove_isolated_triangles and len(face.verts) == 3
+                    and all(edge.is_boundary for edge in face.edges)]
+    if __debug__ and os.environ.get("UW_FOOTWELL_SABOTAGE") == "boundary":
+        isolated_ids = []
+    if isolated_ids:
+        bmesh.ops.delete(bm, geom=[bm.faces[index] for index in isolated_ids], context='FACES_ONLY')
+    if duplicate_ids or isolated_ids:
+        loose_edges = [edge for edge in bm.edges if not edge.link_faces]
+        if loose_edges:
+            bmesh.ops.delete(bm, geom=loose_edges, context='EDGES')
+        loose_verts = [vertex for vertex in bm.verts if not vertex.link_edges]
+        if loose_verts:
+            bmesh.ops.delete(bm, geom=loose_verts, context='VERTS')
         bm.normal_update()
         bm.to_mesh(mesh)
         mesh.update()
     bm.free()
     if mesh.validate(verbose=False, clean_customdata=False):
-        raise ValueError(f"{mesh.name}: mesh validation still requires a repair after duplicate-face cleanup")
-    return len(duplicate_ids)
+        raise ValueError(f"{mesh.name}: mesh validation still requires a repair after interior face cleanup")
+    return len(duplicate_ids), len(isolated_ids)
 
 
 def _cabin_mesh(seat, cab, gh, rear_bench, pan):
@@ -260,9 +275,10 @@ def _interior_object(cabin, floor, parent, materials, level, ratio, distances):
     floor.from_mesh(ob.data)
     floor.to_mesh(ob.data)
     floor.free()
-    removed_faces = _remove_duplicate_mesh_faces(ob.data)
-    if removed_faces:
-        print(f"[INTERIOR] {name}: removed {removed_faces} duplicate faces")
+    removed_duplicates, removed_isolated = _cleanup_mesh_faces(ob.data, remove_isolated_triangles=bool(level))
+    if removed_duplicates or removed_isolated:
+        print(f"[INTERIOR] {name}: removed {removed_duplicates} duplicate faces, "
+              f"{removed_isolated} isolated LOD triangles")
     BV._smart_uv(ob)
     ob.data.calc_loop_triangles()
     return ob

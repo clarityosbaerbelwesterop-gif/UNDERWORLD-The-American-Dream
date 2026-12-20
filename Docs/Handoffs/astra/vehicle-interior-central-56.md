@@ -6,13 +6,13 @@ B’s Generator-, Export- und Teständerungen wurden aus Commit `acc58b045207463
 
 ## LOD-/Tangenten-Korrektur
 
-Die Quellprüfung zeigte, dass der Blender-Exporter bei vorhandenen `Interior_LOD1/2`-Meshes pro Fahrzeug 4 bzw. 7 doppelte Dreiecke entfernen musste. `Frame` und `Interior` hatten außerdem n-gons, wodurch `Mesh.calc_tangents()` abbrach. `interior.py` entfernt jetzt wiederholte Flächen nach der LOD-Decimation und nach dem Fußraum-Merge, validiert die Meshes vor UV-/GLB-Export und trianguliert n-gons in `Frame`/Interior vor der Tangentenerzeugung.
+Die Quellprüfung zeigte 4 beziehungsweise 7 doppelte Flächen pro Auto in `Interior_LOD1/2`. Nachdem der Builder sie löschte, blieben vier beziehungsweise sieben freistehende Dreiecke ohne Nachbarflächen zurück. `interior.py` entfernt nun zuerst die Duplikate und danach erneut erkannte isolierte LOD-Dreiecke. `Frame` und `Interior` hatten außerdem n-gons, durch die `Mesh.calc_tangents()` abbrach; sie werden vor der Tangentenerzeugung trianguliert.
 
-Auf einem temporären Repo (`/tmp/opencode/astra-footwell-fix-scratch`) wurden alle sechs Straßenwagen mit dem Generator neu gebaut und per `uwp export-all --category Vehicles --profile gate --no-preview` exportiert. Ergebnis: **6/6 PASS**, 6/6 Round-trips, 0 Blender-Ausgaben zu ungültigen `Interior_LOD1/2`-Meshes und 0 Tangentenwarnungen. Der Builder meldet pro Fahrzeug die Entfernung von 4 LOD1- und 7 LOD2-Flächen. Die Produktions-`.blend` und `.glb` wurden nicht geändert.
+Im frischen Scratch-Repo `/tmp/opencode/astra-boundary-final-clean` wurden alle sechs Straßenwagen neu gebaut und streng exportiert: **6/6 PASS**, keine `OPEN_BOUNDARY`-Meldungen für Interior-LODs, keine ungültigen LOD- oder Tangentenmeldungen. Je Fahrzeug entfernt der Builder vier Duplikate plus vier isolierte Dreiecke in LOD1 und sieben plus sieben in LOD2. Die GLB-Meshprüfung besteht **10 ausgeführte Checks**, zwei Survey-Tests werden ohne Godot-Dumps übersprungen (`normal-check.log`). Produktions-`.blend` und `.glb` blieben unberührt.
 
 Godot 4.7.2 importierte die sechs Scratch-GLBs. Die neue Datenmessung meldet `measured=6 through_floor=0 through_road=0`. Mit den Messdumps und GLBs besteht `test_footwell.py` **12/12 PASS**. Der eigenständige GLB-Test läuft ohne Survey-Dumps: 12 Tests, 10 ausgeführt/2 surveyabhängig übersprungen, Exit 0 (`/tmp/opencode/astra-footwell-glb-only.log`).
 
-Die frühere `UW_FOOTWELL_SABOTAGE=duplicate`-Gegenprobe traf nur den Index-Helfer. Pipeline-Stufe 9b prüft jetzt den produktiven Generator: sechs Profile gebaut und exportiert, der GLB-Test bestanden, danach die Bereinigung für einen Sedan-Build deaktiviert. Blender lehnt `Interior_LOD1` erwartungsgemäß ab: Exit 5, `ValueError: mesh validation still requires a repair after duplicate-face cleanup`. Vollständiges Protokoll `/tmp/opencode/astra-uwp-vehicle-regression-final.log`, Sabotageprotokoll `/tmp/opencode/astra-uwp-vehicle-regression-final/logs/footwell_duplicate_sabotage.log`.
+`UW_FOOTWELL_SABOTAGE=duplicate` beim echten Sedan-Builder: Exit 5, erwartete Blender-`ValueError` nach ungültigem `Interior_LOD1` (`duplicate-confirm.log`). `UW_FOOTWELL_SABOTAGE=boundary` stellt die isolierten LOD-Dreiecke wieder her; der normale GLB-Test scheitert mit Exit 1 und Randkantenfehlern (`boundary-confirm.log`). Beide Gegenproben laufen außerdem in UWP-Stufe 9b.
 
 Die aktuellen Godot-Messskripte wurden im vorhandenen, ignorierten Projekt `Builds/footwell56/GodotProject` ausgeführt. Es wurden sechs Fahrzeuge, Fahrer- und Beifahrersitz sowie je drei Samples vermessen. Godot meldet `measured=6 through_floor=0 through_road=0`. Die reproduzierte Messung liegt unter `/tmp/opencode/astra-footwell-central-7KqENi/godot-measure.log`. Die Python-Suite nutzte diese Messdumps und B’s bereits exportierte GLBs; `/tmp/opencode/astra-footwell-central-7KqENi/python-test.log` meldet **10/10 PASS**.
 
@@ -26,8 +26,9 @@ Die Ausgabe zeigt im Van den kleinsten zentral gemessenen Panel-zu-Karosserie-Ab
 | `slab` | 1 | 73 fehlgeschlagene Assertions und 1 `ValueError`, ausgelöst wenn die manipulierte Bodenhöhe den gemessenen Fersenhalt verletzt |
 | `arch` | 1 | 33 fehlgeschlagene Assertions |
 | `duplicate` | 5 | Builder verwirft ungültiges `Interior_LOD1`; erwarteter Fehler in der echten Generatorvalidierung |
+| `boundary` | 1 | Normaler GLB-Test findet 12 offene LOD1- und 21 offene LOD2-Kanten beim sabotierten Sedan |
 
-`wall`, `slab` und `arch` verändern die produktiven Fußraumprofile und blieben auch mit der finalen Testdatei rot. `duplicate` schaltet im Debug-Build die produktive Meshbereinigung aus; der normale Builder muss den ungültigen Mesh zurückweisen. Der zusätzliche `ValueError` im `slab`-Modus ist die erwartete Verletzung der Fersenauflage.
+`wall`, `slab` und `arch` verändern die produktiven Fußraumprofile und blieben rot. `duplicate` schaltet die produktive Meshbereinigung aus und wird vom Builder zurückgewiesen. `boundary` schaltet die Entfernung isolierter Dreiecke aus und lässt den normalen GLB-Test rot werden. Der zusätzliche `ValueError` im `slab`-Modus ist die erwartete Verletzung der Fersenauflage.
 
 ## Korrektur zur alten Sandbox-Ausgabe
 
@@ -37,6 +38,10 @@ Ein älterer Log `Builds/footwell56/test-final.log` im B-Arbeitsbaum meldet `Nam
 
 Das Vorfix-`export-final.log` enthält sechs erfolgreiche Round-trips sowie 12 Meldungen `Mesh Interior_LOD1/2 is not valid, and may be exported wrongly` und 24 Tangentenwarnungen (`Frame`/`Interior`). Der spätere Scratch-Neubau und Strict-Export beseitigten diese Warnungen. Pipeline-Stufe 9b reproduziert den Sechs-Fahrzeug-Build/-Export ohne solche Warnungen; Produktionsdateien bleiben unberührt.
 
-## Grenzen
+## Vollgate und Grenzen
 
-Keine RTX-Sichtprüfung und kein Messlauf beim Ein- und Ausfedern. B’s früherer Exportlog dokumentiert die Warnungen, die mit der neuen Generatorbereinigung auf den sechs Scratch-Fahrzeugen nicht mehr auftreten. Der Gesamtgate auf dem Vorfix-Commit `e9e8dc32` wurde zweimal wegen des Aufruferzeitlimits (10 beziehungsweise 30 Minuten) während `run_tests.sh` beziehungsweise `test_story_world` abgebrochen. Er ergab keinen finalen Pass/Fail. Der Fix-Commit muss den Gate erneut bestehen.
+Der erste Fix-Commit `d5d189f4` bestand den frischen Gesamtgate: `RUN_ALL: PASS`, 3.202 Prüfungen in 68 Suiten, Log `/tmp/opencode/astra-gate-d5d189f4-09paLN.log`.
+
+Die anschließende Korrektur entfernt isolierte Dreiecke, die nach der Dublettenbereinigung in den LOD-Meshes zurückblieben. Die vollständige UWP-Pipeline besteht einschließlich Duplicate- und Boundary-Gegenprobe: `UWP TESTS: PASS`, **110 `[TEST][PASS]`-Zeilen** im Log `/tmp/opencode/astra-uwp-boundary-regression-clean.log`.
+
+Weiter offen sind RTX-Sichtprüfung und Federwegsmessung. Der frische `RUN_ALL`-Gate für diese Folgekorrrektur läuft auf der RunPod-RTX 4090; Vorgänger `d5d189f4` bestand den Gate mit 3.202 Prüfungen in 68 Suiten.

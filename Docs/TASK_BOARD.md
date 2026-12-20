@@ -128,7 +128,7 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 
 | ID | Pri | Agent | Title | Depends on | Status |
 |---|---|---|---|---|---|
-| T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (M07 29/29 twice, sale Continue 4/4; T-VEH-07 UWP tools 107 PASS; stage 9b builds/exports six vehicles without LOD/tangent warnings, GLB check PASS, duplicate sabotage exit 5; fresh full gate pending) |
+| T-SYNC-02 | P0 | OpenCode Astra | Verify the integrated campaign and Brooklyn changes on the current team baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (M07 29/29 twice, sale Continue 4/4; d5 full gate 3,202 checks / 68 suites PASS; T-VEH-07-05 UWP 110 PASS, six-car clean LOD export, duplicate/boundary sabotage detected; follow-up full gate on RunPod pending) |
 | T-OW-09 / T-SYNC-02 | P0 | OpenCode Astra | Align slow motion and fades; verify hospital bills from the driver seat and on foot, then bail | T-OW-09 | IN PROGRESS (18/18 twice, 4.05 s, fees 100/100/250, both negative controls detected; fresh gate pending) |
 | T-SAVE-03 | P0 | OpenCode Astra | Isolate campaign slots and resume the correct chapter without deleting a city save | T-SYNC-02 | IN PROGRESS |
 | T-PERF-02 | P0 | OpenCode Astra | Profile the exported LA drive at 1080p; reduce hidden draws, sleeping vehicle and mixer costs | T-PERF-01 | IN PROGRESS (RTX 4090 / Xvfb, 2abe46a6: 8.4 FPS; cc83c928: 8.1 default, 12.0 with 8 workers. No sign-off.) |

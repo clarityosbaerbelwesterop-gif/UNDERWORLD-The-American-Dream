@@ -8,6 +8,7 @@ const REACH := 2.5
 var wanted: WantedSystem
 var consumed := false
 var commit_result: Callable
+var allow_return: Callable
 
 static func broken(mode: String) -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_CH2_SABOTAGE") == mode
@@ -92,6 +93,17 @@ func _check_failure_conditions() -> void:
 		elif player.get("vehicle") != car and player.global_position.distance_to(car.global_position) > package_stray_distance:
 			fail("Cargo left behind")
 
+func _physics_process(delta: float) -> void:
+	if state == State.FAILED and Input.is_action_just_pressed("interact") and allow_return.is_valid():
+		if allow_return.call():
+			return
+	super._physics_process(delta)
+
+func finish_credits() -> void:
+	var obj := current_objective()
+	if obj != null and obj.has_meta(&"uw_credits"):
+		_complete_current()
+
 func _snapshot_initial() -> void:
 	super._snapshot_initial()
 	_saved.consumed = consumed
@@ -130,6 +142,18 @@ func _restore_checkpoint() -> void:
 	elif package != null and package.is_carried():
 		package.drop()
 	super._restore_checkpoint()
+
+func _reset_enemy(n: Node) -> void:
+	if not is_instance_valid(n):
+		return
+	super._reset_enemy(n)
+	if n is MissionEnemy:
+		n.health.reset()
+		if is_instance_valid(n.dropped):
+			n.dropped.queue_free()
+			n.dropped = null
+		if n.weapon != null:
+			n.weapon.visible = true
 
 func _restore_package() -> void:
 	if not consumed:

@@ -2,6 +2,7 @@
 	"missions": [
 		{
 			"id": "M14_Revelation",
+			"return_offset": [-6, 0.2, 0],
 			"_note": "DRAFT - owner review. Whitlock's role and dialogue are provisional.",
 			"title": "Revelation",
 			"reward": 0,
@@ -10,15 +11,23 @@
 			"set": [
 				{"type": "npc", "name": "Whitlock", "body": "SK_NPC_Dana_Whitlock", "pos": [195, 0.2, 7.5], "rot": 1.5708, "friendly": true},
 				{"type": "area", "name": "Area_Whitlock", "pos": [197, 0.5, 7.5], "radius": 1.45},
+				{"type": "action", "name": "Evidence", "kit": "SM_Prop_Phone", "pos": [196, 0.18, 7.5]},
 				{"type": "area", "name": "Area_Waterfront", "pos": [-245, 0.5, 145], "radius": 6.0}
 			],
 			"objectives": [
-				{"kind": "REACH", "text": "Meet the woman who left a note in your cab.", "target": "Area_Whitlock"},
+				{"kind": "REACH", "text": "Meet Whitlock on foot.", "target": "Area_Whitlock", "on_foot": true},
 				{
-					"kind": "NONE", "cam_on": "Whitlock", "auto": 16.0, "checkpoint": true,
+					"kind": "NONE", "cam_on": "Whitlock", "auto": 7.0,
 					"subtitles": [
 						[3.5, "Whitlock", "Agent Whitlock. Remember the warehouse in L.A.?"],
-						[3.0, "Jason", "You knew which door I'd use."],
+						[3.0, "Jason", "You knew which door I'd use."]
+					]
+				},
+				{"kind": "INTERACT", "text": "Read the FBI file on the phone. [{interact}]", "target": "Evidence/Interact"},
+				{
+					"kind": "NONE", "cam_on": "Whitlock", "auto": 9.5, "checkpoint": true,
+					"text": "FBI  /  LA warehouse  /  Source: Sam  /  Received before the raid",
+					"subtitles": [
 						[4.5, "Whitlock", "Sam gave the FBI your routes. Look at the date on the file."],
 						[2.0, "Jason", "Before the raid."],
 						[2.5, "Whitlock", "He gave you up to keep his seat."]
@@ -40,8 +49,8 @@
 			"start": [-263, 0.16, 175],
 			"set": [
 				{"type": "area", "name": "Area_Yard", "pos": [-295, 0.5, 168], "radius": 5.0},
-				{"type": "npc", "name": "Jefe", "body": "SK_Boss_Cuervos_Jefe", "pos": [-300, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
-				{"type": "npc", "name": "Patron2", "body": "SK_Boss_Hermandad_Patron", "pos": [-302, 0.3, 161.5], "rot": 1.25, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "Jefe", "body": "SK_Boss_Cuervos_Jefe", "archetype": "boss", "pos": [-300, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "Patron2", "body": "SK_Boss_Hermandad_Patron", "archetype": "boss", "pos": [-302, 0.3, 161.5], "rot": 1.25, "group": "finale", "hostile": true},
 				{"type": "npc", "name": "F_1", "body": "SK_NPC_Cuervos_Soldier", "pos": [-281, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
 				{"type": "npc", "name": "F_2", "body": "SK_NPC_Hermandad_Soldier", "pos": [-287, 0.3, 161], "rot": 1.05, "group": "finale", "hostile": true},
 				{"type": "npc", "name": "F_3", "body": "SK_NPC_Cuervos_Heavy", "pos": [-310, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
@@ -55,7 +64,7 @@
 					"kind": "SURVIVE", "text": "Take down both cartel bosses and their crews.",
 					"target": "Area_Yard", "group": "finale", "checkpoint": true
 				},
-				{"kind": "REACH", "text": "Find Sam.", "target": "Area_Sam", "wanted": 0},
+				{"kind": "REACH", "text": "Find Sam on foot.", "target": "Area_Sam", "wanted": 0, "on_foot": true},
 				{
 					"kind": "NONE", "cam_on": "Sam", "auto": 10.5,
 					"subtitles": [
@@ -89,7 +98,7 @@
 			],
 			"objectives": [
 				{"kind": "NONE", "auto": 4.0, "notice": "FOUR YEARS LATER", "wanted": 0, "checkpoint": true},
-				{"kind": "REACH", "text": "Go home.", "target": "Area_Home"},
+				{"kind": "REACH", "text": "Go home.", "target": "Area_Home", "on_foot": true},
 				{
 					"kind": "NONE", "cam_on": "Partner", "auto": 13.0,
 					"subtitles": [
@@ -97,6 +106,14 @@
 						[2.5, "Jason", "A yellow one?"],
 						[3.5, "Partner", "With wings. So you can get home faster."],
 						[3.0, "Jason", "Let's put it on the fridge."]
+					]
+				},
+				{
+					"kind": "NONE", "auto": 12.0,
+					"credits": [
+						["UNDERWORLD", "THE AMERICAN DREAM"],
+						["ClarityCompassAI", "A project by Bärbel Westerop"],
+						["Made with Godot and Blender", "Thank you for playing"]
 					]
 				}
 			]

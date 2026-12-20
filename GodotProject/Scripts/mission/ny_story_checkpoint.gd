@@ -48,7 +48,7 @@ static func valid(data: Variant, station: Dictionary) -> bool:
 	var consumed := false
 	for i in range(int(idx) + 1):
 		var o: Dictionary = station.objectives[i]
-		if o.kind == "INTERACT" and not cargo.is_empty():
+		if o.kind == "INTERACT" and station.set.any(func(e): return e.type == "package" and o.target == e.name + "/Interact"):
 			cargo = "CARRIED"
 		if o.kind == "DELIVER" or o.get("consume_package", false):
 			consumed = true

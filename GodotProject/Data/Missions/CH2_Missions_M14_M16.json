@@ -1,0 +1,105 @@
+{
+	"missions": [
+		{
+			"id": "M14_Revelation",
+			"_note": "DRAFT - owner review. Whitlock's role and dialogue are provisional.",
+			"title": "Revelation",
+			"reward": 0,
+			"logline": "Whitlock shows Jason how Sam traded him to the FBI to keep his position.",
+			"start": [190, 0.16, 7.5],
+			"set": [
+				{"type": "npc", "name": "Whitlock", "body": "SK_NPC_Dana_Whitlock", "pos": [195, 0.2, 7.5], "rot": 1.5708, "friendly": true},
+				{"type": "area", "name": "Area_Whitlock", "pos": [197, 0.5, 7.5], "radius": 1.45},
+				{"type": "area", "name": "Area_Waterfront", "pos": [-245, 0.5, 145], "radius": 6.0}
+			],
+			"objectives": [
+				{"kind": "REACH", "text": "Meet the woman who left a note in your cab.", "target": "Area_Whitlock"},
+				{
+					"kind": "NONE", "cam_on": "Whitlock", "auto": 16.0, "checkpoint": true,
+					"subtitles": [
+						[3.5, "Whitlock", "Agent Whitlock. Remember the warehouse in L.A.?"],
+						[3.0, "Jason", "You knew which door I'd use."],
+						[4.5, "Whitlock", "Sam gave the FBI your routes. Look at the date on the file."],
+						[2.0, "Jason", "Before the raid."],
+						[2.5, "Whitlock", "He gave you up to keep his seat."]
+					]
+				},
+				{
+					"kind": "REACH", "target": "Area_Waterfront", "text": "Head to the waterfront warehouses.",
+					"subtitles": [[3.0, "Jason", "I want to hear him say it."]]
+				}
+			]
+		},
+		{
+			"id": "M15_Finale",
+			"_note": "DRAFT - owner review. Waterfront staging and Whitlock's intervention are provisional. Sam's fate remains open.",
+			"title": "Finale",
+			"reward": 0,
+			"no_traffic": true,
+			"logline": "Jason takes down both cartels at the waterfront and confronts Sam.",
+			"start": [-263, 0.16, 175],
+			"set": [
+				{"type": "area", "name": "Area_Yard", "pos": [-295, 0.5, 168], "radius": 5.0},
+				{"type": "npc", "name": "Jefe", "body": "SK_Boss_Cuervos_Jefe", "pos": [-300, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "Patron2", "body": "SK_Boss_Hermandad_Patron", "pos": [-302, 0.3, 161.5], "rot": 1.25, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "F_1", "body": "SK_NPC_Cuervos_Soldier", "pos": [-281, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "F_2", "body": "SK_NPC_Hermandad_Soldier", "pos": [-287, 0.3, 161], "rot": 1.05, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "F_3", "body": "SK_NPC_Cuervos_Heavy", "pos": [-310, 0.3, 175], "rot": 1.5708, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "F_4", "body": "SK_NPC_Hermandad_Heavy", "pos": [-313, 0.3, 161], "rot": 1.3, "group": "finale", "hostile": true},
+				{"type": "npc", "name": "Sam", "body": "SK_NPC_Sam", "pos": [-221, 0.2, 245], "rot": -1.5708, "friendly": true},
+				{"type": "npc", "name": "Whitlock", "body": "SK_NPC_Dana_Whitlock", "pos": [-219.5, 0.2, 245.5], "rot": -1.5708, "friendly": true},
+				{"type": "area", "name": "Area_Sam", "pos": [-223.5, 0.5, 245], "radius": 1.6}
+			],
+			"objectives": [
+				{
+					"kind": "SURVIVE", "text": "Take down both cartel bosses and their crews.",
+					"target": "Area_Yard", "group": "finale", "checkpoint": true
+				},
+				{"kind": "REACH", "text": "Find Sam.", "target": "Area_Sam", "wanted": 0},
+				{
+					"kind": "NONE", "cam_on": "Sam", "auto": 10.5,
+					"subtitles": [
+						[2.5, "Sam", "Jason. Kid. Let me explain."],
+						[3.0, "Jason", "Which door did you tell them I'd use?"],
+						[2.0, "Sam", "The loading dock."],
+						[2.5, "Jason", "I never told you what they asked me."]
+					]
+				},
+				{
+					"kind": "NONE", "cam_on": "Whitlock", "auto": 5.5,
+					"subtitles": [
+						[2.5, "Whitlock", "FBI. Sam, show me your hands."],
+						[2.5, "Jason", "I'm done working for you, Sam."]
+					]
+				}
+			]
+		},
+		{
+			"id": "M16_Epilogue",
+			"_note": "DRAFT - owner review. The family and four-year jump are fixed; the dialogue and daughter are provisional.",
+			"title": "Four Years Later",
+			"reward": 0,
+			"no_traffic": true,
+			"game_end": true,
+			"logline": "Four years later, Jason comes home to his family.",
+			"start": [-175, 0.16, -226],
+			"set": [
+				{"type": "npc", "name": "Partner", "body": "SK_NPC_Civilian_Female", "pos": [-175, 0.2, -241], "rot": 0, "friendly": true},
+				{"type": "area", "name": "Area_Home", "pos": [-175, 0.5, -239], "radius": 1.5}
+			],
+			"objectives": [
+				{"kind": "NONE", "auto": 4.0, "notice": "FOUR YEARS LATER", "wanted": 0, "checkpoint": true},
+				{"kind": "REACH", "text": "Go home.", "target": "Area_Home"},
+				{
+					"kind": "NONE", "cam_on": "Partner", "auto": 13.0,
+					"subtitles": [
+						[3.5, "Partner", "Your daughter's been waiting up. She drew you a cab."],
+						[2.5, "Jason", "A yellow one?"],
+						[3.5, "Partner", "With wings. So you can get home faster."],
+						[3.0, "Jason", "Let's put it on the fridge."]
+					]
+				}
+			]
+		}
+	]
+}

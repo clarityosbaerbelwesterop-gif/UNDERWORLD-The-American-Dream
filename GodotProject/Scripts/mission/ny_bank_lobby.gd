@@ -4,9 +4,9 @@
 extends Node3D
 
 const BANK := "SM_NY_Bldg_Bank"
-const FLOOR := preload("res://Scenes/World/NY/Shared/sidewalk.mesh")
-const BENCH := preload("res://Assets/Props/SM_Prop_Workbench/SM_Prop_Workbench.glb")
-const CASH := preload("res://Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.glb")
+const FLOOR := "res://Scenes/World/NY/Shared/sidewalk.mesh"
+const BENCH := "res://Assets/Props/SM_Prop_Workbench/SM_Prop_Workbench.glb"
+const CASH := "res://Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.glb"
 var _disabled := {}
 var _shell: Node3D
 var _originals := {}
@@ -32,19 +32,23 @@ func bind(streamer: WorldStreamer) -> void:
 	_box(body, Vector3(0, 0, -8.82), Vector3(20, 13.4, 0.36))
 	_box(body, Vector3(0, 12.4, 0), Vector3(20, 1, 18))
 	# Reuse the project's procedural concrete slabs, counters and bundles.
+	# Autoloads compile this script before GLBs exist during a cold import.
+	var floor_mesh := load(FLOOR) as Mesh
+	var bench_scene := load(BENCH) as PackedScene
+	var cash_scene := load(CASH) as PackedScene
 	for x in range(-8, 9, 4):
 		for z in [-4.5, 4.5]:
 			var slab := MeshInstance3D.new()
-			slab.mesh = FLOOR
+			slab.mesh = floor_mesh
 			slab.scale.z = 0.9
-			slab.position = Vector3(x, 1.2 - FLOOR.get_aabb().end.y, z)
+			slab.position = Vector3(x, 1.2 - floor_mesh.get_aabb().end.y, z)
 			add_child(slab)
 	for x in [-4, -2, 0, 2, 4]:
-		var counter := BENCH.instantiate() as Node3D
+		var counter := bench_scene.instantiate() as Node3D
 		counter.position = Vector3(x, 1.2, -1)
 		add_child(counter)
 		if x != 0:
-			var bundle := CASH.instantiate() as Node3D
+			var bundle := cash_scene.instantiate() as Node3D
 			bundle.position = Vector3(x, 2.11, -1)
 			add_child(bundle)
 	var light := OmniLight3D.new()

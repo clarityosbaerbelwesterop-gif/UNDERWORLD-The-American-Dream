@@ -1,6 +1,7 @@
 extends SceneTree
 ## T-OW-14. Real interaction input, staged travel. Police decide when the pursuit ends.
-## UW_BANK_SABOTAGE=silent breaks the alarm. UW_PLAYTHROUGH_SABOTAGE=1 removes interact.
+## UW_BANK_SABOTAGE=unmarked omits real bag locators; silent/clock break the alarm/bonus.
+## UW_PLAYTHROUGH_SABOTAGE=1 removes interact.
 
 const SLOT := "campaign2_world_ny"
 const FLAGS := ["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid", "M05_Wings", "M06_NewYork"]
@@ -37,6 +38,9 @@ func _tap() -> void:
 	await physics_frame
 	Input.action_release("interact")
 	await _frames(2)
+
+func _bag_label(bag: Node3D) -> Label3D:
+	return bag.get_node_or_null("CashBagLocator") as Label3D if is_instance_valid(bag) else null
 
 func _wait_until(condition: Callable, seconds: float) -> bool:
 	for i in int(seconds * 60.0):
@@ -93,6 +97,11 @@ func _exercise() -> void:
 	await _tap()
 	if not check(jobs.stage == "collect" and wanted.stars == 2, "confirming the robbery raises a two-star alarm"):
 		return
+	var first_label := _bag_label(jobs._bank._bag)
+	var extra_label := _bag_label(jobs._bank._extra)
+	check(jobs._bank._bag.is_visible_in_tree() and first_label != null and first_label.text == "CASH"
+		and first_label.is_visible_in_tree() and jobs._bank._extra != null and not jobs._bank._extra.visible
+		and extra_label != null and extra_label.text == "CASH", "cash bag has a visible locator and the bonus bag stays staged")
 	check(await _wait_until(func(): return not wanted.cruisers.is_empty(), 4.0), "a police cruiser is dispatched")
 	check(w.cash == 4500 and hud.target_blip() == jobs.target and hud.timer_label.text != "", "target and timer, no premature cash")
 	check(hud.interaction_label.text.contains("Cash bag") and jobs.nearby_hint().get("at") == jobs.target, "first bag indicated even off-screen")
@@ -102,9 +111,9 @@ func _exercise() -> void:
 	await _tap()
 	if not check(jobs.stage == "escape" and w.cash == 4500 and jobs.active.reward == 1600, "first bag at risk until escape"):
 		return
-	check(jobs.bonus_seconds() == 8 and hud.timer_label.text.contains("Bonus 8s") and hud.timer_label.text.contains("3:00")
+	check(jobs._bank._extra.is_visible_in_tree() and jobs.bonus_seconds() == 8 and hud.timer_label.text.contains("Bonus 8s") and hud.timer_label.text.contains("3:00")
 		and hud.interaction_label.text.contains("$900") and jobs.nearby_hint().get("at") == WorldLayout.v3(jobs.active.extra)
-		and hud.target_blip() == WorldLayout.v3(jobs.active.dropoff), "eight-second extra bag hint leaves escape timer and GPS intact")
+		and hud.target_blip() == WorldLayout.v3(jobs.active.dropoff), "second marked bag appears on pickup and leaves escape timer and GPS intact")
 	await _move(WorldLayout.v3(jobs.active.extra))
 	await _tap()
 	check(jobs.active.reward == 2500 and wanted.stars == 3, "optional second bag increases both risk and haul")

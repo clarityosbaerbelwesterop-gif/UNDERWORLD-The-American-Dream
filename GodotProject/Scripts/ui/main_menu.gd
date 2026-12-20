@@ -15,6 +15,7 @@ var _leaving := false
 
 func _ready() -> void:
 	UWSettings.load_and_apply(get_tree())
+	add_to_group(UWSettings.LOCALE_GROUP)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# T-UI-03: the menu is laid out on the 1920x1080 reference canvas (HudLayout), scaled onto the
 	# window, so it keeps its share of the screen at any resolution.
@@ -55,10 +56,10 @@ func _ready() -> void:
 	items_box.name = "Items"
 	items_box.add_theme_constant_override("separation", 6)
 	v.add_child(items_box)
-	_story_btn = _item(items_box, "Story", "Story", show_slots)
-	_item(items_box, "DeadDrop", "Dead Drop  ·  Single mission", _standalone)
-	_settings_btn = _item(items_box, "Settings", "Settings", show_settings)
-	_item(items_box, "Quit", "Quit", AudioDirector.quit_game.bind(get_tree()))
+	_story_btn = _item(items_box, "Story", UWSettings.text("menu_story"), show_slots)
+	_item(items_box, "DeadDrop", UWSettings.text("menu_dead_drop"), _standalone)
+	_settings_btn = _item(items_box, "Settings", UWSettings.text("menu_settings"), show_settings)
+	_item(items_box, "Quit", UWSettings.text("menu_quit"), AudioDirector.quit_game.bind(get_tree()))
 	slots_box = VBoxContainer.new()
 	slots_box.name = "Slots"
 	slots_box.hide()
@@ -70,7 +71,7 @@ func _ready() -> void:
 		slot.disabled = info.state == "invalid"
 		if slot.disabled:
 			slot.focus_mode = Control.FOCUS_NONE
-	_item(slots_box, "Back", "Back", back)
+	_item(slots_box, "Back", UWSettings.text("menu_back"), back)
 	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
 	settings_box.custom_minimum_size = Vector2(560, 0)
@@ -83,6 +84,7 @@ func _ready() -> void:
 	UISounds.wire(self)                               # after the first focus: no hover tick at boot
 	if AudioDirector.instance != null:
 		AudioDirector.instance.set_music("menu")
+	_on_locale_changed()
 
 func _item(parent: VBoxContainer, id: String, caption: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -108,13 +110,35 @@ func _item(parent: VBoxContainer, id: String, caption: String, action: Callable)
 
 func _summary(info: Dictionary) -> String:
 	if info.state == "invalid":
-		return "Unreadable save  ·  File protected"
+		return UWSettings.text("slot_unreadable")
 	if info.state == "empty":
-		return "New story  ·  Arrival"
-	var location := "New York" if info.city == CampaignSlots.NY else "Los Angeles"
+		return UWSettings.text("slot_new_story")
+	var location := UWSettings.text("city_new_york") if info.city == CampaignSlots.NY else UWSettings.text("city_los_angeles")
 	if info.checkpoint:
-		location = "Dead Drop  ·  Checkpoint"
-	return "Continue  ·  %s  ·  $%d" % [location, info.cash]
+		location = UWSettings.text("slot_dead_drop")
+	return UWSettings.text("slot_continue") % [location, info.cash]
+
+func _on_locale_changed() -> void:
+	if not is_inside_tree() or items_box == null:
+		return
+	for item in items_box.get_children():
+		if not item is Button:
+			continue
+		match String(item.name):
+			"Story": item.text = UWSettings.text("menu_story")
+			"DeadDrop": item.text = UWSettings.text("menu_dead_drop")
+			"Settings": item.text = UWSettings.text("menu_settings")
+			"Quit": item.text = UWSettings.text("menu_quit")
+	for item in slots_box.get_children():
+		if not item is Button:
+			continue
+		if item.name == "Back":
+			item.text = UWSettings.text("menu_back")
+		elif String(item.name).begins_with("Slot"):
+			var profile := int(String(item.name).trim_prefix("Slot"))
+			item.text = "%02d    %s" % [profile, _summary(CampaignSlots.inspect(profile))]
+	if _message != null and _message.has_meta("uw_save_error"):
+		_message.text = UWSettings.text("open_save_error") % String(_message.get_meta("uw_save_error"))
 
 func show_slots() -> void:
 	items_box.hide()
@@ -163,5 +187,6 @@ func _launch(profile: int) -> void:
 	_leaving = true
 	var result := CampaignSlots.launch(get_tree(), profile)
 	if result != OK:
-		_message.text = "Could not open this save. %s" % error_string(result)
+		_message.set_meta("uw_save_error", error_string(result))
+		_message.text = UWSettings.text("open_save_error") % error_string(result)
 		_leaving = false

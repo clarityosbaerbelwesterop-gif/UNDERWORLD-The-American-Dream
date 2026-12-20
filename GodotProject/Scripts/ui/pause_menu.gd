@@ -16,6 +16,7 @@ var _root: Control
 var _save_result: Label
 
 func _ready() -> void:
+	add_to_group(UWSettings.LOCALE_GROUP)
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel = PanelContainer.new()
@@ -44,7 +45,8 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 10)
 	pad.add_child(v)
 	var title := Label.new()
-	title.text = "PAUSED"
+	title.text = UWSettings.text("pause_title")
+	title.set_meta("uw_locale_key", "pause_title")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
 	v.add_child(title)
@@ -52,12 +54,14 @@ func _ready() -> void:
 	main_box.name = "Main"
 	main_box.add_theme_constant_override("separation", 10)
 	v.add_child(main_box)
-	for b in [["Resume", toggle], ["Save", _save], ["Settings", show_settings], ["Main Menu", _main_menu], ["Quit", AudioDirector.quit_game.bind(get_tree())]]:
+	for b in [["Resume", "pause_resume", toggle], ["Save", "pause_save", _save], ["Settings", "pause_settings", show_settings],
+		["MainMenu", "pause_main_menu", _main_menu], ["Quit", "pause_quit", AudioDirector.quit_game.bind(get_tree())]]:
 		var btn := Button.new()
-		btn.name = String(b[0]).replace(" ", "")
-		btn.text = b[0]
+		btn.name = String(b[0])
+		btn.text = UWSettings.text(String(b[1]))
+		btn.set_meta("uw_locale_key", String(b[1]))
 		btn.custom_minimum_size = Vector2(0, 44)
-		btn.pressed.connect(b[1])
+		btn.pressed.connect(b[2])
 		main_box.add_child(btn)
 		if b[0] == "Settings":
 			_settings_btn = btn
@@ -70,6 +74,13 @@ func _ready() -> void:
 	v.add_child(settings_box)
 	UISounds.wire(self)
 	Input.joy_connection_changed.connect(_on_joy_changed)
+	_on_locale_changed()
+
+func _on_locale_changed() -> void:
+	if _save_result == null:
+		return
+	if _save_result.has_meta("uw_save_ok"):
+		_save_result.text = UWSettings.text("save_ok" if bool(_save_result.get_meta("uw_save_ok")) else "save_failed")
 
 func _on_view_resized() -> void:
 	HudLayout.fit(_root)
@@ -130,7 +141,8 @@ func _save() -> bool:
 		return true
 	var result := w.save()
 	_save_result.show()
-	_save_result.text = "Game saved." if result == OK else "Save failed. Your previous file was kept."
+	_save_result.set_meta("uw_save_ok", result == OK)
+	_save_result.text = UWSettings.text("save_ok" if result == OK else "save_failed")
 	return result == OK
 
 func _main_menu() -> void:

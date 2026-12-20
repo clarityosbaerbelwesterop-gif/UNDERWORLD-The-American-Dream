@@ -1,14 +1,15 @@
-"""Unconnected packaging study for Jason's two seated clips. No Blender dependency.
+"""Front footwells for the six surveyed road cars (T-VEH-06).
 
 All coordinates in vehicle-local metres, Godot axes: +X left, +Y up, +Z forward.
-The returned boxes describe the replacement panels, not an overlay on the old
-floor/firewall. Cutter, joins to adjacent trim and mesh generation are out of scope.
+The panels form one shell instead of the old floor slab and full-width firewall.
 """
+from itertools import product
+import os
 from typing import NamedTuple
 
 
 # Measured |seat X|, seat Y, seat Z, old floor top. Sedan, police and taxi
-# share one profile. Keep this study independent of profiles.py (imports bpy).
+# share one profile. Keep the dimensions usable without Blender in the survey.
 _SURVEYED = (
     (.42, .52, .10, .30),
     (.42, .46, -.26, .24),
@@ -47,19 +48,24 @@ def panels(seat: tuple[float, float, float], floor_y: float, *, driver: bool) ->
         return box(x0, x1, bottom - .003, top, .442, .445)
 
     # Deepest boot vertices relative to the H-point: -237.94 / -253.62 mm.
-    # Keep 1–2 mm under each heel. The inserts are 3 mm thick throughout.
+    # Keep 1–2 mm under each heel. The sheet is 3 mm thick throughout.
     if not driver:
         outer = x - .240
-        return {
+        result = {
             'floor': box(outer, 0, -.242, -.239, .445, .820),
             'wall': box(outer, 0, -.242, .160, .820, .823),
             # In the van the wheel arch sweeps in below the heel tray.
             'rear': rear(max(outer, -.695), 0, -.239),
+            # Step out above the tightest section of the arch. An upright
+            # 3 mm lip all the way up from the tray would cut the right boot.
+            'lip': box(outer, outer + .003, -.239, -.221, .445, .820),
+            'side': box(outer - .003, outer, -.224, .160, .442, .823),
         }
-    left, right = x + .211, x - .216
-    return {
+    else:
+        left, right = x + .211, x - .216
+        result = {
         'rear': rear(0, left, -.255),
-        'centre': box(0, .003, -.258, -.239, .445, .820),
+        'centre': box(0, .003, -.258, -.239, .442, .820),
         'heel': box(.003, left, -.258, -.255, .445, .697),
         'step': box(.003, left, -.258, -.243, .697, .700),
         'toe': box(.003, left, -.246, -.243, .700, .820),
@@ -70,4 +76,78 @@ def panels(seat: tuple[float, float, float], floor_y: float, *, driver: bool) ->
         'top': box(right, left, -.046, -.043, .820, .890),
         'left': box(left - .003, left, -.243, -.046, .820, .890),
         'right': box(right, right + .003, -.243, -.046, .820, .890),
-    }
+        'side': box(left - .003, left, -.255, .160, .445, .697),
+        'side_front': box(left - .003, left, -.243, .160, .697, .820),
+        # Static accelerator under the right toe and a wider, inboard brake
+        # on a short mounting block. Both attach to the recessed firewall.
+        'accelerator': box(x - .150, x - .098, -.205, -.097, .882, .890),
+        'brake': box(x - .038, x + .068, -.174, -.108, .840, .852),
+        'mount': box(x + .005, x + .025, -.157, -.125, .852, .890),
+        }
+    # Release-safe negative controls: debug-only and intentionally applied
+    # before mesh generation so the standard geometry regression catches them.
+    sabotage = os.environ.get('UW_FOOTWELL_SABOTAGE') if __debug__ else None
+    if driver and sabotage == 'wall':
+        low, high = result['wall']
+        result['wall'] = Box((low[0], low[1], low[2] - .090), high)
+    if sabotage == 'slab':
+        key = 'heel' if driver else 'floor'
+        low, high = result[key]
+        result[key] = Box(low, (high[0], high[1] + .060, high[2]))
+    if not driver and sabotage == 'arch':
+        low, high = result['floor']
+        result['floor'] = Box((low[0] - .010, low[1], low[2]),
+                              (high[0] + .020, high[1], high[2]))
+    return result
+
+
+def cabin_pan(seat, floor_y, aft_z):
+    """Join both returns to a thin rear deck, at the original sill height."""
+    x, y, z = seat
+    driver = panels(seat, floor_y, driver=True)
+    passenger = panels((-x, y, z), floor_y, driver=False)
+    # Leave the wheel arches clear even behind the seats. The van's tail cap
+    # curves up into the cargo floor behind its last full-width station.
+    van = passenger['rear'].low[0] > passenger['floor'].low[0]
+    half = .695 if van else .750
+    # The coupe's rear bench sits between the rear arches. Keep the deck
+    # full width at the front seats, necking in only behind their tracks.
+    deck = {}
+    if not van and aft_z < -.95:
+        deck['bench'] = Box((-.600, floor_y - .003, aft_z), (.600, floor_y, -.95))
+        aft_z = -.95
+    deck['deck'] = Box((-half, floor_y - .003, max(aft_z, -2.55)),
+                       (half, floor_y, driver['rear'].low[2]))
+    return {**deck, **{'driver_' + k: v for k, v in driver.items()},
+            **{'passenger_' + k: v for k, v in passenger.items()}}
+
+
+def shell_quads(parts):
+    """Exact union of axis-aligned panels, without coincident internal faces.
+
+    Split only at panel boundaries, so even partial joins (step, pedal mount,
+    side returns) share edges. The Blender builder dissolves coplanar cuts.
+    """
+    boxes = list(parts.values())
+    cuts = [sorted({round(c[i], 6) for box in boxes for c in box}) for i in range(3)]
+    solid = set()
+    for low, high in boxes:
+        spans = [range(axis.index(round(a, 6)), axis.index(round(b, 6)))
+                 for axis, a, b in zip(cuts, low, high)]
+        if not all(spans):
+            raise ValueError(f'Empty panel {low} .. {high}')
+        solid.update(product(*spans))
+    for cell in sorted(solid):
+        for i, step in product(range(3), (-1, 1)):
+            adjacent = list(cell)
+            adjacent[i] += step
+            if tuple(adjacent) in solid:
+                continue
+            face = []
+            for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                corner = list(cell)
+                corner[i] += int(step > 0)
+                corner[(i + 1) % 3] += u
+                corner[(i + 2) % 3] += v
+                face.append(tuple(axis[k] for axis, k in zip(cuts, corner)))
+            yield face if step > 0 else face[::-1]

@@ -1,5 +1,5 @@
 """Vehicle interior kit (T-VEH-02): front seats, rear bench, dashboard + instrument hood, steering
-wheel + column, centre console, floor - one `Interior` object (fabric + trim slots).
+wheel + column, centre console, floor - one `Interior` object per LOD (fabric + trim slots).
 
 Built AGAINST the sit contract of the shared animation library (characters/animations.py
 SIT_*): the seat sockets are the H-points, so the seats, the wheel rim and the floor land where
@@ -10,20 +10,24 @@ must change, not the character.
 Axes: Blender, -Y forward, +X = left = driver side (LHD), +Z up (TD-004).
 """
 import math
+import os
 
 import bmesh
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
+from underworld_pipeline import config
 from underworld_pipeline.vehicles import build_vehicle as BV
+from underworld_pipeline.vehicles import footwell
 
 
 def _box(bm, center, size, rot=(0, 0, 0), bevel=0.02, segs=2):
     """BV._add_box with the bevel clamped to a quarter of the thinnest side (no zero-area faces)."""
     return BV._add_box(bm, center, size, rot=rot, bevel=min(bevel, 0.25 * min(size)), segs=segs)
 
-# keep in sync with characters/animations.py (not imported: that module needs the rig solver)
-SIT_SOLE_Z, SIT_HAND_Y, SIT_HAND_Z, SIT_HEAD_TOP = -0.22, -0.36, 0.34, 0.83
+# Hand/head targets from characters/animations.py. Its ankle target is NOT
+# the underside of the skinned boot; those heights come from the sit survey.
+SIT_HAND_Y, SIT_HAND_Z, SIT_HEAD_TOP = -0.36, 0.34, 0.83
 GRIP = 0.08                      # wrist -> grip centre along the hand
 HAND_DIR = Vector((0.0, -0.55, 0.83)).normalized()
 WHEEL_R = 0.19
@@ -54,22 +58,29 @@ def cabin_from(stations, gh):
     return dict(
         y0=y0, y1=y1,
         open_y1=max([s[0] for s in inside] or [y0]),
-        floor_z=min(s[3] for s in near) + 0.06,          # 6 cm floor pan inside the sills
+        floor_z=min(s[3] for s in near) + 0.06,          # rear deck datum above the sills
         belt_z=min(s[4] for s in near),
         roof_z=max(z for (_y, _w, z) in gh),
         half_w=min(s[2] for s in near) - 0.10,
     )
 
 
-def check_fit(name, seat, cab, gh):
+def check_fit(name, seat, cab, gh, pan):
     """Raises if the sit pose does not fit this cabin (see module doc)."""
     sx, sy, sz = seat
     errs = []
     roof_inner = cab["roof_z"] - 0.03
     if sz + SIT_HEAD_TOP > roof_inner - 0.01:
         errs.append(f"head top {sz + SIT_HEAD_TOP:.2f} > roof inner {roof_inner:.2f} - 0.01")
-    if sz + SIT_SOLE_Z < cab["floor_z"] - 0.005:
-        errs.append(f"soles {sz + SIT_SOLE_Z:.2f} below the floor {cab['floor_z']:.2f}")
+    gaps = {}
+    for side, support, sole, tip in (("driver", "heel", .25362, .88002),
+                                     ("passenger", "floor", .23795, .78520)):
+        gap = sz - sole - pan[f"{side}_{support}"].high[1]
+        gaps[side] = round(gap, 5)
+        if not .001 <= gap <= .002:
+            errs.append(f"{side} heel gap {gap:.5f} outside 1-2 mm")
+        if pan[f"{side}_wall"].low[2] - (-sy + tip) < .002:
+            errs.append(f"{side} toe too close to firewall")
     c, n, r = wheel_frame(seat)
     top = c + n.cross(Vector((1, 0, 0))).normalized() * r       # 12 o'clock
     if top.z < c.z:
@@ -80,7 +91,7 @@ def check_fit(name, seat, cab, gh):
     if errs:
         raise SystemExit(f"[INTERIOR] {name}: sit pose does not fit: " + "; ".join(errs))
     return {"head_clear_m": round(roof_inner - (sz + SIT_HEAD_TOP), 3),
-            "sole_above_floor_m": round(sz + SIT_SOLE_Z - cab["floor_z"], 3),
+            "sole_above_floor_m": gaps["driver"], "passenger_sole_above_floor_m": gaps["passenger"],
             "wheel_windscreen_clear_m": round(ws - top.z, 3)}
 
 
@@ -110,11 +121,21 @@ def _cyl(bm, a, b, r, segs=10):
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r, radius2=r, depth=d.length, matrix=m)
 
 
-def _seat(bm, x, hy, hz, width, rear=False, max_top=None):
+def _seat(bm, x, hy, hz, width, rear=False, max_top=None, floor_z=None):
     """Seat for an H-point at (x, hy, hz): cushion under the pelvis (sitting bones 12 cm below the
     hip joint, front raised 10 deg), backrest reclined 12 deg (= the seated spine), headrest."""
     top = hz - 0.12
-    _box(bm, (x, hy - 0.11, top - 0.065), (width, 0.56, 0.13), rot=(math.radians(-10), 0, 0), bevel=0.03, segs=2)
+    angle = math.radians(-10)
+    before = set(bm.verts)
+    _box(bm, (x, hy - 0.11, top - 0.065), (width, 0.56, 0.13), rot=(angle, 0, 0), bevel=0.03, segs=2)
+    if floor_z is not None:
+        # Taper the underside to the deck instead of pushing the cushion
+        # through it. Preserve the tilted sitting surface and H-point.
+        thickness = .13 / math.cos(angle)
+        for v in set(bm.verts) - before:
+            surface = top - .065 + thickness / 2 + (v.co.y - hy + .11) * math.tan(angle)
+            ratio = min(1, (surface - floor_z - .001) / thickness)
+            v.co.z = surface + (v.co.z - surface) * ratio
     tilt = math.radians(-12)
     h = 0.58 if rear else 0.64
     if max_top is not None:
@@ -127,36 +148,48 @@ def _seat(bm, x, hy, hz, width, rear=False, max_top=None):
             _cyl(bm, (x + sx, hy + 0.20 + h * math.tan(-tilt), top + h - 0.02), (x + sx, hy + 0.22 + h * math.tan(-tilt), top + h + 0.03), 0.008, 6)
 
 
-def build_interior(name, root, seat, stations, gh, m_fabric, m_trim, rear_bench=None):
-    """Adds the `Interior` object and returns (object, fit report). `seat` = driver socket."""
-    cab = cabin_from(stations, gh)
-    fit = check_fit(name, seat, cab, gh)
+def _floor_mesh(pan):
+    """One closed trim skin. Preserve the millimetre steps through triangulation."""
+    bm = bmesh.new()
+    verts = {}
+    for quad in footwell.shell_quads(pan):
+        for point in quad:
+            if point not in verts:
+                x, y, z = point
+                verts[point] = bm.verts.new((x, -z, y))
+        bm.faces.new([verts[p] for p in quad])
+    bm.normal_update()
+    bmesh.ops.dissolve_limit(bm, angle_limit=.001, verts=list(bm.verts), edges=list(bm.edges))
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    if any(not v.is_manifold for v in bm.verts) or any(not e.is_contiguous for e in bm.edges):
+        raise ValueError("Footwell must be closed and consistently wound")
+    for f in bm.faces:
+        f.material_index = 1
+    return bm
+
+
+def _cabin_mesh(seat, cab, gh, rear_bench, pan):
     sx, sy, sz = seat
     hw = cab["half_w"]
     bm = bmesh.new()
     # --- fabric: seats ---------------------------------------------------------------
     for x in (sx, -sx):
-        _seat(bm, x, sy, sz, 0.50)
-    if rear_bench is None:
-        rear_bench = cab["open_y1"] - sy > 1.0
+        _seat(bm, x, sy, sz, 0.50, floor_z=cab["floor_z"])
     if rear_bench:
         ry = cab["open_y1"] - 0.30
         back_y = ry + 0.30
-        _seat(bm, 0.0, ry, sz + 0.02, 2 * hw - 0.08, rear=True, max_top=_z_on(gh, back_y, len(gh) - 2, len(gh) - 1) - 0.05)
-    n_fab = len(bm.faces)
-    # --- trim: floor, dash, instrument hood, console, wheel, column --------------------
-    f0, f1 = cab["y0"] - 0.10, cab["open_y1"]
-    _box(bm, (0.0, (f0 + f1) * 0.5, cab["floor_z"] - 0.03), (2 * hw, f1 - f0, 0.06), bevel=0.0, segs=1)
+        bench_w = pan.get("bench", pan["deck"]).high[0] * 2
+        _seat(bm, 0.0, ry, sz + 0.02, bench_w, rear=True, floor_z=cab["floor_z"],
+              max_top=_z_on(gh, back_y, len(gh) - 2, len(gh) - 1) - 0.05)
+    fabric = set(bm.faces)  # Bevel can reuse earlier face indices.
+    # --- trim: dash, instrument hood, console, wheel, column ---------------------------
     d_rear = sy - 0.56                                     # rear face, 11 cm ahead of the knees
     depth = max(0.30, d_rear - (cab["y0"] - 0.04))
-    d_front = d_rear - depth
     d_top = min(cab["belt_z"], _z_on(gh, d_rear, 0, 1)) - 0.03
     d_bot = sz + 0.16          # shins pass under it
     _box(bm, (0.0, d_rear - depth * 0.5, (d_top + d_bot) * 0.5), (2 * hw, depth, d_top - d_bot), bevel=0.025, segs=2)
-    # footwell / firewall under the dash
-    _box(bm, (0.0, d_front + 0.02, (d_bot + cab["floor_z"]) * 0.5), (2 * hw, 0.04, d_bot - cab["floor_z"]), bevel=0.0, segs=1)
-    ih_y = d_rear - 0.10
-    _box(bm, (sx, ih_y, d_top + 0.025), (0.42, 0.20, 0.05), bevel=0.015, segs=1)
+    # Stop the instrument brow inside the cowl (tightest: coupe, 92 mm).
+    _box(bm, (sx, d_rear - .04, d_top + .025), (.42, .08, .05), bevel=.015, segs=1)
     _box(bm, (0.0, sy - 0.05, (cab["floor_z"] + sz - 0.02) * 0.5), (0.22, 0.70, sz - 0.02 - cab["floor_z"]), bevel=0.02, segs=1)
     c, n, r = wheel_frame(seat)
     _torus(bm, c, n, r, 0.017)
@@ -169,19 +202,66 @@ def build_interior(name, root, seat, stations, gh, m_fabric, m_trim, rear_bench=
     col_end = c - n * 0.34
     _cyl(bm, c - n * 0.06, col_end, 0.035, 10)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for i, f in enumerate(bm.faces):
+    for f in bm.faces:
         f.smooth = True
-        f.material_index = 0 if i < n_fab else 1
-    me = bpy.data.meshes.new("Interior")
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new("Interior", me)
+        f.material_index = 0 if f in fabric else 1
+    return bm
+
+
+def _interior_object(cabin, floor, parent, materials, level, ratio, distances):
+    name = f"Interior_LOD{level}" if level else "Interior"
+    me = bpy.data.meshes.new(name)
+    cabin.to_mesh(me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    ob.parent = root
-    me.materials.append(m_fabric)
-    me.materials.append(m_trim)
+    ob.parent = parent
+    ob["uw_lod"] = level
+    ob["uw_visibility_range"] = [float(distances[level]), float(distances[level + 1])]
+    for mat in materials:
+        me.materials.append(mat)
+    if level:
+        # Reserve the exact pan triangle count before simplifying the rest.
+        me.calc_loop_triangles()
+        budget = int(len(parent.data.loop_triangles) * ratio)
+        dec = ob.modifiers.new("CabinOnly", "DECIMATE")
+        dec.ratio = (budget - len(floor.faces) - 1) / len(me.loop_triangles)
+        dec.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    floor.from_mesh(ob.data)
+    floor.to_mesh(ob.data)
+    floor.free()
     BV._smart_uv(ob)
-    fit.update({"rear_bench": bool(rear_bench), "wheel_centre": [round(v, 3) for v in c]})
+    ob.data.calc_loop_triangles()
+    return ob
+
+
+def build_interior(name, root, seat, stations, gh, m_fabric, m_trim, rear_bench=None):
+    """Adds the `Interior` object and returns (object, fit report). `seat` = driver socket."""
+    cab = cabin_from(stations, gh)
+    sx, sy, sz = seat
+    pan = footwell.cabin_pan((sx, sz, -sy), cab["floor_z"], -cab["open_y1"])
+    fit = check_fit(name, seat, cab, gh, pan)
+    if rear_bench is None:
+        rear_bench = cab["open_y1"] - sy > 1.0
+    # UWP recognises authored LOD children. Collapse only the furnishings:
+    # a whole-object decimate folds the tray and the firewall into the boots.
+    cfg = config.Config(os.path.join(config.HERE, "..", "..")).per_category("lods", "Vehicles")
+    distances = [0, *cfg["distances_m"]]
+    cabin = _cabin_mesh(seat, cab, gh, rear_bench, pan)
+    floor = _floor_mesh(pan)
+    materials = (m_fabric, m_trim)
+    ob = None
+    for level, ratio in enumerate([1, *cfg["ratios"]]):
+        # At 60+ metres omit the pedal hardware, not the recess behind it.
+        skin = floor.copy() if level < 2 else _floor_mesh({
+            k: v for k, v in pan.items() if k not in ("driver_accelerator", "driver_brake", "driver_mount")})
+        part = _interior_object(cabin, skin, ob if level else root, materials, level, ratio, distances)
+        if not level:
+            ob = part
+    floor.free()
+    cabin.free()
+    fit.update({"rear_bench": bool(rear_bench), "wheel_centre": [round(v, 3) for v in wheel_frame(seat)[0]]})
     return ob, fit
 
 

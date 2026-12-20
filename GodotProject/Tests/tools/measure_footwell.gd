@@ -22,11 +22,8 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 	var seat := car.get_socket(Vehicle.SEAT_SOCKET if vis.seated_slot == "sit_driver" else Vehicle.PASSENGER_SOCKET)
 	var stem := OS.get_environment("UW_FOOTWELL_DIR").path_join(str(car.data.id))
 	if sample == 0 and vis.seated_slot == "sit_driver":
-		var body := car.model.find_child("Body", true, false) as MeshInstance3D
-		if body == null or body.mesh == null:
-			return false
-		var shell := (inv * body.global_transform) * body.mesh.get_faces()
-		if shell.is_empty() or not _write_points(stem + "_body.f32", shell):
+		if not _write_production_meshes(car, stem, ["Body", "Body_LOD1", "Body_LOD2",
+				"Interior", "Interior_LOD1", "Interior_LOD2"]):
 			return false
 	# Retain indices: a shoe triangle may cross a boundary between its vertices.
 	var binds: Array[Transform3D] = []
@@ -51,15 +48,3 @@ func _sample(car: Vehicle, vis: CharacterVisual, sk: Skeleton3D, boots: MeshInst
 		for index in indices:
 			points.append(vertices[index])
 	return points.size() > 3 and _write_points(stem + "_%s_%d.f32" % [vis.seated_slot, sample], points)
-
-
-func _write_points(path: String, points: PackedVector3Array) -> bool:
-	if FileAccess.file_exists(path):
-		push_error("Choose a fresh measurement directory: " + path)
-		return false
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return false
-	var ok := file.store_buffer(points.to_byte_array())
-	file.close()
-	return ok

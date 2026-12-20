@@ -1,8 +1,12 @@
 # UNDERWORLD – verbindliche Release-Reihenfolge
 
-Stand: 19.12.2026, 19:56 MEZ · Eigentümer-Briefing Bärbel Westerop
+Stand: 20.12.2026, 21:50 MEZ · Eigentümer-Briefing Bärbel Westerop
 
 Dieses Dokument beschreibt die Reihenfolge ab dem Fertigbau. Story, Erkundung, Nebenaufträge und Belohnungen bleiben eine gemeinsame Kampagnenwelt. Es gibt keinen separaten Free-Roam-Modus.
+
+## Vorab: private Demo
+
+Zuerst spielt Bärbel mit dem Controller vom Hauptmenü durch Los Angeles bis zur Ankunft in Brooklyn nach „Wings“. Der Spielstand bleibt im gewählten Profil. Die private Übertragung braucht einen eigenen Test für Bild, Ton, Controller, Verbindungsabbruch und Fortsetzen. Gleichzeitig entstehen drei echte Aufnahmen aus Godot für itch.io und Ko-fi: Mission, Stadt und Jason mit Fahrzeug, jeweils 1920 × 1080 oder größer, 16:9, PNG, ohne Anzeigen. Ablage: `Docs/Kickstarter/screenshots/`. Nach der Übergabe gehen die Arbeiten am Gesamtspiel direkt weiter. Für die Veröffentlichung auf jeder Plattform ist Bärbels ausdrückliche Freigabe nötig.
 
 ## 1. Fertigbau und Qualitätsgates
 

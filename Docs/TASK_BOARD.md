@@ -128,10 +128,11 @@ Placeholder rule: Bot 3 may start gameplay with Godot primitives (capsule, box c
 
 | ID | Pri | Agent | Title | Depends on | Status |
 |---|---|---|---|---|---|
-| T-SYNC-02 | P0 | OpenCode Astra | Verify integrated campaign/Brooklyn and parallel work against common baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (`01a2ad9e` cold import failed; `d5f257fd` import fixed. Fresh isolated checks: `555e6984` encounters 28, `979f1b70` bench 46. Last passing baseline `d5d189f4`: 3,202/68.) |
+| T-SYNC-02 | P0 | OpenCode Astra | Verify integrated campaign/Brooklyn and parallel work against common baseline | T-SAVE-02, T-MIS-05 | IN PROGRESS (fresh `a565f398`: RUN_ALL: PASS 3,238/69. Streaming `957666f4`: 97 checks, merged in `43a453aa`. NY `8ebe89a7` needs a clean first import.) |
+| T-BUILD-02 / Demo | P0 | OpenCode Astra | Private gamepad playtest from the title through LA and the arrival in Brooklyn | T-SYNC-02 | IN PROGRESS (Godot joypad events, Linux export and private connection; physical pad and GPU review pending) |
 | T-BUILD-02 / itch.io + Ko-fi | P0 | OpenCode Astra | Capture three HUD-free 16:9 stills in Godot on RTX: a live mission, city traffic and a hero shot | T-SYNC-02 | ON HOLD (GPU paused until owner reconnects; private review only, keep Docs/Kickstarter/screenshots/) |
 | T-OW-09 / T-SYNC-02 | P0 | OpenCode Astra | Align Wasted/Busted slow motion/fades and verify bills/escape paths | T-OW-09 | IN PROGRESS (18/18 twice; fresh gate on follow-up pending) |
-| T-SAVE-03 | P0 | OpenCode Astra | Profile-isolated campaign slots; resume correct chapter/city | T-SYNC-02 | IN PROGRESS (M01: preserve checkpoint through reward write, retry storage error and verify one payment in the right profile) |
+| T-SAVE-03 | P0 | OpenCode Astra | Profile-isolated campaign slots; resume correct chapter/city | T-SYNC-02 | IN PROGRESS (`d0419e24`: 102 save checks including M01 blocked payout, DE/EN retry via gamepad A, correct profile and LA return; `early`/`repay` each exit 1 with 2 failures) |
 | T-PERF-02 | P0 | OpenCode Astra | Profile exported LA drive on RTX; fix measured CPU/GPU/draw bottlenecks | T-PERF-01 | IN PROGRESS (A1; queued for serial RunPod profiling and optimization, no FPS claim yet) |
 | T-OW-12 | P0 | OpenCode Astra | Stabilise incoming traffic/pedestrians on street changes without extra actors/pop-in/churn | T-OW-11 | IN PROGRESS (A1 with perf package; benchmark only after code fixes) |
 | T-PERF-03 | P0 | OpenCode Astra | Benchmark route independent of slow frames; report measured segments | T-PERF-01 | IN PROGRESS (A1, shared perf task) |

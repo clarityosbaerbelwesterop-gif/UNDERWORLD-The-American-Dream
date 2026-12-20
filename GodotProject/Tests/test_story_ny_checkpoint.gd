@@ -109,7 +109,7 @@ func production() -> bool:
 	await tap("interact")
 	if not check(at(0) and not m.package.is_held(), "no pickup from the other end of the block"):
 		return false
-	if not check(await walk(-76, 16.7), "walk up to supplies with regular movement"):
+	if not check(await walk(-77.5, 16.7), "walk up to supplies with regular movement"):
 		return false
 	hurt(w.player.health, 27)
 	await pad_y()
@@ -138,7 +138,7 @@ func delivery() -> bool:
 	if not check(m.package != null and m.package.is_carried() and w.player.health.health == w.player.health.max_health - 27, "reloaded health and supplies are from the checkpoint"):
 		return false
 	var van := m.level.get_node("Car_Supplies") as Vehicle
-	if not check(await walk(-77.5, 17) and await walk(-77.5, 29.7) and await walk(-78.55, 29.7), "walk down the street to the delivery van"):
+	if not check(await walk(-77.5, 29.7) and await walk(-78.55, 29.7), "walk down the street to the delivery van"):
 		return false
 	await pad_y()
 	if not check(await wait_for(func(): return van.state == Vehicle.State.DRIVING and m.package.is_loaded(), 200), "pad Y boards the van and loads the real mission supplies"):

@@ -26,10 +26,11 @@ signal mission_failed(reason: String)
 signal checkpoint_saved(index: int)
 ## T-SAVE-01: the checkpoint was written to disk (SaveGame slot `save_slot`).
 signal checkpoint_persisted(index: int, path: String)
+signal completion_save_failed
 signal subtitle(speaker: String, text: String)
 signal objective_text_changed(text: String)
 
-enum State { IDLE, RUNNING, FAILED, COMPLETED }
+enum State { IDLE, RUNNING, FAILED, COMPLETED, AWAITING_SAVE }
 
 const PLAYER_GROUP := &"player"
 const VEHICLE_GROUP := &"vehicles"
@@ -44,6 +45,8 @@ const VEHICLE_GROUP := &"vehicles"
 ## T-SAVE-01: SaveGame slot the checkpoints are written to ("" = keep them in memory only).
 ## GameBoot sets "autosave"; tests that load the level directly leave it empty.
 @export var save_slot := ""
+## Campaign levels must commit their result before releasing a checkpoint or announcing a reward.
+var save_result: Callable
 
 var state: State = State.IDLE
 var current_index := -1
@@ -340,12 +343,22 @@ func _finish_current(_announce := true) -> void:
 	pass
 
 func _finish_mission() -> void:
+	if save_result.is_valid() and not save_result.call(mission):
+		state = State.AWAITING_SAVE
+		completion_save_failed.emit()
+		return
 	state = State.COMPLETED
 	# A passed mission has nothing to continue: the next boot starts it fresh (T-SAVE-01).
 	if save_slot != "":
 		SaveGame.delete(save_slot)
 	if mission != null:
 		mission_completed.emit(mission, mission.reward_cash)
+
+func retry_completion() -> bool:
+	if state != State.AWAITING_SAVE:
+		return false
+	_finish_mission()
+	return state == State.COMPLETED
 
 ## Requirement checks that can be evaluated every frame (no events).
 func _requirement_pollable(obj: ObjectiveData) -> bool:

@@ -14,6 +14,7 @@ var open := false
 var _settings_btn: Button
 var _root: Control
 var _save_result: Label
+var _retry_save: Callable
 
 func _ready() -> void:
 	add_to_group(UWSettings.LOCALE_GROUP)
@@ -79,7 +80,11 @@ func _ready() -> void:
 func _on_locale_changed() -> void:
 	if _save_result == null:
 		return
-	if _save_result.has_meta("uw_save_ok"):
+	var resume := main_box.get_node("Resume") as Button
+	resume.text = UWSettings.text("retry_save" if _retry_save.is_valid() else "pause_resume")
+	if _retry_save.is_valid():
+		_save_result.text = UWSettings.text("reward_pending")
+	elif _save_result.has_meta("uw_save_ok"):
 		_save_result.text = UWSettings.text("save_ok" if bool(_save_result.get_meta("uw_save_ok")) else "save_failed")
 
 func _on_view_resized() -> void:
@@ -98,7 +103,21 @@ func _unhandled_input(e: InputEvent) -> void:
 		toggle()        # Esc / P / pad Start
 		get_viewport().set_input_as_handled()
 
+## Keep a failed campaign handoff paused. Settings and exit remain accessible.
+func show_save_retry(action: Callable) -> void:
+	if not open:
+		toggle()
+	_retry_save = action
+	_on_locale_changed()
+	_save_result.show()
+	_show_main()
+
 func toggle() -> void:
+	if open and _retry_save.is_valid():
+		if not _retry_save.call():
+			return
+		_retry_save = Callable()
+		_on_locale_changed()
 	open = not open
 	panel.visible = open
 	get_tree().paused = open

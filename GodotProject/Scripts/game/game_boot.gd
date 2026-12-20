@@ -64,7 +64,9 @@ func _ready() -> void:
 	var campaign := return_scene != ""
 	if campaign:
 		var profile := CampaignSlots.active
-		mission.mission_completed.connect(_back_to_world.bind(return_scene, return_flag, profile), CONNECT_ONE_SHOT)
+		mission.save_result = _save_reward.bind(return_flag, profile)
+		mission.completion_save_failed.connect(pause.show_save_retry.bind(mission.retry_completion))
+		mission.mission_completed.connect(_back_to_world.bind(return_scene), CONNECT_ONE_SHOT)
 		return_scene = ""
 		return_flag = ""
 		var mix_slots := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "mixed"
@@ -86,21 +88,27 @@ func _ready() -> void:
 		push_error("GameBoot: MissionManager.start() failed")
 
 
-func _back_to_world(_m: MissionData, cash: int, back: String, flag: String, profile: int) -> void:
+func _save_reward(md: MissionData, flag: String, profile: int) -> bool:
+	if CampaignSlots.active != profile or md.id != flag:
+		return false
 	var slot := CampaignSlots.key(profile, WorldRoot.SAVE_SLOT)
+	# The world always saves before entering M01. A missing file may mean the drive
+	# is unavailable; never replace the campaign with an empty city on retry.
 	var d := SaveGame.read(slot)
-	if SaveGame.exists(slot) and not CampaignSlots.valid_world(d, CampaignSlots.LA):
-		push_warning("Campaign save is unreadable. Kept the original file.")
-		return
-	if d.is_empty():
-		d = {"kind": "world_la", "cash": 0, "jobs": [], "story": []}
+	if not CampaignSlots.valid_world(d, CampaignSlots.LA):
+		return false
 	var story: Array = d.get("story", [])
-	if not story.has(flag):
-		story.append(flag)
-		d["story"] = story
-		d["cash"] = int(d.get("cash", 0)) + cash
-		if SaveGame.write(slot, d) != OK:
-			push_warning("Failed to save the Dead Drop reward.")
-			return
-	await get_tree().create_timer(6.0).timeout
+	if story.has(flag) and not (OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "repay"):
+		return true # Interrupted after committing the world, before deleting the checkpoint.
+	if not story.has("M02_TheRoute") or d.get("cash", 0) > 2147483647 - md.reward_cash:
+		return false
+	story.append(flag)
+	d["cash"] = int(d.get("cash", 0)) + md.reward_cash
+	var result := SaveGame.write(slot, d)
+	if result != OK and OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "early":
+		return true
+	return result == OK
+
+func _back_to_world(_m: MissionData, _cash: int, back: String) -> void:
+	await get_tree().create_timer(6.0, false).timeout
 	get_tree().change_scene_to_file(back)

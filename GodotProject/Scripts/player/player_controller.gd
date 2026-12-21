@@ -217,12 +217,18 @@ func _physics_process(delta: float) -> void:
 		if visual != null:
 			visual.update_from_player(self, delta)
 		return
-	if input_enabled and Input.is_action_just_pressed("enter_vehicle") and try_enter_vehicle():
-		return
-	# B-M01-01 (T-BUILD-02): the `interact` action (E / gamepad Y) was mapped but never read,
-	# so a player could not pick up the M01 package - only tests calling the API could.
-	if input_enabled and Input.is_action_just_pressed("interact") and not _sabotage_interact():
-		try_interact()
+	# TD-010: only a successful use consumes shared Y. E never boards, F never interacts.
+	if input_enabled:
+		var board := Input.is_action_just_pressed("enter_vehicle")
+		var use := Input.is_action_just_pressed("interact") and not _sabotage_interact()
+		# Debug control: revert to boarding first only when a door actually responds.
+		if board and use and OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "door":
+			if try_enter_vehicle():
+				return
+			board = false
+		var used := use and try_interact()
+		if board and not used and try_enter_vehicle():
+			return
 	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
 	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
 	_set_aiming(wants_aim)
@@ -588,15 +594,16 @@ func _on_died(_info: DamageInfo) -> void:
 
 # --- vehicles (T-GP-03) -------------------------------------------------------
 
-## Enters the nearest vehicle (group "vehicles") whose exit socket is within its
-## enter distance. Returns true if a vehicle took the player.
+func can_use_on_foot() -> bool:
+	return input_enabled and vehicle == null and not is_dead() and _vault_t < 0.0 and can_process()
+
 ## Routes an interact press to whoever handles interactions (MissionManager joins the
 ## "interaction_handlers" group). True if something was used.
 func try_interact() -> bool:
-	if vehicle != null or is_dead():
+	if not can_use_on_foot():
 		return false
 	for h in get_tree().get_nodes_in_group(&"interaction_handlers"):
-		if h.has_method("try_interact") and h.try_interact(self):
+		if h.can_process() and not h.is_queued_for_deletion() and h.has_method("try_interact") and h.try_interact(self):
 			interacted.emit()
 			return true
 	return false
@@ -606,8 +613,9 @@ func try_interact() -> bool:
 static func _sabotage_interact() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_PLAYTHROUGH_SABOTAGE").strip_edges() == "1"
 
+## Enter the nearest vehicle whose door is within its enter distance.
 func try_enter_vehicle() -> bool:
-	if vehicle != null or is_dead():
+	if not can_use_on_foot():
 		return false
 	var best: Node3D = null
 	var bd := INF

@@ -43,6 +43,11 @@ var _bodies: Dictionary = {}
 var _cool := 0.0
 var _clock := 0.0
 var _routes: Node3D
+## A streamed navigation map revision invalidates every agent's path at once.
+## Spread routine route refreshes over at most six ticks with the default 18 walkers.
+const REPATH_BATCH := 3
+var _nav_iteration := -1
+var _burst_repath := false
 
 ## Negative controls (debug builds only): UW_PEDS_SABOTAGE=1 (nobody spawns), =uniform (the pre-T-OW-11
 ## even spread; test_street_life sees too few people in view), =popin (people may appear close in
@@ -56,6 +61,7 @@ static func sabotage_mode() -> String:
 
 func _ready() -> void:
 	rng.seed = seed_value
+	_burst_repath = OS.is_debug_build() and OS.get_environment("UW_PED_REPATH_SABOTAGE") == "burst"
 	_world = WorldRoot.of(self)
 	if _world != null:
 		_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
@@ -99,10 +105,23 @@ func _physics_process(delta: float) -> void:
 			npc.queue_free()
 			if r != null and is_instance_valid(r):
 				r.queue_free()
+	_schedule_repaths()
 	_cool -= delta
 	if peds.size() < max_peds and _cool <= 0.0 and not sabotage():
 		_cool = 0.25
 		_try_spawn(focus)
+
+func _schedule_repaths() -> void:
+	var iteration := NavigationServer3D.map_get_iteration_id(_world.get_world_3d().navigation_map)
+	if iteration == _nav_iteration:
+		return
+	_nav_iteration = iteration
+	if _burst_repath:
+		return
+	var tick := Engine.get_physics_frames()
+	for i in peds.size():
+		var npc := peds[i] as NPCController
+		npc.schedule_sidewalk_refresh(tick, i / REPATH_BATCH)
 
 func _body(id: String) -> PackedScene:
 	if not _bodies.has(id):

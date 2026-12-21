@@ -14,14 +14,15 @@ HOST = os.environ['DEMO_HOST']
 PIN = (ROOT / 'runtime/pin').read_bytes().strip()
 if len(PIN) < 24 or (ROOT / 'runtime/pin').stat().st_mode & 0o077:
     raise RuntimeError('Requires a private access code file')
-os.environ.update(DISPLAY=':61', XAUTHORITY=str(ROOT / 'runtime/auth'), XDG_RUNTIME_DIR=str(ROOT / 'runtime'))
-PAD = ('127.0.0.1', 19661)
+os.environ.setdefault('DISPLAY', ':61')
+os.environ.update(XAUTHORITY=str(ROOT / 'runtime/auth'), XDG_RUNTIME_DIR=str(ROOT / 'runtime'))
+PAD = ('127.0.0.1', int(os.getenv('UW_DEMO_PAD_PORT', '19661')))
 AUD = b'\x00\x00\x00\x01\x09'
 VIDEO = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'x11grab', '-draw_mouse', '0',
-         '-video_size', '1920x1080', '-framerate', '30', '-i', ':61', '-vf', 'scale=1280:720:flags=fast_bilinear',
+         '-video_size', '1280x720', '-framerate', '60', '-i', os.environ['DISPLAY'],
          '-an', '-c:v', 'libx264', '-threads', '3', '-preset', 'ultrafast', '-tune', 'zerolatency',
-         '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-crf', '20', '-maxrate', '6M', '-bufsize', '1M',
-         '-g', '30', '-x264-params', 'aud=1:repeat-headers=1:scenecut=0', '-f', 'h264', 'pipe:1']
+         '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-crf', '20', '-maxrate', '9M', '-bufsize', '1500k',
+         '-g', '60', '-x264-params', 'aud=1:repeat-headers=1:scenecut=0', '-f', 'h264', 'pipe:1']
 AUDIO = ['parec', '-d', 'auto_null.monitor', '--format=s16le', '--channels=1', '--rate=24000', '--latency-msec=30']
 
 

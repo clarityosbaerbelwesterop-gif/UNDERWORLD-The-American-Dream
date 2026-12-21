@@ -26,10 +26,7 @@ func _tap(at: Vector3) -> void:
 	world.player.global_position = at + Vector3.UP * 0.18
 	world.player.velocity = Vector3.ZERO
 	await frames(3)
-	Input.action_press("interact")
-	await physics_frame
-	Input.action_release("interact")
-	await frames(2)
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
 
 func _run() -> void:
 	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").strip_edges().is_empty():
@@ -153,10 +150,11 @@ func _breakdown() -> void:
 	car.apply_hit_damage(70, car.global_position)
 	await _tap(at)
 	check(encounters.is_accepted() and jobs.stage == "errand" and hud.target_blip() == encounters.dropoff_position()
-		and hud.timer_label.text != "" and car.health < car.data.max_health, "interact accepts a timed run for tools")
+		and world.player.vehicle == null and car.is_in_group(&"vehicles") and car.get_enter_distance(world.player) < INF
+		and hud.timer_label.text != "" and car.health < car.data.max_health, "shared Y accepts a timed run for tools beside an enterable car")
 	if not encounters.is_accepted():
 		return
-	await _tap(at)
+	await _tap(at + (at - car.global_position).normalized() * 1.7)
 	check(jobs.stage == "errand" and world.cash == 0, "no repair before tools")
 	await _tap(encounters.dropoff_position())
 	check(jobs.stage == "repair" and hud.target_blip() == at and not world.completed_jobs.has(id), "collecting tools changes the route without paying")

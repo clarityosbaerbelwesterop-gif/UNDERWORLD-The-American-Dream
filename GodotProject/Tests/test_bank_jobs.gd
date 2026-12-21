@@ -93,8 +93,9 @@ func _exercise() -> void:
 	check(not jobs.is_active() and wanted.stars == 0 and jobs.markers.bank_north.visible and hud.target_blip() == null,
 		"walking away before confirmation clears the offer without alarm or penalty")
 	await _move(north)
-	await _tap()
-	await _tap()
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
+	check(jobs.stage == "start_bank" and w.player.vehicle == null, "gamepad Y opens the north bank terms")
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
 	if not check(jobs.stage == "collect" and wanted.stars == 2, "confirming the robbery raises a two-star alarm"):
 		return
 	var first_label := _bag_label(jobs._bank._bag)
@@ -108,7 +109,7 @@ func _exercise() -> void:
 	await _tap()
 	check(jobs.stage == "collect", "interaction out of reach cannot take a bag")
 	await _move(jobs.target)
-	await _tap()
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
 	if not check(jobs.stage == "escape" and w.cash == 4500 and jobs.active.reward == 1600, "first bag at risk until escape"):
 		return
 	check(jobs._bank._extra.is_visible_in_tree() and jobs.bonus_seconds() == 8 and hud.timer_label.text.contains("Bonus 8s") and hud.timer_label.text.contains("3:00")

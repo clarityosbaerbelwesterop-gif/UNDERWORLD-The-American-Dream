@@ -7,6 +7,7 @@ signal cash_changed(cash: int, delta: int, reason: String)
 signal notice(text: String, seconds: float)
 
 const SAVE_SLOT := CampaignSlots.LA
+const GARAGE_STEPS := ["garage_01", "garage_02", "garage_03"]
 @export var save_slot := SAVE_SLOT
 var profile := 1
 var _save_blocked := false
@@ -93,6 +94,23 @@ func add_cash(amount: int, reason: String) -> void:
 	cash_changed.emit(cash, amount, reason)
 	save()
 
+## The shared use button reaches the player's vehicle probe before Interact.
+## A confirmed on-foot use target gets this press only. Leave F, driving,
+## mission vehicles and all player input/camera state alone. Parent physics
+## runs before the player's probe; restore the candidates after that tick.
+func _physics_process(_delta: float) -> void:
+	if not Input.is_action_just_pressed("enter_vehicle") or not Input.is_action_just_pressed("interact"):
+		return
+	if OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "door":
+		return
+	var jobs := system("SideJobs") as SideJobManager
+	if jobs == null or not jobs.has_use_target():
+		return
+	for candidate in get_tree().get_nodes_in_group(&"vehicles"):
+		if candidate is Vehicle and candidate.get_enter_distance(player) < INF:
+			candidate.remove_from_group(&"vehicles")
+			candidate.add_to_group.call_deferred(&"vehicles")
+
 ## Commit the whole result before notifying the HUD or making another job available.
 ## A fare can pay independently; only the last one completes a taxi shift.
 func settle_activity(id: String, run: int, amount: int, delay: float, finished := true, trade_change := {}) -> Error:
@@ -104,6 +122,12 @@ func settle_activity(id: String, run: int, amount: int, delay: float, finished :
 		return ERR_INVALID_PARAMETER
 	if id in CampaignSlots.DEALER_STEPS and (not finished or id in completed_jobs):
 		return ERR_INVALID_DATA
+	if id in GARAGE_STEPS:
+		if not finished or city != "NY" or not story_done.has("M06_NewYork") or id in completed_jobs:
+			return ERR_INVALID_DATA
+		for i in GARAGE_STEPS.find(id):
+			if not completed_jobs.has(GARAGE_STEPS[i]):
+				return ERR_INVALID_DATA
 	if id in CampaignSlots.LABS:
 		if not finished or trade_change.size() != 1 or not CampaignSlots.valid_stock(trade_change.get("stock")):
 			return ERR_INVALID_DATA
@@ -157,9 +181,16 @@ func save() -> Error:
 	return _write_world(_world_data())
 
 func _world_data() -> Dictionary:
-	return {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
+	var data := {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save(),
 		"job_runs": job_runs.duplicate(), "job_cooldowns": job_cooldowns.duplicate(), "trade": trade.duplicate()}
+	var story := get_node_or_null("Story")
+	var omit := OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "checkpoint"
+	if not omit and story != null and story.has_method("checkpoint_for_save"):
+		var checkpoint: Variant = story.call("checkpoint_for_save")
+		if checkpoint is Dictionary and not checkpoint.is_empty():
+			data.story_checkpoint = checkpoint.duplicate(true)
+	return data
 
 func _write_world(data: Dictionary) -> Error:
 	if save_slot == "" or player == null:

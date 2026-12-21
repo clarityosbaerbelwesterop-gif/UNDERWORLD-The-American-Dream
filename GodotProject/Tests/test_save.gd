@@ -18,6 +18,8 @@
 #   UW_SAVE_SABOTAGE=1  MissionManager never writes the checkpoint to disk
 #   UW_SAVE_SABOTAGE=2  restoring a checkpoint ignores the package state (crate back on the bench)
 #   UW_SAVE_SABOTAGE=3  SaveGame.read() skips the checksum (tampered/corrupt files load)
+#   UW_SAVE_SABOTAGE=4  SaveGame.write() skips verification of the closed temporary file
+#   UW_CAMPAIGN_SABOTAGE=mixed  campaign opens the standalone checkpoint
 #   UW_CAMPAIGN_SABOTAGE=refill  checkpoint retries always restore full health
 #   UW_CAMPAIGN_SABOTAGE=early / repay  delete checkpoint on failure / pay a committed flag twice
 extends SceneTree
@@ -69,6 +71,7 @@ func _run() -> void:
 	check(OS.get_environment("UW_SAVE_DIR") != "", "test runs in a scratch save dir (UW_SAVE_DIR), never in the player's user://")
 	_clean()
 	test_file_format()
+	test_failed_writes()
 	await test_checkpoints_written()
 	await test_quit_and_continue()
 	await test_death_after_pickup_keeps_package()
@@ -225,6 +228,58 @@ func _write_raw(slot: String, text: String) -> void:
 	var f := FileAccess.open(SaveGame.path(slot), FileAccess.WRITE)
 	f.store_string(text)
 	f.close()
+
+func _truncate_temp(tmp: String) -> void:
+	var f := FileAccess.open(tmp, FileAccess.READ_WRITE)
+	check(f != null and f.get_length() > 1 and f.resize(f.get_length() - 1) == OK,
+		"simulate a missing last byte after a successful buffered write")
+	if f != null:
+		f.close()
+
+func test_failed_writes() -> void:
+	var slot := "fmt"
+	var tmp := SaveGame.path(slot) + ".tmp"
+	var old := {"cash": 2000, "name": "München 🚕"}
+	var next := {"cash": 4500, "name": old.name}
+	check(SaveGame.write(slot, old) == OK and SaveGame.read(slot).get("name") == old.name,
+		"multibyte UTF-8 save survives verification")
+	var original := _hash(slot)
+	var stale := FileAccess.get_file_as_bytes(SaveGame.path(slot))
+	if OS.has_feature("linux"):
+		var dir := DirAccess.open(SaveGame.save_dir())
+		var linked := dir.create_link(ProjectSettings.globalize_path(SaveGame.path(slot)), ProjectSettings.globalize_path(tmp))
+		check(linked == OK and FileAccess.file_exists(tmp) and SaveGame.write(slot, next) != OK and _hash(slot) == original,
+			"a temporary link to the live slot cannot truncate the previous save")
+		if linked == OK:
+			DirAccess.remove_absolute(tmp)
+	SaveGame.debug_before_verify = _truncate_temp
+	var result := SaveGame.write(slot, next)
+	SaveGame.debug_before_verify = Callable()
+	check(result == ERR_FILE_CORRUPT and _hash(slot) == original and not FileAccess.file_exists(tmp),
+		"short write is rejected, previous slot intact, temporary file removed")
+	# Replace the new bytes with equally long, valid JSON carrying a different valid checksum.
+	SaveGame.debug_before_verify = func(file: String) -> void:
+		var f := FileAccess.open(file, FileAccess.READ_WRITE)
+		check(f != null and f.get_length() == stale.size() and f.store_buffer(stale),
+			"simulate a stale but valid save of the same size")
+		if f != null:
+			f.close()
+	result = SaveGame.write(slot, next)
+	SaveGame.debug_before_verify = Callable()
+	check(result == ERR_FILE_CORRUPT and _hash(slot) == original and not FileAccess.file_exists(tmp),
+		"a different valid save cannot be acknowledged as the requested update")
+	check(SaveGame.write(slot, next) == OK and SaveGame.read(slot).get("cash") == 4500,
+		"clean retry replaces the old slot")
+	SaveGame.delete(slot)
+	SaveGame.debug_before_verify = func(file: String) -> void:
+		check(DirAccess.remove_absolute(file) == OK, "temporary file disappears before reopen")
+	result = SaveGame.write(slot, next)
+	SaveGame.debug_before_verify = Callable()
+	check(result != OK and not SaveGame.exists(slot), "failed first save leaves no slot")
+	check(DirAccess.make_dir_absolute(SaveGame.path(slot)) == OK, "block final rename with a directory")
+	check(SaveGame.write(slot, next) != OK and DirAccess.dir_exists_absolute(SaveGame.path(slot))
+		and not FileAccess.file_exists(tmp), "rename failure removes only the temporary file")
+	DirAccess.remove_absolute(SaveGame.path(slot))
 
 # --- 2. checkpoints written -----------------------------------------------------
 
@@ -497,6 +552,16 @@ func test_campaign_reward() -> void:
 	PAD.tap(JOY_BUTTON_A)
 	check(paused and _hash(LA) == original and _hash(CP) == checkpoint and _hash("world_la") == untouched[0], "stale callback cannot write through a different active profile")
 	CampaignSlots.active = 2
+	SaveGame.debug_before_verify = _truncate_temp
+	PAD.tap(JOY_BUTTON_A)
+	SaveGame.debug_before_verify = Callable()
+	check(paused and menu.open and m.state == MissionManager.State.AWAITING_SAVE and payments.is_empty()
+		and hud.passed_cash == 0 and _hash(LA) == original and _hash(CP) == checkpoint and not FileAccess.file_exists(lock),
+		"short reward write leaves world and checkpoint intact, no payout before retry")
+	if not paused:
+		game.queue_free()
+		await frames(3)
+		return
 	PAD.tap(JOY_BUTTON_A)
 	await process_frame
 	var paid := SaveGame.read(LA)

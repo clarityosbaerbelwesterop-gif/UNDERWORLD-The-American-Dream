@@ -6,6 +6,8 @@ extends SceneTree
 ## but never on pad B (B = crouch, and "back" inside the menu), every control in the main menu and
 ## the settings reachable with the D-pad alone, rebinding that swaps (and moves the shared Y pair
 ## together), a rebind made through the UI that the player then really uses, and reset to defaults.
+## T-LOOK-05: UW_QUALITY_SABOTAGE=high forces High even on Low and Medium -> FAIL.
+## T-PERF-05: UW_RENDER_SCALE_SABOTAGE=native keeps the active viewport at 100% -> FAIL.
 ## Negative control (manual): UW_SETTINGS_SABOTAGE=1 -> nothing is applied -> FAIL.
 const HZ := 60.0
 var failures: PackedStringArray = []
@@ -98,8 +100,9 @@ func _persistence() -> void:
 	UWSettings.load_and_apply(self)
 	check(UWSettings.values["hud"] == true and is_equal_approx(float(UWSettings.values["fov"]), 70.0),
 		"a fresh profile starts on the defaults (HUD on, FOV 70)")
+	check(_native(), "a fresh profile renders the world at native resolution")
 	var want := {"hud": false, "master": 0.0, "effects": 50.0, "invert_y": true, "subtitle_size": 2,
-		"fov": 90.0, "aim_toggle": true, "subtitles": false, "pad_sens": 7.0}
+		"fov": 90.0, "aim_toggle": true, "subtitles": false, "pad_sens": 7.0, "render_scale": 75}
 	for k in want:
 		UWSettings.values[k] = want[k]
 	UWSettings.save()
@@ -111,6 +114,7 @@ func _persistence() -> void:
 			same = false
 			print("   mismatch ", k, ": ", UWSettings.values[k], " != ", want[k])
 	check(same, "every value survives save + reload, including false and 0 (%d keys)" % want.size())
+	check(is_equal_approx(root.scaling_3d_scale, 0.75), "reloading 75% changes the 3D viewport")
 	var sfx := AudioServer.get_bus_index("SFX")
 	var master := AudioServer.get_bus_index("Master")
 	check(sfx != -1 and absf(AudioServer.get_bus_volume_db(sfx) - linear_to_db(0.5)) < 0.05,
@@ -123,6 +127,12 @@ func _persistence() -> void:
 	UWSettings.load_and_apply(self)
 	check(absf(float(UWSettings.values["master"]) - 50.0) < 0.5 and UWSettings.values["hud"] == true,
 		"an old settings file (volume_db) migrates to master %.1f %%, the rest defaults" % float(UWSettings.values["master"]))
+	check(_native(), "a legacy file without render_scale restores native rendering after 75%")
+	cf.set_value("settings", "quality", 1)
+	cf.set_value("settings", "render_scale", 150)
+	cf.save(UWSettings.path())
+	UWSettings.load_and_apply(self)
+	check(_native() and UWSettings.values["quality"] == 1, "unsupported render_scale falls back to native and retains Medium")
 	UWSettings.reset_to_defaults(self)
 	check(not AudioServer.is_bus_mute(master) and absf(AudioServer.get_bus_volume_db(sfx)) < 0.05,
 		"restore defaults: master unmuted, SFX back to 0 dB")
@@ -143,6 +153,26 @@ func _main_menu() -> void:
 	check(vp.gui_get_focus_owner() == back, "Settings opens with focus on Back")
 	miss = _dpad_walk(back, mm.settings_box)
 	check(miss.is_empty(), "D-pad reaches every control in Settings (rebind buttons, sliders, checks) %s" % str(miss))
+	var language := _option(mm.settings_box, "language")
+	await _choose_next(language, _key(KEY_ENTER), _key(KEY_DOWN))
+	var timings := _check_button(mm.settings_box, "frame_times")
+	check(mm._settings_btn.text == "Einstellungen" and mm.slots_box.get_node("Slot1").text.contains("Neue Geschichte")
+		and back.text == "Zurück" and language.text == "Deutsch" and timings.text.contains("Bildzeiten"),
+		"keyboard switches main, slot and display text to German in place")
+	timings.grab_focus()
+	_tap(_pad(JOY_BUTTON_A))
+	await frames(1)
+	var prefs := ConfigFile.new()
+	check(prefs.load(UWSettings.path()) == OK and prefs.get_value("settings", "frame_times", false)
+		and prefs.get_value("settings", "language") == "de", "controller enables the optional frame label; both choices persist")
+	var resolution := _option(mm.settings_box, "render_scale")
+	check(resolution != null and resolution.get_selected_id() == 100, "main menu offers native 3D resolution by default")
+	if resolution != null:
+		await _choose_next(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+		var cfg := ConfigFile.new()
+		check(resolution.get_selected_id() == 85 and is_equal_approx(root.scaling_3d_scale, 0.85)
+			and cfg.load(UWSettings.path()) == OK and cfg.get_value("settings", "render_scale", -1) == 85,
+			"keyboard picks 85% in the main menu and saves the percentage")
 	back.grab_focus()
 	_tap(_pad(JOY_BUTTON_B))
 	await frames(1)
@@ -162,6 +192,16 @@ func _in_world() -> void:
 	var hud := w.get_node("WorldHUD") as WorldHUD
 	var combat := w.get_node("HUD") as HUD
 	var menu := w.get_node("PauseMenu") as PauseMenu
+	check(combat.frame_label.is_visible_in_tree() and menu.main_box.get_node("Resume").text == "Fortsetzen",
+		"language and optional HUD readout reach the game and its pause menu")
+	if DisplayServer.get_name() == "headless":
+		check(combat.frame_label.text == "Bildzeiten nicht verfügbar", "headless never advertises rendered frame times")
+		# Pure sample arithmetic, independent of the engine clock or measured drive.
+		combat._sample_frame(1000)
+		combat._sample_frame(101000)
+		combat._sample_frame(501000)
+		check(combat.frame_label.text == "Bild: 250.0 ms   ·   Spitze: 400.0 ms", "two known wall intervals show their mean and peak")
+		combat._reset_sample()
 	# FOV: live on the camera the player sees through (the rig owns it, the slider used to be overwritten)
 	UWSettings.values["fov"] = 90.0
 	UWSettings.apply(self)
@@ -290,6 +330,23 @@ func _in_world() -> void:
 	await frames(1)
 	check(menu.settings_box.visible and menu.get_viewport().gui_get_focus_owner() == menu.settings_box.get_node("Back"),
 		"pad A presses the focused item (Settings opens, focus on Back)")
+	var list := menu.settings_box.get_node("Scroll/List")
+	var bind := list.get_node("Bind_jump/Pad") as Button
+	bind.grab_focus()
+	await frames(1)
+	_tap(_pad(JOY_BUTTON_A))
+	await frames(1)
+	check(bind.text == "Taste drücken (Start bricht ab)", "German rebinding prompt names the pad cancel button: %s" % bind.text)
+	_tap(_pad(JOY_BUTTON_START))
+	check(menu.open and bind.text == "A", "Start cancels capture without closing pause")
+	var language := _option(menu.settings_box, "language")
+	await _choose_next(language, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_UP))
+	check(language.text == "English" and menu.main_box.get_node("Resume").text == "Resume"
+		and menu.main_box.get_parent().get_node("PauseTitle").text == "PAUSED"
+		and menu.settings_box.get_node("Back").text == "Back" and _check_button(menu.settings_box, "frame_times").text.contains("peak"),
+		"D-pad updates pause title, buttons and display labels without rebuilding the menu")
+	_quality(w, menu.settings_box)
+	await _render_scale(w, menu.settings_box)
 	_tap(_pad(JOY_BUTTON_B))
 	await frames(1)
 	check(menu.open and menu.main_box.visible and not menu.settings_box.visible, "B in Settings goes back to the pause list")
@@ -305,6 +362,105 @@ func _in_world() -> void:
 	paused = false
 	w.queue_free()
 	await frames(3)
+
+func _option(panel: Control, key: String) -> OptionButton:
+	for option in panel.find_children("*", "OptionButton", true, false):
+		if option.get_meta("uw_key", "") == key:
+			return option as OptionButton
+	return null
+
+func _check_button(panel: Control, key: String) -> CheckButton:
+	for button in panel.find_children("*", "CheckButton", true, false):
+		if button.get_meta("uw_key", "") == key:
+			return button as CheckButton
+	return null
+
+func _native() -> bool:
+	return UWSettings.values["render_scale"] == 100 and is_equal_approx(root.scaling_3d_scale, 1.0) \
+		and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR
+
+## PopupMenu checks Input's just-pressed state for D-pad repeat. Viewport.push_input alone
+## dispatches the event without updating that state.
+func _menu_tap(event: InputEvent) -> void:
+	for pressed: bool in [true, false]:
+		var e := event.duplicate() as InputEvent
+		e.set("pressed", pressed)
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+
+func _choose_next(option: OptionButton, accept: InputEvent, down: InputEvent) -> void:
+	option.grab_focus()
+	_menu_tap(accept)
+	await process_frame
+	var popup := option.get_popup()
+	check(popup.visible, "accept opens the %s list at %s" % [option.get_meta("uw_key"), option.text])
+	if popup.visible:
+		_menu_tap(down)
+		_menu_tap(accept)
+		await process_frame
+
+func _render_scale(w: WorldRoot, panel: Control) -> void:
+	var resolution := _option(panel, "render_scale")
+	check(resolution != null and resolution.get_selected_id() == 85 and is_equal_approx(root.scaling_3d_scale, 0.85),
+		"85% carries into LA and survives Low, Medium, reload and High")
+	if resolution == null:
+		return
+	var traffic := w.get_node("Traffic") as TrafficSystem
+	var pedestrians := w.get_node("Pedestrians") as PedestrianSystem
+	var budgets := Vector2i(traffic.max_cars, pedestrians.max_peds)
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	var combat := w.get_node("HUD") as HUD
+	var output := root.get_visible_rect()
+	var minimap := HudLayout.screen_rect(hud.map)
+	var health := HudLayout.screen_rect(combat.health_label)
+	await _choose_next(resolution, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_DOWN))
+	var camera := root.get_camera_3d()
+	check(camera != null and w.is_ancestor_of(camera) and resolution.get_selected_id() == 75
+		and is_equal_approx(camera.get_viewport().scaling_3d_scale, 0.75)
+		and camera.get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR,
+		"pad picks spatial FSR at 75%% on the active LA camera while paused (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
+	await _choose_next(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+	check(is_equal_approx(root.scaling_3d_scale, 0.67) and root.msaa_3d == Viewport.MSAA_4X and root.use_taa
+		and budgets == Vector2i(traffic.max_cars, pedestrians.max_peds),
+		"67%% keeps High AA and both street-life budgets (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
+	(panel.get_node("Scroll/List/ResetDefaults") as Button).pressed.emit()
+	await process_frame
+	check(_native() and resolution.get_selected_id() == 100, "Restore defaults returns viewport and selector to native")
+	check(not combat.frame_label.visible and not _check_button(panel, "frame_times").button_pressed, "Restore defaults hides the HUD timer and resets its checkbox")
+	check(root.get_visible_rect() == output and HudLayout.screen_rect(hud.map) == minimap
+		and HudLayout.screen_rect(combat.health_label) == health, "native and reduced 3D use identical output and HUD pixel rectangles")
+
+## Use the pause menu's real selection callback and the active environment, including
+## presets that were off screen when the player changed the graphics setting.
+func _quality(w: WorldRoot, panel: Control) -> void:
+	var graphics := _option(panel, "quality")
+	check(graphics != null, "Graphics selector exists in pause settings")
+	if graphics == null:
+		return
+	var we := w.get_node("Lighting/WorldEnvironment") as WorldEnvironment
+	var tod := w.get_node("TimeOfDay") as TimeOfDay
+	tod.set_hour(18.6)
+	var golden := we.environment
+	graphics.item_selected.emit(0)
+	check(root.msaa_3d == Viewport.MSAA_DISABLED and not root.use_taa and not golden.ssr_enabled,
+		"Low immediately disables MSAA, TAA and SSR")
+	tod.set_hour(12.0)
+	check(we.environment != golden and not we.environment.ssr_enabled and not we.environment.ssao_enabled,
+		"Low survives the switch to a new midday preset")
+	graphics.item_selected.emit(1)
+	check(root.msaa_3d == Viewport.MSAA_2X and not root.use_taa and not we.environment.ssr_enabled
+		and we.environment.ssao_enabled, "Medium uses 2x MSAA and SSAO without TAA or SSR")
+	UWSettings.values["quality"] = 2
+	UWSettings.apply(self)
+	UWSettings.load_and_apply(self)
+	check(UWSettings.values["quality"] == 1 and root.msaa_3d == Viewport.MSAA_2X
+		and not root.use_taa and not we.environment.ssr_enabled, "Medium survives settings reload")
+	graphics.item_selected.emit(2)
+	check(root.msaa_3d == Viewport.MSAA_4X and root.use_taa and we.environment.ssr_enabled,
+		"High uses 4x MSAA, TAA and SSR")
+	tod.set_hour(18.6)
+	check(we.environment == golden and golden.ssr_enabled and golden.ssil_enabled,
+		"High restores reflections and indirect lighting on the cached golden-hour preset")
 
 # --- 4. rebinding ---------------------------------------------------------------------------------
 func _rebinding() -> void:

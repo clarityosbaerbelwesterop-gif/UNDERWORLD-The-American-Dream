@@ -121,6 +121,13 @@ func apply() -> void:
 	var day := hour >= 5.5 and hour <= 20.5
 	var az := lerpf(80.0, 280.0, clampf((hour - 6.0) / 13.0, 0.0, 1.0)) if day else float(pa[1])
 	darkness = clampf(1.0 - energy / 1.1, 0.0, 1.0) if not day or energy < 0.6 else 0.0
+	if _world != null:
+		var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+		if streamer != null:
+			# Use the continuous preset blend. The lamp threshold jumps at dusk.
+			var a := 1.0 if preset_a.ends_with("night") else 0.0
+			var b := 1.0 if preset_b.ends_with("night") else 0.0
+			streamer.windows.set_night(lerpf(a, b, blend))
 	if _sun != null:
 		_sun.rotation_degrees = Vector3(-elev, az, 0.0)
 		_sun.light_color = col
@@ -130,6 +137,7 @@ func apply() -> void:
 		if want != env_preset:
 			env_preset = want
 			_we.environment = _graded(want)
+			UWSettings.apply_environment(_we.environment)
 		var ea := _base_env(preset_a)
 		var eb := _base_env(preset_b)
 		var e := _we.environment
@@ -151,15 +159,13 @@ func _place_lamps() -> void:
 		return
 	var focus := _world.focus_position()
 	var cands: Array = []
-	for c in st.loaded.values():
-		var props := (c as Node).get_node_or_null("Props")
-		if props == null:
-			continue
-		for n in props.get_children():
-			if n is Node3D and String(n.scene_file_path).contains("Streetlight"):   # instanced kit piece (duplicates are named "@Node3D@N")
-				var d := (n as Node3D).global_position.distance_squared_to(focus)
-				if d < 120.0 * 120.0:
-					cands.append([d, n])
+	for group in st.streetlights.values():
+		for n: Node3D in group:
+			if not is_instance_valid(n):
+				continue
+			var d := n.global_position.distance_squared_to(focus)
+			if d < 120.0 * 120.0:
+				cands.append([d, n])
 	cands.sort_custom(func(a, b): return a[0] < b[0])
 	for i in lamps.size():
 		if i < cands.size():

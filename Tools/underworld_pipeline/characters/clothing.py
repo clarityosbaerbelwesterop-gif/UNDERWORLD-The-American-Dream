@@ -1038,7 +1038,8 @@ def bake_high_to_low(low_ob, tex_size=512, fold_strength=0.0018, fold_freq=34.0,
     sc = bpy.context.scene
     prev_engine = sc.render.engine
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    from underworld_pipeline.cycles_device import configure
+    configure(sc)
     sc.cycles.samples = ao_samples
     sc.cycles.use_denoising = False
 

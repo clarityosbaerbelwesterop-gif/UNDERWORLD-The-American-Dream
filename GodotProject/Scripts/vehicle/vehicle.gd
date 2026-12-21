@@ -88,6 +88,9 @@ var _door_target: Dictionary = {}   # name -> 0..1
 var _door_closed: Dictionary = {}   # name -> closed Transform3D
 var _door_sign: Dictionary = {}     # name -> +1/-1 (outward swing)
 var _prev_velocity := Vector3.ZERO
+var _parked_idle := false
+var _doors_moving := false
+var _stuck_parked := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "wake"
 var _cam_pos := Vector3.ZERO
 var _engine_audio: AudioStreamPlayer3D
 
@@ -258,6 +261,8 @@ func get_socket(socket_name: StringName) -> Node3D:
 func set_controls(p_throttle: float, p_brake: float, p_steer: float, p_handbrake := 0.0) -> void:
 	control_override = true
 	_ext = Vector4(clampf(p_throttle, 0, 1), clampf(p_brake, 0, 1), clampf(p_steer, -1, 1), clampf(p_handbrake, 0, 1))
+	if _parked_idle and sleeping and (_ext.x > 0.0 or _ext.y > 0.0):
+		sleeping = false
 
 func is_wrecked() -> bool:
 	return health <= data.max_health * data.wreck_health_fraction
@@ -276,6 +281,15 @@ func _read_controls() -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	# Finish one full update on entering sleep. The physics body stays live:
+	# a contact, driver or external control resumes the usual path immediately.
+	var parked := sleeping and state == State.IDLE and driver == null and passenger == null \
+		and not control_override and steer_angle_deg == 0.0
+	if _parked_idle and (parked or _stuck_parked):
+		if _doors_moving:
+			_update_doors(delta)
+		return
+	_parked_idle = parked
 	forward_speed = linear_velocity.dot(global_basis.z)
 	_read_controls()
 	_update_state()
@@ -373,12 +387,13 @@ func _driver_visual() -> CharacterVisual:
 	return driver.get("visual") as CharacterVisual
 
 
-## Plays the driver's enter/exit clip for the correct side (no-op for drivers without a character model).
-func _play_driver_clip(enter: bool) -> void:
+## Plays the driver's enter/exit clip (no-op for drivers without a character model). With
+## right_side (door was SOCKET_Exit_Right) the visual picks the _R clip when the model ships
+## it (L12 export: A_Jason_Car_Enter_R/_Exit_R) and falls back to the _L clip otherwise.
+func _play_driver_clip(slot: String, right_side := false) -> void:
 	var vis := _driver_visual()
 	if vis != null:
-		var side := "left" if _exit_socket == &"SOCKET_Exit_Left" else "right"
-		vis.play_car_clip(enter, side)
+		vis.play_one_shot(vis.car_clip_name(slot, right_side))
 
 
 ## Damage entry point for gunfire (T-AI-03). Applies TD-015: the car always takes the hit, the
@@ -434,11 +449,13 @@ func _update_audio() -> void:
 func open_door(door: StringName) -> void:
 	if doors.has(door) and _door_target[door] != 1.0:
 		_door_target[door] = 1.0
+		_doors_moving = true
 		door_changed.emit(door, true)
 
 func close_door(door: StringName) -> void:
 	if doors.has(door) and _door_target[door] != 0.0:
 		_door_target[door] = 0.0
+		_doors_moving = true
 		door_changed.emit(door, false)
 
 ## 0 = closed .. 1 = fully open.
@@ -446,6 +463,7 @@ func get_door_open(door: StringName) -> float:
 	return float(_door_open.get(door, 0.0))
 
 func _update_doors(delta: float) -> void:
+	_doors_moving = false
 	var rate := 1.0 / maxf(data.door_swing_time, 0.01)
 	for dn in doors:
 		var cur: float = _door_open[dn]
@@ -453,6 +471,8 @@ func _update_doors(delta: float) -> void:
 		if cur == tgt:
 			continue
 		cur = move_toward(cur, tgt, rate * delta)
+		if cur != tgt:
+			_doors_moving = true
 		_door_open[dn] = cur
 		var closed: Transform3D = _door_closed[dn]
 		var yaw: float = _door_sign[dn] * deg_to_rad(data.door_open_deg) * cur
@@ -512,6 +532,11 @@ func get_steering_column_axis() -> Vector3:
 		return global_basis.z
 	return (seat.global_position - s.global_position).normalized()
 
+## The rim tilts towards the driver's shoulders. The line to the seat socket
+## points at the hips instead. See wheel_frame() in vehicles/interior.py.
+func get_steering_rim_axis() -> Vector3:
+	return (global_basis * Vector3(0.0, 0.55, -0.83)).normalized()
+
 ## Called by PlayerController (enter_vehicle pressed near the car).
 func enter(p: Node3D) -> bool:
 	if get_enter_distance(p) == INF:
@@ -521,7 +546,7 @@ func enter(p: Node3D) -> bool:
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
-	_play_driver_clip(true)
+	_play_driver_clip("car_enter", side == &"SOCKET_Exit_Right")
 	_exit_socket = side
 	open_door(EXIT_DOORS[side])
 	_set_state(State.ENTERING)
@@ -575,6 +600,19 @@ func request_exit() -> bool:
 	_set_state(State.EXITING)
 	return true
 
+## Wheel compression can put a door socket below the road. Only lift the feet
+## onto a walkable step; the full exit cylinder must still fit there.
+func _exit_position(socket: Node3D) -> Vector3:
+	var pos := socket.global_position
+	var player := driver as PlayerController
+	if player == null or player.step_height <= 0.0:
+		return pos
+	var ray := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * player.step_height, pos, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and (hit.normal as Vector3).angle_to(Vector3.UP) <= player.floor_max_angle:
+		return hit.position
+	return pos
+
 ## True if a standing player cylinder fits at the exit socket (own car included).
 func is_exit_free(socket_name: StringName) -> bool:
 	var s := get_socket(socket_name)
@@ -585,7 +623,7 @@ func is_exit_free(socket_name: StringName) -> bool:
 	probe.height = data.exit_check_height - 0.1
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = probe
-	q.transform = Transform3D(Basis.IDENTITY, s.global_position + Vector3.UP * (0.05 + probe.height * 0.5))
+	q.transform = Transform3D(Basis.IDENTITY, _exit_position(s) + Vector3.UP * (0.05 + probe.height * 0.5))
 	q.collision_mask = 1 | 4 | 8  # World | Characters | Vehicles
 	if driver is CollisionObject3D:
 		q.exclude = [(driver as CollisionObject3D).get_rid()]
@@ -623,7 +661,7 @@ func _set_state(s: State) -> void:
 		_seat_driver_visual(true)
 	elif s == State.EXITING:
 		_seat_driver_visual(false)
-		_play_driver_clip(false)
+		_play_driver_clip("car_exit", _exit_socket == &"SOCKET_Exit_Right")
 
 
 ## Shows the driver on SOCKET_Seat_Driver with the sit clip (on) or hides him again (off).
@@ -661,14 +699,14 @@ func eject_driver() -> void:
 
 func _finish_exit() -> void:
 	var p := driver
-	var s := get_socket(_exit_socket)
+	var pos := _exit_position(get_socket(_exit_socket))
 	close_door(EXIT_DOORS[_exit_socket])
 	_seat_driver_visual(false)  # eject_driver() comes straight from DRIVING
 	driver = null
 	_set_state(State.IDLE)
 	chase_camera.current = false
 	var yaw := global_rotation.y
-	var at := Transform3D(Basis(Vector3.UP, yaw), s.global_position)
+	var at := Transform3D(Basis(Vector3.UP, yaw), pos)
 	if p.has_method("leave_vehicle"):
 		p.leave_vehicle(self, at)
 	else:

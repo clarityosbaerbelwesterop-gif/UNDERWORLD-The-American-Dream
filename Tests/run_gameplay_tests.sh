@@ -18,6 +18,22 @@ fail() { echo "GAMEPLAY TESTS FAILED: $*"; exit 1; }
 [ -x "$GODOT" ] || fail "Godot not found at $GODOT (see /workspace/tools/README.md)"
 echo "Godot: $("$GODOT" --headless --version 2>/dev/null | tail -1)"
 
+# Bare invocation remains the merge gate's complete top-level suite.
+# Positional selectors are explicit names, never arbitrary shell or file paths.
+shopt -s nullglob
+if [ "$#" -eq 0 ]; then
+  tests=("$REPO"/GodotProject/Tests/test_*.gd)
+else
+  tests=()
+  for name in "$@"; do
+    [[ "$name" =~ ^test_[a-zA-Z0-9_]+$ ]] || fail "invalid test name: $name"
+    test_path="$REPO/GodotProject/Tests/$name.gd"
+    [ -f "$test_path" ] || fail "unknown test: $name"
+    tests+=("$test_path")
+  done
+fi
+[ ${#tests[@]} -gt 0 ] || fail "no GodotProject/Tests/test_*.gd found"
+
 echo "== Godot headless import"
 "$GODOT" --headless --path "$REPO/GodotProject" --import 2>&1 | strip > "$LOGS/gameplay_0_import.log"
 rc=${PIPESTATUS[0]}
@@ -26,9 +42,6 @@ errs="$(godot_log_errors "$LOGS/gameplay_0_import.log")"
 [ -z "$errs" ] || fail "Godot import logged errors:
 $errs"
 
-shopt -s nullglob
-tests=("$REPO"/GodotProject/Tests/test_*.gd)
-[ ${#tests[@]} -gt 0 ] || fail "no GodotProject/Tests/test_*.gd found"
 for t in "${tests[@]}"; do
   name="$(basename "$t" .gd)"
   log="$LOGS/gameplay_${name}.log"

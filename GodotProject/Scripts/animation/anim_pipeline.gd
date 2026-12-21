@@ -67,7 +67,7 @@ func validate_library() -> Array:
 	var report := []
 	var ok := true
 
-	var ps := load(SHARED_LIBRARY)
+	var ps := load(SHARED_LIBRARY) as PackedScene
 	if ps == null:
 		report.append("FAIL: shared library not loadable: %s" % SHARED_LIBRARY)
 		last_report = {"ok": false, "clips": {}, "missing": REQUIRED_CLIPS.duplicate(), "report": report}
@@ -83,6 +83,8 @@ func validate_library() -> Array:
 
 	var ap := found_ap[0] as AnimationPlayer
 	var available := ap.get_animation_list()
+	if OS.is_debug_build() and OS.get_environment("UW_ANIM_SABOTAGE") == "library":
+		available.erase("A_Humanoid_Car_Exit_R")
 	var missing: PackedStringArray = []
 	var clips: Dictionary = {}
 
@@ -141,6 +143,7 @@ func run(vis: CharacterVisual = null) -> Array:
 	var all_ok := true
 
 	var lib_result := validate_library()
+	var visual_report := {}
 	report.append("== Animation library: %s" % SHARED_LIBRARY)
 	for line in lib_result[1]["report"] as Array:
 		report.append("  " + line)
@@ -150,6 +153,7 @@ func run(vis: CharacterVisual = null) -> Array:
 	if vis != null:
 		report.append("== CharacterVisual: %s" % vis.get_path())
 		var vis_result := validate_character_visual(vis)
+		visual_report = vis_result[1]
 		for line in vis_result[1]["report"] as Array:
 			report.append("  " + line)
 		if not vis_result[0]:
@@ -157,7 +161,8 @@ func run(vis: CharacterVisual = null) -> Array:
 
 	last_report = {
 		"ok": all_ok,
-		"library": last_report,
+		"library": lib_result[1],
+		"visual": visual_report,
 		"report": report,
 	}
 	return [all_ok, last_report]

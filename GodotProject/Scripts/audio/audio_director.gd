@@ -30,6 +30,7 @@ const POOL_2D := 16
 const HISTORY := 128
 const COMBAT_STATES := ["engage", "take_cover", "in_cover"]
 const DEFAULT_LAYER_RPM := {"Idle": 800.0, "Low": 2500.0, "High": 5200.0}
+const PARKED_SPEED := 0.05 # m/s; sleeping suspensions can retain a few mm/s
 
 static var instance: AudioDirector
 
@@ -45,6 +46,8 @@ var music_state := ""
 var ambience_key := ""
 
 var _sabotage := false
+var _mix_detached := false
+var _stuck_silent := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "silent"
 var _streams: Dictionary = {}
 var _warned: Dictionary = {}
 var _last_variant: Dictionary = {}
@@ -65,6 +68,7 @@ var _amb_os_left := 0.0
 var _chars: Array[Dictionary] = []
 var _vehicles: Array[Dictionary] = []
 var _reload_gen: Dictionary = {}
+var _closing := false
 
 # --- lifecycle -----------------------------------------------------------------
 
@@ -81,11 +85,51 @@ func _exit_tree() -> void:
 		if c is AudioStreamPlayer or c is AudioStreamPlayer3D:
 			c.call(&"stop")
 
+## The mixer holds playback references past stop(). It must consume the stop
+## command before the scene tree is torn down, including from a paused menu.
+static func quit_game(tree: SceneTree, code := 0) -> void:
+	if instance != null:
+		if instance._closing:
+			return
+		await instance.stop_for_exit()
+	tree.quit(code)
+
+func stop_for_exit() -> void:
+	_closing = true
+	var was_playing := output
+	output = false
+	enabled = false
+	set_process(false)
+	set_physics_process(false)
+	if OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "shutdown":
+		return
+	var tree := get_tree()
+	# Includes positional loops attached to vehicles and effects outside the pools.
+	for type in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in tree.root.find_children("*", type, true, false):
+			player.stop()
+			player.stream = null
+	_streams.clear()
+	if not was_playing:
+		return
+	var start := Time.get_ticks_usec()
+	while Time.get_ticks_usec() - start < 350000:
+		await tree.process_frame
+		var elapsed := (Time.get_ticks_usec() - start) * 0.000001
+		if AudioServer.get_time_since_last_mix() < elapsed:
+			# Give the main thread one update to release the retired playback.
+			await tree.process_frame
+			break
+
 func _ready() -> void:
 	if instance != self:
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	output = DisplayServer.get_name() != "headless" and OS.get_environment("UW_AUDIO_OUTPUT") != "0"
+	if output:
+		get_tree().auto_accept_quit = false
+		get_tree().root.close_requested.connect(quit_game.bind(get_tree()))
+	_mix_detached = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "detached"
 	_sabotage = OS.is_debug_build() and OS.get_environment("UW_AUDIO_SABOTAGE") == "1"
 	if Weapon.replay_seed() != 0:
 		_rng.seed = Weapon.replay_seed() + 77
@@ -584,7 +628,7 @@ func engine_set_for(v: Vehicle) -> String:
 
 func _hook_vehicle(v: Vehicle) -> void:
 	var kind := engine_set_for(v)
-	var rec := {"node": v, "kind": kind, "on": 0.0, "layers": {}, "rpm": {}}
+	var rec := {"node": v, "kind": kind, "on": 0.0, "quiet": false, "layers": {}, "rpm": {}}
 	var rpms: Dictionary = ((bindings.get("vehicles", {}) as Dictionary).get("layer_rpm", {}) as Dictionary).get(kind, {})
 	for layer in ["Idle", "Low", "High"]:
 		var p := attach("SFX_VEH_%s_Engine_%s" % [kind, layer], v, -80.0, false)
@@ -645,6 +689,16 @@ func _update_vehicles(delta: float) -> void:
 			_vehicles.remove_at(i)
 			continue
 		var veh := v as Vehicle
+		# A scene change detaches vehicles before freeing them. Skip spatial
+		# mixing until they rejoin the tree or are removed on the next pass.
+		if not _mix_detached and not veh.is_inside_tree():
+			continue
+		# Skip the RPM crossfade and five emitter updates only after the final
+		# silent mix. Keep rolling cars, engine fade-out and sirens independent.
+		var parked := veh.sleeping and veh.driver == null and not veh.control_override \
+			and veh.linear_velocity.length_squared() < PARKED_SPEED * PARKED_SPEED
+		if rec["quiet"] and (parked or _stuck_silent):
+			continue
 		var target := 1.0 if engine_running(veh) else 0.0
 		rec["on"] = move_toward(float(rec["on"]), target, delta * 1.5)
 		var on := float(rec["on"])
@@ -659,7 +713,7 @@ func _update_vehicles(delta: float) -> void:
 				_play(p)
 			elif gain <= 0.001 and p.playing:
 				p.stop()
-		var speed := veh.linear_velocity.length()
+		var speed := 0.0 if parked else veh.linear_velocity.length()
 		var lateral := absf(veh.linear_velocity.dot(veh.global_basis.x))
 		var skid := 0.0
 		if speed > 3.0:
@@ -668,6 +722,7 @@ func _update_vehicles(delta: float) -> void:
 				skid = maxf(skid, clampf(speed / 12.0, 0.0, 1.0))
 		_drive_loop(rec.get("skid"), skid, 0.9 + 0.2 * clampf(speed / 30.0, 0.0, 1.0))
 		_drive_loop(rec.get("roll"), clampf(speed / 25.0, 0.0, 1.0), 0.7 + 0.6 * clampf(speed / 35.0, 0.0, 1.0))
+		rec["quiet"] = parked and on == 0.0
 
 func _drive_loop(p, gain: float, pitch: float) -> void:
 	if p == null or not is_instance_valid(p):

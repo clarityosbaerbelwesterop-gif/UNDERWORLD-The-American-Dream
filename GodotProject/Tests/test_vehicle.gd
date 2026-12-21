@@ -5,6 +5,9 @@
 # Negative controls run in the suite (sabotaged copies must be detected); set
 # UW_VEHICLE_SABOTAGE=1 (drive: engine x0.3, no steering, no brakes) or =2 (+ exit socket
 # moved into the car) to sabotage the real car -> the suite must FAIL (exit 1).
+# UW_PARK_SABOTAGE=wake keeps a sleeping car on the idle path after new input.
+# UW_HAND_IK_SABOTAGE=cross swaps the two real steering grip targets.
+# UW_DRIVER_SABOTAGE=drawn leaves the weapon visible while driving.
 extends SceneTree
 
 const RANGE := "res://Scenes/Test/PT_VehicleTestRange.tscn"
@@ -88,6 +91,7 @@ func _run_all() -> void:
 	await test_asset_contract()
 	await test_cr1_cr2_sockets()
 	await test_parked_on_floor()
+	await test_parked_wake()
 	await test_door_hinges()
 	await test_enter_too_far()
 	await test_enter()
@@ -96,10 +100,12 @@ func _run_all() -> void:
 	await test_steer()
 	await test_exit_too_fast_and_exit()
 	await test_exit_blocked_sides()
+	await test_car_clip_sides()
 	await test_crash_damage()
 	test_steering_math()
 	check(min_car_y > -0.05, "car never fell through the floor (min body y %.3f m)" % min_car_y)
 	await test_negative_controls()
+	await test_low_exit_sockets()
 	_done = true
 	release_all()
 	if failures.is_empty():
@@ -236,6 +242,28 @@ func test_parked_on_floor() -> void:
 	check(worst < 0.01, "drawn wheels sit at the asset wheel positions when parked (worst %.4f m)" % worst)
 	check(car.linear_velocity.length() < 0.05, "parked car does not creep (%.3f m/s)" % car.linear_velocity.length())
 
+func test_parked_wake() -> void:
+	var parked := (load(SEDAN) as PackedScene).instantiate() as Vehicle
+	parked.position = car.position + Vector3.RIGHT * 5.0
+	range_scene.add_child(parked)
+	for i in 240:
+		await physics_frame
+		if parked._parked_idle:
+			break
+	check(parked._parked_idle and parked.sleeping and not parked.freeze, "settled sedan idles with a live physics body")
+	parked.open_door(&"Door_FL")
+	await seconds(parked.data.door_swing_time + 0.1)
+	check(parked.get_door_open(&"Door_FL") == 1.0, "opening a parked door finishes while idle")
+	parked.close_door(&"Door_FL")
+	await seconds(parked.data.door_swing_time + 0.1)
+	check(parked.get_door_open(&"Door_FL") == 0.0 and not parked._doors_moving, "parked door closes and stops updating")
+	parked.set_controls(1.0, 0.0, 0.25)
+	await frames(3)
+	check(not parked._parked_idle and parked.throttle == 1.0 and parked.steer_angle_deg > 0.0,
+		"external control resumes drive and steering immediately after sleep")
+	parked.queue_free()
+	await frames(2)
+
 # --- 3. doors --------------------------------------------------------------------
 
 func _door_rear_edge(dn: StringName) -> Vector3:
@@ -274,6 +302,10 @@ func test_enter_too_far() -> void:
 	await frames(2)
 
 func test_enter() -> void:
+	var joints := _attach_arm_probes(player.visual.find_skeleton())
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	check(held.model.is_visible_in_tree(), "drawn weapon visible before entry")
+	var rounds := held.ammo
 	var opened := []
 	car.door_changed.connect(func(d, o): opened.append([d, o]))
 	var d := car.get_socket(&"SOCKET_Exit_Left").global_position.distance_to(player.global_position)
@@ -293,6 +325,7 @@ func test_enter() -> void:
 	await frames(3)
 	var v := player.visual
 	check(v.visible and v.is_seated() and v.seated_slot == "sit_driver", "driver drawn seated (sit_driver) while DRIVING")
+	check(not held.model.is_visible_in_tree() and held.ammo == rounds, "weapon stowed while driver visible, rounds preserved")
 	var hips := v.bone_global_position("Hips")
 	var head := v.bone_global_position("Head")
 	var roof := -INF
@@ -302,13 +335,32 @@ func test_enter() -> void:
 			roof = maxf(roof, (mi.global_transform * mi.get_aabb()).end.y)
 	check(hips.distance_to(seat.global_position) < 0.15, "driver pelvis on the seat (%.2f m off)" % hips.distance_to(seat.global_position))
 	check(head.y + 0.22 < roof, "driver head top under the roof (%.2f + 0.22 < %.2f)" % [head.y, roof])
-	var lh := v.bone_global_position("LeftHand")
-	var rh := v.bone_global_position("RightHand")
-	var fwd := car.global_basis.z
-	check((lh - seat.global_position).dot(fwd) > 0.2 and (rh - seat.global_position).dot(fwd) > 0.2, "both hands forward on the wheel")
+	# The hand origin is the wrist. The generated wheel meets the palm 8 cm
+	# along hand +Y, at radius 19 cm (vehicles/interior.py). Inspect the skin
+	# attachments: Godot restores the original clip after the modifiers run.
+	var lh: Vector3 = joints.LeftHand.global_transform * Vector3(0, 0.08, 0)
+	var rh: Vector3 = joints.RightHand.global_transform * Vector3(0, 0.08, 0)
+	var wheel := car.get_socket(&"SOCKET_SteeringWheel").global_position
+	var left_target := wheel + car.global_basis.x * 0.19
+	var right_target := wheel - car.global_basis.x * 0.19
+	check(lh.distance_to(left_target) < 0.02 and rh.distance_to(right_target) < 0.02, "both hands on the wheel rim (L %.5f m, R %.5f m off target)" % [lh.distance_to(left_target), rh.distance_to(right_target)])
+	check((lh - rh).dot(car.global_basis.x) > 0.35, "driver's left palm is on the left (+X)")
+	check(minf((lh - seat.global_position).dot(car.global_basis.z), (rh - seat.global_position).dot(car.global_basis.z)) > 0.2, "both palms forward of the seat")
 	# capture of the first sit clip: the left elbow stuck out through the driver door
-	var side := absf((v.bone_global_position("LeftLowerArm") - seat.global_position).dot(car.global_basis.x))
+	var side := absf((joints.LeftLowerArm.global_position - seat.global_position).dot(car.global_basis.x))
 	check(side < 0.30, "left elbow inside the door card (%.2f m from the seat centre, < 0.30)" % side)
+	for joint in joints.values():
+		joint.queue_free()
+
+func _attach_arm_probes(sk: Skeleton3D) -> Dictionary:
+	var joints := {}
+	for side in ["Left", "Right"]:
+		for part in ["UpperArm", "LowerArm", "Hand"]:
+			var probe := BoneAttachment3D.new()
+			sk.add_child(probe)
+			probe.bone_name = side + part
+			joints[probe.bone_name] = probe
+	return joints
 
 # --- 5. drive --------------------------------------------------------------------
 
@@ -325,6 +377,16 @@ func test_accelerate() -> void:
 	check(absf(car.global_position.x) < 0.3, "straight line holds (x drift %.2f m)" % car.global_position.x)
 	var rpm := (car.wheels[&"Wheel_RL"] as VehicleWheel3D).get_rpm()
 	check(rpm > 100.0 and not spin0.is_equal_approx(spin1), "asset wheel meshes spin (rear rpm %.0f)" % rpm)
+	# UW_CAPTURE_SABOTAGE=stationary stops the review camera following the car.
+	var review := Camera3D.new()
+	root.add_child(review)
+	var velocity_before := car.linear_velocity
+	var tracked := preload("res://Tests/tools/capture_gpu_acceptance.gd").track_car(review, car)
+	var target := car.global_position + Vector3.UP * 0.7
+	check(tracked and review.global_position.distance_to(target) < 6.0 and -review.global_basis.z.dot((target - review.global_position).normalized()) > 0.999,
+		"traffic capture follows the moving car and centres its cabin")
+	check(not car.freeze and car.linear_velocity == velocity_before, "traffic capture leaves wheel physics and velocity untouched")
+	review.free()
 	var behind := (car.global_position - car.chase_camera.global_position).dot(car.global_basis.z)
 	check(behind > 3.0 and car.chase_camera.global_position.y > car.global_position.y + 1.0, "chase camera follows behind and above (%.1f m behind)" % behind)
 	check(car.engine_pitch > car.data.pitch_idle, "engine pitch rises with speed (%.2f)" % car.engine_pitch)
@@ -343,6 +405,13 @@ func test_brake() -> void:
 	check(absf(car.forward_speed) < 0.5, "car stays stopped with no input (%.2f m/s)" % car.forward_speed)
 
 func test_steer() -> void:
+	# Sample AFTER the modifier and before the next physics tick, so the
+	# moving wheel and both arms belong to the same rendered frame.
+	var sk := player.visual.find_skeleton()
+	var joints := _attach_arm_probes(sk)
+	var stats := {"count": 0, "left": 0, "right": 0, "gap": 0.0, "stretch": 0.0}
+	var sample := _sample_driver.bind(sk, joints, stats)
+	sk.skeleton_updated.connect(sample)
 	var yaw0 := car.global_rotation.y
 	Input.action_press("vehicle_accelerate")
 	Input.action_press("move_left")
@@ -360,11 +429,41 @@ func test_steer() -> void:
 	await seconds(2.0)
 	var dyaw2 := rad_to_deg(wrapf(car.global_rotation.y - yaw1, -PI, PI))
 	check(dyaw2 < -20.0, "steer right -> yaw %.1f deg in 2 s" % dyaw2)
+	sk.skeleton_updated.disconnect(sample)
+	check(stats.count >= 220 and stats.left > 60 and stats.right > 60, "live steering sampled through both turns (%d poses)" % stats.count)
+	check(stats.gap < 0.02, "both palms follow the tilted rim in motion (max %.6f m)" % stats.gap)
+	check(stats.stretch < 0.001, "upper and lower arm lengths preserved while steering (max %.6f m)" % stats.stretch)
+	for joint in joints.values():
+		joint.queue_free()
 	Input.action_release("move_right")
 	Input.action_release("vehicle_accelerate")
 	var t := await hold_until("vehicle_brake", func(): return car.forward_speed < 0.3, 6.0)
 	check(t > 0.0, "stopped again after the steering run")
 	await seconds(0.3)
+
+func _sample_driver(sk: Skeleton3D, joints: Dictionary, stats: Dictionary) -> void:
+	stats.count += 1
+	if car.steer_angle_deg > 20.0:
+		stats.left += 1
+	elif car.steer_angle_deg < -20.0:
+		stats.right += 1
+	# Independent of HandIK's targets: project onto the two axes of the
+	# torus built by vehicles/interior.py, in the car's own frame.
+	var a := deg_to_rad(car.steer_angle_deg)
+	var up := Vector3(0.0, 0.83, 0.55).normalized()
+	var radius := (Vector3.RIGHT * cos(a) - up * sin(a)) * 0.19
+	var centre := car.get_socket(&"SOCKET_SteeringWheel").global_position
+	for side in ["Left", "Right"]:
+		var wrist: Transform3D = joints[side + "Hand"].global_transform
+		var grip := wrist * Vector3(0, 0.08, 0)
+		var target := centre + car.global_basis * (radius if side == "Left" else -radius)
+		stats.gap = maxf(stats.gap, grip.distance_to(target))
+		var previous: Vector3 = joints[side + "UpperArm"].global_position
+		for part in ["LowerArm", "Hand"]:
+			var current: Vector3 = joints[side + part].global_position
+			var length := sk.get_bone_rest(sk.find_bone(side + part)).origin.length()
+			stats.stretch = maxf(stats.stretch, absf(previous.distance_to(current) - length))
+			previous = current
 
 # --- 6. exit ---------------------------------------------------------------------
 
@@ -386,6 +485,8 @@ func test_exit_too_fast_and_exit() -> void:
 	await frames(3)
 	check(player.input_enabled and player.visual.visible and player.collision_layer == 2 and player.collision_mask == 13 and player.is_physics_processing(), "player visible, collision + input back on")
 	check(not player.visual.is_seated() and not player.visual.top_level, "player stands again (sit clip released, visual back under the body)")
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	check(held.model.is_visible_in_tree(), "drawn weapon visible again after exit")
 	check(player.camera_rig.camera.current and not car.chase_camera.current, "player camera active again")
 	var face := player.get_facing_direction().dot(car.global_basis.z)
 	check(face > 0.95, "player faces the car's heading after exit")
@@ -412,6 +513,8 @@ func _block(pos: Vector3) -> StaticBody3D:
 
 func test_exit_blocked_sides() -> void:
 	# Re-enter (player is next to the left door), block the left exit -> leave on the right.
+	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
+	held.hide()
 	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.6
 	await frames(2)
 	await tap("enter_vehicle")
@@ -424,6 +527,8 @@ func test_exit_blocked_sides() -> void:
 	await seconds(car.exit_duration() + 0.1)
 	var r := car.get_socket(&"SOCKET_Exit_Right").global_position
 	check(player.vehicle == null and player.global_position.distance_to(r) < 0.05, "left blocked -> player exits at SOCKET_Exit_Right")
+	check(not held.visible, "a weapon already hidden before entry stays hidden on exit")
+	held.show()
 	# Both blocked -> stays in.
 	await frames(3)
 	player.global_position = r + (-car.global_basis.x) * 0.6
@@ -440,6 +545,60 @@ func test_exit_blocked_sides() -> void:
 	check(blocked[0] and player.vehicle == car and car.state == Vehicle.State.DRIVING, "both exits blocked -> exit_blocked, player stays in")
 	wall_l.queue_free()
 	wall_r.queue_free()
+	await frames(2)
+
+# --- 6b. side-aware car enter/exit clips (T-ART-01b, L13) --------------------------
+# Vehicle passes right_side to the visual; the visual picks the _R clip only when the
+# model ships it (L12 export), otherwise it falls back to the base (_L) slot so the
+# model contract (CLIP_NAMES) is never broken by a missing clip.
+
+func test_car_clip_sides() -> void:
+	# Player is DRIVING, entered from the right -> _exit_socket == SOCKET_Exit_Right.
+	var v := player.visual
+	var played := []
+	v.one_shot_played.connect(func(c: String): played.append(c))
+	var has_r := v.animation_player.has_animation(&"A_Jason_Car_Enter_R")
+	# Force a right-side exit: request_exit() otherwise picks the first free side (left).
+	var wall_l := _block(car.get_socket(&"SOCKET_Exit_Left").global_position)
+	await frames(2)
+	await tap("enter_vehicle")
+	await seconds(car.exit_duration() + 0.1)
+	check(player.vehicle == null, "right-side exit finished, car empty")
+	var exit_r := car.get_socket(&"SOCKET_Exit_Right").global_position
+	check(player.global_position.distance_to(exit_r) < 0.05, "right-side exit places player at SOCKET_Exit_Right")
+	var exp_exit := "A_Jason_Car_Exit_R" if v.animation_player.has_animation(&"A_Jason_Car_Exit_R") else "A_Jason_Car_Exit_L"
+	check(played.size() >= 1 and played.back() == exp_exit, "right-side exit plays %s (got %s)" % [exp_exit, played.back() if played.size() else "<none>"])
+	wall_l.queue_free()
+	await frames(2)
+	# Re-enter from the right side.
+	player.global_position = car.get_socket(&"SOCKET_Exit_Right").global_position + car.global_basis.x * 0.6
+	await frames(2)
+	await tap("enter_vehicle")
+	var exp_enter := "A_Jason_Car_Enter_R" if has_r else "A_Jason_Car_Enter_L"
+	check(played.size() >= 2 and played.back() == exp_enter, "right-side enter plays %s (got %s)" % [exp_enter, played.back() if played.size() else "<none>"])
+	await seconds(car.enter_duration() + 0.3)
+	check(car.state == Vehicle.State.DRIVING and car.driver == player, "re-entered from the right -> DRIVING")
+	# Unit level on a synthetic visual (the shared glb library is never mutated here):
+	var cv := CharacterVisual.new()
+	root.add_child(cv)
+	var ap := AnimationPlayer.new()
+	cv.add_child(ap)
+	var lib := AnimationLibrary.new()
+	var a := Animation.new()
+	a.length = 1.5
+	lib.add_animation(&"A_Jason_Car_Enter_L", a)
+	lib.add_animation(&"A_Jason_Car_Exit_L", a)
+	ap.add_animation_library(&"", lib)
+	cv.animation_player = ap
+	check(cv.car_clip_name("car_enter", true) == "car_enter", "no _R clip in model -> right side falls back to base slot")
+	check(cv.car_clip_name("car_exit", true) == "car_exit", "no _R clip in model -> exit falls back to base slot")
+	check(cv.car_clip_name("car_enter", false) == "car_enter" and cv.car_clip_name("car_exit", false) == "car_exit", "left side always uses the base slot")
+	lib.add_animation(&"A_Jason_Car_Enter_R", a)
+	lib.add_animation(&"A_Jason_Car_Exit_R", a)
+	check(cv.car_clip_name("car_enter", true) == "A_Jason_Car_Enter_R", "_R clip shipped -> right-side enter picks A_Jason_Car_Enter_R")
+	check(cv.car_clip_name("car_exit", true) == "A_Jason_Car_Exit_R", "_R clip shipped -> right-side exit picks A_Jason_Car_Exit_R")
+	check(cv.car_clip_name("car_enter", false) == "car_enter", "left side unaffected by the _R clip")
+	cv.queue_free()
 	await frames(2)
 
 # --- 7. crash --------------------------------------------------------------------
@@ -497,4 +656,37 @@ func test_negative_controls() -> void:
 	await seconds(3.0)
 	check(weak.forward_speed < 8.0, "NEGATIVE: 15 %% engine fails the 3 s > 8 m/s criterion (%.1f m/s)" % weak.forward_speed)
 	weak.queue_free()
+	await frames(2)
+
+# Model suspension compression on level terrain with one side blocked.
+func test_low_exit_sockets() -> void:
+	range_scene.queue_free()
+	await frames(1)
+	range_scene = (load(RANGE) as PackedScene).instantiate()
+	root.add_child(range_scene)
+	car = range_scene.get_node("VH_Sedan_01") as Vehicle
+	player = range_scene.get_node("Player") as PlayerController
+	await frames(4)
+	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.6
+	await frames(3)
+	check(car.enter(player), "start driving")
+	await frames(ceili(car.enter_duration() * HZ) + 2)
+	car.freeze = true
+	await frames(2)
+	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
+		car.get_socket(sn).global_position.y = -0.40
+	check(not car.request_exit(), "40 cm above the socket exceeds step height")
+	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
+		car.get_socket(sn).global_position.y = -0.33
+	var wall := _block(car.get_socket(&"SOCKET_Exit_Left").global_position)
+	await frames(2)
+	check(not car.is_exit_free(&"SOCKET_Exit_Left"), "left exit wall still blocks the driver")
+	check(car.is_exit_free(&"SOCKET_Exit_Right"), "right exit free on 33 cm step")
+	var expected := car.get_socket(&"SOCKET_Exit_Right").global_position
+	expected.y = 0.0
+	check(car.request_exit(), "can leave car")
+	await frames(ceili(car.exit_duration() * HZ) + 1)
+	check(player.vehicle == null and player.global_position.distance_to(expected) < 0.05, "driver standing on right at ground level, got %s" % player.global_position)
+	wall.queue_free()
+	range_scene.queue_free()
 	await frames(2)

@@ -139,12 +139,21 @@ def build_from_profile(name, repo_root):
     root = bpy.data.objects.new(name, None)
     sc.collection.objects.link(root)
     paint = tuple(P["paint"])
-    m_paint = BV._mat(f"M_{name}_Paint", paint, roughness=0.24, metallic=0.5, coat=1.0, coat_rough=0.05)
+    workshop = name in ('VH_Pickup_01', 'VH_Muscle_01')
+    if workshop:
+        from ..materials.brooklyn import material
+        finish = 'work_paint' if name == 'VH_Pickup_01' else 'lacquer'
+        m_paint = material(f'M_{name}_Paint', finish, 512, paint[:3], .48, automotive=True)
+    else:
+        m_paint = BV._mat(f"M_{name}_Paint", paint, roughness=0.24, metallic=0.5, coat=1.0, coat_rough=0.05)
     m_glass = INT.glass_material(f"M_{name}_Glass")                     # T-VEH-02: see-through, tinted
     m_paint.use_backface_culling = False                                 # the open cabin shows the shell's inside
     m_chrome = BV._mat(f"M_{name}_Chrome", (0.82, 0.84, 0.86, 1.0), roughness=0.12, metallic=0.96)
     m_trim = BV._mat(f"M_{name}_Trim", (0.06, 0.06, 0.07, 1.0), roughness=0.62, metallic=0.05)
-    m_tire = BV._mat(f"M_{name}_Tire", (0.045, 0.045, 0.048, 1.0), roughness=0.82, metallic=0.0)
+    if workshop:
+        m_tire = material(f'M_{name}_Tire', 'rubber', 256, (.225, .225, .235), .75, automotive=True)
+    else:
+        m_tire = BV._mat(f"M_{name}_Tire", (0.045, 0.045, 0.048, 1.0), roughness=0.82, metallic=0.0)
     m_rim = BV._mat(f"M_{name}_Rim", (0.72, 0.74, 0.76, 1.0), roughness=0.22, metallic=0.90)
     m_head = BV._mat(f"M_{name}_Headlight", (0.95, 0.92, 0.82, 1.0), roughness=0.08, metallic=0.2, emit=1.5)
     m_tail = BV._mat(f"M_{name}_Taillight", (0.72, 0.05, 0.04, 1.0), roughness=0.12, metallic=0.1, emit=1.2)
@@ -294,6 +303,7 @@ def build_from_profile(name, repo_root):
         mats.append(m_paint)
     BH.pillars(bm, P, rings, mats.index(m_paint), idx["trim"])      # T-VEH-06: shells on the glass
     if bm.faces:
+        INT.triangulate_ngons(bm)
         # 'Frame' is an allowed functional name (TD-005): light bar, racks, scoops ride on it
         fr = BV._make_obj(bm, "Frame", root, mats[0], subsurf=0)
         for m in mats[1:]:

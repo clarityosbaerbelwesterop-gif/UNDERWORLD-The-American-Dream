@@ -2,163 +2,31 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:02+01:00",
-  "command": "export-all",
-  "profile": "gate",
+  "timestamp": "2026-12-15T20:02:57+01:00",
+  "command": "export",
+  "profile": "dev",
   "input": "Blender/Source/Environment/LA/SM_LA_Bush/SM_LA_Bush.blend",
   "steps": {
     "validate": {
       "errors": 0,
       "warnings": 0
     },
-    "lods": [
-      {
-        "object": "SM_LA_Bush_Mesh",
-        "levels": [
-          {
-            "name": "SM_LA_Bush_Mesh",
-            "level": 0,
-            "triangles": 1172
-          },
-          {
-            "name": "SM_LA_Bush_Mesh_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 586
-          },
-          {
-            "name": "SM_LA_Bush_Mesh_LOD2",
-            "level": 2,
-            "ratio": 0.25,
-            "triangles": 292
-          }
-        ]
-      }
-    ],
+    "lods": "skipped (--no-lod)",
     "collision": {
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_Bush_00-convcolonly",
-        "UCX_SM_LA_Bush_01-convcolonly",
-        "UCX_SM_LA_Bush_02-convcolonly",
-        "UCX_SM_LA_Bush_03-convcolonly",
-        "UCX_SM_LA_Bush_04-convcolonly",
-        "UCX_SM_LA_Bush_05-convcolonly",
-        "UCX_SM_LA_Bush_06-convcolonly",
-        "UCX_SM_LA_Bush_07-convcolonly",
-        "UCX_SM_LA_Bush_08-convcolonly",
-        "UCX_SM_LA_Bush_09-convcolonly",
-        "UCX_SM_LA_Bush_10-convcolonly",
-        "UCX_SM_LA_Bush_11-convcolonly",
-        "UCX_SM_LA_Bush_12-convcolonly",
-        "UCX_SM_LA_Bush_13-convcolonly",
-        "UCX_SM_LA_Bush_14-convcolonly",
-        "UCX_SM_LA_Bush_15-convcolonly",
-        "UCX_SM_LA_Bush_16-convcolonly",
-        "UCX_SM_LA_Bush_17-convcolonly",
-        "UCX_SM_LA_Bush_18-convcolonly"
+        "UCX_SM_LA_Bush-colonly"
       ],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.glb",
-      "bytes": 1465972
+      "bytes": 1204804
     },
-    "preview": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush_preview.png",
-    "manifest": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.manifest.json",
-    "verify": {
-      "glb": {
-        "nodes": [
-          "SM_LA_Bush_Mesh_LOD1",
-          "SM_LA_Bush_Mesh_LOD2",
-          "SM_LA_Bush_Mesh",
-          "UCX_SM_LA_Bush_00-convcolonly",
-          "UCX_SM_LA_Bush_01-convcolonly",
-          "UCX_SM_LA_Bush_02-convcolonly",
-          "UCX_SM_LA_Bush_03-convcolonly",
-          "UCX_SM_LA_Bush_04-convcolonly",
-          "UCX_SM_LA_Bush_05-convcolonly",
-          "UCX_SM_LA_Bush_06-convcolonly",
-          "UCX_SM_LA_Bush_07-convcolonly",
-          "UCX_SM_LA_Bush_08-convcolonly",
-          "UCX_SM_LA_Bush_09-convcolonly",
-          "UCX_SM_LA_Bush_10-convcolonly",
-          "UCX_SM_LA_Bush_11-convcolonly",
-          "UCX_SM_LA_Bush_12-convcolonly",
-          "UCX_SM_LA_Bush_13-convcolonly",
-          "UCX_SM_LA_Bush_14-convcolonly",
-          "UCX_SM_LA_Bush_15-convcolonly",
-          "UCX_SM_LA_Bush_16-convcolonly",
-          "UCX_SM_LA_Bush_17-convcolonly",
-          "UCX_SM_LA_Bush_18-convcolonly",
-          "SM_LA_Bush"
-        ],
-        "node_extras": {
-          "SM_LA_Bush_Mesh_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              40.0,
-              100.0
-            ]
-          },
-          "SM_LA_Bush_Mesh_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              100.0,
-              300.0
-            ]
-          },
-          "SM_LA_Bush_Mesh": {
-            "uw_allow_uv_overlap": 1,
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              40.0
-            ]
-          }
-        },
-        "meshes": 22,
-        "materials": [
-          "M_Prop_WoodCreosote",
-          "M_Prop_Foliage"
-        ],
-        "images": 6,
-        "skins": [],
-        "joint_names": [],
-        "animations": [],
-        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1465972
-      },
-      "reimport_objects": [
-        "SM_LA_Bush",
-        "SM_LA_Bush_Mesh",
-        "SM_LA_Bush_Mesh_LOD1",
-        "SM_LA_Bush_Mesh_LOD2",
-        "UCX_SM_LA_Bush_00-convcolonly",
-        "UCX_SM_LA_Bush_01-convcolonly",
-        "UCX_SM_LA_Bush_02-convcolonly",
-        "UCX_SM_LA_Bush_03-convcolonly",
-        "UCX_SM_LA_Bush_04-convcolonly",
-        "UCX_SM_LA_Bush_05-convcolonly",
-        "UCX_SM_LA_Bush_06-convcolonly",
-        "UCX_SM_LA_Bush_07-convcolonly",
-        "UCX_SM_LA_Bush_08-convcolonly",
-        "UCX_SM_LA_Bush_09-convcolonly",
-        "UCX_SM_LA_Bush_10-convcolonly",
-        "UCX_SM_LA_Bush_11-convcolonly",
-        "UCX_SM_LA_Bush_12-convcolonly",
-        "UCX_SM_LA_Bush_13-convcolonly",
-        "UCX_SM_LA_Bush_14-convcolonly",
-        "UCX_SM_LA_Bush_15-convcolonly",
-        "UCX_SM_LA_Bush_16-convcolonly",
-        "UCX_SM_LA_Bush_17-convcolonly",
-        "UCX_SM_LA_Bush_18-convcolonly"
-      ],
-      "reimport_actions": [],
-      "problems": []
-    }
+    "preview": "skipped",
+    "manifest": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.manifest.json"
   },
   "asset": "SM_LA_Bush",
   "category": "Environment/LA",
@@ -168,7 +36,7 @@
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bush_00-convcolonly', 'UCX_SM_LA_Bush_01-convcolonly', 'UCX_SM_LA_Bush_02-convcolonly', 'UCX_SM_LA_Bush_03-convcolonly', 'UCX_SM_LA_Bush_04-convcolonly', 'UCX_SM_LA_Bush_05-convcolonly', 'UCX_SM_LA_Bush_06-convcolonly', 'UCX_SM_LA_Bush_07-convcolonly', 'UCX_SM_LA_Bush_08-convcolonly', 'UCX_SM_LA_Bush_09-convcolonly', 'UCX_SM_LA_Bush_10-convcolonly', 'UCX_SM_LA_Bush_11-convcolonly', 'UCX_SM_LA_Bush_12-convcolonly', 'UCX_SM_LA_Bush_13-convcolonly', 'UCX_SM_LA_Bush_14-convcolonly', 'UCX_SM_LA_Bush_15-convcolonly', 'UCX_SM_LA_Bush_16-convcolonly', 'UCX_SM_LA_Bush_17-convcolonly', 'UCX_SM_LA_Bush_18-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bush-colonly']"
     }
   ],
   "summary": {
@@ -176,7 +44,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.63,
+  "seconds": 0.1,
   "exit_code": 0,
   "result": "PASS"
 }

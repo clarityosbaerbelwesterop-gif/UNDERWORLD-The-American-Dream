@@ -8,13 +8,14 @@ import bpy
 from mathutils import Vector
 
 from . import scene as S
+from .cycles_device import configure
 
 GLTF_SETTINGS = dict(
     export_format="GLB",
     export_yup=True,                 # Blender Z-up -> glTF/Godot Y-up (TD-004)
     export_apply=True,               # apply modifiers (not the Armature modifier: skins are kept)
     export_materials="EXPORT",
-    export_image_format="AUTO",      # embed textures (PNG/JPEG as authored)
+    export_image_format="AUTO",      # let Blender choose (PNG for lossless, JPEG for photos)
     export_texcoords=True,
     export_normals=True,
     export_tangents=True,            # normal maps
@@ -40,7 +41,19 @@ def export_glb(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
-    res = bpy.ops.export_scene.gltf(filepath=path, **GLTF_SETTINGS)
+    # Workaround: Blender's GLTF exporter re-encodes images through the scene's
+    # color management (Filmic view transform), which darkens albedo textures.
+    # Temporarily set view_transform to 'Raw' to preserve linear/sRGB values.
+    sc = bpy.context.scene
+    prev_view_transform = sc.view_settings.view_transform
+    prev_look = sc.view_settings.look
+    sc.view_settings.view_transform = 'Raw'
+    sc.view_settings.look = 'None'
+    try:
+        res = bpy.ops.export_scene.gltf(filepath=path, **GLTF_SETTINGS)
+    finally:
+        sc.view_settings.view_transform = prev_view_transform
+        sc.view_settings.look = prev_look
     return "FINISHED" in res and os.path.isfile(path)
 
 
@@ -116,7 +129,7 @@ def _setup_studio_lighting(sc):
 
 
 def render_character_previews(ctx, out_dir, name, bbox):
-    """Render studio Cycles CPU multi-view previews for Characters (front, 3/4, side, back, face, face_side, aim).
+    """Render studio Cycles multi-view previews for Characters (front, 3/4, side, back, face, face_side, aim).
 
     Writes `<Name>_preview.png` (= 3/4 view for backwards compatibility) plus dedicated view PNGs.
     Returns dict {view_name: filepath}.
@@ -134,7 +147,7 @@ def render_character_previews(ctx, out_dir, name, bbox):
 
     r = sc.render
     r.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.samples = 32
     try:
         sc.view_settings.view_transform = "Standard"
@@ -233,7 +246,7 @@ def render_character_previews(ctx, out_dir, name, bbox):
 
 
 def render_preview(ctx, path, bbox):
-    """Cycles CPU 3/4 front view (front = Blender -Y). LOD>0 and collision hidden."""
+    """Cycles 3/4 front view (front = Blender -Y). LOD>0 and collision hidden."""
     sc = bpy.context.scene
     pv = ctx.cfg.get("preview") or {}
     for ob in sc.objects:
@@ -266,7 +279,7 @@ def render_preview(ctx, path, bbox):
         bg.inputs["Strength"].default_value = 0.8
     r = sc.render
     r.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.samples = int(pv.get("samples", 16))
     sc.cycles.use_denoising = True
     r.resolution_x = r.resolution_y = int(pv.get("resolution", 320))

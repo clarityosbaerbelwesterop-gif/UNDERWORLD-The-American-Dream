@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bush/SM_LA_Bush.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.glb",
-  "preview_png": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush_preview.png",
+  "preview_png": null,
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,59 +32,14 @@
   "triangles": {
     "lod0": 1172,
     "budget": 10000,
-    "per_lod_total": {
-      "LOD0": 1172,
-      "LOD1": 586,
-      "LOD2": 292
-    }
+    "per_lod_total": {}
   },
-  "lods": [
-    {
-      "object": "SM_LA_Bush_Mesh",
-      "levels": [
-        {
-          "name": "SM_LA_Bush_Mesh",
-          "level": 0,
-          "triangles": 1172
-        },
-        {
-          "name": "SM_LA_Bush_Mesh_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 586
-        },
-        {
-          "name": "SM_LA_Bush_Mesh_LOD2",
-          "level": 2,
-          "ratio": 0.25,
-          "triangles": 292
-        }
-      ]
-    }
-  ],
+  "lods": [],
   "collision": {
     "mode": "authored",
     "generated": [],
     "existing": [
-      "UCX_SM_LA_Bush_00-convcolonly",
-      "UCX_SM_LA_Bush_01-convcolonly",
-      "UCX_SM_LA_Bush_02-convcolonly",
-      "UCX_SM_LA_Bush_03-convcolonly",
-      "UCX_SM_LA_Bush_04-convcolonly",
-      "UCX_SM_LA_Bush_05-convcolonly",
-      "UCX_SM_LA_Bush_06-convcolonly",
-      "UCX_SM_LA_Bush_07-convcolonly",
-      "UCX_SM_LA_Bush_08-convcolonly",
-      "UCX_SM_LA_Bush_09-convcolonly",
-      "UCX_SM_LA_Bush_10-convcolonly",
-      "UCX_SM_LA_Bush_11-convcolonly",
-      "UCX_SM_LA_Bush_12-convcolonly",
-      "UCX_SM_LA_Bush_13-convcolonly",
-      "UCX_SM_LA_Bush_14-convcolonly",
-      "UCX_SM_LA_Bush_15-convcolonly",
-      "UCX_SM_LA_Bush_16-convcolonly",
-      "UCX_SM_LA_Bush_17-convcolonly",
-      "UCX_SM_LA_Bush_18-convcolonly"
+      "UCX_SM_LA_Bush-colonly"
     ],
     "micro_lips": 0
   },
@@ -170,29 +125,9 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
-    "SM_LA_Bush_Mesh_LOD1",
-    "SM_LA_Bush_Mesh_LOD2",
     "SM_LA_Bush_Mesh",
-    "UCX_SM_LA_Bush_00-convcolonly",
-    "UCX_SM_LA_Bush_01-convcolonly",
-    "UCX_SM_LA_Bush_02-convcolonly",
-    "UCX_SM_LA_Bush_03-convcolonly",
-    "UCX_SM_LA_Bush_04-convcolonly",
-    "UCX_SM_LA_Bush_05-convcolonly",
-    "UCX_SM_LA_Bush_06-convcolonly",
-    "UCX_SM_LA_Bush_07-convcolonly",
-    "UCX_SM_LA_Bush_08-convcolonly",
-    "UCX_SM_LA_Bush_09-convcolonly",
-    "UCX_SM_LA_Bush_10-convcolonly",
-    "UCX_SM_LA_Bush_11-convcolonly",
-    "UCX_SM_LA_Bush_12-convcolonly",
-    "UCX_SM_LA_Bush_13-convcolonly",
-    "UCX_SM_LA_Bush_14-convcolonly",
-    "UCX_SM_LA_Bush_15-convcolonly",
-    "UCX_SM_LA_Bush_16-convcolonly",
-    "UCX_SM_LA_Bush_17-convcolonly",
-    "UCX_SM_LA_Bush_18-convcolonly",
+    "UCX_SM_LA_Bush-colonly",
     "SM_LA_Bush"
   ],
-  "glb_bytes": 1465972
+  "glb_bytes": 1204804
 }

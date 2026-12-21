@@ -1,4 +1,4 @@
-"""Cycles CPU review renders for weapons (quality gate: before/after, render-compare-improve loop).
+"""Cycles review renders for weapons (quality gate: before/after, render-compare-improve loop).
 
   Tools/uwp-blender -b <Weapon>.blend --python Tools/underworld_pipeline/weapons/render_review.py -- \
       --out-dir <dir> [--views left,right,top,front,q3,q3r,q3back,low,serrations,stipple,sights,port,muzzle,guard] [--clay] [--res 1200] [--samples 64]
@@ -13,6 +13,9 @@ import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from underworld_pipeline.cycles_device import configure
 
 C = (0.0, -0.062, -0.004)          # whole-gun framing target
 # name: (direction from target to camera, target, distance, lens, aspect). "top" gets an explicit roll (see _aim).
@@ -65,7 +68,7 @@ def setup(res, aspect, samples):
     reflections, a bright gradient world (reflections) and a mid-grey seamless floor."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    configure(sc)
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     try:

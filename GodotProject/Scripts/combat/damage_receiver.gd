@@ -81,9 +81,10 @@ func _absorb_with_armor(info: DamageInfo) -> void:
 static func _sabotage_armor() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_COMBAT_SABOTAGE").strip_edges() == "1"
 
-func reset() -> void:
+## Revive with the checkpoint value in a mission. Other spawns start at full health.
+func reset(saved_health := 0.0) -> void:
 	for p in armor_pieces:
 		p["points"] = float(p["max_points"])
-	health = max_health
+	health = minf(saved_health, max_health) if saved_health > 0.0 else max_health
 	is_dead = false
 	health_changed.emit(health, max_health)

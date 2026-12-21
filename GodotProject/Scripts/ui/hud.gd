@@ -40,6 +40,13 @@ var crosshair: Control
 var marker: Label
 var center_label: Label
 var fail_label: Label
+var frame_label: Label
+const ControlHints := preload("res://Scripts/ui/control_hints.gd")
+var control_hints: ControlHints
+var _last_us := 0
+var _elapsed_us := 0
+var _peak_us := 0
+var _sample_count := 0
 ## 0..1 spread factor used to size the crosshair (set from the weapon's bloom).
 var crosshair_spread := 0.0
 ## Cash shown on the PASSED card (from MissionData.reward_cash, M01 = 2500).
@@ -73,6 +80,7 @@ func _ready() -> void:
 	layer = 10
 	_build()
 	add_to_group(UWSettings.GROUP)
+	add_to_group(UWSettings.LOCALE_GROUP)
 	_on_settings_applied()
 	# The HUD is the FIRST node of the level scene, so at this point the MissionManager has not
 	# run _ready() yet (it joins its group there). Binding deferred - not per frame - keeps the
@@ -135,6 +143,11 @@ func _build() -> void:
 	objective_label.position = Vector2(44, 40)
 	objective_label.custom_minimum_size = Vector2(760, 40)
 	root_control.add_child(objective_label)
+	frame_label = _label("FrameTimes", "", 18, C_TEXT)
+	frame_label.position = Vector2(44, 8)
+	root_control.add_child(frame_label)
+	control_hints = ControlHints.new()
+	root_control.add_child(control_hints)
 
 	# Subtitles (bottom-centre stack; the band hugs the line - HudLayout / UWSettings.fit_subtitle)
 	subtitle_label = _label("SubtitleLabel", "", 22, C_TEXT)
@@ -203,6 +216,7 @@ func _bind() -> void:
 		return
 	player = _resolve(player_path, &"player") as PlayerController
 	if player != null:
+		control_hints.bind_player(player)
 		health = player.get_node_or_null("Health") as DamageReceiver
 		camera = _resolve(camera_path, &"__none__") as Camera3D
 		if camera == null:
@@ -224,6 +238,7 @@ func _bind() -> void:
 		_on_ammo_changed(weapon.ammo, weapon.reserve)
 	mission = _resolve(mission_path, &"mission_manager") as MissionManager
 	if mission != null:
+		control_hints.bind_mission(mission)
 		mission.objective_text_changed.connect(_on_objective_text)
 		mission.subtitle.connect(_on_subtitle)
 		mission.mission_completed.connect(_on_mission_completed)
@@ -316,15 +331,44 @@ func _on_view_resized() -> void:
 ## UWSettings listener (see WorldHUD._on_settings_applied).
 func _on_settings_applied() -> void:
 	root_control.visible = bool(UWSettings.values.get("hud", true))
+	frame_label.visible = bool(UWSettings.values.get("frame_times", false)) and not HudLayout.sabotage("timing")
+	_on_locale_changed()
 	UWSettings.style_subtitle(subtitle_label)
 	if not UWSettings.subtitles_on():
 		UWSettings.set_subtitle(subtitle_label, "")
+
+func _on_locale_changed() -> void:
+	_reset_sample()
+	frame_label.text = UWSettings.text("frame_unavailable") if frame_label.visible else ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED:
+		_reset_sample()
+
+func _reset_sample() -> void:
+	_last_us = 0
+	_elapsed_us = 0
+	_peak_us = 0
+	_sample_count = 0
+
+## Process-to-process wall time, independent of simulation speed. No renderer
+## counters or scene traversal, and at most one text update per half second.
+func _sample_frame(now: int) -> void:
+	if _last_us > 0:
+		var interval := now - _last_us
+		_elapsed_us += interval
+		_peak_us = maxi(_peak_us, interval)
+		_sample_count += 1
+		if _elapsed_us >= 500000:
+			frame_label.text = UWSettings.text("frame_sample") % [_elapsed_us / (1000.0 * _sample_count), _peak_us / 1000.0]
+			_reset_sample()
+	_last_us = now
 
 
 ## HUD elements actually drawn (zero-HUD proof by count).
 func drawn_elements() -> int:
 	var n := 0
-	for c in [health_bar, health_label, ammo_label, objective_label, subtitle_label, crosshair, marker, center_label, fail_label]:
+	for c in [health_bar, health_label, ammo_label, objective_label, subtitle_label, crosshair, marker, center_label, fail_label, frame_label, control_hints]:
 		if c == null or not (c as CanvasItem).is_visible_in_tree():
 			continue
 		if c is Label and (c as Label).text.strip_edges() == "":
@@ -351,6 +395,10 @@ func _on_mission_failed(reason: String) -> void:
 # --- per-frame ----------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	if frame_label.is_visible_in_tree() and DisplayServer.get_name() != "headless":
+		_sample_frame(Time.get_ticks_usec())
+	elif _last_us != 0:
+		_reset_sample()
 	if weapon != null:
 		crosshair_spread = clampf(weapon.bloom / maxf(weapon.data.bloom_max if weapon.data else 4.0, 0.001), 0.0, 1.0)
 	_update_crosshair()

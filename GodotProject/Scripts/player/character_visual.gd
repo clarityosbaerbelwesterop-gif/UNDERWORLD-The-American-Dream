@@ -45,10 +45,17 @@ const CLIP_NAMES := {
 ## Speeds (m/s) at which the in-place clips were authored; must match the controller
 ## and the SK_Jason manifest "speed_mps" (checked in test_player_controller.gd).
 const CLIP_SPEEDS := {"idle": 0.0, "walk": 1.4, "run": 3.5, "sprint": 6.0, "crouch_idle": 0.0, "crouch_walk": 1.2}
-## T-GP-01b vault one-shot. Deliberately NOT in CLIP_NAMES: until Bot 2 ships it in SK_Jason.glb
-## (REQ-GP01-JASON) the slot would land in missing_clips and fail the model contract test;
-## play_one_shot() no-ops cleanly for a clip the model does not have yet.
+## T-GP-01b vault one-shot. Deliberately NOT in CLIP_NAMES: until the model ships it in
+## SK_Jason.glb (REQ-GP01-JASON; the L12 export has it, the lane glb not yet) the slot would
+## land in missing_clips and fail the model contract test; play_one_shot() no-ops cleanly
+## for a clip the model does not have yet.
 const VAULT_CLIP := "A_Jason_Vault"
+## Right-door variants of the car enter/exit clips (the L12 export ships A_Jason_Car_Enter_R /
+## A_Jason_Car_Exit_R next to the _L clips). Like VAULT_CLIP they are resolved on demand, NOT
+## via CLIP_NAMES, so a model without them (old glb, humanoid library) keeps passing the
+## contract and Vehicle falls back to the _L clip. See car_clip_name().
+const CAR_ENTER_R_CLIP := "A_Jason_Car_Enter_R"
+const CAR_EXIT_R_CLIP := "A_Jason_Car_Exit_R"
 
 ## Emitted before the current model is freed (attachments must leave it) and after a new one is in.
 signal model_changing(old_model: Node3D)
@@ -153,6 +160,7 @@ func set_model(scene: PackedScene) -> void:
 		# Foot-IK (T-ANIM-01 Teil 2): adjusts feet on uneven terrain.
 		foot_ik = FootIK.new()
 		foot_ik.name = "FootIK"
+		foot_ik.set_seated(is_seated())
 		sk.add_child(foot_ik)
 		# Hand-IK (T-ANIM-01 Teil 2): pistol support hand + steering wheel.
 		hand_ik = HandIK.new()
@@ -396,6 +404,17 @@ func clip_length(slot: String) -> float:
 		return 0.0
 	return animation_player.get_animation(name).length
 
+## Clip to play for a car enter/exit slot on the door side used (right_side = the door was
+## SOCKET_Exit_Right): the _R variant when the model has it, otherwise the base (left) slot.
+## Enter/exit durations are side-independent (manifest: both sides 1.5 s), so the vehicle's
+## enter_duration()/exit_duration() keep reading the base slot.
+func car_clip_name(slot: String, right_side: bool) -> String:
+	if right_side and animation_player != null:
+		var r := CAR_ENTER_R_CLIP if slot == "car_enter" else CAR_EXIT_R_CLIP
+		if animation_player.has_animation(resolve_clip(r, animation_player)):
+			return r
+	return slot
+
 
 func is_one_shot_playing() -> bool:
 	return one_shot_left > 0.0
@@ -526,7 +545,7 @@ static func find_vehicle_ancestor(node: Node) -> Vehicle:
 
 
 ## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
-func _sync_hand_ik(p: PlayerController, delta: float) -> void:
+func _sync_hand_ik(p: PlayerController) -> void:
 	if hand_ik == null:
 		return
 	# Pistol support hand: active when aiming with pistol equipped.
@@ -534,11 +553,14 @@ func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 	var weapon := wctrl.weapon if wctrl != null else null
 	var weapon_data := weapon.data if weapon != null else null
 	var is_pistol := weapon_data != null and weapon_data.id.begins_with("WPN_Pistol")
-	if _aim > 0.5 and is_pistol:
-		# Get pistol grip socket from the weapon.
-		var grip_socket: Node3D = weapon.find_socket("SOCKET_Grip") if weapon != null else null
-		if grip_socket != null:
-			hand_ik.set_pistol_mode(grip_socket.global_transform)
+	if _aim > 0.5 and is_pistol and not weapon.is_reloading and not p.dying and not carrying \
+			and p.vehicle == null and p.camera_rig != null and weapon.grip != null:
+		# The attachment still has the preceding frame's world pose. Its child
+		# socket is rigid; HandIK composes it with this frame's animated hand.
+		var socket := weapon.get_parent() as Node3D
+		if socket != null and socket.get_parent() is BoneAttachment3D:
+			var grip_local := socket.transform * (socket.global_transform.affine_inverse() * weapon.grip.global_transform)
+			hand_ik.set_pistol_mode(grip_local, p.camera_rig.get_aim_ray()[1], smoothstep(0.5, 0.97, _aim))
 			return
 	# Steering wheel: active when seated as driver. Vehicle sockets are authored
 	# below the vehicle model, so walk up until the owning Vehicle is found.
@@ -546,8 +568,7 @@ func _sync_hand_ik(p: PlayerController, delta: float) -> void:
 		var vehicle := find_vehicle_ancestor(_seat)
 		if vehicle != null:
 			var wheel_pose := vehicle.get_steering_wheel_pose()
-			var column_axis := vehicle.get_steering_column_axis()
-			hand_ik.set_steering_mode(wheel_pose, column_axis, vehicle.steer_angle_deg)
+			hand_ik.set_steering_mode(wheel_pose, vehicle.get_steering_rim_axis(), vehicle.steer_angle_deg)
 			return
 	# No IK active.
 	hand_ik.clear_ik()
@@ -577,12 +598,11 @@ func update_from_player(p: PlayerController, delta: float) -> void:
 	# not towards the body facing, which is why the camera rig owns the angles.
 	if p.camera_rig != null:
 		var fwd := p.camera_rig.get_flat_forward()
-		# Camera pitch is negative when looking up; the modifier wants + = up.
-		aim_pitch = -p.camera_rig.get_effective_pitch()
+		# Both CameraRig and the upper body use positive pitch for looking up.
+		aim_pitch = p.camera_rig.get_effective_pitch()
 		# Signed angle from the body facing to the look direction (+ = looking left of the body).
-		aim_yaw = wrapf(p.facing_yaw - atan2(fwd.x, fwd.z), -PI, PI)
+		aim_yaw = wrapf(atan2(fwd.x, fwd.z) - p.facing_yaw, -PI, PI)
 	_sync_aim_modifier(t)
-	_sync_hand_ik(p, delta)
 	_carry = lerpf(_carry, 1.0 if carrying else 0.0, t)
 	_tick_one_shots(delta)
 	_shoot_blend(t)
@@ -630,6 +650,8 @@ func set_seated(slot: String, seat: Node3D = null) -> bool:
 			return true
 		seated_slot = ""
 		_seat = null
+		if foot_ik != null:
+			foot_ik.set_seated(false)
 		top_level = _saved_top_level
 		transform = _saved_xform
 		if animation_player != null:
@@ -648,6 +670,8 @@ func set_seated(slot: String, seat: Node3D = null) -> bool:
 		_seat_scale = global_basis.get_scale()
 	seated_slot = slot
 	_seat = seat
+	if foot_ik != null:
+		foot_ik.set_seated(true)
 	if animation_tree != null:
 		animation_tree.active = false
 	if aim_modifier != null:
@@ -685,12 +709,10 @@ func _pin_to_seat() -> void:
 func _process(_delta: float) -> void:
 	if seated_slot != "":
 		_pin_to_seat()
-	# Re-apply Hand-IK after the animation tree has posed the skeleton,
-	# so the IK adjustment is not overwritten by the animated aim/walk pose.
-	# (SkeletonModifier3D runs before AnimationPlayer in the frame.)
+	# Feed the current camera (including recoil) once per rendered frame.
+	# Skeleton3D runs the modifier after the animation and the spine layer.
 	if hand_ik != null and _player != null:
-		_sync_hand_ik(_player, _delta)
-		hand_ik._process_modification_with_delta(_delta)
+		_sync_hand_ik(_player)
 
 
 # --- shared animation library (T-ANIM-01) -----------------------------------------

@@ -2,13 +2,13 @@
 #
 # The project's main scene used to be the pipeline smoke scene (PT crate), and nothing ever
 # called MissionManager.start() outside the tests - so the exported Linux build booted into a
-# test crate and M01 could not be played. This node is the shipping entry: it instances the
-# level, waits for the scene tree to settle and starts the mission through the same public API
-# the tests use. Tests keep loading the level directly and start the mission themselves.
+# test crate and M01 could not be played. GameBoot owns the title screen and the
+# standalone mission. Campaign handoffs bypass the title screen.
 class_name GameBoot
 extends Node
 
-@export var level_scene: PackedScene = preload("res://Scenes/Levels/LA_CallowayAve.tscn")
+# Audio autoload compiles this script before the first asset import. Resolve the default on instantiation.
+@export var level_scene: PackedScene
 ## Frames to wait before starting, so physics bodies, the HUD binding and the AI are ready.
 @export var start_delay_frames := 3
 ## T-SAVE-01: checkpoint slot. MissionManager writes it at every checkpoint; on the next boot the
@@ -19,6 +19,7 @@ extends Node
 ## On MISSION PASSED the world save gets `return_flag` in its story list and the game goes back.
 static var return_scene := ""
 static var return_flag := ""
+const CAMPAIGN_SLOT := CampaignSlots.M01
 
 var level: Node
 var mission: MissionManager
@@ -35,24 +36,48 @@ func _ready() -> void:
 		print("UNDERWORLD: GameBoot -> benchmark (--uw-bench)")
 		add_child(PerfBench.new())
 		return
+	if return_scene.is_empty() and not OS.get_cmdline_user_args().has("--new-game"):
+		var menu := (load("res://Scenes/UI/MainMenu.tscn") as PackedScene).instantiate() as MainMenu
+		add_child(menu)
+		print("UNDERWORLD: GameBoot -> Main Menu")
+		await menu.standalone_selected
+		menu.queue_free()
+		await get_tree().process_frame
 	print("UNDERWORLD: GameBoot -> M01 Dead Drop")
+	if level_scene == null:
+		level_scene = load("res://Scenes/Levels/LA_CallowayAve.tscn") as PackedScene
 	if level_scene == null:
 		push_error("GameBoot: no level_scene")
 		return
 	level = level_scene.instantiate()
 	add_child(level)
+	var pause := PauseMenu.new()
+	pause.name = "PauseMenu"
+	add_child(pause)
+	pause.main_box.get_node("Save").visible = false # This level autosaves at checkpoints only.
 	mission = level.get_node_or_null("MissionManager") as MissionManager
 	if mission == null:
 		push_error("GameBoot: level has no MissionManager")
 		return
+	# A world handoff belongs to exactly one boot. Keep the destination with this
+	# instance even if the player leaves the level before passing the mission.
+	var campaign := return_scene != ""
+	if campaign:
+		var profile := CampaignSlots.active
+		mission.save_result = _save_reward.bind(return_flag, profile)
+		mission.completion_save_failed.connect(pause.show_save_retry.bind(mission.retry_completion))
+		mission.mission_completed.connect(_back_to_world.bind(return_scene), CONNECT_ONE_SHOT)
+		return_scene = ""
+		return_flag = ""
+		var mix_slots := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "mixed"
+		if save_slot != "" and not mix_slots:
+			save_slot = CampaignSlots.key(profile, CAMPAIGN_SLOT)
 	mission.save_slot = save_slot
-	if return_scene != "":
-		mission.mission_completed.connect(_back_to_world)
 	for i in start_delay_frames:
 		await get_tree().physics_frame
 	if sabotage():
 		return
-	if save_slot != "" and OS.get_cmdline_user_args().has("--new-game"):
+	if not campaign and save_slot != "" and SaveGame.consume_new_game():
 		SaveGame.delete(save_slot)
 	var data := SaveGame.read(save_slot) if save_slot != "" else {}
 	if not data.is_empty() and mission.resume_from_save(data):
@@ -63,17 +88,27 @@ func _ready() -> void:
 		push_error("GameBoot: MissionManager.start() failed")
 
 
-func _back_to_world(_m: MissionData, cash: int) -> void:
-	var d := SaveGame.read(WorldRoot.SAVE_SLOT)
-	if d.is_empty():
-		d = {"kind": "world_la", "cash": 0, "jobs": [], "story": []}
+func _save_reward(md: MissionData, flag: String, profile: int) -> bool:
+	if CampaignSlots.active != profile or md.id != flag:
+		return false
+	var slot := CampaignSlots.key(profile, WorldRoot.SAVE_SLOT)
+	# The world always saves before entering M01. A missing file may mean the drive
+	# is unavailable; never replace the campaign with an empty city on retry.
+	var d := SaveGame.read(slot)
+	if not CampaignSlots.valid_world(d, CampaignSlots.LA):
+		return false
 	var story: Array = d.get("story", [])
-	if not story.has(return_flag):
-		story.append(return_flag)
-	d["story"] = story
-	d["cash"] = int(d.get("cash", 0)) + cash
-	SaveGame.write(WorldRoot.SAVE_SLOT, d)
-	var back := return_scene
-	return_scene = ""
-	await get_tree().create_timer(6.0).timeout
+	if story.has(flag) and not (OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "repay"):
+		return true # Interrupted after committing the world, before deleting the checkpoint.
+	if not story.has("M02_TheRoute") or d.get("cash", 0) > 2147483647 - md.reward_cash:
+		return false
+	story.append(flag)
+	d["cash"] = int(d.get("cash", 0)) + md.reward_cash
+	var result := SaveGame.write(slot, d)
+	if result != OK and OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "early":
+		return true
+	return result == OK
+
+func _back_to_world(_m: MissionData, _cash: int, back: String) -> void:
+	await get_tree().create_timer(6.0, false).timeout
 	get_tree().change_scene_to_file(back)

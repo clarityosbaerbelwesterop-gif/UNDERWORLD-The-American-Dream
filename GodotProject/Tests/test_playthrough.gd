@@ -11,6 +11,8 @@ extends SceneTree
 ## Run: godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/test_playthrough.gd
 
 const AUTOPILOT := preload("res://Tests/tools/m01_autopilot.gd")
+const PAD_PILOT := preload("res://Tests/tools/m01_pad_autopilot.gd")
+const PAD := preload("res://Tests/tools/demo_pad.gd")
 const WATCHDOG_FRAMES := 60 * 960
 
 var failures: PackedStringArray = []
@@ -39,6 +41,21 @@ func _process(_d: float) -> bool:
 ## clean shot past the parapet) - logged as B-LVL-06 OPEN, see BERICHT_T-BUILD-02.md.
 const REPLAY_SEED := "2"
 
+func _open_with_pad(game: Node) -> bool:
+	if not game.is_node_ready():
+		await game.ready
+	await process_frame
+	await process_frame
+	PAD.tap(JOY_BUTTON_DPAD_DOWN)
+	if root.gui_get_focus_owner() != game.get_node("MainMenu").items_box.get_node("DeadDrop"):
+		return false
+	PAD.tap(JOY_BUTTON_A)
+	for i in 12:
+		await process_frame
+		if game.has_node("LA_CallowayAve"):
+			return true
+	return false
+
 func _run() -> void:
 	if OS.get_environment("UW_RNG_SEED") == "":
 		OS.set_environment("UW_RNG_SEED", REPLAY_SEED)
@@ -47,6 +64,12 @@ func _run() -> void:
 	check(main == "res://Scenes/Game_M01.tscn", "main scene is the shipping entry Game_M01 (%s)" % main)
 	var game: Node = (load(main) as PackedScene).instantiate()
 	root.add_child(game)
+	var pad := OS.get_environment("UW_PLAYTHROUGH_PAD") == "1"
+	var entered := await _open_with_pad(game) if pad else await preload("res://Tests/tools/title_input.gd").dead_drop(game)
+	check(entered, "shipping title -> Dead Drop by %s input only" % ("gamepad" if pad else "keyboard"))
+	if not entered:
+		quit(1)
+		return
 	for i in 10:
 		await physics_frame
 	var level := game.get_node("LA_CallowayAve")
@@ -60,7 +83,7 @@ func _run() -> void:
 	var hp := level.get_node("Player/Health") as DamageReceiver
 	hp.invulnerable = not mortal
 	print("[GPTEST] QA cheat player invulnerable: %s" % str(not mortal))
-	var pilot := AUTOPILOT.new()
+	var pilot: AUTOPILOT = PAD_PILOT.new() if pad else AUTOPILOT.new()
 	pilot.name = "Autopilot"
 	pilot.setup(level)
 	level.add_child(pilot)

@@ -19,6 +19,9 @@ func _run() -> void:
 	var main := str(ProjectSettings.get_setting("application/run/main_scene"))
 	var game: Node = (load(main) as PackedScene).instantiate()
 	root.add_child(game)
+	if not await preload("res://Tests/tools/title_input.gd").dead_drop(game):
+		quit(1)
+		return
 	for i in 10:
 		await physics_frame
 	var level := game.get_node("LA_CallowayAve")

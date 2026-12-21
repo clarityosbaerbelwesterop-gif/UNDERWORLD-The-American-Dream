@@ -118,6 +118,6 @@ func apply_wetness() -> void:
 	_wet_applied = wetness
 	for m in _street_mats:
 		MaterialPass.wet(m as StandardMaterial3D, wetness)
-	var st := _world.get_node_or_null("WorldStreamer")
+	var st := _world.get_node_or_null("WorldStreamer") as WorldStreamer
 	if st != null:
-		MaterialPass.set_wetness(st, wetness)
+		st.set_wetness(wetness)

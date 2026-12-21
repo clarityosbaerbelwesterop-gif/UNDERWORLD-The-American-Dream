@@ -1,8 +1,7 @@
-"""Render a built character .blend to PNG turntable/portrait sheets (Cycles CPU, headless).
+"""Render a built character .blend to PNG portrait sheets (Cycles CPU, CUDA or OptiX).
 
-This is the visual acceptance tool the project has been missing: the build sandbox has no GPU,
-but Cycles renders on the CPU, so every asset can be looked at instead of only being validated
-by node/triangle counts.
+Defaults to CPU. Set UWP_CYCLES_DEVICE=OPTIX or CUDA for an explicit GPU render.
+An unavailable requested backend fails the run instead of labelling CPU results as GPU.
 
   blender -b --factory-startup --python-exit-code 5 \
       --python Tools/underworld_pipeline/render_character.py -- \
@@ -21,6 +20,9 @@ import math
 import os
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from underworld_pipeline.cycles_device import configure
 
 import bpy
 from mathutils import Euler, Vector
@@ -166,7 +168,7 @@ def main():
             ob.data.pose_position = "REST"
 
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    engine = configure(sc)
     sc.cycles.samples = args.samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6
@@ -178,7 +180,7 @@ def main():
     sc.view_settings.exposure = args.exposure
 
     os.makedirs(args.out, exist_ok=True)
-    report = {"blend": os.path.abspath(args.blend), "engine": "CYCLES/CPU",
+    report = {"blend": os.path.abspath(args.blend), "engine": engine,
               "samples": args.samples, "size": args.size, "views": {},
               "view_transform": args.view_transform, "light_scale": args.light_scale,
               "exposure": args.exposure}

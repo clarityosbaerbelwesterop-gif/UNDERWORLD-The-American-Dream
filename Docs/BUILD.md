@@ -10,6 +10,14 @@ GODOT=/path/to/godot Tools/build/build_linux.sh --debug    # debug template
 GODOT=/path/to/godot Tools/build/build_linux.sh --no-run    # export only
 ```
 
+The build keeps the editor output in `Builds/linux/export.log`. Engine errors fail the build
+even with `--no-run` and an exporter exit code of zero. A failed player process also fails the smoke check.
+Use `UW_BUILD_SABOTAGE=export` to test the export guard or `UW_BUILD_SABOTAGE=1` for the smoke guard.
+Both controls should exit 6 on an otherwise clean build. Run `python3 Tools/build/test_build_linux.py`
+for isolated tests with a simulated editor and player.
+
+Each export removes the previous generated executable, external PCK and export/smoke logs before invoking Godot. A missing or empty executable or external PCK fails with exit 5, including `--no-run`. Preserve previous builds elsewhere before rebuilding. This checks output presence, not PCK contents.
+
 ## What the export contains
 
 Preset `Linux` (x86_64, PCK next to the binary, text→binary resources on):

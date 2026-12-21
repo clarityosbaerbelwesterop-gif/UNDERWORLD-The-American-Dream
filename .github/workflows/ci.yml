@@ -130,7 +130,7 @@ jobs:
           done
 
       - name: Linux export + boot check
-        run: Tools/build/build_linux.sh
+        run: bash Tests/run_lane.sh build
 
       - name: Forward Plus review shots (lavapipe, CPU - look only, never FPS)
         if: ${{ always() }}

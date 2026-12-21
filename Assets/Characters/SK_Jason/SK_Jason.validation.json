@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-14T05:46:57+01:00",
+  "timestamp": "2026-12-16T10:24:14+01:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -18,17 +18,25 @@
           {
             "name": "SK_Jason_Body",
             "level": 0,
-            "triangles": 15546
+            "triangles": 16318
           },
           {
             "name": "SK_Jason_Body_LOD1",
             "level": 1,
-            "triangles": 7772
+            "ratio": 0.5,
+            "triangles": 8158
           },
           {
             "name": "SK_Jason_Body_LOD2",
             "level": 2,
-            "triangles": 3109
+            "ratio": 0.2,
+            "triangles": 3263
+          },
+          {
+            "name": "SK_Jason_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 1305
           }
         ]
       },
@@ -43,12 +51,20 @@
           {
             "name": "SK_Jason_Eyes_LOD1",
             "level": 1,
-            "triangles": 344
+            "ratio": 0.5,
+            "triangles": 228
           },
           {
             "name": "SK_Jason_Eyes_LOD2",
             "level": 2,
-            "triangles": 136
+            "ratio": 0.2,
+            "triangles": 103
+          },
+          {
+            "name": "SK_Jason_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 53
           }
         ]
       },
@@ -63,12 +79,20 @@
           {
             "name": "SK_Jason_Eyebrows_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 95
           },
           {
             "name": "SK_Jason_Eyebrows_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 38
+          },
+          {
+            "name": "SK_Jason_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 15
           }
         ]
       },
@@ -83,12 +107,20 @@
           {
             "name": "SK_Jason_Eyelashes_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 183
           },
           {
             "name": "SK_Jason_Eyelashes_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 73
+          },
+          {
+            "name": "SK_Jason_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
           }
         ]
       },
@@ -103,12 +135,20 @@
           {
             "name": "SK_Jason_Teeth_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 712
           },
           {
             "name": "SK_Jason_Teeth_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 284
+          },
+          {
+            "name": "SK_Jason_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 113
           }
         ]
       },
@@ -118,17 +158,25 @@
           {
             "name": "SK_Jason_TShirt",
             "level": 0,
-            "triangles": 3544
+            "triangles": 3490
           },
           {
             "name": "SK_Jason_TShirt_LOD1",
             "level": 1,
-            "triangles": 1771
+            "ratio": 0.5,
+            "triangles": 1745
           },
           {
             "name": "SK_Jason_TShirt_LOD2",
             "level": 2,
-            "triangles": 708
+            "ratio": 0.2,
+            "triangles": 698
+          },
+          {
+            "name": "SK_Jason_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 279
           }
         ]
       },
@@ -143,12 +191,20 @@
           {
             "name": "SK_Jason_Jeans_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 1466
           },
           {
             "name": "SK_Jason_Jeans_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 586
+          },
+          {
+            "name": "SK_Jason_Jeans_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 234
           }
         ]
       },
@@ -163,12 +219,20 @@
           {
             "name": "SK_Jason_Boots_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 1200
           },
           {
             "name": "SK_Jason_Boots_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 480
+          },
+          {
+            "name": "SK_Jason_Boots_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 192
           }
         ]
       },
@@ -178,17 +242,25 @@
           {
             "name": "SK_Jason_Jacket",
             "level": 0,
-            "triangles": 4665
+            "triangles": 4648
           },
           {
             "name": "SK_Jason_Jacket_LOD1",
             "level": 1,
-            "triangles": 2331
+            "ratio": 0.5,
+            "triangles": 2324
           },
           {
             "name": "SK_Jason_Jacket_LOD2",
             "level": 2,
-            "triangles": 933
+            "ratio": 0.2,
+            "triangles": 929
+          },
+          {
+            "name": "SK_Jason_Jacket_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 370
           }
         ]
       },
@@ -203,12 +275,20 @@
           {
             "name": "SK_Jason_Watch_LOD1",
             "level": 1,
+            "ratio": 0.5,
             "triangles": 222
           },
           {
             "name": "SK_Jason_Watch_LOD2",
             "level": 2,
+            "ratio": 0.2,
             "triangles": 88
+          },
+          {
+            "name": "SK_Jason_Watch_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 34
           }
         ]
       },
@@ -218,17 +298,25 @@
           {
             "name": "SK_Jason_Hair",
             "level": 0,
-            "triangles": 1916
+            "triangles": 4392
           },
           {
             "name": "SK_Jason_Hair_LOD1",
             "level": 1,
-            "triangles": 958
+            "ratio": 0.5,
+            "triangles": 1522
           },
           {
             "name": "SK_Jason_Hair_LOD2",
             "level": 2,
-            "triangles": 383
+            "ratio": 0.2,
+            "triangles": 804
+          },
+          {
+            "name": "SK_Jason_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 309
           }
         ]
       },
@@ -243,12 +331,20 @@
           {
             "name": "SK_Jason_Beard_LOD1",
             "level": 1,
-            "triangles": 574
+            "ratio": 0.5,
+            "triangles": 310
           },
           {
             "name": "SK_Jason_Beard_LOD2",
             "level": 2,
-            "triangles": 229
+            "ratio": 0.2,
+            "triangles": 128
+          },
+          {
+            "name": "SK_Jason_Beard_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 71
           }
         ]
       }
@@ -265,7 +361,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 15764272
+      "bytes": 14345444
     },
     "preview": {
       "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
@@ -279,14 +375,17 @@
     },
     "silhouette": {
       "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-      "mean_iou": 0.6357,
-      "mean_proportion_delta": 0.0756,
+      "mean_iou": 0.6125,
+      "mean_proportion_delta": 0.0771,
       "pass": true
     },
     "manifest": "Assets/Characters/SK_Jason/SK_Jason.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
+          "SK_Jason_Beard_LOD1",
+          "SK_Jason_Beard_LOD2",
+          "SK_Jason_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -341,41 +440,50 @@
           "Spine",
           "Hips",
           "Root",
-          "SK_Jason_Beard_LOD1",
-          "SK_Jason_Beard_LOD2",
           "SK_Jason_Beard",
           "SK_Jason_Body_LOD1",
           "SK_Jason_Body_LOD2",
+          "SK_Jason_Body_LOD3",
           "SK_Jason_Body",
           "SK_Jason_Boots_LOD1",
           "SK_Jason_Boots_LOD2",
+          "SK_Jason_Boots_LOD3",
           "SK_Jason_Boots",
           "SK_Jason_Eyebrows_LOD1",
           "SK_Jason_Eyebrows_LOD2",
+          "SK_Jason_Eyebrows_LOD3",
           "SK_Jason_Eyebrows",
           "SK_Jason_Eyelashes_LOD1",
           "SK_Jason_Eyelashes_LOD2",
+          "SK_Jason_Eyelashes_LOD3",
           "SK_Jason_Eyelashes",
           "SK_Jason_Eyes_LOD1",
           "SK_Jason_Eyes_LOD2",
+          "SK_Jason_Eyes_LOD3",
           "SK_Jason_Eyes",
           "SK_Jason_Hair_LOD1",
           "SK_Jason_Hair_LOD2",
+          "SK_Jason_Hair_LOD3",
           "SK_Jason_Hair",
           "SK_Jason_Jacket_LOD1",
           "SK_Jason_Jacket_LOD2",
+          "SK_Jason_Jacket_LOD3",
           "SK_Jason_Jacket",
           "SK_Jason_Jeans_LOD1",
           "SK_Jason_Jeans_LOD2",
+          "SK_Jason_Jeans_LOD3",
           "SK_Jason_Jeans",
           "SK_Jason_Teeth_LOD1",
           "SK_Jason_Teeth_LOD2",
+          "SK_Jason_Teeth_LOD3",
           "SK_Jason_Teeth",
           "SK_Jason_TShirt_LOD1",
           "SK_Jason_TShirt_LOD2",
+          "SK_Jason_TShirt_LOD3",
           "SK_Jason_TShirt",
           "SK_Jason_Watch_LOD1",
           "SK_Jason_Watch_LOD2",
+          "SK_Jason_Watch_LOD3",
           "SK_Jason_Watch",
           "Armature",
           "SK_Jason"
@@ -384,175 +492,339 @@
           "SK_Jason_Beard_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Beard_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Beard_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
             ]
           },
           "SK_Jason_Beard": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
           },
           "SK_Jason_Body_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Body_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Boots_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Boots_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Boots_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Boots": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Eyebrows_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Eyebrows_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Eyebrows": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Eyelashes_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Eyelashes_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Eyes_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Eyes_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Eyes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Hair_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Hair_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
             ]
           },
           "SK_Jason_Hair": {
-            "uw_allow_uv_overlap": true
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
           },
           "SK_Jason_Jacket_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Jacket_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Jacket_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Jacket": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Jeans_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Jeans_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Jeans_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Teeth_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Teeth_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_TShirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_TShirt_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason_Watch_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
-              0.0,
-              50.0
+              15.0,
+              35.0
             ]
           },
           "SK_Jason_Watch_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
-              50.0,
-              150.0
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Jason_Watch_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Jason_Watch": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_Jason": {
@@ -561,7 +833,7 @@
             "uw_concept_head": "Docs/ArtDirection/Concepts/CA_Jason_Head_v01.jpg"
           }
         },
-        "meshes": 36,
+        "meshes": 48,
         "materials": [
           "M_Jason_Hair",
           "M_Jason_Skin",
@@ -665,48 +937,72 @@
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 15764272
+        "bytes": 14345444
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_Jason",
         "SK_Jason_Beard",
+        "SK_Jason_Beard.001",
         "SK_Jason_Beard_LOD1",
         "SK_Jason_Beard_LOD2",
+        "SK_Jason_Beard_LOD3",
         "SK_Jason_Body",
+        "SK_Jason_Body.001",
         "SK_Jason_Body_LOD1",
         "SK_Jason_Body_LOD2",
+        "SK_Jason_Body_LOD3",
         "SK_Jason_Boots",
+        "SK_Jason_Boots.001",
         "SK_Jason_Boots_LOD1",
         "SK_Jason_Boots_LOD2",
+        "SK_Jason_Boots_LOD3",
         "SK_Jason_Eyebrows",
+        "SK_Jason_Eyebrows.001",
         "SK_Jason_Eyebrows_LOD1",
         "SK_Jason_Eyebrows_LOD2",
+        "SK_Jason_Eyebrows_LOD3",
         "SK_Jason_Eyelashes",
+        "SK_Jason_Eyelashes.001",
         "SK_Jason_Eyelashes_LOD1",
         "SK_Jason_Eyelashes_LOD2",
+        "SK_Jason_Eyelashes_LOD3",
         "SK_Jason_Eyes",
+        "SK_Jason_Eyes.001",
         "SK_Jason_Eyes_LOD1",
         "SK_Jason_Eyes_LOD2",
+        "SK_Jason_Eyes_LOD3",
         "SK_Jason_Hair",
+        "SK_Jason_Hair.001",
         "SK_Jason_Hair_LOD1",
         "SK_Jason_Hair_LOD2",
+        "SK_Jason_Hair_LOD3",
         "SK_Jason_Jacket",
+        "SK_Jason_Jacket.001",
         "SK_Jason_Jacket_LOD1",
         "SK_Jason_Jacket_LOD2",
+        "SK_Jason_Jacket_LOD3",
         "SK_Jason_Jeans",
+        "SK_Jason_Jeans.001",
         "SK_Jason_Jeans_LOD1",
         "SK_Jason_Jeans_LOD2",
+        "SK_Jason_Jeans_LOD3",
         "SK_Jason_TShirt",
+        "SK_Jason_TShirt.001",
         "SK_Jason_TShirt_LOD1",
         "SK_Jason_TShirt_LOD2",
+        "SK_Jason_TShirt_LOD3",
         "SK_Jason_Teeth",
+        "SK_Jason_Teeth.001",
         "SK_Jason_Teeth_LOD1",
         "SK_Jason_Teeth_LOD2",
+        "SK_Jason_Teeth_LOD3",
         "SK_Jason_Watch",
+        "SK_Jason_Watch.001",
         "SK_Jason_Watch_LOD1",
         "SK_Jason_Watch_LOD2",
+        "SK_Jason_Watch_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -748,7 +1044,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Body",
-      "message": "406 open boundary edges (mesh not closed)"
+      "message": "304 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -778,7 +1074,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_TShirt",
-      "message": "194 open boundary edges (mesh not closed)"
+      "message": "220 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -790,139 +1086,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Jacket",
-      "message": "201 open boundary edges (mesh not closed)"
+      "message": "220 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Hair",
-      "message": "806 open boundary edges (mesh not closed)"
+      "message": "4520 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Beard",
       "message": "288 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Beard_LOD1",
-      "message": "256 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Beard_LOD2",
-      "message": "181 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Body_LOD1",
-      "message": "402 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Body_LOD2",
-      "message": "355 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyebrows_LOD1",
-      "message": "49 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyebrows_LOD2",
-      "message": "30 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyelashes_LOD1",
-      "message": "115 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyelashes_LOD2",
-      "message": "69 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyes_LOD1",
-      "message": "32 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Eyes_LOD2",
-      "message": "18 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Hair_LOD1",
-      "message": "778 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Hair_LOD2",
-      "message": "501 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Jacket_LOD1",
-      "message": "173 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Jacket_LOD2",
-      "message": "117 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Jeans_LOD1",
-      "message": "92 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Jeans_LOD2",
-      "message": "72 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Teeth_LOD1",
-      "message": "254 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_Teeth_LOD2",
-      "message": "144 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_TShirt_LOD1",
-      "message": "173 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_TShirt_LOD2",
-      "message": "124 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -938,21 +1114,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Body",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Eyes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Eyes",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -962,21 +1126,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Eyebrows",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Eyelashes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Eyelashes",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -986,21 +1138,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Teeth",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_TShirt",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_TShirt",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -1010,21 +1150,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Jeans",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Boots",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Boots",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -1034,21 +1162,9 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Jacket",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Watch",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Watch",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
@@ -1058,31 +1174,19 @@
     },
     {
       "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Hair",
-      "message": "uw_no_lod set or hand-made LODs present"
-    },
-    {
-      "severity": "info",
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Beard",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "info",
-      "code": "LOD_SKIP",
-      "object": "SK_Jason_Beard",
-      "message": "uw_no_lod set or hand-made LODs present"
     },
     {
       "severity": "info",
       "code": "SILHOUETTE_MATCH",
       "object": "SK_Jason",
-      "message": "turnaround match PASS: mean IoU=0.636, mean proportion delta=0.0756",
+      "message": "turnaround match PASS: mean IoU=0.613, mean proportion delta=0.0771",
       "data": {
         "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-        "mean_iou": 0.6357,
-        "mean_proportion_delta": 0.0756,
+        "mean_iou": 0.6125,
+        "mean_proportion_delta": 0.0771,
         "pass": true
       }
     }
@@ -1090,9 +1194,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 56
+    "infos": 24
   },
-  "seconds": 36.42,
+  "seconds": 31.03,
   "exit_code": 0,
   "result": "PASS"
 }

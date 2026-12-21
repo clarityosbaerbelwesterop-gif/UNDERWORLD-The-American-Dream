@@ -733,13 +733,18 @@ func test_aim_layer_tgp04() -> void:
 	Input.action_press("aim")
 	await seconds(0.8)
 	p.camera_rig.apply_look(Vector2(0, 0.4))   # look up
+	await frames(2)
 	var aim_pitch := v.aim_modifier.aim_pitch
-	check(rad_to_deg(aim_pitch) > 5.0, "aim pitch %.1f deg reaches the layer from the camera" % rad_to_deg(aim_pitch))
+	check(rad_to_deg(aim_pitch) > 5.0 and is_equal_approx(aim_pitch, p.camera_rig.get_effective_pitch()),
+		"aim pitch %.1f deg reaches the layer from the camera" % rad_to_deg(aim_pitch))
 	check(v.aim_modifier.weight > 0.9, "layer weight ramps to %.2f while aiming" % v.aim_modifier.weight)
 	var chest_with := chest_ba.global_transform.basis
 	var leg_with := leg_ba.global_transform.basis
+	# Stop update_from_player from ramping weight back up during the comparison.
+	p.set_physics_process(false)
 	v.aim_modifier.weight = 0.0
 	await frames(2)
+	check(is_zero_approx(v.aim_modifier.weight), "chest reference really has zero aim influence")
 	var chest_without := chest_ba.global_transform.basis
 	var leg_without := leg_ba.global_transform.basis
 	v.aim_modifier.weight = 1.0
@@ -752,7 +757,6 @@ func test_aim_layer_tgp04() -> void:
 	#    transient (it is what NPCs and hip-fire see). The plumbing from the camera is proven above;
 	#    here the pose source is frozen so the layer's own rotation math can be measured exactly.
 	Input.action_release("aim")
-	p.set_physics_process(false)
 	await frames(2)
 	var yaw_before := chest_ba.global_transform.basis
 	v.aim_modifier.weight = 1.0

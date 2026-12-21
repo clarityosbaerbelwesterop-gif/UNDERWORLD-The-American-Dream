@@ -7,41 +7,27 @@ extends SceneTree
 ## pedestrians alive, in view LA street 0.0 cars / 1.2 pedestrians, turned round 0.6 / 2.0, NY
 ## brownstones 0.0 / 1.9; pedestrians popped up 38 m in front of the lens. Fourth view (14.12.): a
 ## 220 m move to Flatbush, filled 10 s later (the lavapipe capture had shown 1.5 pedestrians there).
-## After the stacking/jam fix (14.12., seven seeds: default, UW_STREET_SEED 1 2 3 5 42 99): LA
-## 2.6-4.6 / 5.2-10.6, turned 4.8-7.7 / 5.1-10.9, NY 3.9-7.0 / 5.1-9.5, Flatbush after the move
-## 2.8-6.0 / 4.0-8.9; nobody above the street; at most 31 cars / 16 people spawned a minute. Same budgets.
-## Tenth check (14.12.): nobody stands on another pedestrian's head or on street furniture - the first
-## T-OW-11 spawns put people on top of each other (seed 5: 3 on one loop point beside a subway entrance,
-## at 0.2 / 2.0 / 3.8 m) and one on a projecting sign's collision hull (seed 1, 1.3 m).
+## After, seven seeds (default, UW_STREET_SEED 1 2 3 5 42 99): LA 2.6-4.6 / 3.4-8.9, turned
+## 2.9-6.4 / 5.1-9.7, NY 3.9-6.6 / 5.8-8.5, Flatbush after the move 2.7-6.0 / 4.2-8.7. Same budgets.
 ## Negative controls (debug builds only):
+##   UW_TRAFFIC_SABOTAGE=approach -> the shortlist loses incoming lanes in all four directions
 ##   UW_TRAFFIC_SABOTAGE=uniform UW_PEDS_SABOTAGE=uniform  -> the old even spread   -> FAIL (in view)
 ##   UW_TRAFFIC_SABOTAGE=popin   UW_PEDS_SABOTAGE=popin    -> appear close in view  -> FAIL (pop-in)
-##   UW_PEDS_SABOTAGE=stack UW_STREET_SEED=5   -> the first T-OW-11 spawns (discrete loop points, no
-##       clearance, route points off the navmesh) -> FAIL (48 sightings above 1.2 m, up to 3.8 m)
-##   UW_PEDS_SABOTAGE=jam UW_STREET_SEED=99    -> spawns fixed, but one walking line, the old recycler
-##       and no turning round (head-on blocks, 7 people kept behind the lens) -> FAIL (turned 1.6)
-##   UW_PEDS_SABOTAGE=spot (the spawn spot alone decides, the walk goes either way) is a comparison
-##       mode now, NOT a control: with the walking fixed it fails only on some seeds (99: NY 2.7, 42:
-##       Flatbush 2.5) and passes on the default seed - the route direction adds people, not always 3.
+##   UW_PEDS_SABOTAGE=spot -> both walking directions get the same score at the same spot
 
 const SAMPLES := 24                       # one every 0.5 s
 const MIN_CARS := 2.0                     # per view, on average (worst of 7 new seeds 2.6, best old 1.2)
-const MIN_PEDS := 3.0                     # per view, on average (worst of 7 seeds 4.0 after the fix, best old 2.4)
+const MIN_PEDS := 3.0                     # per view, on average (worst of 7 new seeds 3.4, best old 2.4)
 const CAR_POPIN := 100.0                  # no car may appear in plain view closer than this
 const PED_POPIN := 60.0
 const EVEN_FLATBUSH := "0.0 / 1.9"        # the UW_*_SABOTAGE=uniform run, 2026-12-14
-## feet on the sidewalk are at 0.16 m (spawn 0.25 m); 1.2 m and up = standing on another person's head or on
-## street furniture (the first T-OW-11 spawns put several people on one sidewalk point: stacks at 2.0
-## and 3.8 m, seeds 5 and 42; seed 1: on a projecting sign's hull at 1.3 m)
-const ABOVE_STREET := 1.2
 
 var fails := 0
 var seen_car_spawn := INF                 # closest car / pedestrian that appeared in plain view
 var seen_ped_spawn := INF
 var car_spawns := 0                       # instancing churn while sampling
 var ped_spawns := 0
-var ped_above := 0                        # sightings of a pedestrian standing above the street
-var ped_above_max := 0.0
+var high_ped_samples := 0
 var sampling := false
 var cam: Camera3D
 var screen: SubViewport                   # the game screen: 1920x1080 (headless windows are 64x64)
@@ -129,15 +115,11 @@ func _view(w: WorldRoot, at: Vector3, look: Vector3, settle_s: float) -> Array:
 		peds += int(StreetView.count_seen(cam, pd.alive())["n"])
 		most_cars = maxi(most_cars, tr.drivers.size())
 		for n in pd.alive():
-			var h := (n as Node3D).global_position.y
-			if h > ABOVE_STREET:
-				ped_above += 1
-				ped_above_max = maxf(ped_above_max, h)
+			if (n as Node3D).global_position.y > 1.2:
+				high_ped_samples += 1
 				print("[GPTEST][INFO] pedestrian above the street at %s" % str((n as Node3D).global_position.snapped(Vector3.ONE * 0.1)))
 		most_peds = maxi(most_peds, pd.peds.size())
 	sampling = false
-	print("[GPTEST][INFO] view %s -> %s: in view %.1f cars / %.1f pedestrians, alive at most %d / %d" % [
-		str(at), str(look), float(cars) / SAMPLES, float(peds) / SAMPLES, most_cars, most_peds])
 	return [float(cars) / SAMPLES, float(peds) / SAMPLES, most_cars, most_peds]
 
 func _run() -> void:
@@ -150,6 +132,24 @@ func _run() -> void:
 	await process_frame
 	var vs := screen.get_visible_rect().size
 	check(absf(vs.x / vs.y - 16.0 / 9.0) < 0.01, "the test camera sees a 16:9 frame like the game screen (%dx%d)" % [int(vs.x), int(vs.y)])
+	for axis in WorldLayout.DIRS:
+		var look := Vector3(axis.x + 0.03, -0.6, axis.y - 0.02).normalized()
+		check(TrafficSystem.approach_axis(look) == axis, "pitched street view includes traffic approaching along %s" % axis)
+	check(TrafficSystem.approach_axis(Vector3.DOWN) == Vector2i.ZERO and
+		TrafficSystem.approach_axis(Vector3(1, 0, 1)) == Vector2i.ZERO, "overhead and diagonal views keep the full grid search")
+	var lens := Camera3D.new()
+	screen.add_child(lens)
+	lens.global_position = Vector3(0, 1.6, 160)
+	var sidewalk := WorldLayout.sidewalk_loop(4, 4)
+	# Left edge, midway along the block. In reverse the walker heads towards
+	# the lens. At the opposite end of this street the preference must flip.
+	var mid := sidewalk.size() * 7 / 8
+	var south := PedestrianSystem.route_scores(lens, sidewalk, mid)
+	lens.global_position = Vector3(0, 1.6, -80)
+	lens.rotate_y(PI)
+	var north := PedestrianSystem.route_scores(lens, sidewalk, mid)
+	check(south.y > south.x and north.x > north.y, "walkers at the same spot prefer the route towards the camera from either end of the block")
+	lens.free()
 	var la := await _world("res://Scenes/World/LA_World.tscn")
 	var tr := la.get_node("Traffic") as TrafficSystem
 	var pd := la.get_node("Pedestrians") as PedestrianSystem
@@ -175,10 +175,9 @@ func _run() -> void:
 		"street life catches up after a 220 m move: Flatbush %.1f cars and %.1f pedestrians in view 10 s later (>= %.0f / %.0f; even spread %s)" % [e[0], e[1], MIN_CARS, MIN_PEDS, EVEN_FLATBUSH])
 	check(seen_car_spawn >= CAR_POPIN,
 		"no car appeared in plain view closer than %.0f m (closest: %s)" % [CAR_POPIN, ("%.0f m" % seen_car_spawn) if seen_car_spawn < INF else "none in view"])
+	check(high_ped_samples == 0, "pedestrians stay at street level (%d elevated samples)" % high_ped_samples)
 	check(seen_ped_spawn >= PED_POPIN,
 		"no pedestrian appeared in plain view closer than %.0f m (closest: %s)" % [PED_POPIN, ("%.0f m" % seen_ped_spawn) if seen_ped_spawn < INF else "none in view"])
-	check(ped_above == 0,
-		"nobody stands on another pedestrian's head or on street furniture: %d sightings above %.1f m in 96 samples (highest %.1f m)" % [ped_above, ABOVE_STREET, ped_above_max])
 	# 48 s sampled in all: instancing a car or a person costs a frame, so recycling must not churn
 	var per_min := 60.0 / (4.0 * SAMPLES * 0.5)
 	check(car_spawns * per_min <= 40.0 and ped_spawns * per_min <= 60.0,

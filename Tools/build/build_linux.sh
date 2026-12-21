@@ -55,16 +55,40 @@ if [[ ! -f "$TPL_DIR/$name" ]]; then
 fi
 
 mkdir -p "$OUT_DIR"
+# Never accept outputs or smoke evidence left by a previous export.
+rm -f -- "$OUT_DIR/Underworld.x86_64" "$OUT_DIR/Underworld.pck" "$OUT_DIR/smoke.log" "$OUT_DIR/export.log"
 ARGS=( --headless --path "$PROJECT" --export-release "$PRESET" "$OUT_DIR/Underworld.x86_64" )
 [[ $DEBUG -eq 1 ]] && ARGS=( --headless --path "$PROJECT" --export-debug "$PRESET" "$OUT_DIR/Underworld.x86_64" )
 echo "build_linux: $GODOT ${ARGS[*]}"
-"$GODOT" "${ARGS[@]}"
+# Godot can report broken resources yet return success and write a bootable PCK.
+# Keep the raw log for diagnosis even with --no-run. pipefail preserves exporter errors.
+EXPORT_LOG="$OUT_DIR/export.log"
+"$GODOT" "${ARGS[@]}" 2>&1 | tee "$EXPORT_LOG"
+if [[ "${UW_BUILD_SABOTAGE:-0}" == "export" ]]; then
+  echo "ERROR: planted export failure (UW_BUILD_SABOTAGE=export)" >>"$EXPORT_LOG"
+fi
+check_log() {
+  local log="$1" bad
+  # The editor may colour a prefix even when its output is piped.
+  bad="$(sed -E 's/\x1B\[[0-9;]*m//g' "$log" | awk '/^(ERROR|SCRIPT ERROR|USER ERROR):/ {print NR ":" $0}')"
+  if [[ -n "$bad" ]]; then
+    echo "error: engine errors in $log" >&2
+    echo "$bad" >&2
+    exit 6
+  fi
+}
+check_log "$EXPORT_LOG"
 
 if [[ ! -x "$OUT_DIR/Underworld.x86_64" ]]; then
   chmod +x "$OUT_DIR/Underworld.x86_64" 2>/dev/null || true
 fi
-if [[ ! -f "$OUT_DIR/Underworld.x86_64" ]]; then
-  echo "error: export produced no binary" >&2
+if [[ ! -f "$OUT_DIR/Underworld.x86_64" || ! -s "$OUT_DIR/Underworld.x86_64" ]]; then
+  echo "error: export produced no nonempty binary" >&2
+  exit 5
+fi
+
+if [[ ! -f "$OUT_DIR/Underworld.pck" || ! -s "$OUT_DIR/Underworld.pck" ]]; then
+  echo "error: export produced no nonempty external PCK" >&2
   exit 5
 fi
 
@@ -78,16 +102,15 @@ if [[ $RUN_CHECK -eq 1 ]]; then
   echo "build_linux: smoke run --headless --quit-after 300"
   # The engine needs a writable HOME for its user:// dir; run from the build dir
   # so a stray override.cfg next to the binary is honoured like on a real install.
-  ( cd "$OUT_DIR" && "$OUT_DIR/Underworld.x86_64" --headless --quit-after 300 ) >"$LOG" 2>&1 || true
+  ( cd "$OUT_DIR" && "$OUT_DIR/Underworld.x86_64" --headless --quit-after 300 ) >"$LOG" 2>&1 || {
+    status=$?
+    echo "error: smoke run exited $status (see $LOG)" >&2
+    exit "$status"
+  }
   if [[ "${UW_BUILD_SABOTAGE:-0}" == "1" ]]; then
     echo "ERROR: planted failure (UW_BUILD_SABOTAGE=1)" >>"$LOG"
   fi
-  BAD="$(grep -nE '^(ERROR|SCRIPT ERROR|USER ERROR)' "$LOG" || true)"
-  if [[ -n "$BAD" ]]; then
-    echo "error: the build logged engine errors:" >&2
-    echo "$BAD" >&2
-    exit 6
-  fi
+  check_log "$LOG"
   grep -q "Godot Engine v" "$LOG" || { echo "error: no engine banner in $LOG" >&2; exit 7; }
   # Bot 1 review of PR #17: the main scene is Scenes/Game_M01.tscn (GameBoot), which prints this
   # banner. Without it the export booted something else (it used to be the PT crate scene).

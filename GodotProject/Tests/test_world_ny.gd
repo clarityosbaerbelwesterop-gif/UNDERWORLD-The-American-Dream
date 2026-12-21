@@ -210,6 +210,13 @@ func _run() -> void:
 	await _wait_until(func(): return jobs.is_active(), 4.0)
 	check(jobs.is_active() and jobs.stage == "get_in", "the shift starts: get in your cab")
 	var cab: Vehicle = jobs.active.get("_car")
+	check(is_instance_valid(cab), "taxi shift supplies a drivable cab")
+	if not is_instance_valid(cab):
+		w.queue_free()
+		await process_frame
+		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
+		quit(1)
+		return
 	_put(w, cab.global_position + Vector3(2.6, 0, 0))
 	await seconds(0.6)
 	check(cab.enter(w.player), "Jason takes the yellow cab")

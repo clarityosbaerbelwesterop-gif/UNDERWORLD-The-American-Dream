@@ -28,6 +28,7 @@ var stars_label: Label
 var notice_label: Label
 var objective_label: Label
 var timer_label: Label
+var interaction_label: Label
 var area_label: Label
 var clock_label: Label
 var subtitle_label: Label
@@ -90,7 +91,7 @@ func set_letterbox(on: bool) -> void:
 ## (crosshair, ammo, health) and the world read-outs (cash, stars, clock, map, objective) step aside
 ## and come back exactly as they were.
 func set_hud_hidden(on: bool) -> void:
-	var parts: Array = [map, cash_label, stars_label, objective_label, timer_label, area_label, clock_label]
+	var parts: Array = [map, cash_label, stars_label, objective_label, timer_label, interaction_label, area_label, clock_label]
 	var combat := get_parent().get_node_or_null("HUD") as CanvasLayer if get_parent() != null else null
 	if on and _saved_vis.is_empty():
 		for c in parts:
@@ -160,6 +161,9 @@ func letterbox_on() -> bool:
 var _mission: MissionManager
 func bind_mission(m: MissionManager) -> void:
 	_mission = m
+	var combat := get_parent().get_node_or_null("HUD") as HUD
+	if combat != null and combat.mission != m:
+		combat.control_hints.bind_mission(m)
 	m.objective_text_changed.connect(func(t: String): objective_label.text = t)
 	m.subtitle.connect(show_subtitle)
 	m.mission_failed.connect(func(r: String): show_notice("MISSION FAILED - " + r, 3.0))
@@ -223,6 +227,9 @@ func _build() -> void:
 	notice_label.offset_top = 90
 	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	info_root.add_child(notice_label)
+	interaction_label = _label("", 25, Color(1, 0.87, 0.42), HORIZONTAL_ALIGNMENT_CENTER)
+	interaction_label.name = "NearbyInteraction"
+	info_root.add_child(interaction_label)
 	# Bottom-centre: the side-job / mission objective above the subtitle band. One stack growing
 	# upward, so a long subtitle pushes the objective up instead of covering it.
 	var bottom := HudLayout.bottom_centre(info_root)
@@ -272,7 +279,7 @@ func _on_settings_applied() -> void:
 ## zero-HUD proof counts this, not pixels by eye. Fade and letterbox bars are not HUD.
 func drawn_elements() -> int:
 	var n := 0
-	for c in [map, cash_label, stars_label, notice_label, objective_label, timer_label, area_label, clock_label, subtitle_label, _title]:
+	for c in [map, cash_label, stars_label, notice_label, objective_label, timer_label, interaction_label, area_label, clock_label, subtitle_label, _title]:
 		if c == null or not (c as CanvasItem).is_visible_in_tree():
 			continue
 		if c is Label and (c as Label).text.strip_edges() == "":
@@ -341,16 +348,59 @@ func _process(delta: float) -> void:
 	if tod != null:
 		clock_label.text = tod.clock_text()
 	var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
-	timer_label.text = ("%d:%02d" % [int(jobs.time_left) / 60, int(jobs.time_left) % 60]) \
-		if jobs != null and jobs.is_active() and String(jobs.active.get("type", "")) == "courier" else ""
-	map.queue_redraw()
+	var timer := ""
+	if jobs != null and jobs.is_active() and (jobs.active.type == "courier" or jobs.active.get("manual", false)) and jobs.time_left > 0.0:
+		var left := ceili(jobs.time_left)
+		timer = "%d:%02d" % [left / 60, left % 60]
+		var bonus := jobs.bonus_seconds()
+		if bonus > 0:
+			timer = "Bonus %ds   •   %s" % [bonus, timer]
+	timer_label.text = timer
+	if interaction_label.is_visible_in_tree():
+		_show_interaction(jobs)
+	if map.is_visible_in_tree():
+		map.queue_redraw()
+
+## Project onto the HUD so columns cannot cut off a key binding. Keep the
+## prompt clear of the minimap, subtitles and the cash / wanted stack.
+func _show_interaction(jobs: SideJobManager) -> void:
+	var hint := jobs.nearby_hint() if jobs != null else {}
+	var camera := get_viewport().get_camera_3d()
+	if hint.is_empty() or camera == null or HudLayout.sabotage("hint"):
+		interaction_label.text = ""
+		return
+	var at: Vector3 = hint.at
+	var distance := at.distance_to(_world.focus_position())
+	var action := "[%s]" % jobs.interact_hint() if distance <= hint.reach else "%d m" % ceili(distance)
+	var anchor := at + Vector3.UP * float(hint.get("height", 0.95))
+	var view := root_control.size
+	var xform := root_control.get_global_transform_with_canvas().affine_inverse()
+	var behind := camera.is_position_behind(anchor)
+	var screen := Vector2.ZERO if behind else xform * camera.unproject_position(anchor)
+	var line := "%s  %s" % [hint.text, action]
+	if behind:
+		screen = Vector2(view.x * 0.5, view.y - 350)
+		line = "Behind you  •  " + line
+	elif screen.x < 0:
+		line = "←  " + line
+	elif screen.x > view.x:
+		line += "  →"
+	if interaction_label.text != line:
+		interaction_label.text = line
+		interaction_label.reset_size()
+	var size := interaction_label.size
+	interaction_label.position = (screen - size * Vector2(0.5, 1)).clamp(
+		Vector2(HudLayout.MARGIN, 200), view - size - Vector2(HudLayout.MARGIN, 330))
 
 func target_blip() -> Variant:
 	if _mission != null and is_instance_valid(_mission) and _mission.state == MissionManager.State.RUNNING:
 		var obj := _mission.current_objective()
-		if obj != null and not obj.target_path.is_empty() and _mission.level != null:
-			var n := _mission.level.get_node_or_null(obj.target_path) as Node3D
-			if n != null:
+		if obj != null and is_instance_valid(_mission.level):
+			var path := obj.marker_path if not obj.marker_path.is_empty() else obj.target_path
+			if path.is_empty() and obj.has_meta(&"uw_require_in"):
+				path = NodePath(str(obj.get_meta(&"uw_require_in")))
+			var n := _mission.level.get_node_or_null(path) as Node3D if not path.is_empty() else null
+			if n != null and not n.is_queued_for_deletion():
 				return n.global_position
 	return _target if _has_target else null
 
@@ -376,6 +426,10 @@ class Minimap extends Control:
 	var hud: WorldHUD
 	var rot := 0.0                 ## map rotation (rad) used for the last frame
 	var range_m := WorldHUD.MAP_RANGE
+	const C_ROUTE := Color(0.12, 0.88, 1.0)
+	const C_TARGET := Color(0.95, 0.3, 0.95)
+	var gps := GPSRoute.new()
+	var road_pixels := PackedVector2Array()
 	static var _rects: Array[Rect2] = []
 	static var _rects_city := ""
 	static var _sabotage := "?"
@@ -431,6 +485,11 @@ class Minimap extends Control:
 
 	func _ready() -> void:
 		clip_contents = true       # the turned map is cut to the square
+		visibility_changed.connect(_clear_gps)
+
+	func _clear_gps() -> void:
+		gps.clear()
+		road_pixels.clear()
 
 	## Rotation and range for this frame: the active camera's view direction, the car's speed.
 	func _update_view(w: WorldRoot) -> void:
@@ -480,6 +539,15 @@ class Minimap extends Control:
 				draw_rect(Rect2(r.position - o, r.size), C_BUILDING)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var to_map := func(p: Vector3) -> Vector2: return map_point(p, focus, rot, k, c)
+		# T-UI-05: resolve once per visible frame, below every blip and the player arrow.
+		var t = hud.target_blip()
+		var goal_px := Vector2.ZERO
+		if t != null:
+			goal_px = to_map.call(t)
+			gps.update(o, Vector2(t.x, t.z))
+			_draw_gps(focus, c, k, goal_px)
+		else:
+			_clear_gps()
 		# side jobs
 		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
 		if jobs != null:
@@ -490,9 +558,6 @@ class Minimap extends Control:
 		var story := w.get_node_or_null("Story") as StoryMissions
 		if story != null and story.marker != null and is_instance_valid(story.marker):
 			_blip(to_map.call(story.marker.global_position), Color(0.95, 0.2, 0.15), 7.0, true)
-		var t = hud.target_blip()
-		if t != null:
-			_blip(to_map.call(t), Color(0.95, 0.3, 0.95), 7.0, true)
 		# T-OW-09: hospital (white cross) and police station (blue square) - where Jason comes back
 		var hc: Vector2 = to_map.call(RespawnSystem.hospital_pos())
 		if Rect2(Vector2.ZERO, size).has_point(hc):
@@ -510,6 +575,19 @@ class Minimap extends Control:
 				_blip(to_map.call((n as Node3D).global_position), Color(1, 0.15, 0.15) if flash else Color(0.2, 0.4, 1.0), 4.5, false)
 		# N marker on the rim, in the direction of world north (-Z)
 		var np := north_marker(rot, s)
+		if t != null:
+			var pin := target_pin(goal_px, s)
+			if pin.distance_to(np) < 18.0:
+				np = np.move_toward(c, 20.0)
+			if pin == goal_px:
+				_blip(pin, C_TARGET, 7.0, false)
+			else:
+				var d := (goal_px - c).normalized()
+				var side := d.orthogonal() * 7.0
+				var arrow := PackedVector2Array([pin + d * 9.0, pin - d * 6.0 + side, pin - d * 6.0 - side])
+				draw_colored_polygon(arrow, C_TARGET)
+				arrow.append(arrow[0])
+				draw_polyline(arrow, Color.BLACK, 1.5, true)
 		draw_circle(np, 8.0, Color(0, 0, 0, 0.75))
 		draw_string(get_theme_default_font(), np + Vector2(-4.5, 5.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1))
 		# player arrow: body / car heading, turned with the map
@@ -527,3 +605,32 @@ class Minimap extends Control:
 			return
 		draw_circle(p, r, col)
 		draw_arc(p, r, 0, TAU, 16, Color(0, 0, 0, 0.8), 1.5)
+
+	## A bearing-preserving rim pin. Clamping X and Y independently would put most far
+	## targets in a corner. The road itself is clipped by the existing Control instead.
+	static func target_pin(p: Vector2, s: Vector2) -> Vector2:
+		var c := s * 0.5
+		var d := p - c
+		var extent := d.abs() / (c - Vector2.ONE * 11.0)
+		var ratio := maxf(extent.x, extent.y)
+		return c + d / ratio if ratio > 1.0 else p
+
+	## Reproject at most four points with the exact blip transform. Keep the width in
+	## HUD pixels across both zoom levels, with a dark casing against the light roads.
+	func _draw_gps(focus: Vector3, c: Vector2, k: float, goal_px: Vector2) -> void:
+		road_pixels.resize(gps.road.size())
+		for i in gps.road.size():
+			var p := gps.road[i]
+			road_pixels[i] = map_point(Vector3(p.x, 0, p.y), focus, rot, k, c)
+		if road_pixels.is_empty():
+			_approach(c, goal_px)
+			return
+		_approach(c, road_pixels[0])
+		if road_pixels.size() > 1:
+			draw_polyline(road_pixels, Color(0.02, 0.09, 0.14, 0.95), 6.0, true)
+			draw_polyline(road_pixels, C_ROUTE, 3.5, true)
+		_approach(road_pixels[-1], goal_px)
+
+	func _approach(a: Vector2, b: Vector2) -> void:
+		if a.distance_squared_to(b) > 4.0:
+			draw_dashed_line(a, b, C_ROUTE, 2.5, 5.0)

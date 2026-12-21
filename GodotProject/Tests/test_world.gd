@@ -2,8 +2,10 @@ extends SceneTree
 ## T-OW-01 - open-world LA, part 1: generated layout, cell streaming, traffic, pedestrians, menus.
 ## Negative controls (manual, see Docs/Reports/BERICHT_T-OW-01.md):
 ##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
+##   UW_WORLD_SABOTAGE=fleet    -> base scene released between spawns    -> FAIL (car cache)
 ##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
 ##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
+##   UW_PEDS_SABOTAGE=cold      -> pedestrian assets load during movement instead of world setup
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -43,12 +45,39 @@ func _run() -> void:
 		"side jobs (%d) and kerb parking (%d) recorded" % [(d.get("side_jobs", []) as Array).size(), (d.get("parking", []) as Array).size()])
 	check(WorldLayout.signal_green(1.0, true) and not WorldLayout.signal_green(1.0, false) and WorldLayout.signal_green(16.0, false),
 		"four-way signal: N-S green first, E-W green after amber")
+	for direction in WorldLayout.DIRS:
+		var turn := Vector2i(-direction.y, direction.x)
+		check(TrafficSystem.reached_turn(WorldLayout.LANE_OFFSET, direction, turn)
+			and not TrafficSystem.reached_turn(WorldLayout.LANE_OFFSET, direction, direction)
+			and not TrafficSystem.reached_turn(WorldLayout.INTERSECTION_HALF, direction, turn),
+			"right turn hands over at the outgoing lane, clear of the red stop line (%s)" % direction)
 	# --- B. boot + streaming ---------------------------------------------------------------
 	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
 	w.save_slot = ""
 	root.add_child(w)
+	# _initialize can run before the viewport has entered the tree. Wait for child
+	# _ready methods, still before the first physics tick can spawn a pedestrian.
+	if not w.is_node_ready():
+		await w.ready
+	var ps := w.get_node("Pedestrians") as PedestrianSystem
+	check(ps.peds.is_empty() and ResourceLoader.has_cached(PedestrianSystem.SCENE)
+		and ResourceLoader.has_cached(CharacterVisual.SHARED_LIBRARY), "civilian and shared clips ready before the first pedestrian")
+	var ready_models := true
+	for id in PedestrianSystem.BODIES:
+		ready_models = ready_models and ResourceLoader.has_cached("res://Assets/Characters/%s/%s.glb" % [id, id])
+	check(ready_models, "all weighted body choices loaded before the first spawn")
 	await seconds(4.0)
 	var st := w.get_node("WorldStreamer") as WorldStreamer
+	var cached: WeakRef = weakref(st._car_scene) if st._car_scene != null else null
+	var taxi := st.make_car("VH_Taxi_NY_01", Transform3D.IDENTITY)
+	var police := st.make_car("VH_Police_01", Transform3D.IDENTITY)
+	check(taxi != null and police != null and taxi.data != police.data and taxi.data.id == "VH_Taxi_NY_01"
+		and police.data.id == "VH_Police_01" and taxi.data.model_scene != police.data.model_scene,
+		"shared vehicle scene still creates independent taxi and cruiser bodies")
+	if taxi != null:
+		taxi.free()
+	if police != null:
+		police.free()
 	var spawn_cell := WorldLayout.cell_of(w.player.global_position)
 	check(st.loaded.size() >= 9 and st.loaded.has(spawn_cell), "spawn: %d cells streamed in around cell %s" % [st.loaded.size(), str(spawn_cell)])
 	check(w.player.global_position.y > -0.3 and w.player.global_position.y < 1.5 and w.player.is_on_floor(),
@@ -58,6 +87,8 @@ func _run() -> void:
 	check(st.loaded.has(Vector2i(3, 0)) and not st.loaded.has(Vector2i(0, 3)),
 		"moving 500 m north-east streams cell 3,0 in and cell 0,3 out (loaded %s)" % str(st.loaded.keys()))
 	check(st.pending.is_empty(), "no threaded load left pending")
+	check(cached != null and cached.get_ref() != null and cached.get_ref() == st._car_scene
+		and ResourceLoader.has_cached(WorldStreamer.CAR_SCENE), "car scene survives spawns and cell changes")
 	check(w.player.global_position.y > -0.5, "player did not fall through the world while streaming (y %.2f)" % w.player.global_position.y)
 	# --- C. traffic -----------------------------------------------------------------------------
 	_teleport(w, WorldLayout.v3(d["anchors"]["spawn"]))
@@ -108,7 +139,6 @@ func _run() -> void:
 	check(freed and stale == 0 and tr.drivers.size() >= 1,
 		"a car freed from outside leaves the traffic list and traffic keeps running (%d stale, %d -> %d cars)" % [stale, spawns0, tr.drivers.size()])
 	# --- D. pedestrians -------------------------------------------------------------------------
-	var ps := w.get_node("Pedestrians") as PedestrianSystem
 	check(ps.alive().size() >= 8, "pedestrians: %d walking near the player (>= 8)" % ps.alive().size())
 	var before := {}
 	for n in ps.alive():
@@ -139,8 +169,10 @@ func _run() -> void:
 	root.add_child(mm)
 	await process_frame
 	var labels := mm.find_children("*", "Button", true, false).map(func(b): return (b as Button).text)
-	check(labels.any(func(t): return String(t).contains("Free Roam")) and labels.any(func(t): return String(t).contains("Story")),
-		"main menu offers Story and Free Roam (%s)" % str(labels))
+	check(labels.has("Story") and not labels.any(func(t): return String(t).to_lower().contains("free roam")),
+		"Story opens the shared world, with no separate free-roam mode")
+	check(mm.items_box.get_child_count() == 4 and not mm.items_box.has_node("FreeRoam"),
+		"only Story, Dead Drop, settings and quit are top-level actions")
 	mm.queue_free()
 	# --- cleanup ---------------------------------------------------------------------------------
 	w.queue_free()

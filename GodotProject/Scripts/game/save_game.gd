@@ -11,17 +11,28 @@
 # version, or whose checksum does not match is rejected: read() returns {} and the game starts a
 # new mission instead of loading half a state.
 #
-# Writes are atomic: the JSON goes to <slot>.json.tmp first and is renamed over the old file, so
-# a crash or power loss during a save leaves the previous checkpoint intact.
+# A single writer stages each slot in <slot>.json.tmp and verifies the closed file before
+# renaming it over the old checkpoint. FileAccess.flush() does not guarantee power-loss durability.
 #
 # Tests isolate their files with UW_SAVE_DIR (debug builds only, TD-020).
 # Negative control UW_SAVE_SABOTAGE=3: read() skips the checksum -> corrupted files load.
+# Negative control UW_SAVE_SABOTAGE=4: publish the temporary file without reading it back.
 class_name SaveGame
 extends RefCounted
 
 const FORMAT := "UW_SAVE"
 const VERSION := 1
 const DEFAULT_DIR := "user://saves"
+static var _new_game_consumed := false
+## Debug tests can damage the actual temporary file between close and verification.
+static var debug_before_verify: Callable
+
+## Consume the process flag only at an actual entry point, never at scene reloads.
+static func consume_new_game() -> bool:
+	if _new_game_consumed or not OS.get_cmdline_user_args().has("--new-game"):
+		return false
+	_new_game_consumed = true
+	return true
 
 static func sabotage() -> int:
 	if not OS.is_debug_build():
@@ -67,13 +78,51 @@ static func write(slot: String, data: Dictionary) -> Error:
 	}
 	var final_path := path(slot)
 	var tmp := final_path + ".tmp"
+	# Never open a link for writing: it could point at the live slot. Unlink stale regular
+	# files first as well, since even a hard link would otherwise truncate the checkpoint.
+	var folder := DirAccess.open(dir)
+	if folder == null:
+		return DirAccess.get_open_error()
+	if folder.is_link(tmp.get_file()):
+		return ERR_FILE_CANT_WRITE
+	if FileAccess.file_exists(tmp):
+		var removed := DirAccess.remove_absolute(tmp)
+		if removed != OK:
+			return removed
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(wrapper, "\t"))
-	f.flush()
+	var text := JSON.stringify(wrapper, "\t")
+	var stored := f.store_string(text)
+	var err := f.get_error()
+	if not stored and err == OK:
+		err = ERR_FILE_CANT_WRITE
+	if err == OK:
+		f.flush()
+		err = f.get_error()
 	f.close()
-	return DirAccess.rename_absolute(tmp, final_path)
+	if err == OK and OS.is_debug_build() and debug_before_verify.is_valid():
+		debug_before_verify.call(tmp)
+	if err == OK and sabotage() != 4:
+		err = _verify_temp(tmp, text.to_utf8_buffer())
+	if err == OK:
+		err = DirAccess.rename_absolute(tmp, final_path)
+	if err != OK and FileAccess.file_exists(tmp):
+		DirAccess.remove_absolute(tmp)
+	return err
+
+# A buffered write can appear successful even if the disk filled up during flush/close.
+# Compare the entire envelope, including the payload and checksum, without decoding or normalising.
+static func _verify_temp(tmp: String, expected: PackedByteArray) -> Error:
+	var f := FileAccess.open(tmp, FileAccess.READ)
+	if f == null:
+		return FileAccess.get_open_error()
+	var matches := f.get_length() == expected.size() and f.get_buffer(expected.size()) == expected
+	var err := f.get_error()
+	f.close()
+	if err != OK:
+		return err
+	return OK if matches else ERR_FILE_CORRUPT
 
 ## Read a slot. Returns {} if there is no valid save (missing, corrupt, wrong format/version).
 static func read(slot: String) -> Dictionary:

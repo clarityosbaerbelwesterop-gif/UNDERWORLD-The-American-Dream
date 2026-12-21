@@ -1,81 +1,152 @@
-# UNDERWORLD - main menu (T-OW-01 / M7 P0): Story (M01 Dead Drop), Free Roam Los Angeles,
-# Continue (world save), Settings, Quit. Golden-hour backdrop drawn as a gradient (no 3D load).
+# UNDERWORLD - each story profile contains both missions and open-world activities.
 # T-UI-02: Settings swaps the item list for the full options panel (pad/keyboard focus, B/Esc back).
 class_name MainMenu
 extends Control
 
-const STORY := "res://Scenes/Game_M01.tscn"
-const WORLD := "res://Scenes/World/LA_World.tscn"
+signal standalone_selected
+
 var items_box: VBoxContainer
 var settings_box: VBoxContainer
+var slots_box: VBoxContainer
 var _settings_btn: Button
+var _story_btn: Button
+var _message: Label
+var _leaving := false
 
 func _ready() -> void:
 	UWSettings.load_and_apply(get_tree())
+	add_to_group(UWSettings.LOCALE_GROUP)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# T-UI-03: the menu is laid out on the 1920x1080 reference canvas (HudLayout), scaled onto the
 	# window, so it keeps its share of the screen at any resolution.
 	HudLayout.fit(self)
 	get_viewport().size_changed.connect(_on_view_resized)
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.09, 0.07, 0.06)
+	var bg := preload("res://Scripts/ui/title_skyline.gd").new()
 	add_child(bg)
-	var grad := TextureRect.new()
-	grad.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var g := Gradient.new()
-	g.set_color(0, Color(0.95, 0.55, 0.25, 0.85))
-	g.set_color(1, Color(0.08, 0.05, 0.10, 1.0))
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill_from = Vector2(0.5, 1.0)
-	gt.fill_to = Vector2(0.5, 0.0)
-	grad.texture = gt
-	grad.stretch_mode = TextureRect.STRETCH_SCALE
-	add_child(grad)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	v.offset_left = 120
-	v.offset_top = -220
-	v.add_theme_constant_override("separation", 14)
 	add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	v.position.x = 142
+	v.add_theme_constant_override("separation", 8)
 	var t := Label.new()
 	t.text = "UNDERWORLD"
-	t.add_theme_font_size_override("font_size", 86)
+	var face := FontVariation.new()
+	face.base_font = t.get_theme_default_font()
+	face.variation_embolden = 1.35
+	face.spacing_glyph = -4
+	t.add_theme_font_override("font", face)
+	t.add_theme_font_size_override("font_size", 100)
+	t.add_theme_color_override("font_color", Color("fff1da"))
 	v.add_child(t)
 	var st := Label.new()
 	st.text = "THE AMERICAN DREAM"
-	st.add_theme_font_size_override("font_size", 30)
-	st.add_theme_color_override("font_color", Color(0.98, 0.78, 0.45))
+	var subtitle := FontVariation.new()
+	subtitle.base_font = face.base_font
+	subtitle.spacing_glyph = 13
+	st.add_theme_font_override("font", subtitle)
+	st.add_theme_font_size_override("font_size", 27)
+	st.add_theme_color_override("font_color", Color("ffac75"))
 	v.add_child(st)
-	var has_save := SaveGame.exists(WorldRoot.SAVE_SLOT)
-	var items := [["Story - Dead Drop", func(): get_tree().change_scene_to_file(STORY)],
-		["Free Roam - Los Angeles", func(): _world(true)]]
-	if has_save:
-		items.insert(0, ["Continue", func(): _world(false)])
-	items += [["Settings", show_settings], ["Quit", func(): get_tree().quit()]]
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 46
+	v.add_child(gap)
 	items_box = VBoxContainer.new()
 	items_box.name = "Items"
-	items_box.add_theme_constant_override("separation", 14)
+	items_box.add_theme_constant_override("separation", 6)
 	v.add_child(items_box)
-	for it in items:
-		var b := Button.new()
-		b.name = String(it[0]).get_slice(" ", 0)
-		b.text = it[0]
-		b.custom_minimum_size = Vector2(380, 48)
-		b.add_theme_font_size_override("font_size", 24)
-		b.pressed.connect(it[1])
-		items_box.add_child(b)
-		if it[0] == "Settings":
-			_settings_btn = b
+	_story_btn = _item(items_box, "Story", UWSettings.text("menu_story"), show_slots)
+	_item(items_box, "DeadDrop", UWSettings.text("menu_dead_drop"), _standalone)
+	_settings_btn = _item(items_box, "Settings", UWSettings.text("menu_settings"), show_settings)
+	_item(items_box, "Quit", UWSettings.text("menu_quit"), AudioDirector.quit_game.bind(get_tree()))
+	slots_box = VBoxContainer.new()
+	slots_box.name = "Slots"
+	slots_box.hide()
+	slots_box.add_theme_constant_override("separation", 8)
+	v.add_child(slots_box)
+	for profile in range(1, CampaignSlots.COUNT + 1):
+		var info := CampaignSlots.inspect(profile)
+		var slot := _item(slots_box, "Slot%d" % profile, "%02d    %s" % [profile, _summary(info)], _launch.bind(profile))
+		slot.disabled = info.state == "invalid"
+		if slot.disabled:
+			slot.focus_mode = Control.FOCUS_NONE
+	_item(slots_box, "Back", UWSettings.text("menu_back"), back)
 	settings_box = UWSettings.build_panel(back)
 	settings_box.visible = false
 	settings_box.custom_minimum_size = Vector2(560, 0)
 	v.add_child(settings_box)
+	_message = Label.new()
+	_message.add_theme_font_size_override("font_size", 22)
+	_message.add_theme_color_override("font_color", Color("ffb486"))
+	v.add_child(_message)
 	(items_box.get_child(0) as Button).grab_focus()
 	UISounds.wire(self)                               # after the first focus: no hover tick at boot
 	if AudioDirector.instance != null:
 		AudioDirector.instance.set_music("menu")
+	_on_locale_changed()
+
+func _item(parent: VBoxContainer, id: String, caption: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.text = caption
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(580, 63)
+	b.add_theme_font_size_override("font_size", 26)
+	for state in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var selected: bool = state in ["focus", "pressed"]
+		var box := StyleBoxFlat.new()
+		box.set_content_margin(SIDE_LEFT, 26)
+		box.set_content_margin(SIDE_RIGHT, 20)
+		box.bg_color = Color("291e21ed") if state == "hover" else Color("100f1599")
+		if selected:
+			box.bg_color = Color("763325f2")
+		box.border_width_left = 6 if selected else 2
+		box.border_color = Color("ffb477") if selected else Color("ffd9ab40")
+		b.add_theme_stylebox_override(state, box)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+func _summary(info: Dictionary) -> String:
+	if info.state == "invalid":
+		return UWSettings.text("slot_unreadable")
+	if info.state == "empty":
+		return UWSettings.text("slot_new_story")
+	var location := UWSettings.text("city_new_york") if info.city == CampaignSlots.NY else UWSettings.text("city_los_angeles")
+	if info.checkpoint:
+		location = UWSettings.text("slot_dead_drop")
+	return UWSettings.text("slot_continue") % [location, info.cash]
+
+func _on_locale_changed() -> void:
+	if not is_inside_tree() or items_box == null:
+		return
+	for item in items_box.get_children():
+		if not item is Button:
+			continue
+		match String(item.name):
+			"Story": item.text = UWSettings.text("menu_story")
+			"DeadDrop": item.text = UWSettings.text("menu_dead_drop")
+			"Settings": item.text = UWSettings.text("menu_settings")
+			"Quit": item.text = UWSettings.text("menu_quit")
+	for item in slots_box.get_children():
+		if not item is Button:
+			continue
+		if item.name == "Back":
+			item.text = UWSettings.text("menu_back")
+		elif String(item.name).begins_with("Slot"):
+			var profile := int(String(item.name).trim_prefix("Slot"))
+			item.text = "%02d    %s" % [profile, _summary(CampaignSlots.inspect(profile))]
+	if _message != null and _message.has_meta("uw_save_error"):
+		_message.text = UWSettings.text("open_save_error") % String(_message.get_meta("uw_save_error"))
+
+func show_slots() -> void:
+	items_box.hide()
+	slots_box.show()
+	for button: Button in slots_box.get_children():
+		if not button.disabled:
+			button.grab_focus()
+			break
 
 func _on_view_resized() -> void:
 	HudLayout.fit(self)
@@ -85,7 +156,7 @@ func _exit_tree() -> void:
 		AudioDirector.instance.set_music("")      # the theme never runs on into the game
 
 func _unhandled_input(e: InputEvent) -> void:
-	if settings_box.visible and e.is_action_pressed("ui_cancel"):
+	if (settings_box.visible or slots_box.visible) and e.is_action_pressed("ui_cancel"):
 		back()
 		get_viewport().set_input_as_handled()
 
@@ -97,11 +168,25 @@ func show_settings() -> void:
 
 func back() -> void:
 	UISounds.play("back")
+	var previous := _story_btn if slots_box.visible else _settings_btn
+	slots_box.hide()
 	settings_box.visible = false
 	items_box.visible = true
-	_settings_btn.grab_focus()
+	_message.text = ""
+	previous.grab_focus()
 
-func _world(fresh: bool) -> void:
-	if fresh:
-		SaveGame.delete(WorldRoot.SAVE_SLOT)
-	get_tree().change_scene_to_file(WORLD)
+func _standalone() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	standalone_selected.emit()
+
+func _launch(profile: int) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	var result := CampaignSlots.launch(get_tree(), profile)
+	if result != OK:
+		_message.set_meta("uw_save_error", error_string(result))
+		_message.text = UWSettings.text("open_save_error") % error_string(result)
+		_leaving = false

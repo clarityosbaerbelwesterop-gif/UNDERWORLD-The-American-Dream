@@ -11,6 +11,7 @@
 # Gate requirement: foot sliding ≤ 1 cm (validated by test_foot_slip.gd).
 # Sabotage (debug builds only, negative controls - the tests must FAIL with rc=1):
 #   UW_FOOT_IK_SABOTAGE=1   disables the modifier (test_foot_ik.gd stairs/curb checks go red)
+#   UW_FOOT_IK_SABOTAGE=seat keeps the road rays active in the car (test_sit_clips.gd)
 #   UW_FOOT_SLIP_SABOTAGE=1 injects 2 cm artificial slip (test_foot_slip.gd goes red)
 
 class_name FootIK
@@ -47,6 +48,14 @@ var _right_foot_idx := -1
 var _applied_left_world_pos := Vector3.ZERO
 var _applied_right_world_pos := Vector3.ZERO
 var _applied_valid := false
+var _seated := false
+
+## In a car the seat clip owns both legs. Ground rays can hit the road through the floor.
+## Discard the last street contact as well: the exit may be on a different kerb.
+func set_seated(value: bool) -> void:
+	_seated = value and not (OS.is_debug_build() and OS.get_environment("UW_FOOT_IK_SABOTAGE") == "seat")
+	_applied_valid = false
+	reset_slip()
 
 ## Sabotage flag cache.
 static var _sabotage_foot_ik: int = -1
@@ -66,7 +75,7 @@ static func _is_slip_sabotaged() -> bool:
 	return _sabotage_slip == 1
 
 func _process_modification_with_delta(delta: float) -> void:
-	if _is_sabotaged():
+	if _seated or _is_sabotaged():
 		_applied_valid = false
 		return
 
@@ -112,8 +121,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		right_target_y = hit.position.y
 
 	# Smooth the target heights.
-	_left_foot_target_y = lerpf(_left_foot_target_y, left_target_y, minf(smoothing_rate * delta, 1.0))
-	_right_foot_target_y = lerpf(_right_foot_target_y, right_target_y, minf(smoothing_rate * delta, 1.0))
+	var weight := minf(smoothing_rate * delta, 1.0) if _applied_valid else 1.0
+	_left_foot_target_y = lerpf(_left_foot_target_y, left_target_y, weight)
+	_right_foot_target_y = lerpf(_right_foot_target_y, right_target_y, weight)
 
 	# Clamp adjustment to max_adjustment.
 	var left_animated_y = left_foot_global.origin.y

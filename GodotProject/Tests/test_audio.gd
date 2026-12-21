@@ -10,6 +10,8 @@ extends SceneTree
 ##     vehicle gets the 3 engine layers with a correct RPM crossfade, crash/door play, mission
 ##     signals play UI + stingers, combat switches the score, the voice pool steals
 ## Negative control: UW_AUDIO_SABOTAGE=1 resolves every event to UI_Click -> the event checks fail.
+## UW_AUDIO_SABOTAGE=shutdown leaves the menu score and external emitters attached.
+## UW_PARK_SABOTAGE=silent keeps a parked car muted after its engine restarts.
 
 var failures: PackedStringArray = []
 var d: AudioDirector
@@ -47,12 +49,28 @@ func _run() -> void:
 	await _vehicle()
 	await _mission_and_music()
 	_pool()
+	await _shutdown()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
 	else:
 		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
 		quit(1)
+
+func _shutdown() -> void:
+	var car := Node3D.new()
+	root.add_child(car)
+	var loop := d.attach("SFX_VEH_Road_Roll", car)
+	d.set_music("menu")
+	var theme := d._music[d._music_active]
+	check(theme.stream != null and loop != null and loop.stream != null, "menu theme and external loop are loaded before exit")
+	paused = true
+	await d.stop_for_exit()
+	check(not d.output and not d.enabled and not d.is_physics_processing(), "shutdown blocks playback and mixing while paused")
+	check(theme.stream == null and d._streams.is_empty(), "shutdown releases music and cached streams")
+	check(loop != null and loop.stream == null, "shutdown releases emitters attached outside the director")
+	paused = false
+	car.free()
 
 # --- data --------------------------------------------------------------------------
 
@@ -250,7 +268,37 @@ func _vehicle() -> void:
 	d.set_siren(car, true)
 	await frames(1)
 	check(car.get_node_or_null("UW_Siren") is AudioStreamPlayer3D, "set_siren() attaches the wail loop")
-	car.queue_free()
+	if not rec.is_empty():
+		car.control_override = false
+		# Jolt can still report non-zero wheel/suspension drift while asleep.
+		car.linear_velocity = Vector3(0.0035, 0.0, 0.0)
+		car.sleeping = true
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["on"] > 0.0, "engine fades before the parked mixer goes idle")
+		d._update_vehicles(1.0)
+		check(rec["quiet"] and rec["on"] == 0.0 and rec["roll"].volume_db <= -79.0,
+			"parked mixer retires only after road and engine loops fall silent")
+		car.sleeping = false
+		car.linear_velocity = Vector3(0, 0, 4.0)
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["roll"].volume_db > -30.0 and rec["on"] == 0.0,
+			"rolling away without a driver resumes only the road sound")
+		car.linear_velocity = Vector3.ZERO
+		car.sleeping = true
+		d._update_vehicles(0.1)
+		car.set_controls(1.0, 0.0, 0.0)
+		car.engine_pitch = car.data.pitch_idle
+		d._update_vehicles(0.1)
+		check(not rec["quiet"] and rec["on"] > 0.0 and rec["layers"]["Idle"].volume_db > -60.0,
+			"engine mix resumes on the first controlled step")
+	# SceneTree removes the old scene one frame before its nodes are freed.
+	# A detached but live car must not be mixed or queried for its global transform.
+	root.remove_child(car)
+	if not rec.is_empty():
+		rec["on"] = 0.5
+		d._update_vehicles(0.1)
+		check(is_equal_approx(float(rec["on"]), 0.5), "detached car skips spatial mixing")
+	car.free()
 	floor_body.queue_free()
 	await frames(2)
 

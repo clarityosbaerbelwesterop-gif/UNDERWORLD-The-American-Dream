@@ -10,6 +10,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var game: Node = (load(str(ProjectSettings.get_setting("application/run/main_scene"))) as PackedScene).instantiate()
 	root.add_child(game)
+	if not await preload("res://Tests/tools/title_input.gd").dead_drop(game):
+		quit(1)
+		return
 	for i in 12:
 		await physics_frame
 	var boot := game as GameBoot
@@ -20,8 +23,8 @@ func _run() -> void:
 	for n in get_nodes_in_group("mission_enemy"):
 		if (n as MissionEnemy).is_dead():
 			dead += 1
-	print("[SAVECHILD] resumed=%s index=%d checkpoint=%d carried=%s dead=%d" % [
-		str(boot.resumed), mm.current_index, mm.checkpoint_index, str(pkg.is_carried()), dead])
+	print("[SAVECHILD] resumed=%s index=%d checkpoint=%d carried=%s dead=%d hp=%.2f" % [
+		str(boot.resumed), mm.current_index, mm.checkpoint_index, str(pkg.is_carried()), dead, mm.player_health.health])
 	game.queue_free()
 	for i in 3:
 		await physics_frame

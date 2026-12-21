@@ -3,13 +3,11 @@
 # T-AI-03 in-car targeting: a seated player is represented by his car (TD-015), so gunmen aim
 # at the vehicle and hits go to Vehicle.health. Negative control UW_AI_SABOTAGE=incar restores
 # the old behaviour (aim at the player's capsule) -> the ordinary in-car checks FAIL.
+# UW_NPC_ROUTE_SABOTAGE=reverse changes the order in which NPCs visit markers.
 # profile tables, 3 integration in res://Scenes/Test/PT_AITestRange.tscn (navmesh, LOS, hearing,
 # cover, shooting, damage, death, civilians). Run via Tests/run_gameplay_tests.sh (fixed 60 fps).
 # Arena: gunmen at (-3,0,36) (3,0,36) (0,0,37.5) facing -Z; CoverWall_A/B at z 24 (x -5 / 5),
 # CoverWall_C at z 30, 1.25 m high; civilians on Route_A (x -30..-18) and Route_B (x 16..28).
-# T-OW-11 (14.12.): a route walk blocked by something the navmesh does not know (a parked car, the
-# player, someone coming the other way) turns round. Negative control UW_AI_SABOTAGE=noturn -> the
-# civilian pushes against the blocker for good -> the turn-round check FAILs.
 extends SceneTree
 
 const AI_RANGE := "res://Scenes/Test/PT_AITestRange.tscn"
@@ -228,6 +226,7 @@ func _run_all() -> void:
 	test_l1_accuracy_math()
 	test_l2_state_machine()
 	test_l2_profiles_validate()
+	test_route_edits()
 	await test_scene_contract()
 	await test_detection_within_2s()
 	await test_los_blocked_and_view_cone()
@@ -239,7 +238,6 @@ func _run_all() -> void:
 	await test_enemy_dies_after_hits()
 	await test_shared_resources_independent()
 	await test_civilians_route_and_flee()
-	await test_civilian_turns_round_when_blocked()
 	await test_data_driven_table()
 	test_vehicle_targeting_rules()
 	await test_incar_targeting()
@@ -588,6 +586,29 @@ func _dmg(amount: float) -> DamageInfo:
 	i.amount = amount
 	return i
 
+func test_route_edits() -> void:
+	var route := NPCRoute.new()
+	root.add_child(route)
+	route.add_child(Node.new())
+	check(route.marker_at(0) == null and route.next_index(0) == 0, "route ignores non-spatial children")
+	var a := Marker3D.new()
+	var b := Node3D.new()
+	route.add_child(a)
+	a.add_child(Marker3D.new())
+	check(route.marker_at(1) == a and route.get_points().size() == 1, "route indexes direct children only")
+	route.add_child(b)
+	check(route.marker_at(2) == a and route.marker_at(3) == b and route.next_index(1) == 0, "new points wrap in child order")
+	route.position = Vector3(4, 0, 1)
+	b.position = Vector3(2, 0, 7)
+	check(route.marker_at(1).global_position == Vector3(6, 0, 8), "route and marker movement remain live")
+	route.move_child(b, 0)
+	check(route.marker_at(0) == b and route.get_points() == [b.global_position, a.global_position], "patrol and nearest-point search see reordered markers")
+	b.free()
+	check(route.marker_at(1) == a and route.next_index(0) == 0, "removing a marker preserves cyclic access")
+	a.free()
+	check(route.marker_at(0) == null and route.get_points().is_empty(), "deleting the last marker leaves an empty route")
+	route.free()
+
 func test_civilians_route_and_flee() -> void:
 	print("[GPTEST] == civilians: walk routes, idle at points, flee from gunshots within 25 m")
 	await setup(["Civilian_1", "Civilian_2", "Civilian_3"])
@@ -617,34 +638,6 @@ func test_civilians_route_and_flee() -> void:
 	var pos := c1.global_position
 	await seconds(3.0)
 	check(c1.global_position.distance_to(pos) > 1.0, "walking again after calming down")
-	await teardown()
-
-## T-OW-11: in the LA world 9 of 18 pedestrians stood still for 8 s - pressed against the player, his
-## parked car and a traffic light pole (the NPC agent has no avoidance; the navmesh does not know the
-## player or cars). A box the navmesh does not know, 3 m wide (nobody slides past it), across Route_B.
-func test_civilian_turns_round_when_blocked() -> void:
-	print("[GPTEST] == civilians: a route walk blocked by something the navmesh does not know turns round")
-	await setup(["Civilian_3"])
-	var c3 := npc("Civilian_3")
-	await seconds(1.5)                                   # walking P0 (16,0,16) -> P1 (28,0,16)
-	var wall := StaticBody3D.new()                       # layer 1 like a car body or a pole
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(0.4, 2.0, 3.0)
-	cs.shape = box
-	wall.add_child(cs)
-	scene.add_child(wall)
-	var face := c3.global_position.x + 2.0
-	wall.global_position = Vector3(face + 0.2, 1.0, 16.0)
-	var near := INF
-	for i in int(7.0 * HZ):
-		await physics_frame
-		near = minf(near, face - c3.global_position.x)
-	var back := face - c3.global_position.x
-	check(near < 0.8, "the civilian walked up to the blocker (closest %.2f m from its face)" % near)
-	check(c3.route_dir == -1 and back > near + 2.0,
-		"blocked, it turns round and walks back: route direction %d, %.1f m from the blocker 7 s later (closest %.1f m)" % [c3.route_dir, back, near])
-	wall.queue_free()
 	await teardown()
 
 func test_data_driven_table() -> void:

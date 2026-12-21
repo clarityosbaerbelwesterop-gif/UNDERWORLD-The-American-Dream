@@ -14,9 +14,6 @@ extends CharacterBody3D
 signal state_changed(from: String, to: String, event: String)
 signal shot_fired(shot: Dictionary)
 signal died
-## T-OW-11: the route walk got no closer to its route point for ROUTE_BLOCKED_S (a parked car, the
-## player, a pole, someone coming the other way - the agent has no avoidance) and turned round.
-signal route_blocked
 
 const STATES := ["idle", "alert", "investigate", "engage", "take_cover", "in_cover", "search", "flee", "dead"]
 ## World | Vehicles: what blocks sight.
@@ -67,14 +64,8 @@ var _move_speed := 0.0
 var _face_point = null          # Vector3 or null (= face movement direction)
 var _route_idx := 0
 var _route_wait := 0.0
-## T-OW-11: route walking direction (+1 route order, -1 reverse). A walk that is blocked for
-## ROUTE_BLOCKED_S turns round (back to the point it came from) when turn_when_blocked is on.
-## Negative control (debug builds only): UW_AI_SABOTAGE=noturn - pushes against the blocker for good.
-const ROUTE_BLOCKED_S := 2.5
-var route_dir := 1
-var turn_when_blocked := true
-var _route_best := INF          # closest the walk got to the current route point
-var _route_stall := 0.0         # seconds without getting 0.25 m closer
+var _refresh_tick := 0
+var _route_next := Vector3.INF
 var _shot_timer := 0.0
 var _burst_left := 0
 var _reaction_left := 0.0
@@ -405,8 +396,6 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			_bad_covers.clear()
 			_release_cover()
 			_route_wait = 0.0
-			_route_best = INF
-			_route_stall = 0.0
 			_stop()
 			if route != null and _from != "":
 				_route_idx = _nearest_route_index()
@@ -483,36 +472,18 @@ func _tick_state(delta: float) -> void:
 func _tick_route(delta: float) -> void:
 	if route == null:
 		return
-	var pts := route.get_points()
-	if pts.is_empty():
+	var marker := route.marker_at(_route_idx)
+	if marker == null:
 		return
 	if _route_wait > 0.0:
 		_route_wait -= delta
 		return
-	var p: Vector3 = pts[_route_idx % pts.size()]
-	var fd := _flat_dist(p)
-	if fd < 1.0:  # >= NavigationAgent3D target_desired_distance (0.75)
+	var p := marker.global_position
+	if _flat_dist(p) < 1.0:  # >= NavigationAgent3D target_desired_distance (0.75)
 		_route_wait = profile.route_idle_time
-		_route_idx = posmod(_route_idx + route_dir, pts.size())
-		_route_best = INF
-		_route_stall = 0.0
+		_route_idx = route.next_index(_route_idx)
 		_stop()
-		return
-	if fd < _route_best - 0.25:
-		_route_best = fd
-		_route_stall = 0.0
-	else:
-		_route_stall += delta
-		if _route_stall > ROUTE_BLOCKED_S and turn_when_blocked \
-				and not (OS.is_debug_build() and OS.get_environment("UW_AI_SABOTAGE").strip_edges() == "noturn"):
-			route_dir = -route_dir                      # back to the point it came from
-			_route_idx = posmod(_route_idx + route_dir, pts.size())
-			_route_best = INF
-			_route_stall = 0.0
-			_stop()
-			route_blocked.emit()
-			return
-	if not _moving or _move_target.distance_to(p) > 0.1:
+	elif not _moving or _move_target.distance_to(p) > 0.1:
 		_move_to(p, profile.walk_speed)
 
 func _nearest_route_index() -> int:
@@ -720,6 +691,7 @@ func _step_up(hv: Vector3, delta: float) -> void:
 	global_position += lift
 
 func _move_to(p: Vector3, speed: float) -> void:
+	_route_next = Vector3.INF
 	_move_target = p
 	_move_speed = speed
 	_moving = true
@@ -727,19 +699,38 @@ func _move_to(p: Vector3, speed: float) -> void:
 
 func _stop() -> void:
 	_moving = false
+	_route_next = Vector3.INF
 	_move_speed = 0.0
 
 func _flat_dist(p: Vector3) -> float:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
 
+## Called only by the ambient pedestrian system, before its walkers process.
+## Another map update must not push a pending refresh further into the future.
+func schedule_sidewalk_refresh(tick: int, delay: int) -> void:
+	if _refresh_tick < tick:
+		_refresh_tick = tick + delay
+
 func _desired_velocity() -> Vector3:
 	if not _moving:
 		return Vector3.ZERO
+	# Both is_navigation_finished and get_next_path_position trigger a fresh
+	# search on map changes. Walk towards the last valid corner until our turn.
+	# Keep motion, collision and perception live; never defer flight or combat.
+	if _refresh_tick > 0 and fsm.state == "idle" and route != null:
+		if Engine.get_physics_frames() < _refresh_tick:
+			if not _route_next.is_finite():
+				return Vector3.ZERO
+			var toward := _route_next - global_position
+			toward.y = 0.0
+			return toward.normalized() * _move_speed if toward.length() > agent.path_desired_distance else Vector3.ZERO
+		_refresh_tick = 0
 	if agent.is_navigation_finished():
 		if _flat_dist(_move_target) < 1.0:
 			_moving = false
 			return Vector3.ZERO
 	var nxt := agent.get_next_path_position()
+	_route_next = nxt
 	var d := nxt - global_position
 	d.y = 0.0
 	if d.length() < 0.05:

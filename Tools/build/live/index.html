@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNDERWORLD · Privater Spieltest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f15;color:#fff1da;font:16px system-ui;min-height:100dvh;display:grid;place-content:center}main{width:min(92vw,32rem);padding:2rem}h1{letter-spacing:-.06em;font-size:clamp(2rem,7vw,3.6rem);margin:0}strong{letter-spacing:.23em;color:#ffb477}p{line-height:1.6}input,button{font:inherit;padding:.8rem;border:0;border-radius:.25rem}input{width:100%;background:#281f26;color:white;margin:.5rem 0 1rem}button{background:#ffb477;color:#211518;font-weight:650;cursor:pointer}canvas{width:min(100vw,177.7778dvh);aspect-ratio:16/9;background:#000;display:block}[hidden]{display:none!important}footer{display:flex;align-items:center;justify-content:space-between;position:fixed;bottom:0;left:0;right:0;background:#100f15e6;padding:.4rem .8rem;gap:.5rem;opacity:.12;transition:opacity .2s}footer:hover,footer:focus-within,footer.notice{opacity:1}footer button{padding:.4rem .6rem}#state{flex:auto}canvas:fullscreen{object-fit:contain}#error{color:#ffb477}
+</style>
+<main><h1>UNDERWORLD</h1><strong>THE AMERICAN DREAM</strong>
+<p>Privater Spieltest · Chrome oder Edge am PC. Controller anschließen und eine Taste drücken.</p>
+<form><label>Zugangscode<input required type="password" autocomplete="off" maxlength="64"></label><button>Mit der 4090 verbinden</button></form>
+<p id="error" role="status"></p><p>Geschichte → Profil auswählen. A bestätigt, B geht zurück. Start pausiert. Bitte den Tab während des Spiels geöffnet lassen.</p></main>
+<canvas width="1280" height="720" hidden></canvas>
+<footer hidden><span id="state"></span><button id="full">Vollbild</button><button id="end">Trennen</button></footer>
+<script src="/pad.js"></script></html>

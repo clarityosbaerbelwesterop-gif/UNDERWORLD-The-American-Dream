@@ -21,7 +21,7 @@ func begin(act: String, is_pad: bool, b: Button) -> void:
 	pad = is_pad
 	button = b
 	_t = 8.0
-	b.text = "Press a button... (Start cancels)" if is_pad else "Press a key... (Esc cancels)"
+	b.text = UWSettings.text("bind_pad" if is_pad else "bind_key")
 
 func cancel() -> void:
 	if button != null:

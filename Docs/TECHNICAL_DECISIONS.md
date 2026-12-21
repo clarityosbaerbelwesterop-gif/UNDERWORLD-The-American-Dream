@@ -346,3 +346,35 @@ view drawn from the scene's real AABBs.
   - **Mehrere Städte auf demselben Raster:** `WorldLayout.city` ("LA"/"NY") wählt Datenpfad, Zellordner und Zonen. `WorldRoot.city` setzt den Wert, bevor ein System liest. Der Builder baut die Stadt mit `UW_WORLD_CITY`.
   - **Streaming:** Kit-Szenen bleiben für die Lebensdauer der Welt im Cache, und es ist immer nur eine Zelle im Ladevorgang. Zwei parallele Thread-Ladevorgänge derselben `.glb` schlugen mit „Parse Error: Failed“ fehl.
   - **Kapitelwechsel:** Eine Story-Mission mit `next_scene` lädt nach dem Abschluss die nächste Welt (M05 → `NY_World.tscn`).
+
+## TD-039 – Persist graphics quality across lighting changes (T-LOOK-05, 2026-12-15) – PROPOSED
+
+Keep the existing three choices. Low disables MSAA, TAA and SSR. Medium uses 2× MSAA. High uses 4× MSAA, TAA and SSR. Gate TAA with High initially so Medium avoids temporal reconstruction and its possible motion artifacts. Apply viewport flags when settings change and restore environment flags when the clock replaces the active preset, including cached presets. Preserve the preset's own SDFGI choice. No GI, fog or AO intensity changes in this decision.
+
+High is more expensive than the 2× project default. Before accepting it as a shipping default, compare motion and frame time on hardware. Owner GPU review deferred.
+
+## TD-040 – Local evidence filtering for development (T-QA-06, 2026-12-16) – PROPOSED
+
+Keep the original logs and exit codes. Use narrow searches, checkpointed tasks and independent reviews.
+Optional tools live outside the game checkout. Use a disposable home and offline processes for local
+log analysis. No global hooks, account access, remote inference, daemon or automatic retries of paid work.
+Only raw test evidence counts toward release. Remove the isolated tools to revert.
+
+Reviewed sources for this trial include HelloWorld668/codex-token-optimizer dd2129d, RTK v1.4.0,
+Headroom AI 0.46.0, ooples/token-optimizer-mcp f69998d, hakiyaka/capsule 06fb5e3,
+activeing123/mcptoon 1339bc0, saaranshM/unsnooze b7509bf (status only),
+MattMagg/ralph-wiggum-codex 1c6b68d and Th0rgal/open-ralph-wiggum 2390779 (task protocol),
+VoltAgent/awesome-codex-subagents 5594ced and affaan-m/everything-claude-code bf100d5.
+Windows resume instructions ecc0ba2 do not apply on Linux. No third-party code or data ships with the game.
+
+## TD-041 – Shared street and window materials in streamed cells (T-LOOK-06, 2026-12-18) – PROPOSED
+
+Keep the imported street meshes and glass materials intact. The streamer caches a mesh copy for each painted road batch and overrides building glass by mesh and surface. The street shader samples in world space so rotated batches join. Window UVs in the kit often span a whole wall. A small vertex lookup stores each pane's normalized coordinates and dimensions. The window shader can then draw view-dependent recesses and switch emissive rooms on at dusk. There are no additional room meshes or lights. Low and Medium omit interior relief and fine street detail. Verify changes to imported glass topology in a Forward+ capture, especially at LOD transitions. The headless suite measures coverage and sharing only.
+
+## TD-042 – Campaign profiles and the shipping entry (T-SAVE-03, 2026-12-18) – PROPOSED
+
+Keep GameBoot as the entry. The owner decided at 23:05 MEZ that exploration, jobs and missions share a single campaign world. Each of three profiles carries all three activities. The standalone Dead Drop autosave stays isolated. The first profile retains the existing v1 filenames. Select New York from the Wings completion flag, including recovery if the game stopped before the first Brooklyn write. Opening the menu never writes a save. Occupied files with invalid contents stay protected. The input driver enters the single mission with real menu keystrokes. Direct campaign transitions skip the menu.
+
+## TD-043 – Volatile RTX test host (T-BUILD-02, 2026-12-18) – PROPOSED
+
+Use the owner-provisioned RTX 4090 within the existing time allocation. Transfer tracked game inputs and the pinned Godot and Blender binaries over SSH. Keep all development commits local and on the project branch. Copy results to ignored Builds/pod-results via rsync after runs. Use only verified distribution packages for missing system libraries, X server and local rsync. Extract to scratch without running package installation scripts. Keep the host driver, select the device explicitly, log the actual renderer, and separate simulation tests from rendered evidence. No credentials in game files or reports.

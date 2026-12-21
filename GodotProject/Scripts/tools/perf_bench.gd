@@ -4,6 +4,7 @@
 ##   Linux build:   ./Underworld.x86_64 -- --uw-bench
 ##   editor binary: godot --path GodotProject -- --uw-bench
 ##   options:       --uw-bench-secs=60 (seconds per segment)  --uw-bench-out=/some/dir
+##                  --uw-bench-profile (optional per-frame trace in the JSON; time separately)
 ##   window:        engine args before `--`, e.g. `--resolution 2560x1440` or `--fullscreen`
 ## GameBoot hands over to this node instead of starting M01. It loads the LA open world and flies a
 ## fixed loop of streets (chase-camera height, ~58 km/h, the player moved along so streaming, traffic
@@ -15,7 +16,8 @@
 class_name PerfBench
 extends Node
 
-const VERSION := 1
+const VERSION := 2
+const FrameTrace := preload("res://Scripts/tools/bench_trace.gd")
 const WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
 ## Road-grid nodes of the loop (WorldLayout, LA): north through East Hollow, east into Downtown,
 ## south, and back west along the harbour edge. 16 blocks of 84 m = 1344 m.
@@ -27,7 +29,7 @@ const WARMUP := 3.0            # s discarded at the start of every segment (stre
 const HITCH_MS := 50.0
 ## Segments: name, hour, rain 0..1.
 const SEGMENTS := [["la_day_drive", 12.0, 0.0], ["la_night_rain_drive", 21.5, 1.0]]
-const DEFINITION := "avg_fps = frames / measured seconds; low1_fps = 1000 / mean of the slowest 1 % frame times; low01_fps likewise for 0.1 %; pNN_ms = frame-time percentile; warm-up seconds per segment are not measured but their hitches are counted in warmup_hitches"
+const DEFINITION := "avg_fps = frames / measured seconds; low1_fps = 1000 / mean of the slowest 1 % frame times; low01_fps likewise for 0.1 %; pNN_ms = frame-time percentile; warm-up seconds per segment are not measured but their hitches are counted in warmup_hitches. Route distances are cumulative metres from the start of the loop, excluding warm-up from distance_m. The camera uses engine time, frame statistics use wall time."
 
 signal finished(path: String, report: Dictionary)
 
@@ -37,6 +39,7 @@ var segment_secs := 60.0
 var out_dir := ""
 ## Quit the game when done (false in tests).
 var quit_when_done := true
+var profile := false
 
 var world: WorldRoot
 var cam: Camera3D
@@ -51,7 +54,8 @@ static func requested(args: PackedStringArray = OS.get_cmdline_user_args()) -> b
 	return args.has("--uw-bench")
 
 ## Negative control (debug builds only): "low" takes the 1 % low from the FASTEST frames, "warmup"
-## measures the warm-up seconds too. test_perf_bench.gd must then fail.
+## measures the warm-up seconds too, "route" loses distance on frames over 100 ms,
+## "trace" discards frames with physics steps from the diagnostic sample.
 static func sabotage() -> String:
 	return OS.get_environment("UW_BENCH_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
@@ -69,11 +73,14 @@ static func stats(ms: PackedFloat32Array) -> Dictionary:
 	var total := 0.0
 	var worst := 0.0
 	var hitches := 0
+	var stalls := 0
 	for v in ms:
 		total += v
 		worst = maxf(worst, v)
 		if v > HITCH_MS:
 			hitches += 1
+		if v > 100.0:
+			stalls += 1
 	var sorted := ms.duplicate()
 	sorted.sort()                                   # ascending: fastest first
 	var low_from_fast := sabotage() == "low"
@@ -88,6 +95,7 @@ static func stats(ms: PackedFloat32Array) -> Dictionary:
 		"p99_ms": snappedf(_pct(sorted, 0.99), 0.01),
 		"max_ms": snappedf(worst, 0.01),
 		"hitches_over_50ms": hitches,
+		"hitches_over_100ms": stalls,
 	}
 
 ## Mean of the slowest `share` of the frames (at least one frame).
@@ -119,10 +127,12 @@ static func hardware() -> Dictionary:
 		"os": "%s %s" % [OS.get_name(), OS.get_version()],
 		"engine": Engine.get_version_info().get("string", ""),
 		"debug_build": OS.is_debug_build(),
+		"display_server": DisplayServer.get_name(),
 	}
 
 func _ready() -> void:
 	segment_secs = float(_arg("--uw-bench-secs", str(segment_secs)))
+	profile = profile or OS.get_cmdline_user_args().has("--uw-bench-profile")
 	out_dir = _arg("--uw-bench-out", out_dir)
 	_run()
 
@@ -187,8 +197,14 @@ func _run() -> void:
 		"hardware": hardware(), "settings": {
 			"resolution": "%dx%d" % [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
 			"window_mode": DisplayServer.window_get_mode(), "vsync": DisplayServer.window_get_vsync_mode(),
-			"segment_secs": segment_secs, "warmup_secs": WARMUP, "route_m": snappedf(_route_len, 1.0), "speed_mps": SPEED},
+			"render_scale": roundi(get_viewport().scaling_3d_scale * 100.0), "scaling_3d_mode": get_viewport().scaling_3d_mode,
+			"msaa_3d": get_viewport().msaa_3d, "taa": get_viewport().use_taa, "profile": profile,
+			"physics_hz": Engine.physics_ticks_per_second, "max_physics_steps": Engine.max_physics_steps_per_frame,
+			"segment_secs": segment_secs, "warmup_secs": WARMUP, "route_m": snappedf(_route_len, 1.0), "speed_mps": SPEED,
+			"quality": UWSettings._quality(), "worker_limit": ProjectSettings.get_setting("threading/worker_pool/max_threads", -1)},
 		"segments": {}}
+	if profile:
+		report["trace"] = {"definition": FrameTrace.DEFINITION, "columns": FrameTrace.COLUMNS}
 	var all := PackedFloat32Array()
 	for seg in SEGMENTS:
 		if tod != null:
@@ -209,46 +225,103 @@ func _run() -> void:
 		o.get("p99_ms", 0.0), o.get("frames", 0), out_path])
 	finished.emit(out_path, report)
 	if quit_when_done:
-		get_tree().quit(0)
+		await AudioDirector.quit_game(get_tree())
+
+## Cover the same road on slow and fast machines. Clip only at a phase boundary,
+## so the first measured frame starts at exactly the same position in every run.
+static func step_distance(delta: float, remaining: float) -> float:
+	if sabotage() == "route":
+		delta = minf(delta, 0.1)
+	return SPEED * minf(delta, remaining)
 
 ## Flies the route for WARMUP + segment_secs seconds; returns the measured frame times (ms).
 func _measure(seg_name: String) -> PackedFloat32Array:
 	var ms := PackedFloat32Array()
 	var warm_hitches := 0
-	var t := 0.0
+	var remaining := WARMUP
+	var measuring := false
+	var start_m := _dist
+	var tr := world.get_node("Traffic") as TrafficSystem
+	var pe := world.get_node("Pedestrians") as PedestrianSystem
+	var stream := world.get_node("WorldStreamer") as WorldStreamer
+	var view := get_viewport()
+	var trace := FrameTrace.new() if profile else null
+	if trace != null:
+		trace.start(view, stream)
+	_place(_dist)
 	var last := Time.get_ticks_usec()
+	var last_tick := Engine.get_physics_frames()
+	var physics_steps := 0
+	var engine_secs := 0.0
+	var warm_ms := 0.0
 	var dc := 0.0
 	var prims := 0.0
+	var calls := Vector3i.ZERO
+	var cars := 0
+	var peds := 0
 	var samples := 0
 	var measure_warmup := sabotage() == "warmup"
-	while t < WARMUP + segment_secs:
+	var drop_samples := sabotage() == "trace"
+	while remaining > 0.000001:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		var f := (now - last) / 1000.0
+		var tick := Engine.get_physics_frames()
+		var steps := tick - last_tick
+		last_tick = tick
+		var frame_m := _dist  # position that was actually on screen for this interval
+		var prev := last
 		last = now
 		# Route and segment clock run on the engine's frame delta: on a normal run that is the real frame
 		# time; under --fixed-fps / Movie Maker it is fixed, so a recorded drive plays at true speed.
 		var delta := get_process_delta_time()
-		t += delta
-		_dist += SPEED * minf(delta, 0.1)          # the camera never jumps more than 1.6 m
+		_dist += step_distance(delta, remaining)
+		remaining -= delta
 		_place(_dist)
-		if t <= WARMUP and not measure_warmup:
-			if f > HITCH_MS:
-				warm_hitches += 1
-			continue
+		if not measuring:
+			warm_ms += f
+			if remaining <= 0.000001:
+				measuring = true
+				remaining = segment_secs
+				start_m = _dist
+			if not measure_warmup:
+				if f > HITCH_MS:
+					warm_hitches += 1
+				if trace != null:
+					trace.reset_frame()
+				continue
 		ms.append(f)
+		engine_secs += delta
+		physics_steps += steps
+		cars += tr.drivers.size()
+		peds += pe.peds.size()
+		var passes := Vector3i(view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			view.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			view.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		calls += passes
+		if trace != null and not (drop_samples and steps > 0):
+			trace.record(prev, now, frame_m, steps, passes, tr.drivers.size(), pe.peds.size())
 		dc += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		prims += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		samples += 1
 	var s := stats(ms)
+	if trace != null:
+		report.trace[seg_name] = trace.finish()
+	s["start_m"] = snappedf(start_m, 0.001)
+	s["end_m"] = snappedf(_dist, 0.001)
+	s["distance_m"] = snappedf(_dist - start_m, 0.001)
 	s["warmup_hitches"] = warm_hitches
+	s["warmup_wall_ms"] = snappedf(warm_ms, 0.01)
+	s["physics_steps"] = physics_steps
+	s["engine_seconds"] = snappedf(engine_secs, 0.0001) # full frame deltas, including overshoot on last step
+	s["traffic_cars_avg"] = snappedf(float(cars) / maxi(samples, 1), 0.01)
+	s["pedestrians_avg"] = snappedf(float(peds) / maxi(samples, 1), 0.01)
+	s["draw_calls_by_pass_avg"] = {"visible": calls.x / maxi(samples, 1), "shadow": calls.y / maxi(samples, 1), "canvas": calls.z / maxi(samples, 1)}
 	s["draw_calls_avg"] = int(dc / maxi(samples, 1))
 	s["primitives_avg"] = int(prims / maxi(samples, 1))
 	s["video_mem_mb"] = snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1)
-	var tr := world.get_node_or_null("Traffic") as TrafficSystem
-	var pe := world.get_node_or_null("Pedestrians") as PedestrianSystem
-	s["traffic_cars"] = tr.drivers.size() if tr != null else -1
-	s["pedestrians"] = pe.peds.size() if pe != null else -1
+	s["traffic_cars"] = tr.drivers.size()
+	s["pedestrians"] = pe.peds.size()
 	report["segments"][seg_name] = s
 	print("[UW_BENCH] segment %s %s" % [seg_name, JSON.stringify(s)])
 	return ms

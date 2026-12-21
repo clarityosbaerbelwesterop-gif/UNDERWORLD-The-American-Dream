@@ -2,6 +2,7 @@ extends SceneTree
 ## T-OW-02 - chapter-1 story missions in the open world: Arrival -> The Route -> (Dead Drop level)
 ## -> The Raid, played through the real MissionManager with the player, cars and the stash crate.
 ## Negative control (manual): UW_STORY_SABOTAGE=1 -> story missions never start -> FAIL.
+## UW_PLAYTHROUGH_SABOTAGE=1 disables pickup; UW_PAD_SABOTAGE=range allows a remote pickup.
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -37,6 +38,43 @@ func _put(w: WorldRoot, p: Vector3) -> void:
 func _objective(st: StoryMissions) -> String:
 	return st.manager.objective_text() if st.manager != null else ""
 
+func _abort(w: WorldRoot) -> void:
+	print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
+	w.queue_free()
+	await seconds(0.3)
+	quit(1)
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await physics_frame
+	await physics_frame
+	Input.action_release(action)
+
+# Walk from the street, including after the chase camera hands back to Jason.
+# The marker is freed when crossed; keep only its position across physics frames.
+func _walk_to_route(w: WorldRoot, st: StoryMissions) -> bool:
+	if not is_instance_valid(st.marker) or st.is_active() or w.player.vehicle != null:
+		return false
+	var target := st.marker.global_position
+	var origin := w.player.global_position
+	var explored := false
+	for i in int(6.0 * HZ):
+		if st.is_active():
+			break
+		if (origin - w.player.global_position).slide(Vector3.UP).length() > 1.0:
+			explored = true
+		var offset := target - w.player.global_position
+		offset.y = 0.0
+		var stick := w.player.camera_rig.get_planar_basis().inverse() * offset.normalized()
+		Input.action_press("move_right" if stick.x > 0.0 else "move_left", absf(stick.x))
+		Input.action_press("move_back" if stick.z > 0.0 else "move_forward", absf(stick.z))
+		await physics_frame
+		for action in [&"move_left", &"move_right", &"move_forward", &"move_back"]:
+			Input.action_release(action)
+	check(explored, "free movement before The Route (from %s to %s)" % [origin, w.player.global_position])
+	return await _wait_until(func(): return (st.current.get("id") == "M02_TheRoute" and st.manager != null
+		and st.manager.state == MissionManager.State.RUNNING and st.manager.current_index == 0), 4.0)
+
 func _run() -> void:
 	print("[GPTEST] == story missions in the open world (T-OW-02)")
 	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
@@ -52,10 +90,7 @@ func _run() -> void:
 	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
 	check(st.is_active() and _objective(st) == "Meet Sam at the hangar.", "Arrival starts: '%s'" % _objective(st))
 	if not st.is_active():
-		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())   # nothing below can run (negative control)
-		w.queue_free()
-		await seconds(0.3)
-		quit(1)
+		await _abort(w)
 		return
 	var sam := st.set_root.get_node_or_null("Sam") as Node3D
 	check(sam != null, "Sam stands at the hangar")
@@ -74,25 +109,38 @@ func _run() -> void:
 	await seconds(0.5)
 	check(car.enter(w.player), "Jason gets into Sam's car")
 	await _wait_until(func(): return _objective(st).begins_with("Drive to your new place"), 6.0)
-	_put(w, Vector3(-80.0, 0.0, 22.0))
+	# Stage the M00 arrival clear of PlayerCar, parked at (-80, 24) in LA_World.
+	# The centre of Area_Safehouse overlaps its bonnet when Sam's sedan faces east.
+	_put(w, Vector3(-84.0, 0.0, 22.0))
 	var ok := await _wait_until(func(): return w.story_done.has("M00_Arrival"), 8.0)
 	check(ok and w.cash == 500, "Arrival passed at the safehouse (cash %d)" % w.cash)
 	await seconds(5.0)
 	check(is_instance_valid(car) and w.player.vehicle == car, "the car Jason sits in survives the mission clean-up")
 	# --- M02 The Route ------------------------------------------------------------------------
 	check(String(st.next_mission().get("id", "")) == "M02_TheRoute" and st.marker != null, "The Route is next")
-	_put(w, st.marker.global_position)
-	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
-	check(_objective(st).begins_with("Pick up the stash"), "The Route starts: '%s'" % _objective(st))
-	car.request_exit()
-	await _wait_until(func(): return w.player.vehicle == null, 6.0)
-	await seconds(0.6)
+	await _tap(&"enter_vehicle")
+	var on_foot := await _wait_until(func(): return (w.player.vehicle == null and w.player.input_enabled
+		and w.player.is_physics_processing() and w.player.camera_rig.camera.current), 6.0)
+	check(on_foot and not st.is_active(), "exit Sam's car by input and regain control between missions (car %s, speed %.1f, state %s)"
+		% [car.global_position, car.forward_speed, Vehicle.State.keys()[car.state]])
+	var started := await _walk_to_route(w, st)
+	check(started and _objective(st).begins_with("Pick up the stash"), "The Route starts on foot: '%s'" % _objective(st))
+	check(w.story_done == PackedStringArray(["M00_Arrival"]) and w.cash == 500, "walking into The Route preserves Arrival and its reward")
+	if not started:
+		await _abort(w)
+		return
 	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
+	await _tap(&"interact")
+	check(st.manager.current_index == 0 and not crate.is_held(), "The Route: no pickup from the distant mission marker")
+	# The distant harbor approach is still staged. Pickup must use the mapped action.
 	_put(w, crate.global_position + Vector3(0, 0, -1.0))
 	await seconds(0.8)
-	w.player.try_interact()
-	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
-	check(crate.is_carried(), "Jason carries the stash crate")
+	await _tap(&"interact")
+	var delivery := await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried() and delivery, "interact picks up the stash and starts the delivery")
+	if not delivery:
+		await _abort(w)
+		return
 	var car2 := car
 	car2.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), w.player.global_position + Vector3(0, 0.6, -3.5))
 	car2.linear_velocity = Vector3.ZERO
@@ -177,9 +225,126 @@ func _run() -> void:
 	check(st.next_mission().is_empty(), "no chapter-1 mission left")
 	w.queue_free()
 	await seconds(0.5)
+	await _test_retry_before_pickup()
+	await _test_wings_retry()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
 	else:
 		print("[GPTEST] RESULT: FAIL (%d)" % failures.size())
 		quit(1)
+
+# Use a fresh world so traffic and the previous mission car cannot mask a retry failure.
+func _test_retry_before_pickup() -> void:
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	w.story_done.append("M00_Arrival")
+	root.add_child(w)
+	await seconds(3.0)
+	var st := w.get_node("Story") as StoryMissions
+	var started := await _walk_to_route(w, st)
+	check(started, "The Route starts by walking from the post-Arrival fixture")
+	if not started:
+		w.queue_free()
+		await w.tree_exited
+		return
+	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
+	_put(w, crate.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried(), "Jason carries the stash crate")
+	# Roll back to the marker before pickup. The stash is hundreds of metres
+	# away again, but the new attempt must not fail for leaving it behind.
+	await seconds(0.1)
+	st.manager.fail("retry before delivery")
+	await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 6.0)
+	await seconds(0.25)
+	check(st.manager.state == MissionManager.State.RUNNING and not crate.is_held()
+		and _objective(st).begins_with("Pick up the stash"), "retry remains playable before the distant pickup")
+	if st.manager.state != MissionManager.State.RUNNING:
+		w.queue_free()
+		await w.tree_exited
+		return
+	_put(w, crate.global_position + Vector3(0, 0, -1.0))
+	await seconds(0.8)
+	w.player.try_interact()
+	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
+	check(crate.is_carried(), "Jason can collect the stash again after retry")
+	w.queue_free()
+	await seconds(0.5)
+
+# M05 regression. Only the initial story and approach positions are fixtures.
+# Pilot input, wall impact, mission retry, boarding and the second flight are real.
+func _test_wings_retry() -> void:
+	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	w.story_done = PackedStringArray(["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid"])
+	root.add_child(w)
+	var st := w.get_node("Story") as StoryMissions
+	st.auto_chapter_switch = false
+	await seconds(2.0)
+	_put(w, st.marker.global_position)
+	var started := await _wait_until(func(): return st.manager != null and st.manager.state == MissionManager.State.RUNNING, 4.0)
+	check(started, "Wings starts from the post-Raid save state")
+	if not started:
+		w.queue_free()
+		return
+	var plane := st.set_root.get_node("Plane") as Aircraft
+	var origin := plane.global_transform
+	# A wall across this test runway creates a real, reproducible takeoff crash.
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 8, 24)
+	shape.shape = box
+	wall.add_child(shape)
+	w.add_child(wall)
+	wall.global_position = origin.origin + Vector3(50, 3, 0)
+	await _board_plane(w, st, plane)
+	check(w.player.vehicle == plane, "vehicle action boards the plane on the first attempt")
+	check(_objective(st).contains(StoryMissions._control_hint("sprint")) and _objective(st).contains(
+		StoryMissions._control_hint("move_back")), "takeoff hint shows throttle and pitch inputs")
+	Input.action_press("sprint")
+	var crashed := await _wait_until(func(): return plane.is_wrecked, 8.0)
+	Input.action_release("sprint")
+	check(crashed, "runway impact wrecks the plane")
+	wall.queue_free()
+	var failed := await _wait_until(func(): return st.manager.state == MissionManager.State.FAILED, 1.0)
+	check(failed, "the crash fails the mission")
+	var retried := await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 5.0)
+	await seconds(0.25)
+	check(retried and st.manager.current_index == 0 and not w.story_done.has("M05_Wings"),
+		"retry starts before boarding without awarding Wings")
+	var released := plane.driver == null and w.player.vehicle == null and w.player.input_enabled \
+		and w.player.is_physics_processing() and w.player.camera_rig.camera.current
+	check(released, "Jason is back on foot with camera and input restored")
+	var ready := not plane.is_wrecked and plane.global_position.distance_to(origin.origin) < 0.3 \
+		and plane.global_basis.z.dot(origin.basis.z) > 0.99 and plane.speed < 0.1 and plane.throttle == 0.0
+	check(ready, "plane back on the runway, intact and stationary")
+	if ready and released:
+		await _board_plane(w, st, plane)
+		check(w.player.vehicle == plane, "Jason can board again after crashing")
+		Input.action_press("sprint")
+		await _wait_until(func(): return plane.speed > 31.0, 9.0)
+		Input.action_press("move_back")
+		await _wait_until(func(): return plane.pitch > 0.23, 3.0)
+		Input.action_release("move_back")
+		var climbing := await _wait_until(func(): return st.manager.current_index == 3, 12.0)
+		Input.action_release("sprint")
+		check(climbing and plane.altitude() > 40.0, "second takeoff reaches the eastbound objective")
+	w.queue_free()
+	await seconds(0.5)
+
+func _board_plane(w: WorldRoot, st: StoryMissions, plane: Aircraft) -> void:
+	_put(w, plane.get_socket(&"SOCKET_Exit_Left").global_position)
+	await _wait_until(func(): return st.manager.current_index == 1, 3.0)
+	await seconds(0.25)
+	var binding := UWSettings.label_of(UWSettings.current("enter_vehicle", false))
+	var pad := UWSettings.label_of(UWSettings.current("enter_vehicle", true))
+	check(_objective(st).contains("(%s / %s " % [binding, pad]), "boarding hint shows %s and %s" % [binding, pad])
+	Input.action_press("enter_vehicle")
+	await physics_frame
+	await physics_frame
+	Input.action_release("enter_vehicle")
+	await _wait_until(func(): return st.manager.current_index == 2, 1.0)

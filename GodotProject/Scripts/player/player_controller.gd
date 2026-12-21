@@ -19,6 +19,7 @@ signal jumped
 signal interacted
 signal landed(impact_speed: float)
 signal aim_changed(aiming: bool)
+signal vehicle_changed(current: Node3D)
 signal crouch_changed(crouching: bool)
 signal move_state_changed(state: MoveState)
 ## Emitted when the body was lifted onto a step (T-GP-01c).
@@ -194,6 +195,21 @@ func get_facing_direction() -> Vector3:
 	return Vector3(sin(facing_yaw), 0.0, cos(facing_yaw))
 
 var _latched := {}
+var _menu_presses: Dictionary[StringName, InputEvent] = {}
+
+## Compare event identity, so a fresh press in the same tick still works.
+func consume_menu_press(event: InputEvent) -> void:
+	for action in [&"jump", &"crouch", &"interact", &"enter_vehicle"]:
+		if event.is_action_pressed(action):
+			_menu_presses[action] = event
+			# Wings also reads the held crouch action as throttle cut.
+			if action == &"crouch":
+				Input.action_release(action)
+
+func _game_pressed(action: StringName) -> bool:
+	return Input.is_action_just_pressed(action) and (not _menu_presses.has(action) \
+		or not Input.is_action_just_pressed_by_event(action, _menu_presses[action]))
+
 ## Hold mode: pressed now. Toggle mode: each press flips a latch (cleared when input is disabled).
 func _held_or_latched(action: String, setting: String) -> bool:
 	if not bool(UWSettings.values.get(setting, false)):
@@ -216,16 +232,22 @@ func _physics_process(delta: float) -> void:
 		if visual != null:
 			visual.update_from_player(self, delta)
 		return
-	if input_enabled and Input.is_action_just_pressed("enter_vehicle") and try_enter_vehicle():
-		return
-	# B-M01-01 (T-BUILD-02): the `interact` action (E / gamepad Y) was mapped but never read,
-	# so a player could not pick up the M01 package - only tests calling the API could.
-	if input_enabled and Input.is_action_just_pressed("interact") and not _sabotage_interact():
-		try_interact()
+	# TD-010: only a successful use consumes shared Y. E never boards, F never interacts.
+	if input_enabled:
+		var board := _game_pressed(&"enter_vehicle")
+		var use := _game_pressed(&"interact") and not _sabotage_interact()
+		# Debug control: revert to boarding first only when a door actually responds.
+		if board and use and OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "door":
+			if try_enter_vehicle():
+				return
+			board = false
+		var used := use and try_interact()
+		if board and not used and try_enter_vehicle():
+			return
 	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
 	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
 	_set_aiming(wants_aim)
-	if input_enabled and Input.is_action_just_pressed("crouch"):
+	if input_enabled and _game_pressed(&"crouch"):
 		_set_crouching(not is_crouching)
 
 	move_input = Vector2.ZERO
@@ -275,10 +297,12 @@ func _physics_process(delta: float) -> void:
 	velocity.z = hv.z
 
 	# --- jump / gravity ---------------------------------------------------
-	if input_enabled and Input.is_action_just_pressed("jump"):
+	if input_enabled and _game_pressed(&"jump"):
 		_jump_buffer = jump_buffer_time
 	else:
 		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	if not _menu_presses.is_empty():
+		_menu_presses.clear()
 	if _jump_buffer > 0.0 and _coyote > 0.0:
 		if is_crouching:
 			_set_crouching(false)  # jump from crouch = stand up (if there is room)
@@ -587,15 +611,16 @@ func _on_died(_info: DamageInfo) -> void:
 
 # --- vehicles (T-GP-03) -------------------------------------------------------
 
-## Enters the nearest vehicle (group "vehicles") whose exit socket is within its
-## enter distance. Returns true if a vehicle took the player.
+func can_use_on_foot() -> bool:
+	return input_enabled and vehicle == null and not is_dead() and _vault_t < 0.0 and can_process()
+
 ## Routes an interact press to whoever handles interactions (MissionManager joins the
 ## "interaction_handlers" group). True if something was used.
 func try_interact() -> bool:
-	if vehicle != null or is_dead():
+	if not can_use_on_foot():
 		return false
 	for h in get_tree().get_nodes_in_group(&"interaction_handlers"):
-		if h.has_method("try_interact") and h.try_interact(self):
+		if h.can_process() and not h.is_queued_for_deletion() and h.has_method("try_interact") and h.try_interact(self):
 			interacted.emit()
 			return true
 	return false
@@ -605,8 +630,9 @@ func try_interact() -> bool:
 static func _sabotage_interact() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_PLAYTHROUGH_SABOTAGE").strip_edges() == "1"
 
+## Enter the nearest vehicle whose door is within its enter distance.
 func try_enter_vehicle() -> bool:
-	if vehicle != null or is_dead():
+	if not can_use_on_foot():
 		return false
 	var best: Node3D = null
 	var bd := INF
@@ -622,6 +648,7 @@ func try_enter_vehicle() -> bool:
 ## vehicle keeps it on the seat socket.
 func set_in_vehicle(v: Node3D) -> void:
 	vehicle = v
+	vehicle_changed.emit(vehicle)
 	input_enabled = false
 	velocity = Vector3.ZERO
 	_set_aiming(false)
@@ -641,6 +668,7 @@ func set_in_vehicle(v: Node3D) -> void:
 ## car's heading, camera behind the player looking the same way.
 func leave_vehicle(_v: Node3D, at: Transform3D) -> void:
 	vehicle = null
+	vehicle_changed.emit(vehicle)
 	global_transform = Transform3D(Basis.IDENTITY, at.origin)
 	facing_yaw = at.basis.get_euler().y
 	velocity = Vector3.ZERO

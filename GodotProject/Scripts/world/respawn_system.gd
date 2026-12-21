@@ -21,8 +21,13 @@ const ARREST_TIME := 1.6
 const ARREST_MAX_STARS := 2
 const ARREST_MAX_SPEED := 2.5
 const SLOWMO := 0.45            # x 3.4 s real = the 1.5 s death clip plays out in slow motion
-## Real-time seconds of slow motion and of each fade (vars: captures on slow renderers lengthen them).
-var slowmo_seconds := 3.4
+## Unscaled engine seconds, like the HUD fades. A capture can release its hold early.
+var _slowmo_timer: SceneTreeTimer
+var slowmo_seconds := 3.4:
+	set(value):
+		slowmo_seconds = value
+		if _slowmo_timer != null:
+			_slowmo_timer.time_left = minf(_slowmo_timer.time_left, value)
 var fade_seconds := 0.6
 
 var busy := false
@@ -113,9 +118,11 @@ func _run(kind: String) -> void:
 			Color(0.78, 0.12, 0.10) if kind == "wasted" else Color(0.92, 0.92, 0.95))
 	_drain_colour(true)
 	Engine.time_scale = SLOWMO
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(slowmo_seconds * 1000.0):   # real time; re-read every frame
-		await get_tree().process_frame
+	# A wall clock can run ahead of the death clip during stalls or behind it at fixed FPS.
+	var scaled := OS.is_debug_build() and OS.get_environment("UW_RESPAWN_SABOTAGE") == "scaled"
+	_slowmo_timer = get_tree().create_timer(slowmo_seconds, true, false, not scaled)
+	await _slowmo_timer.timeout
+	_slowmo_timer = null
 	if hud != null:
 		hud.fade_to(1.0, fade_seconds)
 	await get_tree().create_timer(fade_seconds, true, false, true).timeout

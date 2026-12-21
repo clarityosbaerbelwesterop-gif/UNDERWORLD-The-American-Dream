@@ -83,6 +83,8 @@ Aktueller Stand mit 10 Prüfungen und 7 Startwerten: Abschnitt „Nachbesserung 
 **Regression mit der Nachbesserung** (Hauptbaum, je 0 Engine-Fehler): `test_world_systems` 18, `test_world` 21, `test_world_ny` 38, `test_respawn` 16, `test_story_world` 31, `test_story_ny_finale` 22, `test_world_audio` 23, `test_minimap` 18 – alle PASS.
 
 ## Nachbesserung 14.12. nachts: Fußgänger standen aufeinander und liefen sich fest
+> **Stand 21.12.:** Diese Fassung ist beim Zusammenführen mit Astras Stand **nicht übernommen** worden. Astra hatte dasselbe Stapeln und Festlaufen am 19.12. parallel gelöst: 2 m Abstand beim Start, 0,45 m Versatz nach rechts und eine eigene Höhenprüfung in `test_street_life`, dazu eigene Gegenproben. Im Code gilt Astras Fassung. Aus diesem Abschnitt bleiben der REQ an L9 (Schild als Rampe) und das Vorher/Nachher-Blatt. Die Zahlen unten gelten für meine verworfene Fassung, nicht für den heutigen Code.
+
 **Befund:** Die frühere Grenze „einmal Fußgänger 2–4 m über dem Boden gesehen“ war ein echter Fehler, und zwar meiner. Eine neue zehnte Prüfung („niemand steht höher als 1,2 m“) fiel auf dem alten Code durch:
 - Startwert 5: 48 Sichtungen bis 3,8 m. Drei Menschen standen übereinander neben einem U-Bahn-Eingang in NY.
 - Startwert 1: 24 Sichtungen bei 1,3 m. Ein Fußgänger stand auf der Kollision eines Ausleger-Schilds in LA.

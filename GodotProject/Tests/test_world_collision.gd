@@ -55,6 +55,9 @@ func _run() -> void:
 	print("[GPTEST] == World collision audit (T-QA-04)")
 	var sabotage := OS.is_debug_build() and OS.get_environment("UW_COLLISION_SABOTAGE") == "1"
 	var totals := {"walk": 0, "invisible": 0, "see_through": 0, "rays": 0, "points": 0}
+	# A world with missing GLB imports used to pass with zero violations.
+	var buildings := 0
+	var populated_cells := 0
 	var where := {}
 	var by_piece := {}
 	var t0 := Time.get_ticks_msec()
@@ -64,6 +67,10 @@ func _run() -> void:
 			if not ResourceLoader.exists(path):
 				continue
 			var cell := (load(path) as PackedScene).instantiate() as Node3D
+			var facades := cell.get_node("Buildings").get_child_count()
+			buildings += facades
+			if facades > 0 and cell.get_node("Props").get_child_count() > 0 and cell.has_node("Streets/MM_intersection") and cell.has_node("Streets/MM_crosswalk"):
+				populated_cells += 1
 			root.add_child(cell)
 			await physics_frame
 			if sabotage:
@@ -159,6 +166,10 @@ func _run() -> void:
 	for k in keys.slice(0, 15):
 		print("   %-34s walk-through %5d  invisible %5d   e.g. %s %s" % [k, by_piece[k]["walk"], by_piece[k]["invisible"],
 			str(where.get(k, []).slice(0, 2)), str(where.get(k + "#inv", []).slice(0, 2))])
+	var layout: Array = WorldLayout.data()["buildings"]
+	var invalid := layout.filter(func(b): return b.height <= 0 or b.rect[2] <= 0 or b.rect[3] <= 0)
+	check(populated_cells == 16, "buildings, props, junctions and crossings in all 16 cells (%d)" % populated_cells)
+	check(buildings == layout.size() and invalid.is_empty(), "scene buildings match nonempty footprints (%d/%d)" % [buildings, layout.size()])
 	check(totals["points"] > 2000 and totals["rays"] > 20000, "the sweep covered the district (%d points)" % totals["points"])
 	var data := {"walk": totals["walk"], "invisible": totals["invisible"], "pieces": by_piece}
 	if OS.get_environment("UW_COLLISION_WRITE_BASELINE") == "1":

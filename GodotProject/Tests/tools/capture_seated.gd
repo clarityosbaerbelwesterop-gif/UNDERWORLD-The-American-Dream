@@ -48,4 +48,4 @@ func _run() -> void:
 		await secs(0.6)
 		root.get_viewport().get_texture().get_image().save_png(out.path_join("%s.png" % id))
 		print("[SEATED_SHOT] ", id)
-	quit(0)
+	await AudioDirector.quit_game(self)

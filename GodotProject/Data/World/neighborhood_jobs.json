@@ -1,0 +1,89 @@
+{
+	"_status": "DRAFT - owner review (Docs/Design/OPTIONAL_BROOKLYN.md)",
+	"NY": [
+		{
+			"id": "garage_01", "type": "garage", "title": "Second Shift • 1/3", "once": true,
+			"giver": "Recover the missing van", "after": "M06_NewYork", "start": [91, 0.16, 207.5],
+			"car": "VH_Van_01", "car_pos": [87.8, 0.15, 314], "dropoff": [87.6, 0, 205],
+			"min_health": 0.35, "reward": 450, "limit": 150,
+			"line": "Our driver walked back. The van didn't. Try the last block by the water.",
+			"finish": "That's one back. I've got a harder one if you're still up for it."
+		},
+		{
+			"id": "garage_02", "type": "garage", "title": "Second Shift • 2/3", "once": true,
+			"giver": "Repair the pickup", "after": "M06_NewYork", "requires": ["garage_01"], "start": [91, 0.16, 207.5],
+			"car": "VH_Pickup_01", "car_pos": [87.8, 0.15, 265], "dropoff": [87.6, 0, 205], "tools": [91, 0.16, 232],
+			"min_health": 0.45, "reward": 600, "bonus": 300, "limit": 135,
+			"line": "It'll take a patch. Bring my toolbox and I'll pay extra for a proper fix.",
+			"finish": "One last favour. Test the coupe and you can take either set of keys."
+		},
+		{
+			"id": "garage_03", "type": "garage", "title": "Second Shift • 3/3", "once": true,
+			"giver": "Run the road test", "after": "M06_NewYork", "requires": ["garage_01", "garage_02"],
+			"start": [91, 0.16, 207.5], "car": "VH_Muscle_01", "car_pos": [87.8, 0.15, 199],
+			"route": [[86, 0, 148], [86, 0, 52], [86, 0, -35]], "dropoff": [87.6, 0, -130],
+			"min_health": 0.75, "reward": 1250, "limit": 80,
+			"line": "Three timing points. Bring it in clean. I'll meet you at the far end.",
+			"finish": "You earned it. Both cars are yours to call up back at the garage."
+		},
+		{
+			"id": "special_muscle", "type": "collection", "title": "Garage • Touring coupe", "giver": "Collect or recover • RWD",
+			"after": "M06_NewYork", "requires": ["garage_01", "garage_02", "garage_03"],
+			"start": [91, 0.16, 203], "car": "VH_Muscle_01", "car_pos": [87.8, 0.15, 200]
+		},
+		{
+			"id": "special_pickup", "type": "collection", "title": "Garage • Heavy pickup", "giver": "Collect or recover • AWD",
+			"after": "M06_NewYork", "requires": ["garage_01", "garage_02", "garage_03"],
+			"start": [91, 0.16, 213], "car": "VH_Pickup_01", "car_pos": [87.8, 0.15, 216]
+		},
+		{
+			"id": "bank_north", "type": "bank", "title": "Holloway & Stern • North",
+			"giver": "Rob the cash transfer", "after": "M06_NewYork",
+			"start": [212.6, 0.16, -77.2], "pickup": [217.3, 0.16, -77.2],
+			"extra": [206.0, 0.16, -77.2], "dropoff": [7.0, 0.16, -144.0],
+			"reward": 1600, "bonus": 900, "stars": 2, "cooldown": 360
+		},
+		{
+			"id": "bank_south", "type": "bank", "title": "Holloway & Stern • South",
+			"giver": "Rob the cash transfer", "after": "M06_NewYork",
+			"start": [287.98, 0.16, 77.2], "pickup": [283.2, 0.16, 77.2],
+			"extra": [292.8, 0.16, 77.2], "dropoff": [91.0, 0.16, 226.0],
+			"reward": 2400, "bonus": 1300, "stars": 3, "cooldown": 540
+		},
+		{
+			"id": "dealer_01", "type": "recover", "title": "The Short Count • 1/3", "once": true,
+			"giver": "Meet the weed dealer", "after": "M08_Production", "start": [-161, 0.16, 45],
+			"pickup": [-77, 0.16, 145], "reward": 300, "limit": 160,
+			"line": "My runner left a bag by the bus stop. Keep the bills. I need the book inside.",
+			"found": "Same initials on every page. Someone's charging both sides of the block.",
+			"finish": "That's my runner's handwriting. He went down to the pier to make it right."
+		},
+		{
+			"id": "dealer_02", "type": "rescue", "title": "The Short Count • 2/3", "once": true,
+			"giver": "Find the missing runner", "after": "M08_Production", "requires": ["dealer_01"],
+			"start": [7, 0.16, 229], "target": [77, 0.16, 276], "reward": 550, "limit": 130,
+			"line": "He called from the water. He said he could hear the ferry. Then the line went dead.",
+			"finish": "They wanted the book. I told them it went in the river. Don't make me a liar."
+		},
+		{
+			"id": "dealer_03", "type": "consignment", "title": "The Short Count • 3/3", "once": true,
+			"giver": "Choose a buyer", "after": "M08_Production", "requires": ["dealer_01", "dealer_02"],
+			"start": [-161, 0.16, 45], "pickup": [-245, 0.16, 135], "reward": 650, "limit": 200,
+			"local": [-77, 0.16, 145], "port": [77, 0.16, 276], "bonus": 450,
+			"line": "One buyer pays more. The other kept the lights on here all winter. Your call.",
+			"finish": "No more middleman. Both crews left their keys in the book. See what you can hold."
+		},
+		{
+			"id": "lab_west", "type": "operation", "title": "West • Weed lab", "giver": "Take over the lab",
+			"requires": ["dealer_01", "dealer_02", "dealer_03"], "start": [-245, 0.16, 135],
+			"target": [-245, 0.16, 145], "reward": 0, "limit": 165, "cooldown": 12,
+			"local": [-161, 0.16, 45], "port": [77, 0.16, 276], "price": 420, "bonus": 260
+		},
+		{
+			"id": "lab_east", "type": "operation", "title": "East • Weed lab", "giver": "Take over the lab",
+			"requires": ["dealer_01", "dealer_02", "dealer_03"], "start": [161, 0.16, 138],
+			"target": [161, 0.16, 148], "reward": 0, "limit": 150, "cooldown": 12,
+			"local": [77, 0.16, 224], "port": [-77, 0.16, 145], "price": 500, "bonus": 350
+		}
+	]
+}

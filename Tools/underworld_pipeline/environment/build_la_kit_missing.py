@@ -108,16 +108,9 @@ def build_awning(repo_root, cache_dir):
 
     _finalize_mesh(bm, f"{name}_Mesh", root, [m_canvas, m_metal, m_valance])
 
-    # Authored collision: convex box around awning volume
-    col = bmesh.new()
-    _box(col, (0, -0.75, 3.35), (4.0, 1.5, 0.3), rot=(math.radians(14), 0, 0))
-    me = bpy.data.meshes.new(f"UCX_{name}-convcolonly")
-    col.to_mesh(me)
-    col.free()
-    cob = bpy.data.objects.new(f"UCX_{name}-convcolonly", me)
-    bpy.context.scene.collection.objects.link(cob)
-    cob.parent = root
-
+    # No authored collision: awning is a canopy placed above sidewalk level;
+# a solid UCX box underneath creates invisible walls at hip/chest height.
+# Collision must exist only where visible geometry exists (GLUA-27).
     return _save(repo_root, "Environment/LA", name)
 
 
@@ -183,7 +176,7 @@ def build_sign_wall(repo_root, cache_dir):
     prop.box((0, -0.05, 3.5), (2.9, 0.08, 0.55), "paint_red", bevel=0.005)  # face
 
     # Label quad (slightly in front of face)
-    prop.label((0, 0.005, 3.5), (2.8, 0.5), "label:SignFace:VEGA LIQUOR & DELI|fff2c2|7a1010|1024x112", rot=(0, 0, 0))
+    prop.label((0, -0.203, 3.5), (2.8, 0.5), "label:SignFace:VEGA LIQUOR & DELI|fff2c2|7a1010|1024x112", rot=(0, 0, 0))
 
     # Mounting brackets (2)
     for sx in (-1.3, 1.3):
@@ -192,10 +185,8 @@ def build_sign_wall(repo_root, cache_dir):
     # Optional: subtle neon edge glow (emissive strip)
     prop.box((0, -0.05, 3.82), (2.94, 0.08, 0.02), "signal_red", bevel=0.002)
 
-    # Collision: convex boxes around sign + brackets
-    prop.col_box((0, -0.05, 3.5), (2.9, 0.18, 0.55))  # main sign face
-    for sx in (-1.3, 1.3):
-        prop.col_box((sx, -0.2, 3.5), (0.12, 0.15, 0.12))  # brackets
+    # Match the raised panel, excluding the narrow trim and brackets.
+    prop.col_box((0, -0.106, 3.515), (3.0, 0.192, 0.63))
 
     prop.finish(repo_root, ground=True)
     return os.path.join(repo_root, "Blender", "Source", "Environment/LA", name, f"{name}.blend")
@@ -232,9 +223,9 @@ def build_sign_projecting(repo_root, cache_dir):
     for vz in (4.0, 3.0):
         prop.box((1.25, 0, vz), (0.15, 0.15, 0.1), "metal_dark", bevel=0.02)
 
-    # Collision: convex boxes around bracket + blade
-    prop.col_box((0.7, 0, 3.5), (1.4, 0.1, 0.12))  # mounting bracket
-    prop.col_box((1.4, 0, 3.5), (0.1, 1.2, 1.0))    # blade frame
+    # No authored collision: projecting blade sign is a thin board;
+# a solid UCX box creates invisible walls around it (GLUA-27).
+# Collision must exist only where visible geometry exists.
 
     prop.finish(repo_root, ground=True)
     return os.path.join(repo_root, "Blender", "Source", "Environment/LA", name, f"{name}.blend")

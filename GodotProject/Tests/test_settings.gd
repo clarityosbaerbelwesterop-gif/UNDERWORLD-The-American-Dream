@@ -153,10 +153,22 @@ func _main_menu() -> void:
 	check(vp.gui_get_focus_owner() == back, "Settings opens with focus on Back")
 	miss = _dpad_walk(back, mm.settings_box)
 	check(miss.is_empty(), "D-pad reaches every control in Settings (rebind buttons, sliders, checks) %s" % str(miss))
+	var language := _option(mm.settings_box, "language")
+	await _choose_next(language, _key(KEY_ENTER), _key(KEY_DOWN))
+	var timings := _check_button(mm.settings_box, "frame_times")
+	check(mm._settings_btn.text == "Einstellungen" and mm.slots_box.get_node("Slot1").text.contains("Neue Geschichte")
+		and back.text == "Zurück" and language.text == "Deutsch" and timings.text.contains("Bildzeiten"),
+		"keyboard switches main, slot and display text to German in place")
+	timings.grab_focus()
+	_tap(_pad(JOY_BUTTON_A))
+	await frames(1)
+	var prefs := ConfigFile.new()
+	check(prefs.load(UWSettings.path()) == OK and prefs.get_value("settings", "frame_times", false)
+		and prefs.get_value("settings", "language") == "de", "controller enables the optional frame label; both choices persist")
 	var resolution := _option(mm.settings_box, "render_scale")
 	check(resolution != null and resolution.get_selected_id() == 100, "main menu offers native 3D resolution by default")
 	if resolution != null:
-		await _next_resolution(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+		await _choose_next(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
 		var cfg := ConfigFile.new()
 		check(resolution.get_selected_id() == 85 and is_equal_approx(root.scaling_3d_scale, 0.85)
 			and cfg.load(UWSettings.path()) == OK and cfg.get_value("settings", "render_scale", -1) == 85,
@@ -180,6 +192,16 @@ func _in_world() -> void:
 	var hud := w.get_node("WorldHUD") as WorldHUD
 	var combat := w.get_node("HUD") as HUD
 	var menu := w.get_node("PauseMenu") as PauseMenu
+	check(combat.frame_label.is_visible_in_tree() and menu.main_box.get_node("Resume").text == "Fortsetzen",
+		"language and optional HUD readout reach the game and its pause menu")
+	if DisplayServer.get_name() == "headless":
+		check(combat.frame_label.text == "Bildzeiten nicht verfügbar", "headless never advertises rendered frame times")
+		# Pure sample arithmetic, independent of the engine clock or measured drive.
+		combat._sample_frame(1000)
+		combat._sample_frame(101000)
+		combat._sample_frame(501000)
+		check(combat.frame_label.text == "Bild: 250.0 ms   ·   Spitze: 400.0 ms", "two known wall intervals show their mean and peak")
+		combat._reset_sample()
 	# FOV: live on the camera the player sees through (the rig owns it, the slider used to be overwritten)
 	UWSettings.values["fov"] = 90.0
 	UWSettings.apply(self)
@@ -308,6 +330,21 @@ func _in_world() -> void:
 	await frames(1)
 	check(menu.settings_box.visible and menu.get_viewport().gui_get_focus_owner() == menu.settings_box.get_node("Back"),
 		"pad A presses the focused item (Settings opens, focus on Back)")
+	var list := menu.settings_box.get_node("Scroll/List")
+	var bind := list.get_node("Bind_jump/Pad") as Button
+	bind.grab_focus()
+	await frames(1)
+	_tap(_pad(JOY_BUTTON_A))
+	await frames(1)
+	check(bind.text == "Taste drücken (Start bricht ab)", "German rebinding prompt names the pad cancel button: %s" % bind.text)
+	_tap(_pad(JOY_BUTTON_START))
+	check(menu.open and bind.text == "A", "Start cancels capture without closing pause")
+	var language := _option(menu.settings_box, "language")
+	await _choose_next(language, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_UP))
+	check(language.text == "English" and menu.main_box.get_node("Resume").text == "Resume"
+		and menu.main_box.get_parent().get_node("PauseTitle").text == "PAUSED"
+		and menu.settings_box.get_node("Back").text == "Back" and _check_button(menu.settings_box, "frame_times").text.contains("peak"),
+		"D-pad updates pause title, buttons and display labels without rebuilding the menu")
 	_quality(w, menu.settings_box)
 	await _render_scale(w, menu.settings_box)
 	_tap(_pad(JOY_BUTTON_B))
@@ -332,6 +369,12 @@ func _option(panel: Control, key: String) -> OptionButton:
 			return option as OptionButton
 	return null
 
+func _check_button(panel: Control, key: String) -> CheckButton:
+	for button in panel.find_children("*", "CheckButton", true, false):
+		if button.get_meta("uw_key", "") == key:
+			return button as CheckButton
+	return null
+
 func _native() -> bool:
 	return UWSettings.values["render_scale"] == 100 and is_equal_approx(root.scaling_3d_scale, 1.0) \
 		and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR
@@ -345,12 +388,12 @@ func _menu_tap(event: InputEvent) -> void:
 		Input.parse_input_event(e)
 		Input.flush_buffered_events()
 
-func _next_resolution(option: OptionButton, accept: InputEvent, down: InputEvent) -> void:
+func _choose_next(option: OptionButton, accept: InputEvent, down: InputEvent) -> void:
 	option.grab_focus()
 	_menu_tap(accept)
 	await process_frame
 	var popup := option.get_popup()
-	check(popup.visible, "accept opens the 3D resolution list at " + option.text)
+	check(popup.visible, "accept opens the %s list at %s" % [option.get_meta("uw_key"), option.text])
 	if popup.visible:
 		_menu_tap(down)
 		_menu_tap(accept)
@@ -370,19 +413,20 @@ func _render_scale(w: WorldRoot, panel: Control) -> void:
 	var output := root.get_visible_rect()
 	var minimap := HudLayout.screen_rect(hud.map)
 	var health := HudLayout.screen_rect(combat.health_label)
-	await _next_resolution(resolution, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_DOWN))
+	await _choose_next(resolution, _pad(JOY_BUTTON_A), _pad(JOY_BUTTON_DPAD_DOWN))
 	var camera := root.get_camera_3d()
 	check(camera != null and w.is_ancestor_of(camera) and resolution.get_selected_id() == 75
 		and is_equal_approx(camera.get_viewport().scaling_3d_scale, 0.75)
 		and camera.get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR,
 		"pad picks spatial FSR at 75%% on the active LA camera while paused (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
-	await _next_resolution(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
+	await _choose_next(resolution, _key(KEY_ENTER), _key(KEY_DOWN))
 	check(is_equal_approx(root.scaling_3d_scale, 0.67) and root.msaa_3d == Viewport.MSAA_4X and root.use_taa
 		and budgets == Vector2i(traffic.max_cars, pedestrians.max_peds),
 		"67%% keeps High AA and both street-life budgets (selected %s, scale %.2f)" % [resolution.text, root.scaling_3d_scale])
 	(panel.get_node("Scroll/List/ResetDefaults") as Button).pressed.emit()
 	await process_frame
 	check(_native() and resolution.get_selected_id() == 100, "Restore defaults returns viewport and selector to native")
+	check(not combat.frame_label.visible and not _check_button(panel, "frame_times").button_pressed, "Restore defaults hides the HUD timer and resets its checkbox")
 	check(root.get_visible_rect() == output and HudLayout.screen_rect(hud.map) == minimap
 		and HudLayout.screen_rect(combat.health_label) == health, "native and reduced 3D use identical output and HUD pixel rectangles")
 

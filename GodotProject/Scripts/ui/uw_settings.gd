@@ -21,6 +21,7 @@ const DEFAULTS := {
 	"master": 100.0, "music": 80.0, "effects": 100.0, "ambience": 85.0, "voice": 100.0,
 	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2, "render_scale": 100,
 	"language": "en",
+	"frame_times": false,
 	"aim_toggle": false, "sprint_toggle": false,
 	"hud": true, "minimap": true, "minimap_rotate": true, "subtitles": true, "subtitle_size": 1, "subtitle_bg": 60.0,
 }
@@ -43,6 +44,9 @@ const TEXT_EN := {
 	"subtitle_background": "Subtitle background (%)", "fov": "Field of view", "graphics": "Graphics", "render_scale": "3D resolution",
 	"scale_native": "Native (100%)", "scale_85": "85%", "scale_75": "75%", "scale_67": "67%",
 	"performance_note": "Lowering 3D resolution can reduce GPU load. Menus and the HUD stay at full resolution.",
+	"frame_times": "Show frame times on HUD (average / peak)",
+	"frame_sample": "Frame: %.1f ms   ·   Peak: %.1f ms",
+	"frame_unavailable": "Frame times unavailable",
 	"audio_master": "Master (%)", "audio_music": "Music (%)", "audio_effects": "Effects (%)", "audio_ambience": "Ambience (%)", "audio_voice": "Voice (%)",
 	"mouse_sensitivity": "Mouse sensitivity", "pad_sensitivity": "Pad look sensitivity (1-10)", "invert_y": "Invert look Y",
 	"aim_toggle": "Aim: toggle instead of hold", "sprint_toggle": "Sprint: toggle instead of hold",
@@ -80,6 +84,9 @@ const TEXT_DE := {
 	"subtitle_background": "Untertitelhintergrund (%)", "fov": "Sichtfeld", "graphics": "Grafik", "render_scale": "3D-Auflösung",
 	"scale_native": "Nativ (100%)", "scale_85": "85%", "scale_75": "75%", "scale_67": "67%",
 	"performance_note": "Eine niedrigere 3D-Auflösung kann die Grafikkarte entlasten. Menüs und HUD bleiben in voller Auflösung.",
+	"frame_times": "Bildzeiten im HUD anzeigen (Mittelwert / Spitze)",
+	"frame_sample": "Bild: %.1f ms   ·   Spitze: %.1f ms",
+	"frame_unavailable": "Bildzeiten nicht verfügbar",
 	"audio_master": "Gesamtlautstärke (%)", "audio_music": "Musik (%)", "audio_effects": "Effekte (%)", "audio_ambience": "Umgebung (%)", "audio_voice": "Stimmen (%)",
 	"mouse_sensitivity": "Mausempfindlichkeit", "pad_sensitivity": "Kameraempfindlichkeit (Controller, 1–10)", "invert_y": "Kamerasteuerung Y umkehren",
 	"aim_toggle": "Zielen: umschalten statt halten", "sprint_toggle": "Sprint: umschalten statt halten",
@@ -101,7 +108,7 @@ const TEXT_DE := {
 	"pad_right_stick": "Rechter Stick", "pad_lt": "LT", "pad_rt": "RT",
 	"mouse_left": "Maustaste links", "mouse_right": "Maustaste rechts", "mouse_middle": "Maustaste Mitte", "wheel_up": "Mausrad hoch", "wheel_down": "Mausrad runter",
 	"direction_up": "hoch", "direction_down": "runter", "direction_left": "links", "direction_right": "rechts",
-	"mouse_button": "Maustaste %d", "bind_pad": "Taste drücken (Start: Abbruch)", "bind_key": "Taste drücken (Esc: Abbruch)",
+	"mouse_button": "Maustaste %d", "bind_pad": "Taste drücken (Start bricht ab)", "bind_key": "Taste drücken (Esc bricht ab)",
 }
 ## Rebindable actions: [action, label, context]. Conflicts (and swaps) only inside one context;
 ## "any" conflicts with everything. pause stays fixed (Esc / P / Start always pause).
@@ -150,6 +157,8 @@ static func load_and_apply(tree: SceneTree) -> void:
 			values["render_scale"] = DEFAULTS["render_scale"]
 		if not LANGUAGES.has(values["language"]):
 			values["language"] = DEFAULTS["language"]
+		if not values["frame_times"] is bool:
+			values["frame_times"] = false
 		# pre-T-UI-02 files stored one master volume in dB
 		if not cf.has_section_key("settings", "master") and cf.has_section_key("settings", "volume_db"):
 			values["master"] = clampf(db_to_linear(float(cf.get_value("settings", "volume_db"))) * 100.0, 0.0, 100.0)
@@ -514,6 +523,10 @@ static func build_panel(on_back: Callable = Callable()) -> VBoxContainer:
 	_locale_option(v)
 	_section(v, "section_display")
 	_check(v, "show_hud", "hud", apply_now)
+	_check(v, "frame_times", "frame_times", func():
+		# No need to traverse the world or reset the shadow atlas for a HUD label.
+		outer.get_tree().call_group(GROUP, "_on_settings_applied")
+		save())
 	_check(v, "minimap", "minimap", apply_now)
 	_check(v, "minimap_rotate", "minimap_rotate", apply_now)
 	_check(v, "subtitles", "subtitles", apply_now)
@@ -637,7 +650,7 @@ static func _check(v: VBoxContainer, text_key: String, key: String, done: Callab
 	v.add_child(c)
 
 static func _slider_text(text: String, x: float) -> String:
-	return "%s   %d" % [text, roundi(x)]
+	return "%s   %s" % [text, str(roundi(x)) if is_equal_approx(x, roundf(x)) else "%.2f" % x]
 
 static func _slider(v: VBoxContainer, text_key: String, key: String, lo: float, hi: float, step: float, done: Callable) -> void:
 	var l := Label.new()

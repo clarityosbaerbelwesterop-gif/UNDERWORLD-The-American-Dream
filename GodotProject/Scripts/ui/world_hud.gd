@@ -161,6 +161,9 @@ func letterbox_on() -> bool:
 var _mission: MissionManager
 func bind_mission(m: MissionManager) -> void:
 	_mission = m
+	var combat := get_parent().get_node_or_null("HUD") as HUD
+	if combat != null and combat.mission != m:
+		combat.control_hints.bind_mission(m)
 	m.objective_text_changed.connect(func(t: String): objective_label.text = t)
 	m.subtitle.connect(show_subtitle)
 	m.mission_failed.connect(func(r: String): show_notice("MISSION FAILED - " + r, 3.0))

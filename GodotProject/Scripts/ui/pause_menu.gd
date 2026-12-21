@@ -46,6 +46,7 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 10)
 	pad.add_child(v)
 	var title := Label.new()
+	title.name = "PauseTitle"
 	title.text = UWSettings.text("pause_title")
 	title.set_meta("uw_locale_key", "pause_title")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -80,9 +81,13 @@ func _ready() -> void:
 func _on_locale_changed() -> void:
 	if _save_result == null:
 		return
-	var resume := main_box.get_node("Resume") as Button
-	resume.text = UWSettings.text("retry_save" if _retry_save.is_valid() else "pause_resume")
+	var title := main_box.get_parent().get_node("PauseTitle") as Label
+	title.text = UWSettings.text("pause_title")
+	for item in main_box.get_children():
+		if item is Button and item.has_meta("uw_locale_key"):
+			item.text = UWSettings.text(item.get_meta("uw_locale_key"))
 	if _retry_save.is_valid():
+		(main_box.get_node("Resume") as Button).text = UWSettings.text("retry_save")
 		_save_result.text = UWSettings.text("reward_pending")
 	elif _save_result.has_meta("uw_save_ok"):
 		_save_result.text = UWSettings.text("save_ok" if bool(_save_result.get_meta("uw_save_ok")) else "save_failed")

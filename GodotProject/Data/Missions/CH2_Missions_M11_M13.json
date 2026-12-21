@@ -10,6 +10,7 @@
 			"set": [
 				{"type": "area", "name": "Area_Waterfront", "pos": [-189.0, 0.5, 168.0], "radius": 10.0},
 				{"type": "area", "name": "Area_Supplies", "pos": [-226.0, 0.5, 174.0], "radius": 6.0},
+				{"type": "action", "name": "Supplies", "kit": "SM_Prop_PackageCrate", "pos": [-230.0, 0.16, 175.0]},
 				{"type": "npc", "name": "Rival_1", "body": "SK_NPC_Hermandad_Soldier", "pos": [-226.0, 0.3, 174.5], "rot": 1.9, "group": "rival", "hostile": true},
 				{"type": "npc", "name": "Rival_2", "body": "SK_NPC_Hermandad_Soldier", "pos": [-218.0, 0.3, 174.0], "rot": 1.9, "group": "rival", "hostile": true},
 				{"type": "npc", "name": "Rival_3", "body": "SK_NPC_Hermandad_Heavy", "pos": [-237.0, 0.3, 174.5], "rot": 2.4, "group": "rival", "hostile": true},
@@ -33,13 +34,18 @@
 					"text": "Clear La Hermandad's supply point by the loading doors."
 				},
 				{
+					"kind": "INTERACT", "target": "Supplies/Interact", "checkpoint": true,
+					"text": "Search the rival shipment. [{interact}]",
+					"subtitles": [[2.75, "Jason", "Where's the rest of it?"]]
+				},
+				{
 					"kind": "SURVIVE", "group": "lab", "target": "Area_LoadingBay", "checkpoint": true,
 					"text": "Take out the Cuervos in the next warehouse yard.",
 					"subtitles": [[3.25, "Jason", "There's the shipment. Around the back."]]
 				},
 				{
-					"kind": "INTERACT", "target": "Pickup_Shipment/Interact",
-					"text": "Pick up the shipment at the loading bay."
+					"kind": "INTERACT", "target": "Pickup_Shipment/Interact", "checkpoint": true,
+					"text": "Pick up the shipment at the loading bay. [{interact}]"
 				},
 				{
 					"kind": "DELIVER", "target": "Area_Kings", "package": true, "checkpoint": true,
@@ -68,7 +74,7 @@
 			],
 			"objectives": [
 				{
-					"kind": "REACH", "target": "Area_Room", "text": "Walk back to your room.",
+					"kind": "REACH", "target": "Area_Room", "text": "Walk back to your room.", "on_foot": true,
 					"subtitles": [[2.0, "Jason", "The door's open."]]
 				},
 				{
@@ -76,7 +82,7 @@
 					"subtitles": [[1.5, "Guard", "Don't turn around."]]
 				},
 				{
-					"kind": "NONE", "auto": 10.5, "teleport": [282.0, 0.2, 205.0], "player_health": 0.5, "cam_on": "Patron",
+					"kind": "NONE", "auto": 10.5, "teleport": [282.0, 0.2, 205.0], "player_health": 0.5, "cam_on": "Patron", "checkpoint": true,
 					"subtitles": [
 						[2.5, "Patron", "Despierta. Recognize the docks?"],
 						[2.0, "Jason", "Who gave you my address?"],
@@ -85,16 +91,13 @@
 					]
 				},
 				{
-					"kind": "NONE", "auto": 0.65, "checkpoint": true, "text": "Get to cover.",
+					"kind": "SURVIVE", "group": "captors", "checkpoint": true, "target": "Area_Exit",
+					"text": "Break through the guards at the east gate.",
 					"spawn": [
 						{"type": "npc", "name": "Guard_A", "body": "SK_NPC_Hermandad_Soldier", "pos": [306.0, 0.3, 204.5], "rot": -1.57, "group": "captors", "hostile": true},
 						{"type": "npc", "name": "Guard_B", "body": "SK_NPC_Hermandad_Soldier", "pos": [307.0, 0.3, 216.0], "rot": -1.9, "group": "captors", "hostile": true},
 						{"type": "npc", "name": "Guard_C", "body": "SK_NPC_Hermandad_Heavy", "pos": [313.5, 0.3, 210.0], "rot": -1.75, "group": "captors", "hostile": true}
 					]
-				},
-				{
-					"kind": "SURVIVE", "group": "captors", "checkpoint": true,
-					"text": "Break through the guards at the east gate."
 				},
 				{
 					"kind": "ENTER_AREA", "target": "Area_Exit", "text": "Slip past the garage and reach the street."
@@ -103,6 +106,7 @@
 		},
 		{
 			"id": "M13_GoldDepot",
+			"return_offset": [-6, 0.2, 0],
 			"title": "Gold Depot",
 			"reward": 60000,
 			"logline": "Jason plays the two cartels against each other at the gold depot and gets away with the gold.",
@@ -110,13 +114,21 @@
 			"set": [
 				{"type": "area", "name": "Area_Lookout", "pos": [238.0, 0.5, -161.0], "radius": 3.0},
 				{"type": "area", "name": "Area_Depot", "pos": [272.0, 0.5, -161.0], "radius": 6.0},
-				{"type": "package", "name": "Pickup_Gold", "pos": [268.0, 0.4, -161.0]},
+				{"type": "package", "name": "Pickup_Gold", "model": "SM_Prop_GoldBar", "pos": [268.0, 0.18, -161.0]},
+				{"type": "action", "name": "Phone", "kit": "SM_Prop_Phone", "pos": [234.0, 0.18, -160.5]},
 				{"type": "car", "name": "Car_Gold", "car": "VH_Van_01", "pos": [238.0, 0.05, -164.25], "rot": -1.5708, "mission_car": true},
 				{"type": "area", "name": "Area_Stash", "pos": [-293.0, 0.5, 170.0], "radius": 8.0}
 			],
 			"objectives": [
 				{
-					"kind": "REACH", "target": "Area_Lookout", "text": "Watch the depot from the van across the intersection.",
+					"kind": "REACH", "target": "Area_Lookout", "text": "Watch the depot from the van across the intersection."
+				},
+				{
+					"kind": "INTERACT", "target": "Phone/Interact", "checkpoint": true,
+					"text": "Tip off both cartels about each other. [{interact}]"
+				},
+				{
+					"kind": "NONE", "auto": 6.5,
 					"subtitles": [
 						[3.25, "Jason", "I told the Cuervos whose gold was moving tonight."],
 						[3.0, "Jason", "Then I called La Hermandad and switched the names."]
@@ -136,7 +148,7 @@
 					"text": "Clear both crews from the depot entrance."
 				},
 				{
-					"kind": "INTERACT", "target": "Pickup_Gold/Interact", "text": "Take the gold from the depot steps."
+					"kind": "INTERACT", "target": "Pickup_Gold/Interact", "checkpoint": true, "text": "Take the gold from the depot steps. [{interact}]"
 				},
 				{
 					"kind": "DELIVER", "target": "Area_Stash", "package": true, "checkpoint": true,

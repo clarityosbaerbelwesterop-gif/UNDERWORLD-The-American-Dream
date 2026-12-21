@@ -14,6 +14,14 @@ signal game_finished
 
 const DATA := "res://Data/Missions/CH1_World_LA.json"
 const DATA_BY_CITY := {"LA": "res://Data/Missions/CH1_World_LA.json", "NY": "res://Data/Missions/CH2_World_NY.json"}
+const NYManager := preload("res://Scripts/mission/ny_story_manager.gd")
+const NYCheckpoint := preload("res://Scripts/mission/ny_story_checkpoint.gd")
+const BankLobby := preload("res://Scripts/mission/ny_bank_lobby.gd")
+const BankCrew := preload("res://Scripts/mission/ny_bank_crew.gd")
+const DepotGuard := preload("res://Scripts/mission/ny_depot_guard.gd")
+const Credits := preload("res://Scripts/mission/ny_credits.gd")
+const NY_STATIONS := ["M08_Production", "M09_BankJob", "M10_TheFarm", "M11_Revenge", "M12_Taken",
+	"M13_GoldDepot", "M14_Revelation", "M15_Finale", "M16_Epilogue"]
 ## The base list owns progression and legacy save IDs. Each optional file may replace
 ## whole stations in its own range, never append, reorder or remove a station.
 const NY_PACKS := {
@@ -33,6 +41,8 @@ var set_root: Node3D
 var _world: WorldRoot
 var _done_handled := false
 var _md_next_scene := ""
+var _checkpoint := {}
+var credits: Credits
 ## Tests switch this off: a chapter end would otherwise change the scene under them.
 var auto_chapter_switch := true
 
@@ -52,16 +62,74 @@ static func _read_missions(path: String) -> Array:
 static func _position_valid(pos: Variant) -> bool:
 	return pos is Array and pos.size() == 3 and pos.all(func(n): return (n is float or n is int) and is_finite(n))
 
+static func _add_target(e: Variant, targets: Dictionary, groups: Dictionary) -> bool:
+	if not e is Dictionary or not e.get("name") is String or e.name.is_empty() or targets.has(e.name) \
+			or e.name.validate_node_name() != e.name or not _position_valid(e.get("pos")):
+		return false
+	match e.get("type"):
+		"area":
+			if not _positive(e.get("radius", 4)):
+				return false
+		"npc":
+			if not e.get("body") is String or e.body.is_empty():
+				return false
+			if e.get("hostile", false) and e.get("group") is String:
+				groups[e.group] = true
+		"action", "prop":
+			if not e.get("kit") is String or e.kit.is_empty():
+				return false
+		"car", "package", "bank_lobby":
+			pass
+		_:
+			return false
+	targets[e.name] = e.type
+	return true
+
+static func _positive(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(value) and value > 0
+
 static func _station_valid(entry: Dictionary) -> bool:
 	if not entry.get("title") is String or entry.title.is_empty() or not _position_valid(entry.get("start")):
 		return false
-	if not entry.get("set", []) is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
+	if not entry.get("set") is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
 		return false
-	for e in entry.get("set", []):
-		if not e is Dictionary or not e.has_all(["name", "type"]) or not _position_valid(e.get("pos")):
+	if entry.get("game_end", false) != (entry.get("id") == "M16_Epilogue") or entry.has("next_scene"):
+		return false
+	var targets := {}
+	var groups := {}
+	for e in entry.set:
+		if not _add_target(e, targets, groups):
 			return false
 	for o in entry.objectives:
-		if not o is Dictionary or o.get("kind") not in ObjectiveData.Kind:
+		if not o is Dictionary or o.get("kind") not in ObjectiveData.Kind or not o.get("spawn", []) is Array \
+				or not o.get("subtitles", []) is Array or not o.get("target", "") is String:
+			return false
+		for e in o.get("spawn", []):
+			if not e is Dictionary or e.get("type") != "npc" or not _add_target(e, targets, groups):
+				return false
+		for line in o.get("subtitles", []):
+			if not line is Array or line.size() != 3 or not _positive(line[0]) or not line[1] is String or not line[2] is String:
+				return false
+		if o.has("cam_on") and targets.get(o.cam_on) != "npc":
+			return false
+		if o.has("teleport") and not _position_valid(o.teleport):
+			return false
+		var target: String = o.get("target", "")
+		match o.kind:
+			"INTERACT":
+				if not target.ends_with("/Interact") or targets.get(target.trim_suffix("/Interact")) not in ["action", "package"]:
+					return false
+			"REACH", "ENTER_AREA", "DELIVER":
+				if targets.get(target) not in ["area", "car"]:
+					return false
+			"SURVIVE":
+				if not groups.has(o.get("group")) or (target != "" and not targets.has(target)):
+					return false
+			"NONE":
+				if not _positive(o.get("auto")) and not o.get("require_wanted_clear", false):
+					return false
+		if o.has("credits") and (not entry.get("game_end", false) or not o.credits is Array or o.credits.is_empty() \
+				or not o.credits.all(func(c): return c is Array and c.size() == 2 and c[0] is String and c[1] is String)):
 			return false
 	return true
 
@@ -91,6 +159,12 @@ func _ready() -> void:
 	if _world == null:
 		return
 	await get_tree().process_frame
+	var station := next_mission()
+	if _world.save_slot != "" and station.get("id") in NY_STATIONS and not _world._save_blocked:
+		var saved: Variant = SaveGame.read(_world.save_slot).get("story_checkpoint")
+		if NYCheckpoint.valid(saved, station) and not NYManager.broken("resume"):
+			await start(station, saved)
+			return
 	_refresh_marker()
 
 func done_ids() -> PackedStringArray:
@@ -146,6 +220,9 @@ func _physics_process(_delta: float) -> void:
 	if current.is_empty():
 		if marker == null or not is_instance_valid(marker):
 			return
+		var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
+		if _world.player.is_dead() or (respawn != null and respawn.busy):
+			return
 		var jobs := _world.get_node_or_null("SideJobs") as SideJobManager
 		if jobs != null and jobs.is_active():
 			return
@@ -155,6 +232,9 @@ func _physics_process(_delta: float) -> void:
 			start(next_mission())
 		return
 	if manager == null:
+		return
+	if credits != null and Input.is_action_just_pressed("interact"):
+		(manager as NYManager).finish_credits()
 		return
 	var obj := manager.current_objective()
 	if obj != null and manager.state == MissionManager.State.RUNNING and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
@@ -178,8 +258,18 @@ static func _control_hint(action: String) -> String:
 	var pad := UWSettings.label_of(UWSettings.current(action, true))
 	return "%s / %s" % [key, pad]
 
-func start(m: Dictionary) -> bool:
+static func production_split(m: Dictionary) -> Dictionary:
+	var gross := int(m.production.gross)
+	var kings := int(gross * int(m.production.kings_percent) / 100.0)
+	if NYManager.broken("share"):
+		kings = 0
+	return {"gross": gross, "kings": kings, "share": gross - kings}
+
+func start(m: Dictionary, saved := {}) -> bool:
 	if m.is_empty() or not current.is_empty() or sabotage():
+		return false
+	var ny: bool = m.get("id") in NY_STATIONS
+	if ny and (m.id != next_mission().get("id") or _world._save_blocked):
 		return false
 	if String(m.get("type", "")) == "level":
 		if _world.save_slot != "" and _world.save() != OK:
@@ -206,6 +296,9 @@ func start(m: Dictionary) -> bool:
 	md.title = String(m["title"])
 	md.logline = String(m.get("logline", ""))
 	md.reward_cash = int(m.get("reward", 0))
+	var split := production_split(m) if m.has("production") else {}
+	if not split.is_empty():
+		md.reward_cash = split.share
 	md.fail_restart_seconds = 3.0
 	var objs: Array[ObjectiveData] = []
 	for o in m.get("objectives", []):
@@ -214,10 +307,13 @@ func start(m: Dictionary) -> bool:
 		od.text = String(o.get("text", ""))
 		if od.text.contains("{"):
 			od.text = od.text.format({
+				"interact": _control_hint("interact"),
 				"board": _control_hint("enter_vehicle"),
 				"throttle": _control_hint("sprint"),
 				"pull_up": _control_hint("move_back"),
 			})
+			for key in split:
+				od.text = od.text.replace("{" + key + "}", "$%d" % split[key])
 		od.target_path = NodePath(String(o.get("target", "")))
 		od.checkpoint = bool(o.get("checkpoint", false))
 		od.auto_seconds = float(o.get("auto", 0.0))
@@ -228,7 +324,7 @@ func start(m: Dictionary) -> bool:
 		for line in o.get("subtitles", []):
 			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
 		od.subtitles = subs
-		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on"]:
+		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on", "on_foot", "credits"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
 		if bool(o.get("require_wanted_clear", false)):
@@ -238,7 +334,7 @@ func start(m: Dictionary) -> bool:
 				od.set_meta(StringName("uw_" + k), o[k])
 		objs.append(od)
 	md.objectives = objs
-	manager = MissionManager.new()
+	manager = NYManager.new() if ny else MissionManager.new()
 	manager.name = "MissionManager"
 	manager.mission = md
 	manager.save_slot = ""
@@ -248,10 +344,17 @@ func start(m: Dictionary) -> bool:
 			child.wrecked.connect(manager.fail.bind("Plane destroyed"))
 			break
 	set_root.add_child(manager)
+	if ny:
+		var nm := manager as NYManager
+		nm.wanted = _world.get_node_or_null("Wanted") as WantedSystem
+		nm.rewinding.connect(_rewind_set)
+		nm.commit_result = _commit_station
+		nm.allow_return = _leave_failed_station
+		nm.checkpoint_saved.connect(_store_checkpoint)
 	manager.objective_started.connect(_on_objective_started)
 	manager.objective_completed.connect(_on_story_objective_completed)
 	# Clear an interrupted cutscene before checkpoint retry can hand control back.
-	if md.id in ["M09_BankJob", "M15_Finale"]:
+	if ny:
 		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):
@@ -265,15 +368,132 @@ func start(m: Dictionary) -> bool:
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
 	if hud != null:
 		hud.bind_mission(manager)
-	manager.start()
+	if ny:
+		manager.mission_failed.connect(_offer_return)
+	if ny and not saved.is_empty():
+		_checkpoint = saved
+		manager.resume_from_save(saved)
+	else:
+		manager.start()
+		if ny:
+			_store_checkpoint(-1)
 	_world.show_notice(String(m["title"]).to_upper(), 3.5)
 	story_mission_started.emit(String(m["id"]))
 	return true
 
+## WorldRoot can include this snapshot in a manual save without replacing the
+## checkpoint with Jason's current position, spent ammunition or a failed run.
+func checkpoint_for_save() -> Dictionary:
+	if current.is_empty() or current.get("id") in done_ids():
+		return {}
+	return _checkpoint.duplicate(true)
+
+func _store_checkpoint(index: int) -> void:
+	_checkpoint = manager.export_checkpoint()
+	_checkpoint.layout = NYCheckpoint.layout(current)
+	if _world.save_slot.is_empty():
+		return
+	var world_data := _world._world_data()
+	world_data.story_checkpoint = checkpoint_for_save()
+	if _world._write_world(world_data) == OK:
+		manager.checkpoint_persisted.emit(index, SaveGame.path(_world.save_slot))
+
+func _offer_return(reason: String) -> void:
+	_end_credits()
+	manager.objective_text_changed.emit("Retrying checkpoint. [%s] Leave mission and return to the street." % _control_hint("interact"))
+	_world.show_notice("MISSION FAILED - " + reason, manager.fail_delay)
+
+## Leave after a failure without an automatic restart at the marker. The last
+## safe inventory and health are restored; no flags or money are awarded.
+func _leave_failed_station() -> bool:
+	if manager == null or manager.state != MissionManager.State.FAILED or _checkpoint.is_empty():
+		return false
+	var pos := WorldLayout.v3(current.start) + WorldLayout.v3(current.get("return_offset", [0, 0.2, -5]))
+	var data := _world._world_data()
+	data.erase("story_checkpoint")
+	data.player = SaveGame.vec3_to_json(pos)
+	data.weapons = _checkpoint.inventory
+	if _world.save_slot != "" and _world._write_world(data) != OK:
+		return false
+	var player := _world.player
+	if player.vehicle != null and player.vehicle.has_method("eject_driver"):
+		player.vehicle.eject_driver()
+	(manager as NYManager).consume_cargo()
+	player.global_position = pos
+	player.velocity = Vector3.ZERO
+	player.health.reset(_checkpoint.player.health)
+	player.revive()
+	(player.get_node("WeaponController") as PlayerWeaponController).from_save(_checkpoint.inventory)
+	(_world.get_node("Wanted") as WantedSystem).set_level(0, "story_exit")
+	(_world.get_node("Traffic") as TrafficSystem).suspended = false
+	manager.objective_text_changed.emit("")
+	manager.state = MissionManager.State.IDLE
+	set_root.queue_free()
+	manager = null
+	set_root = null
+	current = {}
+	_checkpoint = {}
+	_refresh_marker()
+	_world.show_notice("Mission left. Return to the story marker to try again.", 4.0)
+	return true
+
+## Persist the flag, payout and removal of the checkpoint atomically. A write
+## error keeps the previous checkpoint and the normal retry path available.
+func _commit_station(md: MissionData) -> bool:
+	if md.id in done_ids() or _world.cash > 2147483647 - md.reward_cash:
+		return false
+	var data := _world._world_data()
+	data.erase("story_checkpoint")
+	data.story.append(md.id)
+	data.cash += md.reward_cash
+	if md.reward_cash > 0 and NYManager.broken("commit"):
+		data.cash -= md.reward_cash
+	if _world.save_slot != "" and _world._write_world(data) != OK:
+		return false
+	_checkpoint.clear()
+	_world.story_done.append(md.id)
+	_world.cash = data.cash
+	if md.reward_cash > 0:
+		_world.cash_changed.emit(_world.cash, md.reward_cash, md.id)
+	return true
+
+## Rebuild only lasting effects, never replay dialogue, time jumps or rewards.
+func _rewind_set(index: int) -> void:
+	for node in set_root.get_children():
+		if int(node.get_meta(&"uw_spawn_at", -1)) > index and not NYManager.broken("replay"):
+			set_root.remove_child(node)
+			node.queue_free()
+	for i in range(index + 1):
+		_apply_set_changes(i, manager.mission.objectives[i])
+	for e in current.set:
+		if e.get("ally", false):
+			var crew := set_root.get_node(e.name) as AllyCompanion
+			var was_alive := not crew.is_dead()
+			if not was_alive and not _was_killed(e.name, index):
+				crew.revive()
+				crew.health.invulnerable = true
+			crew.global_position = WorldLayout.v3(e.pos)
+
+func _was_killed(who: String, index: int) -> bool:
+	for i in range(index + 1):
+		if who in current.objectives[i].get("kill", []):
+			return true
+	return false
+
+func _open_dialogue(obj: ObjectiveData) -> void:
+	if manager != null and manager.state == MissionManager.State.RUNNING and manager.current_objective() == obj:
+		start_dialogue_cam(String(obj.get_meta(&"uw_cam_on")))
+
 func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 	obj.set_meta(&"uw_started", 1.0)
+	if obj.has_meta(&"uw_credits") and not NYManager.broken("credits"):
+		_world.player.input_enabled = false
+		credits = Credits.new()
+		credits.name = "Credits"
+		add_child(credits)
+		credits.begin(obj.get_meta(&"uw_credits"), obj.auto_seconds, _control_hint("interact"))
 	if obj.has_meta(&"uw_cam_on"):
-		start_dialogue_cam.call_deferred(String(obj.get_meta(&"uw_cam_on")))
+		_open_dialogue.call_deferred(obj)
 	if obj.has_meta(&"uw_wanted"):
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
@@ -282,24 +502,43 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		_world.show_notice(String(obj.get_meta(&"uw_notice")), 4.0)
 	if obj.has_meta(&"uw_teleport"):
 		var p := _world.player
-		if p.vehicle != null and p.vehicle.has_method("request_exit"):
+		if manager is NYManager and p.vehicle != null and p.vehicle.has_method("eject_driver"):
+			p.vehicle.eject_driver()
+		elif p.vehicle != null and p.vehicle.has_method("request_exit"):
 			p.vehicle.request_exit()
 		p.global_position = WorldLayout.v3(obj.get_meta(&"uw_teleport"))
 		p.velocity = Vector3.ZERO
 	if obj.has_meta(&"uw_player_health"):
 		var hp0 := _world.player.get_node_or_null("Health") as DamageReceiver
-		if hp0 != null:
+		if hp0 != null and not (manager is NYManager and NYManager.broken("captors")):
 			hp0.health = hp0.max_health * float(obj.get_meta(&"uw_player_health"))
 			hp0.health_changed.emit(hp0.health, hp0.max_health)
+	_apply_set_changes(_i, obj)
+	if obj.has_meta(&"uw_consume_package") and manager.package != null:
+		if manager is NYManager:
+			(manager as NYManager).consume_cargo()
+		else:
+			manager.package.queue_free()
+			manager.package = null
+
+func _apply_set_changes(index: int, obj: ObjectiveData) -> void:
 	if obj.has_meta(&"uw_fx"):
+		var number := 0
 		for f in obj.get_meta(&"uw_fx"):
-			if ResourceLoader.exists(String(f["scene"])):
+			var label := "StoryFX_%d_%d" % [index, number]
+			number += 1
+			if not set_root.has_node(label) and ResourceLoader.exists(String(f["scene"])):
 				var fx := (load(String(f["scene"])) as PackedScene).instantiate() as Node3D
+				fx.name = label
+				fx.set_meta(&"uw_spawn_at", index)
 				set_root.add_child(fx)
 				fx.global_position = WorldLayout.v3(f["pos"])
 	if obj.has_meta(&"uw_spawn"):
 		for e in obj.get_meta(&"uw_spawn"):
+			if set_root.has_node(e.name) and not (manager is NYManager and NYManager.broken("replay")):
+				continue
 			_build(e)
+			set_root.get_node(e.name).set_meta(&"uw_spawn_at", index)
 	if obj.has_meta(&"uw_kill"):
 		for n in obj.get_meta(&"uw_kill"):
 			var who := set_root.get_node_or_null(String(n))
@@ -310,9 +549,6 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 				info.amount = 999.0
 				info.base_damage = 999.0
 				hp.apply_damage(info)
-	if obj.has_meta(&"uw_consume_package") and manager.package != null:
-		manager.package.queue_free()
-		manager.package = null
 
 # --- dialogue cameras (T-OW-08): a two-shot of Jason and the speaker, letterbox, input paused ---
 var dialogue_cam: Camera3D
@@ -321,7 +557,16 @@ var _dialogue_return: Tween
 
 const BANK_CAMERA_RETURN_SECONDS := 0.32
 
+func _end_credits() -> void:
+	if credits != null:
+		credits.queue_free()
+		credits = null
+		_world.player.input_enabled = not _world.player.is_dead()
+
 func _on_story_objective_completed(_index: int, _objective: ObjectiveData) -> void:
+	_end_credits()
+	if manager is NYManager and _objective.kind == ObjectiveData.Kind.DELIVER:
+		(manager as NYManager).consume_cargo()
 	if String(current.get("id", "")) == "M09_BankJob":
 		_blend_dialogue_return()
 	else:
@@ -421,10 +666,10 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 	_md_next_scene = String(current.get("next_scene", ""))
 	if not _world.story_done.has(id):
 		_world.story_done.append(id)
-	if cash > 0:
-		_world.add_cash(cash, id)
-	else:
-		_world.save()
+		if cash > 0:
+			_world.add_cash(cash, id)
+		else:
+			_world.save()
 	var end_text := "MISSION PASSED"
 	if bool(current.get("chapter_end", false)):
 		end_text = "CHAPTER 1 COMPLETE - NEXT: NEW YORK"
@@ -462,6 +707,13 @@ func _build(e: Dictionary) -> void:
 	var t := String(e["type"])
 	var pos := WorldLayout.v3(e["pos"])
 	match t:
+		"bank_lobby":
+			var lobby := BankLobby.new()
+			lobby.name = e.name
+			lobby.position = pos
+			set_root.add_child(lobby)
+			if not NYManager.broken("lobby"):
+				lobby.bind(_world.get_node("WorldStreamer"))
 		"area":
 			var a := Area3D.new()
 			a.name = String(e["name"])
@@ -483,13 +735,19 @@ func _build(e: Dictionary) -> void:
 				if bool(e.get("mission_car", false)):
 					car.add_to_group(&"mission_car")
 				set_root.add_child(car)
-		"prop":
+		"prop", "action":
 			var kp := "res://Assets/Environment/%s/%s/%s.glb" % ["NY" if String(e["kit"]).begins_with("SM_NY_") else "LA", String(e["kit"]), String(e["kit"])]
+			if String(e.kit).begins_with("SM_Prop_"):
+				kp = "res://Assets/Props/%s/%s.glb" % [e.kit, e.kit]
 			if ResourceLoader.exists(kp):
 				var pr := (load(kp) as PackedScene).instantiate() as Node3D
 				pr.name = String(e["name"])
 				pr.position = pos
 				pr.rotation.y = float(e.get("rot", 0.0))
+				if t == "action":
+					var interact := Interactable.new()
+					interact.name = "Interact"
+					pr.add_child(interact)
 				set_root.add_child(pr)
 		"plane":
 			var plane := Aircraft.new()
@@ -501,6 +759,18 @@ func _build(e: Dictionary) -> void:
 			var hostile := bool(e.get("hostile", false))
 			var ally := bool(e.get("ally", false))
 			var npc := (load(ALLY if ally else (GUNMAN if hostile else CIV)) as PackedScene).instantiate() as NPCController
+			if ally and current.id == "M09_BankJob" and not NYManager.broken("crew"):
+				var profile := npc.profile
+				npc.set_script(BankCrew)
+				npc.profile = profile
+				npc.drops_weapon = false
+			if hostile and current.id == "M13_GoldDepot" and e.get("group") == "depot":
+				var profile := npc.profile
+				npc.set_script(DepotGuard)
+				npc.profile = profile
+				var cuervos := String(e.body).contains("Cuervos")
+				npc.add_to_group(&"depot_cuervos" if cuervos else &"depot_hermandad")
+				(npc as DepotGuard).rival_group = &"depot_hermandad" if cuervos else &"depot_cuervos"
 			npc.name = String(e["name"])
 			var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
 			var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
@@ -511,6 +781,8 @@ func _build(e: Dictionary) -> void:
 			if e.has("group"):
 				npc.add_to_group(StringName(str(e["group"])))
 			if hostile:
+				if e.has("archetype"):
+					CombatDB.apply(npc, e.archetype)
 				npc.add_to_group(&"mission_enemies")      # allies (AllyCompanion) only shoot at these
 				if "wave" in npc:
 					npc.set("wave", 0)    # not an M01 ambush wave: MissionManager must not put it to sleep
@@ -529,8 +801,9 @@ func _build(e: Dictionary) -> void:
 			dr.set_script(load("res://Scripts/combat/damage_receiver.gd"))
 			dr.set("max_health", 200.0)
 			pkg.add_child(dr)
-			if ResourceLoader.exists(CRATE):
-				var crate := (load(CRATE) as PackedScene).instantiate()
+			var model := "res://Assets/Props/%s/%s.glb" % [e.model, e.model] if e.has("model") else CRATE
+			if ResourceLoader.exists(model):
+				var crate := (load(model) as PackedScene).instantiate()
 				crate.name = "CrateMesh"
 				pkg.add_child(crate)
 			var inter := Area3D.new()

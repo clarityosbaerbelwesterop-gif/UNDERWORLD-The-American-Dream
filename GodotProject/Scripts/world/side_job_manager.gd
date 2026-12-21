@@ -130,21 +130,6 @@ func nearby_hint() -> Dictionary:
 		action = "Sell stock (%d/3)" % count if count > 0 else "Defend shipment"
 	return {"at": markers[j.id].global_position, "text": "%s\n%s" % [j.title, action], "reach": OFFER_REACH, "height": 2.55}
 
-## Used only for the shared gamepad action, never to trigger a job by proximity.
-func has_use_target() -> bool:
-	if not _can_interact():
-		return false
-	var pos := _world.player.global_position
-	if stage == "start_bank":
-		return pos.distance_to(WorldLayout.v3(active.start)) <= OFFER_REACH
-	if stage == "choose" and _dealer != null:
-		return not _dealer.buyer_at(pos).is_empty()
-	var hint := nearby_hint()
-	if not hint.is_empty() and pos.distance_to(hint.at) <= hint.reach:
-		return true
-	var encounters := _world.system("StreetEncounters") as StreetEncounterSystem
-	return encounters != null and encounters.can_use_at(pos)
-
 func try_interact(by: Node3D) -> bool:
 	if by != _world.player or not _can_interact():
 		return false

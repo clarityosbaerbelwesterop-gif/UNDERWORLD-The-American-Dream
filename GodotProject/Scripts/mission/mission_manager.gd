@@ -34,6 +34,7 @@ enum State { IDLE, RUNNING, FAILED, COMPLETED, AWAITING_SAVE }
 
 const PLAYER_GROUP := &"player"
 const VEHICLE_GROUP := &"vehicles"
+const INTERACT_REACH := 3.0
 
 @export var mission: MissionData
 ## Root that holds the mission areas / markers (usually the level scene). Defaults to the level.
@@ -581,11 +582,16 @@ func unseat_ally() -> bool:
 
 ## Called by the player (or tests) when the interact action is pressed.
 func try_interact(by: Node3D) -> bool:
+	if state != State.RUNNING or by == null or by != player:
+		return false
+	if by is PlayerController and not by.can_use_on_foot():
+		return false
 	var obj := current_objective()
 	if obj == null or obj.kind != ObjectiveData.Kind.INTERACT:
 		return _try_nearest_interactable(by)
 	var it := _node(obj.target_path) as Interactable
-	if it != null and it.try_interact(by):
+	var remote := OS.is_debug_build() and OS.get_environment("UW_PAD_SABOTAGE") == "range"
+	if it != null and (remote or it.global_position.distance_to(by.global_position) <= INTERACT_REACH) and it.try_interact(by):
 		_on_interacted(it, by)
 		return true
 	return _try_nearest_interactable(by)
@@ -598,7 +604,7 @@ func _try_nearest_interactable(by: Node3D) -> bool:
 		if it == null or not it.can_interact(by):
 			continue
 		var d := it.global_position.distance_to(by.global_position)
-		if d < best_d and d <= 3.0:
+		if d < best_d and d <= INTERACT_REACH:
 			best_d = d
 			best = it
 	if best != null and best.try_interact(by):

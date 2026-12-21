@@ -404,7 +404,7 @@ static func rebind(action: String, ev: InputEvent, tree: SceneTree = null) -> Ar
 	var ctx := _context(action)
 	for a in ACTIONS:
 		var other: String = a[0]
-		if other == action or _shares(other, action):
+		if other == action or (pad and _shares(other, action)):
 			continue
 		if ctx != "any" and a[2] != "any" and a[2] != ctx:
 			continue
@@ -412,9 +412,10 @@ static func rebind(action: String, ev: InputEvent, tree: SceneTree = null) -> Ar
 			over[other] = old
 			swapped.append(other)
 	over[action] = want
-	for p in SHARED:                         # the shared pair moves together
-		if p.has(action):
-			over[p[1] if p[0] == action else p[0]] = want
+	if pad: # TD-010: only the pad shares a use button. Keyboard E and F are independent.
+		for p in SHARED:
+			if p.has(action):
+				over[p[1] if p[0] == action else p[0]] = want
 	if not sabotaged():
 		apply_bindings()
 	save()

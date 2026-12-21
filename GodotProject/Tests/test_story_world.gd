@@ -2,7 +2,7 @@ extends SceneTree
 ## T-OW-02 - chapter-1 story missions in the open world: Arrival -> The Route -> (Dead Drop level)
 ## -> The Raid, played through the real MissionManager with the player, cars and the stash crate.
 ## Negative control (manual): UW_STORY_SABOTAGE=1 -> story missions never start -> FAIL.
-## UW_PLAYTHROUGH_SABOTAGE=1 -> the interact action cannot collect the stash -> FAIL.
+## UW_PLAYTHROUGH_SABOTAGE=1 disables pickup; UW_PAD_SABOTAGE=range allows a remote pickup.
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -130,6 +130,8 @@ func _run() -> void:
 		await _abort(w)
 		return
 	var crate := st.set_root.get_node("Pickup_Stash") as CarriedItem
+	await _tap(&"interact")
+	check(st.manager.current_index == 0 and not crate.is_held(), "The Route: no pickup from the distant mission marker")
 	# The distant harbor approach is still staged. Pickup must use the mapped action.
 	_put(w, crate.global_position + Vector3(0, 0, -1.0))
 	await seconds(0.8)

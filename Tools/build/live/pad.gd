@@ -9,10 +9,12 @@ var active := false
 var previous := ""
 var previous_us := 0
 var frames := PackedInt64Array()
+var sample_file: FileAccess
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var err := receiver.bind(19661, "127.0.0.1")
+	sample_file = FileAccess.open("user://demo-%d.jsonl" % OS.get_process_id(), FileAccess.WRITE)
 	print("UW_PAD: bind=", err)
 	if err != OK:
 		set_process(false)
@@ -67,6 +69,8 @@ func _process(_delta: float) -> void:
 	elif active and previous_us > 0 and not get_tree().paused and focus == null:
 		frames.append(t - previous_us)
 		if frames.size() >= 120:
-			print("UW_TIMES_US ", state, " ", JSON.stringify(frames))
+			if sample_file != null:
+				sample_file.store_line(JSON.stringify({"scene": state, "us": frames, "end_ms": now}))
+				sample_file.flush()
 			frames.clear()
 	previous_us = t

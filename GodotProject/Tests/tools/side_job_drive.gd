@@ -19,7 +19,7 @@ func frames(count: int) -> void:
 	for i in count:
 		await physics_frame
 
-func open_world(profile: int, pos: Vector3) -> void:
+func open_world(profile: int, pos: Vector3, parked := Transform3D.IDENTITY) -> void:
 	if is_instance_valid(w):
 		w.queue_free()
 		await frames(4)
@@ -30,6 +30,8 @@ func open_world(profile: int, pos: Vector3) -> void:
 	w.get_node("Traffic").max_cars = 0
 	w.get_node("Pedestrians").max_peds = 0
 	w.get_node("Player").position = pos + Vector3.UP * 0.18
+	if parked != Transform3D.IDENTITY:
+		w.get_node("PlayerCar").transform = parked
 	root.add_child(w)
 	jobs = w.get_node("SideJobs")
 	hud = w.get_node("WorldHUD")

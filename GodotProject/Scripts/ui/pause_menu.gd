@@ -95,6 +95,17 @@ func _on_locale_changed() -> void:
 func _on_view_resized() -> void:
 	HudLayout.fit(_root)
 
+## Handling an event in the viewport still leaves its press in Input until the
+## next physics tick. Remember the press, even when Resume fires on release.
+func _input(event: InputEvent) -> void:
+	if not open or not event.is_pressed() or event.is_echo():
+		return
+	if OS.is_debug_build() and OS.get_environment("UW_PAD_SABOTAGE") == "resume":
+		return
+	for player in get_tree().get_nodes_in_group(&"player"):
+		if player is PlayerController:
+			player.consume_menu_press(event)
+
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("toggle_hud"):
 		UWSettings.values["hud"] = not bool(UWSettings.values["hud"])

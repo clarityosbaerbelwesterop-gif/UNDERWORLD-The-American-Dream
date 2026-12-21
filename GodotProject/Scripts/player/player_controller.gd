@@ -195,6 +195,21 @@ func get_facing_direction() -> Vector3:
 	return Vector3(sin(facing_yaw), 0.0, cos(facing_yaw))
 
 var _latched := {}
+var _menu_presses: Dictionary[StringName, InputEvent] = {}
+
+## Compare event identity, so a fresh press in the same tick still works.
+func consume_menu_press(event: InputEvent) -> void:
+	for action in [&"jump", &"crouch", &"interact", &"enter_vehicle"]:
+		if event.is_action_pressed(action):
+			_menu_presses[action] = event
+			# Wings also reads the held crouch action as throttle cut.
+			if action == &"crouch":
+				Input.action_release(action)
+
+func _game_pressed(action: StringName) -> bool:
+	return Input.is_action_just_pressed(action) and (not _menu_presses.has(action) \
+		or not Input.is_action_just_pressed_by_event(action, _menu_presses[action]))
+
 ## Hold mode: pressed now. Toggle mode: each press flips a latch (cleared when input is disabled).
 func _held_or_latched(action: String, setting: String) -> bool:
 	if not bool(UWSettings.values.get(setting, false)):
@@ -219,8 +234,8 @@ func _physics_process(delta: float) -> void:
 		return
 	# TD-010: only a successful use consumes shared Y. E never boards, F never interacts.
 	if input_enabled:
-		var board := Input.is_action_just_pressed("enter_vehicle")
-		var use := Input.is_action_just_pressed("interact") and not _sabotage_interact()
+		var board := _game_pressed(&"enter_vehicle")
+		var use := _game_pressed(&"interact") and not _sabotage_interact()
 		# Debug control: revert to boarding first only when a door actually responds.
 		if board and use and OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "door":
 			if try_enter_vehicle():
@@ -232,7 +247,7 @@ func _physics_process(delta: float) -> void:
 	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
 	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
 	_set_aiming(wants_aim)
-	if input_enabled and Input.is_action_just_pressed("crouch"):
+	if input_enabled and _game_pressed(&"crouch"):
 		_set_crouching(not is_crouching)
 
 	move_input = Vector2.ZERO
@@ -282,10 +297,12 @@ func _physics_process(delta: float) -> void:
 	velocity.z = hv.z
 
 	# --- jump / gravity ---------------------------------------------------
-	if input_enabled and Input.is_action_just_pressed("jump"):
+	if input_enabled and _game_pressed(&"jump"):
 		_jump_buffer = jump_buffer_time
 	else:
 		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	if not _menu_presses.is_empty():
+		_menu_presses.clear()
 	if _jump_buffer > 0.0 and _coyote > 0.0:
 		if is_crouching:
 			_set_crouching(false)  # jump from crouch = stand up (if there is room)

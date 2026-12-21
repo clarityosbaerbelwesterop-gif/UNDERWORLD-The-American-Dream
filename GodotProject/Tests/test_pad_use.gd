@@ -60,6 +60,16 @@ func _mission() -> void:
 	await frames(20)
 	if not check(van.get_enter_distance(w.player) < INF and crate.global_position.distance_to(w.player.global_position) < 2.5, "supplies and mission van door both in reach"):
 		return
+	await process_frame
+	PAD.tap(JOY_BUTTON_START)
+	await frames(2)
+	check(paused, "pause beside the M08 pickup")
+	await process_frame
+	PAD.tap(JOY_BUTTON_Y)
+	PAD.tap(JOY_BUTTON_B)
+	await frames(3)
+	if not check(not paused and at(0) and not crate.is_held() and w.player.vehicle == null and not w.player.is_crouching, "menu Y and back in one tick do not take supplies, enter or crouch"):
+		return
 	w.player.input_enabled = false
 	await pad_y()
 	check(at(0) and not crate.is_held() and w.player.vehicle == null, "locked input takes neither the crate nor the van")

@@ -192,7 +192,8 @@ func _collect() -> void:
 			break
 		await physics_frame
 	check(story.manager != null and story.manager.state == MissionManager.State.RUNNING and story.current.get("id") == "M07_Brooklyn"
-		and not jobs.is_active() and not jobs.has_use_target() and not w.get_node("StreetEncounters").attempt_spawn(),
+		and not jobs.is_active() and jobs.nearby_hint().is_empty() and not jobs.try_interact(w.player)
+		and not w.get_node("StreetEncounters").try_interact(w.player) and not w.get_node("StreetEncounters").attempt_spawn(),
 		"walked back into M07; no competing street or workshop interaction")
 	check(w.save() == OK and SaveGame.read(SLOT).jobs == WorldRoot.GARAGE_STEPS and SaveGame.read(SLOT).cash == 7100,
 		"saving from the live story retains the three garage receipts and exact payout")

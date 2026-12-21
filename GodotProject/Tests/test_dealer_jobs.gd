@@ -252,7 +252,9 @@ func _losses() -> void:
 		if story.manager != null and story.manager.state == MissionManager.State.RUNNING:
 			break
 	check(story.current.get("id") == "M09_BankJob" and story.manager != null and story.manager.state == MissionManager.State.RUNNING
-		and not jobs.has_use_target() and not w.get_node("StreetEncounters").attempt_spawn(), "M09 starts in the same campaign without a street interaction")
+		and jobs.nearby_hint().is_empty() and not jobs.try_interact(w.player)
+		and not w.get_node("StreetEncounters").try_interact(w.player) and not w.get_node("StreetEncounters").attempt_spawn(),
+		"M09 starts in the same campaign without a street interaction")
 	var result := w.save()
 	var saved_trade: Dictionary = SaveGame.read(SLOT).get("trade", {})
 	check(result == OK and saved_trade.get("buyer") == original.buyer and saved_trade.get("lab_west") == original.lab_west

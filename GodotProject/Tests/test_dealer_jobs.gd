@@ -244,6 +244,20 @@ func _losses() -> void:
 		var saved := SaveGame.read(SLOT)
 		check(not rs.busy and rs.last_kind == kind and not jobs.is_active() and saved.trade.lab_east == 3 and saved.job_runs.lab_east == 1 and saved.cash == (7620 if kind == "wasted" else 7370), "%s forfeits sale, keeps stock and charges only the fee" % kind)
 	check(story.next_mission().id == "M09_BankJob" and story.marker.is_visible_in_tree() and not story.is_active() and hud.target_blip() == null, "the campaign is available again")
+	var original := w.trade.duplicate(true)
+	var route := story.marker.global_position
+	w.player.global_position = route + Vector3.UP * 0.2
+	for i in 120:
+		await physics_frame
+		if story.manager != null and story.manager.state == MissionManager.State.RUNNING:
+			break
+	check(story.current.get("id") == "M09_BankJob" and story.manager != null and story.manager.state == MissionManager.State.RUNNING
+		and not jobs.has_use_target() and not w.get_node("StreetEncounters").attempt_spawn(), "M09 starts in the same campaign without a street interaction")
+	var result := w.save()
+	var saved_trade: Dictionary = SaveGame.read(SLOT).get("trade", {})
+	check(result == OK and saved_trade.get("buyer") == original.buyer and saved_trade.get("lab_west") == original.lab_west
+		and saved_trade.get("lab_east") == original.lab_east and w.cash == 7370 and SaveGame.read(SLOT).cash == w.cash,
+		"live M09 save keeps the lab stocks, buyer choice and post-arrest balance")
 
 func _run() -> void:
 	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").is_empty() or CampaignSlots.inspect(2).state != "empty" or CampaignSlots.inspect(3).state != "empty":

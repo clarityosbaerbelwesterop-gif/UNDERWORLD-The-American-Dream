@@ -173,3 +173,26 @@ func _collect() -> void:
 	var story := w.get_node("Story") as StoryMissions
 	check(w.cash == 7100 and SaveGame.read(SLOT).cash == 7100 and story.next_mission().get("id") == "M07_Brooklyn" and story.marker != null,
 		"recoveries never pay extra; the M07 marker is still available")
+	if story.marker == null:
+		return
+	# Stage only the long return journey. Approach the red marker on foot and
+	# let StoryMissions start normally in this same world, with both loan bays unlocked.
+	var at := story.marker.global_position
+	w.player.global_position = at + Vector3(0, 0.28, 6)
+	w.player.velocity = Vector3.ZERO
+	var streamer := w.get_node("WorldStreamer") as WorldStreamer
+	for i in 360:
+		await physics_frame
+		if streamer.loaded.has(WorldLayout.cell_of(at)) and streamer.pending.is_empty() and w.player.is_on_floor():
+			break
+	if not await walk(at, 2.1):
+		return
+	for frame in 120:
+		if story.manager != null and story.manager.state == MissionManager.State.RUNNING:
+			break
+		await physics_frame
+	check(story.manager != null and story.manager.state == MissionManager.State.RUNNING and story.current.get("id") == "M07_Brooklyn"
+		and not jobs.is_active() and not jobs.has_use_target() and not w.get_node("StreetEncounters").attempt_spawn(),
+		"walked back into M07; no competing street or workshop interaction")
+	check(w.save() == OK and SaveGame.read(SLOT).jobs == WorldRoot.GARAGE_STEPS and SaveGame.read(SLOT).cash == 7100,
+		"saving from the live story retains the three garage receipts and exact payout")

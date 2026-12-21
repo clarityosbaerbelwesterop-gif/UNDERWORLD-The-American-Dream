@@ -14,6 +14,9 @@ extends CharacterBody3D
 signal state_changed(from: String, to: String, event: String)
 signal shot_fired(shot: Dictionary)
 signal died
+## T-OW-11: the route walk got no closer to its route point for ROUTE_BLOCKED_S (a parked car, the
+## player, a pole, someone coming the other way - the agent has no avoidance) and turned round.
+signal route_blocked
 
 const STATES := ["idle", "alert", "investigate", "engage", "take_cover", "in_cover", "search", "flee", "dead"]
 ## World | Vehicles: what blocks sight.
@@ -64,6 +67,14 @@ var _move_speed := 0.0
 var _face_point = null          # Vector3 or null (= face movement direction)
 var _route_idx := 0
 var _route_wait := 0.0
+## T-OW-11: route walking direction (+1 route order, -1 reverse). A walk that is blocked for
+## ROUTE_BLOCKED_S turns round (back to the point it came from) when turn_when_blocked is on.
+## Negative control (debug builds only): UW_AI_SABOTAGE=noturn - pushes against the blocker for good.
+const ROUTE_BLOCKED_S := 2.5
+var route_dir := 1
+var turn_when_blocked := true
+var _route_best := INF          # closest the walk got to the current route point
+var _route_stall := 0.0         # seconds without getting 0.25 m closer
 var _shot_timer := 0.0
 var _burst_left := 0
 var _reaction_left := 0.0
@@ -394,6 +405,8 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			_bad_covers.clear()
 			_release_cover()
 			_route_wait = 0.0
+			_route_best = INF
+			_route_stall = 0.0
 			_stop()
 			if route != null and _from != "":
 				_route_idx = _nearest_route_index()
@@ -477,11 +490,29 @@ func _tick_route(delta: float) -> void:
 		_route_wait -= delta
 		return
 	var p: Vector3 = pts[_route_idx % pts.size()]
-	if _flat_dist(p) < 1.0:  # >= NavigationAgent3D target_desired_distance (0.75)
+	var fd := _flat_dist(p)
+	if fd < 1.0:  # >= NavigationAgent3D target_desired_distance (0.75)
 		_route_wait = profile.route_idle_time
-		_route_idx = route.next_index(_route_idx)
+		_route_idx = posmod(_route_idx + route_dir, pts.size())
+		_route_best = INF
+		_route_stall = 0.0
 		_stop()
-	elif not _moving or _move_target.distance_to(p) > 0.1:
+		return
+	if fd < _route_best - 0.25:
+		_route_best = fd
+		_route_stall = 0.0
+	else:
+		_route_stall += delta
+		if _route_stall > ROUTE_BLOCKED_S and turn_when_blocked \
+				and not (OS.is_debug_build() and OS.get_environment("UW_AI_SABOTAGE").strip_edges() == "noturn"):
+			route_dir = -route_dir                      # back to the point it came from
+			_route_idx = posmod(_route_idx + route_dir, pts.size())
+			_route_best = INF
+			_route_stall = 0.0
+			_stop()
+			route_blocked.emit()
+			return
+	if not _moving or _move_target.distance_to(p) > 0.1:
 		_move_to(p, profile.walk_speed)
 
 func _nearest_route_index() -> int:

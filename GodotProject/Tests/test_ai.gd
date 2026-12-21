@@ -7,6 +7,9 @@
 # cover, shooting, damage, death, civilians). Run via Tests/run_gameplay_tests.sh (fixed 60 fps).
 # Arena: gunmen at (-3,0,36) (3,0,36) (0,0,37.5) facing -Z; CoverWall_A/B at z 24 (x -5 / 5),
 # CoverWall_C at z 30, 1.25 m high; civilians on Route_A (x -30..-18) and Route_B (x 16..28).
+# T-OW-11 (14.12.): a route walk blocked by something the navmesh does not know (a parked car, the
+# player, someone coming the other way) turns round. Negative control UW_AI_SABOTAGE=noturn -> the
+# civilian pushes against the blocker for good -> the turn-round check FAILs.
 extends SceneTree
 
 const AI_RANGE := "res://Scenes/Test/PT_AITestRange.tscn"
@@ -236,6 +239,7 @@ func _run_all() -> void:
 	await test_enemy_dies_after_hits()
 	await test_shared_resources_independent()
 	await test_civilians_route_and_flee()
+	await test_civilian_turns_round_when_blocked()
 	await test_data_driven_table()
 	test_vehicle_targeting_rules()
 	await test_incar_targeting()
@@ -613,6 +617,34 @@ func test_civilians_route_and_flee() -> void:
 	var pos := c1.global_position
 	await seconds(3.0)
 	check(c1.global_position.distance_to(pos) > 1.0, "walking again after calming down")
+	await teardown()
+
+## T-OW-11: in the LA world 9 of 18 pedestrians stood still for 8 s - pressed against the player, his
+## parked car and a traffic light pole (the NPC agent has no avoidance; the navmesh does not know the
+## player or cars). A box the navmesh does not know, 3 m wide (nobody slides past it), across Route_B.
+func test_civilian_turns_round_when_blocked() -> void:
+	print("[GPTEST] == civilians: a route walk blocked by something the navmesh does not know turns round")
+	await setup(["Civilian_3"])
+	var c3 := npc("Civilian_3")
+	await seconds(1.5)                                   # walking P0 (16,0,16) -> P1 (28,0,16)
+	var wall := StaticBody3D.new()                       # layer 1 like a car body or a pole
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4, 2.0, 3.0)
+	cs.shape = box
+	wall.add_child(cs)
+	scene.add_child(wall)
+	var face := c3.global_position.x + 2.0
+	wall.global_position = Vector3(face + 0.2, 1.0, 16.0)
+	var near := INF
+	for i in int(7.0 * HZ):
+		await physics_frame
+		near = minf(near, face - c3.global_position.x)
+	var back := face - c3.global_position.x
+	check(near < 0.8, "the civilian walked up to the blocker (closest %.2f m from its face)" % near)
+	check(c3.route_dir == -1 and back > near + 2.0,
+		"blocked, it turns round and walks back: route direction %d, %.1f m from the blocker 7 s later (closest %.1f m)" % [c3.route_dir, back, near])
+	wall.queue_free()
 	await teardown()
 
 func test_data_driven_table() -> void:

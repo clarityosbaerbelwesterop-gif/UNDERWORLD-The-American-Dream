@@ -1,6 +1,6 @@
 # T-OW-11 – Leben dort, wo die Kamera hinschaut (GPU-Bericht Punkt 9)
 
-**Paket:** C6 (Verkehr, Fußgänger, Polizei) · **Stand:** READY FOR REVIEW · **Datum:** 2026-12-14
+**Paket:** C6 (Verkehr, Fußgänger, Polizei) + C4 (NPC-Route) · **Stand:** READY FOR REVIEW · **Datum:** 2026-12-14
 
 ## Warum
 GPU-Abnahme Punkt 9: Die Straßen in New York wirkten leer, ohne Autos und Fußgänger.
@@ -25,12 +25,15 @@ Gemessen mit der alten Verteilung (Kamera auf Augenhöhe, 16:9, Mittel aus 24 St
 | `Scripts/world/traffic_system.gd` | 75 % der neuen Autos entstehen am besten von 14 Plätzen nach Blicklage, der Rest zufällig. Nah (ab 35 m) nur, wo es niemand sieht. Im Bild erst ab 110 m. Autos hinter der Kamera, ungesehen und über 60 m weg, werden wiederverwertet (nach 10 s Mindestlebenszeit). An Kreuzungen biegen Autos eher Richtung Blick ab. Gleiches Budget (`max_cars`). |
 | `Scripts/world/pedestrian_system.gd` | Dasselbe für Fußgänger: 80 % nach Blicklage, nah ab 15 m nur ungesehen, im Bild ab 70 m, Wiederverwertung über 40 m. Gleiches Budget (`max_peds`). **Nachbesserung 14.12. abends:** Ein neuer Fußgänger wird danach bewertet, wo ihn die nächsten 36 m seiner Gehweg-Runde hinführen, nicht nur nach seinem Startpunkt (`route_view`). 85 % gehen in die Richtung, deren nächste 36 m besser im Bild liegen, zum Beispiel an der Querstraße um die Ecke in die Blickstraße. |
 | `Scripts/world/wanted_system.gd` | Folgefix Polizei: Jede Fahrspur 90–190 m entfernt wird bewertet: Wie weit fährt der Streifenwagen auf der Straße, bis er 22 m an Jason heran ist (dort hält er, und die Polizisten steigen aus)? Er startet auf einer der schnellsten Spuren (bis 15 % über der besten, Zufall unter diesen), in Fahrtrichtung zur ersten Kreuzung. Vorher stand er an einer zufälligen Stelle quer zum Block und fuhr erst 42 m seitwärts. Gegenprobe `UW_WANTED_SABOTAGE=spawn` (alte Platzierung). |
-| `Tests/test_street_life.gd` (neu) | 9 Prüfungen im laufenden Spiel, Bild 1920×1080 in einem SubViewport (headless ist das Fenster sonst 64×64). Die neunte (14.12. abends): nach 220 m Ortswechsel (Brownstones → Flatbush) muss die neue Straße 10 s später belebt sein. |
+| `Tests/test_street_life.gd` (neu) | 9 Prüfungen im laufenden Spiel, Bild 1920×1080 in einem SubViewport (headless ist das Fenster sonst 64×64). Die neunte (14.12. abends): nach 220 m Ortswechsel (Brownstones → Flatbush) muss die neue Straße 10 s später belebt sein. Die zehnte (14.12. nachts): niemand steht höher als 1,2 m, also nicht auf einem anderen Fußgänger oder auf Straßenmöbeln. |
 | `Tests/test_world_systems.gd` | Neue Prüfung „Streifenwagen startet auf seiner Spur Richtung erste Kreuzung“. |
 | `Tests/tools/capture_street_life.gd` (neu) | Vorher-Nachher-Bilder. Jason steht auf dem Gehweg und ist ausgeblendet. Gespeichert wird die Stichprobe, die dem Mittel am nächsten liegt, also kein Rosinenpicken. |
+| `Scripts/ai/npc_controller.gd` (C4) | **Nachbesserung 14.12. nachts:** Wer auf seiner Route 2,5 s lang dem nächsten Punkt nicht näher kommt, dreht um und geht zurück (`route_dir`, Signal `route_blocked`). Gegenprobe `UW_AI_SABOTAGE=noturn`. |
+| `Tests/test_ai.gd` | Neue Prüfung: Ein Zivilist läuft auf eine Kiste auf seiner Route zu, dreht um und geht zurück. |
+| `Docs/Handoffs/REQ_L9_STREET_FURNITURE.md` (neu) | Bitte an L9: Das Ausleger-Schild steht auf dem Boden, und seine Kollision ist eine Rampe (ein Fußgänger stand darauf). |
 
 ## Nachweis der ersten Fassung (14.12. nachmittags)
-Aktueller Stand mit 9 Prüfungen und 7 Startwerten: Abschnitt „Nachbesserung 14.12. abends“ unten.
+Aktueller Stand mit 10 Prüfungen und 7 Startwerten: Abschnitt „Nachbesserung 14.12. nachts“ unten.
 - `test_street_life` – **PASS (8)**, 0 Engine-Fehler:
   - Bild ist 16:9.
   - LA: 4,6 Autos und 8,7 Fußgänger im Bild (Grenze 2 / 3).
@@ -79,10 +82,82 @@ Aktueller Stand mit 9 Prüfungen und 7 Startwerten: Abschnitt „Nachbesserung 1
 
 **Regression mit der Nachbesserung** (Hauptbaum, je 0 Engine-Fehler): `test_world_systems` 18, `test_world` 21, `test_world_ny` 38, `test_respawn` 16, `test_story_world` 31, `test_story_ny_finale` 22, `test_world_audio` 23, `test_minimap` 18 – alle PASS.
 
+## Nachbesserung 14.12. nachts: Fußgänger standen aufeinander und liefen sich fest
+**Befund:** Die frühere Grenze „einmal Fußgänger 2–4 m über dem Boden gesehen“ war ein echter Fehler, und zwar meiner. Eine neue zehnte Prüfung („niemand steht höher als 1,2 m“) fiel auf dem alten Code durch:
+- Startwert 5: 48 Sichtungen bis 3,8 m. Drei Menschen standen übereinander neben einem U-Bahn-Eingang in NY.
+- Startwert 1: 24 Sichtungen bei 1,3 m. Ein Fußgänger stand auf der Kollision eines Ausleger-Schilds in LA.
+
+**Ursachen:**
+1. Neue Fußgänger entstanden auf einem von nur 24 festen Punkten einer Gehweg-Runde. Mehrere landeten auf demselben Punkt, und die Physik schob den zweiten auf den Kopf des ersten. Ein Punkt lag 0,3–0,6 m neben der Kollision des U-Bahn-Eingangs. Das ist meins.
+2. `SM_LA_Sign_Projecting` ist ein Schild für die Hauswand, steht aber zufällig gedreht auf dem Boden. Seine eine Kollisionshülle (1,26 m hoch) wirkt wie eine Rampe. Das gehört L9, siehe `REQ_L9_STREET_FURNITURE.md`.
+
+**Fix (`pedestrian_system.gd`):**
+- Der Startpunkt liegt stufenlos auf der Runde, irgendwo zwischen zwei Punkten.
+- Er wird aufs Navmesh gezogen, höchstens 2,5 m weit.
+- Bis zum nächsten Fußgänger müssen 1,5 m frei sein, und der Körper selbst muss frei stehen (Abfrage gegen Welt, Figuren und Fahrzeuge).
+- Die Routenpunkte liegen ebenfalls auf dem Navmesh.
+- Solange das Navmesh noch nicht bereit ist, entsteht niemand. Sonst gäbe es einen Engine-Fehler.
+
+**Folgefund 1:** Mit Startwert 99 war der umgedrehte Blick danach fast leer (1,7 Fußgänger).
+- Von 18 lebenden Fußgängern standen 8 neben und 7 hinter der Kamera, alle im Umkreis von 40 m.
+- Gegenläufige Fußgänger auf derselben Linie blockierten sich Kopf an Kopf.
+- Die Wiederverwertung achtete nicht auf die Laufrichtung.
+
+Fix:
+- Rechts gehen: 0,6 m Versatz auf geraden Stücken.
+- Die Wiederverwertung achtet auf die Laufrichtung. Wer auf die Kamera zugeht, bleibt.
+- Wer 6 s lang nicht vorankommt und außer Sicht ist, wird wiederverwertet.
+
+**Folgefund 2:** `test_world` „Fußgänger gehen ihre Runden“ fiel durch, erst 6 von 18, dann 7 von 18. Eine Sonde zeigte 9 feststeckende Fußgänger:
+- 6 an Ampelmasten, zwei Dreiergruppen an Ecken. Der Spurversatz hatte die Eckpunkte auf die Masten gelegt.
+- 2 am Spieler, 1 am Spielerauto.
+
+Wiederverwertet waren nur 2 von 18. Meine erste Vermutung „die Wiederverwertung stört“ war also falsch.
+
+Fix:
+- An Ecken gibt es keinen Versatz mehr.
+- In `npc_controller.gd` dreht um, wer 2,5 s lang dem nächsten Routenpunkt nicht näher kommt. Das Fußgängersystem legt seine Spur dann auf die andere Seite.
+
+Danach gehen 17 von 18, PASS.
+
+**Nachweis** (alles auf dem Endstand, je 0 Engine-Fehler): `test_street_life` **PASS (10)** auf 7 Startwerten. 0 Sichtungen über 1,2 m. Im Bild, Autos / Fußgänger:
+
+| Startwert | LA, die Straße hinunter | LA, umgedreht | NY Brownstones | Flatbush 10 s nach 220 m |
+|---|---|---|---|---|
+| Standard | 4,6 / 10,6 | 4,8 / 5,1 | 3,9 / 5,1 | 6,0 / 4,6 |
+| 1 | 4,4 / 5,2 | 5,3 / 8,1 | 6,2 / 7,4 | 5,5 / 4,2 |
+| 2 | 2,6 / 8,7 | 7,7 / 7,1 | 7,0 / 8,0 | 3,9 / 5,0 |
+| 3 | 4,5 / 6,5 | 5,0 / 5,2 | 4,5 / 5,5 | 4,1 / 5,7 |
+| 5 | 4,0 / 7,6 | 6,3 / 10,9 | 4,8 / 7,2 | 3,5 / 4,0 |
+| 42 | 4,1 / 8,4 | 5,2 / 6,5 | 5,2 / 8,0 | 2,8 / 7,8 |
+| 99 | 4,2 / 7,7 | 5,0 / 9,8 | 4,3 / 9,5 | 2,8 / 8,9 |
+
+- Nichts taucht im Bild auf: Fußgänger frühestens bei ~70 m, Autos ab 110 m.
+- Höchstens 31 neue Autos und 16 neue Fußgänger pro Minute.
+
+**Gegenproben** (nur Debug-Builds):
+
+| Gegenprobe | Ergebnis |
+|---|---|
+| `UW_PEDS_SABOTAGE=stack UW_STREET_SEED=5` (die alten Spawns) | **FAIL**, 48 Sichtungen bis 3,8 m |
+| `=jam UW_STREET_SEED=99` (Spawns repariert, aber eine Linie, alte Wiederverwertung, kein Wenden) | **FAIL (2)**: umgedreht 1,6, Flatbush 2,9 |
+| `uniform` | **FAIL (4)** |
+| `popin` | **FAIL (2)**: Auto bei 35 m, Fußgänger bei 13 m |
+| `test_ai` mit `UW_AI_SABOTAGE=noturn` | **FAIL (1)**: Richtung bleibt 1, nur 0,4 m zurück |
+
+- **Herabgestuft:** `UW_PEDS_SABOTAGE=spot` (der erste Fix von 18:35) ist **keine Gegenprobe mehr**. Mit den neuen Spawns und dem Wenden fällt sie nur bei manchen Startwerten durch (99: NY 2,7; 42: Flatbush 2,5) und besteht mit dem Standardwert. Im Test steht sie jetzt als Vergleichsmodus, als Beweis zähle ich sie nicht.
+- **`test_ai` PASS (104):** Die neue Prüfung stellt eine Kiste auf die Route eines Zivilisten. Er kommt bis 0,35 m heran, dreht um (Richtung −1) und ist 7 s später 3,2 m zurückgegangen.
+- **Regression:** `test_world` 21 (17/18 gehen), `test_world_systems` 18 und `test_world_ny` 38, alle PASS.
+- **Bilder:** `renders_gpu/T-OW-11/street_life_before_after_fwdplus_lavapipe.jpg` neu aufgenommen. Links die alte Gleichverteilung, rechts dieser Stand. Forward Plus auf lavapipe (CPU), **keine** GPU. Das Blatt der ersten Fassung war nie committet, obwohl die Doku darauf verwies. Jetzt liegt es im Repo (LFS).
+
 ## Ehrliche Grenzen
 - Gesehen nur auf lavapipe (CPU), 1280×720. Auf einem echten Monitor hat es noch niemand angeschaut.
-- Gemessen wird „im Sichtkegel und nicht verdeckt“. Ob ein Fußgänger mit 70 m Abstand im Bild noch als Mensch lesbar ist, misst der Test nicht.
+- Gemessen wird „im Sichtkegel und nicht verdeckt“. Ob ein Fußgänger mit 70 m Abstand im Bild noch als Mensch lesbar ist, misst der Test nicht. Die meisten sichtbaren Menschen sind 40–150 m weit weg. Nah an der Kamera (unter 40 m) waren es in einem Diagnose-Lauf vor dem Fix nur 0–1,2. Auf dem Endstand habe ich das nicht neu gemessen.
+- Fußgänger weichen sich nicht aus (Ausweichen im Navigationsagenten ist aus). Wer blockiert ist, dreht nach 2,5 s um. Das wirkt mechanischer als echtes Ausweichen, ein Kandidat für später (C4/C6).
+- „Blockiert“ heißt: 2,5 s lang nicht näher an den nächsten Routenpunkt gekommen. Ein echter Umweg, bei dem der Weg erst vom Ziel weg führt, würde auch so zählen. Heute haben alle Routen gerade Abschnitte (Gehweg-Runden, M01-Gehweg, Testgelände), deshalb tritt das nicht auf. Für Routen mit Umwegen gehört zusätzlich die Frage dazu, ob sich der Körper überhaupt bewegt.
+- U-Bahn-Eingang (NY, 7,0 m) und Bushaltestelle (LA, 6,6 m) stehen auf der Laufline (6,8 m). Wer dort ankommt, dreht um. Das ist nur Info im REQ an L9.
+- Die Autozahl schwankt: Auf dem Code vor dem Fix sah ich einmal Flatbush mit 1,5 Autos (Grenze 2). Auf dem Endstand kam das in 7 Startwerten nicht mehr vor (kleinster Wert 2,8). Das bleibt ein mögliches Wackel-Risiko des Tests.
+- In der Aufnahme schneidet der Bildrand die Sprechblasen (Barks) am Rand ab. Offen, C6.
 - Der Streifenwagen ist noch nicht blickbewusst: Er kann ab 90 m im Bild erscheinen. Die Platzierung achtet nur auf Spur und Weg.
 - Die Tankstellen-Kollision verdeckt eventuell Sichtlinien über den offenen Vorplatz (Kollision ≠ Bild). Ungeprüft.
-- Ein Debug-Lauf zeigte einmal Fußgänger 2–4 m über dem Boden bei Tankstelle/Motel. In späteren Läufen nicht wieder gesehen (0 Fälle). Der Test meldet Fußgänger über 1,2 m als INFO.
-- Offen aus Punkt 9: In Brooklyn stehen kalifornische Eichen statt Straßenbäumen (C12-Asset + L9-Auswahl, T-VEG-02).
+- Offen aus Punkt 9: In Brooklyn stehen kalifornische Eichen statt Straßenbäumen. Asset und Test sind fertig (C12, T-VEG-02), der Tausch in den Zellen gehört L9.

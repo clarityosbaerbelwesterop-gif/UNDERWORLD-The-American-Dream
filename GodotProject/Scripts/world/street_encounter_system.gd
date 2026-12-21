@@ -247,13 +247,19 @@ func _make_marker(pos: Vector3, text: String, color: Color) -> Node3D:
 	marker.add_child(label)
 	return marker
 
-func try_interact(by: Node3D) -> bool:
-	if by != _world.player or _event.is_empty() or not _can_offer() or _world.player.vehicle != null:
+func can_use_at(pos: Vector3) -> bool:
+	if _event.is_empty() or not _can_offer() or _world.player.vehicle != null:
 		return false
 	if _accepted:
-		return _is_breakdown() and _help_driver(by.global_position)
-	if not is_instance_valid(_pickup) or by.global_position.distance_to(pickup_position()) > INTERACT_DISTANCE:
+		return _is_breakdown() and is_instance_valid(_car) and not _car.is_wrecked() and _car.driver == null \
+			and pos.distance_to(_jobs.target) <= INTERACT_DISTANCE
+	return is_instance_valid(_pickup) and pos.distance_to(pickup_position()) <= INTERACT_DISTANCE
+
+func try_interact(by: Node3D) -> bool:
+	if by != _world.player or not can_use_at(by.global_position):
 		return false
+	if _accepted:
+		return _help_driver()
 	_event.reward = clampi(int(_event.reward), 0, MAX_REWARD)
 	if OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE") == "reward":
 		_event.reward = 0
@@ -270,9 +276,7 @@ func try_interact(by: Node3D) -> bool:
 	_world.add_child(_dropoff)
 	return true
 
-func _help_driver(at: Vector3) -> bool:
-	if not is_instance_valid(_car) or _car.is_wrecked() or _car.driver != null or at.distance_to(_jobs.target) > INTERACT_DISTANCE:
-		return false
+func _help_driver() -> bool:
 	if _jobs.stage == "errand":
 		if OS.is_debug_build() and OS.get_environment("UW_ENCOUNTER_SABOTAGE") == "tools":
 			_jobs.complete()

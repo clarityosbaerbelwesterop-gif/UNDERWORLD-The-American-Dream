@@ -100,23 +100,28 @@ func _choose(at: Vector3, stock: int) -> void:
 		_jobs._spawned.append(label)
 	_jobs._set_target(at, "Stock: %d. Walk to a buyer's sign and confirm. The waterfront draws police." % stock)
 
+func buyer_at(pos: Vector3) -> String:
+	for i in _choices.size():
+		if pos.distance_to(_choices[i].global_position - Vector3.UP * 1.7) < 1.8:
+			return "local" if i == 0 else "port"
+	return ""
+
 func interact(pos: Vector3) -> bool:
 	if _jobs.stage == "choose":
-		for i in _choices.size():
-			if pos.distance_to(_choices[i].global_position - Vector3.UP * 1.7) < 1.8:
-				var buyer := "local" if i == 0 else "port"
-				for label in _choices:
-					label.queue_free()
-				_job.reward = _price(buyer)
-				if _job.type == "operation":
-					change.stock = int(_world.trade[_job.id]) - 1
-				else:
-					change.buyer = buyer
-				if buyer == "port":
-					_jobs._wanted.set_level(maxi(1, _jobs._wanted.stars), "consignment")
-				_aim("deliver", _job[buyer], "Lose any pursuit. Hand over the shipment on foot [%s]." % _jobs.interact_hint())
-				return true
-		return false
+		var buyer := buyer_at(pos)
+		if buyer.is_empty():
+			return false
+		for label in _choices:
+			label.queue_free()
+		_job.reward = _price(buyer)
+		if _job.type == "operation":
+			change.stock = int(_world.trade[_job.id]) - 1
+		else:
+			change.buyer = buyer
+		if buyer == "port":
+			_jobs._wanted.set_level(maxi(1, _jobs._wanted.stars), "consignment")
+		_aim("deliver", _job[buyer], "Lose any pursuit. Hand over the shipment on foot [%s]." % _jobs.interact_hint())
+		return true
 	if pos.distance_to(_jobs.target) > 2.3:
 		return false
 	match _jobs.stage:

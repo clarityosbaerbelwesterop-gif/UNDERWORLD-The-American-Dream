@@ -68,7 +68,7 @@ func _start(id: String) -> bool:
 		return false
 	await _move(jobs.markers[id].global_position)
 	check(not jobs.is_active() and hud.target_blip() == null and hud.interaction_label.text.contains(jobs.interact_hint()), "nearby offer is voluntary with a current binding")
-	await _tap()
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
 	return check(jobs.active.get("id") == id and not _visible(id) and hud.target_blip() == jobs.target and hud.timer_label.text != "", "%s starts with objective, GPS and timer" % id)
 
 func _retry(id: String) -> void:
@@ -106,7 +106,7 @@ func _choose(port: bool) -> bool:
 	await _tap()
 	check(jobs.stage == "choose", "a second press between the offers is harmless")
 	await _move(at + Vector3(0, 0, 3 if port else -3))
-	await _tap()
+	await preload("res://Tests/tools/side_job_pad.gd").tap_y(self)
 	return check(jobs.stage == "deliver" and wanted.stars == (1 if port else 0) and jobs.target == WorldLayout.v3(jobs.active["port" if port else "local"]), "waterfront draws police; local route stays quiet")
 
 func _handoff() -> bool:

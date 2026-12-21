@@ -93,6 +93,23 @@ func add_cash(amount: int, reason: String) -> void:
 	cash_changed.emit(cash, amount, reason)
 	save()
 
+## The shared use button reaches the player's vehicle probe before Interact.
+## A confirmed on-foot use target gets this press only. Leave F, driving,
+## mission vehicles and all player input/camera state alone. Parent physics
+## runs before the player's probe; restore the candidates after that tick.
+func _physics_process(_delta: float) -> void:
+	if not Input.is_action_just_pressed("enter_vehicle") or not Input.is_action_just_pressed("interact"):
+		return
+	if OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "door":
+		return
+	var jobs := system("SideJobs") as SideJobManager
+	if jobs == null or not jobs.has_use_target():
+		return
+	for candidate in get_tree().get_nodes_in_group(&"vehicles"):
+		if candidate is Vehicle and candidate.get_enter_distance(player) < INF:
+			candidate.remove_from_group(&"vehicles")
+			candidate.add_to_group.call_deferred(&"vehicles")
+
 ## Commit the whole result before notifying the HUD or making another job available.
 ## A fare can pay independently; only the last one completes a taxi shift.
 func settle_activity(id: String, run: int, amount: int, delay: float, finished := true, trade_change := {}) -> Error:

@@ -156,6 +156,19 @@ func delivery() -> bool:
 	w.cash_changed.connect(func(_cash, delta, reason): payouts.append([delta, reason]))
 	if not check(await wait_for(func(): return at(3), 720) and m.objective_text().contains("$500") and m.objective_text().contains("$2000"), "$2500 shipment shows both 20% and 80% shares"):
 		return false
+	# A directory where the atomic writer needs its temporary file simulates a
+	# real storage error. Only our isolated save directory is touched.
+	var temp := SaveGame.path(SLOT) + ".tmp"
+	if not check(DirAccess.make_dir_absolute(temp) == OK, "interrupt the next atomic save"):
+		return false
+	var failed := await wait_for(func(): return m.state == STATE.FAILED, 285)
+	var snapshot := SaveGame.read(SLOT)
+	var cleared := DirAccess.remove_absolute(temp) == OK
+	if not check(failed and cleared and w.cash == 7500 and payouts.is_empty() and not w.story_done.has("M08_Production") \
+		and snapshot.cash == 7500 and snapshot.story_checkpoint.consumed, "blocked write keeps the previous delivery checkpoint and no payment"):
+		return false
+	if not check(await wait_for(func(): return at(3), 820) and m.package == null, "retry after storage recovery does not require a second shipment"):
+		return false
 	if not check(await wait_for(func(): return story.marker != null, 540), "M08 ends in the same world"):
 		return false
 	var paid := SaveGame.read(SLOT)
@@ -230,4 +243,4 @@ func _run() -> void:
 		w.queue_free()
 		await frames(4)
 	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
-	quit(0 if failures == 0 else 1)
+	await AudioDirector.quit_game(self, 0 if failures == 0 else 1)

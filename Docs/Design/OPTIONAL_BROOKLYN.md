@@ -28,6 +28,10 @@ Ab M06 ist ein zweiter Zugang am Garagenhof verfügbar. Das Taxi bleibt ein eige
 
 An der Garage stehen ein schneller dunkelroter Hecktriebler (`special_muscle`) und ein belastbarer Allrad-Pickup (`special_pickup`) zur Auswahl. Die Basis ist jeweils ein eigenes Spielmodell. Pro Variante darf es nur ein Exemplar geben. Nach einem Totalschaden oder einer neuen Sitzung kann der Spieler den Wagen wieder an der Garage abholen.
 
+### Spielablauf · DRAFT 20.12.2026
+
+Hof auf der Ostseite der Straße gegenüber dem Taxistand. Die drei Etappen beginnen bewusst zu Fuß. Den Lieferwagen nach Norden in die markierte Bucht fahren, anhalten, aussteigen und übergeben. Beim Pickup vor Ort zwischen einer provisorischen Reparatur für 600 Dollar und dem Umweg zum Werkzeugkasten für 900 Dollar wählen. Mit dem Werkzeug ist auch die Reserve bei weiteren Schäden größer. Die letzte Fahrt führt im Coupé durch drei Messpunkte nach Norden zur Abnahme für 1.250 Dollar. Zeitablauf, Totalschaden, zu wenig Restzustand oder Verlust der Kontrolle über den Wagen verhindern die Auszahlung. Erst die Zusage bei der Abnahme schreibt das Ergebnis ins laufende Profil. Frühere Etappen bleiben erhalten. Die Kennung `garage_03` schaltet beide Ausgaben frei. Erneute Abholung ist kostenlos und bringt kein Geld. Position und Verschleiß werden nur innerhalb der Sitzung simuliert.
+
 ## Spontane Begegnungen in beiden Städten
 
 Tagsüber brauchen liegen gebliebene Fahrer Hilfe, spätabends muss eine letzte Lieferung noch vor Ladenschluss eintreffen. Nur in geladenen Straßen anbieten. Bei Annahme wird der bestehende Zielkanal für Nebenaufträge genutzt. Angebote verfallen bei Wegfahrt oder Zeitablauf. Während einer Mission, Taxifahrt, Fahndung oder Wiederbelebung pausieren die Angebote.

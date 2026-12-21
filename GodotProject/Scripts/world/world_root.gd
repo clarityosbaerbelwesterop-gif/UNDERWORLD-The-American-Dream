@@ -7,6 +7,7 @@ signal cash_changed(cash: int, delta: int, reason: String)
 signal notice(text: String, seconds: float)
 
 const SAVE_SLOT := CampaignSlots.LA
+const GARAGE_STEPS := ["garage_01", "garage_02", "garage_03"]
 @export var save_slot := SAVE_SLOT
 var profile := 1
 var _save_blocked := false
@@ -121,6 +122,12 @@ func settle_activity(id: String, run: int, amount: int, delay: float, finished :
 		return ERR_INVALID_PARAMETER
 	if id in CampaignSlots.DEALER_STEPS and (not finished or id in completed_jobs):
 		return ERR_INVALID_DATA
+	if id in GARAGE_STEPS:
+		if not finished or city != "NY" or not story_done.has("M06_NewYork") or id in completed_jobs:
+			return ERR_INVALID_DATA
+		for i in GARAGE_STEPS.find(id):
+			if not completed_jobs.has(GARAGE_STEPS[i]):
+				return ERR_INVALID_DATA
 	if id in CampaignSlots.LABS:
 		if not finished or trade_change.size() != 1 or not CampaignSlots.valid_stock(trade_change.get("stock")):
 			return ERR_INVALID_DATA

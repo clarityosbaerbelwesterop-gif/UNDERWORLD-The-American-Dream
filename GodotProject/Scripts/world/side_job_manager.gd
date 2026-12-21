@@ -19,6 +19,8 @@ const NEIGHBORHOOD := "res://Data/World/neighborhood_jobs.json"
 const BANK_JOB := preload("res://Scripts/world/bank_job.gd")
 const OFFER_REACH := 2.2
 const DEALER_JOB := preload("res://Scripts/world/dealer_job.gd")
+const GARAGE_JOB := preload("res://Scripts/world/garage_job.gd")
+var _garage: GARAGE_JOB
 var _dealer: DEALER_JOB
 var _bank: BANK_JOB
 var _offers: Array = []
@@ -115,6 +117,8 @@ func nearby_hint() -> Dictionary:
 		return _bank.bag_hint()
 	if _dealer != null:
 		return _dealer.nearby_hint(_world.player.global_position)
+	if _garage != null:
+		return _garage.nearby_hint(_world.player.global_position)
 	if is_active():
 		return {}
 	var j := _closest_offer(22.0)
@@ -145,12 +149,17 @@ func try_interact(by: Node3D) -> bool:
 	if by != _world.player or not _can_interact():
 		return false
 	if is_active():
+		if _garage != null:
+			return _garage.interact(by.global_position)
 		if _dealer != null:
 			return _dealer.interact(by.global_position)
 		return _bank != null and _bank.interact(by.global_position)
 	var offer := _closest_offer(OFFER_REACH)
 	if offer.is_empty():
 		return false
+	if offer.type == "collection" and _available(offer):
+		GARAGE_JOB.collect(_world, offer)
+		return true
 	start(offer)
 	return is_active()
 
@@ -245,6 +254,8 @@ func _physics_process(delta: float) -> void:
 				break
 		return
 	match String(active["type"]):
+		"garage":
+			_garage.tick(focus, delta)
 		"recover", "rescue", "consignment", "operation":
 			_dealer.tick(focus, delta)
 		"bank":
@@ -259,7 +270,7 @@ func _physics_process(delta: float) -> void:
 			_tick_taxi(focus, delta)
 
 func start(j: Dictionary) -> void:
-	if sabotage() or is_active() or _settling or not markers.has(j.id) or not _available(j):
+	if sabotage() or is_active() or _settling or j.type == "collection" or not markers.has(j.id) or not _available(j):
 		return
 	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
 	if (_story != null and _story.is_active()) or (respawn != null and respawn.busy) or _world.player.is_dead():
@@ -271,6 +282,12 @@ func start(j: Dictionary) -> void:
 	active = j.duplicate()
 	(markers[j["id"]] as Node3D).visible = false
 	match String(j["type"]):
+		"garage":
+			_garage = GARAGE_JOB.new()
+			if not _garage.begin(self):
+				_world.show_notice("The bay is blocked. Try again when it's clear.")
+				_end(j, 0.0)
+				return
 		"recover", "rescue", "consignment", "operation":
 			_dealer = DEALER_JOB.new()
 			_dealer.begin(self)
@@ -461,10 +478,12 @@ func complete() -> void:
 		result = "Lab secured • Stock: 3/3" if reward == 0 else "+$%d • Stock: %d/3" % [reward, change.stock]
 	elif j.id == "dealer_03":
 		result = "Gang operations unlocked • +$%d" % reward
+	elif j.id == "garage_03":
+		result = "Garage unlocked • +$%d" % reward
 	_world.show_notice(result, 4.0)
 	job_completed.emit(j, reward)
 	if j.has("finish"):
-		subtitle("Runner" if j.type == "rescue" else "Dealer", j.finish)
+		subtitle({"rescue": "Runner", "garage": "Mechanic"}.get(j.type, "Dealer"), j.finish)
 	_end(j, delay)
 
 func cancel_offer() -> void:
@@ -486,6 +505,7 @@ func _end(j: Dictionary, cd: float) -> void:
 		if encounters != null:
 			encounters.clear_markers()
 	_dealer = null
+	_garage = null
 	if _bank != null:
 		_bank.end()
 		_bank = null
@@ -498,7 +518,15 @@ func _end(j: Dictionary, cd: float) -> void:
 	target = Vector3.ZERO
 	objective.emit("", Vector3.ZERO)
 	for n in _spawned:
-		if is_instance_valid(n) and (n as Node) != _world.player.vehicle:
+		if not is_instance_valid(n):
+			continue
+		if (n as Node) != _world.player.vehicle:
 			(n as Node).queue_free()
+		elif j.type == "garage":
+			# A failed loan must not strand the driver or leave a second car at retry.
+			(n as Vehicle).exited.connect(_retire_loan.bind(n), CONNECT_ONE_SHOT)
 	_spawned.clear()
 	_refresh_offers()
+
+func _retire_loan(_driver: Node3D, car: Vehicle) -> void:
+	car.queue_free()

@@ -158,17 +158,21 @@ func _test_short_run_writes_report() -> void:
 		var columns: Array = r.trace.columns
 		var sample_ms := PackedFloat32Array()
 		var valid := trace.size() == nf and nf > 0
+		var nav_samples := columns.has("nav_iteration_at_tick_start") and columns.has("ped_paths_changed")
 		var ticks := 0
 		for i in trace.size():
 			var row: Array = trace[i]
 			sample_ms.append(float(row[columns.find("wall_us")]) * 0.001)
 			ticks += int(row[columns.find("physics_steps")])
+			nav_samples = nav_samples and row[columns.find("nav_iteration_at_tick_start")] >= 0 \
+				and row[columns.find("ped_paths_changed")] >= 0 and row[columns.find("ped_paths_changed")] <= 18
 			valid = valid and row.size() == columns.size() and row[columns.find("loaded_cells")] > 0 \
 				and row[columns.find("physics_window_us")] >= 0 and row[columns.find("physics_window_us")] <= row[columns.find("wall_us")] \
 				and absf(float(row[columns.find("m")]) - start_m - i * PerfBench.SPEED / 60.0) < 0.001
 			if DisplayServer.get_name() == "headless":
 				valid = valid and row[columns.find("viewport_gpu_ms")] == -1
 		check(valid and ticks == int(s.physics_steps) and ticks == nf, "%s measures every wall interval at the displayed position and flags unavailable GPU data" % sn)
+		check(nav_samples and not trace.is_empty(), "%s records navigation revisions and distinct pedestrian replans per frame" % sn)
 		var measured := PerfBench.stats(sample_ms)
 		check(is_equal_approx(measured.get("p99_ms", -1), s.p99_ms) and measured.get("hitches_over_100ms", -1) == s.hitches_over_100ms
 			and is_equal_approx(s.engine_seconds, nf / 60.0)

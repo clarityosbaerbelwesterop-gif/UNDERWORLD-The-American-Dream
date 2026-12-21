@@ -686,6 +686,46 @@ def bank_ny(Pb):
     flat_roof(Pb, w, d, h, parapet=0.9, wall_mat="limestone", cap="limestone")
     Pb.col_box((0, 0, h / 2 + 0.45), (w, d, h + 0.9))
     Pb.col_box(tuple(P(w / 2, base / 2, -port / 2 - 0.8)), (13.0, port + 1.6, base), rot=(0, 0, yaw))
+    # Automatic decimation collapses closed sills to repeated triangles. Rebuild
+    # the main silhouette at two distances, keeping whole columns and all bays.
+    for level in (1, 2):
+        Pb.part(f'{Pb.name}_Mesh_LOD{level}')
+        _bank_distance(Pb, w, d, h, port, base, ops, level)
+    Pb.part('__main__')
+
+
+def _bank_distance(Pb, w, d, h, port, base, ops, level):
+    tall = h + .98
+    Pb.box((0, 0, tall / 2), (w, d, tall), 'limestone')
+    for side in ('front', 'left', 'right', 'back'):
+        origin, normal, length = _frame(side, w, d)
+        point, _, _ = _P(origin, normal)
+        panes = ops if side == 'front' else [(x - .8, x + .8, base + 1, base + 7, 'glass')
+                                              for x in bays(length, 4, 1.6)]
+        for left, right, low, high, kind in panes:
+            Pb.quad(point(left, low, -.04), point(right, low, -.04),
+                    point(right, high, -.04), point(left, high, -.04),
+                    'metal_dark' if kind == 'door' else 'window_glass')
+    P, _, _ = _P(*_frame('front', w, d)[:2])
+    Pb.box(tuple(P(w / 2, base / 2, -port / 2)), (13., port, base), 'limestone')
+    Pb.box(tuple(P(w / 2, base / 4, -port - .8)), (14., 1.6, base / 2), 'limestone')
+    for x in (5.6, 8.6, 11.4, 14.4):
+        c = P(x, base + 4.4, -port + .7)
+        if level == 1:
+            Pb.cyl(tuple(c), .54, 8.8, 'limestone', segs=10, radius2=.46)
+            Pb.box(tuple(P(x, base + 8.6, -port + .7)), (1.3, 1.3, .4), 'limestone')
+        else:
+            Pb.box(tuple(c), (1., 1., 8.8), 'limestone')
+    Pb.box(tuple(P(w / 2, base + 9.4, -port / 2)), (13.6, port + .4, 1.2), 'limestone')
+    Pb.label(tuple(P(w / 2, base + 9.4, -port - .21)), (11.5, .7),
+             'label:BankName:HOLLOWAY & STERN SAVINGS BANK|3a3530|d9d2c2|1024x64')
+    z = base + 10
+    _tri(Pb, tuple(P(3.2, z, -port - .2)), tuple(P(16.8, z, -port - .2)), tuple(P(10, z + 2.2, -port - .2)), 'limestone')
+    for sign_x in (-1, 1):
+        Pb.box(tuple(P(10 + sign_x * 3.4, z + 1.2, -port / 2)), (math.hypot(6.8, 2.2), port + .45, .25),
+               'limestone', rot=(0, sign_x * math.atan2(2.2, 6.8), 0))
+    if level == 1:
+        band(Pb, w, d, h - .6, 'limestone', proud=.25, h=.5)
 
 
 def subway_entrance(Pb):

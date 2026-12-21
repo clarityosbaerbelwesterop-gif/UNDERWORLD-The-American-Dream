@@ -288,6 +288,11 @@ class Prop:
     def _pbr_material(self, key):
         ph, rgb, _tile, metallic, rough, nstr = MATERIALS[key]
         name = f"Prop_{_pascal(key)}"
+        if self.name == 'SM_NY_Bldg_Bank':
+            from ..materials.brooklyn import material
+            # The legacy glass and pavement swatches were multipliers, not albedos.
+            colour = {'window_glass': (.17, .205, .225), 'concrete': (.60, .59, .55)}.get(key, rgb)
+            return material('M_' + name, key, TEX_SIZE, colour, max(nstr, .05))
         if ph and ph.startswith("gen:"):
             s_ = TEX_SIZE
             res = GENERATED[ph[4:]](s_)
@@ -630,6 +635,12 @@ class Prop:
             if not bm.faces:
                 bm.free()
                 continue
+            if self.name == 'SM_NY_Bldg_Bank' and not (__debug__ and os.getenv('UW_BROOKLYN_PBR_SABOTAGE') == 'caps'):
+                # The portico's 16-sided caps otherwise prevent tangent export
+                # for the entire mesh, including the limestone normal map.
+                caps = [face for face in bm.faces if len(face.verts) > 4]
+                if caps:
+                    bmesh.ops.triangulate(bm, faces=caps)
             uv0 = bm.loops.layers.uv.new("UVMap")
             for f in bm.faces:
                 if f[uvl] == 1:
@@ -651,6 +662,17 @@ class Prop:
             if below > 0.0:
                 ob["uw_below_grade_m"] = round(below + 0.01, 3)
             tris += sum(len(pg.vertices) - 2 for pg in me.polygons)
+        if self.name == 'SM_NY_Bldg_Bank':
+            main = objects['__main__']
+            distances = (0., 40., 100., 300.)
+            for level in range(3):
+                obj = main if level == 0 else objects[f'{main.name}_LOD{level}']
+                if level:
+                    obj.parent = main
+                obj['uw_lod'] = level
+                obj['uw_visibility_range'] = list(distances[level:level + 2])
+                if obj.data.validate(clean_customdata=False):
+                    raise ValueError(f'{obj.name}: invalid bank mesh before export')
         for i, (kind, c, s, r) in enumerate(self.cols):
             cz = c[2] - (zmin if ground and kind != "slab" else 0.0)
             hint = "-colonly" if kind == "slab" else "-convcolonly"

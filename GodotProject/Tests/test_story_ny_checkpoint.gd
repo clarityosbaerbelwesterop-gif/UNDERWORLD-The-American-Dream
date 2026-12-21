@@ -61,11 +61,11 @@ func arrive(pos: Vector3) -> void:
 	w.player.global_position = pos + Vector3.UP * 0.12
 	w.player.velocity = Vector3.ZERO
 
-func walk(x: float, z: float, limit := 330) -> bool:
+func walk(x: float, z: float, limit := 330, stop := Callable()) -> bool:
 	var p := w.player
 	for i in limit:
 		var d := Vector3(x - p.global_position.x, 0, z - p.global_position.z)
-		if d.length() < 0.25:
+		if d.length() < 0.25 or (stop.is_valid() and stop.call()):
 			return true
 		var move := p.camera_rig.get_planar_basis().inverse() * d.normalized()
 		var ax := "move_right" if move.x > 0 else "move_left"

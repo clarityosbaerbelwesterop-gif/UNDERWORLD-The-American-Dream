@@ -79,6 +79,12 @@ func consume_cargo() -> void:
 		package = null
 
 func _check_failure_conditions() -> void:
+	# The M11/M13 delivery van no longer carries anything after handoff.
+	# A later wreck must not cancel an escape with the cargo already secured.
+	if consumed:
+		if player_health != null and player_health.is_dead:
+			fail("Jason died")
+		return
 	super._check_failure_conditions()
 	if state != State.RUNNING:
 		return
@@ -106,6 +112,13 @@ func finish_credits() -> void:
 
 func _snapshot_initial() -> void:
 	super._snapshot_initial()
+	# The crew can finish the fight after Jason has already entered the car.
+	# Rewind that checkpoint to the exit socket with the bag in his hands,
+	# just like the normal on-foot route; never respawn inside a vehicle.
+	if mission.id == "M09_BankJob" and is_instance_valid(package) and package.is_loaded():
+		_saved.pkg_state = CarriedItem.State.CARRIED
+		_saved.pkg_vehicle = null
+		_saved.pkg_parent = player
 	_saved.consumed = consumed
 	_saved.wanted = wanted.stars if wanted != null else 0
 	var ride := player.get("vehicle") as Vehicle
@@ -142,6 +155,15 @@ func _restore_checkpoint() -> void:
 	elif package != null and package.is_carried():
 		package.drop()
 	super._restore_checkpoint()
+	# Only the current mission's interactions are one-shot. Rewind those used
+	# after the checkpoint (e.g. reading the evidence just before a death).
+	for i in mission.objectives.size():
+		var obj := mission.objectives[i]
+		if obj.kind != ObjectiveData.Kind.INTERACT:
+			continue
+		var action := _node(obj.target_path) as Interactable
+		if action != null and not action.get_parent() is CarriedItem:
+			action.used = i <= checkpoint_index
 
 func _reset_enemy(n: Node) -> void:
 	if not is_instance_valid(n):

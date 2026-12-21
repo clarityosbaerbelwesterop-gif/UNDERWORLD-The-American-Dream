@@ -18,6 +18,7 @@ const NYManager := preload("res://Scripts/mission/ny_story_manager.gd")
 const NYCheckpoint := preload("res://Scripts/mission/ny_story_checkpoint.gd")
 const BankLobby := preload("res://Scripts/mission/ny_bank_lobby.gd")
 const BankCrew := preload("res://Scripts/mission/ny_bank_crew.gd")
+const DepotGuard := preload("res://Scripts/mission/ny_depot_guard.gd")
 const Credits := preload("res://Scripts/mission/ny_credits.gd")
 const NY_STATIONS := ["M08_Production", "M09_BankJob", "M10_TheFarm", "M11_Revenge", "M12_Taken",
 	"M13_GoldDepot", "M14_Revelation", "M15_Finale", "M16_Epilogue"]
@@ -445,6 +446,8 @@ func _commit_station(md: MissionData) -> bool:
 	data.erase("story_checkpoint")
 	data.story.append(md.id)
 	data.cash += md.reward_cash
+	if md.reward_cash > 0 and NYManager.broken("commit"):
+		data.cash -= md.reward_cash
 	if _world.save_slot != "" and _world._write_world(data) != OK:
 		return false
 	_checkpoint.clear()
@@ -507,7 +510,7 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		p.velocity = Vector3.ZERO
 	if obj.has_meta(&"uw_player_health"):
 		var hp0 := _world.player.get_node_or_null("Health") as DamageReceiver
-		if hp0 != null:
+		if hp0 != null and not (manager is NYManager and NYManager.broken("captors")):
 			hp0.health = hp0.max_health * float(obj.get_meta(&"uw_player_health"))
 			hp0.health_changed.emit(hp0.health, hp0.max_health)
 	_apply_set_changes(_i, obj)
@@ -761,6 +764,13 @@ func _build(e: Dictionary) -> void:
 				npc.set_script(BankCrew)
 				npc.profile = profile
 				npc.drops_weapon = false
+			if hostile and current.id == "M13_GoldDepot" and e.get("group") == "depot":
+				var profile := npc.profile
+				npc.set_script(DepotGuard)
+				npc.profile = profile
+				var cuervos := String(e.body).contains("Cuervos")
+				npc.add_to_group(&"depot_cuervos" if cuervos else &"depot_hermandad")
+				(npc as DepotGuard).rival_group = &"depot_hermandad" if cuervos else &"depot_cuervos"
 			npc.name = String(e["name"])
 			var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
 			var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")

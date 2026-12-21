@@ -10,7 +10,7 @@
 			"set": [
 				{"type": "area", "name": "Area_Waterfront", "pos": [-189.0, 0.5, 168.0], "radius": 10.0},
 				{"type": "area", "name": "Area_Supplies", "pos": [-226.0, 0.5, 174.0], "radius": 6.0},
-				{"type": "action", "name": "Supplies", "kit": "SM_Prop_PackageCrate", "pos": [-224.0, 0.16, 174.4]},
+				{"type": "action", "name": "Supplies", "kit": "SM_Prop_PackageCrate", "pos": [-230.0, 0.16, 175.0]},
 				{"type": "npc", "name": "Rival_1", "body": "SK_NPC_Hermandad_Soldier", "pos": [-226.0, 0.3, 174.5], "rot": 1.9, "group": "rival", "hostile": true},
 				{"type": "npc", "name": "Rival_2", "body": "SK_NPC_Hermandad_Soldier", "pos": [-218.0, 0.3, 174.0], "rot": 1.9, "group": "rival", "hostile": true},
 				{"type": "npc", "name": "Rival_3", "body": "SK_NPC_Hermandad_Heavy", "pos": [-237.0, 0.3, 174.5], "rot": 2.4, "group": "rival", "hostile": true},
@@ -115,7 +115,7 @@
 				{"type": "area", "name": "Area_Lookout", "pos": [238.0, 0.5, -161.0], "radius": 3.0},
 				{"type": "area", "name": "Area_Depot", "pos": [272.0, 0.5, -161.0], "radius": 6.0},
 				{"type": "package", "name": "Pickup_Gold", "model": "SM_Prop_GoldBar", "pos": [268.0, 0.18, -161.0]},
-				{"type": "action", "name": "Phone", "kit": "SM_Prop_Phone", "pos": [238.0, 0.18, -161.0]},
+				{"type": "action", "name": "Phone", "kit": "SM_Prop_Phone", "pos": [234.0, 0.18, -160.5]},
 				{"type": "car", "name": "Car_Gold", "car": "VH_Van_01", "pos": [238.0, 0.05, -164.25], "rot": -1.5708, "mission_car": true},
 				{"type": "area", "name": "Area_Stash", "pos": [-293.0, 0.5, 170.0], "radius": 8.0}
 			],

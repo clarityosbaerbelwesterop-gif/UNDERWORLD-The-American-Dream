@@ -52,6 +52,13 @@ if [[ -n "$tex_python" ]]; then
   expect_rc "no flat stand-in albedo on a scanned surface in shipped GLBs" 0 "$rc" "$T/logs/texture_detail.log"
   rc=$(UW_TEXDETAIL_SABOTAGE=1 "$tex_python" "$HERE/test_texture_detail.py" > "$T/logs/texture_detail_sabotage.log" 2>&1; echo $?)
   expect_rc "texture detail sabotage (one scan flattened) is caught" 1 "$rc" "$T/logs/texture_detail_sabotage.log"
+  # T-LOOK-08: dressed characters (hair winding, no skin under cloth, licences, label removal).
+  rc=$("$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe.log" 2>&1; echo $?)
+  expect_rc "dressed characters: hair, layers, licences, maps" 0 "$rc" "$T/logs/wardrobe.log"
+  for mode in winding skin licence labels; do
+    rc=$(UW_WARDROBE_SABOTAGE=$mode "$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe_$mode.log" 2>&1; echo $?)
+    expect_rc "wardrobe sabotage '$mode' is caught" 1 "$rc" "$T/logs/wardrobe_$mode.log"
+  done
 else
   printf '%s\n' 'Error: no Python with NumPy + Pillow; set UWP_PYTHON' > "$T/logs/texture_detail.log"
   bad "texture detail: no Python with NumPy + Pillow, log $T/logs/texture_detail.log"

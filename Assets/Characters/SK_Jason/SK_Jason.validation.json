@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-16T10:24:14+01:00",
+  "timestamp": "2026-12-22T23:21:50+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_Jason_Body",
             "level": 0,
-            "triangles": 16318
+            "triangles": 16232
           },
           {
             "name": "SK_Jason_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 8158
+            "triangles": 8116
           },
           {
             "name": "SK_Jason_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 3263
+            "triangles": 3246
           },
           {
             "name": "SK_Jason_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 1305
+            "triangles": 1297
           }
         ]
       },
@@ -52,19 +52,19 @@
             "name": "SK_Jason_Eyes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 228
+            "triangles": 344
           },
           {
             "name": "SK_Jason_Eyes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 103
+            "triangles": 136
           },
           {
             "name": "SK_Jason_Eyes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 53
+            "triangles": 54
           }
         ]
       },
@@ -130,81 +130,25 @@
           {
             "name": "SK_Jason_Teeth",
             "level": 0,
-            "triangles": 1424
+            "triangles": 783
           },
           {
             "name": "SK_Jason_Teeth_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 712
+            "triangles": 390
           },
           {
             "name": "SK_Jason_Teeth_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 284
+            "triangles": 155
           },
           {
             "name": "SK_Jason_Teeth_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 113
-          }
-        ]
-      },
-      {
-        "object": "SK_Jason_TShirt",
-        "levels": [
-          {
-            "name": "SK_Jason_TShirt",
-            "level": 0,
-            "triangles": 3490
-          },
-          {
-            "name": "SK_Jason_TShirt_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 1745
-          },
-          {
-            "name": "SK_Jason_TShirt_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 698
-          },
-          {
-            "name": "SK_Jason_TShirt_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 279
-          }
-        ]
-      },
-      {
-        "object": "SK_Jason_Jeans",
-        "levels": [
-          {
-            "name": "SK_Jason_Jeans",
-            "level": 0,
-            "triangles": 2934
-          },
-          {
-            "name": "SK_Jason_Jeans_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 1466
-          },
-          {
-            "name": "SK_Jason_Jeans_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 586
-          },
-          {
-            "name": "SK_Jason_Jeans_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 234
+            "triangles": 62
           }
         ]
       },
@@ -214,25 +158,81 @@
           {
             "name": "SK_Jason_Boots",
             "level": 0,
-            "triangles": 2400
+            "triangles": 3600
           },
           {
             "name": "SK_Jason_Boots_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1200
+            "triangles": 1799
           },
           {
             "name": "SK_Jason_Boots_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 480
+            "triangles": 720
           },
           {
             "name": "SK_Jason_Boots_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 192
+            "triangles": 288
+          }
+        ]
+      },
+      {
+        "object": "SK_Jason_Jeans",
+        "levels": [
+          {
+            "name": "SK_Jason_Jeans",
+            "level": 0,
+            "triangles": 2830
+          },
+          {
+            "name": "SK_Jason_Jeans_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1415
+          },
+          {
+            "name": "SK_Jason_Jeans_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 565
+          },
+          {
+            "name": "SK_Jason_Jeans_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 225
+          }
+        ]
+      },
+      {
+        "object": "SK_Jason_TShirt",
+        "levels": [
+          {
+            "name": "SK_Jason_TShirt",
+            "level": 0,
+            "triangles": 1664
+          },
+          {
+            "name": "SK_Jason_TShirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 832
+          },
+          {
+            "name": "SK_Jason_TShirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 332
+          },
+          {
+            "name": "SK_Jason_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 133
           }
         ]
       },
@@ -242,25 +242,25 @@
           {
             "name": "SK_Jason_Jacket",
             "level": 0,
-            "triangles": 4648
+            "triangles": 6808
           },
           {
             "name": "SK_Jason_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2324
+            "triangles": 3404
           },
           {
             "name": "SK_Jason_Jacket_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 929
+            "triangles": 1360
           },
           {
             "name": "SK_Jason_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 370
+            "triangles": 543
           }
         ]
       },
@@ -298,25 +298,25 @@
           {
             "name": "SK_Jason_Hair",
             "level": 0,
-            "triangles": 4392
+            "triangles": 4644
           },
           {
             "name": "SK_Jason_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1522
+            "triangles": 2330
           },
           {
             "name": "SK_Jason_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 804
+            "triangles": 940
           },
           {
             "name": "SK_Jason_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 309
+            "triangles": 374
           }
         ]
       },
@@ -326,25 +326,25 @@
           {
             "name": "SK_Jason_Beard",
             "level": 0,
-            "triangles": 1148
+            "triangles": 1268
           },
           {
             "name": "SK_Jason_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 310
+            "triangles": 634
           },
           {
             "name": "SK_Jason_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 128
+            "triangles": 252
           },
           {
             "name": "SK_Jason_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 71
+            "triangles": 100
           }
         ]
       }
@@ -355,13 +355,13 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l12/Assets/Characters/SK_Jason/SK_Jason.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_Jason/SK_Jason.anim_report.json",
       "limit_m": 0.01,
       "over_budget": {}
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 14345444
+      "bytes": 22884856
     },
     "preview": {
       "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
@@ -375,9 +375,9 @@
     },
     "silhouette": {
       "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-      "mean_iou": 0.6125,
-      "mean_proportion_delta": 0.0771,
-      "pass": true
+      "mean_iou": 0.609,
+      "mean_proportion_delta": 0.088,
+      "pass": false
     },
     "manifest": "Assets/Characters/SK_Jason/SK_Jason.manifest.json",
     "verify": {
@@ -512,6 +512,7 @@
           },
           "SK_Jason_Beard": {
             "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -568,6 +569,7 @@
             ]
           },
           "SK_Jason_Boots": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -652,6 +654,7 @@
             ]
           },
           "SK_Jason_Eyes": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -681,6 +684,7 @@
           },
           "SK_Jason_Hair": {
             "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -937,7 +941,7 @@
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 14345444
+        "bytes": 22884856
       },
       "reimport_objects": [
         "Armature",
@@ -1044,7 +1048,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Body",
-      "message": "304 open boundary edges (mesh not closed)"
+      "message": "190 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -1068,37 +1072,43 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Teeth",
-      "message": "342 open boundary edges (mesh not closed)"
+      "message": "231 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_Jason_TShirt",
-      "message": "220 open boundary edges (mesh not closed)"
+      "object": "SK_Jason_Boots",
+      "message": "154 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Jeans",
-      "message": "96 open boundary edges (mesh not closed)"
+      "message": "158 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Jason_TShirt",
+      "message": "262 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Jacket",
-      "message": "220 open boundary edges (mesh not closed)"
+      "message": "304 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Hair",
-      "message": "4520 open boundary edges (mesh not closed)"
+      "message": "6358 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Jason_Beard",
-      "message": "288 open boundary edges (mesh not closed)"
+      "message": "2536 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -1139,7 +1149,7 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
-      "object": "SK_Jason_TShirt",
+      "object": "SK_Jason_Boots",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
@@ -1151,7 +1161,7 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
-      "object": "SK_Jason_Boots",
+      "object": "SK_Jason_TShirt",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
@@ -1179,24 +1189,24 @@
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
-      "severity": "info",
+      "severity": "error",
       "code": "SILHOUETTE_MATCH",
       "object": "SK_Jason",
-      "message": "turnaround match PASS: mean IoU=0.613, mean proportion delta=0.0771",
+      "message": "turnaround match below threshold: mean IoU=0.609, mean proportion delta=0.0880",
       "data": {
         "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-        "mean_iou": 0.6125,
-        "mean_proportion_delta": 0.0771,
-        "pass": true
+        "mean_iou": 0.609,
+        "mean_proportion_delta": 0.088,
+        "pass": false
       }
     }
   ],
   "summary": {
-    "errors": 0,
+    "errors": 1,
     "warnings": 0,
     "infos": 24
   },
-  "seconds": 31.03,
+  "seconds": 52.48,
   "exit_code": 0,
   "result": "PASS"
 }

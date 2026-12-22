@@ -22,6 +22,7 @@ const VIEWS := {
 	"face_side": [75.0, 1.70, 0.95, 1.66, 24.0],
 	"head_back": [165.0, 1.80, 1.1, 1.66, 24.0],
 	"shoes": [30.0, 0.55, 1.6, 0.16, 24.0],
+	"legs": [20.0, 0.70, 2.0, 0.42, 28.0],
 }
 
 func _initialize() -> void:
@@ -59,6 +60,10 @@ func _run() -> void:
 	var cam := Camera3D.new()
 	stage.add_child(cam)
 	cam.make_current()
+	await _frames(3)                          # the tree is live only after the first frame
+	var sun := stage.get_child(0) as DirectionalLight3D
+	var to_sun := sun.global_basis.z if sun != null else Vector3.BACK
+	var sun_yaw := rad_to_deg(atan2(to_sun.x, to_sun.z)) + 35.0      # sun over the figure's shoulder line, on the face
 	for id in OS.get_environment("UW_CHARACTERS").split(",", false):
 		var path := "res://Assets/Characters/%s/%s.glb" % [id, id]
 		var packed := load(path) as PackedScene
@@ -70,19 +75,21 @@ func _run() -> void:
 		var pl := _player_of(fig)
 		var want := OS.get_environment("UW_CLIP") if OS.has_environment("UW_CLIP") else "Idle"
 		if pl != null and want != "T":
+			var best := ""                      # "Idle" is A_Jason_Idle, not A_Jason_Aim_Pistol_Idle
 			for a in pl.get_animation_list():
-				if String(a).ends_with("_" + want):
-					pl.play(a)
-					pl.seek(float(OS.get_environment("UW_CLIP_TIME")) if OS.has_environment("UW_CLIP_TIME") else 0.4, true)
-					pl.pause()
-					break
+				if String(a).ends_with("_" + want) and (best == "" or String(a).length() < best.length()):
+					best = String(a)
+			if best != "":
+				pl.play(best)
+				pl.seek(float(OS.get_environment("UW_CLIP_TIME")) if OS.has_environment("UW_CLIP_TIME") else 0.4, true)
+				pl.pause()
 		for v in views:
 			var d: Array = VIEWS[v]
-			var a := deg_to_rad(float(d[0]) + 25.0)
-			fig.rotation.y = deg_to_rad(25.0)  # the sun of the presets then falls on the front
+			var a := deg_to_rad(float(d[0]) + sun_yaw)
+			fig.rotation.y = deg_to_rad(sun_yaw)
 			cam.fov = d[4]
 			cam.position = Vector3(sin(a) * float(d[2]), d[1], cos(a) * float(d[2]))
-			cam.look_at(Vector3(0, d[3], 0), Vector3.UP)
+			cam.look_at_from_position(cam.position, Vector3(0, d[3], 0), Vector3.UP)
 			await _frames(10)
 			await RenderingServer.frame_post_draw
 			var img := root.get_viewport().get_texture().get_image()

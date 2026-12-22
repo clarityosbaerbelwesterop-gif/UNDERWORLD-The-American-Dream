@@ -34,6 +34,7 @@ from underworld_pipeline.characters import animations as ANIM  # noqa: E402
 from underworld_pipeline.characters import clothing as CLOTH  # noqa: E402
 from underworld_pipeline.characters import face_details as FACE  # noqa: E402
 from underworld_pipeline.characters import hair_beard as HAIR  # noqa: E402
+from underworld_pipeline.characters import head_groom as GROOM  # noqa: E402
 from underworld_pipeline.characters import mh_loader as MH  # noqa: E402
 from underworld_pipeline.characters import pbr_textures as PBR  # noqa: E402
 from underworld_pipeline.characters import procedural_assets as PROC  # noqa: E402
@@ -191,7 +192,10 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         # The low-poly CC0 eyeball maps a two-eye iris/sclera atlas across the whole 0..1 UV
         # square. Frame each eyeball into its own atlas quadrant and scale the iris ~3.5x so it
         # reads as a human iris (raw atlas = three 7 mm irises per eye).
-        FACE.frame_eyeballs(eyes_ob)
+        if eyes_cfg.get("iris_rgb"):
+            GROOM.frame_eyes(eyes_ob)
+        else:
+            FACE.frame_eyeballs(eyes_ob)
 
     # 2b. Brows / lashes: use the CC0 .mhclo cards when the system-asset pack is on disk,
     #     otherwise derive the geometry from the morphed face itself (see face_details.py).
@@ -281,12 +285,23 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     # 5. Build layered Hair cards & seamless feathered 3D Beard shell (using exact MakeHuman face landmarks!)
     hair_cfg = spec.get("hair", {})
-    hair_ob = HAIR.build_hair(body_ob, arm, lm, f"{name}_Hair", style=hair_cfg.get("style", "skin_fade_crop"), seed=int(hair_cfg.get("seed", 42)))
     beard_cfg = spec.get("beard", {})
-    beard_ob = HAIR.build_beard(body_ob, arm, lm, f"{name}_Beard", style=beard_cfg.get("style", "short_boxed_beard"), seed=int(beard_cfg.get("seed", 101)))
+    head = GROOM.Head(body_ob, lm) if spec.get("skin", {}).get("photo") else None      # T-LOOK-08
+    if head:
+        hair_ob = GROOM.build_crop(head, f"{name}_Hair", seed=int(hair_cfg.get("seed", 42)),
+                                   top_len=float(hair_cfg.get("top_len_m", 0.027)),
+                                   spacing=float(hair_cfg.get("spacing_m", 0.0058)))
+        beard_ob = GROOM.build_beard_cards(head, f"{name}_Beard", seed=int(beard_cfg.get("seed", 101)))
+        GROOM.follow_shapes(beard_ob, body_ob)
+    else:
+        hair_ob = HAIR.build_hair(body_ob, arm, lm, f"{name}_Hair", style=hair_cfg.get("style", "skin_fade_crop"), seed=int(hair_cfg.get("seed", 42)))
+        beard_ob = HAIR.build_beard(body_ob, arm, lm, f"{name}_Beard", style=beard_cfg.get("style", "short_boxed_beard"), seed=int(beard_cfg.get("seed", 101)))
 
     # 6. Build 2K Hero Skin PBR (3D-baked skin fade, beard stubble, eyebrow scars on both brows (beidseitig) at exact landmarks!)
-    skin_mat = PBR.build_hero_skin_material(body_ob, lm, cache_dir, prefix, spec.get("skin", {}))
+    if head:
+        skin_mat = GROOM.skin_material(head, cache_dir, prefix, spec["skin"])
+    else:
+        skin_mat = PBR.build_hero_skin_material(body_ob, lm, cache_dir, prefix, spec.get("skin", {}))
     body_ob.data.materials.append(skin_mat)
 
     # 7. Cull fully occluded body skin faces underneath opaque clothing (saves ~11k tris + eliminates internal clip!)
@@ -349,15 +364,21 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         print(f"[WARDROBE] {part_key} material ({time.time() - t_b:.1f}s)")
 
     # 9. Materials for Eyes, Hair/Beard, Eyebrows/Eyelashes, Teeth (10 materials total = within max_materials!)
-    eye_mat = PBR.build_eye_material(
-        cache_dir, prefix,
-        iris_rel=eyes_cfg.get("iris_texture", "makehuman_system_assets/eyes/materials/brown_eye.png"),
-        iris_tint=(tuple(eyes_cfg["iris_tint"]) if eyes_cfg.get("iris_tint") else None),
-    )
+    if eyes_cfg.get("iris_rgb"):
+        eye_mat = GROOM.eye_material(prefix, eyes_cfg["iris_rgb"])
+    else:
+        eye_mat = PBR.build_eye_material(
+            cache_dir, prefix,
+            iris_rel=eyes_cfg.get("iris_texture", "makehuman_system_assets/eyes/materials/brown_eye.png"),
+            iris_tint=(tuple(eyes_cfg["iris_tint"]) if eyes_cfg.get("iris_tint") else None),
+        )
     eyes_ob.data.materials.append(eye_mat)
 
     hair_rgb = tuple(hair_cfg.get("color_rgb", [0.038, 0.030, 0.025]))
-    hair_mat = PBR.build_hair_material(prefix, hair_rgb=hair_rgb, tex_size=512)
+    if head:
+        hair_mat = GROOM.hair_material(prefix, hair_cfg)
+    else:
+        hair_mat = PBR.build_hair_material(prefix, hair_rgb=hair_rgb, tex_size=512)
     hair_ob.data.materials.append(hair_mat)
     if beard_ob is not None:
         beard_ob.data.materials.append(hair_mat)
@@ -585,7 +606,7 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         "materials": sorted({s.material.name for ob in all_meshes for s in ob.material_slots if s.material}),
         "bones": [b.name for b in arm.data.bones],
         "bone_count": len(arm.data.bones),
-        "blendshapes": shapes,
+        "blendshapes": list(shapes),
         "blendshape_count": len(shapes),
         "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
         "front": "Blender -Y = Godot +Z",

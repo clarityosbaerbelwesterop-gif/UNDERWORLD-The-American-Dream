@@ -57,6 +57,22 @@ MAKEHUMAN_PACKS = {
     },
 }
 
+# T-LOOK-08 / T-CHAR-02: garments, shoes and hair for characters/wardrobe.py, unpacked to mh_packs/<pack>.
+# Every item states its own licence in its header; wardrobe.find_asset refuses anything but CC0 / CC BY.
+_MH = "https://files.makehumancommunity.org/asset_packs"
+for _pack, _file in (("equipment01", "equipment01_cc0"), ("hair01", "hair01_cc0"), ("hair02", "hair02_ccby"),
+                     ("hair03", "hair03_ccby"), ("pants01", "pants01_cc0"), ("pants02", "pants02_ccby"),
+                     ("pants03", "pants03_ccby"), ("shirts01", "shirts01_cc0"), ("shirts02", "shirts02_ccby"),
+                     ("shirts03", "shirts03_ccby"), ("shoes01", "shoes01_cc0"), ("shoes02", "shoes02_ccby"),
+                     ("shoes03", "shoes03_ccby"), ("suits01", "suits01_cc0"), ("suits02", "suits02_cc0"),
+                     ("suits03", "suits03_cc-by")):
+    MAKEHUMAN_PACKS[f"mh_packs/{_pack}"] = {
+        "url": f"{_MH}/{_pack}/{_file}.zip",
+        "license": "CC0-1.0" if _file.endswith("cc0") else "CC-BY-4.0",
+        "author": "MakeHuman Community (author per item, see Docs/ASSET_LICENSES.md)",
+        "group": "wardrobe",
+    }
+
 DIRECT_FILES = {
     "mocap/makehuman_walk1.bvh": {
         "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/animations/walks/walk1.bvh",
@@ -206,7 +222,7 @@ def ensure_pack(cache_dir, name, info):
     dest = os.path.join(cache_dir, name)
     if os.path.isdir(dest) and os.listdir(dest):
         return dest
-    zpath = os.path.join(cache_dir, "zips", f"{name}.zip")
+    zpath = os.path.join(cache_dir, "zips", name + ".zip")
     if not os.path.isfile(zpath):
         print(f"[FETCH] downloading {name} ({info['license']}) from {info['url']}")
         download(info["url"], zpath)
@@ -271,7 +287,7 @@ def main():
     ap = argparse.ArgumentParser(description="Fetch verified CC0/CC-BY external sources into gitignored cache.")
     ap.add_argument("--cache", default=DEFAULT_CACHE)
     ap.add_argument("--groups", default="characters,textures,mocap",
-                    help="comma list: characters,npcs,textures,mocap,weapons,environment")
+                    help="comma list: characters,npcs,wardrobe,textures,mocap,weapons,environment")
     args = ap.parse_args()
     groups = tuple(g.strip() for g in args.groups.split(",") if g.strip())
     fetch_all(args.cache, groups)

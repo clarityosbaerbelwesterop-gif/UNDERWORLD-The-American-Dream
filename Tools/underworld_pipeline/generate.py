@@ -85,6 +85,47 @@ def _clean_lod_mesh(lod):
     return len(me.loop_triangles)
 
 
+def thin_cards(ob, ratio):
+    """LOD of hair cards (T-LOOK-08): keep every n-th card whole and widen it.
+
+    Edge-collapse eats cards from their ends and leaves a bald head with splinters; fewer but
+    wider cards keep the outline and the coverage.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    seen, cards = set(), []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        seen.add(v.index)
+        stack, card = [v], []
+        while stack:
+            w = stack.pop()
+            card.append(w)
+            for e in w.link_edges:
+                o = e.other_vert(w)
+                if o.index not in seen:
+                    seen.add(o.index)
+                    stack.append(o)
+        cards.append(card)
+    grow = min(ratio ** -0.75, 2.6)
+    drop, due = [], 0.0
+    for card in cards:
+        due += ratio
+        if due < 1.0:
+            drop += card
+            continue
+        due -= 1.0
+        card.sort(key=lambda w: w.index)
+        for a, b in zip(card[0::2], card[1::2]):          # the pair across the card
+            mid = (a.co + b.co) / 2
+            a.co, b.co = mid + (a.co - mid) * grow, mid + (b.co - mid) * grow
+    bmesh.ops.delete(bm, geom=drop, context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def generate_lods(ctx, ratios, distances):
     """LOD1..n as children of each static visible mesh, named <Name>_LOD<n>.
 
@@ -145,7 +186,11 @@ def generate_lods(ctx, ratios, distances):
                 m.ratio = r
                 m.use_collapse_triangulate = True
             lod_name = f"{base}_LOD{i}"
-            lod = _bake_copy(ob, lod_name, add_dec)
+            if ob.get("uw_hair_cards"):
+                lod = _bake_copy(ob, lod_name, lambda t: None)
+                thin_cards(lod, r)
+            else:
+                lod = _bake_copy(ob, lod_name, add_dec)
             lod.parent = ob
             lod.matrix_parent_inverse = Matrix.Identity(4)
             lod.matrix_basis = Matrix.Identity(4)

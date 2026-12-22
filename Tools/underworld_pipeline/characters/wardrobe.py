@@ -238,6 +238,27 @@ def inside_shoes(body, shoe, below=0.012):
     return out
 
 
+def inside_trousers(body, legs, below=0.030, above=0.030):
+    """Skin inside closed trousers, from under the waistband to above the leg openings.
+
+    Looks from the skin outwards miss the crotch, where the legs bend away from the cloth: when he
+    runs or crouches skin would shine through exactly there.
+    """
+    rim = [v.co.z for v, d in zip(legs.data.vertices, opening_distance(legs)) if d == 0.0]
+    if not rim:
+        return set()
+    mid = (min(rim) + max(rim)) / 2
+    top = min(z for z in rim if z > mid) - below
+    foot = max(z for z in rim if z <= mid) + above
+    leg = {g.index for g in body.vertex_groups
+           if g.name == "Hips" or g.name.endswith(("UpperLeg", "LowerLeg"))}
+    out = set()
+    for v in body.data.vertices:
+        if foot < v.co.z < top and sum(g.weight for g in v.groups if g.group in leg) > 0.5:
+            out.add(v.index)
+    return out
+
+
 def cull_hidden(inner, outers, also=(), **kw):
     """Delete the faces of `inner` whose every corner is hidden; islands of a few faces go with them."""
     hid = hidden_vertices(inner, outers, **kw) | set(also)
@@ -526,6 +547,8 @@ def dress(mh, body_ob, cfgs, name, cache_dir, repo_root):
             drape_over(ob, [body_ob] + [p[0] for p in out.values()], clearance=float(c["drape"]))
         if c.get("smooth_weights"):
             smooth_weights(ob, int(c["smooth_weights"]))
+        if c.get("mirrored_uv", part in ("Boots", "Shoes")):
+            ob["uw_allow_uv_overlap"] = True      # left and right share one texture
         out[part] = (ob, asset, c)
         print(f"[WARDROBE] {part}: {c['asset']} ({asset['license'] or '?'}, {asset['author'] or '?'}) {triangles(ob)} tris")
     return out
@@ -545,6 +568,8 @@ def layer(body_ob, pieces):
                 for key, (o, _, c) in pieces.items():
                     if key in ("Boots", "Shoes") and not c.get("open_shoe"):
                         feet |= inside_shoes(body_ob, o)
+                    if key in ("Jeans", "Pants", "Trousers") and not c.get("torn"):
+                        feet |= inside_trousers(body_ob, o)
             removed[inner.name] = cull_hidden(inner, outers, feet, start=0.012 if inner is body_ob else 0.032)
     print(f"[WARDROBE] hidden faces removed: {removed}")
     for ob, _, cfg in vals:

@@ -38,6 +38,7 @@ from underworld_pipeline.characters import mh_loader as MH  # noqa: E402
 from underworld_pipeline.characters import pbr_textures as PBR  # noqa: E402
 from underworld_pipeline.characters import procedural_assets as PROC  # noqa: E402
 from underworld_pipeline.characters import retarget as RETARGET  # noqa: E402
+from underworld_pipeline.characters import wardrobe as WARDROBE  # noqa: E402
 
 
 def load_spec(path):
@@ -125,6 +126,23 @@ def _setup_socket(arm, rig, k):
     return sock, grip
 
 
+def fit_body(spec, cache_dir, repo_root=REPO_ROOT, with_shapes=False):
+    """MakeHuman base with the spec's morphs, scaled so the person is height_m tall in the shoes they wear."""
+    height_m = float(spec.get("height_m", 1.82))
+    mh = MH.MakeHumanBase(cache_dir)
+    mh.apply_macro(spec.get("macro", {}))
+    mh.apply_morphs(spec.get("morphs", {}))
+    if with_shapes:
+        mh.load_blendshape_targets(spec.get("blendshapes"))
+    mh.finalize_scale(target_height_m=height_m, sole_extra_m=float(spec.get("boot_sole_extra_m", 0.024)))
+    for c in spec.get("wardrobe", []):
+        if c["part"] in ("Boots", "Shoes"):
+            sole = WARDROBE.sole_height(mh, WARDROBE.find_asset(cache_dir, repo_root, c["asset"]))
+            mh.finalize_scale(target_height_m=height_m, sole_extra_m=sole)
+            print(f"[WARDROBE] sole {sole * 1000:.0f} mm")
+    return mh
+
+
 def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=None, do_bake=True):
     t0 = time.time()
     spec = load_spec(spec_path)
@@ -144,14 +162,11 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     # 1. Load CC0 MakeHuman base, apply macro + facial/body morphs + facial blendshapes
     print(f"[CHAR] === Building {name} ({height_m:.2f} m) from {os.path.basename(spec_path)} ===")
-    mh = MH.MakeHumanBase(cache_dir)
-    mh.apply_macro(spec.get("macro", {}))
-    n_morphs = mh.apply_morphs(spec.get("morphs", {}))
     # For NPCs with npc_decimate_body, skip shape keys during build so Blender Decimate can optimize body cleanly to <= 25k tris!
     npc_dec = float(spec.get("npc_decimate_body", 1.0))
-    shapes = [] if npc_dec < 0.99 else mh.load_blendshape_targets(spec.get("blendshapes"))
-    sole_extra = float(spec.get("boot_sole_extra_m", 0.024))
-    mh.finalize_scale(target_height_m=height_m, sole_extra_m=sole_extra)
+    wardrobe_cfg = spec.get("wardrobe", [])
+    mh = fit_body(spec, cache_dir, repo_root, with_shapes=npc_dec >= 0.99)
+    n_morphs, shapes = len(spec.get("morphs", {})), mh.shape_deltas_mh
     print(f"[CHAR] morphed hm08 base: {n_morphs} custom targets, {len(shapes)} facial blendshapes, scale_k={mh.scale_k:.4f}")
 
     # Build full un-culled body mesh in A-pose (needed for clothing surface fitting & 3D skin baking!)
@@ -231,6 +246,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     boots_ob = None
     watch_ob = None
 
+    dressed = WARDROBE.dress(mh, body_ob, wardrobe_cfg, name, cache_dir, repo_root) if wardrobe_cfg else {}
+    if dressed:
+        # T-LOOK-08: real garments. The generated clothes below stay for the specs that still list them.
+        outfit = {k: (v if k.lower() == "watch" else dict(v, enabled=False)) for k, v in outfit.items()}
+        for k in ("tshirt", "jeans", "boots", "jacket", "watch"):
+            outfit.setdefault(k, {"enabled": False})
     if outfit.get("tshirt", {}).get("enabled", True):
         tshirt_ob = CLOTH.build_tshirt(body_ob, arm, f"{name}_TShirt", style=outfit["tshirt"].get("style", "crew_tshirt"))
         garment_objs["TShirt"] = tshirt_ob
@@ -269,14 +290,17 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     body_ob.data.materials.append(skin_mat)
 
     # 7. Cull fully occluded body skin faces underneath opaque clothing (saves ~11k tris + eliminates internal clip!)
-    culled = CLOTH.cull_occluded_body_faces(
-        body_ob, arm,
-        has_jacket=jacket_ob is not None,
-        has_tshirt=tshirt_ob is not None,
-        has_jeans=jeans_ob is not None,
-        has_boots=boots_ob is not None,
-    )
-    print(f"[CHAR] culled {culled} hidden under-clothing body faces")
+    if dressed:
+        WARDROBE.layer(body_ob, dressed)
+    else:
+        culled = CLOTH.cull_occluded_body_faces(
+            body_ob, arm,
+            has_jacket=jacket_ob is not None,
+            has_tshirt=tshirt_ob is not None,
+            has_jeans=jeans_ob is not None,
+            has_boots=boots_ob is not None,
+        )
+        print(f"[CHAR] culled {culled} hidden under-clothing body faces")
 
     # NPC decimation: apply SAME ratio to body AND garments so they shrink proportionally, preserving fit
     # Then clearance pass works on final decimated meshes with minimal adjustment needed
@@ -318,6 +342,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         mat = PBR.build_garment_material(gob, cache_dir, prefix, part_key, mspec, baked_nrm=bnrm, baked_ao=bao)
         gob.data.materials.append(mat)
 
+    for part_key, (gob, asset, cfg) in dressed.items():
+        t_b = time.time()
+        ao = WARDROBE.bake_ao(gob) if do_bake else None
+        gob.data.materials.append(WARDROBE.garment_material(gob, prefix, part_key, asset, cfg, ao))
+        print(f"[WARDROBE] {part_key} material ({time.time() - t_b:.1f}s)")
+
     # 9. Materials for Eyes, Hair/Beard, Eyebrows/Eyelashes, Teeth (10 materials total = within max_materials!)
     eye_mat = PBR.build_eye_material(
         cache_dir, prefix,
@@ -357,7 +387,8 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     # 10. Parent all meshes to Armature, attach Armature modifier, convert A-pose -> crisp T-pose rest pose!
     all_meshes = [m for m in [body_ob, eyes_ob, brows_ob, lashes_ob, lashes_r_ob, teeth_ob, hair_ob, beard_ob,
-                              tshirt_ob, jacket_ob, jeans_ob, boots_ob, watch_ob] if m is not None]
+                              tshirt_ob, jacket_ob, jeans_ob, boots_ob, watch_ob,
+                              *(d[0] for d in dressed.values())] if m is not None]
     for ob in all_meshes:
         ob.parent = arm
         ob.matrix_parent_inverse = Matrix.Identity(4)
@@ -380,8 +411,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     # Release-gate poke fix (T-PIPE-06): the gate flags ANY inner vertex poking through an outer
     # garment (scene.check_layered_clipping, poke > 2.5 mm) - push the outer shell outward at exactly
     # those spots so --profile gate reports 0 clipped vertices.
-    for inner_ob, outer_ob in ((body_ob, tshirt_ob), (body_ob, jeans_ob), (body_ob, boots_ob),
-                               (body_ob, jacket_ob), (tshirt_ob, jacket_ob)):
+    worn = {k: v[0] for k, v in dressed.items()}
+    pairs = ((body_ob, tshirt_ob), (body_ob, jeans_ob), (body_ob, boots_ob), (body_ob, jacket_ob), (tshirt_ob, jacket_ob))
+    if worn:
+        order = list(worn.values())
+        pairs = [(i, o) for k, o in enumerate(order) for i in [body_ob] + order[:k]]
+    for inner_ob, outer_ob in pairs:
         if inner_ob is not None and outer_ob is not None:
             CLOTH._fix_release_gate_pokes(inner_ob, outer_ob)
     # Clean degenerate faces on ALL meshes after clearance/tuck operations (tuck can create them on garments too)

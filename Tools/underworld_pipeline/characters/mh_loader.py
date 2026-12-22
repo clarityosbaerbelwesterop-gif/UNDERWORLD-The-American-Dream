@@ -540,6 +540,21 @@ class MakeHumanBase:
                 for gi, w in kept:
                     vgs[gi].add([v.index], w / tot, "REPLACE")
 
+    @staticmethod
+    def _parse_vertex_ranges(line):
+        """'4198 - 4362 6335 6392-6416' -> set of ints (MakeClothes writes ranges with and without blanks)."""
+        toks = line.replace("-", " - ").split()
+        out, k = set(), 0
+        while k < len(toks):
+            if k + 2 < len(toks) and toks[k + 1] == "-":
+                out.update(range(int(toks[k]), int(toks[k + 2]) + 1))
+                k += 3
+            else:
+                if toks[k].isdigit():
+                    out.add(int(toks[k]))
+                k += 1
+        return out
+
     def load_mhclo(self, mhclo_path, obj_name, inherit_shapes=True, offset_normal_m=0.0):
         """Load a CC0 MakeHuman .mhclo asset (eyes, teeth, tongue, eyebrows, eyelashes, clothes).
 
@@ -569,12 +584,7 @@ class MakeHumanBase:
                 elif s.startswith("delete_verts"):
                     in_verts, in_delete = False, True
                 elif in_delete:
-                    for tok in s.split():
-                        if "-" in tok:
-                            a, b = tok.split("-", 1)
-                            delete_verts.update(range(int(a), int(b) + 1))
-                        elif tok.isdigit():
-                            delete_verts.add(int(tok))
+                    delete_verts |= self._parse_vertex_ranges(s)
                 elif in_verts:
                     p = s.split()
                     if len(p) == 1 and p[0].isdigit():

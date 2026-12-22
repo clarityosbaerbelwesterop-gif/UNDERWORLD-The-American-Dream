@@ -127,7 +127,7 @@ POLYHAVEN_TEXTURES = {
         "worn_planks",
         "plywood",
         "rubber_tiles",
-        "fabric_pattern_07",
+        "hessian_380",         # canvas/rag (T-LOOK-07; fabric_pattern_07 has no Diffuse map)
         "denim_fabric_04",
         "fabric_leather_02",
         "forest_leaves_02",
@@ -238,6 +238,9 @@ def ensure_polyhaven_texture(cache_dir, asset_id, res="1k"):
         fpath = os.path.join(out, os.path.basename(furl))
         if not os.path.isfile(fpath):
             download(furl, fpath)
+    if not any("_diff_" in f.lower() for f in os.listdir(out)):
+        # T-LOOK-07: some sets ship only colour variants (col_*); builders now refuse them.
+        print(f"[FETCH][WARN] {asset_id}: no Diffuse map on Poly Haven - builders will refuse this set")
     print(f"[FETCH] Poly Haven CC0 texture: {asset_id} ({res})")
     return out
 

@@ -25,6 +25,7 @@ from mathutils import Euler, Matrix, Vector
 from ..characters import pbr_textures as PBR
 from .albedo import FACADE_ALBEDO_TARGETS, normalize_scan_albedo
 
+NEUTRAL_SCAN_KEYS = {"canvas"}   # T-LOOK-07: scans used for luminance only (target sRGB mean)
 TEX_SIZE = 512          # per material; 512 px over 1-2 m = 256-512 px/m (budget min 128)
 
 # name: (poly haven id | None, tint/colour rgb, tile metres, metallic, roughness bias / value, normal strength)
@@ -43,7 +44,11 @@ MATERIALS = {
     "wood_creosote":  ("bark_brown_02",     (0.42, 0.33, 0.26), 1.5, 0.0, 0.05, 0.8),
     "plywood":        ("plywood",           (1.00, 1.00, 1.00), 1.2, 0.0, 0.0, 0.8),
     "rubber":         ("rubber_tiles",      (0.22, 0.22, 0.22), 0.6, 0.0, 0.10, 0.6),
-    "canvas":         ("fabric_pattern_07", (0.40, 0.42, 0.30), 0.4, 0.0, 0.05, 0.8),
+    # T-LOOK-07: fabric_pattern_07 has no Diffuse map on Poly Haven (only col_* variants of a
+    # checkered picnic cloth), so canvas/rag shipped as flat grey. hessian_380 is a fine woven jute
+    # with real thread-level albedo variation (CV 0.12); canvas uses it desaturated and normalised to
+    # a khaki target sRGB (NEUTRAL_SCAN_KEYS) so per-instance accent tints read as red/blue/green awnings.
+    "canvas":         ("hessian_380", (0.50, 0.48, 0.40), 0.4, 0.0, 0.05, 0.8),
     "ballistic":      ("denim_fabric_04",   (0.16, 0.17, 0.18), 0.25, 0.0, 0.05, 1.0),
     "leather":        ("fabric_leather_02", (0.55, 0.45, 0.38), 0.5, 0.0, 0.0, 0.9),
     "foliage":        ("forest_leaves_02",  (0.78, 0.92, 0.70), 1.0, 0.0, 0.05, 1.0),
@@ -102,7 +107,7 @@ MATERIALS = {
     "wood_stock":     ("worn_planks",       (0.62, 0.40, 0.24), 0.35, 0.0, -0.15, 0.6),
     "olive_paint":    ("metal_plate",       (0.20, 0.23, 0.14), 0.20, 0.30, 0.10, 0.5),
     "grip_tape":      ("rubber_tiles",      (0.08, 0.08, 0.085), 0.08, 0.0, 0.10, 0.8),
-    "rag":            ("fabric_pattern_07", (0.62, 0.56, 0.46), 0.15, 0.0, 0.05, 0.9),
+    "rag":            ("hessian_380", (0.62, 0.56, 0.46), 0.15, 0.0, 0.05, 0.9),
     "glass_bottle":   (None, (0.08, 0.20, 0.10), 1.0, 0.0, 0.06, 0.0),
     "lens":           (None, (0.04, 0.06, 0.10), 1.0, 0.3, 0.04, 0.0),
 }
@@ -306,13 +311,18 @@ class Prop:
             img_o = PBR.pack_np_image(f"T_{name}_ORM", orm, True, "JPEG", 88)
             return PBR.make_pbr_material(f"M_{name}", img_d, img_n, img_o, normal_strength=max(nstr, 0.01))
         maps = find_maps(self.cache_dir, ph)
-        if ph and not maps:
-            self.missing_textures.append(ph)
         s = TEX_SIZE
         flat_rough = isinstance(rough, str) and rough.startswith("flat:")
+        if ph and (not maps or (not flat_rough and "diff" not in maps)):
+            # T-LOOK-07: a scan without a colour map used to become flat 0.5 grey and ship.
+            self.missing_textures.append(ph)
         if ph and maps and not flat_rough:
             loaded_diffuse = _load(maps.get("diff"), s, False, (0.5, 0.5, 0.5))[:, :, :3]
-            if key in FACADE_ALBEDO_TARGETS:
+            if key in NEUTRAL_SCAN_KEYS:
+                # T-LOOK-07: keep the weave, drop the scan's own hue, land on the target sRGB mean.
+                grey = loaded_diffuse @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+                diff = normalize_scan_albedo(np.repeat(grey[:, :, None], 3, axis=2), np.array(rgb, np.float32))
+            elif key in FACADE_ALBEDO_TARGETS:
                 # Facade tints are calibrated target sRGB albedos.  Scans are
                 # loaded scene-linear by Blender, so convert them back to sRGB,
                 # normalise their mean luminance and then apply the target.
@@ -572,6 +582,14 @@ class Prop:
     def col_box(self, center, size, rot=(0, 0, 0)):
         self.cols.append(("box", center, size, rot))
 
+    def socket(self, name, loc):
+        """Named empty (SOCKET_*) parented to the root; loc in asset metres before grounding."""
+        if not name.startswith("SOCKET_"):
+            raise ValueError(f"{self.name}: socket names start with SOCKET_ (TD-005), got {name}")
+        if not hasattr(self, "sockets"):
+            self.sockets = {}
+        self.sockets[name] = tuple(loc)
+
     def col_slab(self, size_xy, top_z):
         """Walkable flat slab, trimesh (-colonly), top exactly at `top_z` (B-PT-01 rule)."""
         self.cols.append(("slab", (0, 0, top_z * 0.5), (size_xy[0], size_xy[1], top_z), (0, 0, 0)))
@@ -685,6 +703,11 @@ class Prop:
             co = bpy.data.objects.new(cname, cme)
             bpy.context.scene.collection.objects.link(co)
             co.parent = self.root
+        for sname, loc in getattr(self, "sockets", {}).items():
+            so = bpy.data.objects.new(sname, None)
+            bpy.context.scene.collection.objects.link(so)
+            so.parent = self.root
+            so.location = (loc[0], loc[1], loc[2] - (zmin if ground else 0.0))
         if self.missing_textures:
             raise RuntimeError(f"{self.name}: CC0 texture sets missing in cache: {sorted(set(self.missing_textures))} "
                                f"(run Tools/underworld_pipeline/fetch_sources.py --groups props)")

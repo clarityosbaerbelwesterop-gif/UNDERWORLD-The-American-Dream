@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:28+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-21T16:43:29+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.blend",
   "steps": {
@@ -24,13 +24,13 @@
             "name": "SM_Prop_Vest_Heavy_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 428
+            "triangles": 414
           },
           {
             "name": "SM_Prop_Vest_Heavy_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 214
+            "triangles": 212
           }
         ]
       }
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.glb",
-      "bytes": 652608
+      "bytes": 749332
     },
     "preview": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy_preview.png",
     "manifest": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.manifest.json",
@@ -94,7 +94,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 652608
+        "bytes": 749332
       },
       "reimport_objects": [
         "SM_Prop_Vest_Heavy",
@@ -129,7 +129,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.66,
+  "seconds": 1.3,
   "exit_code": 0,
   "result": "PASS"
 }

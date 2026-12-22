@@ -73,7 +73,7 @@
   "materials": [
     "M_Prop_BrickNy",
     "M_Prop_Canvas",
-    "M_Prop_Concrete",
+    "M_Prop_ConcreteWall",
     "M_Prop_MetalDark",
     "M_Prop_NY_Bldg_Bodega_Labels",
     "M_Prop_RollupDoor",
@@ -89,7 +89,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1oaadott/T_Prop_BrickNy_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_BrickNy_ORM",
@@ -99,7 +99,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ms8c22_w/T_Prop_BrickNy_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_BrickNy_N",
@@ -109,7 +109,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ldv7wh48/T_Prop_BrickNy_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_D",
@@ -119,7 +119,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_14qkye5t/T_Prop_Canvas_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_ORM",
@@ -129,7 +129,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rw47suvc/T_Prop_Canvas_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_N",
@@ -139,37 +139,37 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2y2iu3kv/T_Prop_Canvas_N.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_D",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_kdlwp0_b/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_ORM",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r004x4m7/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_N",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2p4zx2r6/T_Prop_Concrete_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -179,7 +179,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_dof6blpp/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -189,7 +189,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__t0z_e83/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -199,7 +199,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9aw6sefp/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_NY_Bldg_Bodega_Labels_D",
@@ -209,7 +209,7 @@
         256
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_c3k9k1t0/T_Prop_NY_Bldg_Bodega_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_D",
@@ -219,7 +219,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_wasi5xy9/T_Prop_RollupDoor_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_ORM",
@@ -229,7 +229,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cka_p_11/T_Prop_RollupDoor_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RollupDoor_N",
@@ -239,7 +239,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8nz0pwkj/T_Prop_RollupDoor_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -249,7 +249,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_auhq0ti0/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -259,7 +259,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6z5rs8kl/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -269,7 +269,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rxl8lcod/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -279,7 +279,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jo9tddy3/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -289,7 +289,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_idelgf3n/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -299,7 +299,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_eps5awvy/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -307,7 +307,7 @@
     "SM_NY_Bldg_Bodega_Mesh": {
       "texture_px": 1024,
       "median_px_per_m": 512.0,
-      "p10_px_per_m": 512.0,
+      "p10_px_per_m": 341.3,
       "p90_px_per_m": 1024.0
     }
   },
@@ -324,5 +324,5 @@
     "UCX_SM_NY_Bldg_Bodega_00-convcolonly",
     "SM_NY_Bldg_Bodega"
   ],
-  "glb_bytes": 1960552
+  "glb_bytes": 1962232
 }

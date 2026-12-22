@@ -42,6 +42,21 @@ else
 fi
 expect_rc "facade albedo target/luminance regression" 0 "$rc" "$T/logs/facade_albedo.log"
 
+# T-LOOK-07: no exported GLB may ship a flat stand-in albedo on a scanned surface (+ negative control).
+tex_python=""
+for candidate in "${UWP_PYTHON:-}" python3 "$blender_python"; do
+  [[ -n "$candidate" ]] && "$candidate" -c 'import numpy, PIL' 2>/dev/null && { tex_python="$candidate"; break; }
+done
+if [[ -n "$tex_python" ]]; then
+  rc=$("$tex_python" "$HERE/test_texture_detail.py" > "$T/logs/texture_detail.log" 2>&1; echo $?)
+  expect_rc "no flat stand-in albedo on a scanned surface in shipped GLBs" 0 "$rc" "$T/logs/texture_detail.log"
+  rc=$(UW_TEXDETAIL_SABOTAGE=1 "$tex_python" "$HERE/test_texture_detail.py" > "$T/logs/texture_detail_sabotage.log" 2>&1; echo $?)
+  expect_rc "texture detail sabotage (one scan flattened) is caught" 1 "$rc" "$T/logs/texture_detail_sabotage.log"
+else
+  printf '%s\n' 'Error: no Python with NumPy + Pillow; set UWP_PYTHON' > "$T/logs/texture_detail.log"
+  bad "texture detail: no Python with NumPy + Pillow, log $T/logs/texture_detail.log"
+fi
+
 python3 "$HERE/test_cycles_device.py" > "$T/logs/cycles_device.log" 2>&1
 expect_rc "Cycles backend selection and missing device handling" 0 $? "$T/logs/cycles_device.log"
 

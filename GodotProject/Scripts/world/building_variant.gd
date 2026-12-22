@@ -6,7 +6,7 @@
 extends Node3D
 
 const WALLS := ["Stucco", "Plaster", "Brick", "ConcreteWall", "Corrugated"]
-const ACCENTS := ["PaintGreen", "PaintRed", "PaintWhite", "Awning", "TrimBrick"]
+const ACCENTS := ["PaintGreen", "PaintRed", "PaintWhite", "Awning", "TrimBrick", "Canvas"]   # Canvas: grammar awnings (T-LOOK-07)
 const WALL_TINTS := [Color(1.0, 1.0, 1.0), Color(1.08, 1.03, 0.94), Color(1.02, 0.90, 0.74), Color(1.06, 0.78, 0.64),
 	Color(0.88, 0.97, 0.84), Color(0.86, 0.92, 1.04), Color(1.07, 0.88, 0.88), Color(0.82, 0.82, 0.84)]
 const ACCENT_TINTS := [Color(1, 1, 1), Color(0.35, 0.55, 0.95), Color(0.95, 0.75, 0.25), Color(0.30, 0.65, 0.45),

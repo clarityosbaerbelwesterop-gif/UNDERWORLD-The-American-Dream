@@ -15,7 +15,7 @@
 | Forward Plus ohne GPU | `Tools/godot_phase8_capture.sh --renderer fwdplus` (T-ENV-01). Release-Build und Editor rendern auf Mesa lavapipe. |
 | Autopilot | `GodotProject/Tests/tools/m01_autopilot.gd`. Er drückt nur Aktionen und dreht die Kamera. Er nutzt Navmesh, Deckung (peek/hide), taktische Feuerpunkte und läuft um geparkte Autos herum. Staatsändernde Spiel-APIs ruft er nie auf. |
 | Merge-Gate | `GodotProject/Tests/test_playthrough.gd`: Shipping-Szene `Game_M01.tscn`, deterministischer Replay mit Seed 2 (TD-023). |
-| Video | `Tests/tools/record_m01_playthrough.gd` mit Movie Maker → `Docs/Reports/renders_fwdplus_m01/M01_playthrough_fwdplus.mp4` |
+| Video | `Tests/tools/record_m01_playthrough.gd` mit Movie Maker → `Docs/Reports/renders_fwdplus_m01/M01_playthrough_fwdplus.mp4` (Commit `6cc5e9d6`, seit 2026-12-22 nicht mehr im aktuellen Stand) |
 
 **Offen benannter QA-Cheat:** Im Gate ist Jason unverwundbar. Der Test prüft den **Spielfluss**, nicht die Balance. Alle 5 Schützen müssen trotzdem über Zielen und Schießen getroffen werden: 23 Treffer bei 82 Abzügen.
 

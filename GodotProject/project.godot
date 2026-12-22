@@ -20,6 +20,10 @@ Audio="*res://Scripts/audio/audio_director.gd"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/uw_import/plugin.cfg")
+
 [physics]
 
 common/physics_ticks_per_second=60

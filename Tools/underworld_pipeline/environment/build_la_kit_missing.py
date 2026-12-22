@@ -30,17 +30,13 @@ def _reset():
 
 def _ph_mat(cache_dir, name, ph_id, tint=(1, 1, 1), tile=2.0, tex_sz=512, rough_bias=0.0, metallic=0.0, mean_srgb=None):
     """Create a PBR material from Poly Haven source (same as build_la_kit.py)."""
-    maps = PBR.find_polyhaven_maps(cache_dir, ph_id)
-    if "diff" in maps:
-        diff = PBR.tile_array(PBR.load_image_np(maps["diff"], None, False)[:, :, :3], tile, tile, tex_sz)
-        nrm = PBR.tile_array(PBR.load_image_np(maps["nor"], None, True)[:, :, :3], tile, tile, tex_sz)
-        rough = PBR.tile_array(PBR.load_image_np(maps["rough"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-        ao = PBR.tile_array(PBR.load_image_np(maps["ao"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-    else:
-        diff = np.full((tex_sz, tex_sz, 3), 0.5, dtype=np.float32)
-        nrm = np.full((tex_sz, tex_sz, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-        rough = np.full((tex_sz, tex_sz), 0.8, dtype=np.float32)
-        ao = np.ones((tex_sz, tex_sz), dtype=np.float32)
+    # T-LOOK-07: fail closed. A missing scan used to become a flat 0.5 grey texture that shipped
+    # (ShopStucco, GarageM01, Awning: 300+ placements) - now it stops the build instead.
+    maps = PBR.require_polyhaven_maps(cache_dir, ph_id, ("diff", "nor", "rough", "ao"))
+    diff = PBR.tile_array(PBR.load_image_np(maps["diff"], None, False)[:, :, :3], tile, tile, tex_sz)
+    nrm = PBR.tile_array(PBR.load_image_np(maps["nor"], None, True)[:, :, :3], tile, tile, tex_sz)
+    rough = PBR.tile_array(PBR.load_image_np(maps["rough"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
+    ao = PBR.tile_array(PBR.load_image_np(maps["ao"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
     if mean_srgb is not None:
         luma = diff @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
         diff = np.repeat((luma / max(float(luma.mean()), 1e-4))[:, :, None], 3, axis=2) * np.array(mean_srgb, dtype=np.float32)[None, None, :]
@@ -78,14 +74,14 @@ def _save(repo_root, rel_cat, name):
 # ---------------------------------------------------------------------------------------------
 def build_awning(repo_root, cache_dir):
     """Standalone modular awning kit piece. Can be placed on any building facade.
-    Uses canvas material (Poly Haven fabric_pattern_07 tinted to green/red/blue variants)."""
+    Uses canvas material (Poly Haven hessian_380 weave, normalised and tinted to green/red/blue variants)."""
     sc = _reset()
     name = "SM_LA_Awning"
     root = bpy.data.objects.new(name, None)
     sc.collection.objects.link(root)
 
-    # Canvas material (Poly Haven fabric_pattern_07) - default green, can be tinted via material override
-    m_canvas = _ph_mat(cache_dir, "LA_AwningCanvas", "fabric_pattern_07", tint=(0.20, 0.35, 0.18), tile=0.8, rough_bias=0.05)
+    # Canvas material (Poly Haven hessian_380 weave; fabric_pattern_07 has no Diffuse map, T-LOOK-07) - default green, can be tinted via material override
+    m_canvas = _ph_mat(cache_dir, "LA_AwningCanvas", "hessian_380", mean_srgb=(0.17, 0.30, 0.16), tile=0.8, rough_bias=0.05)
     m_metal = _ph_mat(cache_dir, "LA_AwningFrame", "metal_plate", tint=(0.45, 0.45, 0.48), tile=1.5, metallic=0.75)
     m_valance = m_canvas  # textured (9/9 surfaces): valance shares M_LA_AwningCanvas
 

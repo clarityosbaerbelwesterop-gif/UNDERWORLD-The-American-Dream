@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -5.15,
+      -5.16,
       0.0,
-      -4.15
+      -4.16
     ],
     "max": [
-      5.15,
-      7.57,
-      5.3582
+      5.16,
+      9.58,
+      5.26
     ],
     "size": [
-      10.3,
-      7.57,
-      9.5082
+      10.32,
+      9.58,
+      9.42
     ]
   },
   "triangles": {
-    "lod0": 240,
+    "lod0": 1254,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 240,
-      "LOD1": 120,
-      "LOD2": 60
+      "LOD0": 1254,
+      "LOD1": 626,
+      "LOD2": 313
     }
   },
   "lods": [
@@ -45,116 +45,270 @@
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh",
           "level": 0,
-          "triangles": 240
+          "triangles": 1254
         },
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 120
+          "triangles": 626
         },
         {
           "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 60
+          "triangles": 313
         }
       ]
     }
   ],
   "collision": {
-    "mode": "trimesh",
-    "generated": [
-      {
-        "name": "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
-        "vertices": 144,
-        "triangles": 240
-      }
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
     ],
-    "existing": [],
     "micro_lips": 0
   },
   "materials": [
-    "M_LA_Awning",
-    "M_LA_SignBoard",
-    "M_LA_StoreGlass",
-    "M_LA_Stucco",
-    "M_LA_TrimBrick"
+    "M_Prop_Brick",
+    "M_Prop_Canvas",
+    "M_Prop_ConcreteWall",
+    "M_Prop_LA_Bldg_ShopStucco_Labels",
+    "M_Prop_MetalDark",
+    "M_Prop_RoofGravel",
+    "M_Prop_StuccoSand",
+    "M_Prop_WindowGlass"
   ],
   "textures": [
     {
-      "image": "T_LA_Stucco_D",
-      "material": "M_LA_Stucco",
+      "image": "T_Prop_Brick_D",
+      "material": "M_Prop_Brick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ho0pkk60/T_LA_Stucco_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_LA_Stucco_ORM",
-      "material": "M_LA_Stucco",
+      "image": "T_Prop_Brick_ORM",
+      "material": "M_Prop_Brick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ka02g3oj/T_LA_Stucco_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_LA_Stucco_N",
-      "material": "M_LA_Stucco",
+      "image": "T_Prop_Brick_N",
+      "material": "M_Prop_Brick",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_o2wfjkwz/T_LA_Stucco_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_LA_TrimBrick_D",
-      "material": "M_LA_TrimBrick",
+      "image": "T_Prop_Canvas_D",
+      "material": "M_Prop_Canvas",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_apqx97ue/T_LA_TrimBrick_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_LA_TrimBrick_ORM",
-      "material": "M_LA_TrimBrick",
+      "image": "T_Prop_Canvas_ORM",
+      "material": "M_Prop_Canvas",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_hsf_dolw/T_LA_TrimBrick_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_LA_TrimBrick_N",
-      "material": "M_LA_TrimBrick",
+      "image": "T_Prop_Canvas_N",
+      "material": "M_Prop_Canvas",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r890awu0/T_LA_TrimBrick_N.png"
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LA_Bldg_ShopStucco_Labels_D",
+      "material": "M_Prop_LA_Bldg_ShopStucco_Labels",
+      "size": [
+        1024,
+        128
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_D",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_ORM",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_N",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_RoofGravel_D",
+      "material": "M_Prop_RoofGravel",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_RoofGravel_ORM",
+      "material": "M_Prop_RoofGravel",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_RoofGravel_N",
+      "material": "M_Prop_RoofGravel",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_StuccoSand_D",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_StuccoSand_ORM",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_StuccoSand_N",
+      "material": "M_Prop_StuccoSand",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WindowGlass_D",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WindowGlass_ORM",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WindowGlass_N",
+      "material": "M_Prop_WindowGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
-  "uv_overlap": {
-    "SM_LA_Bldg_ShopStucco_Mesh": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.7178
-    }
-  },
+  "uv_overlap": {},
   "texel_density": {
     "SM_LA_Bldg_ShopStucco_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 16.6,
-      "p10_px_per_m": 14.0,
-      "p90_px_per_m": 16.6
+      "texture_px": 1024,
+      "median_px_per_m": 341.3,
+      "p10_px_per_m": 341.3,
+      "p90_px_per_m": 1024.0
     }
   },
   "clipping": [],
@@ -167,8 +321,8 @@
     "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
     "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
     "SM_LA_Bldg_ShopStucco_Mesh",
-    "UCX_SM_LA_Bldg_ShopStucco_Mesh-colonly",
+    "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
     "SM_LA_Bldg_ShopStucco"
   ],
-  "glb_bytes": 125548
+  "glb_bytes": 2124456
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T01:41:02+01:00",
+  "timestamp": "2026-12-21T16:43:24+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/NY/SM_NY_Bldg_Tenement/SM_NY_Bldg_Tenement.blend",
@@ -46,7 +46,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/NY/SM_NY_Bldg_Tenement/SM_NY_Bldg_Tenement.glb",
-      "bytes": 2900844
+      "bytes": 2879216
     },
     "preview": "Assets/Environment/NY/SM_NY_Bldg_Tenement/SM_NY_Bldg_Tenement_preview.png",
     "manifest": "Assets/Environment/NY/SM_NY_Bldg_Tenement/SM_NY_Bldg_Tenement.manifest.json",
@@ -86,7 +86,7 @@
         "meshes": 4,
         "materials": [
           "M_Prop_BrickNy",
-          "M_Prop_Concrete",
+          "M_Prop_ConcreteWall",
           "M_Prop_WindowGlass",
           "M_Prop_MetalDark",
           "M_Prop_NY_Bldg_Tenement_Labels",
@@ -99,7 +99,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 2900844
+        "bytes": 2879216
       },
       "reimport_objects": [
         "SM_NY_Bldg_Tenement",
@@ -134,7 +134,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 1.15,
+  "seconds": 2.24,
   "exit_code": 0,
   "result": "PASS"
 }

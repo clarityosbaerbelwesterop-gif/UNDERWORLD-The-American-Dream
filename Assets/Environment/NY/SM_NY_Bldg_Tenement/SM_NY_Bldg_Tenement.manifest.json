@@ -73,7 +73,7 @@
   "materials": [
     "M_Prop_BrickNy",
     "M_Prop_Canvas",
-    "M_Prop_Concrete",
+    "M_Prop_ConcreteWall",
     "M_Prop_MetalDark",
     "M_Prop_NY_Bldg_Tenement_Labels",
     "M_Prop_RoofGravel",
@@ -89,7 +89,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_xrg_spct/T_Prop_BrickNy_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_BrickNy_ORM",
@@ -99,7 +99,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_7u4ph1nm/T_Prop_BrickNy_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_BrickNy_N",
@@ -109,7 +109,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_huf0bswo/T_Prop_BrickNy_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_D",
@@ -119,7 +119,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_d36v9_6_/T_Prop_Canvas_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_ORM",
@@ -129,7 +129,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tb7rlayz/T_Prop_Canvas_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Canvas_N",
@@ -139,37 +139,37 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_m7jaz4zc/T_Prop_Canvas_N.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_D",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_6h7pwaa5/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_ORM",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r0gnksu9/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_N",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_qzzcu11w/T_Prop_Concrete_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -179,7 +179,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2jt6tyc2/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -189,7 +189,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5zheg1ht/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -199,7 +199,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nj81757r/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_NY_Bldg_Tenement_Labels_D",
@@ -209,7 +209,7 @@
         256
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jnpch7al/T_Prop_NY_Bldg_Tenement_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -219,7 +219,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5u2n8a7u/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -229,7 +229,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rki98dk0/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -239,7 +239,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1iwduj_8/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -249,7 +249,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_tdbcnnw_/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -259,7 +259,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_w1vhggfu/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -269,7 +269,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_lic9z0ql/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Wood_D",
@@ -279,7 +279,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_v7vm7fwa/T_Prop_Wood_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Wood_ORM",
@@ -289,7 +289,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5w1h6k_e/T_Prop_Wood_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Wood_N",
@@ -299,7 +299,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_g6ikmrju/T_Prop_Wood_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -307,7 +307,7 @@
     "SM_NY_Bldg_Tenement_Mesh": {
       "texture_px": 1024,
       "median_px_per_m": 874.3,
-      "p10_px_per_m": 512.0,
+      "p10_px_per_m": 341.3,
       "p90_px_per_m": 1024.0
     }
   },
@@ -324,5 +324,5 @@
     "UCX_SM_NY_Bldg_Tenement_00-convcolonly",
     "SM_NY_Bldg_Tenement"
   ],
-  "glb_bytes": 2900844
+  "glb_bytes": 2879216
 }

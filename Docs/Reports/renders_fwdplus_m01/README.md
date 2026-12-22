@@ -2,7 +2,7 @@
 
 | Datei | Inhalt |
 |---|---|
-| `M01_playthrough_fwdplus.mp4` | 3:45 min, 1280×720 (aufgenommen 1920×1080), 30 fps. Der Eingabe-Autopilot spielt M01 von Anfang bis Ende (Seed 2): Anruf → Fahrt → Garage → Hinterhalt aus der Deckung → Paket per `E` → Lieferung → „MISSION PASSED +$2500“. |
+| `M01_playthrough_fwdplus.mp4` (seit 2026-12-22 nur noch in der Historie: `git show 6cc5e9d6:Docs/Reports/renders_fwdplus_m01/M01_playthrough_fwdplus.mp4`, 14 MB LFS; das Video zeigt den Stand vom November) | 3:45 min, 1280×720 (aufgenommen 1920×1080), 30 fps. Der Eingabe-Autopilot spielt M01 von Anfang bis Ende (Seed 2): Anruf → Fahrt → Garage → Hinterhalt aus der Deckung → Paket per `E` → Lieferung → „MISSION PASSED +$2500“. |
 | `M01_playthrough_contact.jpg` | 8 Standbilder aus dem Video mit Zeitmarken. |
 
 **Wie aufgenommen:** `Tools/godot_phase8_capture.sh --renderer fwdplus --script res://Tests/tools/record_m01_playthrough.gd --movie m01.avi --fps 30`. Das ist Godot Movie Maker mit festem Zeitschritt, Forward Plus über Vulkan auf **Mesa lavapipe (CPU)**. Die Aufnahme lief mit 16 % Echtzeit (22:53 min für 3:45 min). Die Zielzeiten im Video (195,5 / 198,7 / 216,9 s) sind identisch mit dem Headless-Test: Der Replay ist deterministisch.

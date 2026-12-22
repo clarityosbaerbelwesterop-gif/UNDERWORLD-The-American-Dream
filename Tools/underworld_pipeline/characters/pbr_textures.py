@@ -182,6 +182,21 @@ def find_polyhaven_maps(cache_dir, asset_id):
     return out
 
 
+class MissingSourceTexture(RuntimeError):
+    """A CC0 scan the recipe names is not in the local source cache."""
+
+
+def require_polyhaven_maps(cache_dir, asset_id, needed=("diff", "nor", "rough")):
+    """find_polyhaven_maps, but fail closed (T-LOOK-07): never build a flat stand-in material."""
+    maps = find_polyhaven_maps(cache_dir, asset_id)
+    missing = [k for k in needed if k not in maps]
+    if missing:
+        raise MissingSourceTexture(
+            f"CC0 texture set '{asset_id}' incomplete in {os.path.join(cache_dir, 'textures')} (missing {missing}); "
+            "run Tools/underworld_pipeline/fetch_sources.py first")
+    return maps
+
+
 def make_pbr_material(name, albedo_img, normal_img=None, orm_img=None,
                       base_color=(1, 1, 1, 1), roughness=0.7, metallic=0.0,
                       normal_strength=1.0, alpha_mode=None, sss_weight=0.0, sss_scale=0.008,

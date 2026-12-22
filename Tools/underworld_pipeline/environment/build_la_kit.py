@@ -5,8 +5,8 @@ Poly Haven PBR textures (asphalt_02, concrete_pavement, red_brick, plastered_wal
 bark_brown_02, metal_plate), ready for `Tools/uwp export` (auto LOD1/LOD2 + trimesh/convex collision):
   1. SM_LA_Road_Straight     (10 x 14 m 2-lane asphalt road + double-yellow centerline)
   2. SM_LA_Sidewalk_Curb     (10 x 4 m concrete sidewalk + beveled granite curb)
-  3. SM_LA_Bldg_ShopStucco   (10 x 8 x 7.5 m 2-storey LA stucco storefront "Vega Liquor" w/ awning)
-  4. SM_LA_Bldg_GarageM01    (12 x 10 x 5.2 m M01 Dead Drop garage w/ hollow interior, open roll-up door, workbench)
+  3./4. SM_LA_Bldg_ShopStucco and SM_LA_Bldg_GarageM01 moved to the building grammar
+        (props/buildings.py, `Tools/uwp build-buildings`, T-LOOK-07); their v0 boxes are gone.
   5. SM_LA_Streetlight       (7.2 m LA gooseneck sodium-vapor streetlamp)
   6. SM_LA_PalmTree          (11.5 m California fan palm w/ curved bark trunk & layered frond crown)
   7. SM_Prop_PackageCrate    (0.6 x 0.4 x 0.4 m M01 sealed delivery crate per M01_DeadDrop.md)
@@ -41,17 +41,13 @@ def _reset():
 
 
 def _ph_mat(cache_dir, name, ph_id, tint=(1, 1, 1), tile=2.0, tex_sz=512, rough_bias=0.0, metallic=0.0, mean_srgb=None):
-    maps = PBR.find_polyhaven_maps(cache_dir, ph_id)
-    if "diff" in maps:
-        diff = PBR.tile_array(PBR.load_image_np(maps["diff"], None, False)[:, :, :3], tile, tile, tex_sz)
-        nrm = PBR.tile_array(PBR.load_image_np(maps["nor"], None, True)[:, :, :3], tile, tile, tex_sz)
-        rough = PBR.tile_array(PBR.load_image_np(maps["rough"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-        ao = PBR.tile_array(PBR.load_image_np(maps["ao"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-    else:
-        diff = np.full((tex_sz, tex_sz, 3), 0.5, dtype=np.float32)
-        nrm = np.full((tex_sz, tex_sz, 3), [0.5, 0.5, 1.0], dtype=np.float32)
-        rough = np.full((tex_sz, tex_sz), 0.8, dtype=np.float32)
-        ao = np.ones((tex_sz, tex_sz), dtype=np.float32)
+    # T-LOOK-07: fail closed. A missing scan used to become a flat 0.5 grey texture that shipped
+    # (ShopStucco, GarageM01, Awning: 300+ placements) - now it stops the build instead.
+    maps = PBR.require_polyhaven_maps(cache_dir, ph_id, ("diff", "nor", "rough", "ao"))
+    diff = PBR.tile_array(PBR.load_image_np(maps["diff"], None, False)[:, :, :3], tile, tile, tex_sz)
+    nrm = PBR.tile_array(PBR.load_image_np(maps["nor"], None, True)[:, :, :3], tile, tile, tex_sz)
+    rough = PBR.tile_array(PBR.load_image_np(maps["rough"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
+    ao = PBR.tile_array(PBR.load_image_np(maps["ao"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
     if mean_srgb is not None:
         # T-DECAL-01: calibrate the scan to a target average colour (sRGB 0..1) but keep its
         # relative detail - Poly Haven's concrete is a brown, dark photo; LA pavement is pale grey.
@@ -270,76 +266,6 @@ def build_sidewalk_curb(repo_root, cache_dir):
     return _save(repo_root, "Environment/LA", name)
 
 
-def build_shop_stucco(repo_root, cache_dir):
-    sc = _reset()
-    name = "SM_LA_Bldg_ShopStucco"
-    root = bpy.data.objects.new(name, None)
-    sc.collection.objects.link(root)
-    m_stucco = _ph_mat(cache_dir, "LA_Stucco", "plastered_wall", tint=(0.86, 0.76, 0.62), tile=3.0)
-    m_brick = _ph_mat(cache_dir, "LA_TrimBrick", "red_brick", tint=(0.75, 0.58, 0.48), tile=2.0)
-    m_awn = _flat_mat("LA_Awning", (0.52, 0.14, 0.12, 1.0), rough=0.82)
-    m_win = _flat_mat("LA_StoreGlass", (0.08, 0.13, 0.18, 1.0), rough=0.10, met=0.15)
-    m_sign = _flat_mat("LA_SignBoard", (0.12, 0.24, 0.34, 1.0), rough=0.45, emit=0.35)
-
-    bm = bmesh.new()
-    # Main 2-storey LA stucco mass (10 m wide x 8 m deep x 7.2 m tall)
-    _box(bm, (0, 0, 3.6), (10.0, 8.0, 7.2), mat_idx=0)
-    # Brick lower wainscot band
-    _box(bm, (0, -4.02, 0.65), (10.06, 0.12, 1.3), mat_idx=1)
-    # Rooftop parapet cornice
-    _box(bm, (0, 0, 7.38), (10.3, 8.3, 0.38), mat_idx=1, bevel=0.02)
-    # Storefront awning protruding over sidewalk (-Y front)
-    _box(bm, (0, -4.65, 3.35), (9.6, 1.4, 0.28), rot=(math.radians(14), 0, 0), mat_idx=2, bevel=0.02)
-    # Original invented business sign fascia ("Vega Liquor" block)
-    _box(bm, (0, -4.08, 4.15), (7.6, 0.22, 0.95), mat_idx=4, bevel=0.02)
-    # Ground-floor shopfront windows + door recess
-    for wx in (-2.8, 2.8):
-        _box(bm, (wx, -4.04, 1.95), (3.1, 0.12, 1.85), mat_idx=3)
-    _box(bm, (0.0, -4.04, 1.35), (1.35, 0.12, 2.35), mat_idx=3)
-    # Second-floor apartment windows (4 bays)
-    for wx in (-3.4, -1.15, 1.15, 3.4):
-        _box(bm, (wx, -4.04, 5.65), (1.35, 0.14, 1.55), mat_idx=3)
-    _finalize_mesh(bm, f"{name}_Mesh", root, [m_stucco, m_brick, m_awn, m_win, m_sign])
-    return _save(repo_root, "Environment/LA", name)
-
-
-def build_garage_m01(repo_root, cache_dir):
-    sc = _reset()
-    name = "SM_LA_Bldg_GarageM01"
-    root = bpy.data.objects.new(name, None)
-    sc.collection.objects.link(root)
-    m_stucco = _ph_mat(cache_dir, "LA_GarageWall", "plastered_wall", tint=(0.68, 0.64, 0.58), tile=3.0)
-    m_iron = _ph_mat(cache_dir, "LA_RollupDoor", "corrugated_iron", tint=(0.55, 0.58, 0.62), tile=2.0, metallic=0.65)
-    m_floor = _ph_mat(cache_dir, "LA_GarageFloor", "concrete_pavement", tint=(0.56, 0.55, 0.53), tile=3.0)
-    m_bench = _flat_mat("LA_Workbench", (0.34, 0.24, 0.16, 1.0), rough=0.78)
-
-    bm = bmesh.new()
-    # Hollow M01 Dead Drop Garage interior (12 m wide x 10 m deep x 4.8 m tall, open 4.8 m roll-up bay on -Y!)
-    _box(bm, (0, 0, 0.08), (12.0, 10.0, 0.16), mat_idx=2)           # concrete floor slab
-    _box(bm, (0, 0, 4.75), (12.2, 10.2, 0.30), mat_idx=0)           # flat roof slab
-    _box(bm, (0, 4.85, 2.40), (12.0, 0.30, 4.64), mat_idx=0)        # back wall
-    _box(bm, (-5.85, 0, 2.40), (0.30, 10.0, 4.64), mat_idx=0)       # left wall
-    _box(bm, (5.85, 0, 2.40), (0.30, 10.0, 4.64), mat_idx=0)        # right wall
-    # Front wall flanking the 4.8 m open garage bay
-    _box(bm, (-4.2, -4.85, 2.40), (3.6, 0.30, 4.64), mat_idx=0)
-    _box(bm, (4.2, -4.85, 2.40), (3.6, 0.30, 4.64), mat_idx=0)
-    _box(bm, (0.0, -4.85, 4.10), (4.8, 0.30, 1.24), mat_idx=0)
-    # Partially rolled-up corrugated metal door tucked at top of opening
-    _box(bm, (0.0, -4.78, 3.35), (4.76, 0.12, 0.55), mat_idx=1)
-    # Interior workbench along back wall (holds M01 Pickup_Package crate!)
-    _box(bm, (0.0, 3.95, 0.90), (2.8, 0.90, 0.08), mat_idx=3)
-    for lx in (-1.25, 1.25):
-        for ly in (3.60, 4.30):
-            _box(bm, (lx, ly, 0.45), (0.08, 0.08, 0.88), mat_idx=3)
-    _finalize_mesh(bm, f"{name}_Mesh", root, [m_stucco, m_iron, m_floor, m_bench])
-
-    sock = bpy.data.objects.new("SOCKET_PackageBench", None)
-    sc.collection.objects.link(sock)
-    sock.parent = root
-    sock.location = (0.0, 3.95, 0.94)
-    return _save(repo_root, "Environment/LA", name)
-
-
 def build_streetlight(repo_root, cache_dir):
     sc = _reset()
     name = "SM_LA_Streetlight"
@@ -439,8 +365,6 @@ def build_package_crate(repo_root, cache_dir):
 BUILDERS = {
     "SM_LA_Road_Straight": build_road_straight,
     "SM_LA_Sidewalk_Curb": build_sidewalk_curb,
-    "SM_LA_Bldg_ShopStucco": build_shop_stucco,
-    "SM_LA_Bldg_GarageM01": build_garage_m01,
     "SM_LA_Streetlight": build_streetlight,
     "SM_LA_PalmTree": build_palm_tree,
     "SM_Prop_PackageCrate": build_package_crate,

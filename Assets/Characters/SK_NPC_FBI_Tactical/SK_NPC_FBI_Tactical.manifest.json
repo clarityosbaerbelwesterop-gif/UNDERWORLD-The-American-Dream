@@ -23,27 +23,229 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9351,
+      -0.9342,
       -0.0,
-      -0.0997
+      -0.1794
     ],
     "max": [
-      0.9351,
-      1.8235,
-      0.2477
+      0.9342,
+      1.8196,
+      0.1794
     ],
     "size": [
-      1.8702,
-      1.8235,
-      0.3474
+      1.8684,
+      1.8196,
+      0.3588
     ]
   },
   "triangles": {
-    "lod0": 21673,
+    "lod0": 19898,
     "budget": 25000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 19898,
+      "LOD1": 9944,
+      "LOD2": 3970,
+      "LOD3": 1586
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_NPC_FBI_Tactical_Body",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Body",
+          "level": 0,
+          "triangles": 9453
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 4725
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1889
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 756
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_Eyes",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 96
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 37
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 184
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_Boots",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Boots",
+          "level": 0,
+          "triangles": 2599
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Boots_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1299
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Boots_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 519
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Boots_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 207
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_Pants",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_Pants",
+          "level": 0,
+          "triangles": 3599
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Pants_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1798
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Pants_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 717
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_Pants_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 286
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_FBI_Tactical_TShirt",
+      "levels": [
+        {
+          "name": "SK_NPC_FBI_Tactical_TShirt",
+          "level": 0,
+          "triangles": 2999
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1498
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 599
+        },
+        {
+          "name": "SK_NPC_FBI_Tactical_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 239
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
@@ -53,8 +255,7 @@
     "M_NPC_FBI_Tactical_Boots",
     "M_NPC_FBI_Tactical_BrowsLashes",
     "M_NPC_FBI_Tactical_Eyes",
-    "M_NPC_FBI_Tactical_Hair",
-    "M_NPC_FBI_Tactical_Jeans",
+    "M_NPC_FBI_Tactical_Pants",
     "M_NPC_FBI_Tactical_Skin",
     "M_NPC_FBI_Tactical_TShirt"
   ],
@@ -67,7 +268,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1gum7qf5/T_NPC_FBI_Tactical_Boots_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Boots_ORM",
@@ -77,7 +278,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_4lqqq6kk/T_NPC_FBI_Tactical_Boots_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Boots_N",
@@ -87,7 +288,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_x3gusdwo/T_NPC_FBI_Tactical_Boots_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_BrowsLashes_D",
@@ -97,7 +298,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_apqhu4ni/T_NPC_FBI_Tactical_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Eyes_D",
@@ -107,57 +308,37 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__kdtg9aj/T_NPC_FBI_Tactical_Eyes_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_FBI_Tactical_Hair_D",
-      "material": "M_NPC_FBI_Tactical_Hair",
+      "image": "T_NPC_FBI_Tactical_Pants_D",
+      "material": "M_NPC_FBI_Tactical_Pants",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_kit72qyi/T_NPC_FBI_Tactical_Hair_D.png"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_FBI_Tactical_Hair_N",
-      "material": "M_NPC_FBI_Tactical_Hair",
+      "image": "T_NPC_FBI_Tactical_Pants_ORM",
+      "material": "M_NPC_FBI_Tactical_Pants",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_um3pdlmh/T_NPC_FBI_Tactical_Hair_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_FBI_Tactical_Jeans_D",
-      "material": "M_NPC_FBI_Tactical_Jeans",
+      "image": "T_NPC_FBI_Tactical_Pants_N",
+      "material": "M_NPC_FBI_Tactical_Pants",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2gvw2cd2/T_NPC_FBI_Tactical_Jeans_D.jpg"
-    },
-    {
-      "image": "T_NPC_FBI_Tactical_Jeans_ORM",
-      "material": "M_NPC_FBI_Tactical_Jeans",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_fsqsmkct/T_NPC_FBI_Tactical_Jeans_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_FBI_Tactical_Jeans_N",
-      "material": "M_NPC_FBI_Tactical_Jeans",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_gyi480xy/T_NPC_FBI_Tactical_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Skin_D",
@@ -167,7 +348,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_jvg6xflw/T_NPC_FBI_Tactical_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Skin_ORM",
@@ -177,7 +358,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7fc4o0ql/T_NPC_FBI_Tactical_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_Skin_N",
@@ -187,138 +368,113 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_svsijvk3/T_NPC_FBI_Tactical_Skin_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_TShirt_D",
       "material": "M_NPC_FBI_Tactical_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_znkws6gu/T_NPC_FBI_Tactical_TShirt_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_TShirt_ORM",
       "material": "M_NPC_FBI_Tactical_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_bco6jtrt/T_NPC_FBI_Tactical_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_FBI_Tactical_TShirt_N",
       "material": "M_NPC_FBI_Tactical_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_eti35ctd/T_NPC_FBI_Tactical_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_FBI_Tactical_Body": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.3726
-    },
-    "SK_NPC_FBI_Tactical_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8704
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.3884
     },
     "SK_NPC_FBI_Tactical_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.0716
     },
     "SK_NPC_FBI_Tactical_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
     },
     "SK_NPC_FBI_Tactical_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3746
-    },
-    "SK_NPC_FBI_Tactical_Jeans": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4505
-    },
-    "SK_NPC_FBI_Tactical_Boots": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4037
+      "overlap_fraction": 0.0011,
+      "uv_coverage": 0.5638
     }
   },
   "texel_density": {
     "SK_NPC_FBI_Tactical_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 606.3,
-      "p10_px_per_m": 386.9,
-      "p90_px_per_m": 1166.6
+      "median_px_per_m": 576.1,
+      "p10_px_per_m": 385.8,
+      "p90_px_per_m": 1143.9
     },
     "SK_NPC_FBI_Tactical_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 16877.2,
-      "p10_px_per_m": 7681.7,
-      "p90_px_per_m": 18407.4
+      "median_px_per_m": 13915.8,
+      "p10_px_per_m": 2074.8,
+      "p90_px_per_m": 15471.6
     },
     "SK_NPC_FBI_Tactical_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11294.5,
-      "p10_px_per_m": 7205.0,
-      "p90_px_per_m": 15608.9
+      "median_px_per_m": 7668.6,
+      "p10_px_per_m": 5468.6,
+      "p90_px_per_m": 10199.6
     },
     "SK_NPC_FBI_Tactical_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 13758.5,
-      "p10_px_per_m": 11933.6,
-      "p90_px_per_m": 14976.6
-    },
-    "SK_NPC_FBI_Tactical_TShirt": {
-      "texture_px": 512,
-      "median_px_per_m": 362.2,
-      "p10_px_per_m": 311.4,
-      "p90_px_per_m": 403.6
-    },
-    "SK_NPC_FBI_Tactical_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 355.7,
-      "p10_px_per_m": 317.9,
-      "p90_px_per_m": 373.0
+      "median_px_per_m": 13806.5,
+      "p10_px_per_m": 11975.2,
+      "p90_px_per_m": 15029.9
     },
     "SK_NPC_FBI_Tactical_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 619.5,
-      "p10_px_per_m": 532.7,
-      "p90_px_per_m": 672.7
+      "median_px_per_m": 717.0,
+      "p10_px_per_m": 408.1,
+      "p90_px_per_m": 1089.2
     },
-    "SK_NPC_FBI_Tactical_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 687.8,
-      "p10_px_per_m": 404.6,
-      "p90_px_per_m": 1021.9
+    "SK_NPC_FBI_Tactical_Pants": {
+      "texture_px": 1024,
+      "median_px_per_m": 1142.3,
+      "p10_px_per_m": 886.2,
+      "p90_px_per_m": 1448.0
+    },
+    "SK_NPC_FBI_Tactical_TShirt": {
+      "texture_px": 1024,
+      "median_px_per_m": 896.1,
+      "p10_px_per_m": 726.8,
+      "p90_px_per_m": 1054.3
     }
   },
   "clipping": [
     {
       "inner": "SK_NPC_FBI_Tactical_Body",
       "outer": "SK_NPC_FBI_Tactical_TShirt",
-      "tested_vertices": 1226,
-      "clipped_vertices": 26,
-      "clipped_fraction": 0.0212
-    },
-    {
-      "inner": "SK_NPC_FBI_Tactical_Body",
-      "outer": "SK_NPC_FBI_Tactical_Jeans",
-      "tested_vertices": 0,
+      "tested_vertices": 366,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_FBI_Tactical_Body",
       "outer": "SK_NPC_FBI_Tactical_Boots",
-      "tested_vertices": 0,
+      "tested_vertices": 1,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -599,14 +755,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2899,
-        0.8607,
-        0.0964
+        -0.3414,
+        0.8063,
+        0.0792
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_FBI_Tactical_Body_LOD1",
+    "SK_NPC_FBI_Tactical_Body_LOD2",
+    "SK_NPC_FBI_Tactical_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -662,15 +821,32 @@
     "Hips",
     "Root",
     "SK_NPC_FBI_Tactical_Body",
+    "SK_NPC_FBI_Tactical_Boots_LOD1",
+    "SK_NPC_FBI_Tactical_Boots_LOD2",
+    "SK_NPC_FBI_Tactical_Boots_LOD3",
     "SK_NPC_FBI_Tactical_Boots",
+    "SK_NPC_FBI_Tactical_Eyebrows_LOD1",
+    "SK_NPC_FBI_Tactical_Eyebrows_LOD2",
+    "SK_NPC_FBI_Tactical_Eyebrows_LOD3",
     "SK_NPC_FBI_Tactical_Eyebrows",
+    "SK_NPC_FBI_Tactical_Eyelashes_LOD1",
+    "SK_NPC_FBI_Tactical_Eyelashes_LOD2",
+    "SK_NPC_FBI_Tactical_Eyelashes_LOD3",
     "SK_NPC_FBI_Tactical_Eyelashes",
+    "SK_NPC_FBI_Tactical_Eyes_LOD1",
+    "SK_NPC_FBI_Tactical_Eyes_LOD2",
+    "SK_NPC_FBI_Tactical_Eyes_LOD3",
     "SK_NPC_FBI_Tactical_Eyes",
-    "SK_NPC_FBI_Tactical_Hair",
-    "SK_NPC_FBI_Tactical_Jeans",
+    "SK_NPC_FBI_Tactical_Pants_LOD1",
+    "SK_NPC_FBI_Tactical_Pants_LOD2",
+    "SK_NPC_FBI_Tactical_Pants_LOD3",
+    "SK_NPC_FBI_Tactical_Pants",
+    "SK_NPC_FBI_Tactical_TShirt_LOD1",
+    "SK_NPC_FBI_Tactical_TShirt_LOD2",
+    "SK_NPC_FBI_Tactical_TShirt_LOD3",
     "SK_NPC_FBI_Tactical_TShirt",
     "Armature",
     "SK_NPC_FBI_Tactical"
   ],
-  "glb_bytes": 5306800
+  "glb_bytes": 4809588
 }

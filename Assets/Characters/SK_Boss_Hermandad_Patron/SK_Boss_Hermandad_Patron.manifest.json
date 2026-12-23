@@ -23,72 +23,291 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9248,
+      -0.9263,
       -0.0,
-      -0.1288
+      -0.1885
     ],
     "max": [
-      0.9248,
-      1.8422,
-      0.245
+      0.9263,
+      1.8477,
+      0.1885
     ],
     "size": [
-      1.8496,
-      1.8422,
-      0.3738
+      1.8526,
+      1.8477,
+      0.377
     ]
   },
   "triangles": {
-    "lod0": 24854,
+    "lod0": 23411,
     "budget": 30000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 23411,
+      "LOD1": 11700,
+      "LOD2": 4675,
+      "LOD3": 1868
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_Boss_Hermandad_Patron_Body",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Body",
+          "level": 0,
+          "triangles": 8346
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 4173
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1669
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 667
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Eyes",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 95
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 37
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 183
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Shoes",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Shoes",
+          "level": 0,
+          "triangles": 2199
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Shoes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1099
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Shoes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 439
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Shoes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 175
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Suit",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Suit",
+          "level": 0,
+          "triangles": 7600
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Suit_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 3799
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Suit_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1519
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Suit_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 608
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Hair",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Hair",
+          "level": 0,
+          "triangles": 3400
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1699
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 680
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 272
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Beard",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Beard",
+          "level": 0,
+          "triangles": 618
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Beard_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 308
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Beard_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 122
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Beard_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 48
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
     "existing": []
   },
   "materials": [
-    "M_Boss_Hermandad_Patron_Boots",
+    "M_Boss_Hermandad_Patron_Beard",
     "M_Boss_Hermandad_Patron_BrowsLashes",
     "M_Boss_Hermandad_Patron_Eyes",
     "M_Boss_Hermandad_Patron_Hair",
-    "M_Boss_Hermandad_Patron_Jacket",
-    "M_Boss_Hermandad_Patron_Jeans",
+    "M_Boss_Hermandad_Patron_Shoes",
     "M_Boss_Hermandad_Patron_Skin",
-    "M_Boss_Hermandad_Patron_TShirt"
+    "M_Boss_Hermandad_Patron_Suit"
   ],
   "textures": [
     {
-      "image": "T_Boss_Hermandad_Patron_Boots_D",
-      "material": "M_Boss_Hermandad_Patron_Boots",
+      "image": "T_Boss_Hermandad_Patron_Beard_D",
+      "material": "M_Boss_Hermandad_Patron_Beard",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_r44ri0k3/T_Boss_Hermandad_Patron_Boots_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_Boots_ORM",
-      "material": "M_Boss_Hermandad_Patron_Boots",
+      "image": "T_Boss_Hermandad_Patron_Beard_N",
+      "material": "M_Boss_Hermandad_Patron_Beard",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_efjnx69q/T_Boss_Hermandad_Patron_Boots_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Hermandad_Patron_Boots_N",
-      "material": "M_Boss_Hermandad_Patron_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_g665hglo/T_Boss_Hermandad_Patron_Boots_N.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_BrowsLashes_D",
@@ -98,7 +317,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_lesfwdd4/T_Boss_Hermandad_Patron_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Eyes_D",
@@ -108,87 +327,57 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_0sq2mg1v/T_Boss_Hermandad_Patron_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Hair_D",
       "material": "M_Boss_Hermandad_Patron_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_eregu1qh/T_Boss_Hermandad_Patron_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Hair_N",
       "material": "M_Boss_Hermandad_Patron_Hair",
       "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ary7j1y_/T_Boss_Hermandad_Patron_Hair_N.png"
-    },
-    {
-      "image": "T_Boss_Hermandad_Patron_Jacket_D",
-      "material": "M_Boss_Hermandad_Patron_Jacket",
-      "size": [
         1024,
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_rmjz_0en/T_Boss_Hermandad_Patron_Jacket_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_Jacket_ORM",
-      "material": "M_Boss_Hermandad_Patron_Jacket",
-      "size": [
-        1024,
-        1024
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_zm5bvm9i/T_Boss_Hermandad_Patron_Jacket_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Hermandad_Patron_Jacket_N",
-      "material": "M_Boss_Hermandad_Patron_Jacket",
+      "image": "T_Boss_Hermandad_Patron_Shoes_D",
+      "material": "M_Boss_Hermandad_Patron_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q8rmhnp0/T_Boss_Hermandad_Patron_Jacket_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_Jeans_D",
-      "material": "M_Boss_Hermandad_Patron_Jeans",
+      "image": "T_Boss_Hermandad_Patron_Shoes_ORM",
+      "material": "M_Boss_Hermandad_Patron_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5ywza1cp/T_Boss_Hermandad_Patron_Jeans_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_Jeans_ORM",
-      "material": "M_Boss_Hermandad_Patron_Jeans",
+      "image": "T_Boss_Hermandad_Patron_Shoes_N",
+      "material": "M_Boss_Hermandad_Patron_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_isn6va49/T_Boss_Hermandad_Patron_Jeans_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Hermandad_Patron_Jeans_N",
-      "material": "M_Boss_Hermandad_Patron_Jeans",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ox42bbv1/T_Boss_Hermandad_Patron_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Skin_D",
@@ -198,7 +387,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5uss2pie/T_Boss_Hermandad_Patron_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Skin_ORM",
@@ -208,7 +397,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__gkjk0ym/T_Boss_Hermandad_Patron_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Hermandad_Patron_Skin_N",
@@ -218,166 +407,104 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__df0b6k2/T_Boss_Hermandad_Patron_Skin_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_TShirt_D",
-      "material": "M_Boss_Hermandad_Patron_TShirt",
+      "image": "T_Boss_Hermandad_Patron_Suit_D",
+      "material": "M_Boss_Hermandad_Patron_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_uzdbdqkx/T_Boss_Hermandad_Patron_TShirt_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_TShirt_ORM",
-      "material": "M_Boss_Hermandad_Patron_TShirt",
+      "image": "T_Boss_Hermandad_Patron_Suit_ORM",
+      "material": "M_Boss_Hermandad_Patron_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_vngolc3f/T_Boss_Hermandad_Patron_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Hermandad_Patron_TShirt_N",
-      "material": "M_Boss_Hermandad_Patron_TShirt",
+      "image": "T_Boss_Hermandad_Patron_Suit_N",
+      "material": "M_Boss_Hermandad_Patron_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_f747mjbv/T_Boss_Hermandad_Patron_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_Boss_Hermandad_Patron_Body": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.3348
-    },
-    "SK_Boss_Hermandad_Patron_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8705
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2827
     },
     "SK_Boss_Hermandad_Patron_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.1864
     },
     "SK_Boss_Hermandad_Patron_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
-    },
-    "SK_Boss_Hermandad_Patron_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4092
-    },
-    "SK_Boss_Hermandad_Patron_Jeans": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3926
-    },
-    "SK_Boss_Hermandad_Patron_Boots": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3798
-    },
-    "SK_Boss_Hermandad_Patron_Jacket": {
-      "overlap_fraction": 0.0059,
-      "uv_coverage": 0.4083
     }
   },
   "texel_density": {
     "SK_Boss_Hermandad_Patron_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 647.1,
-      "p10_px_per_m": 424.4,
-      "p90_px_per_m": 1204.2
+      "median_px_per_m": 624.8,
+      "p10_px_per_m": 420.7,
+      "p90_px_per_m": 1205.3
     },
     "SK_Boss_Hermandad_Patron_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 17329.4,
-      "p10_px_per_m": 7765.2,
-      "p90_px_per_m": 18904.9
+      "median_px_per_m": 14226.1,
+      "p10_px_per_m": 2194.9,
+      "p90_px_per_m": 15834.6
     },
     "SK_Boss_Hermandad_Patron_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11499.0,
-      "p10_px_per_m": 7335.6,
-      "p90_px_per_m": 15878.1
+      "median_px_per_m": 10212.3,
+      "p10_px_per_m": 8060.8,
+      "p90_px_per_m": 12040.3
     },
     "SK_Boss_Hermandad_Patron_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 14225.3,
-      "p10_px_per_m": 12682.9,
-      "p90_px_per_m": 15433.4
+      "median_px_per_m": 14200.1,
+      "p10_px_per_m": 12662.0,
+      "p90_px_per_m": 15407.6
     },
-    "SK_Boss_Hermandad_Patron_TShirt": {
+    "SK_Boss_Hermandad_Patron_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 440.6,
-      "p10_px_per_m": 326.3,
-      "p90_px_per_m": 513.7
+      "median_px_per_m": 1004.6,
+      "p10_px_per_m": 593.5,
+      "p90_px_per_m": 1296.2
     },
-    "SK_Boss_Hermandad_Patron_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 325.4,
-      "p10_px_per_m": 294.0,
-      "p90_px_per_m": 343.0
-    },
-    "SK_Boss_Hermandad_Patron_Boots": {
-      "texture_px": 512,
-      "median_px_per_m": 604.8,
-      "p10_px_per_m": 509.4,
-      "p90_px_per_m": 649.6
-    },
-    "SK_Boss_Hermandad_Patron_Jacket": {
+    "SK_Boss_Hermandad_Patron_Suit": {
       "texture_px": 1024,
-      "median_px_per_m": 663.1,
-      "p10_px_per_m": 545.2,
-      "p90_px_per_m": 783.3
+      "median_px_per_m": 644.7,
+      "p10_px_per_m": 569.6,
+      "p90_px_per_m": 778.5
     },
     "SK_Boss_Hermandad_Patron_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 851.9,
-      "p10_px_per_m": 424.3,
-      "p90_px_per_m": 18019.9
+      "texture_px": 1024,
+      "median_px_per_m": 2119.5,
+      "p10_px_per_m": 1791.3,
+      "p90_px_per_m": 2485.7
+    },
+    "SK_Boss_Hermandad_Patron_Beard": {
+      "texture_px": 1024,
+      "median_px_per_m": 45802.5,
+      "p10_px_per_m": 41276.7,
+      "p90_px_per_m": 50702.9
     }
   },
-  "clipping": [
-    {
-      "inner": "SK_Boss_Hermandad_Patron_Body",
-      "outer": "SK_Boss_Hermandad_Patron_TShirt",
-      "tested_vertices": 607,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_Boss_Hermandad_Patron_Body",
-      "outer": "SK_Boss_Hermandad_Patron_Jeans",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_Boss_Hermandad_Patron_Body",
-      "outer": "SK_Boss_Hermandad_Patron_Boots",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_Boss_Hermandad_Patron_Body",
-      "outer": "SK_Boss_Hermandad_Patron_Jacket",
-      "tested_vertices": 75,
-      "clipped_vertices": 7,
-      "clipped_fraction": 0.0933
-    },
-    {
-      "inner": "SK_Boss_Hermandad_Patron_TShirt",
-      "outer": "SK_Boss_Hermandad_Patron_Jacket",
-      "tested_vertices": 340,
-      "clipped_vertices": 6,
-      "clipped_fraction": 0.0176
-    }
-  ],
+  "clipping": [],
   "armatures": {
     "Armature": {
       "bones": [
@@ -654,14 +781,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2885,
-        0.884,
-        0.0909
+        -0.3402,
+        0.8163,
+        0.0743
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_Boss_Hermandad_Patron_Beard_LOD1",
+    "SK_Boss_Hermandad_Patron_Beard_LOD2",
+    "SK_Boss_Hermandad_Patron_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -717,17 +847,36 @@
     "Hips",
     "Root",
     "SK_Boss_Hermandad_Patron_Beard",
+    "SK_Boss_Hermandad_Patron_Body_LOD1",
+    "SK_Boss_Hermandad_Patron_Body_LOD2",
+    "SK_Boss_Hermandad_Patron_Body_LOD3",
     "SK_Boss_Hermandad_Patron_Body",
-    "SK_Boss_Hermandad_Patron_Boots",
+    "SK_Boss_Hermandad_Patron_Eyebrows_LOD1",
+    "SK_Boss_Hermandad_Patron_Eyebrows_LOD2",
+    "SK_Boss_Hermandad_Patron_Eyebrows_LOD3",
     "SK_Boss_Hermandad_Patron_Eyebrows",
+    "SK_Boss_Hermandad_Patron_Eyelashes_LOD1",
+    "SK_Boss_Hermandad_Patron_Eyelashes_LOD2",
+    "SK_Boss_Hermandad_Patron_Eyelashes_LOD3",
     "SK_Boss_Hermandad_Patron_Eyelashes",
+    "SK_Boss_Hermandad_Patron_Eyes_LOD1",
+    "SK_Boss_Hermandad_Patron_Eyes_LOD2",
+    "SK_Boss_Hermandad_Patron_Eyes_LOD3",
     "SK_Boss_Hermandad_Patron_Eyes",
+    "SK_Boss_Hermandad_Patron_Hair_LOD1",
+    "SK_Boss_Hermandad_Patron_Hair_LOD2",
+    "SK_Boss_Hermandad_Patron_Hair_LOD3",
     "SK_Boss_Hermandad_Patron_Hair",
-    "SK_Boss_Hermandad_Patron_Jacket",
-    "SK_Boss_Hermandad_Patron_Jeans",
-    "SK_Boss_Hermandad_Patron_TShirt",
+    "SK_Boss_Hermandad_Patron_Shoes_LOD1",
+    "SK_Boss_Hermandad_Patron_Shoes_LOD2",
+    "SK_Boss_Hermandad_Patron_Shoes_LOD3",
+    "SK_Boss_Hermandad_Patron_Shoes",
+    "SK_Boss_Hermandad_Patron_Suit_LOD1",
+    "SK_Boss_Hermandad_Patron_Suit_LOD2",
+    "SK_Boss_Hermandad_Patron_Suit_LOD3",
+    "SK_Boss_Hermandad_Patron_Suit",
     "Armature",
     "SK_Boss_Hermandad_Patron"
   ],
-  "glb_bytes": 7011832
+  "glb_bytes": 7853708
 }

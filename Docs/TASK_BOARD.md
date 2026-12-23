@@ -110,6 +110,8 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-LOOK-06 | P1 | Claude Code | LA and NY street materials, window interiors and night lighting | T-LOOK-04 | IN PROGRESS (TD-041, Forward+ software captures) |
 | T-QA-27 | P0 | Claude Code | Restore LA cells, guard the kit and check collision, pedestrian spacing and turn handoff | T-QA-04 | IN PROGRESS (collision baseline unchanged) |
 | T-LOOK-05 | P1 | Claude Code | C12 quality levels for SSR, TAA and MSAA | T-LOOK-04 | IN PROGRESS |
+| T-LOOK-08 | P1 | Claude Code | Jason: MakeHuman garments, own leather bomber, photo skin, strand hair and beard | T-LOOK-07 | PARTIAL (export gate + suites PASS, independent review and GPU open) |
+| T-CHAR-02 | P1 | Claude Code | 24 NPCs + 2 bosses in real clothes, 6 new civilians, 143 pedestrian looks (`ped_looks.json`) | T-LOOK-08 | PARTIAL (export gate + suites PASS, independent review and GPU open) |
 | T-QA-06 | P1 | Claude Code | C13 isolated gate, captures, negative controls and handoff tooling | T-CC-ENV | IN PROGRESS |
 | T-BUILD-03 | P0 | Claude Code | Fail Linux exports with resource errors or a crashing smoke process | T-BUILD-01 | IN PROGRESS (9 isolated tests pass, 17 materials repaired, Linux smoke passes locally) |
 | T-SAVE-02 | P0 | Claude Code | Separate the campaign checkpoint for Dead Drop from standalone play and verify the LA return | T-SAVE-01 | IN PROGRESS |

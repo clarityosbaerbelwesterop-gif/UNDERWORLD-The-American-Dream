@@ -5,39 +5,205 @@
   "budget_key": "Characters/SK_NPC",
   "height_m": 1.81,
   "boot_sole_extra_m": 0.024,
-  "npc_decimate_body": 0.62,
+  "npc_decimate_body": 0.5,
   "macro": {
     "gender": 1.0,
     "age": 0.55,
     "muscle": 0.74,
-    "weight": 0.50,
+    "weight": 0.5,
     "proportions": 0.62,
     "height_morph": 0.62,
-    "ethnicity": { "caucasian": 0.52, "asian": 0.30, "african": 0.18 }
+    "ethnicity": {
+      "caucasian": 0.52,
+      "asian": 0.3,
+      "african": 0.18
+    }
   },
-  "morphs": { "chin-bones-decr-incr": 0.45, "eyebrows-trans-down-up": -0.35, "head-rectangular": 0.30 },
+  "morphs": {
+    "chin-bones-decr-incr": 0.45,
+    "eyebrows-trans-down-up": -0.35,
+    "head-rectangular": 0.3,
+    "nose-hump-decr-incr": 0.3
+  },
   "skin": {
     "texture_size": 1024,
-    "base_diffuse": "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
-    "base_normal": "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
-    "tint_rgb": [0.90, 0.80, 0.70],
-    "hair_color_rgb": [0.03, 0.026, 0.024],
-    "skin_fade": { "enabled": true },
-    "beard_stubble": { "density": 0.65 },
+    "photo": {
+      "diffuse": "makehuman_system_assets/skins/middleage_asian_male/middleage_lightskinned_male_diffuse2.png",
+      "normal": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_NRM.png",
+      "spec": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_SPEC.png",
+      "target_rgb": [
+        0.6,
+        0.42,
+        0.31
+      ],
+      "grade_from": "skin"
+    },
+    "hair_color_rgb": [
+      0.06,
+      0.05,
+      0.045
+    ],
     "seed": 401
   },
-  "eyes": { "mhclo": "mh_eyes/low-poly.mhclo", "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png" },
-  "eyebrows": { "mhclo": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.mhclo", "texture": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.png", "scar_notch": false },
-  "eyelashes": { "mhclo": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.mhclo", "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png" },
-  "teeth": { "enabled": false },
-  "hair": { "style": "buzz_cut", "color_rgb": [0.03, 0.026, 0.024], "seed": 402 },
-  "beard": { "style": "goatee", "seed": 403 },
-  "outfit": {
-    "tshirt": { "enabled": true, "style": "under_jacket_tshirt", "polyhaven_id": "cotton_jersey", "texture_size": 512, "bake_high_to_low": false, "tile": 4.0, "desaturate": 0.90, "tint_rgb": [0.14, 0.14, 0.15] },
-    "jacket": { "enabled": true, "style": "bomber_jacket", "polyhaven_id": "fabric_leather_02", "texture_size": 1024, "bake_size": 512, "normal_size": 512, "tile": 4.0, "desaturate": 0.85, "tint_rgb": [0.12, 0.12, 0.13], "zone_mode": "bomber_trim" },
-    "jeans": { "enabled": true, "style": "straight_jeans", "polyhaven_id": "denim_fabric_06", "texture_size": 512, "bake_high_to_low": false, "tile": 5.0, "desaturate": 0.70, "tint_rgb": [0.15, 0.16, 0.18] },
-    "boots": { "enabled": true, "polyhaven_id": "fabric_leather_02", "texture_size": 512, "bake_high_to_low": false, "tile": 3.0, "desaturate": 0.90, "tint_rgb": [0.11, 0.11, 0.12], "zone_mode": "boot_sole" },
-    "watch": { "enabled": false }
+  "eyes": {
+    "mhclo": "mh_eyes/low-poly.mhclo",
+    "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png",
+    "iris_rgb": [
+      0.17,
+      0.1,
+      0.06
+    ]
   },
-  "animations": { "clip_prefix": "A_Humanoid_", "mocap_walk_bvh": "mocap/makehuman_walk1.bvh", "include_p2": false, "minimal_npc_set": true }
+  "eyebrows": {
+    "mhclo": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.mhclo",
+    "texture": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.png",
+    "scar_notch": false
+  },
+  "eyelashes": {
+    "mhclo": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.mhclo",
+    "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png"
+  },
+  "teeth": {
+    "enabled": false
+  },
+  "hair": {
+    "color_rgb": [
+      0.06,
+      0.05,
+      0.045
+    ],
+    "seed": 402,
+    "spacing_m": 0.0078,
+    "widen": 1.35,
+    "atlas_size": 1024
+  },
+  "beard": {
+    "seed": 403,
+    "spacing_m": 0.0078
+  },
+  "outfit": {
+    "watch": {
+      "enabled": false
+    }
+  },
+  "animations": {
+    "clip_prefix": "A_Humanoid_",
+    "mocap_walk_bvh": "mocap/makehuman_walk1.bvh",
+    "include_p2": false,
+    "minimal_npc_set": true
+  },
+  "groom": {
+    "scalp": "buzz",
+    "beard": "goatee"
+  },
+  "wardrobe": [
+    {
+      "part": "Boots",
+      "asset": "shoes03/clothes/mindfront_shoes_biker_boots_male",
+      "cut_above_m": 0.17,
+      "tris": 2600,
+      "texture_size": 512,
+      "color": [
+        0.08,
+        0.08,
+        0.085
+      ],
+      "contrast": 1.0,
+      "keep_hue": 0.0,
+      "roughness": 0.62,
+      "roughness_spread": 0.16,
+      "paint_out": [
+        [
+          0.62,
+          0.525,
+          0.665,
+          0.57
+        ]
+      ],
+      "zones": [
+        {
+          "box": [
+            0.05,
+            0.165,
+            0.2,
+            0.31
+          ],
+          "color": [
+            0.33,
+            0.32,
+            0.31
+          ]
+        },
+        {
+          "box": [
+            0.735,
+            0.365,
+            0.975,
+            0.998
+          ],
+          "color": [
+            0.075,
+            0.068,
+            0.062
+          ]
+        }
+      ]
+    },
+    {
+      "part": "Jeans",
+      "asset": "pants02/clothes/mindfront_male_trousers_1",
+      "color": [
+        0.12,
+        0.125,
+        0.14
+      ],
+      "texture_size": 1024,
+      "tris": 3000,
+      "drape": 0.006,
+      "contrast": 1.1,
+      "keep_hue": 0.2,
+      "roughness": 0.86,
+      "paint_out": [
+        [
+          0.555,
+          0.385,
+          0.612,
+          0.432
+        ],
+        [
+          0.606,
+          0.481,
+          0.641,
+          0.5
+        ]
+      ]
+    },
+    {
+      "part": "TShirt",
+      "asset": "shirts01/clothes/toigo_basic_tucked_t-shirt",
+      "color": [
+        0.12,
+        0.12,
+        0.13
+      ],
+      "texture_size": 1024,
+      "tris": 2200,
+      "lengthen_m": 0.085,
+      "drape": 0.006,
+      "roughness": 0.9
+    },
+    {
+      "part": "Jacket",
+      "asset": "own:UW_Bomber",
+      "texture_size": 1024,
+      "smooth_weights": 4,
+      "margin_m": 0.05,
+      "color": [
+        0.085,
+        0.085,
+        0.09
+      ],
+      "tris": 5000
+    }
+  ]
 }

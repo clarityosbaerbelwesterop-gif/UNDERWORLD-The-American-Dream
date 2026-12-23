@@ -1,27 +1,26 @@
 {
   "asset": "SK_NPC_Cuervos_Heavy",
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Cuervos_Heavy.json)",
-  "height_m": 1.8835,
+  "height_m": 1.8794,
   "triangles": {
-    "SK_NPC_Cuervos_Heavy_Body": 10894,
+    "SK_NPC_Cuervos_Heavy_Body": 8620,
     "SK_NPC_Cuervos_Heavy_Eyes": 688,
     "SK_NPC_Cuervos_Heavy_Eyebrows": 192,
     "SK_NPC_Cuervos_Heavy_Eyelashes": 368,
-    "SK_NPC_Cuervos_Heavy_Hair": 1840,
-    "SK_NPC_Cuervos_Heavy_Beard": 1072,
-    "SK_NPC_Cuervos_Heavy_TShirt": 3472,
-    "SK_NPC_Cuervos_Heavy_Jeans": 2055,
-    "SK_NPC_Cuervos_Heavy_Boots": 1680
+    "SK_NPC_Cuervos_Heavy_Beard": 676,
+    "SK_NPC_Cuervos_Heavy_Boots": 2600,
+    "SK_NPC_Cuervos_Heavy_Pants": 3599,
+    "SK_NPC_Cuervos_Heavy_Sweater": 2400
   },
-  "triangles_total": 22261,
+  "triangles_total": 19143,
   "materials": [
     "M_NPC_Cuervos_Heavy_Boots",
     "M_NPC_Cuervos_Heavy_BrowsLashes",
     "M_NPC_Cuervos_Heavy_Eyes",
     "M_NPC_Cuervos_Heavy_Hair",
-    "M_NPC_Cuervos_Heavy_Jeans",
+    "M_NPC_Cuervos_Heavy_Pants",
     "M_NPC_Cuervos_Heavy_Skin",
-    "M_NPC_Cuervos_Heavy_TShirt"
+    "M_NPC_Cuervos_Heavy_Sweater"
   ],
   "bones": [
     "Root",
@@ -100,8 +99,8 @@
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0093,
-      "foot_sliding_m": 0.034,
+      "reach_clamp_m": 0.0053,
+      "foot_sliding_m": 0.0027,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -116,8 +115,8 @@
       "frames": 16,
       "loop": true,
       "speed": 6.0,
-      "reach_clamp_m": 0.0253,
-      "foot_sliding_m": 0.02,
+      "reach_clamp_m": 0.0658,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
@@ -125,39 +124,39 @@
       "loop": true,
       "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0356,
+      "foot_sliding_m": 0.0,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0013,
-      "foot_sliding_m": 0.0005,
+      "reach_clamp_m": 0.0043,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.001,
-      "foot_sliding_m": 0.0405,
+      "reach_clamp_m": 0.004,
+      "foot_sliding_m": 0.0021,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.049,
+      "reach_clamp_m": 0.0022,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.049,
+      "reach_clamp_m": 0.0022,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -223,10 +222,10 @@
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
       -0.0434,
-      1.4403,
+      1.4406,
       0.5776
     ]
   },
-  "max_foot_sliding_m": 0.049,
-  "build_seconds": 9.3
+  "max_foot_sliding_m": 0.0035,
+  "build_seconds": 24.9
 }

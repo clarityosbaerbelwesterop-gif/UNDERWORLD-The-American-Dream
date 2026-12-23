@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T10:43:34+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-23T00:36:21+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A.blend",
   "steps": {
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Hermandad_A_Body",
             "level": 0,
-            "triangles": 11680
+            "triangles": 9336
           },
           {
             "name": "SK_NPC_Hermandad_A_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5840
+            "triangles": 4668
           },
           {
             "name": "SK_NPC_Hermandad_A_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2336
+            "triangles": 1867
           },
           {
             "name": "SK_NPC_Hermandad_A_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 934
+            "triangles": 746
           }
         ]
       },
@@ -86,13 +86,13 @@
             "name": "SK_NPC_Hermandad_A_Eyebrows_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 38
+            "triangles": 37
           },
           {
             "name": "SK_NPC_Hermandad_A_Eyebrows_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 14
+            "triangles": 15
           }
         ]
       },
@@ -125,30 +125,30 @@
         ]
       },
       {
-        "object": "SK_NPC_Hermandad_A_TShirt",
+        "object": "SK_NPC_Hermandad_A_Shoes",
         "levels": [
           {
-            "name": "SK_NPC_Hermandad_A_TShirt",
+            "name": "SK_NPC_Hermandad_A_Shoes",
             "level": 0,
-            "triangles": 2758
+            "triangles": 1556
           },
           {
-            "name": "SK_NPC_Hermandad_A_TShirt_LOD1",
+            "name": "SK_NPC_Hermandad_A_Shoes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1379
+            "triangles": 778
           },
           {
-            "name": "SK_NPC_Hermandad_A_TShirt_LOD2",
+            "name": "SK_NPC_Hermandad_A_Shoes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 550
+            "triangles": 310
           },
           {
-            "name": "SK_NPC_Hermandad_A_TShirt_LOD3",
+            "name": "SK_NPC_Hermandad_A_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 220
+            "triangles": 124
           }
         ]
       },
@@ -158,53 +158,53 @@
           {
             "name": "SK_NPC_Hermandad_A_Jeans",
             "level": 0,
-            "triangles": 2064
+            "triangles": 2780
           },
           {
             "name": "SK_NPC_Hermandad_A_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1032
+            "triangles": 1389
           },
           {
             "name": "SK_NPC_Hermandad_A_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 412
+            "triangles": 556
           },
           {
             "name": "SK_NPC_Hermandad_A_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 165
+            "triangles": 222
           }
         ]
       },
       {
-        "object": "SK_NPC_Hermandad_A_Boots",
+        "object": "SK_NPC_Hermandad_A_TShirt",
         "levels": [
           {
-            "name": "SK_NPC_Hermandad_A_Boots",
+            "name": "SK_NPC_Hermandad_A_TShirt",
             "level": 0,
-            "triangles": 1680
+            "triangles": 2999
           },
           {
-            "name": "SK_NPC_Hermandad_A_Boots_LOD1",
+            "name": "SK_NPC_Hermandad_A_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 840
+            "triangles": 1498
           },
           {
-            "name": "SK_NPC_Hermandad_A_Boots_LOD2",
+            "name": "SK_NPC_Hermandad_A_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 336
+            "triangles": 599
           },
           {
-            "name": "SK_NPC_Hermandad_A_Boots_LOD3",
+            "name": "SK_NPC_Hermandad_A_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 134
+            "triangles": 239
           }
         ]
       },
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Hermandad_A_Hair",
             "level": 0,
-            "triangles": 2028
+            "triangles": 3296
           },
           {
             "name": "SK_NPC_Hermandad_A_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1014
+            "triangles": 1644
           },
           {
             "name": "SK_NPC_Hermandad_A_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 405
+            "triangles": 650
           },
           {
             "name": "SK_NPC_Hermandad_A_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 162
+            "triangles": 256
           }
         ]
       }
@@ -243,14 +243,508 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A.anim_report.json",
       "limit_m": 0.01,
-      "over_budget": {
-        "A_Humanoid_Walk": 0.0334,
-        "A_Humanoid_Sprint": 0.0256,
-        "A_Humanoid_Crouch_Walk": 0.0362,
-        "A_Humanoid_Aim_Pistol_Walk_F": 0.0464
-      }
+      "over_budget": {}
+    },
+    "export": {
+      "glb": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A.glb",
+      "bytes": 6441044
+    },
+    "preview": {
+      "front": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_front.png",
+      "3q": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_3q.png",
+      "side": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_side.png",
+      "back": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_back.png",
+      "face": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_face.png",
+      "face_side": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_face_side.png",
+      "default": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview.png",
+      "aim": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A_preview_aim.png"
+    },
+    "manifest": "Assets/Characters/SK_NPC_Hermandad_A/SK_NPC_Hermandad_A.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SK_NPC_Hermandad_A_Body_LOD1",
+          "SK_NPC_Hermandad_A_Body_LOD2",
+          "SK_NPC_Hermandad_A_Body_LOD3",
+          "LeftToes",
+          "LeftFoot",
+          "LeftLowerLeg",
+          "LeftUpperLeg",
+          "RightToes",
+          "RightFoot",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
+          "Hips",
+          "Root",
+          "SK_NPC_Hermandad_A_Body",
+          "SK_NPC_Hermandad_A_Eyebrows_LOD1",
+          "SK_NPC_Hermandad_A_Eyebrows_LOD2",
+          "SK_NPC_Hermandad_A_Eyebrows_LOD3",
+          "SK_NPC_Hermandad_A_Eyebrows",
+          "SK_NPC_Hermandad_A_Eyelashes_LOD1",
+          "SK_NPC_Hermandad_A_Eyelashes_LOD2",
+          "SK_NPC_Hermandad_A_Eyelashes_LOD3",
+          "SK_NPC_Hermandad_A_Eyelashes",
+          "SK_NPC_Hermandad_A_Eyes_LOD1",
+          "SK_NPC_Hermandad_A_Eyes_LOD2",
+          "SK_NPC_Hermandad_A_Eyes_LOD3",
+          "SK_NPC_Hermandad_A_Eyes",
+          "SK_NPC_Hermandad_A_Hair_LOD1",
+          "SK_NPC_Hermandad_A_Hair_LOD2",
+          "SK_NPC_Hermandad_A_Hair_LOD3",
+          "SK_NPC_Hermandad_A_Hair",
+          "SK_NPC_Hermandad_A_Jeans_LOD1",
+          "SK_NPC_Hermandad_A_Jeans_LOD2",
+          "SK_NPC_Hermandad_A_Jeans_LOD3",
+          "SK_NPC_Hermandad_A_Jeans",
+          "SK_NPC_Hermandad_A_Shoes_LOD1",
+          "SK_NPC_Hermandad_A_Shoes_LOD2",
+          "SK_NPC_Hermandad_A_Shoes_LOD3",
+          "SK_NPC_Hermandad_A_Shoes",
+          "SK_NPC_Hermandad_A_TShirt_LOD1",
+          "SK_NPC_Hermandad_A_TShirt_LOD2",
+          "SK_NPC_Hermandad_A_TShirt_LOD3",
+          "SK_NPC_Hermandad_A_TShirt",
+          "Armature",
+          "SK_NPC_Hermandad_A"
+        ],
+        "node_extras": {
+          "SK_NPC_Hermandad_A_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyebrows": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Eyes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Hair": {
+            "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Jeans_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Jeans_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Jeans_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_Shoes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_TShirt_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_TShirt_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Hermandad_A_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Hermandad_A": {
+            "uw_character_spec": "Config/Characters/SK_NPC_Hermandad_A.json"
+          }
+        },
+        "meshes": 32,
+        "materials": [
+          "M_NPC_Hermandad_A_Skin",
+          "M_NPC_Hermandad_A_BrowsLashes",
+          "M_NPC_Hermandad_A_Eyes",
+          "M_NPC_Hermandad_A_Hair",
+          "M_NPC_Hermandad_A_Jeans",
+          "M_NPC_Hermandad_A_Shoes",
+          "M_NPC_Hermandad_A_TShirt"
+        ],
+        "images": 16,
+        "skins": [
+          {
+            "name": "Armature",
+            "joints": 53
+          }
+        ],
+        "joint_names": [
+          "Chest",
+          "Head",
+          "Hips",
+          "LeftFoot",
+          "LeftHand",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftLowerArm",
+          "LeftLowerLeg",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftShoulder",
+          "LeftThumbDistal",
+          "LeftThumbMetacarpal",
+          "LeftThumbProximal",
+          "LeftToes",
+          "LeftUpperArm",
+          "LeftUpperLeg",
+          "Neck",
+          "RightFoot",
+          "RightHand",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightLowerArm",
+          "RightLowerLeg",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightShoulder",
+          "RightThumbDistal",
+          "RightThumbMetacarpal",
+          "RightThumbProximal",
+          "RightToes",
+          "RightUpperArm",
+          "RightUpperLeg",
+          "Root",
+          "Spine",
+          "UpperChest"
+        ],
+        "animations": [
+          "A_Humanoid_Aim_Pistol_Idle",
+          "A_Humanoid_Aim_Pistol_Walk_B",
+          "A_Humanoid_Aim_Pistol_Walk_F",
+          "A_Humanoid_Aim_Pistol_Walk_L",
+          "A_Humanoid_Aim_Pistol_Walk_R",
+          "A_Humanoid_Crouch_Idle",
+          "A_Humanoid_Crouch_Walk",
+          "A_Humanoid_Idle",
+          "A_Humanoid_Jump_Air",
+          "A_Humanoid_Jump_Start",
+          "A_Humanoid_Land",
+          "A_Humanoid_Reload_Pistol",
+          "A_Humanoid_Run",
+          "A_Humanoid_Shoot_Pistol",
+          "A_Humanoid_Sprint",
+          "A_Humanoid_Walk"
+        ],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 6441044
+      },
+      "reimport_objects": [
+        "Armature",
+        "Icosphere",
+        "SK_NPC_Hermandad_A",
+        "SK_NPC_Hermandad_A_Body",
+        "SK_NPC_Hermandad_A_Body.001",
+        "SK_NPC_Hermandad_A_Body_LOD1",
+        "SK_NPC_Hermandad_A_Body_LOD2",
+        "SK_NPC_Hermandad_A_Body_LOD3",
+        "SK_NPC_Hermandad_A_Eyebrows",
+        "SK_NPC_Hermandad_A_Eyebrows.001",
+        "SK_NPC_Hermandad_A_Eyebrows_LOD1",
+        "SK_NPC_Hermandad_A_Eyebrows_LOD2",
+        "SK_NPC_Hermandad_A_Eyebrows_LOD3",
+        "SK_NPC_Hermandad_A_Eyelashes",
+        "SK_NPC_Hermandad_A_Eyelashes.001",
+        "SK_NPC_Hermandad_A_Eyelashes_LOD1",
+        "SK_NPC_Hermandad_A_Eyelashes_LOD2",
+        "SK_NPC_Hermandad_A_Eyelashes_LOD3",
+        "SK_NPC_Hermandad_A_Eyes",
+        "SK_NPC_Hermandad_A_Eyes.001",
+        "SK_NPC_Hermandad_A_Eyes_LOD1",
+        "SK_NPC_Hermandad_A_Eyes_LOD2",
+        "SK_NPC_Hermandad_A_Eyes_LOD3",
+        "SK_NPC_Hermandad_A_Hair",
+        "SK_NPC_Hermandad_A_Hair.001",
+        "SK_NPC_Hermandad_A_Hair_LOD1",
+        "SK_NPC_Hermandad_A_Hair_LOD2",
+        "SK_NPC_Hermandad_A_Hair_LOD3",
+        "SK_NPC_Hermandad_A_Jeans",
+        "SK_NPC_Hermandad_A_Jeans.001",
+        "SK_NPC_Hermandad_A_Jeans_LOD1",
+        "SK_NPC_Hermandad_A_Jeans_LOD2",
+        "SK_NPC_Hermandad_A_Jeans_LOD3",
+        "SK_NPC_Hermandad_A_Shoes",
+        "SK_NPC_Hermandad_A_Shoes.001",
+        "SK_NPC_Hermandad_A_Shoes_LOD1",
+        "SK_NPC_Hermandad_A_Shoes_LOD2",
+        "SK_NPC_Hermandad_A_Shoes_LOD3",
+        "SK_NPC_Hermandad_A_TShirt",
+        "SK_NPC_Hermandad_A_TShirt.001",
+        "SK_NPC_Hermandad_A_TShirt_LOD1",
+        "SK_NPC_Hermandad_A_TShirt_LOD2",
+        "SK_NPC_Hermandad_A_TShirt_LOD3",
+        "SOCKET_RightHand_Weapon"
+      ],
+      "reimport_actions": [
+        "A_Humanoid_Aim_Pistol_Idle",
+        "A_Humanoid_Aim_Pistol_Walk_B",
+        "A_Humanoid_Aim_Pistol_Walk_F",
+        "A_Humanoid_Aim_Pistol_Walk_L",
+        "A_Humanoid_Aim_Pistol_Walk_R",
+        "A_Humanoid_Crouch_Idle",
+        "A_Humanoid_Crouch_Walk",
+        "A_Humanoid_Idle",
+        "A_Humanoid_Jump_Air",
+        "A_Humanoid_Jump_Start",
+        "A_Humanoid_Land",
+        "A_Humanoid_Reload_Pistol",
+        "A_Humanoid_Run",
+        "A_Humanoid_Shoot_Pistol",
+        "A_Humanoid_Sprint",
+        "A_Humanoid_Walk"
+      ],
+      "problems": []
     }
   },
   "asset": "SK_NPC_Hermandad_A",
@@ -261,7 +755,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Hermandad_A_Body",
-      "message": "88 open boundary edges (mesh not closed)"
+      "message": "422 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -284,20 +778,26 @@
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Hermandad_A_TShirt",
-      "message": "134 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Hermandad_A_Shoes",
+      "message": "288 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Hermandad_A_Jeans",
-      "message": "92 open boundary edges (mesh not closed)"
+      "message": "120 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Hermandad_A_TShirt",
+      "message": "259 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Hermandad_A_Hair",
-      "message": "810 open boundary edges (mesh not closed)"
+      "message": "4496 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -306,36 +806,60 @@
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
     },
     {
-      "severity": "error",
-      "code": "ANIM_FOOT_SLIDE",
-      "object": "A_Humanoid_Aim_Pistol_Walk_F",
-      "message": "A_Humanoid_Aim_Pistol_Walk_F: foot sliding 4.64 cm > 1.0 cm"
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
-      "severity": "error",
-      "code": "ANIM_FOOT_SLIDE",
-      "object": "A_Humanoid_Crouch_Walk",
-      "message": "A_Humanoid_Crouch_Walk: foot sliding 3.62 cm > 1.0 cm"
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
-      "severity": "error",
-      "code": "ANIM_FOOT_SLIDE",
-      "object": "A_Humanoid_Walk",
-      "message": "A_Humanoid_Walk: foot sliding 3.34 cm > 1.0 cm"
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
     {
-      "severity": "error",
-      "code": "ANIM_FOOT_SLIDE",
-      "object": "A_Humanoid_Sprint",
-      "message": "A_Humanoid_Sprint: foot sliding 2.56 cm > 1.0 cm"
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Jeans",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_TShirt",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Hermandad_A_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     }
   ],
   "summary": {
-    "errors": 4,
+    "errors": 0,
     "warnings": 0,
-    "infos": 8
+    "infos": 17
   },
-  "seconds": 2.03,
-  "exit_code": 1,
-  "result": "VALIDATION_FAILED"
+  "seconds": 95.92,
+  "exit_code": 0,
+  "result": "PASS"
 }

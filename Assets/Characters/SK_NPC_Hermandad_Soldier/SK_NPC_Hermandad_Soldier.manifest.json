@@ -23,27 +23,313 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9178,
+      -0.9164,
       -0.0,
-      -0.1155
+      -0.1727
     ],
     "max": [
-      0.9178,
-      1.8076,
-      0.244
+      0.9164,
+      1.8002,
+      0.1727
     ],
     "size": [
-      1.8356,
-      1.8076,
-      0.3595
+      1.8328,
+      1.8002,
+      0.3454
     ]
   },
   "triangles": {
-    "lod0": 24827,
+    "lod0": 24643,
     "budget": 25000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 24643,
+      "LOD1": 12323,
+      "LOD2": 4917,
+      "LOD3": 1965
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Body",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Body",
+          "level": 0,
+          "triangles": 8116
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 4058
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1622
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 648
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Eyes",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 96
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 38
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 184
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Boots",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Boots",
+          "level": 0,
+          "triangles": 2599
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Boots_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1298
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Boots_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 519
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Boots_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 207
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Jeans",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jeans",
+          "level": 0,
+          "triangles": 2764
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1381
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 550
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 220
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_TShirt",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_TShirt",
+          "level": 0,
+          "triangles": 1560
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 779
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 312
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 124
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Jacket",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jacket",
+          "level": 0,
+          "triangles": 5000
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 2499
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 999
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 400
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Hair",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Hair",
+          "level": 0,
+          "triangles": 2944
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1478
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 586
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 236
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_Soldier_Beard",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Beard",
+          "level": 0,
+          "triangles": 412
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Beard_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 206
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Beard_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 82
+        },
+        {
+          "name": "SK_NPC_Hermandad_Soldier_Beard_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 32
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
@@ -68,7 +354,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1jxf65zt/T_NPC_Hermandad_Soldier_Boots_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Boots_ORM",
@@ -78,7 +364,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_uhss3tau/T_NPC_Hermandad_Soldier_Boots_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Boots_N",
@@ -88,7 +374,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1ote0z5j/T_NPC_Hermandad_Soldier_Boots_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_BrowsLashes_D",
@@ -98,7 +384,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ouidvzef/T_NPC_Hermandad_Soldier_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Eyes_D",
@@ -108,27 +394,27 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_4rqbo7oi/T_NPC_Hermandad_Soldier_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Hair_D",
       "material": "M_NPC_Hermandad_Soldier_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8vltzi7d/T_NPC_Hermandad_Soldier_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Hair_N",
       "material": "M_NPC_Hermandad_Soldier_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1j0vyi5u/T_NPC_Hermandad_Soldier_Hair_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jacket_D",
@@ -138,7 +424,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_d2cn9gvz/T_NPC_Hermandad_Soldier_Jacket_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jacket_ORM",
@@ -148,47 +434,47 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yw3_24f_/T_NPC_Hermandad_Soldier_Jacket_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jacket_N",
       "material": "M_NPC_Hermandad_Soldier_Jacket",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_233l42h_/T_NPC_Hermandad_Soldier_Jacket_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jeans_D",
       "material": "M_NPC_Hermandad_Soldier_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_amipnl8x/T_NPC_Hermandad_Soldier_Jeans_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jeans_ORM",
       "material": "M_NPC_Hermandad_Soldier_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1w1n7bdo/T_NPC_Hermandad_Soldier_Jeans_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Jeans_N",
       "material": "M_NPC_Hermandad_Soldier_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex__nkrgjct/T_NPC_Hermandad_Soldier_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Skin_D",
@@ -198,7 +484,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_dw9r79lo/T_NPC_Hermandad_Soldier_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Skin_ORM",
@@ -208,7 +494,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_0kmpsmb7/T_NPC_Hermandad_Soldier_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_Skin_N",
@@ -218,164 +504,162 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8inft7r2/T_NPC_Hermandad_Soldier_Skin_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_TShirt_D",
       "material": "M_NPC_Hermandad_Soldier_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_49yh549k/T_NPC_Hermandad_Soldier_TShirt_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_TShirt_ORM",
       "material": "M_NPC_Hermandad_Soldier_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_6a8e0d0x/T_NPC_Hermandad_Soldier_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_Soldier_TShirt_N",
       "material": "M_NPC_Hermandad_Soldier_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_83i497ti/T_NPC_Hermandad_Soldier_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Hermandad_Soldier_Body": {
       "overlap_fraction": 0.0001,
-      "uv_coverage": 0.3368
-    },
-    "SK_NPC_Hermandad_Soldier_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8707
+      "uv_coverage": 0.2658
     },
     "SK_NPC_Hermandad_Soldier_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.0716
     },
     "SK_NPC_Hermandad_Soldier_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
     },
-    "SK_NPC_Hermandad_Soldier_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.375
-    },
     "SK_NPC_Hermandad_Soldier_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4189
+      "uv_coverage": 0.3868
     },
-    "SK_NPC_Hermandad_Soldier_Boots": {
+    "SK_NPC_Hermandad_Soldier_TShirt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3992
+      "uv_coverage": 0.2388
     },
     "SK_NPC_Hermandad_Soldier_Jacket": {
-      "overlap_fraction": 0.0006,
-      "uv_coverage": 0.4086
+      "overlap_fraction": 0.0046,
+      "uv_coverage": 0.4889
     }
   },
   "texel_density": {
     "SK_NPC_Hermandad_Soldier_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 648.8,
-      "p10_px_per_m": 426.8,
-      "p90_px_per_m": 1191.4
+      "median_px_per_m": 630.3,
+      "p10_px_per_m": 419.4,
+      "p90_px_per_m": 1220.7
     },
     "SK_NPC_Hermandad_Soldier_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 16676.7,
-      "p10_px_per_m": 7581.6,
-      "p90_px_per_m": 18205.3
+      "median_px_per_m": 13744.6,
+      "p10_px_per_m": 1961.1,
+      "p90_px_per_m": 15280.9
     },
     "SK_NPC_Hermandad_Soldier_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11429.3,
-      "p10_px_per_m": 7128.8,
-      "p90_px_per_m": 15576.4
+      "median_px_per_m": 7690.8,
+      "p10_px_per_m": 5467.3,
+      "p90_px_per_m": 10206.1
     },
     "SK_NPC_Hermandad_Soldier_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 13589.5,
-      "p10_px_per_m": 11903.8,
-      "p90_px_per_m": 14720.3
-    },
-    "SK_NPC_Hermandad_Soldier_TShirt": {
-      "texture_px": 512,
-      "median_px_per_m": 437.3,
-      "p10_px_per_m": 367.7,
-      "p90_px_per_m": 503.5
-    },
-    "SK_NPC_Hermandad_Soldier_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 346.8,
-      "p10_px_per_m": 312.8,
-      "p90_px_per_m": 369.2
+      "median_px_per_m": 13625.9,
+      "p10_px_per_m": 11935.0,
+      "p90_px_per_m": 14757.0
     },
     "SK_NPC_Hermandad_Soldier_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 621.1,
-      "p10_px_per_m": 537.4,
-      "p90_px_per_m": 678.7
+      "median_px_per_m": 727.7,
+      "p10_px_per_m": 415.3,
+      "p90_px_per_m": 1090.4
+    },
+    "SK_NPC_Hermandad_Soldier_Jeans": {
+      "texture_px": 1024,
+      "median_px_per_m": 677.5,
+      "p10_px_per_m": 594.4,
+      "p90_px_per_m": 791.7
+    },
+    "SK_NPC_Hermandad_Soldier_TShirt": {
+      "texture_px": 1024,
+      "median_px_per_m": 1025.2,
+      "p10_px_per_m": 691.8,
+      "p90_px_per_m": 1659.2
     },
     "SK_NPC_Hermandad_Soldier_Jacket": {
       "texture_px": 1024,
-      "median_px_per_m": 717.5,
-      "p10_px_per_m": 578.0,
-      "p90_px_per_m": 873.0
+      "median_px_per_m": 756.1,
+      "p10_px_per_m": 498.6,
+      "p90_px_per_m": 907.4
     },
     "SK_NPC_Hermandad_Soldier_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 824.5,
-      "p10_px_per_m": 323.0,
-      "p90_px_per_m": 17391.2
+      "texture_px": 1024,
+      "median_px_per_m": 13615.7,
+      "p10_px_per_m": 11494.2,
+      "p90_px_per_m": 22239.2
+    },
+    "SK_NPC_Hermandad_Soldier_Beard": {
+      "texture_px": 1024,
+      "median_px_per_m": 46327.7,
+      "p10_px_per_m": 41458.8,
+      "p90_px_per_m": 51685.5
     }
   },
   "clipping": [
     {
       "inner": "SK_NPC_Hermandad_Soldier_Body",
       "outer": "SK_NPC_Hermandad_Soldier_TShirt",
-      "tested_vertices": 651,
+      "tested_vertices": 59,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_Soldier_Body",
       "outer": "SK_NPC_Hermandad_Soldier_Jeans",
-      "tested_vertices": 0,
+      "tested_vertices": 1,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_Soldier_Body",
       "outer": "SK_NPC_Hermandad_Soldier_Boots",
-      "tested_vertices": 0,
+      "tested_vertices": 9,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_Soldier_Body",
       "outer": "SK_NPC_Hermandad_Soldier_Jacket",
-      "tested_vertices": 5,
-      "clipped_vertices": 2,
-      "clipped_fraction": 0.4
+      "tested_vertices": 169,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_Soldier_TShirt",
       "outer": "SK_NPC_Hermandad_Soldier_Jacket",
-      "tested_vertices": 109,
-      "clipped_vertices": 1,
-      "clipped_fraction": 0.0092
+      "tested_vertices": 334,
+      "clipped_vertices": 0,
+      "clipped_fraction": 0.0
     }
   ],
   "armatures": {
@@ -654,14 +938,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2857,
-        0.8433,
-        0.0941
+        -0.3364,
+        0.7977,
+        0.0776
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_Hermandad_Soldier_Beard_LOD1",
+    "SK_NPC_Hermandad_Soldier_Beard_LOD2",
+    "SK_NPC_Hermandad_Soldier_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -717,17 +1004,44 @@
     "Hips",
     "Root",
     "SK_NPC_Hermandad_Soldier_Beard",
+    "SK_NPC_Hermandad_Soldier_Body_LOD1",
+    "SK_NPC_Hermandad_Soldier_Body_LOD2",
+    "SK_NPC_Hermandad_Soldier_Body_LOD3",
     "SK_NPC_Hermandad_Soldier_Body",
+    "SK_NPC_Hermandad_Soldier_Boots_LOD1",
+    "SK_NPC_Hermandad_Soldier_Boots_LOD2",
+    "SK_NPC_Hermandad_Soldier_Boots_LOD3",
     "SK_NPC_Hermandad_Soldier_Boots",
+    "SK_NPC_Hermandad_Soldier_Eyebrows_LOD1",
+    "SK_NPC_Hermandad_Soldier_Eyebrows_LOD2",
+    "SK_NPC_Hermandad_Soldier_Eyebrows_LOD3",
     "SK_NPC_Hermandad_Soldier_Eyebrows",
+    "SK_NPC_Hermandad_Soldier_Eyelashes_LOD1",
+    "SK_NPC_Hermandad_Soldier_Eyelashes_LOD2",
+    "SK_NPC_Hermandad_Soldier_Eyelashes_LOD3",
     "SK_NPC_Hermandad_Soldier_Eyelashes",
+    "SK_NPC_Hermandad_Soldier_Eyes_LOD1",
+    "SK_NPC_Hermandad_Soldier_Eyes_LOD2",
+    "SK_NPC_Hermandad_Soldier_Eyes_LOD3",
     "SK_NPC_Hermandad_Soldier_Eyes",
+    "SK_NPC_Hermandad_Soldier_Hair_LOD1",
+    "SK_NPC_Hermandad_Soldier_Hair_LOD2",
+    "SK_NPC_Hermandad_Soldier_Hair_LOD3",
     "SK_NPC_Hermandad_Soldier_Hair",
+    "SK_NPC_Hermandad_Soldier_Jacket_LOD1",
+    "SK_NPC_Hermandad_Soldier_Jacket_LOD2",
+    "SK_NPC_Hermandad_Soldier_Jacket_LOD3",
     "SK_NPC_Hermandad_Soldier_Jacket",
+    "SK_NPC_Hermandad_Soldier_Jeans_LOD1",
+    "SK_NPC_Hermandad_Soldier_Jeans_LOD2",
+    "SK_NPC_Hermandad_Soldier_Jeans_LOD3",
     "SK_NPC_Hermandad_Soldier_Jeans",
+    "SK_NPC_Hermandad_Soldier_TShirt_LOD1",
+    "SK_NPC_Hermandad_Soldier_TShirt_LOD2",
+    "SK_NPC_Hermandad_Soldier_TShirt_LOD3",
     "SK_NPC_Hermandad_Soldier_TShirt",
     "Armature",
     "SK_NPC_Hermandad_Soldier"
   ],
-  "glb_bytes": 6661720
+  "glb_bytes": 7942700
 }

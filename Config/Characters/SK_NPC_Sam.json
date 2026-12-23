@@ -5,7 +5,7 @@
   "budget_key": "Characters/SK_NPC",
   "height_m": 1.78,
   "boot_sole_extra_m": 0.022,
-  "npc_decimate_body": 0.62,
+  "npc_decimate_body": 0.5,
   "macro": {
     "gender": 1.0,
     "age": 0.78,
@@ -28,33 +28,23 @@
   },
   "skin": {
     "texture_size": 1024,
-    "base_diffuse": "makehuman_system_assets/skins/old_caucasian_male/old_lightskinned_male_diffuse.png",
-    "base_normal": "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
-    "base_spec": "skins02/skins/mindfront_aksel_skin/Aksel_Skin_SPEC.png",
-    "tint_rgb": [
-      0.86,
-      0.73,
-      0.64
-    ],
-    "gamma": 1.04,
-    "sss_weight": 0.15,
+    "photo": {
+      "diffuse": "makehuman_system_assets/skins/old_caucasian_male/old_lightskinned_male_diffuse.png",
+      "normal": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_NRM.png",
+      "spec": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_SPEC.png",
+      "target_rgb": [
+        0.77,
+        0.57,
+        0.47
+      ],
+      "grade_from": "skin"
+    },
     "hair_color_rgb": [
-      0.28,
-      0.27,
-      0.26
+      0.36,
+      0.35,
+      0.34
     ],
-    "skin_fade": {
-      "enabled": true
-    },
-    "beard_stubble": {
-      "density": 0.1
-    },
-    "seed": 201,
-    "lip_rgb": [
-      0.34,
-      0.17,
-      0.15
-    ]
+    "seed": 201
   },
   "eyes": {
     "mhclo": "mh_eyes/low-poly.mhclo",
@@ -63,11 +53,16 @@
       0.78,
       0.82,
       0.86
+    ],
+    "iris_rgb": [
+      0.34,
+      0.4,
+      0.44
     ]
   },
   "eyebrows": {
-    "mhclo": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.mhclo",
-    "texture": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.png",
+    "mhclo": "makehuman_system_assets/eyebrows/eyebrow012/eyebrow012.mhclo",
+    "texture": "makehuman_system_assets/eyebrows/eyebrow012/eyebrow012.png",
     "scar_notch": false
   },
   "eyelashes": {
@@ -78,84 +73,20 @@
     "enabled": false
   },
   "hair": {
-    "style": "skin_fade_crop",
+    "asset": "sys:hair/short02",
     "color_rgb": [
-      0.28,
-      0.27,
-      0.26
+      0.44,
+      0.43,
+      0.41
     ],
+    "tris": 3400,
     "seed": 202
   },
   "beard": {
-    "style": "none"
+    "seed": 9,
+    "spacing_m": 0.0078
   },
   "outfit": {
-    "tshirt": {
-      "enabled": true,
-      "style": "under_jacket_tshirt",
-      "polyhaven_id": "cotton_jersey",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 4.0,
-      "desaturate": 0.95,
-      "tint_rgb": [
-        0.88,
-        0.88,
-        0.9
-      ],
-      "roughness_scale": 1.0,
-      "roughness_bias": 0.15
-    },
-    "jacket": {
-      "enabled": true,
-      "style": "suit_jacket",
-      "polyhaven_id": "knitted_fleece",
-      "texture_size": 1024,
-      "bake_size": 512,
-      "normal_size": 512,
-      "tile": 5.0,
-      "desaturate": 0.85,
-      "gamma": 0.85,
-      "tint_rgb": [
-        0.16,
-        0.17,
-        0.2
-      ],
-      "roughness_scale": 1.05,
-      "roughness_bias": 0.12
-    },
-    "jeans": {
-      "enabled": true,
-      "style": "straight_jeans",
-      "polyhaven_id": "knitted_fleece",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 5.0,
-      "desaturate": 0.85,
-      "tint_rgb": [
-        0.15,
-        0.16,
-        0.19
-      ],
-      "roughness_scale": 1.05,
-      "roughness_bias": 0.12
-    },
-    "boots": {
-      "enabled": true,
-      "polyhaven_id": "brown_leather",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 3.0,
-      "desaturate": 0.85,
-      "tint_rgb": [
-        0.12,
-        0.12,
-        0.13
-      ],
-      "roughness_scale": 0.65,
-      "roughness_bias": 0.0,
-      "zone_mode": "boot_sole"
-    },
     "watch": {
       "enabled": false
     }
@@ -165,5 +96,77 @@
     "mocap_walk_bvh": "mocap/makehuman_walk1.bvh",
     "include_p2": false,
     "minimal_npc_set": true
-  }
+  },
+  "groom": {
+    "scalp": "cover",
+    "beard": "none"
+  },
+  "wardrobe": [
+    {
+      "part": "Shoes",
+      "asset": "shoes02/clothes/mindfront_shoes_oxford_male",
+      "color": [
+        0.1,
+        0.075,
+        0.06
+      ],
+      "texture_size": 512,
+      "tris": 2200,
+      "roughness": 0.42
+    },
+    {
+      "part": "Suit",
+      "asset": "suits01/clothes/toigo_male_suit_3",
+      "color": [
+        0.17,
+        0.18,
+        0.21
+      ],
+      "texture_size": 1024,
+      "tris": 7600,
+      "roughness": 0.84,
+      "drape": 0.006,
+      "zones": [
+        {
+          "box": [
+            0.57,
+            0.185,
+            0.775,
+            0.4
+          ],
+          "color": [
+            0.88,
+            0.88,
+            0.89
+          ]
+        },
+        {
+          "box": [
+            0.68,
+            0.385,
+            0.905,
+            0.51
+          ],
+          "color": [
+            0.88,
+            0.88,
+            0.89
+          ]
+        },
+        {
+          "box": [
+            0.84,
+            0.03,
+            0.94,
+            0.26
+          ],
+          "color": [
+            0.36,
+            0.08,
+            0.09
+          ]
+        }
+      ]
+    }
+  ]
 }

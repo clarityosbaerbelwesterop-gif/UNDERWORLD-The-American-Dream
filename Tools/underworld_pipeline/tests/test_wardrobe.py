@@ -1,6 +1,6 @@
 """Dressed characters (T-LOOK-08): checks the shipped GLB and the texture half, no Blender needed.
 
-UW_WARDROBE_SABOTAGE=winding|skin|licence|labels breaks one thing after loading; the test must then fail.
+UW_WARDROBE_SABOTAGE=winding|skin|licence|labels|credits breaks one thing after loading; the test must then fail.
 """
 import json
 import os
@@ -102,11 +102,19 @@ class Sources(unittest.TestCase):
         table = (ROOT / "Docs/ASSET_LICENSES.md").read_text(encoding="utf-8")
         if SABOTAGE == "licence":
             table = table.replace("mindfront_male_trousers_1", "")
+        credits = {g["asset"]: g for g in json.loads(
+            (ROOT / "GodotProject/Data/credits_characters.json").read_text(encoding="utf-8"))["garments"]}
+        if SABOTAGE == "credits":
+            credits.pop("sys:hair/ponytail01")
         found = 0
         for spec in sorted((ROOT / "Config/Characters").glob("*.json")):
-            for g in json.loads(spec.read_text(encoding="utf-8")).get("wardrobe", []):
-                ref = g["asset"]
+            data = json.loads(spec.read_text(encoding="utf-8"))
+            for ref in [g["asset"] for g in data.get("wardrobe", [])] + [data.get("hair", {}).get("asset")]:
+                if not ref:
+                    continue
                 found += 1
+                self.assertIn(ref, credits, f"{spec.name}: {ref} is missing in the game's credits")
+                self.assertTrue(credits[ref]["author"] and credits[ref]["licence"].startswith("CC"), ref)
                 if ref.startswith("own:"):
                     d = ROOT / "Blender/Source/Characters/Wardrobe" / ref[4:]
                     self.assertTrue(list(d.glob("*.mhclo")), f"{spec.name}: {ref} is not in the repo")
@@ -115,7 +123,7 @@ class Sources(unittest.TestCase):
                 self.assertIn(f"`{item}`", table, f"{spec.name}: {item} is missing in ASSET_LICENSES.md")
                 if not ref.startswith("sys:"):
                     self.assertIn("mh_packs/" + ref.split("/")[0], FETCH.MAKEHUMAN_PACKS)
-        self.assertGreaterEqual(found, 4)
+        self.assertGreaterEqual(found, 80)
 
 
 class Maps(unittest.TestCase):

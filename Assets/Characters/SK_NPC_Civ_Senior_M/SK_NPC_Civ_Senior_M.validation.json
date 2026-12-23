@@ -1,0 +1,944 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T00:28:42+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SK_NPC_Civ_Senior_M_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Body",
+            "level": 0,
+            "triangles": 8475
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 4236
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 1695
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 677
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 54
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 96
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 38
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 15
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 184
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 72
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Shoes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Shoes",
+            "level": 0,
+            "triangles": 2200
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Shoes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1100
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Shoes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 440
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Shoes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 176
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Pants",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Pants",
+            "level": 0,
+            "triangles": 3199
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Pants_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1598
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Pants_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 639
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Pants_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 255
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Sweater",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Sweater",
+            "level": 0,
+            "triangles": 2608
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Sweater_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1303
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Sweater_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 520
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Sweater_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 207
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Hair",
+            "level": 0,
+            "triangles": 1050
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 525
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 210
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 84
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Senior_M_Beard",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Senior_M_Beard",
+            "level": 0,
+            "triangles": 68
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Beard_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 34
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Beard_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 12
+          },
+          {
+            "name": "SK_NPC_Civ_Senior_M_Beard_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 4
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "none",
+      "generated": [],
+      "existing": []
+    },
+    "foot_slide": {
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
+    "export": {
+      "glb": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M.glb",
+      "bytes": 10249408
+    },
+    "preview": {
+      "front": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_front.png",
+      "3q": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_3q.png",
+      "side": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_side.png",
+      "back": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_back.png",
+      "face": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_face.png",
+      "face_side": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_face_side.png",
+      "default": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview.png",
+      "aim": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M_preview_aim.png"
+    },
+    "manifest": "Assets/Characters/SK_NPC_Civ_Senior_M/SK_NPC_Civ_Senior_M.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SK_NPC_Civ_Senior_M_Beard_LOD1",
+          "SK_NPC_Civ_Senior_M_Beard_LOD2",
+          "SK_NPC_Civ_Senior_M_Beard_LOD3",
+          "LeftToes",
+          "LeftFoot",
+          "LeftLowerLeg",
+          "LeftUpperLeg",
+          "RightToes",
+          "RightFoot",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
+          "Hips",
+          "Root",
+          "SK_NPC_Civ_Senior_M_Beard",
+          "SK_NPC_Civ_Senior_M_Body_LOD1",
+          "SK_NPC_Civ_Senior_M_Body_LOD2",
+          "SK_NPC_Civ_Senior_M_Body_LOD3",
+          "SK_NPC_Civ_Senior_M_Body",
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD1",
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD2",
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD3",
+          "SK_NPC_Civ_Senior_M_Eyebrows",
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD1",
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD2",
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD3",
+          "SK_NPC_Civ_Senior_M_Eyelashes",
+          "SK_NPC_Civ_Senior_M_Eyes_LOD1",
+          "SK_NPC_Civ_Senior_M_Eyes_LOD2",
+          "SK_NPC_Civ_Senior_M_Eyes_LOD3",
+          "SK_NPC_Civ_Senior_M_Eyes",
+          "SK_NPC_Civ_Senior_M_Hair_LOD1",
+          "SK_NPC_Civ_Senior_M_Hair_LOD2",
+          "SK_NPC_Civ_Senior_M_Hair_LOD3",
+          "SK_NPC_Civ_Senior_M_Hair",
+          "SK_NPC_Civ_Senior_M_Pants_LOD1",
+          "SK_NPC_Civ_Senior_M_Pants_LOD2",
+          "SK_NPC_Civ_Senior_M_Pants_LOD3",
+          "SK_NPC_Civ_Senior_M_Pants",
+          "SK_NPC_Civ_Senior_M_Shoes_LOD1",
+          "SK_NPC_Civ_Senior_M_Shoes_LOD2",
+          "SK_NPC_Civ_Senior_M_Shoes_LOD3",
+          "SK_NPC_Civ_Senior_M_Shoes",
+          "SK_NPC_Civ_Senior_M_Sweater_LOD1",
+          "SK_NPC_Civ_Senior_M_Sweater_LOD2",
+          "SK_NPC_Civ_Senior_M_Sweater_LOD3",
+          "SK_NPC_Civ_Senior_M_Sweater",
+          "Armature",
+          "SK_NPC_Civ_Senior_M"
+        ],
+        "node_extras": {
+          "SK_NPC_Civ_Senior_M_Beard_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Beard_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Beard_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Beard": {
+            "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyebrows": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Eyes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Hair": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Pants_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Pants_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Pants_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Pants": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Shoes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Sweater_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Sweater_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Sweater_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M_Sweater": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Senior_M": {
+            "uw_character_spec": "Config/Characters/SK_NPC_Civ_Senior_M.json"
+          }
+        },
+        "meshes": 36,
+        "materials": [
+          "M_NPC_Civ_Senior_M_Beard",
+          "M_NPC_Civ_Senior_M_Skin",
+          "M_NPC_Civ_Senior_M_BrowsLashes",
+          "M_NPC_Civ_Senior_M_Eyes",
+          "M_NPC_Civ_Senior_M_Hair",
+          "M_NPC_Civ_Senior_M_Pants",
+          "M_NPC_Civ_Senior_M_Shoes",
+          "M_NPC_Civ_Senior_M_Sweater"
+        ],
+        "images": 18,
+        "skins": [
+          {
+            "name": "Armature",
+            "joints": 53
+          }
+        ],
+        "joint_names": [
+          "Chest",
+          "Head",
+          "Hips",
+          "LeftFoot",
+          "LeftHand",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftLowerArm",
+          "LeftLowerLeg",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftShoulder",
+          "LeftThumbDistal",
+          "LeftThumbMetacarpal",
+          "LeftThumbProximal",
+          "LeftToes",
+          "LeftUpperArm",
+          "LeftUpperLeg",
+          "Neck",
+          "RightFoot",
+          "RightHand",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightLowerArm",
+          "RightLowerLeg",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightShoulder",
+          "RightThumbDistal",
+          "RightThumbMetacarpal",
+          "RightThumbProximal",
+          "RightToes",
+          "RightUpperArm",
+          "RightUpperLeg",
+          "Root",
+          "Spine",
+          "UpperChest"
+        ],
+        "animations": [
+          "A_Humanoid_Aim_Pistol_Idle",
+          "A_Humanoid_Aim_Pistol_Walk_B",
+          "A_Humanoid_Aim_Pistol_Walk_F",
+          "A_Humanoid_Aim_Pistol_Walk_L",
+          "A_Humanoid_Aim_Pistol_Walk_R",
+          "A_Humanoid_Crouch_Idle",
+          "A_Humanoid_Crouch_Walk",
+          "A_Humanoid_Idle",
+          "A_Humanoid_Jump_Air",
+          "A_Humanoid_Jump_Start",
+          "A_Humanoid_Land",
+          "A_Humanoid_Reload_Pistol",
+          "A_Humanoid_Run",
+          "A_Humanoid_Shoot_Pistol",
+          "A_Humanoid_Sprint",
+          "A_Humanoid_Walk"
+        ],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 10249408
+      },
+      "reimport_objects": [
+        "Armature",
+        "Icosphere",
+        "SK_NPC_Civ_Senior_M",
+        "SK_NPC_Civ_Senior_M_Beard",
+        "SK_NPC_Civ_Senior_M_Beard.001",
+        "SK_NPC_Civ_Senior_M_Beard_LOD1",
+        "SK_NPC_Civ_Senior_M_Beard_LOD2",
+        "SK_NPC_Civ_Senior_M_Beard_LOD3",
+        "SK_NPC_Civ_Senior_M_Body",
+        "SK_NPC_Civ_Senior_M_Body.001",
+        "SK_NPC_Civ_Senior_M_Body_LOD1",
+        "SK_NPC_Civ_Senior_M_Body_LOD2",
+        "SK_NPC_Civ_Senior_M_Body_LOD3",
+        "SK_NPC_Civ_Senior_M_Eyebrows",
+        "SK_NPC_Civ_Senior_M_Eyebrows.001",
+        "SK_NPC_Civ_Senior_M_Eyebrows_LOD1",
+        "SK_NPC_Civ_Senior_M_Eyebrows_LOD2",
+        "SK_NPC_Civ_Senior_M_Eyebrows_LOD3",
+        "SK_NPC_Civ_Senior_M_Eyelashes",
+        "SK_NPC_Civ_Senior_M_Eyelashes.001",
+        "SK_NPC_Civ_Senior_M_Eyelashes_LOD1",
+        "SK_NPC_Civ_Senior_M_Eyelashes_LOD2",
+        "SK_NPC_Civ_Senior_M_Eyelashes_LOD3",
+        "SK_NPC_Civ_Senior_M_Eyes",
+        "SK_NPC_Civ_Senior_M_Eyes.001",
+        "SK_NPC_Civ_Senior_M_Eyes_LOD1",
+        "SK_NPC_Civ_Senior_M_Eyes_LOD2",
+        "SK_NPC_Civ_Senior_M_Eyes_LOD3",
+        "SK_NPC_Civ_Senior_M_Hair",
+        "SK_NPC_Civ_Senior_M_Hair.001",
+        "SK_NPC_Civ_Senior_M_Hair_LOD1",
+        "SK_NPC_Civ_Senior_M_Hair_LOD2",
+        "SK_NPC_Civ_Senior_M_Hair_LOD3",
+        "SK_NPC_Civ_Senior_M_Pants",
+        "SK_NPC_Civ_Senior_M_Pants.001",
+        "SK_NPC_Civ_Senior_M_Pants_LOD1",
+        "SK_NPC_Civ_Senior_M_Pants_LOD2",
+        "SK_NPC_Civ_Senior_M_Pants_LOD3",
+        "SK_NPC_Civ_Senior_M_Shoes",
+        "SK_NPC_Civ_Senior_M_Shoes.001",
+        "SK_NPC_Civ_Senior_M_Shoes_LOD1",
+        "SK_NPC_Civ_Senior_M_Shoes_LOD2",
+        "SK_NPC_Civ_Senior_M_Shoes_LOD3",
+        "SK_NPC_Civ_Senior_M_Sweater",
+        "SK_NPC_Civ_Senior_M_Sweater.001",
+        "SK_NPC_Civ_Senior_M_Sweater_LOD1",
+        "SK_NPC_Civ_Senior_M_Sweater_LOD2",
+        "SK_NPC_Civ_Senior_M_Sweater_LOD3",
+        "SOCKET_RightHand_Weapon"
+      ],
+      "reimport_actions": [
+        "A_Humanoid_Aim_Pistol_Idle",
+        "A_Humanoid_Aim_Pistol_Walk_B",
+        "A_Humanoid_Aim_Pistol_Walk_F",
+        "A_Humanoid_Aim_Pistol_Walk_L",
+        "A_Humanoid_Aim_Pistol_Walk_R",
+        "A_Humanoid_Crouch_Idle",
+        "A_Humanoid_Crouch_Walk",
+        "A_Humanoid_Idle",
+        "A_Humanoid_Jump_Air",
+        "A_Humanoid_Jump_Start",
+        "A_Humanoid_Land",
+        "A_Humanoid_Reload_Pistol",
+        "A_Humanoid_Run",
+        "A_Humanoid_Shoot_Pistol",
+        "A_Humanoid_Sprint",
+        "A_Humanoid_Walk"
+      ],
+      "problems": []
+    }
+  },
+  "asset": "SK_NPC_Civ_Senior_M",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Body",
+      "message": "371 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Eyes",
+      "message": "32 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Eyebrows",
+      "message": "52 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Shoes",
+      "message": "314 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Pants",
+      "message": "183 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Sweater",
+      "message": "224 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Hair",
+      "message": "636 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Senior_M_Beard",
+      "message": "136 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "HUMANOID_OPTIONAL",
+      "object": "Armature",
+      "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Pants",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Sweater",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Senior_M_Beard",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 19
+  },
+  "seconds": 84.07,
+  "exit_code": 0,
+  "result": "PASS"
+}

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T13:02:50+01:00",
+  "timestamp": "2026-12-23T00:30:14+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Cop_LA_Body",
             "level": 0,
-            "triangles": 11306
+            "triangles": 8033
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5652
+            "triangles": 4016
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2261
+            "triangles": 1606
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 904
+            "triangles": 642
           }
         ]
       },
@@ -80,7 +80,7 @@
             "name": "SK_NPC_Cop_LA_Eyebrows_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 95
+            "triangles": 96
           },
           {
             "name": "SK_NPC_Cop_LA_Eyebrows_LOD2",
@@ -125,86 +125,86 @@
         ]
       },
       {
-        "object": "SK_NPC_Cop_LA_TShirt",
-        "levels": [
-          {
-            "name": "SK_NPC_Cop_LA_TShirt",
-            "level": 0,
-            "triangles": 2441
-          },
-          {
-            "name": "SK_NPC_Cop_LA_TShirt_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 1219
-          },
-          {
-            "name": "SK_NPC_Cop_LA_TShirt_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 487
-          },
-          {
-            "name": "SK_NPC_Cop_LA_TShirt_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 195
-          }
-        ]
-      },
-      {
-        "object": "SK_NPC_Cop_LA_Jeans",
-        "levels": [
-          {
-            "name": "SK_NPC_Cop_LA_Jeans",
-            "level": 0,
-            "triangles": 1821
-          },
-          {
-            "name": "SK_NPC_Cop_LA_Jeans_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 910
-          },
-          {
-            "name": "SK_NPC_Cop_LA_Jeans_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 364
-          },
-          {
-            "name": "SK_NPC_Cop_LA_Jeans_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 145
-          }
-        ]
-      },
-      {
         "object": "SK_NPC_Cop_LA_Boots",
         "levels": [
           {
             "name": "SK_NPC_Cop_LA_Boots",
             "level": 0,
-            "triangles": 1488
+            "triangles": 2599
           },
           {
             "name": "SK_NPC_Cop_LA_Boots_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 744
+            "triangles": 1298
           },
           {
             "name": "SK_NPC_Cop_LA_Boots_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 296
+            "triangles": 518
           },
           {
             "name": "SK_NPC_Cop_LA_Boots_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 118
+            "triangles": 207
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Cop_LA_Pants",
+        "levels": [
+          {
+            "name": "SK_NPC_Cop_LA_Pants",
+            "level": 0,
+            "triangles": 2395
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Pants_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1196
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Pants_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 478
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Pants_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 191
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Cop_LA_Shirt",
+        "levels": [
+          {
+            "name": "SK_NPC_Cop_LA_Shirt",
+            "level": 0,
+            "triangles": 2999
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Shirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1498
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Shirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 598
+          },
+          {
+            "name": "SK_NPC_Cop_LA_Shirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 238
           }
         ]
       },
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Cop_LA_Hair",
             "level": 0,
-            "triangles": 2700
+            "triangles": 2768
           },
           {
             "name": "SK_NPC_Cop_LA_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1350
+            "triangles": 1386
           },
           {
             "name": "SK_NPC_Cop_LA_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 540
+            "triangles": 552
           },
           {
             "name": "SK_NPC_Cop_LA_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 216
+            "triangles": 214
           }
         ]
       }
@@ -243,13 +243,13 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.anim_report.json",
       "limit_m": 0.01,
       "over_budget": {}
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.glb",
-      "bytes": 7127996
+      "bytes": 5498260
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA_preview_front.png",
@@ -265,6 +265,9 @@
     "verify": {
       "glb": {
         "nodes": [
+          "SK_NPC_Cop_LA_Body_LOD1",
+          "SK_NPC_Cop_LA_Body_LOD2",
+          "SK_NPC_Cop_LA_Body_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -320,48 +323,38 @@
           "Hips",
           "Root",
           "SK_NPC_Cop_LA_Body",
-          "SK_NPC_Cop_LA_Body_LOD1",
-          "SK_NPC_Cop_LA_Body_LOD2",
-          "SK_NPC_Cop_LA_Body_LOD3",
-          "SK_NPC_Cop_LA_Boots",
           "SK_NPC_Cop_LA_Boots_LOD1",
           "SK_NPC_Cop_LA_Boots_LOD2",
           "SK_NPC_Cop_LA_Boots_LOD3",
-          "SK_NPC_Cop_LA_Eyebrows",
+          "SK_NPC_Cop_LA_Boots",
           "SK_NPC_Cop_LA_Eyebrows_LOD1",
           "SK_NPC_Cop_LA_Eyebrows_LOD2",
           "SK_NPC_Cop_LA_Eyebrows_LOD3",
-          "SK_NPC_Cop_LA_Eyelashes",
+          "SK_NPC_Cop_LA_Eyebrows",
           "SK_NPC_Cop_LA_Eyelashes_LOD1",
           "SK_NPC_Cop_LA_Eyelashes_LOD2",
           "SK_NPC_Cop_LA_Eyelashes_LOD3",
-          "SK_NPC_Cop_LA_Eyes",
+          "SK_NPC_Cop_LA_Eyelashes",
           "SK_NPC_Cop_LA_Eyes_LOD1",
           "SK_NPC_Cop_LA_Eyes_LOD2",
           "SK_NPC_Cop_LA_Eyes_LOD3",
-          "SK_NPC_Cop_LA_Hair",
+          "SK_NPC_Cop_LA_Eyes",
           "SK_NPC_Cop_LA_Hair_LOD1",
           "SK_NPC_Cop_LA_Hair_LOD2",
           "SK_NPC_Cop_LA_Hair_LOD3",
-          "SK_NPC_Cop_LA_Jeans",
-          "SK_NPC_Cop_LA_Jeans_LOD1",
-          "SK_NPC_Cop_LA_Jeans_LOD2",
-          "SK_NPC_Cop_LA_Jeans_LOD3",
-          "SK_NPC_Cop_LA_TShirt",
-          "SK_NPC_Cop_LA_TShirt_LOD1",
-          "SK_NPC_Cop_LA_TShirt_LOD2",
-          "SK_NPC_Cop_LA_TShirt_LOD3",
+          "SK_NPC_Cop_LA_Hair",
+          "SK_NPC_Cop_LA_Pants_LOD1",
+          "SK_NPC_Cop_LA_Pants_LOD2",
+          "SK_NPC_Cop_LA_Pants_LOD3",
+          "SK_NPC_Cop_LA_Pants",
+          "SK_NPC_Cop_LA_Shirt_LOD1",
+          "SK_NPC_Cop_LA_Shirt_LOD2",
+          "SK_NPC_Cop_LA_Shirt_LOD3",
+          "SK_NPC_Cop_LA_Shirt",
           "Armature",
           "SK_NPC_Cop_LA"
         ],
         "node_extras": {
-          "SK_NPC_Cop_LA_Body": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
           "SK_NPC_Cop_LA_Body_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -383,7 +376,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Boots": {
+          "SK_NPC_Cop_LA_Body": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -411,7 +404,8 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Eyebrows": {
+          "SK_NPC_Cop_LA_Boots": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -439,7 +433,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Eyelashes": {
+          "SK_NPC_Cop_LA_Eyebrows": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -467,7 +461,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Eyes": {
+          "SK_NPC_Cop_LA_Eyelashes": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -495,7 +489,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Hair": {
+          "SK_NPC_Cop_LA_Eyes": {
             "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -524,60 +518,69 @@
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_Jeans": {
+          "SK_NPC_Cop_LA_Hair": {
+            "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               15.0
             ]
           },
-          "SK_NPC_Cop_LA_Jeans_LOD1": {
+          "SK_NPC_Cop_LA_Pants_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Cop_LA_Jeans_LOD2": {
+          "SK_NPC_Cop_LA_Pants_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Cop_LA_Jeans_LOD3": {
+          "SK_NPC_Cop_LA_Pants_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
             ]
           },
-          "SK_NPC_Cop_LA_TShirt": {
+          "SK_NPC_Cop_LA_Pants": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               15.0
             ]
           },
-          "SK_NPC_Cop_LA_TShirt_LOD1": {
+          "SK_NPC_Cop_LA_Shirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Cop_LA_TShirt_LOD2": {
+          "SK_NPC_Cop_LA_Shirt_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Cop_LA_TShirt_LOD3": {
+          "SK_NPC_Cop_LA_Shirt_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
+            ]
+          },
+          "SK_NPC_Cop_LA_Shirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_NPC_Cop_LA": {
@@ -591,8 +594,8 @@
           "M_NPC_Cop_LA_BrowsLashes",
           "M_NPC_Cop_LA_Eyes",
           "M_NPC_Cop_LA_Hair",
-          "M_NPC_Cop_LA_Jeans",
-          "M_NPC_Cop_LA_TShirt"
+          "M_NPC_Cop_LA_Pants",
+          "M_NPC_Cop_LA_Shirt"
         ],
         "images": 16,
         "skins": [
@@ -675,44 +678,52 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7127996
+        "bytes": 5498260
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Cop_LA",
         "SK_NPC_Cop_LA_Body",
+        "SK_NPC_Cop_LA_Body.001",
         "SK_NPC_Cop_LA_Body_LOD1",
         "SK_NPC_Cop_LA_Body_LOD2",
         "SK_NPC_Cop_LA_Body_LOD3",
         "SK_NPC_Cop_LA_Boots",
+        "SK_NPC_Cop_LA_Boots.001",
         "SK_NPC_Cop_LA_Boots_LOD1",
         "SK_NPC_Cop_LA_Boots_LOD2",
         "SK_NPC_Cop_LA_Boots_LOD3",
         "SK_NPC_Cop_LA_Eyebrows",
+        "SK_NPC_Cop_LA_Eyebrows.001",
         "SK_NPC_Cop_LA_Eyebrows_LOD1",
         "SK_NPC_Cop_LA_Eyebrows_LOD2",
         "SK_NPC_Cop_LA_Eyebrows_LOD3",
         "SK_NPC_Cop_LA_Eyelashes",
+        "SK_NPC_Cop_LA_Eyelashes.001",
         "SK_NPC_Cop_LA_Eyelashes_LOD1",
         "SK_NPC_Cop_LA_Eyelashes_LOD2",
         "SK_NPC_Cop_LA_Eyelashes_LOD3",
         "SK_NPC_Cop_LA_Eyes",
+        "SK_NPC_Cop_LA_Eyes.001",
         "SK_NPC_Cop_LA_Eyes_LOD1",
         "SK_NPC_Cop_LA_Eyes_LOD2",
         "SK_NPC_Cop_LA_Eyes_LOD3",
         "SK_NPC_Cop_LA_Hair",
+        "SK_NPC_Cop_LA_Hair.001",
         "SK_NPC_Cop_LA_Hair_LOD1",
         "SK_NPC_Cop_LA_Hair_LOD2",
         "SK_NPC_Cop_LA_Hair_LOD3",
-        "SK_NPC_Cop_LA_Jeans",
-        "SK_NPC_Cop_LA_Jeans_LOD1",
-        "SK_NPC_Cop_LA_Jeans_LOD2",
-        "SK_NPC_Cop_LA_Jeans_LOD3",
-        "SK_NPC_Cop_LA_TShirt",
-        "SK_NPC_Cop_LA_TShirt_LOD1",
-        "SK_NPC_Cop_LA_TShirt_LOD2",
-        "SK_NPC_Cop_LA_TShirt_LOD3",
+        "SK_NPC_Cop_LA_Pants",
+        "SK_NPC_Cop_LA_Pants.001",
+        "SK_NPC_Cop_LA_Pants_LOD1",
+        "SK_NPC_Cop_LA_Pants_LOD2",
+        "SK_NPC_Cop_LA_Pants_LOD3",
+        "SK_NPC_Cop_LA_Shirt",
+        "SK_NPC_Cop_LA_Shirt.001",
+        "SK_NPC_Cop_LA_Shirt_LOD1",
+        "SK_NPC_Cop_LA_Shirt_LOD2",
+        "SK_NPC_Cop_LA_Shirt_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -744,7 +755,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cop_LA_Body",
-      "message": "174 open boundary edges (mesh not closed)"
+      "message": "295 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -767,34 +778,88 @@
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Cop_LA_TShirt",
-      "message": "135 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Cop_LA_Boots",
+      "message": "141 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Cop_LA_Jeans",
-      "message": "91 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Cop_LA_Pants",
+      "message": "83 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Cop_LA_Shirt",
+      "message": "191 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cop_LA_Hair",
-      "message": "842 open boundary edges (mesh not closed)"
+      "message": "3788 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Boots",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Pants",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Shirt",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cop_LA_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 8
+    "infos": 17
   },
-  "seconds": 28.7,
+  "seconds": 90.59,
   "exit_code": 0,
   "result": "PASS"
 }

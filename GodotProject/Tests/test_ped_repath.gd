@@ -38,19 +38,33 @@ func _run() -> void:
 	# trigger, even though the paths are on the original streets.
 	var extra := Vector2i(3, 1)
 	stream._attach(extra, load(WorldLayout.cell_path(extra)) as PackedScene)
-	for i in 2400:
-		await physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) != previous:
+	# Walkers reach their corners in step, so one revision can fall into the moment when most of them
+	# are about to arrive (T-CHAR-02: 1 to 6 of 18 measurable). The same cell then publishes another one.
+	var walkers: Array[NPCController] = []
+	var published := false
+	for attempt in 6:
+		for i in 2400:
+			await physics_frame
+			if NavigationServer3D.map_get_iteration_id(map) != previous:
+				published = true
+				break
+		walkers.clear()
+		for npc: NPCController in pedestrians.alive():
+			if npc._moving and npc._route_next.is_finite() and npc._flat_dist(npc._move_target) > 1.3:
+				walkers.append(npc)
+		if walkers.size() >= 7:
 			break
-	check(stream.loaded.has(extra) and NavigationServer3D.map_get_iteration_id(map) != previous, "navigation map published a new revision with the extra cell")
+		for i in 90:
+			await physics_frame
+		previous = NavigationServer3D.map_get_iteration_id(map)
+		var region := (stream.loaded[extra] as Node).get_node("NavRegion") as NavigationRegion3D
+		region.enabled = not region.enabled
+	check(stream.loaded.has(extra) and published, "navigation map published a new revision with the extra cell")
 	var start := Engine.get_physics_frames()
 	var positions := {}
-	var walkers: Array[NPCController] = []
-	for npc: NPCController in pedestrians.alive():
-		if npc._moving and npc._route_next.is_finite() and npc._flat_dist(npc._move_target) > 1.3:
-			walkers.append(npc)
-			positions[npc] = npc.global_position
-			npc.agent.path_changed.connect(_path_changed.bind(npc.get_instance_id()))
+	for npc in walkers:
+		positions[npc] = npc.global_position
+		npc.agent.path_changed.connect(_path_changed.bind(npc.get_instance_id()))
 	record = true
 	for i in 6:
 		await physics_frame

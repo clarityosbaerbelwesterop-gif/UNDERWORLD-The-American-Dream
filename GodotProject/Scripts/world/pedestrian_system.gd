@@ -32,7 +32,6 @@ const ROUTE_LOOKAHEAD := 36.0          # T-OW-11: metres of the sidewalk loop a 
 @export var seed_value := 777
 
 const SCENE := "res://Scenes/NPC/PT_NPC_Civilian.tscn"
-const BODIES := ["SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit", "SK_NPC_Civilian_C", "SK_NPC_Civilian_Female", "SK_NPC_Civ_Kit", "SK_NPC_Civilian_C"]
 var peds: Array = []          # Array[NPCController]
 var rng := RandomNumberGenerator.new()
 var _world: WorldRoot
@@ -40,6 +39,7 @@ var _streamer: WorldStreamer
 var _civilian: PackedScene
 var _locomotion: PackedScene
 var _bodies: Dictionary = {}
+var looks := PedLooks.new()   # T-CHAR-02: bodies and clothing colours (Data/World/ped_looks.json)
 var _cool := 0.0
 var _clock := 0.0
 var _routes: Node3D
@@ -76,7 +76,7 @@ func _ready() -> void:
 func _warm_models() -> void:
 	_civilian = load(SCENE) as PackedScene
 	_locomotion = load(CharacterVisual.SHARED_LIBRARY) as PackedScene
-	for id in BODIES:
+	for id: String in looks.bodies:
 		if not _bodies.has(id):
 			_body(id)
 
@@ -271,7 +271,8 @@ func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -
 	var npc := _civilian.instantiate() as NPCController
 	npc.name = "Ped_%d" % (rng.randi() % 1000000)
 	var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
-	var body := _body(BODIES[rng.randi() % BODIES.size()])
+	var look := looks.pick(rng)
+	var body := _body(look["body"])
 	if cv != null and body != null:
 		cv.set("model_scene", body)
 	npc.route_path = route.get_path()
@@ -281,6 +282,9 @@ func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -
 	npc.set_meta(&"uw_route", route)
 	npc.add_to_group(&"pedestrians")
 	_world.add_child(npc)
+	if cv != null and body != null:
+		looks.dress(cv.get("model") as Node, look["tints"])
+	npc.set_meta(&"uw_look", look["key"])
 	peds.append(npc)
 	npc.set_meta(&"uw_born", _clock)
 	npc.died.connect(_on_died.bind(npc.get_instance_id()))

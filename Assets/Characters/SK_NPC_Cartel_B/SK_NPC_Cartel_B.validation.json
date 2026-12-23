@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T12:59:18+01:00",
+  "timestamp": "2026-12-23T00:33:16+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Cartel_B_Body",
             "level": 0,
-            "triangles": 10200
+            "triangles": 8157
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5099
+            "triangles": 4078
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2039
+            "triangles": 1630
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 816
+            "triangles": 651
           }
         ]
       },
@@ -80,7 +80,7 @@
             "name": "SK_NPC_Cartel_B_Eyebrows_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 95
+            "triangles": 96
           },
           {
             "name": "SK_NPC_Cartel_B_Eyebrows_LOD2",
@@ -125,30 +125,30 @@
         ]
       },
       {
-        "object": "SK_NPC_Cartel_B_TShirt",
+        "object": "SK_NPC_Cartel_B_Shoes",
         "levels": [
           {
-            "name": "SK_NPC_Cartel_B_TShirt",
+            "name": "SK_NPC_Cartel_B_Shoes",
             "level": 0,
-            "triangles": 2179
+            "triangles": 1556
           },
           {
-            "name": "SK_NPC_Cartel_B_TShirt_LOD1",
+            "name": "SK_NPC_Cartel_B_Shoes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1088
+            "triangles": 777
           },
           {
-            "name": "SK_NPC_Cartel_B_TShirt_LOD2",
+            "name": "SK_NPC_Cartel_B_Shoes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 435
+            "triangles": 310
           },
           {
-            "name": "SK_NPC_Cartel_B_TShirt_LOD3",
+            "name": "SK_NPC_Cartel_B_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 174
+            "triangles": 124
           }
         ]
       },
@@ -158,109 +158,81 @@
           {
             "name": "SK_NPC_Cartel_B_Jeans",
             "level": 0,
-            "triangles": 1820
+            "triangles": 2584
           },
           {
             "name": "SK_NPC_Cartel_B_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 910
+            "triangles": 1291
           },
           {
             "name": "SK_NPC_Cartel_B_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 364
+            "triangles": 515
           },
           {
             "name": "SK_NPC_Cartel_B_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 145
+            "triangles": 205
           }
         ]
       },
       {
-        "object": "SK_NPC_Cartel_B_Boots",
+        "object": "SK_NPC_Cartel_B_TShirt",
         "levels": [
           {
-            "name": "SK_NPC_Cartel_B_Boots",
+            "name": "SK_NPC_Cartel_B_TShirt",
             "level": 0,
-            "triangles": 1488
+            "triangles": 1376
           },
           {
-            "name": "SK_NPC_Cartel_B_Boots_LOD1",
+            "name": "SK_NPC_Cartel_B_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 744
+            "triangles": 688
           },
           {
-            "name": "SK_NPC_Cartel_B_Boots_LOD2",
+            "name": "SK_NPC_Cartel_B_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 296
+            "triangles": 275
           },
           {
-            "name": "SK_NPC_Cartel_B_Boots_LOD3",
+            "name": "SK_NPC_Cartel_B_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 118
+            "triangles": 110
           }
         ]
       },
       {
-        "object": "SK_NPC_Cartel_B_Jacket",
+        "object": "SK_NPC_Cartel_B_Hoodie",
         "levels": [
           {
-            "name": "SK_NPC_Cartel_B_Jacket",
+            "name": "SK_NPC_Cartel_B_Hoodie",
             "level": 0,
-            "triangles": 2890
+            "triangles": 7599
           },
           {
-            "name": "SK_NPC_Cartel_B_Jacket_LOD1",
+            "name": "SK_NPC_Cartel_B_Hoodie_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1445
+            "triangles": 3798
           },
           {
-            "name": "SK_NPC_Cartel_B_Jacket_LOD2",
+            "name": "SK_NPC_Cartel_B_Hoodie_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 577
+            "triangles": 1519
           },
           {
-            "name": "SK_NPC_Cartel_B_Jacket_LOD3",
+            "name": "SK_NPC_Cartel_B_Hoodie_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 230
-          }
-        ]
-      },
-      {
-        "object": "SK_NPC_Cartel_B_Hair",
-        "levels": [
-          {
-            "name": "SK_NPC_Cartel_B_Hair",
-            "level": 0,
-            "triangles": 1856
-          },
-          {
-            "name": "SK_NPC_Cartel_B_Hair_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 927
-          },
-          {
-            "name": "SK_NPC_Cartel_B_Hair_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 370
-          },
-          {
-            "name": "SK_NPC_Cartel_B_Hair_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 148
+            "triangles": 606
           }
         ]
       },
@@ -270,25 +242,25 @@
           {
             "name": "SK_NPC_Cartel_B_Beard",
             "level": 0,
-            "triangles": 1116
+            "triangles": 602
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 558
+            "triangles": 300
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 223
+            "triangles": 120
           },
           {
             "name": "SK_NPC_Cartel_B_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 89
+            "triangles": 48
           }
         ]
       }
@@ -299,13 +271,13 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.anim_report.json",
       "limit_m": 0.01,
       "over_budget": {}
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.glb",
-      "bytes": 7735924
+      "bytes": 6890540
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B_preview_front.png",
@@ -321,6 +293,9 @@
     "verify": {
       "glb": {
         "nodes": [
+          "SK_NPC_Cartel_B_Beard_LOD1",
+          "SK_NPC_Cartel_B_Beard_LOD2",
+          "SK_NPC_Cartel_B_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -376,57 +351,42 @@
           "Hips",
           "Root",
           "SK_NPC_Cartel_B_Beard",
-          "SK_NPC_Cartel_B_Beard_LOD1",
-          "SK_NPC_Cartel_B_Beard_LOD2",
-          "SK_NPC_Cartel_B_Beard_LOD3",
-          "SK_NPC_Cartel_B_Body",
           "SK_NPC_Cartel_B_Body_LOD1",
           "SK_NPC_Cartel_B_Body_LOD2",
           "SK_NPC_Cartel_B_Body_LOD3",
-          "SK_NPC_Cartel_B_Boots",
-          "SK_NPC_Cartel_B_Boots_LOD1",
-          "SK_NPC_Cartel_B_Boots_LOD2",
-          "SK_NPC_Cartel_B_Boots_LOD3",
-          "SK_NPC_Cartel_B_Eyebrows",
+          "SK_NPC_Cartel_B_Body",
           "SK_NPC_Cartel_B_Eyebrows_LOD1",
           "SK_NPC_Cartel_B_Eyebrows_LOD2",
           "SK_NPC_Cartel_B_Eyebrows_LOD3",
-          "SK_NPC_Cartel_B_Eyelashes",
+          "SK_NPC_Cartel_B_Eyebrows",
           "SK_NPC_Cartel_B_Eyelashes_LOD1",
           "SK_NPC_Cartel_B_Eyelashes_LOD2",
           "SK_NPC_Cartel_B_Eyelashes_LOD3",
-          "SK_NPC_Cartel_B_Eyes",
+          "SK_NPC_Cartel_B_Eyelashes",
           "SK_NPC_Cartel_B_Eyes_LOD1",
           "SK_NPC_Cartel_B_Eyes_LOD2",
           "SK_NPC_Cartel_B_Eyes_LOD3",
-          "SK_NPC_Cartel_B_Hair",
-          "SK_NPC_Cartel_B_Hair_LOD1",
-          "SK_NPC_Cartel_B_Hair_LOD2",
-          "SK_NPC_Cartel_B_Hair_LOD3",
-          "SK_NPC_Cartel_B_Jacket",
-          "SK_NPC_Cartel_B_Jacket_LOD1",
-          "SK_NPC_Cartel_B_Jacket_LOD2",
-          "SK_NPC_Cartel_B_Jacket_LOD3",
-          "SK_NPC_Cartel_B_Jeans",
+          "SK_NPC_Cartel_B_Eyes",
+          "SK_NPC_Cartel_B_Hoodie_LOD1",
+          "SK_NPC_Cartel_B_Hoodie_LOD2",
+          "SK_NPC_Cartel_B_Hoodie_LOD3",
+          "SK_NPC_Cartel_B_Hoodie",
           "SK_NPC_Cartel_B_Jeans_LOD1",
           "SK_NPC_Cartel_B_Jeans_LOD2",
           "SK_NPC_Cartel_B_Jeans_LOD3",
-          "SK_NPC_Cartel_B_TShirt",
+          "SK_NPC_Cartel_B_Jeans",
+          "SK_NPC_Cartel_B_Shoes_LOD1",
+          "SK_NPC_Cartel_B_Shoes_LOD2",
+          "SK_NPC_Cartel_B_Shoes_LOD3",
+          "SK_NPC_Cartel_B_Shoes",
           "SK_NPC_Cartel_B_TShirt_LOD1",
           "SK_NPC_Cartel_B_TShirt_LOD2",
           "SK_NPC_Cartel_B_TShirt_LOD3",
+          "SK_NPC_Cartel_B_TShirt",
           "Armature",
           "SK_NPC_Cartel_B"
         ],
         "node_extras": {
-          "SK_NPC_Cartel_B_Beard": {
-            "uw_allow_uv_overlap": true,
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
           "SK_NPC_Cartel_B_Beard_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -448,7 +408,9 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Body": {
+          "SK_NPC_Cartel_B_Beard": {
+            "uw_allow_uv_overlap": true,
+            "uw_hair_cards": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -476,35 +438,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Boots": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Boots_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              15.0,
-              35.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Boots_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              35.0,
-              80.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Boots_LOD3": {
-            "uw_lod": 3,
-            "uw_visibility_range": [
-              80.0,
-              200.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Eyebrows": {
+          "SK_NPC_Cartel_B_Body": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -532,7 +466,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Eyelashes": {
+          "SK_NPC_Cartel_B_Eyebrows": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -560,7 +494,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Eyes": {
+          "SK_NPC_Cartel_B_Eyelashes": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -588,7 +522,7 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Hair": {
+          "SK_NPC_Cartel_B_Eyes": {
             "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -596,56 +530,28 @@
               15.0
             ]
           },
-          "SK_NPC_Cartel_B_Hair_LOD1": {
+          "SK_NPC_Cartel_B_Hoodie_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Cartel_B_Hair_LOD2": {
+          "SK_NPC_Cartel_B_Hoodie_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Cartel_B_Hair_LOD3": {
+          "SK_NPC_Cartel_B_Hoodie_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_Jacket": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Jacket_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              15.0,
-              35.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Jacket_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              35.0,
-              80.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Jacket_LOD3": {
-            "uw_lod": 3,
-            "uw_visibility_range": [
-              80.0,
-              200.0
-            ]
-          },
-          "SK_NPC_Cartel_B_Jeans": {
+          "SK_NPC_Cartel_B_Hoodie": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -673,7 +579,36 @@
               200.0
             ]
           },
-          "SK_NPC_Cartel_B_TShirt": {
+          "SK_NPC_Cartel_B_Jeans": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Shoes": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -701,19 +636,26 @@
               200.0
             ]
           },
+          "SK_NPC_Cartel_B_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Cartel_B": {
             "uw_character_spec": "Config/Characters/SK_NPC_Cartel_B.json"
           }
         },
-        "meshes": 40,
+        "meshes": 36,
         "materials": [
           "M_NPC_Cartel_B_Hair",
           "M_NPC_Cartel_B_Skin",
-          "M_NPC_Cartel_B_Boots",
           "M_NPC_Cartel_B_BrowsLashes",
           "M_NPC_Cartel_B_Eyes",
-          "M_NPC_Cartel_B_Jacket",
+          "M_NPC_Cartel_B_Hoodie",
           "M_NPC_Cartel_B_Jeans",
+          "M_NPC_Cartel_B_Shoes",
           "M_NPC_Cartel_B_TShirt"
         ],
         "images": 19,
@@ -797,49 +739,54 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7735924
+        "bytes": 6890540
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Cartel_B",
         "SK_NPC_Cartel_B_Beard",
+        "SK_NPC_Cartel_B_Beard.001",
         "SK_NPC_Cartel_B_Beard_LOD1",
         "SK_NPC_Cartel_B_Beard_LOD2",
         "SK_NPC_Cartel_B_Beard_LOD3",
         "SK_NPC_Cartel_B_Body",
+        "SK_NPC_Cartel_B_Body.001",
         "SK_NPC_Cartel_B_Body_LOD1",
         "SK_NPC_Cartel_B_Body_LOD2",
         "SK_NPC_Cartel_B_Body_LOD3",
-        "SK_NPC_Cartel_B_Boots",
-        "SK_NPC_Cartel_B_Boots_LOD1",
-        "SK_NPC_Cartel_B_Boots_LOD2",
-        "SK_NPC_Cartel_B_Boots_LOD3",
         "SK_NPC_Cartel_B_Eyebrows",
+        "SK_NPC_Cartel_B_Eyebrows.001",
         "SK_NPC_Cartel_B_Eyebrows_LOD1",
         "SK_NPC_Cartel_B_Eyebrows_LOD2",
         "SK_NPC_Cartel_B_Eyebrows_LOD3",
         "SK_NPC_Cartel_B_Eyelashes",
+        "SK_NPC_Cartel_B_Eyelashes.001",
         "SK_NPC_Cartel_B_Eyelashes_LOD1",
         "SK_NPC_Cartel_B_Eyelashes_LOD2",
         "SK_NPC_Cartel_B_Eyelashes_LOD3",
         "SK_NPC_Cartel_B_Eyes",
+        "SK_NPC_Cartel_B_Eyes.001",
         "SK_NPC_Cartel_B_Eyes_LOD1",
         "SK_NPC_Cartel_B_Eyes_LOD2",
         "SK_NPC_Cartel_B_Eyes_LOD3",
-        "SK_NPC_Cartel_B_Hair",
-        "SK_NPC_Cartel_B_Hair_LOD1",
-        "SK_NPC_Cartel_B_Hair_LOD2",
-        "SK_NPC_Cartel_B_Hair_LOD3",
-        "SK_NPC_Cartel_B_Jacket",
-        "SK_NPC_Cartel_B_Jacket_LOD1",
-        "SK_NPC_Cartel_B_Jacket_LOD2",
-        "SK_NPC_Cartel_B_Jacket_LOD3",
+        "SK_NPC_Cartel_B_Hoodie",
+        "SK_NPC_Cartel_B_Hoodie.001",
+        "SK_NPC_Cartel_B_Hoodie_LOD1",
+        "SK_NPC_Cartel_B_Hoodie_LOD2",
+        "SK_NPC_Cartel_B_Hoodie_LOD3",
         "SK_NPC_Cartel_B_Jeans",
+        "SK_NPC_Cartel_B_Jeans.001",
         "SK_NPC_Cartel_B_Jeans_LOD1",
         "SK_NPC_Cartel_B_Jeans_LOD2",
         "SK_NPC_Cartel_B_Jeans_LOD3",
+        "SK_NPC_Cartel_B_Shoes",
+        "SK_NPC_Cartel_B_Shoes.001",
+        "SK_NPC_Cartel_B_Shoes_LOD1",
+        "SK_NPC_Cartel_B_Shoes_LOD2",
+        "SK_NPC_Cartel_B_Shoes_LOD3",
         "SK_NPC_Cartel_B_TShirt",
+        "SK_NPC_Cartel_B_TShirt.001",
         "SK_NPC_Cartel_B_TShirt_LOD1",
         "SK_NPC_Cartel_B_TShirt_LOD2",
         "SK_NPC_Cartel_B_TShirt_LOD3",
@@ -874,7 +821,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Body",
-      "message": "290 open boundary edges (mesh not closed)"
+      "message": "279 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -897,46 +844,100 @@
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Cartel_B_TShirt",
-      "message": "167 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Cartel_B_Shoes",
+      "message": "288 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Jeans",
-      "message": "92 open boundary edges (mesh not closed)"
+      "message": "96 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Cartel_B_Jacket",
-      "message": "200 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Cartel_B_TShirt",
+      "message": "356 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Cartel_B_Hair",
-      "message": "136 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Cartel_B_Hoodie",
+      "message": "273 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Beard",
-      "message": "282 open boundary edges (mesh not closed)"
+      "message": "1204 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Jeans",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_TShirt",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Hoodie",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Beard",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 10
+    "infos": 19
   },
-  "seconds": 95.72,
+  "seconds": 91.33,
   "exit_code": 0,
   "result": "PASS"
 }

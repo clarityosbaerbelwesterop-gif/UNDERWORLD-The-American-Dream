@@ -12,7 +12,7 @@ class_name MaterialPass
 extends RefCounted
 
 const CLOTH := ["_Jacket", "_TShirt", "_Jeans", "_Suit", "_Hoodie", "_Shirt", "_Pants", "_Trousers",
-	"_Coat", "_Vest", "_Interior", "_Dress", "_Skirt", "_Sweater", "_Cap", "_Beanie"]
+	"_Coat", "_Vest", "_Interior", "_Dress", "_Skirt", "_Sweater", "_Cap", "_Beanie", "_Top", "_Shorts"]
 const WET_KEYS := ["asphalt", "concrete", "road", "sidewalk", "kerb", "curb", "pavement"]
 ## Wet film (rain): roughness without / with a roughness map, and how much of the grain's normal
 ## relief survives under the water.

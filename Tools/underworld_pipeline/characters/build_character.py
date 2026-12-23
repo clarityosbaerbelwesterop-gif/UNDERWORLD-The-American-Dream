@@ -286,13 +286,21 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     # 5. Build layered Hair cards & seamless feathered 3D Beard shell (using exact MakeHuman face landmarks!)
     hair_cfg = spec.get("hair", {})
     beard_cfg = spec.get("beard", {})
-    head = GROOM.Head(body_ob, lm) if spec.get("skin", {}).get("photo") else None      # T-LOOK-08
+    head = GROOM.Head(body_ob, lm, spec.get("groom")) if spec.get("skin", {}).get("photo") else None      # T-LOOK-08
+    hair_asset = None
     if head:
-        hair_ob = GROOM.build_crop(head, f"{name}_Hair", seed=int(hair_cfg.get("seed", 42)),
-                                   top_len=float(hair_cfg.get("top_len_m", 0.027)),
-                                   spacing=float(hair_cfg.get("spacing_m", 0.0058)))
-        beard_ob = GROOM.build_beard_cards(head, f"{name}_Beard", seed=int(beard_cfg.get("seed", 101)))
-        GROOM.follow_shapes(beard_ob, body_ob)
+        hair_ob = beard_ob = None
+        if hair_cfg.get("asset"):
+            hair_ob, hair_asset = GROOM.hair_mesh(mh, f"{name}_Hair", hair_cfg, cache_dir, repo_root)
+        elif head.style == "crop":
+            hair_ob = GROOM.build_crop(head, f"{name}_Hair", seed=int(hair_cfg.get("seed", 42)),
+                                       top_len=float(hair_cfg.get("top_len_m", 0.027)),
+                                       spacing=float(hair_cfg.get("spacing_m", 0.0058)),
+                                       widen=float(hair_cfg.get("widen", 1.0)))
+        if head.beard_style != "none" and head.beard_fill > 0.6:
+            beard_ob = GROOM.build_beard_cards(head, f"{name}_Beard", seed=int(beard_cfg.get("seed", 101)),
+                                               spacing=float(beard_cfg.get("spacing_m", 0.0052)))
+            GROOM.follow_shapes(beard_ob, body_ob)
     else:
         hair_ob = HAIR.build_hair(body_ob, arm, lm, f"{name}_Hair", style=hair_cfg.get("style", "skin_fade_crop"), seed=int(hair_cfg.get("seed", 42)))
         beard_ob = HAIR.build_beard(body_ob, arm, lm, f"{name}_Beard", style=beard_cfg.get("style", "short_boxed_beard"), seed=int(beard_cfg.get("seed", 101)))
@@ -375,13 +383,17 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     eyes_ob.data.materials.append(eye_mat)
 
     hair_rgb = tuple(hair_cfg.get("color_rgb", [0.038, 0.030, 0.025]))
-    if head:
-        hair_mat = GROOM.hair_material(prefix, hair_cfg)
+    if hair_asset:
+        hair_mat = GROOM.hair_mesh_material(prefix, hair_cfg, hair_asset)
+    elif head:
+        hair_mat = GROOM.hair_material(prefix, hair_cfg) if hair_ob or beard_ob else None
     else:
         hair_mat = PBR.build_hair_material(prefix, hair_rgb=hair_rgb, tex_size=512)
-    hair_ob.data.materials.append(hair_mat)
+    if hair_ob is not None:
+        hair_ob.data.materials.append(hair_mat)
     if beard_ob is not None:
-        beard_ob.data.materials.append(hair_mat)
+        # tufts need the strand atlas; a modelled hairstyle has a texture of its own
+        beard_ob.data.materials.append(GROOM.hair_material(prefix, hair_cfg, "Beard") if hair_asset else hair_mat)
 
     for lash_side in (lashes_r_ob,):
         if lash_side is not None:

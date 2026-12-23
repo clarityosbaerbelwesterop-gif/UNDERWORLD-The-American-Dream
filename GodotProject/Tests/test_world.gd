@@ -63,7 +63,7 @@ func _run() -> void:
 	check(ps.peds.is_empty() and ResourceLoader.has_cached(PedestrianSystem.SCENE)
 		and ResourceLoader.has_cached(CharacterVisual.SHARED_LIBRARY), "civilian and shared clips ready before the first pedestrian")
 	var ready_models := true
-	for id in PedestrianSystem.BODIES:
+	for id: String in PedLooks.new().bodies:
 		ready_models = ready_models and ResourceLoader.has_cached("res://Assets/Characters/%s/%s.glb" % [id, id])
 	check(ready_models, "all weighted body choices loaded before the first spawn")
 	await seconds(4.0)

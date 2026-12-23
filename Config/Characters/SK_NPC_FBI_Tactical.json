@@ -5,7 +5,7 @@
   "budget_key": "Characters/SK_NPC",
   "height_m": 1.82,
   "boot_sole_extra_m": 0.024,
-  "npc_decimate_body": 0.62,
+  "npc_decimate_body": 0.5,
   "macro": {
     "gender": 1.0,
     "age": 0.45,
@@ -24,33 +24,36 @@
   },
   "skin": {
     "texture_size": 1024,
-    "base_diffuse": "skins02/skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
-    "base_normal": "skins02/skins/mindfront_aksel_skin/Aksel_Skin_NRM.png",
-    "tint_rgb": [
-      0.9,
-      0.78,
-      0.68
-    ],
+    "photo": {
+      "diffuse": "makehuman_system_assets/skins/young_caucasian_male2/young_lightskinned_male_diffuse2.png",
+      "normal": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_NRM.png",
+      "spec": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_SPEC.png",
+      "target_rgb": [
+        0.7,
+        0.51,
+        0.41
+      ],
+      "grade_from": "skin"
+    },
     "hair_color_rgb": [
-      0.03,
-      0.026,
-      0.024
+      0.12,
+      0.09,
+      0.07
     ],
-    "skin_fade": {
-      "enabled": true
-    },
-    "beard_stubble": {
-      "density": 0.25
-    },
     "seed": 2101
   },
   "eyes": {
     "mhclo": "mh_eyes/low-poly.mhclo",
-    "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png"
+    "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png",
+    "iris_rgb": [
+      0.3,
+      0.36,
+      0.4
+    ]
   },
   "eyebrows": {
-    "mhclo": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.mhclo",
-    "texture": "makehuman_system_assets/eyebrows/eyebrow009/eyebrow009.png",
+    "mhclo": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.mhclo",
+    "texture": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.png",
     "scar_notch": false
   },
   "eyelashes": {
@@ -61,77 +64,21 @@
     "enabled": false
   },
   "hair": {
-    "style": "buzz_cut",
     "color_rgb": [
-      0.1,
-      0.07,
-      0.05
+      0.12,
+      0.09,
+      0.07
     ],
-    "seed": 2102
+    "seed": 2102,
+    "spacing_m": 0.0078,
+    "widen": 1.35,
+    "atlas_size": 1024
   },
   "beard": {
-    "style": "none",
-    "seed": 2103
+    "seed": 2103,
+    "spacing_m": 0.0078
   },
   "outfit": {
-    "tshirt": {
-      "enabled": true,
-      "style": "long_sleeve",
-      "polyhaven_id": "cotton_jersey",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 4.0,
-      "desaturate": 0.9,
-      "tint_rgb": [
-        0.05,
-        0.07,
-        0.14
-      ]
-    },
-    "jacket": {
-      "enabled": false,
-      "style": "bomber_jacket",
-      "polyhaven_id": "fabric_leather_02",
-      "texture_size": 1024,
-      "bake_size": 512,
-      "normal_size": 512,
-      "tile": 4.0,
-      "desaturate": 0.85,
-      "tint_rgb": [
-        0.12,
-        0.12,
-        0.13
-      ],
-      "zone_mode": "bomber_trim"
-    },
-    "jeans": {
-      "enabled": true,
-      "style": "straight_jeans",
-      "polyhaven_id": "denim_fabric_06",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 5.0,
-      "desaturate": 0.7,
-      "tint_rgb": [
-        0.06,
-        0.08,
-        0.14
-      ]
-    },
-    "boots": {
-      "enabled": true,
-      "polyhaven_id": "fabric_leather_02",
-      "texture_size": 512,
-      "bake_high_to_low": false,
-      "tile": 3.0,
-      "desaturate": 0.9,
-      "tint_rgb": [
-        0.11,
-        0.11,
-        0.12
-      ],
-      "zone_mode": "boot_sole"
-    },
     "watch": {
       "enabled": false
     }
@@ -141,5 +88,115 @@
     "mocap_walk_bvh": "mocap/makehuman_walk1.bvh",
     "include_p2": false,
     "minimal_npc_set": true
-  }
+  },
+  "groom": {
+    "scalp": "buzz",
+    "beard": "none"
+  },
+  "wardrobe": [
+    {
+      "part": "Boots",
+      "asset": "shoes03/clothes/mindfront_shoes_biker_boots_male",
+      "cut_above_m": 0.17,
+      "tris": 2600,
+      "texture_size": 512,
+      "color": [
+        0.075,
+        0.075,
+        0.08
+      ],
+      "contrast": 1.0,
+      "keep_hue": 0.0,
+      "roughness": 0.62,
+      "roughness_spread": 0.16,
+      "paint_out": [
+        [
+          0.62,
+          0.525,
+          0.665,
+          0.57
+        ]
+      ],
+      "zones": [
+        {
+          "box": [
+            0.05,
+            0.165,
+            0.2,
+            0.31
+          ],
+          "color": [
+            0.33,
+            0.32,
+            0.31
+          ]
+        },
+        {
+          "box": [
+            0.735,
+            0.365,
+            0.975,
+            0.998
+          ],
+          "color": [
+            0.075,
+            0.068,
+            0.062
+          ]
+        }
+      ]
+    },
+    {
+      "part": "Pants",
+      "asset": "suits03/clothes/elvs_emt_uniform_pants_male",
+      "color": [
+        0.085,
+        0.1,
+        0.15
+      ],
+      "texture_size": 1024,
+      "tris": 3600,
+      "roughness": 0.9,
+      "mirrored_uv": true,
+      "drape": 0.006,
+      "contrast": 0.6,
+      "zones": [
+        {
+          "box": [
+            0.46,
+            0.05,
+            0.95,
+            0.115
+          ],
+          "color": [
+            0.085,
+            0.1,
+            0.15
+          ],
+          "contrast": 0.2
+        }
+      ]
+    },
+    {
+      "part": "TShirt",
+      "asset": "shirts01/clothes/namuhekam_male_polo_shirt",
+      "color": [
+        0.08,
+        0.095,
+        0.15
+      ],
+      "texture_size": 1024,
+      "tris": 4106,
+      "roughness": 0.9,
+      "contrast": 0.5,
+      "paint_out": [
+        [
+          0.53,
+          0.4,
+          0.61,
+          0.54
+        ]
+      ]
+    }
+  ]
 }

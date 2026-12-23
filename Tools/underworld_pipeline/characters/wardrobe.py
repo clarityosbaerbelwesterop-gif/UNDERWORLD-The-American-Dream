@@ -100,6 +100,59 @@ def triangles(ob):
     return len(ob.data.loop_triangles)
 
 
+def clean_mesh(ob):
+    """What a quadric collapse leaves behind: loose edges, three faces on one edge, two fans on one vertex.
+
+    Only connections are cut; no face moves, UVs and weights stay. -> number of repaired places
+    """
+    import bmesh
+    if ob.data.shape_keys:
+        return 0
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    n = 0
+    fat = [e for e in bm.edges if len(e.link_faces) > 2]
+    if fat:
+        n += len(fat)
+        bmesh.ops.split_edges(bm, edges=fat)
+    wire = [e for e in bm.edges if not e.link_faces]
+    if wire:
+        n += len(wire)
+        bmesh.ops.delete(bm, geom=wire, context="EDGES")
+    for v in [v for v in bm.verts if v.link_faces and not v.is_manifold]:
+        rims = [e for e in v.link_edges if len(e.link_faces) == 1]
+        fans = _fans(v)
+        if fans > 1:
+            n += 1
+            bmesh.utils.vert_separate(v, rims or list(v.link_edges))
+    loose = [v for v in bm.verts if not v.link_faces]
+    if loose:
+        n += len(loose)
+        bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    if n:
+        bm.to_mesh(ob.data)
+        ob.data.update()
+    bm.free()
+    return n
+
+
+def _fans(v):
+    """How many separate fans of faces meet in this vertex."""
+    left, fans = set(v.link_faces), 0
+    while left:
+        fans += 1
+        todo = [left.pop()]
+        while todo:
+            f = todo.pop()
+            for e in f.edges:
+                if v in e.verts:
+                    for g in e.link_faces:
+                        if g in left:
+                            left.discard(g)
+                            todo.append(g)
+    return fans
+
+
 def reduce_to(ob, target_tris):
     """Quadric collapse to a triangle target (UVs and weights are interpolated); never adds triangles."""
     have = triangles(ob)
@@ -547,7 +600,7 @@ def dress(mh, body_ob, cfgs, name, cache_dir, repo_root):
             drape_over(ob, [body_ob] + [p[0] for p in out.values()], clearance=float(c["drape"]))
         if c.get("smooth_weights"):
             smooth_weights(ob, int(c["smooth_weights"]))
-        if c.get("mirrored_uv", part in ("Boots", "Shoes")):
+        if c.get("mirrored_uv", part in ("Boots", "Shoes", "Suit")):
             ob["uw_allow_uv_overlap"] = True      # left and right share one texture
         out[part] = (ob, asset, c)
         print(f"[WARDROBE] {part}: {c['asset']} ({asset['license'] or '?'}, {asset['author'] or '?'}) {triangles(ob)} tris")
@@ -568,7 +621,7 @@ def layer(body_ob, pieces):
                 for key, (o, _, c) in pieces.items():
                     if key in ("Boots", "Shoes") and not c.get("open_shoe"):
                         feet |= inside_shoes(body_ob, o)
-                    if key in ("Jeans", "Pants", "Trousers") and not c.get("torn"):
+                    if key in ("Jeans", "Pants", "Trousers", "Suit") and not c.get("torn"):
                         feet |= inside_trousers(body_ob, o)
             removed[inner.name] = cull_hidden(inner, outers, feet, start=0.012 if inner is body_ob else 0.032)
     print(f"[WARDROBE] hidden faces removed: {removed}")
@@ -577,11 +630,14 @@ def layer(body_ob, pieces):
         after = reduce_to(ob, int(cfg.get("tris", 0)))
         if after != before:
             print(f"[WARDROBE] {ob.name}: {before} -> {after} tris")
+        fixed = clean_mesh(ob)
+        if fixed:
+            print(f"[WARDROBE] {ob.name}: {fixed} broken connections repaired")
     for ob in obs:
         mark_hems(ob)
     for i, (outer, _, cfg) in enumerate(vals):
         for inner in [body_ob] + obs[:i]:
-            n = tuck_under(inner, outer, margin=float(cfg.get("clearance_m", 0.0025)))
+            n = tuck_under(inner, outer, margin=float(cfg.get("clearance_m", 0.0025)), rounds=int(cfg.get("tuck_rounds", 3)))
             if n:
                 print(f"[WARDROBE] tucked {n} vertices of {inner.name} under {outer.name}")
     return removed

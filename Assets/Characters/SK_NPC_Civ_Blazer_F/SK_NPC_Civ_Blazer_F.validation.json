@@ -1,0 +1,787 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T00:28:49+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Body",
+            "level": 0,
+            "triangles": 9409
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 4704
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 1880
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 751
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 55
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 95
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 38
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 14
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 184
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 73
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Shoes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Shoes",
+            "level": 0,
+            "triangles": 1799
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 898
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 358
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 143
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Suit",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Suit",
+            "level": 0,
+            "triangles": 6999
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Suit_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 3499
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Suit_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 1399
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Suit_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 559
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Blazer_F_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Hair",
+            "level": 0,
+            "triangles": 2858
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1385
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 565
+          },
+          {
+            "name": "SK_NPC_Civ_Blazer_F_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 227
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "none",
+      "generated": [],
+      "existing": []
+    },
+    "foot_slide": {
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
+    "export": {
+      "glb": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F.glb",
+      "bytes": 5625240
+    },
+    "preview": {
+      "front": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_front.png",
+      "3q": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_3q.png",
+      "side": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_side.png",
+      "back": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_back.png",
+      "face": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_face.png",
+      "face_side": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_face_side.png",
+      "default": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview.png",
+      "aim": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F_preview_aim.png"
+    },
+    "manifest": "Assets/Characters/SK_NPC_Civ_Blazer_F/SK_NPC_Civ_Blazer_F.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SK_NPC_Civ_Blazer_F_Body_LOD1",
+          "SK_NPC_Civ_Blazer_F_Body_LOD2",
+          "SK_NPC_Civ_Blazer_F_Body_LOD3",
+          "LeftToes",
+          "LeftFoot",
+          "LeftLowerLeg",
+          "LeftUpperLeg",
+          "RightToes",
+          "RightFoot",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
+          "Hips",
+          "Root",
+          "SK_NPC_Civ_Blazer_F_Body",
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD1",
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD2",
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD3",
+          "SK_NPC_Civ_Blazer_F_Eyebrows",
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD1",
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD2",
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD3",
+          "SK_NPC_Civ_Blazer_F_Eyelashes",
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD1",
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD2",
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD3",
+          "SK_NPC_Civ_Blazer_F_Eyes",
+          "SK_NPC_Civ_Blazer_F_Hair_LOD1",
+          "SK_NPC_Civ_Blazer_F_Hair_LOD2",
+          "SK_NPC_Civ_Blazer_F_Hair_LOD3",
+          "SK_NPC_Civ_Blazer_F_Hair",
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD1",
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD2",
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD3",
+          "SK_NPC_Civ_Blazer_F_Shoes",
+          "SK_NPC_Civ_Blazer_F_Suit_LOD1",
+          "SK_NPC_Civ_Blazer_F_Suit_LOD2",
+          "SK_NPC_Civ_Blazer_F_Suit_LOD3",
+          "SK_NPC_Civ_Blazer_F_Suit",
+          "Armature",
+          "SK_NPC_Civ_Blazer_F"
+        ],
+        "node_extras": {
+          "SK_NPC_Civ_Blazer_F_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyebrows": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Eyes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Hair": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Shoes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Suit_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Suit_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Suit_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F_Suit": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Blazer_F": {
+            "uw_character_spec": "Config/Characters/SK_NPC_Civ_Blazer_F.json"
+          }
+        },
+        "meshes": 28,
+        "materials": [
+          "M_NPC_Civ_Blazer_F_Skin",
+          "M_NPC_Civ_Blazer_F_BrowsLashes",
+          "M_NPC_Civ_Blazer_F_Eyes",
+          "M_NPC_Civ_Blazer_F_Hair",
+          "M_NPC_Civ_Blazer_F_Shoes",
+          "M_NPC_Civ_Blazer_F_Suit"
+        ],
+        "images": 13,
+        "skins": [
+          {
+            "name": "Armature",
+            "joints": 53
+          }
+        ],
+        "joint_names": [
+          "Chest",
+          "Head",
+          "Hips",
+          "LeftFoot",
+          "LeftHand",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftLowerArm",
+          "LeftLowerLeg",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftShoulder",
+          "LeftThumbDistal",
+          "LeftThumbMetacarpal",
+          "LeftThumbProximal",
+          "LeftToes",
+          "LeftUpperArm",
+          "LeftUpperLeg",
+          "Neck",
+          "RightFoot",
+          "RightHand",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightLowerArm",
+          "RightLowerLeg",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightShoulder",
+          "RightThumbDistal",
+          "RightThumbMetacarpal",
+          "RightThumbProximal",
+          "RightToes",
+          "RightUpperArm",
+          "RightUpperLeg",
+          "Root",
+          "Spine",
+          "UpperChest"
+        ],
+        "animations": [
+          "A_Humanoid_Aim_Pistol_Idle",
+          "A_Humanoid_Aim_Pistol_Walk_B",
+          "A_Humanoid_Aim_Pistol_Walk_F",
+          "A_Humanoid_Aim_Pistol_Walk_L",
+          "A_Humanoid_Aim_Pistol_Walk_R",
+          "A_Humanoid_Crouch_Idle",
+          "A_Humanoid_Crouch_Walk",
+          "A_Humanoid_Idle",
+          "A_Humanoid_Jump_Air",
+          "A_Humanoid_Jump_Start",
+          "A_Humanoid_Land",
+          "A_Humanoid_Reload_Pistol",
+          "A_Humanoid_Run",
+          "A_Humanoid_Shoot_Pistol",
+          "A_Humanoid_Sprint",
+          "A_Humanoid_Walk"
+        ],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 5625240
+      },
+      "reimport_objects": [
+        "Armature",
+        "Icosphere",
+        "SK_NPC_Civ_Blazer_F",
+        "SK_NPC_Civ_Blazer_F_Body",
+        "SK_NPC_Civ_Blazer_F_Body.001",
+        "SK_NPC_Civ_Blazer_F_Body_LOD1",
+        "SK_NPC_Civ_Blazer_F_Body_LOD2",
+        "SK_NPC_Civ_Blazer_F_Body_LOD3",
+        "SK_NPC_Civ_Blazer_F_Eyebrows",
+        "SK_NPC_Civ_Blazer_F_Eyebrows.001",
+        "SK_NPC_Civ_Blazer_F_Eyebrows_LOD1",
+        "SK_NPC_Civ_Blazer_F_Eyebrows_LOD2",
+        "SK_NPC_Civ_Blazer_F_Eyebrows_LOD3",
+        "SK_NPC_Civ_Blazer_F_Eyelashes",
+        "SK_NPC_Civ_Blazer_F_Eyelashes.001",
+        "SK_NPC_Civ_Blazer_F_Eyelashes_LOD1",
+        "SK_NPC_Civ_Blazer_F_Eyelashes_LOD2",
+        "SK_NPC_Civ_Blazer_F_Eyelashes_LOD3",
+        "SK_NPC_Civ_Blazer_F_Eyes",
+        "SK_NPC_Civ_Blazer_F_Eyes.001",
+        "SK_NPC_Civ_Blazer_F_Eyes_LOD1",
+        "SK_NPC_Civ_Blazer_F_Eyes_LOD2",
+        "SK_NPC_Civ_Blazer_F_Eyes_LOD3",
+        "SK_NPC_Civ_Blazer_F_Hair",
+        "SK_NPC_Civ_Blazer_F_Hair.001",
+        "SK_NPC_Civ_Blazer_F_Hair_LOD1",
+        "SK_NPC_Civ_Blazer_F_Hair_LOD2",
+        "SK_NPC_Civ_Blazer_F_Hair_LOD3",
+        "SK_NPC_Civ_Blazer_F_Shoes",
+        "SK_NPC_Civ_Blazer_F_Shoes.001",
+        "SK_NPC_Civ_Blazer_F_Shoes_LOD1",
+        "SK_NPC_Civ_Blazer_F_Shoes_LOD2",
+        "SK_NPC_Civ_Blazer_F_Shoes_LOD3",
+        "SK_NPC_Civ_Blazer_F_Suit",
+        "SK_NPC_Civ_Blazer_F_Suit.001",
+        "SK_NPC_Civ_Blazer_F_Suit_LOD1",
+        "SK_NPC_Civ_Blazer_F_Suit_LOD2",
+        "SK_NPC_Civ_Blazer_F_Suit_LOD3",
+        "SOCKET_RightHand_Weapon"
+      ],
+      "reimport_actions": [
+        "A_Humanoid_Aim_Pistol_Idle",
+        "A_Humanoid_Aim_Pistol_Walk_B",
+        "A_Humanoid_Aim_Pistol_Walk_F",
+        "A_Humanoid_Aim_Pistol_Walk_L",
+        "A_Humanoid_Aim_Pistol_Walk_R",
+        "A_Humanoid_Crouch_Idle",
+        "A_Humanoid_Crouch_Walk",
+        "A_Humanoid_Idle",
+        "A_Humanoid_Jump_Air",
+        "A_Humanoid_Jump_Start",
+        "A_Humanoid_Land",
+        "A_Humanoid_Reload_Pistol",
+        "A_Humanoid_Run",
+        "A_Humanoid_Shoot_Pistol",
+        "A_Humanoid_Sprint",
+        "A_Humanoid_Walk"
+      ],
+      "problems": []
+    }
+  },
+  "asset": "SK_NPC_Civ_Blazer_F",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Body",
+      "message": "749 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Eyes",
+      "message": "32 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Eyebrows",
+      "message": "52 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Shoes",
+      "message": "117 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Suit",
+      "message": "727 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Blazer_F_Hair",
+      "message": "160 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "HUMANOID_OPTIONAL",
+      "object": "Armature",
+      "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Suit",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Blazer_F_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 15
+  },
+  "seconds": 83.45,
+  "exit_code": 0,
+  "result": "PASS"
+}

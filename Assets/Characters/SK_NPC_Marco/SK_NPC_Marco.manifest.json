@@ -23,29 +23,29 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9268,
+      -0.9261,
       -0.0,
-      -0.1263
+      -0.1741
     ],
     "max": [
-      0.9268,
-      1.8116,
-      0.2448
+      0.9261,
+      1.8068,
+      0.1741
     ],
     "size": [
-      1.8536,
-      1.8116,
-      0.3711
+      1.8522,
+      1.8068,
+      0.3482
     ]
   },
   "triangles": {
-    "lod0": 21157,
+    "lod0": 24840,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 21157,
-      "LOD1": 10575,
-      "LOD2": 4226,
-      "LOD3": 1683
+      "LOD0": 24840,
+      "LOD1": 12416,
+      "LOD2": 4959,
+      "LOD3": 1982
     }
   },
   "lods": [
@@ -55,25 +55,25 @@
         {
           "name": "SK_NPC_Marco_Body",
           "level": 0,
-          "triangles": 9286
+          "triangles": 8114
         },
         {
           "name": "SK_NPC_Marco_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4642
+          "triangles": 4057
         },
         {
           "name": "SK_NPC_Marco_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1857
+          "triangles": 1621
         },
         {
           "name": "SK_NPC_Marco_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 742
+          "triangles": 648
         }
       ]
     },
@@ -117,7 +117,7 @@
           "name": "SK_NPC_Marco_Eyebrows_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 95
+          "triangles": 96
         },
         {
           "name": "SK_NPC_Marco_Eyebrows_LOD2",
@@ -129,7 +129,7 @@
           "name": "SK_NPC_Marco_Eyebrows_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 14
+          "triangles": 15
         }
       ]
     },
@@ -162,30 +162,30 @@
       ]
     },
     {
-      "object": "SK_NPC_Marco_TShirt",
+      "object": "SK_NPC_Marco_Boots",
       "levels": [
         {
-          "name": "SK_NPC_Marco_TShirt",
+          "name": "SK_NPC_Marco_Boots",
           "level": 0,
-          "triangles": 1944
+          "triangles": 2599
         },
         {
-          "name": "SK_NPC_Marco_TShirt_LOD1",
+          "name": "SK_NPC_Marco_Boots_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 972
+          "triangles": 1298
         },
         {
-          "name": "SK_NPC_Marco_TShirt_LOD2",
+          "name": "SK_NPC_Marco_Boots_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 388
+          "triangles": 519
         },
         {
-          "name": "SK_NPC_Marco_TShirt_LOD3",
+          "name": "SK_NPC_Marco_Boots_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 154
+          "triangles": 207
         }
       ]
     },
@@ -195,53 +195,53 @@
         {
           "name": "SK_NPC_Marco_Jeans",
           "level": 0,
-          "triangles": 1612
+          "triangles": 2828
         },
         {
           "name": "SK_NPC_Marco_Jeans_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 806
+          "triangles": 1414
         },
         {
           "name": "SK_NPC_Marco_Jeans_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 322
+          "triangles": 565
         },
         {
           "name": "SK_NPC_Marco_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 127
+          "triangles": 226
         }
       ]
     },
     {
-      "object": "SK_NPC_Marco_Boots",
+      "object": "SK_NPC_Marco_TShirt",
       "levels": [
         {
-          "name": "SK_NPC_Marco_Boots",
+          "name": "SK_NPC_Marco_TShirt",
           "level": 0,
-          "triangles": 1320
+          "triangles": 1652
         },
         {
-          "name": "SK_NPC_Marco_Boots_LOD1",
+          "name": "SK_NPC_Marco_TShirt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 660
+          "triangles": 825
         },
         {
-          "name": "SK_NPC_Marco_Boots_LOD2",
+          "name": "SK_NPC_Marco_TShirt_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 264
+          "triangles": 330
         },
         {
-          "name": "SK_NPC_Marco_Boots_LOD3",
+          "name": "SK_NPC_Marco_TShirt_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 104
+          "triangles": 132
         }
       ]
     },
@@ -251,25 +251,25 @@
         {
           "name": "SK_NPC_Marco_Jacket",
           "level": 0,
-          "triangles": 2571
+          "triangles": 5000
         },
         {
           "name": "SK_NPC_Marco_Jacket_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1285
+          "triangles": 2500
         },
         {
           "name": "SK_NPC_Marco_Jacket_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 514
+          "triangles": 999
         },
         {
           "name": "SK_NPC_Marco_Jacket_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 205
+          "triangles": 400
         }
       ]
     },
@@ -279,53 +279,25 @@
         {
           "name": "SK_NPC_Marco_Hair",
           "level": 0,
-          "triangles": 2076
+          "triangles": 3399
         },
         {
           "name": "SK_NPC_Marco_Hair_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1038
+          "triangles": 1698
         },
         {
           "name": "SK_NPC_Marco_Hair_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 415
+          "triangles": 679
         },
         {
           "name": "SK_NPC_Marco_Hair_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 166
-        }
-      ]
-    },
-    {
-      "object": "SK_NPC_Marco_Beard",
-      "levels": [
-        {
-          "name": "SK_NPC_Marco_Beard",
-          "level": 0,
-          "triangles": 1100
-        },
-        {
-          "name": "SK_NPC_Marco_Beard_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 549
-        },
-        {
-          "name": "SK_NPC_Marco_Beard_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 220
-        },
-        {
-          "name": "SK_NPC_Marco_Beard_LOD3",
-          "level": 3,
-          "ratio": 0.08,
-          "triangles": 88
+          "triangles": 271
         }
       ]
     }
@@ -354,7 +326,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7m6f0drv/T_NPC_Marco_Boots_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Boots_ORM",
@@ -364,7 +336,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_aqhoip76/T_NPC_Marco_Boots_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Boots_N",
@@ -374,7 +346,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q16lbc6z/T_NPC_Marco_Boots_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_BrowsLashes_D",
@@ -384,7 +356,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sorf9r8k/T_NPC_Marco_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Eyes_D",
@@ -394,27 +366,27 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5_2l9_bc/T_NPC_Marco_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Hair_D",
       "material": "M_NPC_Marco_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ypcdj217/T_NPC_Marco_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Hair_N",
       "material": "M_NPC_Marco_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_609pkt68/T_NPC_Marco_Hair_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jacket_D",
@@ -424,7 +396,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qltj7034/T_NPC_Marco_Jacket_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jacket_ORM",
@@ -434,47 +406,47 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_i9hznihv/T_NPC_Marco_Jacket_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jacket_N",
       "material": "M_NPC_Marco_Jacket",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_a5i6eapr/T_NPC_Marco_Jacket_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jeans_D",
       "material": "M_NPC_Marco_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nzb8sn_e/T_NPC_Marco_Jeans_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jeans_ORM",
       "material": "M_NPC_Marco_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mtky7bmn/T_NPC_Marco_Jeans_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Jeans_N",
       "material": "M_NPC_Marco_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3128r29t/T_NPC_Marco_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Skin_D",
@@ -484,7 +456,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_hvnyfhob/T_NPC_Marco_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Skin_ORM",
@@ -494,7 +466,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_l_e50bb0/T_NPC_Marco_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_Skin_N",
@@ -504,162 +476,154 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ukb6z_ig/T_NPC_Marco_Skin_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_TShirt_D",
       "material": "M_NPC_Marco_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nkmk98hm/T_NPC_Marco_TShirt_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_TShirt_ORM",
       "material": "M_NPC_Marco_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9q02sg5_/T_NPC_Marco_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Marco_TShirt_N",
       "material": "M_NPC_Marco_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_x6ck9b71/T_NPC_Marco_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Marco_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3349
-    },
-    "SK_NPC_Marco_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8705
+      "uv_coverage": 0.2638
     },
     "SK_NPC_Marco_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.0716
     },
     "SK_NPC_Marco_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
     },
-    "SK_NPC_Marco_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4615
-    },
     "SK_NPC_Marco_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3493
+      "uv_coverage": 0.3879
     },
-    "SK_NPC_Marco_Boots": {
+    "SK_NPC_Marco_TShirt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3995
+      "uv_coverage": 0.2464
     },
     "SK_NPC_Marco_Jacket": {
-      "overlap_fraction": 0.0003,
-      "uv_coverage": 0.3882
+      "overlap_fraction": 0.0049,
+      "uv_coverage": 0.4882
     }
   },
   "texel_density": {
     "SK_NPC_Marco_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 645.7,
-      "p10_px_per_m": 424.1,
-      "p90_px_per_m": 1210.2
+      "median_px_per_m": 624.9,
+      "p10_px_per_m": 420.9,
+      "p90_px_per_m": 1234.2
     },
     "SK_NPC_Marco_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 17201.2,
-      "p10_px_per_m": 7766.0,
-      "p90_px_per_m": 18763.0
+      "median_px_per_m": 14159.3,
+      "p10_px_per_m": 1932.5,
+      "p90_px_per_m": 15760.9
     },
     "SK_NPC_Marco_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11633.7,
-      "p10_px_per_m": 7277.2,
-      "p90_px_per_m": 15977.4
+      "median_px_per_m": 7844.4,
+      "p10_px_per_m": 5539.7,
+      "p90_px_per_m": 10487.6
     },
     "SK_NPC_Marco_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 13931.8,
-      "p10_px_per_m": 12080.1,
-      "p90_px_per_m": 15460.5
-    },
-    "SK_NPC_Marco_TShirt": {
-      "texture_px": 512,
-      "median_px_per_m": 472.4,
-      "p10_px_per_m": 380.5,
-      "p90_px_per_m": 572.6
-    },
-    "SK_NPC_Marco_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 317.6,
-      "p10_px_per_m": 275.8,
-      "p90_px_per_m": 341.4
+      "median_px_per_m": 13966.1,
+      "p10_px_per_m": 12109.2,
+      "p90_px_per_m": 15496.1
     },
     "SK_NPC_Marco_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 632.5,
-      "p10_px_per_m": 528.3,
-      "p90_px_per_m": 683.4
+      "median_px_per_m": 727.7,
+      "p10_px_per_m": 413.7,
+      "p90_px_per_m": 1097.9
+    },
+    "SK_NPC_Marco_Jeans": {
+      "texture_px": 1024,
+      "median_px_per_m": 667.7,
+      "p10_px_per_m": 587.6,
+      "p90_px_per_m": 798.5
+    },
+    "SK_NPC_Marco_TShirt": {
+      "texture_px": 1024,
+      "median_px_per_m": 1011.0,
+      "p10_px_per_m": 705.4,
+      "p90_px_per_m": 1704.9
     },
     "SK_NPC_Marco_Jacket": {
       "texture_px": 1024,
-      "median_px_per_m": 688.8,
-      "p10_px_per_m": 528.7,
-      "p90_px_per_m": 961.3
+      "median_px_per_m": 752.5,
+      "p10_px_per_m": 494.4,
+      "p90_px_per_m": 895.1
     },
     "SK_NPC_Marco_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 868.7,
-      "p10_px_per_m": 355.6,
-      "p90_px_per_m": 17802.3
+      "texture_px": 1024,
+      "median_px_per_m": 2118.5,
+      "p10_px_per_m": 1787.9,
+      "p90_px_per_m": 2475.1
     }
   },
   "clipping": [
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_TShirt",
-      "tested_vertices": 34,
+      "tested_vertices": 51,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_Jeans",
-      "tested_vertices": 0,
+      "tested_vertices": 1,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_Boots",
-      "tested_vertices": 0,
+      "tested_vertices": 8,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_Jacket",
-      "tested_vertices": 2,
+      "tested_vertices": 162,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Marco_TShirt",
       "outer": "SK_NPC_Marco_Jacket",
-      "tested_vertices": 5,
+      "tested_vertices": 375,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -747,7 +711,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -760,7 +724,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -773,7 +737,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -786,7 +750,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -812,7 +776,7 @@
       "duration_s": 1.2,
       "frames": 36,
       "loop": true,
-      "speed_mps": 1.0,
+      "speed_mps": 1.2,
       "slots": [
         "OBArmature"
       ]
@@ -916,7 +880,7 @@
       "duration_s": 0.5333,
       "frames": 16,
       "loop": true,
-      "speed_mps": 5.8,
+      "speed_mps": 6.0,
       "slots": [
         "OBArmature"
       ]
@@ -929,7 +893,7 @@
       "duration_s": 1.0667,
       "frames": 32,
       "loop": true,
-      "speed_mps": 1.35,
+      "speed_mps": 1.4,
       "slots": [
         "OBArmature"
       ]
@@ -940,14 +904,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2926,
-        0.8467,
-        0.0933
+        -0.3429,
+        0.7975,
+        0.0769
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_Marco_Body_LOD1",
+    "SK_NPC_Marco_Body_LOD2",
+    "SK_NPC_Marco_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -1002,48 +969,41 @@
     "Spine",
     "Hips",
     "Root",
-    "SK_NPC_Marco_Beard",
-    "SK_NPC_Marco_Beard_LOD1",
-    "SK_NPC_Marco_Beard_LOD2",
-    "SK_NPC_Marco_Beard_LOD3",
     "SK_NPC_Marco_Body",
-    "SK_NPC_Marco_Body_LOD1",
-    "SK_NPC_Marco_Body_LOD2",
-    "SK_NPC_Marco_Body_LOD3",
-    "SK_NPC_Marco_Boots",
     "SK_NPC_Marco_Boots_LOD1",
     "SK_NPC_Marco_Boots_LOD2",
     "SK_NPC_Marco_Boots_LOD3",
-    "SK_NPC_Marco_Eyebrows",
+    "SK_NPC_Marco_Boots",
     "SK_NPC_Marco_Eyebrows_LOD1",
     "SK_NPC_Marco_Eyebrows_LOD2",
     "SK_NPC_Marco_Eyebrows_LOD3",
-    "SK_NPC_Marco_Eyelashes",
+    "SK_NPC_Marco_Eyebrows",
     "SK_NPC_Marco_Eyelashes_LOD1",
     "SK_NPC_Marco_Eyelashes_LOD2",
     "SK_NPC_Marco_Eyelashes_LOD3",
-    "SK_NPC_Marco_Eyes",
+    "SK_NPC_Marco_Eyelashes",
     "SK_NPC_Marco_Eyes_LOD1",
     "SK_NPC_Marco_Eyes_LOD2",
     "SK_NPC_Marco_Eyes_LOD3",
-    "SK_NPC_Marco_Hair",
+    "SK_NPC_Marco_Eyes",
     "SK_NPC_Marco_Hair_LOD1",
     "SK_NPC_Marco_Hair_LOD2",
     "SK_NPC_Marco_Hair_LOD3",
-    "SK_NPC_Marco_Jacket",
+    "SK_NPC_Marco_Hair",
     "SK_NPC_Marco_Jacket_LOD1",
     "SK_NPC_Marco_Jacket_LOD2",
     "SK_NPC_Marco_Jacket_LOD3",
-    "SK_NPC_Marco_Jeans",
+    "SK_NPC_Marco_Jacket",
     "SK_NPC_Marco_Jeans_LOD1",
     "SK_NPC_Marco_Jeans_LOD2",
     "SK_NPC_Marco_Jeans_LOD3",
-    "SK_NPC_Marco_TShirt",
+    "SK_NPC_Marco_Jeans",
     "SK_NPC_Marco_TShirt_LOD1",
     "SK_NPC_Marco_TShirt_LOD2",
     "SK_NPC_Marco_TShirt_LOD3",
+    "SK_NPC_Marco_TShirt",
     "Armature",
     "SK_NPC_Marco"
   ],
-  "glb_bytes": 7222768
+  "glb_bytes": 8974288
 }

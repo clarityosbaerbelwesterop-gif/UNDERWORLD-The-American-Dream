@@ -1,29 +1,24 @@
 {
   "asset": "SK_NPC_Kings_Lieutenant",
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Kings_Lieutenant.json)",
-  "height_m": 1.8535,
+  "height_m": 1.8503,
   "triangles": {
-    "SK_NPC_Kings_Lieutenant_Body": 9946,
+    "SK_NPC_Kings_Lieutenant_Body": 8513,
     "SK_NPC_Kings_Lieutenant_Eyes": 688,
     "SK_NPC_Kings_Lieutenant_Eyebrows": 192,
     "SK_NPC_Kings_Lieutenant_Eyelashes": 368,
-    "SK_NPC_Kings_Lieutenant_Hair": 1824,
-    "SK_NPC_Kings_Lieutenant_Beard": 776,
-    "SK_NPC_Kings_Lieutenant_TShirt": 2471,
-    "SK_NPC_Kings_Lieutenant_Jacket": 3687,
-    "SK_NPC_Kings_Lieutenant_Jeans": 2061,
-    "SK_NPC_Kings_Lieutenant_Boots": 1680
+    "SK_NPC_Kings_Lieutenant_Beard": 406,
+    "SK_NPC_Kings_Lieutenant_Shoes": 2200,
+    "SK_NPC_Kings_Lieutenant_Suit": 7599
   },
-  "triangles_total": 23693,
+  "triangles_total": 19966,
   "materials": [
-    "M_NPC_Kings_Lieutenant_Boots",
     "M_NPC_Kings_Lieutenant_BrowsLashes",
     "M_NPC_Kings_Lieutenant_Eyes",
     "M_NPC_Kings_Lieutenant_Hair",
-    "M_NPC_Kings_Lieutenant_Jacket",
-    "M_NPC_Kings_Lieutenant_Jeans",
+    "M_NPC_Kings_Lieutenant_Shoes",
     "M_NPC_Kings_Lieutenant_Skin",
-    "M_NPC_Kings_Lieutenant_TShirt"
+    "M_NPC_Kings_Lieutenant_Suit"
   ],
   "bones": [
     "Root",
@@ -102,8 +97,8 @@
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0159,
-      "foot_sliding_m": 0.0339,
+      "reach_clamp_m": 0.0165,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -118,8 +113,8 @@
       "frames": 16,
       "loop": true,
       "speed": 6.0,
-      "reach_clamp_m": 0.0322,
-      "foot_sliding_m": 0.02,
+      "reach_clamp_m": 0.0782,
+      "foot_sliding_m": 0.0009,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
@@ -127,7 +122,7 @@
       "loop": true,
       "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0362,
+      "foot_sliding_m": 0.0,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
@@ -135,7 +130,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0005,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
@@ -143,7 +138,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0405,
+      "foot_sliding_m": 0.0021,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
@@ -151,7 +146,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0488,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
@@ -159,7 +154,7 @@
       "loop": true,
       "speed": 2.0,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0488,
+      "foot_sliding_m": 0.0035,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -229,6 +224,6 @@
       0.5684
     ]
   },
-  "max_foot_sliding_m": 0.0488,
-  "build_seconds": 12.1
+  "max_foot_sliding_m": 0.0035,
+  "build_seconds": 16.5
 }

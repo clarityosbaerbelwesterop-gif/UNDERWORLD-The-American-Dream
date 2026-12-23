@@ -55,7 +55,7 @@ if [[ -n "$tex_python" ]]; then
   # T-LOOK-08: dressed characters (hair winding, no skin under cloth, licences, label removal).
   rc=$("$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe.log" 2>&1; echo $?)
   expect_rc "dressed characters: hair, layers, licences, maps" 0 "$rc" "$T/logs/wardrobe.log"
-  for mode in winding skin licence labels; do
+  for mode in winding skin licence labels credits; do
     rc=$(UW_WARDROBE_SABOTAGE=$mode "$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe_$mode.log" 2>&1; echo $?)
     expect_rc "wardrobe sabotage '$mode' is caught" 1 "$rc" "$T/logs/wardrobe_$mode.log"
   done

@@ -1,20 +1,19 @@
 {
   "asset": "SK_NPC_Marco",
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Marco.json)",
-  "height_m": 1.8116,
+  "height_m": 1.8068,
   "triangles": {
-    "SK_NPC_Marco_Body": 9286,
+    "SK_NPC_Marco_Body": 8114,
     "SK_NPC_Marco_Eyes": 688,
     "SK_NPC_Marco_Eyebrows": 192,
     "SK_NPC_Marco_Eyelashes": 368,
-    "SK_NPC_Marco_Hair": 2076,
-    "SK_NPC_Marco_Beard": 1100,
-    "SK_NPC_Marco_TShirt": 1944,
-    "SK_NPC_Marco_Jacket": 2571,
-    "SK_NPC_Marco_Jeans": 1612,
-    "SK_NPC_Marco_Boots": 1320
+    "SK_NPC_Marco_Hair": 3399,
+    "SK_NPC_Marco_Boots": 2599,
+    "SK_NPC_Marco_Jeans": 2828,
+    "SK_NPC_Marco_TShirt": 1652,
+    "SK_NPC_Marco_Jacket": 5000
   },
-  "triangles_total": 21157,
+  "triangles_total": 24840,
   "materials": [
     "M_NPC_Marco_Boots",
     "M_NPC_Marco_BrowsLashes",
@@ -86,71 +85,80 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": null,
+  "mocap_walk_profile": {
+    "source_bvh": "makehuman_walk1.bvh",
+    "source_frames": 14,
+    "source_fps": 24.0,
+    "bob_m": 0.01,
+    "sway_m": 0.008,
+    "pelvis_roll_deg": 5.32,
+    "pelvis_yaw_deg": 7.99,
+    "chest_twist_deg": 3.62
+  },
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
-      "speed": 1.35,
-      "reach_clamp_m": 0.0477,
-      "foot_sliding_m": 0.0048,
+      "speed": 1.4,
+      "reach_clamp_m": 0.0392,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
       "frames": 20,
       "loop": true,
       "speed": 3.5,
-      "reach_clamp_m": 0.0141,
-      "foot_sliding_m": 0.0072,
+      "reach_clamp_m": 0.012,
+      "foot_sliding_m": 0.0,
       "length_s": 0.6667
     },
     "A_Humanoid_Sprint": {
       "frames": 16,
       "loop": true,
-      "speed": 5.8,
-      "reach_clamp_m": 0.0817,
-      "foot_sliding_m": 0.0066,
+      "speed": 6.0,
+      "reach_clamp_m": 0.103,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
       "frames": 36,
       "loop": true,
-      "speed": 1.0,
+      "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0019,
+      "foot_sliding_m": 0.0,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
-      "speed": 1.9,
-      "reach_clamp_m": 0.029,
-      "foot_sliding_m": 0.0049,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0274,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
-      "speed": 1.9,
-      "reach_clamp_m": 0.0252,
-      "foot_sliding_m": 0.0005,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0271,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
-      "speed": 1.5,
-      "reach_clamp_m": 0.0341,
-      "foot_sliding_m": 0.0076,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0246,
+      "foot_sliding_m": 0.0034,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
-      "speed": 1.5,
-      "reach_clamp_m": 0.0341,
-      "foot_sliding_m": 0.0076,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0246,
+      "foot_sliding_m": 0.0034,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -216,10 +224,10 @@
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
       -0.0413,
-      1.3539,
+      1.3542,
       0.5499
     ]
   },
-  "max_foot_sliding_m": 0.0076,
-  "build_seconds": 19.2
+  "max_foot_sliding_m": 0.0034,
+  "build_seconds": 27.0
 }

@@ -3,22 +3,22 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Hermandad_A.json)",
   "height_m": 1.7621,
   "triangles": {
-    "SK_NPC_Hermandad_A_Body": 11680,
+    "SK_NPC_Hermandad_A_Body": 9336,
     "SK_NPC_Hermandad_A_Eyes": 688,
     "SK_NPC_Hermandad_A_Eyebrows": 192,
     "SK_NPC_Hermandad_A_Eyelashes": 368,
-    "SK_NPC_Hermandad_A_Hair": 2028,
-    "SK_NPC_Hermandad_A_TShirt": 2758,
-    "SK_NPC_Hermandad_A_Jeans": 2064,
-    "SK_NPC_Hermandad_A_Boots": 1680
+    "SK_NPC_Hermandad_A_Hair": 3296,
+    "SK_NPC_Hermandad_A_Shoes": 1556,
+    "SK_NPC_Hermandad_A_Jeans": 2780,
+    "SK_NPC_Hermandad_A_TShirt": 2999
   },
-  "triangles_total": 21458,
+  "triangles_total": 21215,
   "materials": [
-    "M_NPC_Hermandad_A_Boots",
     "M_NPC_Hermandad_A_BrowsLashes",
     "M_NPC_Hermandad_A_Eyes",
     "M_NPC_Hermandad_A_Hair",
     "M_NPC_Hermandad_A_Jeans",
+    "M_NPC_Hermandad_A_Shoes",
     "M_NPC_Hermandad_A_Skin",
     "M_NPC_Hermandad_A_TShirt"
   ],
@@ -99,24 +99,24 @@
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0673,
-      "foot_sliding_m": 0.0334,
+      "reach_clamp_m": 0.0698,
+      "foot_sliding_m": 0.0008,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
       "frames": 20,
       "loop": true,
       "speed": 3.5,
-      "reach_clamp_m": 0.0402,
-      "foot_sliding_m": 0.0056,
+      "reach_clamp_m": 0.0429,
+      "foot_sliding_m": 0.0,
       "length_s": 0.6667
     },
     "A_Humanoid_Sprint": {
       "frames": 16,
       "loop": true,
       "speed": 6.0,
-      "reach_clamp_m": 0.0844,
-      "foot_sliding_m": 0.0256,
+      "reach_clamp_m": 0.1339,
+      "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
@@ -124,39 +124,39 @@
       "loop": true,
       "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0362,
+      "foot_sliding_m": 0.0,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0467,
-      "foot_sliding_m": 0.0464,
+      "reach_clamp_m": 0.0488,
+      "foot_sliding_m": 0.0,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.0363,
-      "foot_sliding_m": 0.0072,
+      "reach_clamp_m": 0.0467,
+      "foot_sliding_m": 0.0019,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.037,
-      "foot_sliding_m": 0.0044,
+      "reach_clamp_m": 0.0487,
+      "foot_sliding_m": 0.0004,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
       "speed": 2.0,
-      "reach_clamp_m": 0.037,
-      "foot_sliding_m": 0.0044,
+      "reach_clamp_m": 0.0487,
+      "foot_sliding_m": 0.0004,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -198,7 +198,7 @@
       "frames": 60,
       "loop": true,
       "speed": 0.0,
-      "reach_clamp_m": 0.0013,
+      "reach_clamp_m": 0.0001,
       "length_s": 2.0
     },
     "A_Humanoid_Shoot_Pistol": {
@@ -222,10 +222,10 @@
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
       -0.0404,
-      1.2979,
+      1.2968,
       0.5377
     ]
   },
-  "max_foot_sliding_m": 0.0464,
-  "build_seconds": 10.6
+  "max_foot_sliding_m": 0.0019,
+  "build_seconds": 22.9
 }

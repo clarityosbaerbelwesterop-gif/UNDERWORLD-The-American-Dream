@@ -23,72 +23,291 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.888,
-      0.0,
-      -0.1322
+      -0.8897,
+      -0.0,
+      -0.1886
     ],
     "max": [
-      0.888,
-      1.8064,
-      0.2413
+      0.8897,
+      1.7946,
+      0.1886
     ],
     "size": [
-      1.776,
-      1.8064,
-      0.3735
+      1.7794,
+      1.7946,
+      0.3772
     ]
   },
   "triangles": {
-    "lod0": 25514,
+    "lod0": 21025,
     "budget": 30000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 21025,
+      "LOD1": 10510,
+      "LOD2": 4199,
+      "LOD3": 1675
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Body",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Body",
+          "level": 0,
+          "triangles": 8556
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 4278
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1711
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 683
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Eyes",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 96
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 38
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 184
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Shoes",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Shoes",
+          "level": 0,
+          "triangles": 2200
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Shoes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1100
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Shoes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 439
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Shoes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 176
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Suit",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Suit",
+          "level": 0,
+          "triangles": 7599
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Suit_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 3798
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Suit_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1518
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Suit_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 607
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Hair",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Hair",
+          "level": 0,
+          "triangles": 1050
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 524
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 210
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 83
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Cuervos_Jefe_Beard",
+      "levels": [
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Beard",
+          "level": 0,
+          "triangles": 372
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Beard_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 186
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Beard_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 74
+        },
+        {
+          "name": "SK_Boss_Cuervos_Jefe_Beard_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 28
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
     "existing": []
   },
   "materials": [
-    "M_Boss_Cuervos_Jefe_Boots",
+    "M_Boss_Cuervos_Jefe_Beard",
     "M_Boss_Cuervos_Jefe_BrowsLashes",
     "M_Boss_Cuervos_Jefe_Eyes",
     "M_Boss_Cuervos_Jefe_Hair",
-    "M_Boss_Cuervos_Jefe_Jacket",
-    "M_Boss_Cuervos_Jefe_Jeans",
+    "M_Boss_Cuervos_Jefe_Shoes",
     "M_Boss_Cuervos_Jefe_Skin",
-    "M_Boss_Cuervos_Jefe_TShirt"
+    "M_Boss_Cuervos_Jefe_Suit"
   ],
   "textures": [
     {
-      "image": "T_Boss_Cuervos_Jefe_Boots_D",
-      "material": "M_Boss_Cuervos_Jefe_Boots",
+      "image": "T_Boss_Cuervos_Jefe_Beard_D",
+      "material": "M_Boss_Cuervos_Jefe_Beard",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_49s01ss5/T_Boss_Cuervos_Jefe_Boots_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_Boots_ORM",
-      "material": "M_Boss_Cuervos_Jefe_Boots",
+      "image": "T_Boss_Cuervos_Jefe_Beard_N",
+      "material": "M_Boss_Cuervos_Jefe_Beard",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_b1zmvzwd/T_Boss_Cuervos_Jefe_Boots_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Cuervos_Jefe_Boots_N",
-      "material": "M_Boss_Cuervos_Jefe_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_t6pvu2m7/T_Boss_Cuervos_Jefe_Boots_N.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_BrowsLashes_D",
@@ -98,7 +317,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_tzik8lfg/T_Boss_Cuervos_Jefe_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Eyes_D",
@@ -108,87 +327,57 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_fu3aj5fa/T_Boss_Cuervos_Jefe_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Hair_D",
       "material": "M_Boss_Cuervos_Jefe_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sq1vyish/T_Boss_Cuervos_Jefe_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Hair_N",
       "material": "M_Boss_Cuervos_Jefe_Hair",
       "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1i9e5qxn/T_Boss_Cuervos_Jefe_Hair_N.png"
-    },
-    {
-      "image": "T_Boss_Cuervos_Jefe_Jacket_D",
-      "material": "M_Boss_Cuervos_Jefe_Jacket",
-      "size": [
         1024,
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_t8_e6cs0/T_Boss_Cuervos_Jefe_Jacket_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_Jacket_ORM",
-      "material": "M_Boss_Cuervos_Jefe_Jacket",
-      "size": [
-        1024,
-        1024
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_gl6eu415/T_Boss_Cuervos_Jefe_Jacket_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Cuervos_Jefe_Jacket_N",
-      "material": "M_Boss_Cuervos_Jefe_Jacket",
+      "image": "T_Boss_Cuervos_Jefe_Shoes_D",
+      "material": "M_Boss_Cuervos_Jefe_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q7ryfo_8/T_Boss_Cuervos_Jefe_Jacket_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_Jeans_D",
-      "material": "M_Boss_Cuervos_Jefe_Jeans",
+      "image": "T_Boss_Cuervos_Jefe_Shoes_ORM",
+      "material": "M_Boss_Cuervos_Jefe_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_00oaiuf5/T_Boss_Cuervos_Jefe_Jeans_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_Jeans_ORM",
-      "material": "M_Boss_Cuervos_Jefe_Jeans",
+      "image": "T_Boss_Cuervos_Jefe_Shoes_N",
+      "material": "M_Boss_Cuervos_Jefe_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_fqh3dcws/T_Boss_Cuervos_Jefe_Jeans_ORM.jpg"
-    },
-    {
-      "image": "T_Boss_Cuervos_Jefe_Jeans_N",
-      "material": "M_Boss_Cuervos_Jefe_Jeans",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_pz8y5bwq/T_Boss_Cuervos_Jefe_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Skin_D",
@@ -198,7 +387,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_s05o3byv/T_Boss_Cuervos_Jefe_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Skin_ORM",
@@ -208,7 +397,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_kbjeheez/T_Boss_Cuervos_Jefe_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Boss_Cuervos_Jefe_Skin_N",
@@ -218,166 +407,104 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_y97weap2/T_Boss_Cuervos_Jefe_Skin_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_TShirt_D",
-      "material": "M_Boss_Cuervos_Jefe_TShirt",
+      "image": "T_Boss_Cuervos_Jefe_Suit_D",
+      "material": "M_Boss_Cuervos_Jefe_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3zc9a675/T_Boss_Cuervos_Jefe_TShirt_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_TShirt_ORM",
-      "material": "M_Boss_Cuervos_Jefe_TShirt",
+      "image": "T_Boss_Cuervos_Jefe_Suit_ORM",
+      "material": "M_Boss_Cuervos_Jefe_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_nn10lfb6/T_Boss_Cuervos_Jefe_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Boss_Cuervos_Jefe_TShirt_N",
-      "material": "M_Boss_Cuervos_Jefe_TShirt",
+      "image": "T_Boss_Cuervos_Jefe_Suit_N",
+      "material": "M_Boss_Cuervos_Jefe_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_cjnxh6fh/T_Boss_Cuervos_Jefe_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_Boss_Cuervos_Jefe_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3333
-    },
-    "SK_Boss_Cuervos_Jefe_Eyes": {
-      "overlap_fraction": 0.0016,
-      "uv_coverage": 0.8896
+      "overlap_fraction": 0.0001,
+      "uv_coverage": 0.3118
     },
     "SK_Boss_Cuervos_Jefe_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.1864
     },
     "SK_Boss_Cuervos_Jefe_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
-    },
-    "SK_Boss_Cuervos_Jefe_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4215
-    },
-    "SK_Boss_Cuervos_Jefe_Jeans": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4266
-    },
-    "SK_Boss_Cuervos_Jefe_Boots": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4032
-    },
-    "SK_Boss_Cuervos_Jefe_Jacket": {
-      "overlap_fraction": 0.0004,
-      "uv_coverage": 0.3442
     }
   },
   "texel_density": {
     "SK_Boss_Cuervos_Jefe_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 658.0,
-      "p10_px_per_m": 433.1,
-      "p90_px_per_m": 1199.9
+      "median_px_per_m": 643.1,
+      "p10_px_per_m": 426.6,
+      "p90_px_per_m": 1195.5
     },
     "SK_Boss_Cuervos_Jefe_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 17079.7,
-      "p10_px_per_m": 8169.8,
-      "p90_px_per_m": 18830.6
+      "median_px_per_m": 14168.4,
+      "p10_px_per_m": 2067.9,
+      "p90_px_per_m": 15792.6
     },
     "SK_Boss_Cuervos_Jefe_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11313.3,
-      "p10_px_per_m": 7345.4,
-      "p90_px_per_m": 15724.6
+      "median_px_per_m": 10122.2,
+      "p10_px_per_m": 7901.5,
+      "p90_px_per_m": 11878.4
     },
     "SK_Boss_Cuervos_Jefe_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 14273.7,
-      "p10_px_per_m": 12950.5,
-      "p90_px_per_m": 15362.1
+      "median_px_per_m": 14246.7,
+      "p10_px_per_m": 12925.6,
+      "p90_px_per_m": 15333.3
     },
-    "SK_Boss_Cuervos_Jefe_TShirt": {
+    "SK_Boss_Cuervos_Jefe_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 456.3,
-      "p10_px_per_m": 379.3,
-      "p90_px_per_m": 514.8
+      "median_px_per_m": 1035.8,
+      "p10_px_per_m": 604.9,
+      "p90_px_per_m": 1331.7
     },
-    "SK_Boss_Cuervos_Jefe_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 344.5,
-      "p10_px_per_m": 310.6,
-      "p90_px_per_m": 363.2
-    },
-    "SK_Boss_Cuervos_Jefe_Boots": {
-      "texture_px": 512,
-      "median_px_per_m": 627.4,
-      "p10_px_per_m": 538.8,
-      "p90_px_per_m": 680.2
-    },
-    "SK_Boss_Cuervos_Jefe_Jacket": {
+    "SK_Boss_Cuervos_Jefe_Suit": {
       "texture_px": 1024,
-      "median_px_per_m": 619.9,
-      "p10_px_per_m": 498.0,
-      "p90_px_per_m": 726.6
+      "median_px_per_m": 516.9,
+      "p10_px_per_m": 435.0,
+      "p90_px_per_m": 756.6
     },
     "SK_Boss_Cuervos_Jefe_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 815.6,
-      "p10_px_per_m": 318.4,
-      "p90_px_per_m": 17408.1
+      "texture_px": 1024,
+      "median_px_per_m": 2039.7,
+      "p10_px_per_m": 1584.5,
+      "p90_px_per_m": 2855.7
+    },
+    "SK_Boss_Cuervos_Jefe_Beard": {
+      "texture_px": 1024,
+      "median_px_per_m": 45480.0,
+      "p10_px_per_m": 40999.6,
+      "p90_px_per_m": 51366.9
     }
   },
-  "clipping": [
-    {
-      "inner": "SK_Boss_Cuervos_Jefe_Body",
-      "outer": "SK_Boss_Cuervos_Jefe_TShirt",
-      "tested_vertices": 645,
-      "clipped_vertices": 2,
-      "clipped_fraction": 0.0031
-    },
-    {
-      "inner": "SK_Boss_Cuervos_Jefe_Body",
-      "outer": "SK_Boss_Cuervos_Jefe_Jeans",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_Boss_Cuervos_Jefe_Body",
-      "outer": "SK_Boss_Cuervos_Jefe_Boots",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_Boss_Cuervos_Jefe_Body",
-      "outer": "SK_Boss_Cuervos_Jefe_Jacket",
-      "tested_vertices": 21,
-      "clipped_vertices": 5,
-      "clipped_fraction": 0.2381
-    },
-    {
-      "inner": "SK_Boss_Cuervos_Jefe_TShirt",
-      "outer": "SK_Boss_Cuervos_Jefe_Jacket",
-      "tested_vertices": 153,
-      "clipped_vertices": 1,
-      "clipped_fraction": 0.0065
-    }
-  ],
+  "clipping": [],
   "armatures": {
     "Armature": {
       "bones": [
@@ -654,14 +781,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.28,
-        0.8719,
-        0.0854
+        -0.3297,
+        0.8135,
+        0.0702
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_Boss_Cuervos_Jefe_Beard_LOD1",
+    "SK_Boss_Cuervos_Jefe_Beard_LOD2",
+    "SK_Boss_Cuervos_Jefe_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -717,17 +847,36 @@
     "Hips",
     "Root",
     "SK_Boss_Cuervos_Jefe_Beard",
+    "SK_Boss_Cuervos_Jefe_Body_LOD1",
+    "SK_Boss_Cuervos_Jefe_Body_LOD2",
+    "SK_Boss_Cuervos_Jefe_Body_LOD3",
     "SK_Boss_Cuervos_Jefe_Body",
-    "SK_Boss_Cuervos_Jefe_Boots",
+    "SK_Boss_Cuervos_Jefe_Eyebrows_LOD1",
+    "SK_Boss_Cuervos_Jefe_Eyebrows_LOD2",
+    "SK_Boss_Cuervos_Jefe_Eyebrows_LOD3",
     "SK_Boss_Cuervos_Jefe_Eyebrows",
+    "SK_Boss_Cuervos_Jefe_Eyelashes_LOD1",
+    "SK_Boss_Cuervos_Jefe_Eyelashes_LOD2",
+    "SK_Boss_Cuervos_Jefe_Eyelashes_LOD3",
     "SK_Boss_Cuervos_Jefe_Eyelashes",
+    "SK_Boss_Cuervos_Jefe_Eyes_LOD1",
+    "SK_Boss_Cuervos_Jefe_Eyes_LOD2",
+    "SK_Boss_Cuervos_Jefe_Eyes_LOD3",
     "SK_Boss_Cuervos_Jefe_Eyes",
+    "SK_Boss_Cuervos_Jefe_Hair_LOD1",
+    "SK_Boss_Cuervos_Jefe_Hair_LOD2",
+    "SK_Boss_Cuervos_Jefe_Hair_LOD3",
     "SK_Boss_Cuervos_Jefe_Hair",
-    "SK_Boss_Cuervos_Jefe_Jacket",
-    "SK_Boss_Cuervos_Jefe_Jeans",
-    "SK_Boss_Cuervos_Jefe_TShirt",
+    "SK_Boss_Cuervos_Jefe_Shoes_LOD1",
+    "SK_Boss_Cuervos_Jefe_Shoes_LOD2",
+    "SK_Boss_Cuervos_Jefe_Shoes_LOD3",
+    "SK_Boss_Cuervos_Jefe_Shoes",
+    "SK_Boss_Cuervos_Jefe_Suit_LOD1",
+    "SK_Boss_Cuervos_Jefe_Suit_LOD2",
+    "SK_Boss_Cuervos_Jefe_Suit_LOD3",
+    "SK_Boss_Cuervos_Jefe_Suit",
     "Armature",
     "SK_Boss_Cuervos_Jefe"
   ],
-  "glb_bytes": 7356124
+  "glb_bytes": 7001512
 }

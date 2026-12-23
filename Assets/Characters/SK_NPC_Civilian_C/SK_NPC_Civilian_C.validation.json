@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T13:02:18+01:00",
+  "timestamp": "2026-12-23T00:25:46+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Civilian_C_Body",
             "level": 0,
-            "triangles": 11752
+            "triangles": 11075
           },
           {
             "name": "SK_NPC_Civilian_C_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5876
+            "triangles": 5537
           },
           {
             "name": "SK_NPC_Civilian_C_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2349
+            "triangles": 2215
           },
           {
             "name": "SK_NPC_Civilian_C_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 940
+            "triangles": 886
           }
         ]
       },
@@ -80,7 +80,7 @@
             "name": "SK_NPC_Civilian_C_Eyebrows_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 95
+            "triangles": 96
           },
           {
             "name": "SK_NPC_Civilian_C_Eyebrows_LOD2",
@@ -108,7 +108,7 @@
             "name": "SK_NPC_Civilian_C_Eyelashes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 184
+            "triangles": 183
           },
           {
             "name": "SK_NPC_Civilian_C_Eyelashes_LOD2",
@@ -125,86 +125,86 @@
         ]
       },
       {
-        "object": "SK_NPC_Civilian_C_TShirt",
+        "object": "SK_NPC_Civilian_C_Shoes",
         "levels": [
           {
-            "name": "SK_NPC_Civilian_C_TShirt",
+            "name": "SK_NPC_Civilian_C_Shoes",
             "level": 0,
-            "triangles": 2333
+            "triangles": 1800
           },
           {
-            "name": "SK_NPC_Civilian_C_TShirt_LOD1",
+            "name": "SK_NPC_Civilian_C_Shoes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1165
+            "triangles": 900
           },
           {
-            "name": "SK_NPC_Civilian_C_TShirt_LOD2",
+            "name": "SK_NPC_Civilian_C_Shoes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 466
+            "triangles": 359
           },
           {
-            "name": "SK_NPC_Civilian_C_TShirt_LOD3",
+            "name": "SK_NPC_Civilian_C_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 186
+            "triangles": 144
           }
         ]
       },
       {
-        "object": "SK_NPC_Civilian_C_Jeans",
+        "object": "SK_NPC_Civilian_C_Shorts",
         "levels": [
           {
-            "name": "SK_NPC_Civilian_C_Jeans",
+            "name": "SK_NPC_Civilian_C_Shorts",
             "level": 0,
-            "triangles": 1791
+            "triangles": 1840
           },
           {
-            "name": "SK_NPC_Civilian_C_Jeans_LOD1",
+            "name": "SK_NPC_Civilian_C_Shorts_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 894
+            "triangles": 920
           },
           {
-            "name": "SK_NPC_Civilian_C_Jeans_LOD2",
+            "name": "SK_NPC_Civilian_C_Shorts_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 357
+            "triangles": 367
           },
           {
-            "name": "SK_NPC_Civilian_C_Jeans_LOD3",
+            "name": "SK_NPC_Civilian_C_Shorts_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 143
+            "triangles": 147
           }
         ]
       },
       {
-        "object": "SK_NPC_Civilian_C_Boots",
+        "object": "SK_NPC_Civilian_C_Top",
         "levels": [
           {
-            "name": "SK_NPC_Civilian_C_Boots",
+            "name": "SK_NPC_Civilian_C_Top",
             "level": 0,
-            "triangles": 1488
+            "triangles": 2400
           },
           {
-            "name": "SK_NPC_Civilian_C_Boots_LOD1",
+            "name": "SK_NPC_Civilian_C_Top_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 744
+            "triangles": 1132
           },
           {
-            "name": "SK_NPC_Civilian_C_Boots_LOD2",
+            "name": "SK_NPC_Civilian_C_Top_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 296
+            "triangles": 469
           },
           {
-            "name": "SK_NPC_Civilian_C_Boots_LOD3",
+            "name": "SK_NPC_Civilian_C_Top_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 118
+            "triangles": 190
           }
         ]
       },
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Civilian_C_Hair",
             "level": 0,
-            "triangles": 2076
+            "triangles": 3400
           },
           {
             "name": "SK_NPC_Civilian_C_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1037
+            "triangles": 1700
           },
           {
             "name": "SK_NPC_Civilian_C_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 414
+            "triangles": 680
           },
           {
             "name": "SK_NPC_Civilian_C_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 166
+            "triangles": 272
           }
         ]
       }
@@ -243,13 +243,13 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.anim_report.json",
       "limit_m": 0.01,
       "over_budget": {}
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
-      "bytes": 6073040
+      "bytes": 7635368
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_front.png",
@@ -265,6 +265,9 @@
     "verify": {
       "glb": {
         "nodes": [
+          "SK_NPC_Civilian_C_Body_LOD1",
+          "SK_NPC_Civilian_C_Body_LOD2",
+          "SK_NPC_Civilian_C_Body_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -320,48 +323,38 @@
           "Hips",
           "Root",
           "SK_NPC_Civilian_C_Body",
-          "SK_NPC_Civilian_C_Body_LOD1",
-          "SK_NPC_Civilian_C_Body_LOD2",
-          "SK_NPC_Civilian_C_Body_LOD3",
-          "SK_NPC_Civilian_C_Boots",
-          "SK_NPC_Civilian_C_Boots_LOD1",
-          "SK_NPC_Civilian_C_Boots_LOD2",
-          "SK_NPC_Civilian_C_Boots_LOD3",
-          "SK_NPC_Civilian_C_Eyebrows",
           "SK_NPC_Civilian_C_Eyebrows_LOD1",
           "SK_NPC_Civilian_C_Eyebrows_LOD2",
           "SK_NPC_Civilian_C_Eyebrows_LOD3",
-          "SK_NPC_Civilian_C_Eyelashes",
+          "SK_NPC_Civilian_C_Eyebrows",
           "SK_NPC_Civilian_C_Eyelashes_LOD1",
           "SK_NPC_Civilian_C_Eyelashes_LOD2",
           "SK_NPC_Civilian_C_Eyelashes_LOD3",
-          "SK_NPC_Civilian_C_Eyes",
+          "SK_NPC_Civilian_C_Eyelashes",
           "SK_NPC_Civilian_C_Eyes_LOD1",
           "SK_NPC_Civilian_C_Eyes_LOD2",
           "SK_NPC_Civilian_C_Eyes_LOD3",
-          "SK_NPC_Civilian_C_Hair",
+          "SK_NPC_Civilian_C_Eyes",
           "SK_NPC_Civilian_C_Hair_LOD1",
           "SK_NPC_Civilian_C_Hair_LOD2",
           "SK_NPC_Civilian_C_Hair_LOD3",
-          "SK_NPC_Civilian_C_Jeans",
-          "SK_NPC_Civilian_C_Jeans_LOD1",
-          "SK_NPC_Civilian_C_Jeans_LOD2",
-          "SK_NPC_Civilian_C_Jeans_LOD3",
-          "SK_NPC_Civilian_C_TShirt",
-          "SK_NPC_Civilian_C_TShirt_LOD1",
-          "SK_NPC_Civilian_C_TShirt_LOD2",
-          "SK_NPC_Civilian_C_TShirt_LOD3",
+          "SK_NPC_Civilian_C_Hair",
+          "SK_NPC_Civilian_C_Shoes_LOD1",
+          "SK_NPC_Civilian_C_Shoes_LOD2",
+          "SK_NPC_Civilian_C_Shoes_LOD3",
+          "SK_NPC_Civilian_C_Shoes",
+          "SK_NPC_Civilian_C_Shorts_LOD1",
+          "SK_NPC_Civilian_C_Shorts_LOD2",
+          "SK_NPC_Civilian_C_Shorts_LOD3",
+          "SK_NPC_Civilian_C_Shorts",
+          "SK_NPC_Civilian_C_Top_LOD1",
+          "SK_NPC_Civilian_C_Top_LOD2",
+          "SK_NPC_Civilian_C_Top_LOD3",
+          "SK_NPC_Civilian_C_Top",
           "Armature",
           "SK_NPC_Civilian_C"
         ],
         "node_extras": {
-          "SK_NPC_Civilian_C_Body": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
           "SK_NPC_Civilian_C_Body_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -383,35 +376,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_Boots": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
-          "SK_NPC_Civilian_C_Boots_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              15.0,
-              35.0
-            ]
-          },
-          "SK_NPC_Civilian_C_Boots_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              35.0,
-              80.0
-            ]
-          },
-          "SK_NPC_Civilian_C_Boots_LOD3": {
-            "uw_lod": 3,
-            "uw_visibility_range": [
-              80.0,
-              200.0
-            ]
-          },
-          "SK_NPC_Civilian_C_Eyebrows": {
+          "SK_NPC_Civilian_C_Body": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -439,7 +404,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_Eyelashes": {
+          "SK_NPC_Civilian_C_Eyebrows": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -467,7 +432,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_Eyes": {
+          "SK_NPC_Civilian_C_Eyelashes": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -495,7 +460,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_Hair": {
+          "SK_NPC_Civilian_C_Eyes": {
             "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -524,60 +489,97 @@
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_Jeans": {
+          "SK_NPC_Civilian_C_Hair": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               15.0
             ]
           },
-          "SK_NPC_Civilian_C_Jeans_LOD1": {
+          "SK_NPC_Civilian_C_Shoes_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Civilian_C_Jeans_LOD2": {
+          "SK_NPC_Civilian_C_Shoes_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Civilian_C_Jeans_LOD3": {
+          "SK_NPC_Civilian_C_Shoes_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
             ]
           },
-          "SK_NPC_Civilian_C_TShirt": {
+          "SK_NPC_Civilian_C_Shoes": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               15.0
             ]
           },
-          "SK_NPC_Civilian_C_TShirt_LOD1": {
+          "SK_NPC_Civilian_C_Shorts_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Civilian_C_TShirt_LOD2": {
+          "SK_NPC_Civilian_C_Shorts_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Civilian_C_TShirt_LOD3": {
+          "SK_NPC_Civilian_C_Shorts_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
+            ]
+          },
+          "SK_NPC_Civilian_C_Shorts": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civilian_C_Top_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_C_Top_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_C_Top_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_C_Top": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
             ]
           },
           "SK_NPC_Civilian_C": {
@@ -587,12 +589,12 @@
         "meshes": 32,
         "materials": [
           "M_NPC_Civilian_C_Skin",
-          "M_NPC_Civilian_C_Boots",
           "M_NPC_Civilian_C_BrowsLashes",
           "M_NPC_Civilian_C_Eyes",
           "M_NPC_Civilian_C_Hair",
-          "M_NPC_Civilian_C_Jeans",
-          "M_NPC_Civilian_C_TShirt"
+          "M_NPC_Civilian_C_Shoes",
+          "M_NPC_Civilian_C_Shorts",
+          "M_NPC_Civilian_C_Top"
         ],
         "images": 16,
         "skins": [
@@ -675,44 +677,52 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6073040
+        "bytes": 7635368
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Civilian_C",
         "SK_NPC_Civilian_C_Body",
+        "SK_NPC_Civilian_C_Body.001",
         "SK_NPC_Civilian_C_Body_LOD1",
         "SK_NPC_Civilian_C_Body_LOD2",
         "SK_NPC_Civilian_C_Body_LOD3",
-        "SK_NPC_Civilian_C_Boots",
-        "SK_NPC_Civilian_C_Boots_LOD1",
-        "SK_NPC_Civilian_C_Boots_LOD2",
-        "SK_NPC_Civilian_C_Boots_LOD3",
         "SK_NPC_Civilian_C_Eyebrows",
+        "SK_NPC_Civilian_C_Eyebrows.001",
         "SK_NPC_Civilian_C_Eyebrows_LOD1",
         "SK_NPC_Civilian_C_Eyebrows_LOD2",
         "SK_NPC_Civilian_C_Eyebrows_LOD3",
         "SK_NPC_Civilian_C_Eyelashes",
+        "SK_NPC_Civilian_C_Eyelashes.001",
         "SK_NPC_Civilian_C_Eyelashes_LOD1",
         "SK_NPC_Civilian_C_Eyelashes_LOD2",
         "SK_NPC_Civilian_C_Eyelashes_LOD3",
         "SK_NPC_Civilian_C_Eyes",
+        "SK_NPC_Civilian_C_Eyes.001",
         "SK_NPC_Civilian_C_Eyes_LOD1",
         "SK_NPC_Civilian_C_Eyes_LOD2",
         "SK_NPC_Civilian_C_Eyes_LOD3",
         "SK_NPC_Civilian_C_Hair",
+        "SK_NPC_Civilian_C_Hair.001",
         "SK_NPC_Civilian_C_Hair_LOD1",
         "SK_NPC_Civilian_C_Hair_LOD2",
         "SK_NPC_Civilian_C_Hair_LOD3",
-        "SK_NPC_Civilian_C_Jeans",
-        "SK_NPC_Civilian_C_Jeans_LOD1",
-        "SK_NPC_Civilian_C_Jeans_LOD2",
-        "SK_NPC_Civilian_C_Jeans_LOD3",
-        "SK_NPC_Civilian_C_TShirt",
-        "SK_NPC_Civilian_C_TShirt_LOD1",
-        "SK_NPC_Civilian_C_TShirt_LOD2",
-        "SK_NPC_Civilian_C_TShirt_LOD3",
+        "SK_NPC_Civilian_C_Shoes",
+        "SK_NPC_Civilian_C_Shoes.001",
+        "SK_NPC_Civilian_C_Shoes_LOD1",
+        "SK_NPC_Civilian_C_Shoes_LOD2",
+        "SK_NPC_Civilian_C_Shoes_LOD3",
+        "SK_NPC_Civilian_C_Shorts",
+        "SK_NPC_Civilian_C_Shorts.001",
+        "SK_NPC_Civilian_C_Shorts_LOD1",
+        "SK_NPC_Civilian_C_Shorts_LOD2",
+        "SK_NPC_Civilian_C_Shorts_LOD3",
+        "SK_NPC_Civilian_C_Top",
+        "SK_NPC_Civilian_C_Top.001",
+        "SK_NPC_Civilian_C_Top_LOD1",
+        "SK_NPC_Civilian_C_Top_LOD2",
+        "SK_NPC_Civilian_C_Top_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -744,7 +754,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_C_Body",
-      "message": "48 open boundary edges (mesh not closed)"
+      "message": "735 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -767,34 +777,88 @@
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civilian_C_TShirt",
-      "message": "141 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Civilian_C_Shoes",
+      "message": "120 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civilian_C_Jeans",
-      "message": "93 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Civilian_C_Shorts",
+      "message": "410 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civilian_C_Top",
+      "message": "128 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_C_Hair",
-      "message": "826 open boundary edges (mesh not closed)"
+      "message": "2240 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Shorts",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Top",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_C_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 8
+    "infos": 17
   },
-  "seconds": 31.47,
+  "seconds": 88.04,
   "exit_code": 0,
   "result": "PASS"
 }

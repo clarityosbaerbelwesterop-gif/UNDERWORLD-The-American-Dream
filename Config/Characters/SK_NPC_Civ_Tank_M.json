@@ -1,0 +1,137 @@
+{
+  "_doc": "NPC spec: SK_NPC_Civ_Tank_M (ambient LA pedestrian, T-CHAR-02). Budget: <= 25k tris.",
+  "asset_name": "SK_NPC_Civ_Tank_M",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "height_m": 1.76,
+  "boot_sole_extra_m": 0.024,
+  "npc_decimate_body": 0.5,
+  "macro": {
+    "gender": 1.0,
+    "age": 0.42,
+    "muscle": 0.74,
+    "weight": 0.46,
+    "proportions": 0.66,
+    "height_morph": 0.5,
+    "ethnicity": {
+      "caucasian": 0.45,
+      "asian": 0.35,
+      "african": 0.2
+    }
+  },
+  "morphs": {
+    "nose-width1-decr-incr": 0.3,
+    "chin-width-decr-incr": 0.25,
+    "head-round": 0.25
+  },
+  "skin": {
+    "texture_size": 1024,
+    "photo": {
+      "diffuse": "makehuman_system_assets/skins/young_asian_male/young_lightskinned_male_diffuse3.png",
+      "normal": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_NRM.png",
+      "spec": "skins02/skins/mindfront_skin_male_african_middleage/skin_male_african_middleage_SPEC.png",
+      "target_rgb": [
+        0.62,
+        0.43,
+        0.31
+      ],
+      "grade_from": "skin"
+    },
+    "hair_color_rgb": [
+      0.09,
+      0.07,
+      0.06
+    ],
+    "seed": 2389
+  },
+  "eyes": {
+    "mhclo": "mh_eyes/low-poly.mhclo",
+    "iris_texture": "makehuman_system_assets/eyes/materials/brown_eye.png",
+    "iris_rgb": [
+      0.22,
+      0.13,
+      0.08
+    ]
+  },
+  "eyebrows": {
+    "mhclo": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.mhclo",
+    "texture": "makehuman_system_assets/eyebrows/eyebrow008/eyebrow008.png",
+    "scar_notch": false
+  },
+  "eyelashes": {
+    "mhclo": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.mhclo",
+    "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png"
+  },
+  "teeth": {
+    "enabled": false
+  },
+  "hair": {
+    "asset": "sys:hair/short01",
+    "color_rgb": [
+      0.1,
+      0.08,
+      0.07
+    ],
+    "tris": 3400,
+    "seed": 2302
+  },
+  "beard": {
+    "seed": 2303,
+    "spacing_m": 0.0078
+  },
+  "outfit": {
+    "watch": {
+      "enabled": false
+    }
+  },
+  "animations": {
+    "clip_prefix": "A_Humanoid_",
+    "mocap_walk_bvh": "mocap/makehuman_walk1.bvh",
+    "include_p2": false,
+    "minimal_npc_set": true
+  },
+  "groom": {
+    "scalp": "cover",
+    "beard": "goatee",
+    "beard_fill": 0.55
+  },
+  "wardrobe": [
+    {
+      "part": "Shoes",
+      "asset": "shoes02/clothes/punkduck_comfortable_sneakers",
+      "color": [
+        0.8,
+        0.79,
+        0.77
+      ],
+      "texture_size": 512,
+      "tris": 1556,
+      "roughness": 0.7
+    },
+    {
+      "part": "Shorts",
+      "asset": "pants03/clothes/elvs_male_trouser_short_1",
+      "color": [
+        0.4,
+        0.42,
+        0.44
+      ],
+      "texture_size": 1024,
+      "tris": 3200,
+      "roughness": 0.9,
+      "contrast": 0.5
+    },
+    {
+      "part": "TShirt",
+      "asset": "shirts03/clothes/elvs_male_tankshirt1",
+      "color": [
+        0.78,
+        0.78,
+        0.77
+      ],
+      "texture_size": 1024,
+      "tris": 2600,
+      "roughness": 0.9
+    }
+  ]
+}

@@ -23,72 +23,272 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.8937,
+      -0.896,
       0.0,
-      -0.1092
+      -0.1694
     ],
     "max": [
-      0.8937,
+      0.896,
       1.7621,
-      0.2419
+      0.1694
     ],
     "size": [
-      1.7874,
+      1.792,
       1.7621,
-      0.3511
+      0.3388
     ]
   },
   "triangles": {
-    "lod0": 21458,
+    "lod0": 21215,
     "budget": 25000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 21215,
+      "LOD1": 10599,
+      "LOD2": 4228,
+      "LOD3": 1685
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SK_NPC_Hermandad_A_Body",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Body",
+          "level": 0,
+          "triangles": 9336
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Body_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 4668
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Body_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 1867
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Body_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 746
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Eyes",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Eyes",
+          "level": 0,
+          "triangles": 688
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 344
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 136
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 54
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Eyebrows",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Eyebrows",
+          "level": 0,
+          "triangles": 192
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyebrows_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 95
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyebrows_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 37
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyebrows_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 15
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Eyelashes",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Eyelashes",
+          "level": 0,
+          "triangles": 368
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyelashes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 183
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyelashes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 73
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Eyelashes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Shoes",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Shoes",
+          "level": 0,
+          "triangles": 1556
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Shoes_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 778
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Shoes_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 310
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Shoes_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 124
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Jeans",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Jeans",
+          "level": 0,
+          "triangles": 2780
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Jeans_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1389
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Jeans_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 556
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Jeans_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 222
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_TShirt",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_TShirt",
+          "level": 0,
+          "triangles": 2999
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_TShirt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1498
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_TShirt_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 599
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_TShirt_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 239
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Hermandad_A_Hair",
+      "levels": [
+        {
+          "name": "SK_NPC_Hermandad_A_Hair",
+          "level": 0,
+          "triangles": 3296
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Hair_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1644
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Hair_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 650
+        },
+        {
+          "name": "SK_NPC_Hermandad_A_Hair_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 256
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "none",
     "generated": [],
     "existing": []
   },
   "materials": [
-    "M_NPC_Hermandad_A_Boots",
     "M_NPC_Hermandad_A_BrowsLashes",
     "M_NPC_Hermandad_A_Eyes",
     "M_NPC_Hermandad_A_Hair",
     "M_NPC_Hermandad_A_Jeans",
+    "M_NPC_Hermandad_A_Shoes",
     "M_NPC_Hermandad_A_Skin",
     "M_NPC_Hermandad_A_TShirt"
   ],
   "textures": [
-    {
-      "image": "T_NPC_Hermandad_A_Boots_D",
-      "material": "M_NPC_Hermandad_A_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_z4ooig8f/T_NPC_Hermandad_A_Boots_D.jpg"
-    },
-    {
-      "image": "T_NPC_Hermandad_A_Boots_ORM",
-      "material": "M_NPC_Hermandad_A_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mht1clq7/T_NPC_Hermandad_A_Boots_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_Hermandad_A_Boots_N",
-      "material": "M_NPC_Hermandad_A_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mvrog73d/T_NPC_Hermandad_A_Boots_N.png"
-    },
     {
       "image": "T_NPC_Hermandad_A_BrowsLashes_D",
       "material": "M_NPC_Hermandad_A_BrowsLashes",
@@ -97,7 +297,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yrssw_6a/T_NPC_Hermandad_A_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Eyes_D",
@@ -107,57 +307,87 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_yw0qh9pt/T_NPC_Hermandad_A_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Hair_D",
       "material": "M_NPC_Hermandad_A_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_9ou193_q/T_NPC_Hermandad_A_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Hair_N",
       "material": "M_NPC_Hermandad_A_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_81rjmtdl/T_NPC_Hermandad_A_Hair_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Jeans_D",
       "material": "M_NPC_Hermandad_A_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_e5azgtxr/T_NPC_Hermandad_A_Jeans_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Jeans_ORM",
       "material": "M_NPC_Hermandad_A_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_i4zbcado/T_NPC_Hermandad_A_Jeans_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Jeans_N",
       "material": "M_NPC_Hermandad_A_Jeans",
       "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Hermandad_A_Shoes_D",
+      "material": "M_NPC_Hermandad_A_Shoes",
+      "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_scra3c8_/T_NPC_Hermandad_A_Jeans_N.png"
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Hermandad_A_Shoes_ORM",
+      "material": "M_NPC_Hermandad_A_Shoes",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Hermandad_A_Shoes_N",
+      "material": "M_NPC_Hermandad_A_Shoes",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Skin_D",
@@ -167,7 +397,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8krw04on/T_NPC_Hermandad_A_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Skin_ORM",
@@ -177,7 +407,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_riz2iogq/T_NPC_Hermandad_A_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_Skin_N",
@@ -187,138 +417,123 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1ilx3ofs/T_NPC_Hermandad_A_Skin_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_TShirt_D",
       "material": "M_NPC_Hermandad_A_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_71zxpxp2/T_NPC_Hermandad_A_TShirt_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_TShirt_ORM",
       "material": "M_NPC_Hermandad_A_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ddhtyute/T_NPC_Hermandad_A_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Hermandad_A_TShirt_N",
       "material": "M_NPC_Hermandad_A_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_na22out8/T_NPC_Hermandad_A_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Hermandad_A_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3719
-    },
-    "SK_NPC_Hermandad_A_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8703
+      "uv_coverage": 0.3422
     },
     "SK_NPC_Hermandad_A_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.0716
     },
     "SK_NPC_Hermandad_A_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
     },
-    "SK_NPC_Hermandad_A_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4377
-    },
     "SK_NPC_Hermandad_A_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.289
+      "uv_coverage": 0.389
     },
-    "SK_NPC_Hermandad_A_Boots": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4041
+    "SK_NPC_Hermandad_A_TShirt": {
+      "overlap_fraction": 0.0012,
+      "uv_coverage": 0.5625
     }
   },
   "texel_density": {
     "SK_NPC_Hermandad_A_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 600.4,
-      "p10_px_per_m": 397.8,
-      "p90_px_per_m": 1110.2
+      "median_px_per_m": 597.5,
+      "p10_px_per_m": 392.8,
+      "p90_px_per_m": 1099.5
     },
     "SK_NPC_Hermandad_A_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 15746.4,
-      "p10_px_per_m": 6958.3,
-      "p90_px_per_m": 17236.3
+      "median_px_per_m": 12950.4,
+      "p10_px_per_m": 1767.6,
+      "p90_px_per_m": 14393.5
     },
     "SK_NPC_Hermandad_A_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11125.0,
-      "p10_px_per_m": 6815.0,
-      "p90_px_per_m": 15041.2
+      "median_px_per_m": 7488.6,
+      "p10_px_per_m": 5285.0,
+      "p90_px_per_m": 9832.5
     },
     "SK_NPC_Hermandad_A_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 12904.7,
-      "p10_px_per_m": 11618.8,
-      "p90_px_per_m": 13931.9
+      "median_px_per_m": 12870.7,
+      "p10_px_per_m": 11588.2,
+      "p90_px_per_m": 13896.6
     },
-    "SK_NPC_Hermandad_A_TShirt": {
+    "SK_NPC_Hermandad_A_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 448.9,
-      "p10_px_per_m": 384.9,
-      "p90_px_per_m": 505.4
+      "median_px_per_m": 896.6,
+      "p10_px_per_m": 685.4,
+      "p90_px_per_m": 1098.4
     },
     "SK_NPC_Hermandad_A_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 294.4,
-      "p10_px_per_m": 265.3,
-      "p90_px_per_m": 309.4
+      "texture_px": 1024,
+      "median_px_per_m": 690.4,
+      "p10_px_per_m": 590.2,
+      "p90_px_per_m": 797.5
     },
-    "SK_NPC_Hermandad_A_Boots": {
-      "texture_px": 512,
-      "median_px_per_m": 635.0,
-      "p10_px_per_m": 547.0,
-      "p90_px_per_m": 688.9
+    "SK_NPC_Hermandad_A_TShirt": {
+      "texture_px": 1024,
+      "median_px_per_m": 906.0,
+      "p10_px_per_m": 756.9,
+      "p90_px_per_m": 1047.6
     },
     "SK_NPC_Hermandad_A_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 884.9,
-      "p10_px_per_m": 391.5,
-      "p90_px_per_m": 17987.2
+      "texture_px": 1024,
+      "median_px_per_m": 13520.2,
+      "p10_px_per_m": 11583.3,
+      "p90_px_per_m": 21954.8
     }
   },
   "clipping": [
     {
       "inner": "SK_NPC_Hermandad_A_Body",
       "outer": "SK_NPC_Hermandad_A_TShirt",
-      "tested_vertices": 846,
+      "tested_vertices": 298,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_A_Body",
       "outer": "SK_NPC_Hermandad_A_Jeans",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Hermandad_A_Body",
-      "outer": "SK_NPC_Hermandad_A_Boots",
-      "tested_vertices": 0,
+      "tested_vertices": 1,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -599,14 +814,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2828,
-        0.8142,
-        0.0906
+        -0.3331,
+        0.792,
+        0.0757
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_Hermandad_A_Body_LOD1",
+    "SK_NPC_Hermandad_A_Body_LOD2",
+    "SK_NPC_Hermandad_A_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -662,15 +880,36 @@
     "Hips",
     "Root",
     "SK_NPC_Hermandad_A_Body",
-    "SK_NPC_Hermandad_A_Boots",
+    "SK_NPC_Hermandad_A_Eyebrows_LOD1",
+    "SK_NPC_Hermandad_A_Eyebrows_LOD2",
+    "SK_NPC_Hermandad_A_Eyebrows_LOD3",
     "SK_NPC_Hermandad_A_Eyebrows",
+    "SK_NPC_Hermandad_A_Eyelashes_LOD1",
+    "SK_NPC_Hermandad_A_Eyelashes_LOD2",
+    "SK_NPC_Hermandad_A_Eyelashes_LOD3",
     "SK_NPC_Hermandad_A_Eyelashes",
+    "SK_NPC_Hermandad_A_Eyes_LOD1",
+    "SK_NPC_Hermandad_A_Eyes_LOD2",
+    "SK_NPC_Hermandad_A_Eyes_LOD3",
     "SK_NPC_Hermandad_A_Eyes",
+    "SK_NPC_Hermandad_A_Hair_LOD1",
+    "SK_NPC_Hermandad_A_Hair_LOD2",
+    "SK_NPC_Hermandad_A_Hair_LOD3",
     "SK_NPC_Hermandad_A_Hair",
+    "SK_NPC_Hermandad_A_Jeans_LOD1",
+    "SK_NPC_Hermandad_A_Jeans_LOD2",
+    "SK_NPC_Hermandad_A_Jeans_LOD3",
     "SK_NPC_Hermandad_A_Jeans",
+    "SK_NPC_Hermandad_A_Shoes_LOD1",
+    "SK_NPC_Hermandad_A_Shoes_LOD2",
+    "SK_NPC_Hermandad_A_Shoes_LOD3",
+    "SK_NPC_Hermandad_A_Shoes",
+    "SK_NPC_Hermandad_A_TShirt_LOD1",
+    "SK_NPC_Hermandad_A_TShirt_LOD2",
+    "SK_NPC_Hermandad_A_TShirt_LOD3",
     "SK_NPC_Hermandad_A_TShirt",
     "Armature",
     "SK_NPC_Hermandad_A"
   ],
-  "glb_bytes": 5175252
+  "glb_bytes": 6441044
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T13:01:43+01:00",
+  "timestamp": "2026-12-23T00:24:22+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Civ_Kit_Body",
             "level": 0,
-            "triangles": 11462
+            "triangles": 9080
           },
           {
             "name": "SK_NPC_Civ_Kit_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 5731
+            "triangles": 4539
           },
           {
             "name": "SK_NPC_Civ_Kit_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 2292
+            "triangles": 1816
           },
           {
             "name": "SK_NPC_Civ_Kit_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 915
+            "triangles": 726
           }
         ]
       },
@@ -80,13 +80,13 @@
             "name": "SK_NPC_Civ_Kit_Eyebrows_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 95
+            "triangles": 96
           },
           {
             "name": "SK_NPC_Civ_Kit_Eyebrows_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 38
+            "triangles": 37
           },
           {
             "name": "SK_NPC_Civ_Kit_Eyebrows_LOD3",
@@ -125,86 +125,86 @@
         ]
       },
       {
+        "object": "SK_NPC_Civ_Kit_Shoes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Kit_Shoes",
+            "level": 0,
+            "triangles": 1556
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Shoes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 777
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Shoes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 310
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Shoes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 124
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Kit_Pants",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Kit_Pants",
+            "level": 0,
+            "triangles": 3199
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Pants_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1599
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Pants_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 639
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Pants_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 254
+          }
+        ]
+      },
+      {
         "object": "SK_NPC_Civ_Kit_TShirt",
         "levels": [
           {
             "name": "SK_NPC_Civ_Kit_TShirt",
             "level": 0,
-            "triangles": 2460
+            "triangles": 4106
           },
           {
             "name": "SK_NPC_Civ_Kit_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1229
+            "triangles": 2052
           },
           {
             "name": "SK_NPC_Civ_Kit_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 492
+            "triangles": 821
           },
           {
             "name": "SK_NPC_Civ_Kit_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 195
-          }
-        ]
-      },
-      {
-        "object": "SK_NPC_Civ_Kit_Jeans",
-        "levels": [
-          {
-            "name": "SK_NPC_Civ_Kit_Jeans",
-            "level": 0,
-            "triangles": 1816
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Jeans_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 907
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Jeans_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 363
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Jeans_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 145
-          }
-        ]
-      },
-      {
-        "object": "SK_NPC_Civ_Kit_Boots",
-        "levels": [
-          {
-            "name": "SK_NPC_Civ_Kit_Boots",
-            "level": 0,
-            "triangles": 1488
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Boots_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 744
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Boots_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 296
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Boots_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 118
+            "triangles": 327
           }
         ]
       },
@@ -214,53 +214,25 @@
           {
             "name": "SK_NPC_Civ_Kit_Hair",
             "level": 0,
-            "triangles": 2716
+            "triangles": 3344
           },
           {
             "name": "SK_NPC_Civ_Kit_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1357
+            "triangles": 1672
           },
           {
             "name": "SK_NPC_Civ_Kit_Hair_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 543
+            "triangles": 667
           },
           {
             "name": "SK_NPC_Civ_Kit_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 217
-          }
-        ]
-      },
-      {
-        "object": "SK_NPC_Civ_Kit_Beard",
-        "levels": [
-          {
-            "name": "SK_NPC_Civ_Kit_Beard",
-            "level": 0,
-            "triangles": 1108
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Beard_LOD1",
-            "level": 1,
-            "ratio": 0.5,
-            "triangles": 554
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Beard_LOD2",
-            "level": 2,
-            "ratio": 0.2,
-            "triangles": 221
-          },
-          {
-            "name": "SK_NPC_Civ_Kit_Beard_LOD3",
-            "level": 3,
-            "ratio": 0.08,
-            "triangles": 88
+            "triangles": 266
           }
         ]
       }
@@ -271,13 +243,13 @@
       "existing": []
     },
     "foot_slide": {
-      "report": "/opt/uw/lanes/l4/Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.anim_report.json",
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.anim_report.json",
       "limit_m": 0.01,
       "over_budget": {}
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.glb",
-      "bytes": 6359584
+      "bytes": 6951956
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit_preview_front.png",
@@ -293,6 +265,9 @@
     "verify": {
       "glb": {
         "nodes": [
+          "SK_NPC_Civ_Kit_Body_LOD1",
+          "SK_NPC_Civ_Kit_Body_LOD2",
+          "SK_NPC_Civ_Kit_Body_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -347,82 +322,39 @@
           "Spine",
           "Hips",
           "Root",
-          "SK_NPC_Civ_Kit_Beard",
-          "SK_NPC_Civ_Kit_Beard_LOD1",
-          "SK_NPC_Civ_Kit_Beard_LOD2",
-          "SK_NPC_Civ_Kit_Beard_LOD3",
           "SK_NPC_Civ_Kit_Body",
-          "SK_NPC_Civ_Kit_Body_LOD1",
-          "SK_NPC_Civ_Kit_Body_LOD2",
-          "SK_NPC_Civ_Kit_Body_LOD3",
-          "SK_NPC_Civ_Kit_Boots",
-          "SK_NPC_Civ_Kit_Boots_LOD1",
-          "SK_NPC_Civ_Kit_Boots_LOD2",
-          "SK_NPC_Civ_Kit_Boots_LOD3",
-          "SK_NPC_Civ_Kit_Eyebrows",
           "SK_NPC_Civ_Kit_Eyebrows_LOD1",
           "SK_NPC_Civ_Kit_Eyebrows_LOD2",
           "SK_NPC_Civ_Kit_Eyebrows_LOD3",
-          "SK_NPC_Civ_Kit_Eyelashes",
+          "SK_NPC_Civ_Kit_Eyebrows",
           "SK_NPC_Civ_Kit_Eyelashes_LOD1",
           "SK_NPC_Civ_Kit_Eyelashes_LOD2",
           "SK_NPC_Civ_Kit_Eyelashes_LOD3",
-          "SK_NPC_Civ_Kit_Eyes",
+          "SK_NPC_Civ_Kit_Eyelashes",
           "SK_NPC_Civ_Kit_Eyes_LOD1",
           "SK_NPC_Civ_Kit_Eyes_LOD2",
           "SK_NPC_Civ_Kit_Eyes_LOD3",
-          "SK_NPC_Civ_Kit_Hair",
+          "SK_NPC_Civ_Kit_Eyes",
           "SK_NPC_Civ_Kit_Hair_LOD1",
           "SK_NPC_Civ_Kit_Hair_LOD2",
           "SK_NPC_Civ_Kit_Hair_LOD3",
-          "SK_NPC_Civ_Kit_Jeans",
-          "SK_NPC_Civ_Kit_Jeans_LOD1",
-          "SK_NPC_Civ_Kit_Jeans_LOD2",
-          "SK_NPC_Civ_Kit_Jeans_LOD3",
-          "SK_NPC_Civ_Kit_TShirt",
+          "SK_NPC_Civ_Kit_Hair",
+          "SK_NPC_Civ_Kit_Pants_LOD1",
+          "SK_NPC_Civ_Kit_Pants_LOD2",
+          "SK_NPC_Civ_Kit_Pants_LOD3",
+          "SK_NPC_Civ_Kit_Pants",
+          "SK_NPC_Civ_Kit_Shoes_LOD1",
+          "SK_NPC_Civ_Kit_Shoes_LOD2",
+          "SK_NPC_Civ_Kit_Shoes_LOD3",
+          "SK_NPC_Civ_Kit_Shoes",
           "SK_NPC_Civ_Kit_TShirt_LOD1",
           "SK_NPC_Civ_Kit_TShirt_LOD2",
           "SK_NPC_Civ_Kit_TShirt_LOD3",
+          "SK_NPC_Civ_Kit_TShirt",
           "Armature",
           "SK_NPC_Civ_Kit"
         ],
         "node_extras": {
-          "SK_NPC_Civ_Kit_Beard": {
-            "uw_allow_uv_overlap": true,
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Beard_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              15.0,
-              35.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Beard_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              35.0,
-              80.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Beard_LOD3": {
-            "uw_lod": 3,
-            "uw_visibility_range": [
-              80.0,
-              200.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Body": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
           "SK_NPC_Civ_Kit_Body_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -444,35 +376,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_Boots": {
-            "uw_lod": 0,
-            "uw_visibility_range": [
-              0.0,
-              15.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Boots_LOD1": {
-            "uw_lod": 1,
-            "uw_visibility_range": [
-              15.0,
-              35.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Boots_LOD2": {
-            "uw_lod": 2,
-            "uw_visibility_range": [
-              35.0,
-              80.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Boots_LOD3": {
-            "uw_lod": 3,
-            "uw_visibility_range": [
-              80.0,
-              200.0
-            ]
-          },
-          "SK_NPC_Civ_Kit_Eyebrows": {
+          "SK_NPC_Civ_Kit_Body": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -500,7 +404,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_Eyelashes": {
+          "SK_NPC_Civ_Kit_Eyebrows": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -528,7 +432,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_Eyes": {
+          "SK_NPC_Civ_Kit_Eyelashes": {
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -556,7 +460,7 @@
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_Hair": {
+          "SK_NPC_Civ_Kit_Eyes": {
             "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
@@ -585,35 +489,65 @@
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_Jeans": {
+          "SK_NPC_Civ_Kit_Hair": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
               15.0
             ]
           },
-          "SK_NPC_Civ_Kit_Jeans_LOD1": {
+          "SK_NPC_Civ_Kit_Pants_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
               15.0,
               35.0
             ]
           },
-          "SK_NPC_Civ_Kit_Jeans_LOD2": {
+          "SK_NPC_Civ_Kit_Pants_LOD2": {
             "uw_lod": 2,
             "uw_visibility_range": [
               35.0,
               80.0
             ]
           },
-          "SK_NPC_Civ_Kit_Jeans_LOD3": {
+          "SK_NPC_Civ_Kit_Pants_LOD3": {
             "uw_lod": 3,
             "uw_visibility_range": [
               80.0,
               200.0
             ]
           },
-          "SK_NPC_Civ_Kit_TShirt": {
+          "SK_NPC_Civ_Kit_Pants": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Shoes": {
+            "uw_allow_uv_overlap": true,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -641,18 +575,25 @@
               200.0
             ]
           },
+          "SK_NPC_Civ_Kit_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Civ_Kit": {
             "uw_character_spec": "Config/Characters/SK_NPC_Civ_Kit.json"
           }
         },
-        "meshes": 36,
+        "meshes": 32,
         "materials": [
-          "M_NPC_Civ_Kit_Hair",
           "M_NPC_Civ_Kit_Skin",
-          "M_NPC_Civ_Kit_Boots",
           "M_NPC_Civ_Kit_BrowsLashes",
           "M_NPC_Civ_Kit_Eyes",
-          "M_NPC_Civ_Kit_Jeans",
+          "M_NPC_Civ_Kit_Hair",
+          "M_NPC_Civ_Kit_Pants",
+          "M_NPC_Civ_Kit_Shoes",
           "M_NPC_Civ_Kit_TShirt"
         ],
         "images": 16,
@@ -736,45 +677,49 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6359584
+        "bytes": 6951956
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Civ_Kit",
-        "SK_NPC_Civ_Kit_Beard",
-        "SK_NPC_Civ_Kit_Beard_LOD1",
-        "SK_NPC_Civ_Kit_Beard_LOD2",
-        "SK_NPC_Civ_Kit_Beard_LOD3",
         "SK_NPC_Civ_Kit_Body",
+        "SK_NPC_Civ_Kit_Body.001",
         "SK_NPC_Civ_Kit_Body_LOD1",
         "SK_NPC_Civ_Kit_Body_LOD2",
         "SK_NPC_Civ_Kit_Body_LOD3",
-        "SK_NPC_Civ_Kit_Boots",
-        "SK_NPC_Civ_Kit_Boots_LOD1",
-        "SK_NPC_Civ_Kit_Boots_LOD2",
-        "SK_NPC_Civ_Kit_Boots_LOD3",
         "SK_NPC_Civ_Kit_Eyebrows",
+        "SK_NPC_Civ_Kit_Eyebrows.001",
         "SK_NPC_Civ_Kit_Eyebrows_LOD1",
         "SK_NPC_Civ_Kit_Eyebrows_LOD2",
         "SK_NPC_Civ_Kit_Eyebrows_LOD3",
         "SK_NPC_Civ_Kit_Eyelashes",
+        "SK_NPC_Civ_Kit_Eyelashes.001",
         "SK_NPC_Civ_Kit_Eyelashes_LOD1",
         "SK_NPC_Civ_Kit_Eyelashes_LOD2",
         "SK_NPC_Civ_Kit_Eyelashes_LOD3",
         "SK_NPC_Civ_Kit_Eyes",
+        "SK_NPC_Civ_Kit_Eyes.001",
         "SK_NPC_Civ_Kit_Eyes_LOD1",
         "SK_NPC_Civ_Kit_Eyes_LOD2",
         "SK_NPC_Civ_Kit_Eyes_LOD3",
         "SK_NPC_Civ_Kit_Hair",
+        "SK_NPC_Civ_Kit_Hair.001",
         "SK_NPC_Civ_Kit_Hair_LOD1",
         "SK_NPC_Civ_Kit_Hair_LOD2",
         "SK_NPC_Civ_Kit_Hair_LOD3",
-        "SK_NPC_Civ_Kit_Jeans",
-        "SK_NPC_Civ_Kit_Jeans_LOD1",
-        "SK_NPC_Civ_Kit_Jeans_LOD2",
-        "SK_NPC_Civ_Kit_Jeans_LOD3",
+        "SK_NPC_Civ_Kit_Pants",
+        "SK_NPC_Civ_Kit_Pants.001",
+        "SK_NPC_Civ_Kit_Pants_LOD1",
+        "SK_NPC_Civ_Kit_Pants_LOD2",
+        "SK_NPC_Civ_Kit_Pants_LOD3",
+        "SK_NPC_Civ_Kit_Shoes",
+        "SK_NPC_Civ_Kit_Shoes.001",
+        "SK_NPC_Civ_Kit_Shoes_LOD1",
+        "SK_NPC_Civ_Kit_Shoes_LOD2",
+        "SK_NPC_Civ_Kit_Shoes_LOD3",
         "SK_NPC_Civ_Kit_TShirt",
+        "SK_NPC_Civ_Kit_TShirt.001",
         "SK_NPC_Civ_Kit_TShirt_LOD1",
         "SK_NPC_Civ_Kit_TShirt_LOD2",
         "SK_NPC_Civ_Kit_TShirt_LOD3",
@@ -809,7 +754,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civ_Kit_Body",
-      "message": "180 open boundary edges (mesh not closed)"
+      "message": "356 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -832,40 +777,88 @@
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civ_Kit_TShirt",
-      "message": "146 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Civ_Kit_Shoes",
+      "message": "288 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civ_Kit_Jeans",
-      "message": "98 open boundary edges (mesh not closed)"
+      "object": "SK_NPC_Civ_Kit_Pants",
+      "message": "153 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Kit_TShirt",
+      "message": "268 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civ_Kit_Hair",
-      "message": "838 open boundary edges (mesh not closed)"
-    },
-    {
-      "severity": "info",
-      "code": "OPEN_BOUNDARY",
-      "object": "SK_NPC_Civ_Kit_Beard",
-      "message": "286 open boundary edges (mesh not closed)"
+      "message": "164 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "HUMANOID_OPTIONAL",
       "object": "Armature",
       "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Pants",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_TShirt",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 9
+    "infos": 17
   },
-  "seconds": 34.6,
+  "seconds": 83.39,
   "exit_code": 0,
   "result": "PASS"
 }

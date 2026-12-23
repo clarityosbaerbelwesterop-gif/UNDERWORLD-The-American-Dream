@@ -23,29 +23,29 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9359,
+      -0.9349,
       -0.0,
-      -0.1315
+      -0.1903
     ],
     "max": [
-      0.9359,
-      1.8635,
-      0.245
+      0.9349,
+      1.8361,
+      0.1903
     ],
     "size": [
-      1.8718,
-      1.8635,
-      0.3765
+      1.8698,
+      1.8361,
+      0.3806
     ]
   },
   "triangles": {
-    "lod0": 22797,
+    "lod0": 23122,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22797,
-      "LOD1": 11394,
-      "LOD2": 4550,
-      "LOD3": 1818
+      "LOD0": 23122,
+      "LOD1": 11556,
+      "LOD2": 4615,
+      "LOD3": 1842
     }
   },
   "lods": [
@@ -55,25 +55,25 @@
         {
           "name": "SK_NPC_Cartel_B_Body",
           "level": 0,
-          "triangles": 10200
+          "triangles": 8157
         },
         {
           "name": "SK_NPC_Cartel_B_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 5099
+          "triangles": 4078
         },
         {
           "name": "SK_NPC_Cartel_B_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 2039
+          "triangles": 1630
         },
         {
           "name": "SK_NPC_Cartel_B_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 816
+          "triangles": 651
         }
       ]
     },
@@ -117,7 +117,7 @@
           "name": "SK_NPC_Cartel_B_Eyebrows_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 95
+          "triangles": 96
         },
         {
           "name": "SK_NPC_Cartel_B_Eyebrows_LOD2",
@@ -162,30 +162,30 @@
       ]
     },
     {
-      "object": "SK_NPC_Cartel_B_TShirt",
+      "object": "SK_NPC_Cartel_B_Shoes",
       "levels": [
         {
-          "name": "SK_NPC_Cartel_B_TShirt",
+          "name": "SK_NPC_Cartel_B_Shoes",
           "level": 0,
-          "triangles": 2179
+          "triangles": 1556
         },
         {
-          "name": "SK_NPC_Cartel_B_TShirt_LOD1",
+          "name": "SK_NPC_Cartel_B_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1088
+          "triangles": 777
         },
         {
-          "name": "SK_NPC_Cartel_B_TShirt_LOD2",
+          "name": "SK_NPC_Cartel_B_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 435
+          "triangles": 310
         },
         {
-          "name": "SK_NPC_Cartel_B_TShirt_LOD3",
+          "name": "SK_NPC_Cartel_B_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 174
+          "triangles": 124
         }
       ]
     },
@@ -195,109 +195,81 @@
         {
           "name": "SK_NPC_Cartel_B_Jeans",
           "level": 0,
-          "triangles": 1820
+          "triangles": 2584
         },
         {
           "name": "SK_NPC_Cartel_B_Jeans_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 910
+          "triangles": 1291
         },
         {
           "name": "SK_NPC_Cartel_B_Jeans_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 364
+          "triangles": 515
         },
         {
           "name": "SK_NPC_Cartel_B_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 145
+          "triangles": 205
         }
       ]
     },
     {
-      "object": "SK_NPC_Cartel_B_Boots",
+      "object": "SK_NPC_Cartel_B_TShirt",
       "levels": [
         {
-          "name": "SK_NPC_Cartel_B_Boots",
+          "name": "SK_NPC_Cartel_B_TShirt",
           "level": 0,
-          "triangles": 1488
+          "triangles": 1376
         },
         {
-          "name": "SK_NPC_Cartel_B_Boots_LOD1",
+          "name": "SK_NPC_Cartel_B_TShirt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 744
+          "triangles": 688
         },
         {
-          "name": "SK_NPC_Cartel_B_Boots_LOD2",
+          "name": "SK_NPC_Cartel_B_TShirt_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 296
+          "triangles": 275
         },
         {
-          "name": "SK_NPC_Cartel_B_Boots_LOD3",
+          "name": "SK_NPC_Cartel_B_TShirt_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 118
+          "triangles": 110
         }
       ]
     },
     {
-      "object": "SK_NPC_Cartel_B_Jacket",
+      "object": "SK_NPC_Cartel_B_Hoodie",
       "levels": [
         {
-          "name": "SK_NPC_Cartel_B_Jacket",
+          "name": "SK_NPC_Cartel_B_Hoodie",
           "level": 0,
-          "triangles": 2890
+          "triangles": 7599
         },
         {
-          "name": "SK_NPC_Cartel_B_Jacket_LOD1",
+          "name": "SK_NPC_Cartel_B_Hoodie_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1445
+          "triangles": 3798
         },
         {
-          "name": "SK_NPC_Cartel_B_Jacket_LOD2",
+          "name": "SK_NPC_Cartel_B_Hoodie_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 577
+          "triangles": 1519
         },
         {
-          "name": "SK_NPC_Cartel_B_Jacket_LOD3",
+          "name": "SK_NPC_Cartel_B_Hoodie_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 230
-        }
-      ]
-    },
-    {
-      "object": "SK_NPC_Cartel_B_Hair",
-      "levels": [
-        {
-          "name": "SK_NPC_Cartel_B_Hair",
-          "level": 0,
-          "triangles": 1856
-        },
-        {
-          "name": "SK_NPC_Cartel_B_Hair_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 927
-        },
-        {
-          "name": "SK_NPC_Cartel_B_Hair_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 370
-        },
-        {
-          "name": "SK_NPC_Cartel_B_Hair_LOD3",
-          "level": 3,
-          "ratio": 0.08,
-          "triangles": 148
+          "triangles": 606
         }
       ]
     },
@@ -307,25 +279,25 @@
         {
           "name": "SK_NPC_Cartel_B_Beard",
           "level": 0,
-          "triangles": 1116
+          "triangles": 602
         },
         {
           "name": "SK_NPC_Cartel_B_Beard_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 558
+          "triangles": 300
         },
         {
           "name": "SK_NPC_Cartel_B_Beard_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 223
+          "triangles": 120
         },
         {
           "name": "SK_NPC_Cartel_B_Beard_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 89
+          "triangles": 48
         }
       ]
     }
@@ -336,46 +308,16 @@
     "existing": []
   },
   "materials": [
-    "M_NPC_Cartel_B_Boots",
     "M_NPC_Cartel_B_BrowsLashes",
     "M_NPC_Cartel_B_Eyes",
     "M_NPC_Cartel_B_Hair",
-    "M_NPC_Cartel_B_Jacket",
+    "M_NPC_Cartel_B_Hoodie",
     "M_NPC_Cartel_B_Jeans",
+    "M_NPC_Cartel_B_Shoes",
     "M_NPC_Cartel_B_Skin",
     "M_NPC_Cartel_B_TShirt"
   ],
   "textures": [
-    {
-      "image": "T_NPC_Cartel_B_Boots_D",
-      "material": "M_NPC_Cartel_B_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_js5fs1ul/T_NPC_Cartel_B_Boots_D.jpg"
-    },
-    {
-      "image": "T_NPC_Cartel_B_Boots_ORM",
-      "material": "M_NPC_Cartel_B_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex__8nepwxl/T_NPC_Cartel_B_Boots_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_Cartel_B_Boots_N",
-      "material": "M_NPC_Cartel_B_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_85ii6vdo/T_NPC_Cartel_B_Boots_N.png"
-    },
     {
       "image": "T_NPC_Cartel_B_BrowsLashes_D",
       "material": "M_NPC_Cartel_B_BrowsLashes",
@@ -384,7 +326,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1aygtadx/T_NPC_Cartel_B_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Eyes_D",
@@ -394,87 +336,117 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_k59_t17a/T_NPC_Cartel_B_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Hair_D",
       "material": "M_NPC_Cartel_B_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1tofyxl0/T_NPC_Cartel_B_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Hair_N",
       "material": "M_NPC_Cartel_B_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_q0aida43/T_NPC_Cartel_B_Hair_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Cartel_B_Jacket_D",
-      "material": "M_NPC_Cartel_B_Jacket",
+      "image": "T_NPC_Cartel_B_Hoodie_D",
+      "material": "M_NPC_Cartel_B_Hoodie",
       "size": [
         1024,
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_98aprblp/T_NPC_Cartel_B_Jacket_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Cartel_B_Jacket_ORM",
-      "material": "M_NPC_Cartel_B_Jacket",
+      "image": "T_NPC_Cartel_B_Hoodie_ORM",
+      "material": "M_NPC_Cartel_B_Hoodie",
       "size": [
         1024,
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5in9bm4m/T_NPC_Cartel_B_Jacket_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Cartel_B_Jacket_N",
-      "material": "M_NPC_Cartel_B_Jacket",
+      "image": "T_NPC_Cartel_B_Hoodie_N",
+      "material": "M_NPC_Cartel_B_Hoodie",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_cszzr5ew/T_NPC_Cartel_B_Jacket_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Jeans_D",
       "material": "M_NPC_Cartel_B_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_t2755k_t/T_NPC_Cartel_B_Jeans_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Jeans_ORM",
       "material": "M_NPC_Cartel_B_Jeans",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_vk2xgmbv/T_NPC_Cartel_B_Jeans_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Jeans_N",
       "material": "M_NPC_Cartel_B_Jeans",
       "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Cartel_B_Shoes_D",
+      "material": "M_NPC_Cartel_B_Shoes",
+      "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2efd252n/T_NPC_Cartel_B_Jeans_N.png"
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Cartel_B_Shoes_ORM",
+      "material": "M_NPC_Cartel_B_Shoes",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_NPC_Cartel_B_Shoes_N",
+      "material": "M_NPC_Cartel_B_Shoes",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Skin_D",
@@ -484,7 +456,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_drx6_2w_/T_NPC_Cartel_B_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Skin_ORM",
@@ -494,7 +466,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_k5wc2k3h/T_NPC_Cartel_B_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_Skin_N",
@@ -504,134 +476,126 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qfkbgms0/T_NPC_Cartel_B_Skin_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_TShirt_D",
       "material": "M_NPC_Cartel_B_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_mvcmt2u9/T_NPC_Cartel_B_TShirt_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_TShirt_ORM",
       "material": "M_NPC_Cartel_B_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_78xv8kbd/T_NPC_Cartel_B_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Cartel_B_TShirt_N",
       "material": "M_NPC_Cartel_B_TShirt",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_cr3h05fy/T_NPC_Cartel_B_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Cartel_B_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3355
-    },
-    "SK_NPC_Cartel_B_Eyes": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.8696
+      "overlap_fraction": 0.0008,
+      "uv_coverage": 0.2642
     },
     "SK_NPC_Cartel_B_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.0716
     },
     "SK_NPC_Cartel_B_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
     },
-    "SK_NPC_Cartel_B_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4146
-    },
     "SK_NPC_Cartel_B_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.397
+      "uv_coverage": 0.3693
     },
-    "SK_NPC_Cartel_B_Boots": {
+    "SK_NPC_Cartel_B_TShirt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3542
+      "uv_coverage": 0.2076
     },
-    "SK_NPC_Cartel_B_Jacket": {
-      "overlap_fraction": 0.0007,
-      "uv_coverage": 0.3792
+    "SK_NPC_Cartel_B_Hoodie": {
+      "overlap_fraction": 0.0057,
+      "uv_coverage": 0.418
     }
   },
   "texel_density": {
     "SK_NPC_Cartel_B_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 665.7,
-      "p10_px_per_m": 433.8,
-      "p90_px_per_m": 1226.2
+      "median_px_per_m": 637.3,
+      "p10_px_per_m": 435.3,
+      "p90_px_per_m": 1268.5
     },
     "SK_NPC_Cartel_B_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 17515.4,
-      "p10_px_per_m": 7878.7,
-      "p90_px_per_m": 19101.6
+      "median_px_per_m": 14522.1,
+      "p10_px_per_m": 1994.6,
+      "p90_px_per_m": 16140.8
     },
     "SK_NPC_Cartel_B_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11769.2,
-      "p10_px_per_m": 7348.5,
-      "p90_px_per_m": 16142.9
+      "median_px_per_m": 8021.3,
+      "p10_px_per_m": 5682.6,
+      "p90_px_per_m": 10675.5
     },
     "SK_NPC_Cartel_B_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 14211.6,
-      "p10_px_per_m": 12601.4,
-      "p90_px_per_m": 15528.9
+      "median_px_per_m": 14349.2,
+      "p10_px_per_m": 12722.3,
+      "p90_px_per_m": 15675.9
     },
-    "SK_NPC_Cartel_B_TShirt": {
+    "SK_NPC_Cartel_B_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 446.8,
-      "p10_px_per_m": 362.3,
-      "p90_px_per_m": 547.4
+      "median_px_per_m": 888.0,
+      "p10_px_per_m": 664.9,
+      "p90_px_per_m": 1090.6
     },
     "SK_NPC_Cartel_B_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 325.7,
-      "p10_px_per_m": 292.0,
-      "p90_px_per_m": 343.6
-    },
-    "SK_NPC_Cartel_B_Boots": {
-      "texture_px": 512,
-      "median_px_per_m": 582.0,
-      "p10_px_per_m": 461.8,
-      "p90_px_per_m": 620.3
-    },
-    "SK_NPC_Cartel_B_Jacket": {
       "texture_px": 1024,
-      "median_px_per_m": 664.8,
-      "p10_px_per_m": 514.4,
-      "p90_px_per_m": 929.2
+      "median_px_per_m": 638.2,
+      "p10_px_per_m": 564.9,
+      "p90_px_per_m": 771.9
     },
-    "SK_NPC_Cartel_B_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 685.1,
-      "p10_px_per_m": 408.7,
-      "p90_px_per_m": 1020.9
+    "SK_NPC_Cartel_B_TShirt": {
+      "texture_px": 1024,
+      "median_px_per_m": 992.0,
+      "p10_px_per_m": 692.7,
+      "p90_px_per_m": 2685.2
+    },
+    "SK_NPC_Cartel_B_Hoodie": {
+      "texture_px": 1024,
+      "median_px_per_m": 586.3,
+      "p10_px_per_m": 408.2,
+      "p90_px_per_m": 785.6
+    },
+    "SK_NPC_Cartel_B_Beard": {
+      "texture_px": 1024,
+      "median_px_per_m": 45666.2,
+      "p10_px_per_m": 40642.1,
+      "p90_px_per_m": 51589.3
     }
   },
   "clipping": [
     {
       "inner": "SK_NPC_Cartel_B_Body",
       "outer": "SK_NPC_Cartel_B_TShirt",
-      "tested_vertices": 20,
+      "tested_vertices": 11,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -639,27 +603,6 @@
       "inner": "SK_NPC_Cartel_B_Body",
       "outer": "SK_NPC_Cartel_B_Jeans",
       "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Cartel_B_Body",
-      "outer": "SK_NPC_Cartel_B_Boots",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Cartel_B_Body",
-      "outer": "SK_NPC_Cartel_B_Jacket",
-      "tested_vertices": 4,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Cartel_B_TShirt",
-      "outer": "SK_NPC_Cartel_B_Jacket",
-      "tested_vertices": 8,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -747,7 +690,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -760,7 +703,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -773,7 +716,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -786,7 +729,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -812,7 +755,7 @@
       "duration_s": 1.2,
       "frames": 36,
       "loop": true,
-      "speed_mps": 1.0,
+      "speed_mps": 1.2,
       "slots": [
         "OBArmature"
       ]
@@ -916,7 +859,7 @@
       "duration_s": 0.5333,
       "frames": 16,
       "loop": true,
-      "speed_mps": 5.8,
+      "speed_mps": 6.0,
       "slots": [
         "OBArmature"
       ]
@@ -929,7 +872,7 @@
       "duration_s": 1.0667,
       "frames": 32,
       "loop": true,
-      "speed_mps": 1.35,
+      "speed_mps": 1.4,
       "slots": [
         "OBArmature"
       ]
@@ -940,14 +883,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2886,
-        0.8962,
-        0.0933
+        -0.3381,
+        0.8064,
+        0.0746
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_Cartel_B_Beard_LOD1",
+    "SK_NPC_Cartel_B_Beard_LOD2",
+    "SK_NPC_Cartel_B_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -1003,47 +949,40 @@
     "Hips",
     "Root",
     "SK_NPC_Cartel_B_Beard",
-    "SK_NPC_Cartel_B_Beard_LOD1",
-    "SK_NPC_Cartel_B_Beard_LOD2",
-    "SK_NPC_Cartel_B_Beard_LOD3",
-    "SK_NPC_Cartel_B_Body",
     "SK_NPC_Cartel_B_Body_LOD1",
     "SK_NPC_Cartel_B_Body_LOD2",
     "SK_NPC_Cartel_B_Body_LOD3",
-    "SK_NPC_Cartel_B_Boots",
-    "SK_NPC_Cartel_B_Boots_LOD1",
-    "SK_NPC_Cartel_B_Boots_LOD2",
-    "SK_NPC_Cartel_B_Boots_LOD3",
-    "SK_NPC_Cartel_B_Eyebrows",
+    "SK_NPC_Cartel_B_Body",
     "SK_NPC_Cartel_B_Eyebrows_LOD1",
     "SK_NPC_Cartel_B_Eyebrows_LOD2",
     "SK_NPC_Cartel_B_Eyebrows_LOD3",
-    "SK_NPC_Cartel_B_Eyelashes",
+    "SK_NPC_Cartel_B_Eyebrows",
     "SK_NPC_Cartel_B_Eyelashes_LOD1",
     "SK_NPC_Cartel_B_Eyelashes_LOD2",
     "SK_NPC_Cartel_B_Eyelashes_LOD3",
-    "SK_NPC_Cartel_B_Eyes",
+    "SK_NPC_Cartel_B_Eyelashes",
     "SK_NPC_Cartel_B_Eyes_LOD1",
     "SK_NPC_Cartel_B_Eyes_LOD2",
     "SK_NPC_Cartel_B_Eyes_LOD3",
-    "SK_NPC_Cartel_B_Hair",
-    "SK_NPC_Cartel_B_Hair_LOD1",
-    "SK_NPC_Cartel_B_Hair_LOD2",
-    "SK_NPC_Cartel_B_Hair_LOD3",
-    "SK_NPC_Cartel_B_Jacket",
-    "SK_NPC_Cartel_B_Jacket_LOD1",
-    "SK_NPC_Cartel_B_Jacket_LOD2",
-    "SK_NPC_Cartel_B_Jacket_LOD3",
-    "SK_NPC_Cartel_B_Jeans",
+    "SK_NPC_Cartel_B_Eyes",
+    "SK_NPC_Cartel_B_Hoodie_LOD1",
+    "SK_NPC_Cartel_B_Hoodie_LOD2",
+    "SK_NPC_Cartel_B_Hoodie_LOD3",
+    "SK_NPC_Cartel_B_Hoodie",
     "SK_NPC_Cartel_B_Jeans_LOD1",
     "SK_NPC_Cartel_B_Jeans_LOD2",
     "SK_NPC_Cartel_B_Jeans_LOD3",
-    "SK_NPC_Cartel_B_TShirt",
+    "SK_NPC_Cartel_B_Jeans",
+    "SK_NPC_Cartel_B_Shoes_LOD1",
+    "SK_NPC_Cartel_B_Shoes_LOD2",
+    "SK_NPC_Cartel_B_Shoes_LOD3",
+    "SK_NPC_Cartel_B_Shoes",
     "SK_NPC_Cartel_B_TShirt_LOD1",
     "SK_NPC_Cartel_B_TShirt_LOD2",
     "SK_NPC_Cartel_B_TShirt_LOD3",
+    "SK_NPC_Cartel_B_TShirt",
     "Armature",
     "SK_NPC_Cartel_B"
   ],
-  "glb_bytes": 7735924
+  "glb_bytes": 6890540
 }

@@ -1,26 +1,26 @@
 {
   "asset": "SK_NPC_Civilian_C",
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Civilian_C.json)",
-  "height_m": 1.6625,
+  "height_m": 1.6592,
   "triangles": {
-    "SK_NPC_Civilian_C_Body": 11752,
+    "SK_NPC_Civilian_C_Body": 11075,
     "SK_NPC_Civilian_C_Eyes": 688,
     "SK_NPC_Civilian_C_Eyebrows": 192,
     "SK_NPC_Civilian_C_Eyelashes": 368,
-    "SK_NPC_Civilian_C_Hair": 2076,
-    "SK_NPC_Civilian_C_TShirt": 2333,
-    "SK_NPC_Civilian_C_Jeans": 1791,
-    "SK_NPC_Civilian_C_Boots": 1488
+    "SK_NPC_Civilian_C_Hair": 3400,
+    "SK_NPC_Civilian_C_Shoes": 1800,
+    "SK_NPC_Civilian_C_Shorts": 1840,
+    "SK_NPC_Civilian_C_Top": 2400
   },
-  "triangles_total": 20688,
+  "triangles_total": 21763,
   "materials": [
-    "M_NPC_Civilian_C_Boots",
     "M_NPC_Civilian_C_BrowsLashes",
     "M_NPC_Civilian_C_Eyes",
     "M_NPC_Civilian_C_Hair",
-    "M_NPC_Civilian_C_Jeans",
+    "M_NPC_Civilian_C_Shoes",
+    "M_NPC_Civilian_C_Shorts",
     "M_NPC_Civilian_C_Skin",
-    "M_NPC_Civilian_C_TShirt"
+    "M_NPC_Civilian_C_Top"
   ],
   "bones": [
     "Root",
@@ -83,71 +83,80 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": null,
+  "mocap_walk_profile": {
+    "source_bvh": "makehuman_walk1.bvh",
+    "source_frames": 14,
+    "source_fps": 24.0,
+    "bob_m": 0.01,
+    "sway_m": 0.008,
+    "pelvis_roll_deg": 5.32,
+    "pelvis_yaw_deg": 7.99,
+    "chest_twist_deg": 3.62
+  },
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
-      "speed": 1.35,
-      "reach_clamp_m": 0.0835,
-      "foot_sliding_m": 0.002,
+      "speed": 1.4,
+      "reach_clamp_m": 0.0848,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
       "frames": 20,
       "loop": true,
       "speed": 3.5,
-      "reach_clamp_m": 0.0512,
+      "reach_clamp_m": 0.059,
       "foot_sliding_m": 0.0,
       "length_s": 0.6667
     },
     "A_Humanoid_Sprint": {
       "frames": 16,
       "loop": true,
-      "speed": 5.8,
-      "reach_clamp_m": 0.1177,
+      "speed": 6.0,
+      "reach_clamp_m": 0.1515,
       "foot_sliding_m": 0.0,
       "length_s": 0.5333
     },
     "A_Humanoid_Crouch_Walk": {
       "frames": 36,
       "loop": true,
-      "speed": 1.0,
+      "speed": 1.2,
       "reach_clamp_m": 0.0,
-      "foot_sliding_m": 0.0019,
+      "foot_sliding_m": 0.0,
       "length_s": 1.2
     },
     "A_Humanoid_Aim_Pistol_Walk_F": {
       "frames": 24,
       "loop": true,
       "speed": 1.8,
-      "reach_clamp_m": 0.0709,
-      "foot_sliding_m": 0.0052,
+      "reach_clamp_m": 0.0819,
+      "foot_sliding_m": 0.0001,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_B": {
       "frames": 24,
       "loop": true,
-      "speed": 1.9,
-      "reach_clamp_m": 0.0612,
-      "foot_sliding_m": 0.003,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0634,
+      "foot_sliding_m": 0.0003,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_L": {
       "frames": 24,
       "loop": true,
-      "speed": 1.5,
-      "reach_clamp_m": 0.0828,
-      "foot_sliding_m": 0.0067,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0771,
+      "foot_sliding_m": 0.0011,
       "length_s": 0.8
     },
     "A_Humanoid_Aim_Pistol_Walk_R": {
       "frames": 24,
       "loop": true,
-      "speed": 1.5,
-      "reach_clamp_m": 0.0828,
-      "foot_sliding_m": 0.0067,
+      "speed": 2.0,
+      "reach_clamp_m": 0.0771,
+      "foot_sliding_m": 0.0011,
       "length_s": 0.8
     },
     "A_Humanoid_Idle": {
@@ -213,10 +222,10 @@
     "convention": "local +Y up, +Z barrel in Godot (= Blender local +Z up, -Y barrel); identity orientation in Aim_Pistol_Idle",
     "aim_pose_position_godot": [
       -0.0381,
-      1.2279,
+      1.225,
       0.5069
     ]
   },
-  "max_foot_sliding_m": 0.0067,
-  "build_seconds": 48.4
+  "max_foot_sliding_m": 0.0011,
+  "build_seconds": 19.4
 }

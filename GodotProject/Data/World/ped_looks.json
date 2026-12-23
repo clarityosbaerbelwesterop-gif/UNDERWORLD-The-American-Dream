@@ -1,0 +1,32 @@
+{
+  "_doc": "T-CHAR-02: who walks the streets. One entry per body model; 'slots' = clothing material suffix -> tints (sRGB, multiplied onto the light garment texture). Every pedestrian gets one tint per slot. Edit freely: test_ped_looks.gd checks names, ranges and that at least 40 different looks exist.",
+  "bodies": {
+    "SK_NPC_Civ_Kit": {"weight": 1.0, "slots": {
+      "TShirt": ["#ffffff", "#7f9cc4", "#b7564c", "#5f8f78", "#d9b65f", "#50545f"],
+      "Pants": ["#ffffff", "#8f9bb0", "#6f6f73", "#b9a58a"]}},
+    "SK_NPC_Civilian_Female": {"weight": 1.0, "slots": {
+      "Top": ["#ffffff", "#d98f94", "#7fb0b5", "#e0bf6e", "#8c7fb0", "#4a4c55"],
+      "Jeans": ["#ffffff", "#8c8f9c", "#cfd6e0"],
+      "Hair": ["#ffffff", "#6e5a50"]}},
+    "SK_NPC_Civilian_C": {"weight": 0.9, "slots": {
+      "Top": ["#ffffff", "#e6a08a", "#8fbcc9", "#d8c38a", "#c58fb5"],
+      "Shorts": ["#ffffff", "#8f94a3", "#d9cdb8"]}},
+    "SK_NPC_Civ_Office_M": {"weight": 0.7, "slots": {
+      "Shirt": ["#ffffff", "#b3cbe8", "#e3b9bd", "#cfd8c2"],
+      "Pants": ["#ffffff", "#b59f86", "#8a93a8"]}},
+    "SK_NPC_Civ_Hoodie_M": {"weight": 0.9, "slots": {
+      "Hoodie": ["#ffffff", "#7a93b8", "#a8504c", "#6a8f6c", "#4d4d55", "#c9a45a"],
+      "Jeans": ["#ffffff", "#c5cfdf"]}},
+    "SK_NPC_Civ_Sweater_F": {"weight": 0.8, "slots": {
+      "Sweater": ["#ffffff", "#c97f6a", "#84a5a0", "#d6ae5c", "#8e6f8f"],
+      "Jeans": ["#ffffff", "#7d7f8a", "#d6cbb8"]}},
+    "SK_NPC_Civ_Senior_M": {"weight": 0.6, "slots": {
+      "Sweater": ["#ffffff", "#c9a58f", "#a5b89a", "#b0a6c0"],
+      "Pants": ["#ffffff", "#8d95a6", "#b0977c"]}},
+    "SK_NPC_Civ_Blazer_F": {"weight": 0.6, "slots": {
+      "Suit": ["#ffffff", "#e0c3a8", "#c98f93", "#9fb8b0", "#7d7d88"]}},
+    "SK_NPC_Civ_Tank_M": {"weight": 0.7, "slots": {
+      "TShirt": ["#ffffff", "#5b6f96", "#4c4c52", "#b45c50"],
+      "Shorts": ["#ffffff", "#c7b795", "#8f8f98"]}}
+  }
+}

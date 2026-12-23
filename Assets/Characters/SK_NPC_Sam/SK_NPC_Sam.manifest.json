@@ -23,29 +23,29 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.8748,
+      -0.8768,
       -0.0,
-      -0.1918
+      -0.1928
     ],
     "max": [
-      0.8748,
-      1.793,
-      0.1918
+      0.8768,
+      1.7969,
+      0.1928
     ],
     "size": [
-      1.7496,
-      1.793,
-      0.3836
+      1.7536,
+      1.7969,
+      0.3856
     ]
   },
   "triangles": {
-    "lod0": 22846,
+    "lod0": 22955,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22846,
-      "LOD1": 11420,
-      "LOD2": 4560,
-      "LOD3": 1821
+      "LOD0": 22955,
+      "LOD1": 11475,
+      "LOD2": 4584,
+      "LOD3": 1831
     }
   },
   "lods": [
@@ -55,25 +55,25 @@
         {
           "name": "SK_NPC_Sam_Body",
           "level": 0,
-          "triangles": 10796
+          "triangles": 8564
         },
         {
           "name": "SK_NPC_Sam_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 5398
+          "triangles": 4281
         },
         {
           "name": "SK_NPC_Sam_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 2158
+          "triangles": 1712
         },
         {
           "name": "SK_NPC_Sam_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 863
+          "triangles": 685
         }
       ]
     },
@@ -117,7 +117,7 @@
           "name": "SK_NPC_Sam_Eyebrows_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 95
+          "triangles": 96
         },
         {
           "name": "SK_NPC_Sam_Eyebrows_LOD2",
@@ -162,114 +162,58 @@
       ]
     },
     {
-      "object": "SK_NPC_Sam_TShirt",
+      "object": "SK_NPC_Sam_Shoes",
       "levels": [
         {
-          "name": "SK_NPC_Sam_TShirt",
+          "name": "SK_NPC_Sam_Shoes",
           "level": 0,
-          "triangles": 2186
+          "triangles": 2200
         },
         {
-          "name": "SK_NPC_Sam_TShirt_LOD1",
+          "name": "SK_NPC_Sam_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1093
+          "triangles": 1100
         },
         {
-          "name": "SK_NPC_Sam_TShirt_LOD2",
+          "name": "SK_NPC_Sam_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 436
+          "triangles": 440
         },
         {
-          "name": "SK_NPC_Sam_TShirt_LOD3",
+          "name": "SK_NPC_Sam_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 174
+          "triangles": 175
         }
       ]
     },
     {
-      "object": "SK_NPC_Sam_Jeans",
+      "object": "SK_NPC_Sam_Suit",
       "levels": [
         {
-          "name": "SK_NPC_Sam_Jeans",
+          "name": "SK_NPC_Sam_Suit",
           "level": 0,
-          "triangles": 1828
+          "triangles": 7599
         },
         {
-          "name": "SK_NPC_Sam_Jeans_LOD1",
+          "name": "SK_NPC_Sam_Suit_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 914
+          "triangles": 3799
         },
         {
-          "name": "SK_NPC_Sam_Jeans_LOD2",
+          "name": "SK_NPC_Sam_Suit_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 365
+          "triangles": 1518
         },
         {
-          "name": "SK_NPC_Sam_Jeans_LOD3",
+          "name": "SK_NPC_Sam_Suit_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 146
-        }
-      ]
-    },
-    {
-      "object": "SK_NPC_Sam_Boots",
-      "levels": [
-        {
-          "name": "SK_NPC_Sam_Boots",
-          "level": 0,
-          "triangles": 1488
-        },
-        {
-          "name": "SK_NPC_Sam_Boots_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 744
-        },
-        {
-          "name": "SK_NPC_Sam_Boots_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 296
-        },
-        {
-          "name": "SK_NPC_Sam_Boots_LOD3",
-          "level": 3,
-          "ratio": 0.08,
-          "triangles": 118
-        }
-      ]
-    },
-    {
-      "object": "SK_NPC_Sam_Jacket",
-      "levels": [
-        {
-          "name": "SK_NPC_Sam_Jacket",
-          "level": 0,
-          "triangles": 3304
-        },
-        {
-          "name": "SK_NPC_Sam_Jacket_LOD1",
-          "level": 1,
-          "ratio": 0.5,
-          "triangles": 1652
-        },
-        {
-          "name": "SK_NPC_Sam_Jacket_LOD2",
-          "level": 2,
-          "ratio": 0.2,
-          "triangles": 659
-        },
-        {
-          "name": "SK_NPC_Sam_Jacket_LOD3",
-          "level": 3,
-          "ratio": 0.08,
-          "triangles": 263
+          "triangles": 606
         }
       ]
     },
@@ -279,25 +223,25 @@
         {
           "name": "SK_NPC_Sam_Hair",
           "level": 0,
-          "triangles": 1996
+          "triangles": 3344
         },
         {
           "name": "SK_NPC_Sam_Hair_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 997
+          "triangles": 1672
         },
         {
           "name": "SK_NPC_Sam_Hair_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 399
+          "triangles": 667
         },
         {
           "name": "SK_NPC_Sam_Hair_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 159
+          "triangles": 267
         }
       ]
     }
@@ -308,46 +252,14 @@
     "existing": []
   },
   "materials": [
-    "M_NPC_Sam_Boots",
     "M_NPC_Sam_BrowsLashes",
     "M_NPC_Sam_Eyes",
     "M_NPC_Sam_Hair",
-    "M_NPC_Sam_Jacket",
-    "M_NPC_Sam_Jeans",
+    "M_NPC_Sam_Shoes",
     "M_NPC_Sam_Skin",
-    "M_NPC_Sam_TShirt"
+    "M_NPC_Sam_Suit"
   ],
   "textures": [
-    {
-      "image": "T_NPC_Sam_Boots_D",
-      "material": "M_NPC_Sam_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2_6qtfel/T_NPC_Sam_Boots_D.jpg"
-    },
-    {
-      "image": "T_NPC_Sam_Boots_ORM",
-      "material": "M_NPC_Sam_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_ol2cx4m5/T_NPC_Sam_Boots_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_Sam_Boots_N",
-      "material": "M_NPC_Sam_Boots",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_lykg320j/T_NPC_Sam_Boots_N.png"
-    },
     {
       "image": "T_NPC_Sam_BrowsLashes_D",
       "material": "M_NPC_Sam_BrowsLashes",
@@ -356,7 +268,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_zyr1covd/T_NPC_Sam_BrowsLashes_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Eyes_D",
@@ -366,87 +278,57 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_3jhe1x3b/T_NPC_Sam_Eyes_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Hair_D",
       "material": "M_NPC_Sam_Hair",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_m6y8xle9/T_NPC_Sam_Hair_D.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Hair_N",
       "material": "M_NPC_Sam_Hair",
       "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_chdvd3sv/T_NPC_Sam_Hair_N.png"
-    },
-    {
-      "image": "T_NPC_Sam_Jacket_D",
-      "material": "M_NPC_Sam_Jacket",
-      "size": [
         1024,
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_7k9j8v83/T_NPC_Sam_Jacket_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_Jacket_ORM",
-      "material": "M_NPC_Sam_Jacket",
-      "size": [
-        1024,
-        1024
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_p7arr3s9/T_NPC_Sam_Jacket_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_Sam_Jacket_N",
-      "material": "M_NPC_Sam_Jacket",
+      "image": "T_NPC_Sam_Shoes_D",
+      "material": "M_NPC_Sam_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_1dy6nvr3/T_NPC_Sam_Jacket_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_Jeans_D",
-      "material": "M_NPC_Sam_Jeans",
+      "image": "T_NPC_Sam_Shoes_ORM",
+      "material": "M_NPC_Sam_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_sljy2xnp/T_NPC_Sam_Jeans_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_Jeans_ORM",
-      "material": "M_NPC_Sam_Jeans",
+      "image": "T_NPC_Sam_Shoes_N",
+      "material": "M_NPC_Sam_Shoes",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_lcf_au66/T_NPC_Sam_Jeans_ORM.jpg"
-    },
-    {
-      "image": "T_NPC_Sam_Jeans_N",
-      "material": "M_NPC_Sam_Jeans",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": "//../../../../../../uwp_tex_n1zbxw5o/T_NPC_Sam_Jeans_N.png"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Skin_D",
@@ -456,7 +338,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_2xbl4fft/T_NPC_Sam_Skin_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Skin_ORM",
@@ -466,7 +348,7 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_8z_nebwl/T_NPC_Sam_Skin_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_NPC_Sam_Skin_N",
@@ -476,166 +358,98 @@
         1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_qdot1hxi/T_NPC_Sam_Skin_N.png"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_TShirt_D",
-      "material": "M_NPC_Sam_TShirt",
+      "image": "T_NPC_Sam_Suit_D",
+      "material": "M_NPC_Sam_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_5kzwd5yx/T_NPC_Sam_TShirt_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_TShirt_ORM",
-      "material": "M_NPC_Sam_TShirt",
+      "image": "T_NPC_Sam_Suit_ORM",
+      "material": "M_NPC_Sam_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_t75qpbee/T_NPC_Sam_TShirt_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_NPC_Sam_TShirt_N",
-      "material": "M_NPC_Sam_TShirt",
+      "image": "T_NPC_Sam_Suit_N",
+      "material": "M_NPC_Sam_Suit",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../uwp_tex_4vsfh7qr/T_NPC_Sam_TShirt_N.png"
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Sam_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3308
-    },
-    "SK_NPC_Sam_Eyes": {
-      "overlap_fraction": 0.0015,
-      "uv_coverage": 0.89
+      "uv_coverage": 0.313
     },
     "SK_NPC_Sam_Eyebrows": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.234
+      "uv_coverage": 0.1864
     },
     "SK_NPC_Sam_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
-    },
-    "SK_NPC_Sam_TShirt": {
-      "overlap_fraction": 0.0043,
-      "uv_coverage": 0.4293
-    },
-    "SK_NPC_Sam_Jeans": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.2999
-    },
-    "SK_NPC_Sam_Boots": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3976
-    },
-    "SK_NPC_Sam_Jacket": {
-      "overlap_fraction": 0.0054,
-      "uv_coverage": 0.3876
     }
   },
   "texel_density": {
     "SK_NPC_Sam_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 657.6,
-      "p10_px_per_m": 429.6,
-      "p90_px_per_m": 1183.3
+      "median_px_per_m": 641.8,
+      "p10_px_per_m": 420.5,
+      "p90_px_per_m": 1182.4
     },
     "SK_NPC_Sam_Eyes": {
       "texture_px": 512,
-      "median_px_per_m": 16723.5,
-      "p10_px_per_m": 8028.8,
-      "p90_px_per_m": 18439.6
+      "median_px_per_m": 13874.9,
+      "p10_px_per_m": 2038.8,
+      "p90_px_per_m": 15478.0
     },
     "SK_NPC_Sam_Eyebrows": {
       "texture_px": 1024,
-      "median_px_per_m": 11179.3,
-      "p10_px_per_m": 7212.3,
-      "p90_px_per_m": 15490.4
+      "median_px_per_m": 9881.0,
+      "p10_px_per_m": 7837.7,
+      "p90_px_per_m": 11671.9
     },
     "SK_NPC_Sam_Eyelashes": {
       "texture_px": 1024,
-      "median_px_per_m": 13979.7,
-      "p10_px_per_m": 12624.9,
-      "p90_px_per_m": 15154.5
+      "median_px_per_m": 13947.7,
+      "p10_px_per_m": 12596.2,
+      "p90_px_per_m": 15121.0
     },
-    "SK_NPC_Sam_TShirt": {
+    "SK_NPC_Sam_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 446.5,
-      "p10_px_per_m": 358.8,
-      "p90_px_per_m": 564.5
+      "median_px_per_m": 1040.1,
+      "p10_px_per_m": 599.8,
+      "p90_px_per_m": 1338.7
     },
-    "SK_NPC_Sam_Jeans": {
-      "texture_px": 512,
-      "median_px_per_m": 289.3,
-      "p10_px_per_m": 259.9,
-      "p90_px_per_m": 305.5
-    },
-    "SK_NPC_Sam_Boots": {
-      "texture_px": 512,
-      "median_px_per_m": 631.7,
-      "p10_px_per_m": 541.6,
-      "p90_px_per_m": 679.9
-    },
-    "SK_NPC_Sam_Jacket": {
+    "SK_NPC_Sam_Suit": {
       "texture_px": 1024,
-      "median_px_per_m": 646.6,
-      "p10_px_per_m": 498.6,
-      "p90_px_per_m": 897.3
+      "median_px_per_m": 510.4,
+      "p10_px_per_m": 423.4,
+      "p90_px_per_m": 743.5
     },
     "SK_NPC_Sam_Hair": {
-      "texture_px": 512,
-      "median_px_per_m": 862.2,
-      "p10_px_per_m": 411.1,
-      "p90_px_per_m": 18105.0
+      "texture_px": 1024,
+      "median_px_per_m": 2180.1,
+      "p10_px_per_m": 1934.9,
+      "p90_px_per_m": 2677.6
     }
   },
-  "clipping": [
-    {
-      "inner": "SK_NPC_Sam_Body",
-      "outer": "SK_NPC_Sam_TShirt",
-      "tested_vertices": 36,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Sam_Body",
-      "outer": "SK_NPC_Sam_Jeans",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Sam_Body",
-      "outer": "SK_NPC_Sam_Boots",
-      "tested_vertices": 0,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Sam_Body",
-      "outer": "SK_NPC_Sam_Jacket",
-      "tested_vertices": 4,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    },
-    {
-      "inner": "SK_NPC_Sam_TShirt",
-      "outer": "SK_NPC_Sam_Jacket",
-      "tested_vertices": 8,
-      "clipped_vertices": 0,
-      "clipped_fraction": 0.0
-    }
-  ],
+  "clipping": [],
   "armatures": {
     "Armature": {
       "bones": [
@@ -719,7 +533,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -732,7 +546,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.9,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -745,7 +559,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -758,7 +572,7 @@
       "duration_s": 0.8,
       "frames": 24,
       "loop": true,
-      "speed_mps": 1.5,
+      "speed_mps": 2.0,
       "slots": [
         "OBArmature"
       ]
@@ -784,7 +598,7 @@
       "duration_s": 1.2,
       "frames": 36,
       "loop": true,
-      "speed_mps": 1.0,
+      "speed_mps": 1.2,
       "slots": [
         "OBArmature"
       ]
@@ -888,7 +702,7 @@
       "duration_s": 0.5333,
       "frames": 16,
       "loop": true,
-      "speed_mps": 5.8,
+      "speed_mps": 6.0,
       "slots": [
         "OBArmature"
       ]
@@ -901,7 +715,7 @@
       "duration_s": 1.0667,
       "frames": 32,
       "loop": true,
-      "speed_mps": 1.35,
+      "speed_mps": 1.4,
       "slots": [
         "OBArmature"
       ]
@@ -912,14 +726,17 @@
       "parent": "Armature",
       "parent_bone": "RightHand",
       "position_godot": [
-        -0.2751,
-        0.8675,
-        0.0839
+        -0.3238,
+        0.8221,
+        0.0695
       ]
     }
   },
   "silhouette": null,
   "nodes": [
+    "SK_NPC_Sam_Body_LOD1",
+    "SK_NPC_Sam_Body_LOD2",
+    "SK_NPC_Sam_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -975,43 +792,32 @@
     "Hips",
     "Root",
     "SK_NPC_Sam_Body",
-    "SK_NPC_Sam_Body_LOD1",
-    "SK_NPC_Sam_Body_LOD2",
-    "SK_NPC_Sam_Body_LOD3",
-    "SK_NPC_Sam_Boots",
-    "SK_NPC_Sam_Boots_LOD1",
-    "SK_NPC_Sam_Boots_LOD2",
-    "SK_NPC_Sam_Boots_LOD3",
-    "SK_NPC_Sam_Eyebrows",
     "SK_NPC_Sam_Eyebrows_LOD1",
     "SK_NPC_Sam_Eyebrows_LOD2",
     "SK_NPC_Sam_Eyebrows_LOD3",
-    "SK_NPC_Sam_Eyelashes",
+    "SK_NPC_Sam_Eyebrows",
     "SK_NPC_Sam_Eyelashes_LOD1",
     "SK_NPC_Sam_Eyelashes_LOD2",
     "SK_NPC_Sam_Eyelashes_LOD3",
-    "SK_NPC_Sam_Eyes",
+    "SK_NPC_Sam_Eyelashes",
     "SK_NPC_Sam_Eyes_LOD1",
     "SK_NPC_Sam_Eyes_LOD2",
     "SK_NPC_Sam_Eyes_LOD3",
-    "SK_NPC_Sam_Hair",
+    "SK_NPC_Sam_Eyes",
     "SK_NPC_Sam_Hair_LOD1",
     "SK_NPC_Sam_Hair_LOD2",
     "SK_NPC_Sam_Hair_LOD3",
-    "SK_NPC_Sam_Jacket",
-    "SK_NPC_Sam_Jacket_LOD1",
-    "SK_NPC_Sam_Jacket_LOD2",
-    "SK_NPC_Sam_Jacket_LOD3",
-    "SK_NPC_Sam_Jeans",
-    "SK_NPC_Sam_Jeans_LOD1",
-    "SK_NPC_Sam_Jeans_LOD2",
-    "SK_NPC_Sam_Jeans_LOD3",
-    "SK_NPC_Sam_TShirt",
-    "SK_NPC_Sam_TShirt_LOD1",
-    "SK_NPC_Sam_TShirt_LOD2",
-    "SK_NPC_Sam_TShirt_LOD3",
+    "SK_NPC_Sam_Hair",
+    "SK_NPC_Sam_Shoes_LOD1",
+    "SK_NPC_Sam_Shoes_LOD2",
+    "SK_NPC_Sam_Shoes_LOD3",
+    "SK_NPC_Sam_Shoes",
+    "SK_NPC_Sam_Suit_LOD1",
+    "SK_NPC_Sam_Suit_LOD2",
+    "SK_NPC_Sam_Suit_LOD3",
+    "SK_NPC_Sam_Suit",
     "Armature",
     "SK_NPC_Sam"
   ],
-  "glb_bytes": 8147844
+  "glb_bytes": 5779484
 }

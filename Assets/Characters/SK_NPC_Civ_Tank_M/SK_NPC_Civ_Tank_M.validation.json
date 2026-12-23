@@ -1,0 +1,864 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T00:30:07+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SK_NPC_Civ_Tank_M_Body",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Body",
+            "level": 0,
+            "triangles": 10508
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Body_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 5253
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Body_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 2101
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Body_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 840
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Eyes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyes",
+            "level": 0,
+            "triangles": 688
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 344
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 136
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 54
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Eyebrows",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyebrows",
+            "level": 0,
+            "triangles": 192
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyebrows_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 96
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyebrows_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 38
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyebrows_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 15
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Eyelashes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyelashes",
+            "level": 0,
+            "triangles": 368
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyelashes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 184
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyelashes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 73
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Eyelashes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Shoes",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shoes",
+            "level": 0,
+            "triangles": 1556
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shoes_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 777
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shoes_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 311
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shoes_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 124
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Shorts",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shorts",
+            "level": 0,
+            "triangles": 3200
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shorts_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1633
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shorts_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 1633
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Shorts_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 1633
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_TShirt",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_TShirt",
+            "level": 0,
+            "triangles": 2599
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_TShirt_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1298
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_TShirt_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 519
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_TShirt_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 207
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Tank_M_Hair",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Tank_M_Hair",
+            "level": 0,
+            "triangles": 3399
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Hair_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 1699
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Hair_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 679
+          },
+          {
+            "name": "SK_NPC_Civ_Tank_M_Hair_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 271
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "none",
+      "generated": [],
+      "existing": []
+    },
+    "foot_slide": {
+      "report": "/home/user/UNDERWORLD-The-American-Dream/Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M.anim_report.json",
+      "limit_m": 0.01,
+      "over_budget": {}
+    },
+    "export": {
+      "glb": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M.glb",
+      "bytes": 7152560
+    },
+    "preview": {
+      "front": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_front.png",
+      "3q": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_3q.png",
+      "side": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_side.png",
+      "back": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_back.png",
+      "face": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_face.png",
+      "face_side": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_face_side.png",
+      "default": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview.png",
+      "aim": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M_preview_aim.png"
+    },
+    "manifest": "Assets/Characters/SK_NPC_Civ_Tank_M/SK_NPC_Civ_Tank_M.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SK_NPC_Civ_Tank_M_Body_LOD1",
+          "SK_NPC_Civ_Tank_M_Body_LOD2",
+          "SK_NPC_Civ_Tank_M_Body_LOD3",
+          "LeftToes",
+          "LeftFoot",
+          "LeftLowerLeg",
+          "LeftUpperLeg",
+          "RightToes",
+          "RightFoot",
+          "RightLowerLeg",
+          "RightUpperLeg",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftThumbDistal",
+          "LeftThumbProximal",
+          "LeftThumbMetacarpal",
+          "LeftHand",
+          "LeftLowerArm",
+          "LeftUpperArm",
+          "LeftShoulder",
+          "Head",
+          "Neck",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightThumbDistal",
+          "RightThumbProximal",
+          "RightThumbMetacarpal",
+          "SOCKET_RightHand_Weapon",
+          "RightHand",
+          "RightLowerArm",
+          "RightUpperArm",
+          "RightShoulder",
+          "UpperChest",
+          "Chest",
+          "Spine",
+          "Hips",
+          "Root",
+          "SK_NPC_Civ_Tank_M_Body",
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD1",
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD2",
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD3",
+          "SK_NPC_Civ_Tank_M_Eyebrows",
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD1",
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD2",
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD3",
+          "SK_NPC_Civ_Tank_M_Eyelashes",
+          "SK_NPC_Civ_Tank_M_Eyes_LOD1",
+          "SK_NPC_Civ_Tank_M_Eyes_LOD2",
+          "SK_NPC_Civ_Tank_M_Eyes_LOD3",
+          "SK_NPC_Civ_Tank_M_Eyes",
+          "SK_NPC_Civ_Tank_M_Hair_LOD1",
+          "SK_NPC_Civ_Tank_M_Hair_LOD2",
+          "SK_NPC_Civ_Tank_M_Hair_LOD3",
+          "SK_NPC_Civ_Tank_M_Hair",
+          "SK_NPC_Civ_Tank_M_Shoes_LOD1",
+          "SK_NPC_Civ_Tank_M_Shoes_LOD2",
+          "SK_NPC_Civ_Tank_M_Shoes_LOD3",
+          "SK_NPC_Civ_Tank_M_Shoes",
+          "SK_NPC_Civ_Tank_M_Shorts_LOD1",
+          "SK_NPC_Civ_Tank_M_Shorts_LOD2",
+          "SK_NPC_Civ_Tank_M_Shorts_LOD3",
+          "SK_NPC_Civ_Tank_M_Shorts",
+          "SK_NPC_Civ_Tank_M_TShirt_LOD1",
+          "SK_NPC_Civ_Tank_M_TShirt_LOD2",
+          "SK_NPC_Civ_Tank_M_TShirt_LOD3",
+          "SK_NPC_Civ_Tank_M_TShirt",
+          "Armature",
+          "SK_NPC_Civ_Tank_M"
+        ],
+        "node_extras": {
+          "SK_NPC_Civ_Tank_M_Body_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Body_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Body_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Body": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyebrows_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyebrows": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyelashes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyelashes": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Eyes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Hair_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Hair_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Hair_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Hair": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shoes_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shoes_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shoes_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shoes": {
+            "uw_allow_uv_overlap": true,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shorts_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shorts_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shorts_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_Shorts": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_TShirt_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_TShirt_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_TShirt_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M_TShirt": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
+          "SK_NPC_Civ_Tank_M": {
+            "uw_character_spec": "Config/Characters/SK_NPC_Civ_Tank_M.json"
+          }
+        },
+        "meshes": 32,
+        "materials": [
+          "M_NPC_Civ_Tank_M_Skin",
+          "M_NPC_Civ_Tank_M_BrowsLashes",
+          "M_NPC_Civ_Tank_M_Eyes",
+          "M_NPC_Civ_Tank_M_Hair",
+          "M_NPC_Civ_Tank_M_Shoes",
+          "M_NPC_Civ_Tank_M_Shorts",
+          "M_NPC_Civ_Tank_M_TShirt"
+        ],
+        "images": 16,
+        "skins": [
+          {
+            "name": "Armature",
+            "joints": 53
+          }
+        ],
+        "joint_names": [
+          "Chest",
+          "Head",
+          "Hips",
+          "LeftFoot",
+          "LeftHand",
+          "LeftIndexDistal",
+          "LeftIndexIntermediate",
+          "LeftIndexProximal",
+          "LeftLittleDistal",
+          "LeftLittleIntermediate",
+          "LeftLittleProximal",
+          "LeftLowerArm",
+          "LeftLowerLeg",
+          "LeftMiddleDistal",
+          "LeftMiddleIntermediate",
+          "LeftMiddleProximal",
+          "LeftRingDistal",
+          "LeftRingIntermediate",
+          "LeftRingProximal",
+          "LeftShoulder",
+          "LeftThumbDistal",
+          "LeftThumbMetacarpal",
+          "LeftThumbProximal",
+          "LeftToes",
+          "LeftUpperArm",
+          "LeftUpperLeg",
+          "Neck",
+          "RightFoot",
+          "RightHand",
+          "RightIndexDistal",
+          "RightIndexIntermediate",
+          "RightIndexProximal",
+          "RightLittleDistal",
+          "RightLittleIntermediate",
+          "RightLittleProximal",
+          "RightLowerArm",
+          "RightLowerLeg",
+          "RightMiddleDistal",
+          "RightMiddleIntermediate",
+          "RightMiddleProximal",
+          "RightRingDistal",
+          "RightRingIntermediate",
+          "RightRingProximal",
+          "RightShoulder",
+          "RightThumbDistal",
+          "RightThumbMetacarpal",
+          "RightThumbProximal",
+          "RightToes",
+          "RightUpperArm",
+          "RightUpperLeg",
+          "Root",
+          "Spine",
+          "UpperChest"
+        ],
+        "animations": [
+          "A_Humanoid_Aim_Pistol_Idle",
+          "A_Humanoid_Aim_Pistol_Walk_B",
+          "A_Humanoid_Aim_Pistol_Walk_F",
+          "A_Humanoid_Aim_Pistol_Walk_L",
+          "A_Humanoid_Aim_Pistol_Walk_R",
+          "A_Humanoid_Crouch_Idle",
+          "A_Humanoid_Crouch_Walk",
+          "A_Humanoid_Idle",
+          "A_Humanoid_Jump_Air",
+          "A_Humanoid_Jump_Start",
+          "A_Humanoid_Land",
+          "A_Humanoid_Reload_Pistol",
+          "A_Humanoid_Run",
+          "A_Humanoid_Shoot_Pistol",
+          "A_Humanoid_Sprint",
+          "A_Humanoid_Walk"
+        ],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 7152560
+      },
+      "reimport_objects": [
+        "Armature",
+        "Icosphere",
+        "SK_NPC_Civ_Tank_M",
+        "SK_NPC_Civ_Tank_M_Body",
+        "SK_NPC_Civ_Tank_M_Body.001",
+        "SK_NPC_Civ_Tank_M_Body_LOD1",
+        "SK_NPC_Civ_Tank_M_Body_LOD2",
+        "SK_NPC_Civ_Tank_M_Body_LOD3",
+        "SK_NPC_Civ_Tank_M_Eyebrows",
+        "SK_NPC_Civ_Tank_M_Eyebrows.001",
+        "SK_NPC_Civ_Tank_M_Eyebrows_LOD1",
+        "SK_NPC_Civ_Tank_M_Eyebrows_LOD2",
+        "SK_NPC_Civ_Tank_M_Eyebrows_LOD3",
+        "SK_NPC_Civ_Tank_M_Eyelashes",
+        "SK_NPC_Civ_Tank_M_Eyelashes.001",
+        "SK_NPC_Civ_Tank_M_Eyelashes_LOD1",
+        "SK_NPC_Civ_Tank_M_Eyelashes_LOD2",
+        "SK_NPC_Civ_Tank_M_Eyelashes_LOD3",
+        "SK_NPC_Civ_Tank_M_Eyes",
+        "SK_NPC_Civ_Tank_M_Eyes.001",
+        "SK_NPC_Civ_Tank_M_Eyes_LOD1",
+        "SK_NPC_Civ_Tank_M_Eyes_LOD2",
+        "SK_NPC_Civ_Tank_M_Eyes_LOD3",
+        "SK_NPC_Civ_Tank_M_Hair",
+        "SK_NPC_Civ_Tank_M_Hair.001",
+        "SK_NPC_Civ_Tank_M_Hair_LOD1",
+        "SK_NPC_Civ_Tank_M_Hair_LOD2",
+        "SK_NPC_Civ_Tank_M_Hair_LOD3",
+        "SK_NPC_Civ_Tank_M_Shoes",
+        "SK_NPC_Civ_Tank_M_Shoes.001",
+        "SK_NPC_Civ_Tank_M_Shoes_LOD1",
+        "SK_NPC_Civ_Tank_M_Shoes_LOD2",
+        "SK_NPC_Civ_Tank_M_Shoes_LOD3",
+        "SK_NPC_Civ_Tank_M_Shorts",
+        "SK_NPC_Civ_Tank_M_Shorts.001",
+        "SK_NPC_Civ_Tank_M_Shorts_LOD1",
+        "SK_NPC_Civ_Tank_M_Shorts_LOD2",
+        "SK_NPC_Civ_Tank_M_Shorts_LOD3",
+        "SK_NPC_Civ_Tank_M_TShirt",
+        "SK_NPC_Civ_Tank_M_TShirt.001",
+        "SK_NPC_Civ_Tank_M_TShirt_LOD1",
+        "SK_NPC_Civ_Tank_M_TShirt_LOD2",
+        "SK_NPC_Civ_Tank_M_TShirt_LOD3",
+        "SOCKET_RightHand_Weapon"
+      ],
+      "reimport_actions": [
+        "A_Humanoid_Aim_Pistol_Idle",
+        "A_Humanoid_Aim_Pistol_Walk_B",
+        "A_Humanoid_Aim_Pistol_Walk_F",
+        "A_Humanoid_Aim_Pistol_Walk_L",
+        "A_Humanoid_Aim_Pistol_Walk_R",
+        "A_Humanoid_Crouch_Idle",
+        "A_Humanoid_Crouch_Walk",
+        "A_Humanoid_Idle",
+        "A_Humanoid_Jump_Air",
+        "A_Humanoid_Jump_Start",
+        "A_Humanoid_Land",
+        "A_Humanoid_Reload_Pistol",
+        "A_Humanoid_Run",
+        "A_Humanoid_Shoot_Pistol",
+        "A_Humanoid_Sprint",
+        "A_Humanoid_Walk"
+      ],
+      "problems": []
+    }
+  },
+  "asset": "SK_NPC_Civ_Tank_M",
+  "category": "Characters",
+  "budget_key": "Characters/SK_NPC",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Body",
+      "message": "466 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Eyes",
+      "message": "32 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Eyebrows",
+      "message": "52 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Eyelashes",
+      "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Shoes",
+      "message": "288 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Shorts",
+      "message": "382 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_TShirt",
+      "message": "181 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Tank_M_Hair",
+      "message": "1885 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "HUMANOID_OPTIONAL",
+      "object": "Armature",
+      "message": "optional humanoid bones absent: ['LeftEye', 'RightEye', 'Jaw']"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Body",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Eyes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Eyebrows",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Eyelashes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Shoes",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Shorts",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_TShirt",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Tank_M_Hair",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 17
+  },
+  "seconds": 91.88,
+  "exit_code": 0,
+  "result": "PASS"
+}

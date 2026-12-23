@@ -37,8 +37,17 @@ def smooth(a, b, x):
 class Head:
     """Triangles of the head with their texture coordinates, and the density masks on them."""
 
-    def __init__(self, body_ob, lm):
+    def __init__(self, body_ob, lm, groom=None):
+        """groom: scalp  "crop" (fade haircut) | "buzz" | "cover" (under a hair mesh) | "bald"
+                  fade_m [start above/below the eyes, height of the gradient]
+                  beard  "boxed" | "goatee" | "moustache" | "none";  beard_fill 0..1"""
         self.lm = lm
+        g = groom or {}
+        self.style = g.get("scalp", "crop")
+        self.fade_lo, self.fade_h = g.get("fade_m", {"crop": [0.004, 0.040]}.get(self.style, [-0.034, 0.016]))
+        self.back_m = float(g.get("hairline_back_m", 0.0))      # a higher, softer hairline (0 = haircut outline)
+        self.beard_style = g.get("beard", "boxed")
+        self.beard_fill = float(g.get("beard_fill", 1.0))
         me = body_ob.data
         me.calc_loop_triangles()
         n = len(me.vertices)
@@ -132,17 +141,23 @@ class Head:
         front = z - edge
         k = np.clip((edge - z) / 0.050, 0.0, 1.2)                      # 0 at the corner, 1 at the sideburn
         side = y - (-0.1035 + 0.017 * smooth(0.25, 1.0, k))
+        if self.back_m:
+            # under a modelled hairstyle: behind the ears' front, above the forehead, with a wide soft edge
+            return np.where(z > edge, np.maximum(front, side), side) - self.back_m - 0.55 * self.back_m * k
         return np.where(z > edge, np.maximum(front, side), side)
 
     def fade(self, P):
         """0 at bare skin, 1 where the haircut has its full length and density."""
         lm = self.lm
         back = smooth(-0.030, 0.075, P[:, 1])
-        lo = lm["eye_z"] + 0.004 - 0.070 * back
-        hi = lm["eye_z"] + 0.044 - 0.044 * back
+        drop = 0.070 if self.style == "crop" else 0.050
+        lo = lm["eye_z"] + self.fade_lo - drop * back
+        hi = lo + self.fade_h + (drop - 0.044) * back * (self.style == "crop")
         return np.clip((P[:, 2] - lo) / (hi - lo), 0.0, 1.0)
 
     def scalp(self, P):
+        if self.style == "bald":
+            return np.zeros(len(P))
         h = self.hairline(P)
         f = self.fade(P)
         burn = (smooth(-0.090, -0.082, P[:, 1]) * smooth(-0.056, -0.062, P[:, 1])
@@ -152,6 +167,8 @@ class Head:
 
     def beard(self, P):
         """Trimmed boxed beard with moustache: density 0..1."""
+        if self.beard_style == "none":
+            return np.zeros(len(P))
         lm = self.lm
         A, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
         m = lm["mouth_z"]
@@ -169,6 +186,10 @@ class Head:
                  * (0.62 + 0.38 * smooth(0.002, 0.007, A)))
         side = smooth(0.0265, 0.0300, A) * smooth(0.0400, 0.0350, A) * smooth(m + 0.013, m + 0.006, z) \
             * smooth(m - 0.030, m - 0.020, z)
+        if self.beard_style == "goatee":
+            jaw = jaw * smooth(0.037, 0.030, A)
+        elif self.beard_style == "moustache":
+            jaw = side = jaw * 0.0
         d = np.maximum(jaw, np.maximum(tache, side * 0.9)) * (y < -0.050)
         # lips, and the two bare spots beside the soul patch
         lip_z = np.where(z > m, (z - m) / 0.0098, (m - z) / 0.0112)
@@ -176,7 +197,7 @@ class Head:
         d = d * (1 - np.clip(lips, 0, 1) * (y < -0.105))
         spot = np.exp(-(((A - 0.0170) / 0.0070) ** 2 + ((z - (m - 0.0185)) / 0.0042) ** 2))
         d = d * (1 - 0.75 * spot * (y < -0.105))
-        return np.clip(d, 0.0, 1.0) * (1 - self._ear(P))
+        return np.clip(d, 0.0, 1.0) * (1 - self._ear(P)) * self.beard_fill
 
     # ---- directions
 
@@ -448,7 +469,7 @@ def _noise(P, scale, seed):
     return np.sin(P @ k.T + ph).sum(axis=-1) / 2.6
 
 
-def build_crop(head, name, seed=42, top_len=0.027, spacing=0.0066):
+def build_crop(head, name, seed=42, top_len=0.027, spacing=0.0066, widen=1.0):
     """Textured crop: bent locks planted on the scalp, combed forward, shorter towards the fade."""
     rng = np.random.default_rng(seed)
     lm = head.lm
@@ -475,7 +496,7 @@ def build_crop(head, name, seed=42, top_len=0.027, spacing=0.0066):
         L *= rng.uniform(0.78, 1.18) * (1 - 0.35 * front)
         rise = (0.34 + 0.56 * up) * rng.uniform(0.75, 1.25) * (1 - 0.35 * front)          # radians at the root
         segs = 3 if up > 0.55 else 2
-        width = (0.0034 + 0.0026 * up) * rng.uniform(0.85, 1.2)
+        width = widen * (0.0034 + 0.0026 * up) * rng.uniform(0.85, 1.2)
         roll = rng.normal(0, 0.10 + 0.20 * up)
         p = Vector(P) - Vector(N) * 0.0012
         n, t = Vector(N), Vector(d)
@@ -509,6 +530,43 @@ def build_crop(head, name, seed=42, top_len=0.027, spacing=0.0066):
     ob = cards.mesh(name)
     print(f"[GROOM] crop: {len(roots)} locks, {2 * len(cards.f)} tris")
     return ob
+
+
+def hair_mesh(mh, name, cfg, cache_dir, repo_root):
+    """A modelled hairstyle from the MakeHuman packs. -> (object, asset)"""
+    from underworld_pipeline.characters import wardrobe as W
+    asset = W.find_asset(cache_dir, repo_root, cfg["asset"])
+    ob, _ = mh.load_mhclo(asset["mhclo"], name, inherit_shapes=False)
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    if cfg.get("tris"):
+        W.reduce_to(ob, int(cfg["tris"]))
+    W.clean_mesh(ob)
+    ob["uw_allow_uv_overlap"] = True
+    print(f"[GROOM] {cfg['asset']} ({asset['license']}, {asset['author']}): {W.triangles(ob)} tris")
+    return ob, asset
+
+
+def hair_mesh_material(prefix, cfg, asset):
+    """Its strand texture in the character's hair colour; the light/dark of the strands stays."""
+    from underworld_pipeline.characters import pbr_textures as PBR
+    from underworld_pipeline.characters import wardrobe_maps as MAPS
+    size = int(cfg.get("texture_size", 1024))
+    rgba = MAPS.load_rgba(asset["diffuse"], size)
+    solid = rgba[..., 3] > 0.35
+    rgb = MAPS.recolour(rgba[..., :3], solid, {"color": cfg["color_rgb"], "contrast": cfg.get("contrast", 1.2),
+                                               "keep_hue": cfg.get("keep_hue", 0.0), "highlight": 2.2})
+    rgb = MAPS.fill_outside(np.where(solid[..., None], rgb, 0.0), solid)
+    lum = MAPS.to_linear(rgb) @ MAPS.LUMA
+    rel = np.where(solid, lum / max(float(lum[solid].mean()), 1e-4), 1.0)
+    nrm = MAPS.normal_from_height(rel - MAPS.box_blur(rel[..., None], 5)[..., 0] * 0.7, float(cfg.get("relief", 0.9)))
+    clear = float((rgba[..., 3] < 0.9).mean()) > 0.02
+    out = np.dstack((rgb, rgba[..., 3])).astype(np.float32) if clear else rgb
+    return PBR.make_pbr_material(
+        f"M_{prefix}_Hair", PBR.pack_np_image(f"T_{prefix}_Hair_D", out, file_format="PNG" if clear else "JPEG"),
+        PBR.pack_np_image(f"T_{prefix}_Hair_N", nrm, non_color=True, file_format="JPEG", jpeg_quality=90),
+        roughness=float(cfg.get("roughness", 0.5)), normal_strength=0.8,
+        alpha_mode="HASHED" if clear else None, specular_ior=0.4)
 
 
 def build_beard_cards(head, name, seed=101, spacing=0.0052, length_m=0.0052):
@@ -602,7 +660,13 @@ def skin_maps(head, cache_dir, cfg, size=2048):
     face = F["face"] > 0.5
     # single strong pores and spots, without the photo's big lights and shadows
     low = np.dstack([MAPS.box_blur(lin[..., c:c + 1], 24)[..., 0] for c in range(3)])
-    ref = np.median(lin[face], axis=0)
+    tone = lin[face]
+    if ph.get("grade_from") == "skin":
+        # the front of the head also holds the inside of the mouth and the eye sockets (red): bright half only
+        lum = tone @ MAPS.LUMA
+        red = tone[:, 0] / np.maximum(tone[:, 1], 1e-3)
+        tone = tone[(lum > np.percentile(lum, 45)) & (red < np.percentile(red, 60))]
+    ref = np.maximum(np.median(tone, axis=0), 1e-3)
     detail = np.clip(lin / np.maximum(low, 1e-4), 0.3, 2.5) ** float(ph.get("detail", 1.5))
     even = float(ph.get("even", 0.35))
     flat = low * (1 - even) + ref[None, None, :] * even
@@ -625,7 +689,7 @@ def skin_maps(head, cache_dir, cfg, size=2048):
     shadow = np.clip(0.50 * dens * h["root"] + 1.05 * F["scalp"] ** 0.8 + 0.22 * F["beard"], 0, 0.85)[..., None]
     tint = np.array([0.40, 0.42, 0.46], dtype=np.float32)
     out = out * (1 - shadow) + out * tint * shadow
-    cover = np.clip(F["cover"], 0, 1)[..., None] * 0.93
+    cover = np.clip(F["cover"], 0, 1)[..., None] * {"buzz": 0.62, "cover": 0.86, "bald": 0.0}.get(head.style, 0.93)
     k = np.clip(h["hair"], 0, 1)[..., None] * 0.88
     out = out * (1 - k) + hair * k
     out = out * (1 - cover) + hair * 0.75 * cover
@@ -751,12 +815,12 @@ def skin_material(head, cache_dir, prefix, cfg):
         sss_weight=float(cfg.get("sss_weight", 0.12)), sss_scale=float(cfg.get("sss_scale", 0.008)))
 
 
-def hair_material(prefix, cfg):
+def hair_material(prefix, cfg, part="Hair"):
     from underworld_pipeline.characters import pbr_textures as PBR
-    rgba, nrm = strand_atlas(cfg["color_rgb"])
+    rgba, nrm = strand_atlas(cfg["color_rgb"], int(cfg.get("atlas_size", ATLAS)))
     return PBR.make_pbr_material(
-        f"M_{prefix}_Hair", PBR.pack_np_image(f"T_{prefix}_Hair_D", rgba, file_format="PNG"),
-        PBR.pack_np_image(f"T_{prefix}_Hair_N", nrm, non_color=True),
+        f"M_{prefix}_{part}", PBR.pack_np_image(f"T_{prefix}_{part}_D", rgba, file_format="PNG"),
+        PBR.pack_np_image(f"T_{prefix}_{part}_N", nrm, non_color=True),
         roughness=float(cfg.get("roughness", 0.55)), normal_strength=0.8, alpha_mode="HASHED", specular_ior=0.4)
 
 

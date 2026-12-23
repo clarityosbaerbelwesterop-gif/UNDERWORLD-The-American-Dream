@@ -70,7 +70,8 @@
     "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png"
   },
   "teeth": {
-    "enabled": false
+    "enabled": true,
+    "decimate_ratio": 0.45
   },
   "hair": {
     "asset": "sys:hair/short02",
@@ -168,5 +169,6 @@
         }
       ]
     }
-  ]
+  ],
+  "face_shapes": true
 }

@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 22955,
+    "lod0": 24133,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22955,
-      "LOD1": 11475,
-      "LOD2": 4584,
-      "LOD3": 1831
+      "LOD0": 24133,
+      "LOD1": 12064,
+      "LOD2": 4819,
+      "LOD3": 1925
     }
   },
   "lods": [
@@ -162,6 +162,34 @@
       ]
     },
     {
+      "object": "SK_NPC_Sam_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Sam_Teeth",
+          "level": 0,
+          "triangles": 1178
+        },
+        {
+          "name": "SK_NPC_Sam_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 589
+        },
+        {
+          "name": "SK_NPC_Sam_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 235
+        },
+        {
+          "name": "SK_NPC_Sam_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 94
+        }
+      ]
+    },
+    {
       "object": "SK_NPC_Sam_Shoes",
       "levels": [
         {
@@ -257,7 +285,8 @@
     "M_NPC_Sam_Hair",
     "M_NPC_Sam_Shoes",
     "M_NPC_Sam_Skin",
-    "M_NPC_Sam_Suit"
+    "M_NPC_Sam_Suit",
+    "M_NPC_Sam_Teeth"
   ],
   "textures": [
     {
@@ -389,12 +418,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_NPC_Sam_Teeth_D",
+      "material": "M_NPC_Sam_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Sam_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.313
+      "uv_coverage": 0.3117
     },
     "SK_NPC_Sam_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -403,14 +442,18 @@
     "SK_NPC_Sam_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Sam_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1163
     }
   },
   "texel_density": {
     "SK_NPC_Sam_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 641.8,
-      "p10_px_per_m": 420.5,
-      "p90_px_per_m": 1182.4
+      "median_px_per_m": 667.6,
+      "p10_px_per_m": 426.5,
+      "p90_px_per_m": 1223.3
     },
     "SK_NPC_Sam_Eyes": {
       "texture_px": 512,
@@ -429,6 +472,12 @@
       "median_px_per_m": 13947.7,
       "p10_px_per_m": 12596.2,
       "p90_px_per_m": 15121.0
+    },
+    "SK_NPC_Sam_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2183.8,
+      "p10_px_per_m": 1782.8,
+      "p90_px_per_m": 2472.9
     },
     "SK_NPC_Sam_Shoes": {
       "texture_px": 512,
@@ -510,7 +559,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -816,8 +881,12 @@
     "SK_NPC_Sam_Suit_LOD2",
     "SK_NPC_Sam_Suit_LOD3",
     "SK_NPC_Sam_Suit",
+    "SK_NPC_Sam_Teeth_LOD1",
+    "SK_NPC_Sam_Teeth_LOD2",
+    "SK_NPC_Sam_Teeth_LOD3",
+    "SK_NPC_Sam_Teeth",
     "Armature",
     "SK_NPC_Sam"
   ],
-  "glb_bytes": 5779484
+  "glb_bytes": 6645960
 }

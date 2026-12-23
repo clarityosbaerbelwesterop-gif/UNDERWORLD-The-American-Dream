@@ -22,6 +22,7 @@ import sys
 import time
 
 import bpy
+from mathutils.kdtree import KDTree
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,6 +79,11 @@ def _clean_decimate_teeth(ob, ratio=0.25):
                  if (jaw.data[i].co - basis.data[i].co).length > 0.001]
         if moved:
             jaw_delta = sum(moved, Vector()) / len(moved)
+            lower = KDTree(len(basis.data))
+            for i in range(len(basis.data)):
+                lower.insert(basis.data[i].co, i)
+            lower.balance()
+            goes = [(jaw.data[i].co - basis.data[i].co).length > 0.001 for i in range(len(basis.data))]
         # Clear shape keys so Decimate modifier can run cleanly
         for kb in list(ob.data.shape_keys.key_blocks)[::-1]:
             ob.shape_key_remove(kb)
@@ -89,15 +95,13 @@ def _clean_decimate_teeth(ob, ratio=0.25):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
-    # Restore jawOpen on lower teeth (vertices below mid-mouth Z)
+    # Restore jawOpen on the lower teeth
     if jaw_delta is not None:
-        zs = [v.co.z for v in ob.data.vertices]
-        z_mid = 0.5 * (min(zs) + max(zs))
         ob.shape_key_add(name="Basis", from_mix=False)
         sk = ob.shape_key_add(name="jawOpen", from_mix=False)
         sk.value = 0.0
         for i, v in enumerate(ob.data.vertices):
-            if v.co.z < z_mid:
+            if goes[lower.find(v.co)[1]]:            # not by height: the two rows overlap
                 sk.data[i].co = v.co + jaw_delta
 
 
@@ -166,12 +170,17 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     # For NPCs with npc_decimate_body, skip shape keys during build so Blender Decimate can optimize body cleanly to <= 25k tris!
     npc_dec = float(spec.get("npc_decimate_body", 1.0))
     wardrobe_cfg = spec.get("wardrobe", [])
-    mh = fit_body(spec, cache_dir, repo_root, with_shapes=npc_dec >= 0.99)
+    # T-MIS-07: people with lines ("face_shapes": true) get their mouth, eyelids and brows back after the decimation.
+    talks = bool(spec.get("face_shapes")) and npc_dec < 0.99
+    if talks:
+        spec.setdefault("blendshapes", GROOM.TALK_SHAPES)
+    mh = fit_body(spec, cache_dir, repo_root, with_shapes=talks or npc_dec >= 0.99)
     n_morphs, shapes = len(spec.get("morphs", {})), mh.shape_deltas_mh
     print(f"[CHAR] morphed hm08 base: {n_morphs} custom targets, {len(shapes)} facial blendshapes, scale_k={mh.scale_k:.4f}")
 
     # Build full un-culled body mesh in A-pose (needed for clothing surface fitting & 3D skin baking!)
     body_ob, _ = mh.build_body_mesh(f"{name}_Body")
+    face_ref = GROOM.lift_off_face(body_ob) if talks else None
     arm = mh.build_armature(root)
     lm = mh.face_landmarks_bl()
 
@@ -236,10 +245,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         teeth_mhclo = os.path.join(cache_dir, "makehuman_system_assets/teeth/teeth_base/teeth_base.mhclo")
         if os.path.isfile(teeth_mhclo):
             teeth_ob, _ = mh.load_mhclo(teeth_mhclo, f"{name}_Teeth", inherit_shapes=True)
+            if talks:
+                GROOM.front_teeth(teeth_ob)
             _clean_decimate_teeth(teeth_ob, ratio=float(spec.get("teeth", {}).get("decimate_ratio", 0.20)))
         else:
             teeth_ob = FACE.build_teeth(lm, height_m / 1.82, f"{name}_Teeth")
-            print(f"[CHAR] teeth arch generated ({len(teeth_ob.data.polygons)} faces, jawOpen blendshape; CC0 teeth unavailable)")
+            print(f"[CHAR] teeth arch generated ({len(teeth_ob.data.polygons)} faces, jawOpen blendshape; generated)")
 
     # 3. Build fitted separate clothing meshes in A-pose (zero clipping, real seams/folds/rims!)
     outfit = spec.get("outfit", {})
@@ -300,7 +311,7 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
         if head.beard_style != "none" and head.beard_fill > 0.6:
             beard_ob = GROOM.build_beard_cards(head, f"{name}_Beard", seed=int(beard_cfg.get("seed", 101)),
                                                spacing=float(beard_cfg.get("spacing_m", 0.0052)))
-            GROOM.follow_shapes(beard_ob, body_ob)
+            GROOM.follow_shapes(beard_ob, face_ref or body_ob)
     else:
         hair_ob = HAIR.build_hair(body_ob, arm, lm, f"{name}_Hair", style=hair_cfg.get("style", "skin_fade_crop"), seed=int(hair_cfg.get("seed", 42)))
         beard_ob = HAIR.build_beard(body_ob, arm, lm, f"{name}_Beard", style=beard_cfg.get("style", "short_boxed_beard"), seed=int(beard_cfg.get("seed", 101)))
@@ -332,11 +343,19 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
             if ob_d is not None and not ob_d.data.shape_keys:
                 dm = ob_d.modifiers.new("NPCDecimate", "DECIMATE")
                 dm.ratio = npc_dec
+                if face_ref is not None and ob_d is body_ob:
+                    dm.vertex_group = GROOM.keep_lips(body_ob, lm)     # lips that open need their loops
+                    dm.vertex_group_factor = 10.0
                 bpy.ops.object.select_all(action="DESELECT")
                 ob_d.select_set(True)
                 bpy.context.view_layer.objects.active = ob_d
                 bpy.ops.object.modifier_apply(modifier=dm.name)
+                if GROOM.LIPS in ob_d.vertex_groups:
+                    ob_d.vertex_groups.remove(ob_d.vertex_groups[GROOM.LIPS])
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
+        if face_ref is not None:
+            moved = GROOM.put_back_face(body_ob, face_ref)
+            print(f"[CHAR] face shapes back on the decimated head: {moved}")
         print(f"[CHAR] NPC decimation applied (unified ratio={npc_dec:.2f} for body and all garments)")
 
     # 8. Cycles High-to-Low Normal & AO Bake + CC0 Poly Haven PBR Compositing for every garment!

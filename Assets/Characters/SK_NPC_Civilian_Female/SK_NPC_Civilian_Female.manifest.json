@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 21101,
+    "lod0": 22397,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 21101,
-      "LOD1": 10549,
-      "LOD2": 4213,
-      "LOD3": 1682
+      "LOD0": 22397,
+      "LOD1": 11197,
+      "LOD2": 4472,
+      "LOD3": 1783
     }
   },
   "lods": [
@@ -73,7 +73,7 @@
           "name": "SK_NPC_Civilian_Female_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 808
+          "triangles": 807
         }
       ]
     },
@@ -162,6 +162,34 @@
       ]
     },
     {
+      "object": "SK_NPC_Civilian_Female_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Civilian_Female_Teeth",
+          "level": 0,
+          "triangles": 1296
+        },
+        {
+          "name": "SK_NPC_Civilian_Female_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 648
+        },
+        {
+          "name": "SK_NPC_Civilian_Female_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 259
+        },
+        {
+          "name": "SK_NPC_Civilian_Female_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 103
+        }
+      ]
+    },
+    {
       "object": "SK_NPC_Civilian_Female_Shoes",
       "levels": [
         {
@@ -213,7 +241,7 @@
           "name": "SK_NPC_Civilian_Female_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 224
+          "triangles": 223
         }
       ]
     },
@@ -286,6 +314,7 @@
     "M_NPC_Civilian_Female_Jeans",
     "M_NPC_Civilian_Female_Shoes",
     "M_NPC_Civilian_Female_Skin",
+    "M_NPC_Civilian_Female_Teeth",
     "M_NPC_Civilian_Female_Top"
   ],
   "textures": [
@@ -420,6 +449,16 @@
       "filepath": ""
     },
     {
+      "image": "T_NPC_Civilian_Female_Teeth_D",
+      "material": "M_NPC_Civilian_Female_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
       "image": "T_NPC_Civilian_Female_Top_D",
       "material": "M_NPC_Civilian_Female_Top",
       "size": [
@@ -453,7 +492,7 @@
   "uv_overlap": {
     "SK_NPC_Civilian_Female_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4221
+      "uv_coverage": 0.4217
     },
     "SK_NPC_Civilian_Female_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -462,6 +501,10 @@
     "SK_NPC_Civilian_Female_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Civilian_Female_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1332
     },
     "SK_NPC_Civilian_Female_Jeans": {
       "overlap_fraction": 0.0092,
@@ -475,9 +518,9 @@
   "texel_density": {
     "SK_NPC_Civilian_Female_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 638.7,
-      "p10_px_per_m": 427.1,
-      "p90_px_per_m": 1179.6
+      "median_px_per_m": 666.2,
+      "p10_px_per_m": 430.8,
+      "p90_px_per_m": 1222.1
     },
     "SK_NPC_Civilian_Female_Eyes": {
       "texture_px": 512,
@@ -496,6 +539,12 @@
       "median_px_per_m": 13814.3,
       "p10_px_per_m": 12901.8,
       "p90_px_per_m": 14884.4
+    },
+    "SK_NPC_Civilian_Female_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2427.7,
+      "p10_px_per_m": 1993.7,
+      "p90_px_per_m": 2754.6
     },
     "SK_NPC_Civilian_Female_Shoes": {
       "texture_px": 512,
@@ -526,7 +575,7 @@
     {
       "inner": "SK_NPC_Civilian_Female_Body",
       "outer": "SK_NPC_Civilian_Female_Jeans",
-      "tested_vertices": 95,
+      "tested_vertices": 93,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -591,7 +640,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -897,6 +962,10 @@
     "SK_NPC_Civilian_Female_Shoes_LOD2",
     "SK_NPC_Civilian_Female_Shoes_LOD3",
     "SK_NPC_Civilian_Female_Shoes",
+    "SK_NPC_Civilian_Female_Teeth_LOD1",
+    "SK_NPC_Civilian_Female_Teeth_LOD2",
+    "SK_NPC_Civilian_Female_Teeth_LOD3",
+    "SK_NPC_Civilian_Female_Teeth",
     "SK_NPC_Civilian_Female_Top_LOD1",
     "SK_NPC_Civilian_Female_Top_LOD2",
     "SK_NPC_Civilian_Female_Top_LOD3",
@@ -904,5 +973,5 @@
     "Armature",
     "SK_NPC_Civilian_Female"
   ],
-  "glb_bytes": 7181624
+  "glb_bytes": 8085288
 }

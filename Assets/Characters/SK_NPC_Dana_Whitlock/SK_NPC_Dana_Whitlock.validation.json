@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:31:45+00:00",
+  "timestamp": "2026-12-23T06:47:00+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock.blend",
@@ -24,13 +24,13 @@
             "name": "SK_NPC_Dana_Whitlock_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4276
+            "triangles": 4275
           },
           {
             "name": "SK_NPC_Dana_Whitlock_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1710
+            "triangles": 1709
           },
           {
             "name": "SK_NPC_Dana_Whitlock_Body_LOD3",
@@ -121,6 +121,34 @@
             "level": 3,
             "ratio": 0.08,
             "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Dana_Whitlock_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Dana_Whitlock_Teeth",
+            "level": 0,
+            "triangles": 1321
+          },
+          {
+            "name": "SK_NPC_Dana_Whitlock_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 660
+          },
+          {
+            "name": "SK_NPC_Dana_Whitlock_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 264
+          },
+          {
+            "name": "SK_NPC_Dana_Whitlock_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 105
           }
         ]
       },
@@ -221,7 +249,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock.glb",
-      "bytes": 5800460
+      "bytes": 6682496
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock_preview_front.png",
@@ -319,6 +347,10 @@
           "SK_NPC_Dana_Whitlock_Suit_LOD2",
           "SK_NPC_Dana_Whitlock_Suit_LOD3",
           "SK_NPC_Dana_Whitlock_Suit",
+          "SK_NPC_Dana_Whitlock_Teeth_LOD1",
+          "SK_NPC_Dana_Whitlock_Teeth_LOD2",
+          "SK_NPC_Dana_Whitlock_Teeth_LOD3",
+          "SK_NPC_Dana_Whitlock_Teeth",
           "Armature",
           "SK_NPC_Dana_Whitlock"
         ],
@@ -523,20 +555,49 @@
               15.0
             ]
           },
+          "SK_NPC_Dana_Whitlock_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Dana_Whitlock_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Dana_Whitlock_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Dana_Whitlock_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Dana_Whitlock": {
             "uw_character_spec": "Config/Characters/SK_NPC_Dana_Whitlock.json"
           }
         },
-        "meshes": 28,
+        "meshes": 32,
         "materials": [
           "M_NPC_Dana_Whitlock_Skin",
           "M_NPC_Dana_Whitlock_BrowsLashes",
           "M_NPC_Dana_Whitlock_Eyes",
           "M_NPC_Dana_Whitlock_Hair",
           "M_NPC_Dana_Whitlock_Shoes",
-          "M_NPC_Dana_Whitlock_Suit"
+          "M_NPC_Dana_Whitlock_Suit",
+          "M_NPC_Dana_Whitlock_Teeth"
         ],
-        "images": 13,
+        "images": 14,
         "skins": [
           {
             "name": "Armature",
@@ -617,7 +678,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 5800460
+        "bytes": 6682496
       },
       "reimport_objects": [
         "Armature",
@@ -658,6 +719,11 @@
         "SK_NPC_Dana_Whitlock_Suit_LOD1",
         "SK_NPC_Dana_Whitlock_Suit_LOD2",
         "SK_NPC_Dana_Whitlock_Suit_LOD3",
+        "SK_NPC_Dana_Whitlock_Teeth",
+        "SK_NPC_Dana_Whitlock_Teeth.001",
+        "SK_NPC_Dana_Whitlock_Teeth_LOD1",
+        "SK_NPC_Dana_Whitlock_Teeth_LOD2",
+        "SK_NPC_Dana_Whitlock_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -689,7 +755,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Dana_Whitlock_Body",
-      "message": "471 open boundary edges (mesh not closed)"
+      "message": "469 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -708,6 +774,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Dana_Whitlock_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Dana_Whitlock_Teeth",
+      "message": "1143 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -760,6 +832,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Dana_Whitlock_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Dana_Whitlock_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -779,9 +857,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 15
+    "infos": 17
   },
-  "seconds": 89.52,
+  "seconds": 205.69,
   "exit_code": 0,
   "result": "PASS"
 }

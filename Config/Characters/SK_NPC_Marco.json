@@ -5,7 +5,7 @@
   "budget_key": "Characters/SK_NPC",
   "height_m": 1.79,
   "boot_sole_extra_m": 0.022,
-  "npc_decimate_body": 0.5,
+  "npc_decimate_body": 0.40,
   "macro": {
     "gender": 1.0,
     "age": 0.54,
@@ -62,7 +62,8 @@
     "texture": "makehuman_system_assets/eyelashes/eyelashes01/eyelashes01.png"
   },
   "teeth": {
-    "enabled": false
+    "enabled": true,
+    "decimate_ratio": 0.45
   },
   "hair": {
     "asset": "sys:hair/short01",
@@ -204,5 +205,6 @@
       "tris": 5000,
       "roughness": 0.72
     }
-  ]
+  ],
+  "face_shapes": true
 }

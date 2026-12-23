@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:39:33+00:00",
+  "timestamp": "2026-12-23T06:42:29+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.blend",
@@ -18,13 +18,13 @@
           {
             "name": "SK_NPC_Kings_A_Body",
             "level": 0,
-            "triangles": 8322
+            "triangles": 8321
           },
           {
             "name": "SK_NPC_Kings_A_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4161
+            "triangles": 4160
           },
           {
             "name": "SK_NPC_Kings_A_Body_LOD2",
@@ -36,7 +36,7 @@
             "name": "SK_NPC_Kings_A_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 664
+            "triangles": 665
           }
         ]
       },
@@ -121,6 +121,34 @@
             "level": 3,
             "ratio": 0.08,
             "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Kings_A_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Kings_A_Teeth",
+            "level": 0,
+            "triangles": 1317
+          },
+          {
+            "name": "SK_NPC_Kings_A_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 658
+          },
+          {
+            "name": "SK_NPC_Kings_A_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 263
+          },
+          {
+            "name": "SK_NPC_Kings_A_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 105
           }
         ]
       },
@@ -226,7 +254,7 @@
             "name": "SK_NPC_Kings_A_Hoodie_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1518
+            "triangles": 1519
           },
           {
             "name": "SK_NPC_Kings_A_Hoodie_LOD3",
@@ -249,7 +277,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.glb",
-      "bytes": 5955484
+      "bytes": 6813116
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_front.png",
@@ -347,6 +375,10 @@
           "SK_NPC_Kings_A_Shoes_LOD2",
           "SK_NPC_Kings_A_Shoes_LOD3",
           "SK_NPC_Kings_A_Shoes",
+          "SK_NPC_Kings_A_Teeth_LOD1",
+          "SK_NPC_Kings_A_Teeth_LOD2",
+          "SK_NPC_Kings_A_Teeth_LOD3",
+          "SK_NPC_Kings_A_Teeth",
           "SK_NPC_Kings_A_TShirt_LOD1",
           "SK_NPC_Kings_A_TShirt_LOD2",
           "SK_NPC_Kings_A_TShirt_LOD3",
@@ -553,6 +585,34 @@
               15.0
             ]
           },
+          "SK_NPC_Kings_A_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Kings_A_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Kings_A_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Kings_A_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Kings_A_TShirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -585,7 +645,7 @@
             "uw_character_spec": "Config/Characters/SK_NPC_Kings_A.json"
           }
         },
-        "meshes": 32,
+        "meshes": 36,
         "materials": [
           "M_NPC_Kings_A_Skin",
           "M_NPC_Kings_A_BrowsLashes",
@@ -593,9 +653,10 @@
           "M_NPC_Kings_A_Hoodie",
           "M_NPC_Kings_A_Jeans",
           "M_NPC_Kings_A_Shoes",
+          "M_NPC_Kings_A_Teeth",
           "M_NPC_Kings_A_TShirt"
         ],
-        "images": 17,
+        "images": 18,
         "skins": [
           {
             "name": "Armature",
@@ -676,7 +737,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 5955484
+        "bytes": 6813116
       },
       "reimport_objects": [
         "Armature",
@@ -722,6 +783,11 @@
         "SK_NPC_Kings_A_TShirt_LOD1",
         "SK_NPC_Kings_A_TShirt_LOD2",
         "SK_NPC_Kings_A_TShirt_LOD3",
+        "SK_NPC_Kings_A_Teeth",
+        "SK_NPC_Kings_A_Teeth.001",
+        "SK_NPC_Kings_A_Teeth_LOD1",
+        "SK_NPC_Kings_A_Teeth_LOD2",
+        "SK_NPC_Kings_A_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -753,7 +819,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Kings_A_Body",
-      "message": "406 open boundary edges (mesh not closed)"
+      "message": "403 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -772,6 +838,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Kings_A_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Kings_A_Teeth",
+      "message": "1143 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -830,6 +902,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Kings_A_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Kings_A_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -855,9 +933,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 17
+    "infos": 19
   },
-  "seconds": 99.36,
+  "seconds": 225.62,
   "exit_code": 0,
   "result": "PASS"
 }

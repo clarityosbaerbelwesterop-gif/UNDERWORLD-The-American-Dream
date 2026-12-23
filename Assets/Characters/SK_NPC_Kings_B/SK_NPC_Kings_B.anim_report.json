@@ -7,6 +7,7 @@
     "SK_NPC_Kings_B_Eyes": 688,
     "SK_NPC_Kings_B_Eyebrows": 192,
     "SK_NPC_Kings_B_Eyelashes": 368,
+    "SK_NPC_Kings_B_Teeth": 1319,
     "SK_NPC_Kings_B_Hair": 2192,
     "SK_NPC_Kings_B_Beard": 748,
     "SK_NPC_Kings_B_Shoes": 1556,
@@ -14,7 +15,7 @@
     "SK_NPC_Kings_B_TShirt": 1546,
     "SK_NPC_Kings_B_Jacket": 5000
   },
-  "triangles_total": 23616,
+  "triangles_total": 24935,
   "materials": [
     "M_NPC_Kings_B_Beard",
     "M_NPC_Kings_B_BrowsLashes",
@@ -24,7 +25,8 @@
     "M_NPC_Kings_B_Jeans",
     "M_NPC_Kings_B_Shoes",
     "M_NPC_Kings_B_Skin",
-    "M_NPC_Kings_B_TShirt"
+    "M_NPC_Kings_B_TShirt",
+    "M_NPC_Kings_B_Teeth"
   ],
   "bones": [
     "Root",
@@ -82,8 +84,24 @@
     "RightToes"
   ],
   "bone_count": 53,
-  "blendshapes": [],
-  "blendshape_count": 0,
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
+  "blendshape_count": 15,
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
@@ -231,5 +249,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0037,
-  "build_seconds": 28.8
+  "build_seconds": 79.0
 }

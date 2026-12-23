@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:24:22+00:00",
+  "timestamp": "2026-12-23T06:51:16+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.blend",
@@ -36,7 +36,7 @@
             "name": "SK_NPC_Civilian_Female_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 808
+            "triangles": 807
           }
         ]
       },
@@ -125,6 +125,34 @@
         ]
       },
       {
+        "object": "SK_NPC_Civilian_Female_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Civilian_Female_Teeth",
+            "level": 0,
+            "triangles": 1296
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 648
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 259
+          },
+          {
+            "name": "SK_NPC_Civilian_Female_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 103
+          }
+        ]
+      },
+      {
         "object": "SK_NPC_Civilian_Female_Shoes",
         "levels": [
           {
@@ -176,7 +204,7 @@
             "name": "SK_NPC_Civilian_Female_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 224
+            "triangles": 223
           }
         ]
       },
@@ -249,7 +277,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female.glb",
-      "bytes": 7181624
+      "bytes": 8085288
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Civilian_Female/SK_NPC_Civilian_Female_preview_front.png",
@@ -347,6 +375,10 @@
           "SK_NPC_Civilian_Female_Shoes_LOD2",
           "SK_NPC_Civilian_Female_Shoes_LOD3",
           "SK_NPC_Civilian_Female_Shoes",
+          "SK_NPC_Civilian_Female_Teeth_LOD1",
+          "SK_NPC_Civilian_Female_Teeth_LOD2",
+          "SK_NPC_Civilian_Female_Teeth_LOD3",
+          "SK_NPC_Civilian_Female_Teeth",
           "SK_NPC_Civilian_Female_Top_LOD1",
           "SK_NPC_Civilian_Female_Top_LOD2",
           "SK_NPC_Civilian_Female_Top_LOD3",
@@ -554,6 +586,34 @@
               15.0
             ]
           },
+          "SK_NPC_Civilian_Female_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civilian_Female_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Civilian_Female_Top_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -586,7 +646,7 @@
             "uw_character_spec": "Config/Characters/SK_NPC_Civilian_Female.json"
           }
         },
-        "meshes": 32,
+        "meshes": 36,
         "materials": [
           "M_NPC_Civilian_Female_Skin",
           "M_NPC_Civilian_Female_BrowsLashes",
@@ -594,9 +654,10 @@
           "M_NPC_Civilian_Female_Hair",
           "M_NPC_Civilian_Female_Jeans",
           "M_NPC_Civilian_Female_Shoes",
+          "M_NPC_Civilian_Female_Teeth",
           "M_NPC_Civilian_Female_Top"
         ],
-        "images": 16,
+        "images": 17,
         "skins": [
           {
             "name": "Armature",
@@ -677,7 +738,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7181624
+        "bytes": 8085288
       },
       "reimport_objects": [
         "Armature",
@@ -718,6 +779,11 @@
         "SK_NPC_Civilian_Female_Shoes_LOD1",
         "SK_NPC_Civilian_Female_Shoes_LOD2",
         "SK_NPC_Civilian_Female_Shoes_LOD3",
+        "SK_NPC_Civilian_Female_Teeth",
+        "SK_NPC_Civilian_Female_Teeth.001",
+        "SK_NPC_Civilian_Female_Teeth_LOD1",
+        "SK_NPC_Civilian_Female_Teeth_LOD2",
+        "SK_NPC_Civilian_Female_Teeth_LOD3",
         "SK_NPC_Civilian_Female_Top",
         "SK_NPC_Civilian_Female_Top.001",
         "SK_NPC_Civilian_Female_Top_LOD1",
@@ -754,7 +820,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_Female_Body",
-      "message": "430 open boundary edges (mesh not closed)"
+      "message": "426 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -773,6 +839,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civilian_Female_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civilian_Female_Teeth",
+      "message": "1118 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -831,6 +903,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civilian_Female_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Civilian_Female_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -856,9 +934,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 17
+    "infos": 19
   },
-  "seconds": 82.51,
+  "seconds": 73.39,
   "exit_code": 0,
   "result": "PASS"
 }

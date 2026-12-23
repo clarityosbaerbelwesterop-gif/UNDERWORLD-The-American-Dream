@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:33:16+00:00",
+  "timestamp": "2026-12-23T06:38:38+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.blend",
@@ -24,13 +24,13 @@
             "name": "SK_NPC_Cartel_B_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4078
+            "triangles": 4077
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1630
+            "triangles": 1631
           },
           {
             "name": "SK_NPC_Cartel_B_Body_LOD3",
@@ -125,6 +125,34 @@
         ]
       },
       {
+        "object": "SK_NPC_Cartel_B_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Cartel_B_Teeth",
+            "level": 0,
+            "triangles": 1308
+          },
+          {
+            "name": "SK_NPC_Cartel_B_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 654
+          },
+          {
+            "name": "SK_NPC_Cartel_B_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 261
+          },
+          {
+            "name": "SK_NPC_Cartel_B_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 104
+          }
+        ]
+      },
+      {
         "object": "SK_NPC_Cartel_B_Shoes",
         "levels": [
           {
@@ -198,7 +226,7 @@
             "name": "SK_NPC_Cartel_B_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 275
+            "triangles": 274
           },
           {
             "name": "SK_NPC_Cartel_B_TShirt_LOD3",
@@ -232,7 +260,7 @@
             "name": "SK_NPC_Cartel_B_Hoodie_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 606
+            "triangles": 607
           }
         ]
       },
@@ -277,7 +305,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B.glb",
-      "bytes": 6890540
+      "bytes": 7923052
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Cartel_B/SK_NPC_Cartel_B_preview_front.png",
@@ -379,6 +407,10 @@
           "SK_NPC_Cartel_B_Shoes_LOD2",
           "SK_NPC_Cartel_B_Shoes_LOD3",
           "SK_NPC_Cartel_B_Shoes",
+          "SK_NPC_Cartel_B_Teeth_LOD1",
+          "SK_NPC_Cartel_B_Teeth_LOD2",
+          "SK_NPC_Cartel_B_Teeth_LOD3",
+          "SK_NPC_Cartel_B_Teeth",
           "SK_NPC_Cartel_B_TShirt_LOD1",
           "SK_NPC_Cartel_B_TShirt_LOD2",
           "SK_NPC_Cartel_B_TShirt_LOD3",
@@ -615,6 +647,34 @@
               15.0
             ]
           },
+          "SK_NPC_Cartel_B_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Cartel_B_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Cartel_B_TShirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -647,7 +707,7 @@
             "uw_character_spec": "Config/Characters/SK_NPC_Cartel_B.json"
           }
         },
-        "meshes": 36,
+        "meshes": 40,
         "materials": [
           "M_NPC_Cartel_B_Hair",
           "M_NPC_Cartel_B_Skin",
@@ -656,9 +716,10 @@
           "M_NPC_Cartel_B_Hoodie",
           "M_NPC_Cartel_B_Jeans",
           "M_NPC_Cartel_B_Shoes",
+          "M_NPC_Cartel_B_Teeth",
           "M_NPC_Cartel_B_TShirt"
         ],
-        "images": 19,
+        "images": 20,
         "skins": [
           {
             "name": "Armature",
@@ -739,7 +800,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6890540
+        "bytes": 7923052
       },
       "reimport_objects": [
         "Armature",
@@ -790,6 +851,11 @@
         "SK_NPC_Cartel_B_TShirt_LOD1",
         "SK_NPC_Cartel_B_TShirt_LOD2",
         "SK_NPC_Cartel_B_TShirt_LOD3",
+        "SK_NPC_Cartel_B_Teeth",
+        "SK_NPC_Cartel_B_Teeth.001",
+        "SK_NPC_Cartel_B_Teeth_LOD1",
+        "SK_NPC_Cartel_B_Teeth_LOD2",
+        "SK_NPC_Cartel_B_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -821,7 +887,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Body",
-      "message": "279 open boundary edges (mesh not closed)"
+      "message": "275 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -840,6 +906,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Cartel_B_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Cartel_B_Teeth",
+      "message": "1128 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -904,6 +976,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Cartel_B_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Cartel_B_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -935,9 +1013,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 19
+    "infos": 21
   },
-  "seconds": 91.33,
+  "seconds": 182.84,
   "exit_code": 0,
   "result": "PASS"
 }

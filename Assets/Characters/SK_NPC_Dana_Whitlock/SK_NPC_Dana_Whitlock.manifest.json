@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 21852,
+    "lod0": 23173,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 21852,
-      "LOD1": 10871,
-      "LOD2": 4359,
-      "LOD3": 1741
+      "LOD0": 23173,
+      "LOD1": 11530,
+      "LOD2": 4622,
+      "LOD3": 1846
     }
   },
   "lods": [
@@ -61,13 +61,13 @@
           "name": "SK_NPC_Dana_Whitlock_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4276
+          "triangles": 4275
         },
         {
           "name": "SK_NPC_Dana_Whitlock_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1710
+          "triangles": 1709
         },
         {
           "name": "SK_NPC_Dana_Whitlock_Body_LOD3",
@@ -158,6 +158,34 @@
           "level": 3,
           "ratio": 0.08,
           "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Dana_Whitlock_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Dana_Whitlock_Teeth",
+          "level": 0,
+          "triangles": 1321
+        },
+        {
+          "name": "SK_NPC_Dana_Whitlock_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 660
+        },
+        {
+          "name": "SK_NPC_Dana_Whitlock_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 264
+        },
+        {
+          "name": "SK_NPC_Dana_Whitlock_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 105
         }
       ]
     },
@@ -257,7 +285,8 @@
     "M_NPC_Dana_Whitlock_Hair",
     "M_NPC_Dana_Whitlock_Shoes",
     "M_NPC_Dana_Whitlock_Skin",
-    "M_NPC_Dana_Whitlock_Suit"
+    "M_NPC_Dana_Whitlock_Suit",
+    "M_NPC_Dana_Whitlock_Teeth"
   ],
   "textures": [
     {
@@ -389,12 +418,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_NPC_Dana_Whitlock_Teeth_D",
+      "material": "M_NPC_Dana_Whitlock_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Dana_Whitlock_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.31
+      "uv_coverage": 0.3093
     },
     "SK_NPC_Dana_Whitlock_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -403,14 +442,18 @@
     "SK_NPC_Dana_Whitlock_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Dana_Whitlock_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1352
     }
   },
   "texel_density": {
     "SK_NPC_Dana_Whitlock_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 677.9,
-      "p10_px_per_m": 456.8,
-      "p90_px_per_m": 1243.8
+      "median_px_per_m": 710.7,
+      "p10_px_per_m": 462.3,
+      "p90_px_per_m": 1284.3
     },
     "SK_NPC_Dana_Whitlock_Eyes": {
       "texture_px": 512,
@@ -429,6 +472,12 @@
       "median_px_per_m": 13873.5,
       "p10_px_per_m": 13079.8,
       "p90_px_per_m": 14457.6
+    },
+    "SK_NPC_Dana_Whitlock_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2436.0,
+      "p10_px_per_m": 1973.2,
+      "p90_px_per_m": 2777.1
     },
     "SK_NPC_Dana_Whitlock_Shoes": {
       "texture_px": 512,
@@ -510,7 +559,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -816,8 +881,12 @@
     "SK_NPC_Dana_Whitlock_Suit_LOD2",
     "SK_NPC_Dana_Whitlock_Suit_LOD3",
     "SK_NPC_Dana_Whitlock_Suit",
+    "SK_NPC_Dana_Whitlock_Teeth_LOD1",
+    "SK_NPC_Dana_Whitlock_Teeth_LOD2",
+    "SK_NPC_Dana_Whitlock_Teeth_LOD3",
+    "SK_NPC_Dana_Whitlock_Teeth",
     "Armature",
     "SK_NPC_Dana_Whitlock"
   ],
-  "glb_bytes": 5800460
+  "glb_bytes": 6682496
 }

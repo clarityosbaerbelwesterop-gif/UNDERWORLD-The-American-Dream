@@ -64,6 +64,8 @@ func run() -> void:
 	if not blending:
 		quit(7)
 		return
+	start = shot.global_transform     # T-MIS-07: the scene has been cutting; the way back starts here
+	fov = shot.fov
 	await frames(8)
 	var dist := start.origin.distance_to(live_cam.global_position)
 	var moved := start.origin.distance_to(shot.global_position)

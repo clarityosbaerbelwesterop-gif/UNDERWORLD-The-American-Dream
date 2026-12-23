@@ -23,29 +23,29 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.9261,
+      -0.9259,
       -0.0,
       -0.1741
     ],
     "max": [
-      0.9261,
+      0.9259,
       1.8068,
       0.1741
     ],
     "size": [
-      1.8522,
+      1.8518,
       1.8068,
       0.3482
     ]
   },
   "triangles": {
-    "lod0": 24840,
+    "lod0": 24478,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 24840,
-      "LOD1": 12416,
-      "LOD2": 4959,
-      "LOD3": 1982
+      "LOD0": 24478,
+      "LOD1": 12235,
+      "LOD2": 4888,
+      "LOD3": 1952
     }
   },
   "lods": [
@@ -55,25 +55,25 @@
         {
           "name": "SK_NPC_Marco_Body",
           "level": 0,
-          "triangles": 8114
+          "triangles": 6492
         },
         {
           "name": "SK_NPC_Marco_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4057
+          "triangles": 3246
         },
         {
           "name": "SK_NPC_Marco_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1621
+          "triangles": 1298
         },
         {
           "name": "SK_NPC_Marco_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 648
+          "triangles": 519
         }
       ]
     },
@@ -162,6 +162,34 @@
       ]
     },
     {
+      "object": "SK_NPC_Marco_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Marco_Teeth",
+          "level": 0,
+          "triangles": 1260
+        },
+        {
+          "name": "SK_NPC_Marco_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 630
+        },
+        {
+          "name": "SK_NPC_Marco_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 252
+        },
+        {
+          "name": "SK_NPC_Marco_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 100
+        }
+      ]
+    },
+    {
       "object": "SK_NPC_Marco_Boots",
       "levels": [
         {
@@ -213,7 +241,7 @@
           "name": "SK_NPC_Marco_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 226
+          "triangles": 225
         }
       ]
     },
@@ -315,7 +343,8 @@
     "M_NPC_Marco_Jacket",
     "M_NPC_Marco_Jeans",
     "M_NPC_Marco_Skin",
-    "M_NPC_Marco_TShirt"
+    "M_NPC_Marco_TShirt",
+    "M_NPC_Marco_Teeth"
   ],
   "textures": [
     {
@@ -507,12 +536,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_NPC_Marco_Teeth_D",
+      "material": "M_NPC_Marco_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Marco_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.2638
+      "overlap_fraction": 0.0001,
+      "uv_coverage": 0.2599
     },
     "SK_NPC_Marco_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -521,6 +560,10 @@
     "SK_NPC_Marco_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Marco_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1282
     },
     "SK_NPC_Marco_Jeans": {
       "overlap_fraction": 0.0,
@@ -538,9 +581,9 @@
   "texel_density": {
     "SK_NPC_Marco_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 624.9,
-      "p10_px_per_m": 420.9,
-      "p90_px_per_m": 1234.2
+      "median_px_per_m": 688.5,
+      "p10_px_per_m": 424.7,
+      "p90_px_per_m": 1242.0
     },
     "SK_NPC_Marco_Eyes": {
       "texture_px": 512,
@@ -559,6 +602,12 @@
       "median_px_per_m": 13966.1,
       "p10_px_per_m": 12109.2,
       "p90_px_per_m": 15496.1
+    },
+    "SK_NPC_Marco_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2321.4,
+      "p10_px_per_m": 1894.7,
+      "p90_px_per_m": 2617.8
     },
     "SK_NPC_Marco_Boots": {
       "texture_px": 512,
@@ -595,7 +644,7 @@
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_TShirt",
-      "tested_vertices": 51,
+      "tested_vertices": 35,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -609,14 +658,14 @@
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_Boots",
-      "tested_vertices": 8,
+      "tested_vertices": 7,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Marco_Body",
       "outer": "SK_NPC_Marco_Jacket",
-      "tested_vertices": 162,
+      "tested_vertices": 129,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -688,7 +737,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -998,6 +1063,10 @@
     "SK_NPC_Marco_Jeans_LOD2",
     "SK_NPC_Marco_Jeans_LOD3",
     "SK_NPC_Marco_Jeans",
+    "SK_NPC_Marco_Teeth_LOD1",
+    "SK_NPC_Marco_Teeth_LOD2",
+    "SK_NPC_Marco_Teeth_LOD3",
+    "SK_NPC_Marco_Teeth",
     "SK_NPC_Marco_TShirt_LOD1",
     "SK_NPC_Marco_TShirt_LOD2",
     "SK_NPC_Marco_TShirt_LOD3",
@@ -1005,5 +1074,5 @@
     "Armature",
     "SK_NPC_Marco"
   ],
-  "glb_bytes": 8974288
+  "glb_bytes": 9635748
 }

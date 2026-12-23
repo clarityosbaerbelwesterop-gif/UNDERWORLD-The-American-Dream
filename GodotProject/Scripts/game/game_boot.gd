@@ -73,6 +73,10 @@ func _ready() -> void:
 		if save_slot != "" and not mix_slots:
 			save_slot = CampaignSlots.key(profile, CAMPAIGN_SLOT)
 	mission.save_slot = save_slot
+	# T-LVL-04: the city around the block. Tests without a picture do not wait for it.
+	var around := LevelSurroundings.around(level)
+	if DisplayServer.get_name() != "headless":
+		await around.behind_curtain()
 	for i in start_delay_frames:
 		await get_tree().physics_frame
 	if sabotage():
@@ -86,6 +90,8 @@ func _ready() -> void:
 		return
 	if not mission.start():
 		push_error("GameBoot: MissionManager.start() failed")
+		return
+	MissionOpening.dead_drop(mission)
 
 
 func _save_reward(md: MissionData, flag: String, profile: int) -> bool:

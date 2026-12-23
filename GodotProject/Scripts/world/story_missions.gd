@@ -353,6 +353,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		nm.checkpoint_saved.connect(_store_checkpoint)
 	manager.objective_started.connect(_on_objective_started)
 	manager.objective_completed.connect(_on_story_objective_completed)
+	manager.subtitle.connect(_on_line)
 	# Clear an interrupted cutscene before checkpoint retry can hand control back.
 	if ny:
 		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
@@ -377,7 +378,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		manager.start()
 		if ny:
 			_store_checkpoint(-1)
-	_world.show_notice(String(m["title"]).to_upper(), 3.5)
+	MissionOpening.card(_world, String(m["title"]), "NEW YORK" if ny else "LOS ANGELES")
 	story_mission_started.emit(String(m["id"]))
 	return true
 
@@ -554,6 +555,8 @@ func _apply_set_changes(index: int, obj: ObjectiveData) -> void:
 var dialogue_cam: Camera3D
 var _saved_input := true
 var _dialogue_return: Tween
+var director: DialogueDirector          # T-MIS-07: cuts between the two, null while Jason sits in a car
+var _line := ["", "", 0.0]              # speaker, text, seconds of the line on screen
 
 const BANK_CAMERA_RETURN_SECONDS := 0.32
 
@@ -585,6 +588,8 @@ func _blend_dialogue_return() -> void:
 	var shot := dialogue_cam
 	var start := shot.global_transform
 	var start_fov := shot.fov
+	if director != null:
+		director.set_process(false)
 	_dialogue_return = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_dialogue_return.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_dialogue_return.tween_method(func(weight: float) -> void:
@@ -626,6 +631,11 @@ func start_dialogue_cam(npc_name: String) -> void:
 	_world.add_child(dialogue_cam)
 	dialogue_cam.global_position = mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
 	dialogue_cam.look_at(mid, Vector3.UP)
+	if p.vehicle == null:
+		director = DialogueDirector.roll(dialogue_cam, p, npc, _lines_now())
+		if _line[1] != "":
+			director.line(_line[0] == "Jason", _line[1], _line[2])
+			_talk(_line[0], npc)
 	dialogue_cam.make_current()
 	_saved_input = p.input_enabled
 	p.input_enabled = false
@@ -633,7 +643,35 @@ func start_dialogue_cam(npc_name: String) -> void:
 	if hud != null:
 		hud.set_letterbox(true)
 
+func _lines_now() -> int:
+	var o := manager.current_objective() if manager != null else null
+	return o.subtitles.size() if o != null else 1
+
+## The manager shows a line: the speaker's face moves, and in a scene the camera reacts.
+func _on_line(speaker: String, text: String) -> void:
+	_line = [speaker, text, manager._subtitle_left if manager != null else 2.5]
+	var partner: Node3D = director.other if is_instance_valid(director) else null
+	if text != "" and is_instance_valid(director):
+		director.line(speaker == "Jason", text, _line[2])
+	_talk(speaker, partner)
+
+func _talk(speaker: String, partner: Node3D) -> void:
+	var p := _world.player
+	for who: Array in [[p, speaker == "Jason"], [partner, speaker != "Jason"]]:
+		if who[0] == null or not is_instance_valid(who[0]) or (who[0] == p and partner == null and not who[1]):
+			continue
+		var talk := FaceTalk.of(who[0])
+		if talk == null:
+			continue
+		if who[1] and _line[1] != "":
+			talk.speak(_line[1], _line[2])
+		elif partner != null:
+			talk.hush()
+		else:
+			talk.leave()
+
 func end_dialogue_cam() -> void:
+	director = null
 	if _dialogue_return != null:
 		_dialogue_return.kill()
 		_dialogue_return = null

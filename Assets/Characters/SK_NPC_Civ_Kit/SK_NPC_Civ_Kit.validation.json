@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:24:22+00:00",
+  "timestamp": "2026-12-23T06:38:21+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.blend",
@@ -18,7 +18,7 @@
           {
             "name": "SK_NPC_Civ_Kit_Body",
             "level": 0,
-            "triangles": 9080
+            "triangles": 9079
           },
           {
             "name": "SK_NPC_Civ_Kit_Body_LOD1",
@@ -30,7 +30,7 @@
             "name": "SK_NPC_Civ_Kit_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1816
+            "triangles": 1814
           },
           {
             "name": "SK_NPC_Civ_Kit_Body_LOD3",
@@ -121,6 +121,34 @@
             "level": 3,
             "ratio": 0.08,
             "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_NPC_Civ_Kit_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Civ_Kit_Teeth",
+            "level": 0,
+            "triangles": 1257
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 628
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 251
+          },
+          {
+            "name": "SK_NPC_Civ_Kit_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 100
           }
         ]
       },
@@ -249,7 +277,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit.glb",
-      "bytes": 6951956
+      "bytes": 7816600
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Civ_Kit/SK_NPC_Civ_Kit_preview_front.png",
@@ -347,6 +375,10 @@
           "SK_NPC_Civ_Kit_Shoes_LOD2",
           "SK_NPC_Civ_Kit_Shoes_LOD3",
           "SK_NPC_Civ_Kit_Shoes",
+          "SK_NPC_Civ_Kit_Teeth_LOD1",
+          "SK_NPC_Civ_Kit_Teeth_LOD2",
+          "SK_NPC_Civ_Kit_Teeth_LOD3",
+          "SK_NPC_Civ_Kit_Teeth",
           "SK_NPC_Civ_Kit_TShirt_LOD1",
           "SK_NPC_Civ_Kit_TShirt_LOD2",
           "SK_NPC_Civ_Kit_TShirt_LOD3",
@@ -554,6 +586,34 @@
               15.0
             ]
           },
+          "SK_NPC_Civ_Kit_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Civ_Kit_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Civ_Kit_TShirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -586,7 +646,7 @@
             "uw_character_spec": "Config/Characters/SK_NPC_Civ_Kit.json"
           }
         },
-        "meshes": 32,
+        "meshes": 36,
         "materials": [
           "M_NPC_Civ_Kit_Skin",
           "M_NPC_Civ_Kit_BrowsLashes",
@@ -594,9 +654,10 @@
           "M_NPC_Civ_Kit_Hair",
           "M_NPC_Civ_Kit_Pants",
           "M_NPC_Civ_Kit_Shoes",
+          "M_NPC_Civ_Kit_Teeth",
           "M_NPC_Civ_Kit_TShirt"
         ],
-        "images": 16,
+        "images": 17,
         "skins": [
           {
             "name": "Armature",
@@ -677,7 +738,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6951956
+        "bytes": 7816600
       },
       "reimport_objects": [
         "Armature",
@@ -723,6 +784,11 @@
         "SK_NPC_Civ_Kit_TShirt_LOD1",
         "SK_NPC_Civ_Kit_TShirt_LOD2",
         "SK_NPC_Civ_Kit_TShirt_LOD3",
+        "SK_NPC_Civ_Kit_Teeth",
+        "SK_NPC_Civ_Kit_Teeth.001",
+        "SK_NPC_Civ_Kit_Teeth_LOD1",
+        "SK_NPC_Civ_Kit_Teeth_LOD2",
+        "SK_NPC_Civ_Kit_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -754,7 +820,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civ_Kit_Body",
-      "message": "356 open boundary edges (mesh not closed)"
+      "message": "355 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -773,6 +839,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Civ_Kit_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Civ_Kit_Teeth",
+      "message": "1093 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -831,6 +903,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Civ_Kit_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Civ_Kit_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -856,9 +934,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 17
+    "infos": 19
   },
-  "seconds": 83.39,
+  "seconds": 186.48,
   "exit_code": 0,
   "result": "PASS"
 }

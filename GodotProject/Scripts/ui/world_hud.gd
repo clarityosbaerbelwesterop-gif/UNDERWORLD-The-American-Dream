@@ -68,6 +68,8 @@ func _ready() -> void:
 		barks.line.connect(show_subtitle)
 
 ## T-OW-08: cinema bars for dialogue cameras.
+const LINE_IN_BAR := 10.0          # reference pixels from the lower edge while the bars are on
+var _bottom: VBoxContainer
 var _bars: Array = []
 func set_letterbox(on: bool) -> void:
 	if _bars.is_empty():
@@ -85,6 +87,10 @@ func set_letterbox(on: bool) -> void:
 			_bars.append(r)
 	for r in _bars:
 		(r as Control).visible = on
+	# in a scene the lines stand in the lower bar, not half on it and half on the picture
+	if _bottom != null:
+		_bottom.offset_top = -LINE_IN_BAR if on else -HudLayout.SUB_BOTTOM
+		_bottom.offset_bottom = _bottom.offset_top
 	set_hud_hidden(on)
 
 ## Cinema mode (dialogue bars, WASTED/BUSTED): only bars, titles and subtitles stay; the combat HUD
@@ -233,6 +239,7 @@ func _build() -> void:
 	# Bottom-centre: the side-job / mission objective above the subtitle band. One stack growing
 	# upward, so a long subtitle pushes the objective up instead of covering it.
 	var bottom := HudLayout.bottom_centre(info_root)
+	_bottom = bottom
 	objective_label = _label("", 24, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(objective_label)

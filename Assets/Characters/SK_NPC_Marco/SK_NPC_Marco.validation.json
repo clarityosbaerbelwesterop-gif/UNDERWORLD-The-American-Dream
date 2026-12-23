@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T04:20:42+00:00",
+  "timestamp": "2026-12-23T06:53:48+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Marco/SK_NPC_Marco.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_Marco_Body",
             "level": 0,
-            "triangles": 8114
+            "triangles": 6492
           },
           {
             "name": "SK_NPC_Marco_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4057
+            "triangles": 3246
           },
           {
             "name": "SK_NPC_Marco_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1621
+            "triangles": 1298
           },
           {
             "name": "SK_NPC_Marco_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 648
+            "triangles": 519
           }
         ]
       },
@@ -125,6 +125,34 @@
         ]
       },
       {
+        "object": "SK_NPC_Marco_Teeth",
+        "levels": [
+          {
+            "name": "SK_NPC_Marco_Teeth",
+            "level": 0,
+            "triangles": 1260
+          },
+          {
+            "name": "SK_NPC_Marco_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 630
+          },
+          {
+            "name": "SK_NPC_Marco_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 252
+          },
+          {
+            "name": "SK_NPC_Marco_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 100
+          }
+        ]
+      },
+      {
         "object": "SK_NPC_Marco_Boots",
         "levels": [
           {
@@ -176,7 +204,7 @@
             "name": "SK_NPC_Marco_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 226
+            "triangles": 225
           }
         ]
       },
@@ -277,7 +305,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb",
-      "bytes": 8974288
+      "bytes": 9635748
     },
     "preview": {
       "front": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_front.png",
@@ -379,6 +407,10 @@
           "SK_NPC_Marco_Jeans_LOD2",
           "SK_NPC_Marco_Jeans_LOD3",
           "SK_NPC_Marco_Jeans",
+          "SK_NPC_Marco_Teeth_LOD1",
+          "SK_NPC_Marco_Teeth_LOD2",
+          "SK_NPC_Marco_Teeth_LOD3",
+          "SK_NPC_Marco_Teeth",
           "SK_NPC_Marco_TShirt_LOD1",
           "SK_NPC_Marco_TShirt_LOD2",
           "SK_NPC_Marco_TShirt_LOD3",
@@ -614,6 +646,34 @@
               15.0
             ]
           },
+          "SK_NPC_Marco_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_NPC_Marco_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_NPC_Marco_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_NPC_Marco_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_NPC_Marco_TShirt_LOD1": {
             "uw_lod": 1,
             "uw_visibility_range": [
@@ -646,7 +706,7 @@
             "uw_character_spec": "Config/Characters/SK_NPC_Marco.json"
           }
         },
-        "meshes": 36,
+        "meshes": 40,
         "materials": [
           "M_NPC_Marco_Skin",
           "M_NPC_Marco_Boots",
@@ -655,9 +715,10 @@
           "M_NPC_Marco_Hair",
           "M_NPC_Marco_Jacket",
           "M_NPC_Marco_Jeans",
+          "M_NPC_Marco_Teeth",
           "M_NPC_Marco_TShirt"
         ],
-        "images": 19,
+        "images": 20,
         "skins": [
           {
             "name": "Armature",
@@ -738,7 +799,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 8974288
+        "bytes": 9635748
       },
       "reimport_objects": [
         "Armature",
@@ -789,6 +850,11 @@
         "SK_NPC_Marco_TShirt_LOD1",
         "SK_NPC_Marco_TShirt_LOD2",
         "SK_NPC_Marco_TShirt_LOD3",
+        "SK_NPC_Marco_Teeth",
+        "SK_NPC_Marco_Teeth.001",
+        "SK_NPC_Marco_Teeth_LOD1",
+        "SK_NPC_Marco_Teeth_LOD2",
+        "SK_NPC_Marco_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -820,7 +886,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Body",
-      "message": "194 open boundary edges (mesh not closed)"
+      "message": "186 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -839,6 +905,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Marco_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_NPC_Marco_Teeth",
+      "message": "1094 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -903,6 +975,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_NPC_Marco_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_NPC_Marco_Boots",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -934,9 +1012,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 19
+    "infos": 21
   },
-  "seconds": 107.51,
+  "seconds": 64.49,
   "exit_code": 0,
   "result": "PASS"
 }

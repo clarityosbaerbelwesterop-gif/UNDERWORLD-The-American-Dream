@@ -19,6 +19,7 @@ const CRATE := "res://Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb
 
 # Load classes with class_name that aren't autoloaded in headless script runs
 const GradedWorld := preload("res://Scripts/game/graded_world.gd")
+const LOT_GROUND := "res://Scenes/World/LA/Shared/M_Lot_east_hollow.tres"
 const VisualOnly := preload("res://Scripts/game/visual_only.gd")
 const SunPreset := preload("res://Scripts/game/sun_preset.gd")
 
@@ -90,7 +91,9 @@ func _load_kit() -> void:
 			# T-LVL-02: P3/P5 kit (buildings, street furniture) replaces the greybox dressing
 			"SM_LA_Bldg_LiquorStore", "SM_LA_Bldg_Apartment4F", "SM_LA_Bldg_OfficeDowntown",
 			"SM_LA_TrafficLight", "SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox",
-			"SM_LA_PhoneBooth", "SM_LA_ParkingMeter", "SM_LA_StreetSign"]:
+			"SM_LA_PhoneBooth", "SM_LA_ParkingMeter", "SM_LA_StreetSign",
+			# T-LVL-04: the rest of the block
+			"SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Motel", "SM_LA_BusStop", "SM_LA_PowerPole", "SM_LA_Billboard"]:
 		var res_path: String = KIT_DIR + n + "/" + n + ".glb"
 		kit[n] = load(res_path) if ResourceLoader.exists(res_path) else null
 		if kit[n] == null:
@@ -105,7 +108,7 @@ func _load_kit() -> void:
 		str(c != null)])
 
 
-func _mesh_instance(name: String, mesh: Mesh, mat: StandardMaterial3D, parent: Node, pos: Vector3, rot_y := 0.0) -> MeshInstance3D:
+func _mesh_instance(name: String, mesh: Mesh, mat: Material, parent: Node, pos: Vector3, rot_y := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = name
 	mi.mesh = mesh
@@ -280,7 +283,9 @@ func _build_ground() -> void:
 	var g := Node3D.new()
 	g.name = "Ground"
 	level.add_child(g)
-	var mat := _mat(Color(0.24, 0.22, 0.20), 0.95)
+	var mat: Material = _mat(Color(0.24, 0.22, 0.20), 0.95)
+	if ResourceLoader.exists(LOT_GROUND):
+		mat = load(LOT_GROUND) as Material       # the city's own lot surface, not a flat brown
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(240, 240)
 	_mesh_instance("GroundMesh", plane, mat, g, Vector3(0, -0.02, 0))
@@ -442,29 +447,74 @@ func _build_buildings() -> void:
 		var node := _building(piece, X_WEST_FRONT, entry[1], "west", shop_size, entry[2])
 		node.name = n + "_Block"
 		b.add_child(node)
-		# T-OW-19: the kit shops are walk-in shells now. M01 does not furnish them, so they are closed here
-		# (front face looks east, the doorway is centred on it).
-		var door: Vector2 = {"SM_LA_Bldg_LiquorStore": Vector2(1.8, 2.44), "SM_LA_Bldg_ShopStucco": Vector2(1.5, 2.5)}.get(piece, Vector2.ZERO)
-		if door != Vector2.ZERO:
-			_static_box(n + "_Shutter", Vector3(0.10, door.y, door.x), Vector3(X_WEST_FRONT - 0.16, 0.16 + door.y * 0.5, entry[1]),
-				_mat(Color(0.30, 0.31, 0.32), 0.45, 0.7), b)
+		_close_shop(n, piece, X_WEST_FRONT, entry[1], "west", b)
 	# East block: garage + industrial behind the east sidewalk (front face x = +33).
 	# Their entrances face west onto the east service lane.
+	# T-LVL-04: motel and warehouse of the kit instead of two blank boxes (the box is the fallback).
 	for entry in [
-			["Bldg_Industrial_01", -50.0, industrial],
-			["Bldg_Warehouse", 78.0, industrial],
+			["Bldg_Industrial_01", -50.0, industrial, "SM_LA_Bldg_Motel"],
+			["Bldg_Warehouse", 78.0, industrial, "SM_LA_Bldg_Warehouse"],
 			]:
-		b.add_child(_building(entry[0], X_EAST_FRONT, entry[1], "east", shop_size, entry[2]))
+		var east_piece: String = entry[3] if kit.get(entry[3]) is PackedScene else entry[0]
+		var east_node := _building(east_piece, X_EAST_FRONT, entry[1], "east", shop_size, entry[2])
+		east_node.name = String(entry[0]) + "_Block"
+		b.add_child(east_node)
+	_build_inner_block(b)
 	# 4-storey apartment: the kit Apartment4F is already 12.4 m tall; the greybox needs the stacked mass
 	if not kit.get("SM_LA_Bldg_Apartment4F") is PackedScene:
 		_static_box("Bldg_Apartment_A_Upper", Vector3(10.0, 6.0, 8.0),
 			Vector3(X_WEST_FRONT - 5.0, 10.2, 52.0), brick, b)
 	# Shop 04 faces north onto the south segment, behind the south sidewalk (z = -86)
-	b.add_child(_building("Bldg_Shop_04", Z_SOUTH_FRONT, -4.0, "south", shop_size, stucco_b))
+	var south_piece := "SM_LA_Bldg_ShopStucco" if kit.get("SM_LA_Bldg_ShopStucco") is PackedScene else "Bldg_Shop_04"
+	var south := _building(south_piece, Z_SOUTH_FRONT, -4.0, "south", shop_size, stucco_b)
+	south.name = "Bldg_Shop_04_Block"
+	b.add_child(south)
+	_close_shop("Bldg_Shop_04", south_piece, Z_SOUTH_FRONT, -4.0, "south", b)
 	# Warehouse roll-up door on the west face of the warehouse (facing the east lane)
-	_static_box("Warehouse_Door", Vector3(0.3, 4.2, 6.0), Vector3(X_EAST_FRONT - 0.15, 2.1, 78.0),
-		_mat(Color(0.35, 0.37, 0.40), 0.5, 0.6), b)
+	if not kit.get("SM_LA_Bldg_Warehouse") is PackedScene:
+		_static_box("Warehouse_Door", Vector3(0.3, 4.2, 6.0), Vector3(X_EAST_FRONT - 0.15, 2.1, 78.0),
+			_mat(Color(0.35, 0.37, 0.40), 0.5, 0.6), b)
 	_build_garage(b)
+
+
+## T-OW-19: the kit shops are walk-in shells. M01 does not furnish them, so their doorway is shuttered.
+func _close_shop(n: String, piece: String, front: float, along: float, facing: String, b: Node3D) -> void:
+	var door: Vector2 = {"SM_LA_Bldg_LiquorStore": Vector2(1.8, 2.44), "SM_LA_Bldg_ShopStucco": Vector2(1.5, 2.5)}.get(piece, Vector2.ZERO)
+	if door == Vector2.ZERO:
+		return
+	var steel := _mat(Color(0.30, 0.31, 0.32), 0.45, 0.7)
+	var y := 0.16 + door.y * 0.5
+	match facing:
+		"west": _static_box(n + "_Shutter", Vector3(0.10, door.y, door.x), Vector3(front - 0.16, y, along), steel, b)
+		"east": _static_box(n + "_Shutter", Vector3(0.10, door.y, door.x), Vector3(front + 0.16, y, along), steel, b)
+		"south": _static_box(n + "_Shutter", Vector3(door.x, door.y, 0.10), Vector3(along, y, front - 0.16), steel, b)
+		"north": _static_box(n + "_Shutter", Vector3(door.x, door.y, 0.10), Vector3(along, y, front + 0.16), steel, b)
+
+
+## T-LVL-04: the land between the two streets was bare ground, 30 x 140 m. Two rows back to back, one
+## facing each street, with an alley left open at z 0 .. 10 (west row) so the block can be crossed.
+func _build_inner_block(b: Node3D) -> void:
+	var rows := [
+		["Bldg_Inner_W1", -15.0, -52.0, "east", "SM_LA_Bldg_Motel"],
+		["Bldg_Inner_W2", -15.0, -20.0, "east", "SM_LA_Bldg_ShopStucco"],
+		["Bldg_Inner_W3", -15.0, -6.5, "east", "SM_LA_Bldg_LiquorStore"],
+		["Bldg_Inner_W4", -15.0, 19.0, "east", "SM_LA_Bldg_Apartment4F"],
+		["Bldg_Inner_W5", -15.0, 34.0, "east", "SM_LA_Bldg_ShopStucco"],
+		["Bldg_Inner_W6", -15.0, 52.0, "east", "SM_LA_Bldg_Apartment4F"],
+		["Bldg_Inner_E1", 15.0, -57.0, "west", "SM_LA_Bldg_ShopStucco"],
+		["Bldg_Inner_E2", 15.0, -37.0, "west", "SM_LA_Bldg_Apartment4F"],
+		["Bldg_Inner_E3", 15.0, -17.0, "west", "SM_LA_Bldg_LiquorStore"],
+		["Bldg_Inner_E4", 15.0, -3.0, "west", "SM_LA_Bldg_ShopStucco"],
+		["Bldg_Inner_E5", 15.0, 21.0, "west", "SM_LA_Bldg_Apartment4F"],
+		["Bldg_Inner_E6", 15.0, 51.0, "west", "SM_LA_Bldg_Motel"],
+	]
+	for row: Array in rows:
+		if not kit.get(row[4]) is PackedScene:
+			continue                       # greybox level: the land stays open as it always was
+		var node := _building(row[4], row[1], row[2], row[3], Vector3(10, 7, 8), null)
+		node.name = String(row[0]) + "_Block"
+		b.add_child(node)
+		_close_shop(row[0], row[4], row[1], row[2], row[3], b)
 
 
 ## The M01 garage: 10 x 8 m interior, hollow, roll-up door facing WEST onto the east service

@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 23616,
+    "lod0": 24935,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 23616,
-      "LOD1": 11805,
-      "LOD2": 4716,
-      "LOD3": 1883
+      "LOD0": 24935,
+      "LOD1": 12462,
+      "LOD2": 4980,
+      "LOD3": 1988
     }
   },
   "lods": [
@@ -61,13 +61,13 @@
           "name": "SK_NPC_Kings_B_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4281
+          "triangles": 4280
         },
         {
           "name": "SK_NPC_Kings_B_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1711
+          "triangles": 1712
         },
         {
           "name": "SK_NPC_Kings_B_Body_LOD3",
@@ -158,6 +158,34 @@
           "level": 3,
           "ratio": 0.08,
           "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Kings_B_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Kings_B_Teeth",
+          "level": 0,
+          "triangles": 1319
+        },
+        {
+          "name": "SK_NPC_Kings_B_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 658
+        },
+        {
+          "name": "SK_NPC_Kings_B_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 263
+        },
+        {
+          "name": "SK_NPC_Kings_B_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 105
         }
       ]
     },
@@ -344,7 +372,8 @@
     "M_NPC_Kings_B_Jeans",
     "M_NPC_Kings_B_Shoes",
     "M_NPC_Kings_B_Skin",
-    "M_NPC_Kings_B_TShirt"
+    "M_NPC_Kings_B_TShirt",
+    "M_NPC_Kings_B_Teeth"
   ],
   "textures": [
     {
@@ -556,12 +585,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_NPC_Kings_B_Teeth_D",
+      "material": "M_NPC_Kings_B_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Kings_B_Body": {
-      "overlap_fraction": 0.0003,
-      "uv_coverage": 0.2808
+      "overlap_fraction": 0.0001,
+      "uv_coverage": 0.2781
     },
     "SK_NPC_Kings_B_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -570,6 +609,10 @@
     "SK_NPC_Kings_B_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Kings_B_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1344
     },
     "SK_NPC_Kings_B_Jeans": {
       "overlap_fraction": 0.0,
@@ -587,9 +630,9 @@
   "texel_density": {
     "SK_NPC_Kings_B_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 611.3,
-      "p10_px_per_m": 401.6,
-      "p90_px_per_m": 1173.3
+      "median_px_per_m": 643.1,
+      "p10_px_per_m": 404.9,
+      "p90_px_per_m": 1188.0
     },
     "SK_NPC_Kings_B_Eyes": {
       "texture_px": 512,
@@ -608,6 +651,12 @@
       "median_px_per_m": 13304.0,
       "p10_px_per_m": 11916.1,
       "p90_px_per_m": 14304.4
+    },
+    "SK_NPC_Kings_B_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2445.8,
+      "p10_px_per_m": 1990.5,
+      "p90_px_per_m": 2778.5
     },
     "SK_NPC_Kings_B_Shoes": {
       "texture_px": 512,
@@ -650,7 +699,7 @@
     {
       "inner": "SK_NPC_Kings_B_Body",
       "outer": "SK_NPC_Kings_B_TShirt",
-      "tested_vertices": 57,
+      "tested_vertices": 50,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -664,7 +713,7 @@
     {
       "inner": "SK_NPC_Kings_B_Body",
       "outer": "SK_NPC_Kings_B_Jacket",
-      "tested_vertices": 171,
+      "tested_vertices": 158,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
@@ -736,7 +785,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -1050,6 +1115,10 @@
     "SK_NPC_Kings_B_Shoes_LOD2",
     "SK_NPC_Kings_B_Shoes_LOD3",
     "SK_NPC_Kings_B_Shoes",
+    "SK_NPC_Kings_B_Teeth_LOD1",
+    "SK_NPC_Kings_B_Teeth_LOD2",
+    "SK_NPC_Kings_B_Teeth_LOD3",
+    "SK_NPC_Kings_B_Teeth",
     "SK_NPC_Kings_B_TShirt_LOD1",
     "SK_NPC_Kings_B_TShirt_LOD2",
     "SK_NPC_Kings_B_TShirt_LOD3",
@@ -1057,5 +1126,5 @@
     "Armature",
     "SK_NPC_Kings_B"
   ],
-  "glb_bytes": 10443300
+  "glb_bytes": 11524952
 }

@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 23411,
+    "lod0": 24670,
     "budget": 30000,
     "per_lod_total": {
-      "LOD0": 23411,
-      "LOD1": 11700,
-      "LOD2": 4675,
-      "LOD3": 1868
+      "LOD0": 24670,
+      "LOD1": 12328,
+      "LOD2": 4927,
+      "LOD3": 1967
     }
   },
   "lods": [
@@ -55,13 +55,13 @@
         {
           "name": "SK_Boss_Hermandad_Patron_Body",
           "level": 0,
-          "triangles": 8346
+          "triangles": 8345
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4173
+          "triangles": 4171
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Body_LOD2",
@@ -73,7 +73,7 @@
           "name": "SK_Boss_Hermandad_Patron_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 667
+          "triangles": 666
         }
       ]
     },
@@ -158,6 +158,34 @@
           "level": 3,
           "ratio": 0.08,
           "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_Boss_Hermandad_Patron_Teeth",
+      "levels": [
+        {
+          "name": "SK_Boss_Hermandad_Patron_Teeth",
+          "level": 0,
+          "triangles": 1260
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 630
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 252
+        },
+        {
+          "name": "SK_Boss_Hermandad_Patron_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 100
         }
       ]
     },
@@ -286,7 +314,8 @@
     "M_Boss_Hermandad_Patron_Hair",
     "M_Boss_Hermandad_Patron_Shoes",
     "M_Boss_Hermandad_Patron_Skin",
-    "M_Boss_Hermandad_Patron_Suit"
+    "M_Boss_Hermandad_Patron_Suit",
+    "M_Boss_Hermandad_Patron_Teeth"
   ],
   "textures": [
     {
@@ -438,12 +467,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_Boss_Hermandad_Patron_Teeth_D",
+      "material": "M_Boss_Hermandad_Patron_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_Boss_Hermandad_Patron_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.2827
+      "uv_coverage": 0.2818
     },
     "SK_Boss_Hermandad_Patron_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -452,14 +491,18 @@
     "SK_Boss_Hermandad_Patron_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_Boss_Hermandad_Patron_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1283
     }
   },
   "texel_density": {
     "SK_Boss_Hermandad_Patron_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 624.8,
-      "p10_px_per_m": 420.7,
-      "p90_px_per_m": 1205.3
+      "median_px_per_m": 659.1,
+      "p10_px_per_m": 426.0,
+      "p90_px_per_m": 1228.9
     },
     "SK_Boss_Hermandad_Patron_Eyes": {
       "texture_px": 512,
@@ -478,6 +521,12 @@
       "median_px_per_m": 14200.1,
       "p10_px_per_m": 12662.0,
       "p90_px_per_m": 15407.6
+    },
+    "SK_Boss_Hermandad_Patron_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2296.4,
+      "p10_px_per_m": 1875.0,
+      "p90_px_per_m": 2588.3
     },
     "SK_Boss_Hermandad_Patron_Shoes": {
       "texture_px": 512,
@@ -565,7 +614,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -875,8 +940,12 @@
     "SK_Boss_Hermandad_Patron_Suit_LOD2",
     "SK_Boss_Hermandad_Patron_Suit_LOD3",
     "SK_Boss_Hermandad_Patron_Suit",
+    "SK_Boss_Hermandad_Patron_Teeth_LOD1",
+    "SK_Boss_Hermandad_Patron_Teeth_LOD2",
+    "SK_Boss_Hermandad_Patron_Teeth_LOD3",
+    "SK_Boss_Hermandad_Patron_Teeth",
     "Armature",
     "SK_Boss_Hermandad_Patron"
   ],
-  "glb_bytes": 7853708
+  "glb_bytes": 8908860
 }

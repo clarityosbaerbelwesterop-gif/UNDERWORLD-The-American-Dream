@@ -78,8 +78,11 @@ func load_level() -> void:
 	# worker), so after 3 frames the baked region was sometimes not in the map yet and
 	# map_get_path() returned 0 points (1 of 3 runs on a fresh worktree). Wait - bounded - until
 	# the map has iterated with the region in it. This only waits; every check stays as strict.
-	for i in 240:
-		if NavigationServer3D.map_get_iteration_id(map) > iter0 and not NavigationServer3D.map_get_regions(map).is_empty():
+	# Bounded by the clock, not by frames: headless frames run far faster than the worker thread.
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 15000:
+		if NavigationServer3D.map_get_iteration_id(map) > iter0 and not NavigationServer3D.map_get_regions(map).is_empty() \
+				and NavigationServer3D.map_get_path(map, Vector3(-31, 0.3, 60), Vector3(-31, 0.3, -60), true).size() >= 2:
 			break
 		await physics_frame
 	await frames(2)
@@ -198,6 +201,10 @@ func test_walk_the_street() -> void:
 	# and the navmesh trims agent radius there, so a walk that starts 5 m in is the honest test.
 	var start := Vector3(-31.0, 0.3, 60.0)      # west sidewalk
 	var goal := Vector3(-31.0, 0.3, -60.0)      # other end of the same block
+	# The map is put together on a worker thread; headless frames run faster than the clock.
+	var began := Time.get_ticks_msec()
+	while NavigationServer3D.map_get_path(map, start, goal, true).size() < 2 and Time.get_ticks_msec() - began < 10000:
+		await frames(1)
 	var path := NavigationServer3D.map_get_path(map, start, goal, true)
 	check(path.size() >= 2, "navmesh finds a walking route along the block (%d points)" % path.size())
 	p.global_position = start
@@ -205,6 +212,7 @@ func test_walk_the_street() -> void:
 	await frames(2)
 	var reached := 0
 	var stuck := 0
+	var aside := 0
 	for wp in path:
 		if (wp - p.global_position).length() < 0.6:
 			reached += 1
@@ -221,7 +229,12 @@ func test_walk_the_street() -> void:
 			# Camera yaw convention (CameraRig): forward = (-sin yaw, 0, -cos yaw), so the yaw that
 			# makes the player walk towards `to` is atan2(-to.x, -to.z). (The first drive test in
 			# T-MIS-01b got this backwards and sent the car in circles.)
-			p.camera_rig.set_yaw(atan2(-to.x, -to.z))
+			# Somebody comes the other way: step round them, as anybody would. Walls get no such favour.
+			for i in p.get_slide_collision_count():
+				if p.get_slide_collision(i).get_collider() is CharacterBody3D:
+					aside = 40
+			aside = maxi(aside - 1, 0)
+			p.camera_rig.set_yaw(atan2(-to.x, -to.z) + (0.95 if aside > 0 else 0.0))
 			Input.action_press("move_forward")
 			if to.length() > 3.0:
 				Input.action_press("sprint")
@@ -230,6 +243,9 @@ func test_walk_the_street() -> void:
 			await frames(1)
 			stuck += 1
 		if stuck >= int(HZ * 8.0):
+			for i in p.get_slide_collision_count():      # say what is in the way
+				var c := p.get_slide_collision(i)
+				print("[GPTEST] stopped at %s by %s, normal %s" % [p.global_position, c.get_collider(), c.get_normal()])
 			break
 	Input.action_release("move_forward")
 	Input.action_release("sprint")

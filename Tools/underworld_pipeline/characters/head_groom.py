@@ -637,6 +637,86 @@ def follow_shapes(ob, body_ob):
     return len(keys.key_blocks) - 1
 
 
+TALK_SHAPES = ["browDownLeft", "browDownRight", "browInnerUp", "eyeBlinkLeft", "eyeBlinkRight", "jawOpen",
+               "mouthFrownLeft", "mouthFrownRight", "mouthSmileLeft", "mouthSmileRight",
+               "viseme_E", "viseme_FF", "viseme_O", "viseme_PP", "viseme_aa"]
+
+
+def front_teeth(ob, half_width=0.027):
+    """A talking mouth shows the outside of the front teeth and nothing else: drop the rest instead of
+    decimating whole teeth into spikes."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    away = [f for f in bm.faces if f.normal.y > -0.12 or abs(f.calc_center_median().x) > half_width]
+    bmesh.ops.delete(bm, geom=away, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    print(f"[GROOM] front teeth: {len(ob.data.polygons)} faces")
+
+
+LIPS = "UW_keep_lips"
+
+
+def keep_lips(ob, lm, radius=0.034):
+    """Vertex group for the decimate modifier: 1 = may go, 0 = the mouth stays as it is."""
+    vg = ob.vertex_groups.new(name=LIPS)
+    for v in ob.data.vertices:
+        near = v.co.y < -0.05 and math.hypot(v.co.x, (v.co.z - lm["mouth_z"]) * 1.25) < radius
+        vg.add([v.index], 0.0 if near else 1.0, "REPLACE")
+    return vg.name
+
+
+def lift_off_face(body_ob):
+    """The decimate modifier refuses meshes with shape keys: keep them on a hidden copy, clear them on the body."""
+    ref = body_ob.copy()
+    ref.data = body_ob.data.copy()
+    ref.name = "FACE_REF"
+    body_ob.shape_key_clear()
+    return ref
+
+
+def put_back_face(body_ob, ref):
+    """Reads every shape off the full-resolution head at the point each remaining vertex sits on. A vertex takes its
+    movement only from skin that faces the same way, so the lower lip never follows the upper one. -> shape names"""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    keys = ref.data.shape_keys.key_blocks
+    base = [k.co.copy() for k in keys[0].data]
+    polys = [tuple(p.vertices) for p in ref.data.polygons]
+    tree = BVHTree.FromPolygons(base, polys)
+    where = []
+    for v in body_ob.data.vertices:
+        best = None
+        for co, n, i, d in tree.find_nearest_range(v.co, 0.012):
+            score = d + 0.010 * max(0.0, 0.7 - n.dot(v.normal))
+            if best is None or score < best[0]:
+                best = (score, co, i)
+        if best is None:
+            where.append(None)
+            continue
+        idx = polys[best[2]]
+        where.append((idx, poly_3d_calc([base[i] for i in idx], best[1])))
+    body_ob.shape_key_add(name="Basis", from_mix=False)
+    done = []
+    for kb in keys[1:]:
+        delta = [k.co - b for k, b in zip(kb.data, base)]
+        sk = body_ob.shape_key_add(name=kb.name, from_mix=False)
+        sk.value = 0.0
+        for v, w in zip(body_ob.data.vertices, where):
+            if w is not None:
+                d = Vector((0.0, 0.0, 0.0))
+                for i, f in zip(*w):
+                    d += delta[i] * f
+                if d.length > 5e-5:
+                    sk.data[v.index].co = v.co + d
+        done.append(kb.name)
+    mesh = ref.data
+    bpy.data.objects.remove(ref)
+    bpy.data.meshes.remove(mesh)
+    return done
+
+
 # ------------------------------------------------------------------ skin
 
 

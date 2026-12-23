@@ -39,13 +39,13 @@
     ]
   },
   "triangles": {
-    "lod0": 22533,
+    "lod0": 23789,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22533,
-      "LOD1": 11262,
-      "LOD2": 4499,
-      "LOD3": 1795
+      "LOD0": 23789,
+      "LOD1": 11890,
+      "LOD2": 4748,
+      "LOD3": 1895
     }
   },
   "lods": [
@@ -55,7 +55,7 @@
         {
           "name": "SK_NPC_Civ_Kit_Body",
           "level": 0,
-          "triangles": 9080
+          "triangles": 9079
         },
         {
           "name": "SK_NPC_Civ_Kit_Body_LOD1",
@@ -67,7 +67,7 @@
           "name": "SK_NPC_Civ_Kit_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1816
+          "triangles": 1814
         },
         {
           "name": "SK_NPC_Civ_Kit_Body_LOD3",
@@ -158,6 +158,34 @@
           "level": 3,
           "ratio": 0.08,
           "triangles": 29
+        }
+      ]
+    },
+    {
+      "object": "SK_NPC_Civ_Kit_Teeth",
+      "levels": [
+        {
+          "name": "SK_NPC_Civ_Kit_Teeth",
+          "level": 0,
+          "triangles": 1257
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Teeth_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 628
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Teeth_LOD2",
+          "level": 2,
+          "ratio": 0.2,
+          "triangles": 251
+        },
+        {
+          "name": "SK_NPC_Civ_Kit_Teeth_LOD3",
+          "level": 3,
+          "ratio": 0.08,
+          "triangles": 100
         }
       ]
     },
@@ -286,7 +314,8 @@
     "M_NPC_Civ_Kit_Pants",
     "M_NPC_Civ_Kit_Shoes",
     "M_NPC_Civ_Kit_Skin",
-    "M_NPC_Civ_Kit_TShirt"
+    "M_NPC_Civ_Kit_TShirt",
+    "M_NPC_Civ_Kit_Teeth"
   ],
   "textures": [
     {
@@ -448,12 +477,22 @@
       ],
       "packed": true,
       "filepath": ""
+    },
+    {
+      "image": "T_NPC_Civ_Kit_Teeth_D",
+      "material": "M_NPC_Civ_Kit_Teeth",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {
     "SK_NPC_Civ_Kit_Body": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.3184
+      "overlap_fraction": 0.0004,
+      "uv_coverage": 0.3177
     },
     "SK_NPC_Civ_Kit_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -462,6 +501,10 @@
     "SK_NPC_Civ_Kit_Eyelashes": {
       "overlap_fraction": 0.0,
       "uv_coverage": 0.1407
+    },
+    "SK_NPC_Civ_Kit_Teeth": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.1276
     },
     "SK_NPC_Civ_Kit_Pants": {
       "overlap_fraction": 0.0006,
@@ -475,9 +518,9 @@
   "texel_density": {
     "SK_NPC_Civ_Kit_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 577.2,
-      "p10_px_per_m": 378.9,
-      "p90_px_per_m": 1158.0
+      "median_px_per_m": 617.2,
+      "p10_px_per_m": 383.2,
+      "p90_px_per_m": 1190.6
     },
     "SK_NPC_Civ_Kit_Eyes": {
       "texture_px": 512,
@@ -496,6 +539,12 @@
       "median_px_per_m": 13894.1,
       "p10_px_per_m": 11840.4,
       "p90_px_per_m": 15517.1
+    },
+    "SK_NPC_Civ_Kit_Teeth": {
+      "texture_px": 512,
+      "median_px_per_m": 2322.5,
+      "p10_px_per_m": 1886.0,
+      "p90_px_per_m": 2616.8
     },
     "SK_NPC_Civ_Kit_Shoes": {
       "texture_px": 512,
@@ -526,7 +575,7 @@
     {
       "inner": "SK_NPC_Civ_Kit_Body",
       "outer": "SK_NPC_Civ_Kit_TShirt",
-      "tested_vertices": 317,
+      "tested_vertices": 310,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -591,7 +640,23 @@
       "deform_bones": 53
     }
   },
-  "blendshapes": [],
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
   "animations": [
     {
       "name": "A_Humanoid_Aim_Pistol_Idle",
@@ -897,6 +962,10 @@
     "SK_NPC_Civ_Kit_Shoes_LOD2",
     "SK_NPC_Civ_Kit_Shoes_LOD3",
     "SK_NPC_Civ_Kit_Shoes",
+    "SK_NPC_Civ_Kit_Teeth_LOD1",
+    "SK_NPC_Civ_Kit_Teeth_LOD2",
+    "SK_NPC_Civ_Kit_Teeth_LOD3",
+    "SK_NPC_Civ_Kit_Teeth",
     "SK_NPC_Civ_Kit_TShirt_LOD1",
     "SK_NPC_Civ_Kit_TShirt_LOD2",
     "SK_NPC_Civ_Kit_TShirt_LOD3",
@@ -904,5 +973,5 @@
     "Armature",
     "SK_NPC_Civ_Kit"
   ],
-  "glb_bytes": 6951956
+  "glb_bytes": 7816600
 }

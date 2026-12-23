@@ -1,5 +1,6 @@
 extends SceneTree
-## T-OW-08 - the dialogue two-shot of M00 (Sam at the hangar) in engine (lavapipe).
+## T-OW-08 / T-MIS-07 - a story dialogue in engine: one picture per camera cut plus one of the mouth moving.
+## UW_CITY=NY and UW_MISSION=<id> pick another scene; default is Sam at the hangar.
 func _initialize() -> void:
 	_run()
 
@@ -12,23 +13,55 @@ func _run() -> void:
 	if out == "":
 		out = "/tmp/uw_dialogue"
 	DirAccess.make_dir_recursive_absolute(out)
-	var w := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
+	var ny := OS.get_environment("UW_CITY") == "NY"
+	var want := OS.get_environment("UW_MISSION")
+	var w := (load("res://Scenes/World/%s_World.tscn" % ("NY" if ny else "LA")) as PackedScene).instantiate() as WorldRoot
 	w.save_slot = ""
 	root.add_child(w)
 	await frames(5)
 	var st := w.get_node("Story") as StoryMissions
+	for m: Dictionary in st.missions:
+		if want == "" or m.id == want:
+			break
+		w.story_done.append(m.id)
+	st._refresh_marker()
 	(w.get_node("TimeOfDay") as TimeOfDay).day_minutes = 1.0e6
 	w.player.global_position = st.marker.global_position + Vector3(0, 0.3, 0)
-	await frames(60)
-	print("[DIALOGUE_SHOT] active ", st.is_active(), " obj ", st.manager.objective_text() if st.manager else "-")
-	var sam := st.set_root.get_node("Sam") as Node3D
-	w.player.global_position = sam.global_position + Vector3(1.8, 0.3, 0.6)
-	for i in 600:
+	for i in 400:
+		await physics_frame
+		if st.manager != null and st.manager.state == MissionManager.State.RUNNING:
+			break
+	print("[DIALOGUE_SHOT] ", st.current.get("id"), " obj ", st.manager.objective_text() if st.manager else "-")
+	var objectives := st.manager.mission.objectives
+	var index := 0
+	while index < objectives.size() and not objectives[index].has_meta(&"uw_cam_on"):
+		index += 1
+	var who := st.set_root.get_node(String(objectives[index].get_meta(&"uw_cam_on"))) as Node3D
+	w.player.health.invulnerable = true
+	w.player.global_position = who.global_position + who.global_basis.z * 2.0 + Vector3(0.3, 0.3, 0)
+	st.manager.set_physics_process(false)           # the scene waits for the streets
+	for i in 240:
+		await physics_frame
+	st.manager.set_physics_process(true)
+	st.manager.debug_set_objective(index)
+	for i in 900:
 		await physics_frame
 		if st.dialogue_cam != null:
 			break
-	print("[DIALOGUE_SHOT] obj ", st.manager.objective_text() if st.manager else "-")
-	await frames(20)
-	root.get_viewport().get_texture().get_image().save_png(out.path_join("M00_Sam_twoshot.png"))
-	print("[DIALOGUE_SHOT] cam ", st.dialogue_cam != null)
+	var seen := -1
+	var number := 0
+	while is_instance_valid(st.dialogue_cam) and number < 8:
+		await process_frame
+		var d := st.director
+		if not is_instance_valid(d) or st._dialogue_return != null:
+			continue
+		if d.cuts != seen and d._since > 0.55:
+			seen = d.cuts
+			for k in (2 if d.shot != DialogueDirector.Shot.BOTH else 1):
+				await RenderingServer.frame_post_draw
+				root.get_viewport().get_texture().get_image().save_png(out.path_join("%s_%d_%s_%d.png" % [st.current.get("id"), number, DialogueDirector.Shot.keys()[d.shot], k]))
+				number += 1
+				for i in 12:
+					await process_frame
+	print("[DIALOGUE_SHOT] pictures ", number)
 	quit(0)

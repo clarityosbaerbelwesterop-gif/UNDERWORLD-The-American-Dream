@@ -3,17 +3,18 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Marco.json)",
   "height_m": 1.8068,
   "triangles": {
-    "SK_NPC_Marco_Body": 8114,
+    "SK_NPC_Marco_Body": 6492,
     "SK_NPC_Marco_Eyes": 688,
     "SK_NPC_Marco_Eyebrows": 192,
     "SK_NPC_Marco_Eyelashes": 368,
+    "SK_NPC_Marco_Teeth": 1260,
     "SK_NPC_Marco_Hair": 3399,
     "SK_NPC_Marco_Boots": 2599,
     "SK_NPC_Marco_Jeans": 2828,
     "SK_NPC_Marco_TShirt": 1652,
     "SK_NPC_Marco_Jacket": 5000
   },
-  "triangles_total": 24840,
+  "triangles_total": 24478,
   "materials": [
     "M_NPC_Marco_Boots",
     "M_NPC_Marco_BrowsLashes",
@@ -22,7 +23,8 @@
     "M_NPC_Marco_Jacket",
     "M_NPC_Marco_Jeans",
     "M_NPC_Marco_Skin",
-    "M_NPC_Marco_TShirt"
+    "M_NPC_Marco_TShirt",
+    "M_NPC_Marco_Teeth"
   ],
   "bones": [
     "Root",
@@ -80,8 +82,24 @@
     "RightToes"
   ],
   "bone_count": 53,
-  "blendshapes": [],
-  "blendshape_count": 0,
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
+  "blendshape_count": 15,
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
@@ -229,5 +247,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0034,
-  "build_seconds": 27.0
+  "build_seconds": 37.6
 }

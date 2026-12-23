@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:39:29+00:00",
+  "timestamp": "2026-12-23T06:33:56+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron.blend",
@@ -18,13 +18,13 @@
           {
             "name": "SK_Boss_Hermandad_Patron_Body",
             "level": 0,
-            "triangles": 8346
+            "triangles": 8345
           },
           {
             "name": "SK_Boss_Hermandad_Patron_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4173
+            "triangles": 4171
           },
           {
             "name": "SK_Boss_Hermandad_Patron_Body_LOD2",
@@ -36,7 +36,7 @@
             "name": "SK_Boss_Hermandad_Patron_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 667
+            "triangles": 666
           }
         ]
       },
@@ -121,6 +121,34 @@
             "level": 3,
             "ratio": 0.08,
             "triangles": 29
+          }
+        ]
+      },
+      {
+        "object": "SK_Boss_Hermandad_Patron_Teeth",
+        "levels": [
+          {
+            "name": "SK_Boss_Hermandad_Patron_Teeth",
+            "level": 0,
+            "triangles": 1260
+          },
+          {
+            "name": "SK_Boss_Hermandad_Patron_Teeth_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 630
+          },
+          {
+            "name": "SK_Boss_Hermandad_Patron_Teeth_LOD2",
+            "level": 2,
+            "ratio": 0.2,
+            "triangles": 252
+          },
+          {
+            "name": "SK_Boss_Hermandad_Patron_Teeth_LOD3",
+            "level": 3,
+            "ratio": 0.08,
+            "triangles": 100
           }
         ]
       },
@@ -249,7 +277,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron.glb",
-      "bytes": 7853708
+      "bytes": 8908860
     },
     "preview": {
       "front": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_front.png",
@@ -351,6 +379,10 @@
           "SK_Boss_Hermandad_Patron_Suit_LOD2",
           "SK_Boss_Hermandad_Patron_Suit_LOD3",
           "SK_Boss_Hermandad_Patron_Suit",
+          "SK_Boss_Hermandad_Patron_Teeth_LOD1",
+          "SK_Boss_Hermandad_Patron_Teeth_LOD2",
+          "SK_Boss_Hermandad_Patron_Teeth_LOD3",
+          "SK_Boss_Hermandad_Patron_Teeth",
           "Armature",
           "SK_Boss_Hermandad_Patron"
         ],
@@ -585,11 +617,39 @@
               15.0
             ]
           },
+          "SK_Boss_Hermandad_Patron_Teeth_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              15.0,
+              35.0
+            ]
+          },
+          "SK_Boss_Hermandad_Patron_Teeth_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              35.0,
+              80.0
+            ]
+          },
+          "SK_Boss_Hermandad_Patron_Teeth_LOD3": {
+            "uw_lod": 3,
+            "uw_visibility_range": [
+              80.0,
+              200.0
+            ]
+          },
+          "SK_Boss_Hermandad_Patron_Teeth": {
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              15.0
+            ]
+          },
           "SK_Boss_Hermandad_Patron": {
             "uw_character_spec": "Config/Characters/SK_Boss_Hermandad_Patron.json"
           }
         },
-        "meshes": 32,
+        "meshes": 36,
         "materials": [
           "M_Boss_Hermandad_Patron_Beard",
           "M_Boss_Hermandad_Patron_Skin",
@@ -597,9 +657,10 @@
           "M_Boss_Hermandad_Patron_Eyes",
           "M_Boss_Hermandad_Patron_Hair",
           "M_Boss_Hermandad_Patron_Shoes",
-          "M_Boss_Hermandad_Patron_Suit"
+          "M_Boss_Hermandad_Patron_Suit",
+          "M_Boss_Hermandad_Patron_Teeth"
         ],
-        "images": 15,
+        "images": 16,
         "skins": [
           {
             "name": "Armature",
@@ -680,7 +741,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7853708
+        "bytes": 8908860
       },
       "reimport_objects": [
         "Armature",
@@ -726,6 +787,11 @@
         "SK_Boss_Hermandad_Patron_Suit_LOD1",
         "SK_Boss_Hermandad_Patron_Suit_LOD2",
         "SK_Boss_Hermandad_Patron_Suit_LOD3",
+        "SK_Boss_Hermandad_Patron_Teeth",
+        "SK_Boss_Hermandad_Patron_Teeth.001",
+        "SK_Boss_Hermandad_Patron_Teeth_LOD1",
+        "SK_Boss_Hermandad_Patron_Teeth_LOD2",
+        "SK_Boss_Hermandad_Patron_Teeth_LOD3",
         "SOCKET_RightHand_Weapon"
       ],
       "reimport_actions": [
@@ -757,7 +823,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_Boss_Hermandad_Patron_Body",
-      "message": "336 open boundary edges (mesh not closed)"
+      "message": "335 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -776,6 +842,12 @@
       "code": "OPEN_BOUNDARY",
       "object": "SK_Boss_Hermandad_Patron_Eyelashes",
       "message": "124 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SK_Boss_Hermandad_Patron_Teeth",
+      "message": "1104 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -834,6 +906,12 @@
     {
       "severity": "info",
       "code": "LOD_SKINNED_GATE",
+      "object": "SK_Boss_Hermandad_Patron_Teeth",
+      "message": "skinned mesh in gate-required category Characters: generating baked LODs"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKINNED_GATE",
       "object": "SK_Boss_Hermandad_Patron_Shoes",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
     },
@@ -859,9 +937,9 @@
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "infos": 17
+    "infos": 19
   },
-  "seconds": 99.7,
+  "seconds": 214.61,
   "exit_code": 0,
   "result": "PASS"
 }

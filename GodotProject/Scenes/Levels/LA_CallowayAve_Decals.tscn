@@ -849,7 +849,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Grime_01_000" type="Decal" parent="." unique_id=2124503674 instance=ExtResource("25_gaatb")]
-transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -33.929996, 3.1, -64.93521)
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -34.01, 3.1, -64.93521)
 size = Vector3(4, 0.3, 3)
 texture_albedo = ExtResource("26_cgcy0")
 texture_orm = ExtResource("27_cxi6a")
@@ -862,7 +862,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "wall"
 
 [node name="DC_LA_Graffiti_01_000" type="Decal" parent="." unique_id=879086962 instance=ExtResource("28_1nmdo")]
-transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -33.929996, 1.8860075, -58.26319)
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -34.01, 1.8860075, -58.26319)
 size = Vector3(3.2, 0.3, 1.3)
 texture_albedo = ExtResource("29_8qk5t")
 normal_fade = 0.3
@@ -911,7 +911,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "wall"
 
 [node name="DC_LA_Grime_01_002" type="Decal" parent="." unique_id=2124503676 instance=ExtResource("25_gaatb")]
-transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -34.13, 3.1, 24.12902)
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, -34.14, 3.1, 24.12902)
 size = Vector3(4, 0.3, 3)
 texture_albedo = ExtResource("26_cgcy0")
 texture_orm = ExtResource("27_cxi6a")
@@ -936,8 +936,233 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "wall"
 
+[node name="DC_LA_Grime_01_004" type="Decal" parent="." unique_id=2124503678 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -1.5950005, 3.1, -60.191845)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_005" type="Decal" parent="." unique_id=2124503679 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -1.595, 3.1, -54.069168)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_001" type="Decal" parent="." unique_id=880272884 instance=ExtResource("30_0xry6")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -1.595, 1.7754481, -49.463455)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_006" type="Decal" parent="." unique_id=2124503680 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -1.5949996, 3.1, -44.33447)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_002" type="Decal" parent="." unique_id=879086964 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -1.5949996, 1.7206738, -40.203102)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_007" type="Decal" parent="." unique_id=2124503681 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 10.705001, 3.1, -34.690876)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_008" type="Decal" parent="." unique_id=2124503682 instance=ExtResource("25_gaatb")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, 0.7199998, 3.1, -30.076412)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_003" type="Decal" parent="." unique_id=879086965 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, 3.9500003, 1.4703668, -14.545934)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_002" type="Decal" parent="." unique_id=880272885 instance=ExtResource("30_0xry6")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -13.990002, 1.5982713, -1.2622538)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_004" type="Decal" parent="." unique_id=879086966 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -0.84000015, 1.7731047, 16.967937)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_005" type="Decal" parent="." unique_id=879086967 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -0.84000015, 1.5813429, 23.88562)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_009" type="Decal" parent="." unique_id=2124503683 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -13.860001, 3.1, 29.939672)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_010" type="Decal" parent="." unique_id=2124503707 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -13.860001, 3.1, 36.06577)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_006" type="Decal" parent="." unique_id=879086968 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, -7.444999, 1.7711647, 40.093933)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_011" type="Decal" parent="." unique_id=2124503708 instance=ExtResource("25_gaatb")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, -7.445, 3.1, 49.830635)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_007" type="Decal" parent="." unique_id=879086969 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, -7.445, 1.4681449, 53.871834)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_008" type="Decal" parent="." unique_id=879086970 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, -12.92, 1.5301354, 57.876137)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_012" type="Decal" parent="." unique_id=2124503709 instance=ExtResource("25_gaatb")]
+transform = Transform3D(-4.371139e-08, -1, 0, 0, 0, -1, 1, -4.371139e-08, 0, -7.445, 3.1, 62.098335)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
 [node name="DC_LA_Manhole_01_006" type="Decal" parent="." unique_id=140621456 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(0.6338654, 0, 0.7734434, 0, 1, 0, -0.7734434, 0, 0.6338654, 26.4, 0.05999996, -68)
+transform = Transform3D(0.8624846, 0, -0.5060833, 0, 1, 0, 0.5060833, 0, 0.8624846, 26.4, 0.05999996, -68)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -979,7 +1204,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Manhole_01_007" type="Decal" parent="." unique_id=140621457 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(0.99639964, 0, -0.08478067, 0, 1, 0, 0.08478067, 0, 0.99639964, 26.4, 0.05999996, -44)
+transform = Transform3D(0.2606733, 0, -0.96542704, 0, 1, 0, 0.96542704, 0, 0.2606733, 26.4, 0.05999996, -44)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -1021,7 +1246,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Manhole_01_008" type="Decal" parent="." unique_id=140621458 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(-0.316098, 0, -0.94872653, 0, 1, 0, 0.94872653, 0, -0.316098, 26.4, 0.05999996, -20)
+transform = Transform3D(0.8933543, 0, -0.44935295, 0, 1, 0, 0.44935295, 0, 0.8933543, 26.4, 0.05999996, -20)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -1063,7 +1288,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Manhole_01_009" type="Decal" parent="." unique_id=140621459 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(0.15479489, 0, -0.9879466, 0, 1, 0, 0.9879466, 0, 0.15479489, 26.4, 0.05999996, 4)
+transform = Transform3D(0.011249794, 0, -0.9999367, 0, 1, 0, 0.9999367, 0, 0.011249794, 26.4, 0.05999996, 4)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -1105,7 +1330,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Manhole_01_010" type="Decal" parent="." unique_id=140621483 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(0.033498414, 0, 0.99943876, 0, 1, 0, -0.99943876, 0, 0.033498414, 26.4, 0.05999996, 28)
+transform = Transform3D(-0.88542145, 0, -0.46478906, 0, 1, 0, 0.46478906, 0, -0.88542145, 26.4, 0.05999996, 28)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -1147,7 +1372,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Manhole_01_011" type="Decal" parent="." unique_id=140621484 instance=ExtResource("1_mmy7c")]
-transform = Transform3D(-0.45705974, 0, -0.889436, 0, 1, 0, 0.889436, 0, -0.45705974, 26.4, 0.05999996, 52)
+transform = Transform3D(-0.8137227, 0, -0.58125323, 0, 1, 0, 0.58125323, 0, -0.8137227, 26.4, 0.05999996, 52)
 size = Vector3(0.9, 0.12, 0.9)
 texture_albedo = ExtResource("2_wlstg")
 texture_normal = ExtResource("3_pwgjm")
@@ -1188,34 +1413,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Crack_02_006" type="Decal" parent="." unique_id=390072241 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(0.012124436, 0, 0.9999265, 0, 1, 0, -0.9999265, 0, 0.012124436, 23.130957, 0.05999996, 32.358627)
-size = Vector3(3, 0.12, 1)
-texture_albedo = ExtResource("16_o7nyv")
-texture_normal = ExtResource("17_11pxo")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Crack_02_007" type="Decal" parent="." unique_id=390072242 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(0.0022415658, 0, 0.9999975, 0, 1, 0, -0.9999975, 0, 0.0022415658, 22.514778, 0.05999996, 67.31174)
-size = Vector3(3, 0.12, 1)
-texture_albedo = ExtResource("16_o7nyv")
-texture_normal = ExtResource("17_11pxo")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
 [node name="DC_LA_Crack_01_021" type="Decal" parent="." unique_id=388886381 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.5633786, 0, 0.8261989, 0, 1, 0, -0.8261989, 0, -0.5633786, 22.652094, 0.05999996, 36.43895)
+transform = Transform3D(0.24400574, 0, -0.96977377, 0, 1, 0, 0.96977377, 0, 0.24400574, 25.517078, 0.05999996, 42.512726)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1228,7 +1427,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_OilStain_01_006" type="Decal" parent="." unique_id=1192385807 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(-0.105724074, 0, 0.9943955, 0, 1, 0, -0.9943955, 0, -0.105724074, 25.753077, 0.05999996, 30.687721)
+transform = Transform3D(-0.68584657, 0, 0.7277462, 0, 1, 0, -0.7277462, 0, -0.68584657, 25.665598, 0.05999996, 69.09871)
 size = Vector3(1.6, 0.12, 1.6)
 texture_albedo = ExtResource("10_on0xl")
 texture_orm = ExtResource("11_dfx08")
@@ -1240,8 +1439,47 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
+[node name="DC_LA_Crack_02_006" type="Decal" parent="." unique_id=390072241 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(0.7122486, 0, -0.7019273, 0, 1, 0, 0.7019273, 0, 0.7122486, 26.379307, 0.05999996, 19.952011)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Crack_02_007" type="Decal" parent="." unique_id=390072242 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(-0.9547016, 0, 0.29756477, 0, 1, 0, -0.29756477, 0, -0.9547016, 19.997168, 0.05999996, 19.921883)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Crack_02_008" type="Decal" parent="." unique_id=390072243 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(0.8876716, 0, -0.4604771, 0, 1, 0, 0.4604771, 0, 0.8876716, 27.257923, 0.05999996, 40.0717)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
 [node name="DC_LA_OilStain_01_007" type="Decal" parent="." unique_id=1192385808 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(0.88000315, 0, 0.4749678, 0, 1, 0, -0.4749678, 0, 0.88000315, 23.379475, 0.05999996, 26.75296)
+transform = Transform3D(-0.5747183, 0, -0.8183513, 0, 1, 0, 0.8183513, 0, -0.5747183, 23.245173, 0.05999996, -50.2013)
 size = Vector3(1.6, 0.12, 1.6)
 texture_albedo = ExtResource("10_on0xl")
 texture_orm = ExtResource("11_dfx08")
@@ -1254,36 +1492,10 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_OilStain_01_008" type="Decal" parent="." unique_id=1192385809 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(-0.81773114, 0, 0.5756004, 0, 1, 0, -0.5756004, 0, -0.81773114, 21.142878, 0.05999996, -53.829132)
+transform = Transform3D(-0.99969476, 0, -0.024705129, 0, 1, 0, 0.024705129, 0, -0.99969476, 27.517942, 0.05999996, -13.343395)
 size = Vector3(1.6, 0.12, 1.6)
 texture_albedo = ExtResource("10_on0xl")
 texture_orm = ExtResource("11_dfx08")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_OilStain_01_009" type="Decal" parent="." unique_id=1192385810 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(0.8624846, 0, -0.5060833, 0, 1, 0, 0.5060833, 0, 0.8624846, 20.087986, 0.05999996, 54.01834)
-size = Vector3(1.6, 0.12, 1.6)
-texture_albedo = ExtResource("10_on0xl")
-texture_orm = ExtResource("11_dfx08")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Crack_02_008" type="Decal" parent="." unique_id=390072243 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(-0.88542145, 0, -0.46478906, 0, 1, 0, 0.46478906, 0, -0.88542145, 26.452568, 0.05999996, 63.02243)
-size = Vector3(3, 0.12, 1)
-texture_albedo = ExtResource("16_o7nyv")
-texture_normal = ExtResource("17_11pxo")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1293,7 +1505,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_02_009" type="Decal" parent="." unique_id=390072244 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(0.13965112, 0, -0.99020076, 0, 1, 0, 0.99020076, 0, 0.13965112, 22.910385, 0.05999996, 41.921104)
+transform = Transform3D(0.9940035, 0, -0.10934837, 0, 1, 0, 0.10934837, 0, 0.9940035, 21.118074, 0.05999996, 58.014633)
 size = Vector3(3, 0.12, 1)
 texture_albedo = ExtResource("16_o7nyv")
 texture_normal = ExtResource("17_11pxo")
@@ -1306,36 +1518,10 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_02_010" type="Decal" parent="." unique_id=390072268 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(-0.94336224, 0, -0.33176458, 0, 1, 0, 0.33176458, 0, -0.94336224, 27.159758, 0.05999996, -70.52611)
+transform = Transform3D(0.30168194, 0, 0.95340866, 0, 1, 0, -0.95340866, 0, 0.30168194, 22.647282, 0.05999996, 20.037437)
 size = Vector3(3, 0.12, 1)
 texture_albedo = ExtResource("16_o7nyv")
 texture_normal = ExtResource("17_11pxo")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Crack_02_011" type="Decal" parent="." unique_id=390072269 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(-0.7552297, 0, -0.65546024, 0, 1, 0, 0.65546024, 0, -0.7552297, 23.596067, 0.05999996, 57.40152)
-size = Vector3(3, 0.12, 1)
-texture_albedo = ExtResource("16_o7nyv")
-texture_normal = ExtResource("17_11pxo")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_OilStain_01_010" type="Decal" parent="." unique_id=1192385834 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(0.9910703, 0, 0.13334045, 0, 1, 0, -0.13334045, 0, 0.9910703, 24.28045, 0.05999996, -13.2993355)
-size = Vector3(1.6, 0.12, 1.6)
-texture_albedo = ExtResource("10_on0xl")
-texture_orm = ExtResource("11_dfx08")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1345,7 +1531,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_022" type="Decal" parent="." unique_id=388886382 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.23611297, 0, -0.97172564, 0, 1, 0, 0.97172564, 0, 0.23611297, 24.033031, 0.05999996, -50.77678)
+transform = Transform3D(-0.8971915, 0, 0.4416417, 0, 1, 0, -0.4416417, 0, -0.8971915, 25.951342, 0.05999996, 59.55922)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1357,8 +1543,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Crack_02_012" type="Decal" parent="." unique_id=390072270 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(-0.14167403, 0, -0.98991334, 0, 1, 0, 0.98991334, 0, -0.14167403, 28.053518, 0.05999996, -23.833618)
+[node name="DC_LA_Crack_02_011" type="Decal" parent="." unique_id=390072269 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(-0.08315776, 0, 0.9965364, 0, 1, 0, -0.9965364, 0, -0.08315776, 23.859165, 0.05999996, 13.301949)
 size = Vector3(3, 0.12, 1)
 texture_albedo = ExtResource("16_o7nyv")
 texture_normal = ExtResource("17_11pxo")
@@ -1370,8 +1556,21 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_OilStain_01_011" type="Decal" parent="." unique_id=1192385835 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(-0.5590165, 0, -0.8291565, 0, 1, 0, 0.8291565, 0, -0.5590165, 21.4903, 0.05999996, 64.315)
+[node name="DC_LA_Crack_02_012" type="Decal" parent="." unique_id=390072270 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(-0.25054386, 0, -0.96810526, 0, 1, 0, 0.96810526, 0, -0.25054386, 23.637564, 0.05999996, -11.596306)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_OilStain_01_009" type="Decal" parent="." unique_id=1192385810 instance=ExtResource("9_vhsl8")]
+transform = Transform3D(-0.98705447, 0, 0.16038553, 0, 1, 0, -0.16038553, 0, -0.98705447, 21.18238, 0.05999996, -14.57946)
 size = Vector3(1.6, 0.12, 1.6)
 texture_albedo = ExtResource("10_on0xl")
 texture_orm = ExtResource("11_dfx08")
@@ -1383,8 +1582,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_OilStain_01_012" type="Decal" parent="." unique_id=1192385836 instance=ExtResource("9_vhsl8")]
-transform = Transform3D(0.7734199, 0, 0.633894, 0, 1, 0, -0.633894, 0, 0.7734199, 19.838814, 0.05999996, 69.17415)
+[node name="DC_LA_OilStain_01_010" type="Decal" parent="." unique_id=1192385834 instance=ExtResource("9_vhsl8")]
+transform = Transform3D(0.24913242, 0, -0.96846944, 0, 1, 0, 0.96846944, 0, 0.24913242, 21.95261, 0.05999996, 2.2836533)
 size = Vector3(1.6, 0.12, 1.6)
 texture_albedo = ExtResource("10_on0xl")
 texture_orm = ExtResource("11_dfx08")
@@ -1397,7 +1596,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_02_013" type="Decal" parent="." unique_id=390072271 instance=ExtResource("15_7s3p7")]
-transform = Transform3D(-0.32817334, 0, -0.9446175, 0, 1, 0, 0.9446175, 0, -0.32817334, 24.160486, 0.05999996, -2.4813538)
+transform = Transform3D(-0.52251744, 0, -0.8526286, 0, 1, 0, 0.8526286, 0, -0.52251744, 21.744907, 0.05999996, -70.087425)
 size = Vector3(3, 0.12, 1)
 texture_albedo = ExtResource("16_o7nyv")
 texture_normal = ExtResource("17_11pxo")
@@ -1409,10 +1608,11 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_TireMarks_01_001" type="Decal" parent="." unique_id=1107840249 instance=ExtResource("21_ish2j")]
-transform = Transform3D(-0.043794613, 0, 0.99904054, 0, 1, 0, -0.99904054, 0, -0.043794613, 22.816252, 0.05999996, -66)
-size = Vector3(6, 0.12, 2)
-texture_albedo = ExtResource("22_7ubw3")
+[node name="DC_LA_Crack_02_014" type="Decal" parent="." unique_id=390072272 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(0.9936139, 0, -0.1128338, 0, 1, 0, 0.1128338, 0, 0.9936139, 25.2573, 0.05999996, -59.348392)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1422,7 +1622,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_023" type="Decal" parent="." unique_id=388886383 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.9999905, 0, 0.004357709, 0, 1, 0, -0.004357709, 0, 0.9999905, 16.546755, 0.17999984, -19.76204)
+transform = Transform3D(-0.37478274, 0, -0.9271127, 0, 1, 0, 0.9271127, 0, -0.37478274, 24.450998, 0.05999996, -30.433952)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1434,8 +1634,46 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
+[node name="DC_LA_Crack_02_015" type="Decal" parent="." unique_id=390072273 instance=ExtResource("15_7s3p7")]
+transform = Transform3D(0.76583296, 0, 0.6430396, 0, 1, 0, -0.6430396, 0, 0.76583296, 21.211842, 0.05999996, -22.405445)
+size = Vector3(3, 0.12, 1)
+texture_albedo = ExtResource("16_o7nyv")
+texture_normal = ExtResource("17_11pxo")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_OilStain_01_011" type="Decal" parent="." unique_id=1192385835 instance=ExtResource("9_vhsl8")]
+transform = Transform3D(-0.11262833, 0, -0.9936372, 0, 1, 0, 0.9936372, 0, -0.11262833, 25.146107, 0.05999996, -40.065834)
+size = Vector3(1.6, 0.12, 1.6)
+texture_albedo = ExtResource("10_on0xl")
+texture_orm = ExtResource("11_dfx08")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_TireMarks_01_001" type="Decal" parent="." unique_id=1107840249 instance=ExtResource("21_ish2j")]
+transform = Transform3D(0.10445871, 0, 0.99452925, 0, 1, 0, -0.99452925, 0, 0.10445871, 22.423277, 0.05999996, -66)
+size = Vector3(6, 0.12, 2)
+texture_albedo = ExtResource("22_7ubw3")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
 [node name="DC_LA_Crack_01_024" type="Decal" parent="." unique_id=388886384 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.5781281, 0, -0.81594604, 0, 1, 0, 0.81594604, 0, -0.5781281, 16.619692, 0.17999984, -6.3857727)
+transform = Transform3D(0.9977222, 0, 0.06745695, 0, 1, 0, -0.06745695, 0, 0.9977222, 15.529317, 0.17999984, 49.72831)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1448,7 +1686,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_025" type="Decal" parent="." unique_id=388886385 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.9997694, 0, 0.021473652, 0, 1, 0, -0.021473652, 0, 0.9997694, 16.270914, 0.17999984, 66.688995)
+transform = Transform3D(-0.9251629, 0, 0.37957025, 0, 1, 0, -0.37957025, 0, -0.9251629, 17.088419, 0.17999984, -7.903816)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1461,7 +1699,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_026" type="Decal" parent="." unique_id=388886386 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.7237483, 0, 0.6900641, 0, 1, 0, -0.6900641, 0, 0.7237483, 16.772137, 0.17999984, -49.64376)
+transform = Transform3D(0.57490677, 0, -0.81821895, 0, 1, 0, 0.81821895, 0, 0.57490677, 15.942475, 0.17999984, 30.138489)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1474,7 +1712,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_027" type="Decal" parent="." unique_id=388886387 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.6454422, 0, 0.76380914, 0, 1, 0, -0.76380914, 0, 0.6454422, 16.97691, 0.17999984, -36.073048)
+transform = Transform3D(-0.9283304, 0, 0.37175617, 0, 1, 0, -0.37175617, 0, -0.9283304, 16.34733, 0.17999984, 61.978806)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1487,55 +1725,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Trash_01_007" type="Decal" parent="." unique_id=1515762703 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.76941293, 0, -0.6387517, 0, 1, 0, 0.6387517, 0, -0.76941293, 16.029781, 0.17999984, -39.73258)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_008" type="Decal" parent="." unique_id=1515762704 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.6175172, 0, -0.78655744, 0, 1, 0, 0.78655744, 0, -0.6175172, 16.41251, 0.17999984, 22.152412)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_009" type="Decal" parent="." unique_id=1515762705 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.3588156, 0, -0.93340844, 0, 1, 0, 0.93340844, 0, 0.3588156, 15.453989, 0.17999984, 7.9461517)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_010" type="Decal" parent="." unique_id=1515762729 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.27860525, 0, 0.9604057, 0, 1, 0, -0.9604057, 0, 0.27860525, 18.06651, 0.17999984, 20.193329)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_011" type="Decal" parent="." unique_id=1515762730 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.9520024, 0, 0.3060905, 0, 1, 0, -0.3060905, 0, -0.9520024, 16.20389, 0.17999984, -46.671)
+transform = Transform3D(-0.8584722, 0, 0.5128601, 0, 1, 0, -0.5128601, 0, -0.8584722, 17.343044, 0.17999984, 14.89299)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
@@ -1547,7 +1737,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_028" type="Decal" parent="." unique_id=388886388 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.40442094, 0, -0.91457295, 0, 1, 0, 0.91457295, 0, 0.40442094, 17.085892, 0.17999984, 47.237885)
+transform = Transform3D(-0.5410878, 0, 0.8409661, 0, 1, 0, -0.8409661, 0, -0.5410878, 17.714386, 0.17999984, 26.08387)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1560,7 +1750,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_029" type="Decal" parent="." unique_id=388886389 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.72351795, 0, 0.6903056, 0, 1, 0, -0.6903056, 0, -0.72351795, 15.857557, 0.17999984, 27.265022)
+transform = Transform3D(-0.1908978, 0, -0.98160994, 0, 1, 0, 0.98160994, 0, -0.1908978, 17.976082, 0.17999984, -23.26857)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1572,44 +1762,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Trash_01_012" type="Decal" parent="." unique_id=1515762731 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.6389503, 0, -0.769248, 0, 1, 0, 0.769248, 0, 0.6389503, 17.377018, 0.17999984, -53.086716)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_013" type="Decal" parent="." unique_id=1515762732 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.8104853, 0, -0.585759, 0, 1, 0, 0.585759, 0, -0.8104853, 31.75829, 0.17999984, -21.025787)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_014" type="Decal" parent="." unique_id=1515762733 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.5675225, 0, -0.8233579, 0, 1, 0, 0.8233579, 0, 0.5675225, 32.51811, 0.17999984, -61.79457)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
 [node name="DC_LA_Crack_01_030" type="Decal" parent="." unique_id=388886413 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.27566472, 0, -0.9612538, 0, 1, 0, 0.9612538, 0, 0.27566472, 31.782509, 0.17999984, 38.20627)
+transform = Transform3D(0.985327, 0, -0.170677, 0, 1, 0, 0.170677, 0, 0.985327, 17.326199, 0.17999984, -50.535465)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1622,7 +1776,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_031" type="Decal" parent="." unique_id=388886414 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.89102066, 0, -0.4539627, 0, 1, 0, 0.4539627, 0, -0.89102066, 32.465008, 0.17999984, 49.630318)
+transform = Transform3D(0.9602977, 0, -0.2789773, 0, 1, 0, 0.2789773, 0, 0.9602977, 16.12555, 0.17999984, -17.321617)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1635,7 +1789,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_032" type="Decal" parent="." unique_id=388886415 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.68269175, 0, -0.7307065, 0, 1, 0, 0.7307065, 0, 0.68269175, 31.141075, 0.17999984, 22.4413)
+transform = Transform3D(-0.372915, 0, 0.9278655, 0, 1, 0, -0.9278655, 0, -0.372915, 15.89398, 0.17999984, 54.30159)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1647,8 +1801,20 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Trash_01_015" type="Decal" parent="." unique_id=1515762734 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.36557984, 0, 0.93078, 0, 1, 0, -0.93078, 0, -0.36557984, 31.041096, 0.17999984, 16.92994)
+[node name="DC_LA_Trash_01_008" type="Decal" parent="." unique_id=1515762704 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.99630207, 0, -0.08591974, 0, 1, 0, 0.08591974, 0, -0.99630207, 17.587173, 0.17999984, -66.34916)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("24_ta1bw")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_009" type="Decal" parent="." unique_id=1515762705 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(0.27755442, 0, 0.9607099, 0, 1, 0, -0.9607099, 0, 0.27755442, 16.003326, 0.17999984, -4.782692)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
@@ -1660,10 +1826,22 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_033" type="Decal" parent="." unique_id=388886416 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.23525795, 0, -0.97193295, 0, 1, 0, 0.97193295, 0, -0.23525795, 31.977972, 0.17999984, -69.555824)
+transform = Transform3D(0.97132516, 0, -0.23775503, 0, 1, 0, 0.23775503, 0, 0.97132516, 17.791035, 0.17999984, -63.671494)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_010" type="Decal" parent="." unique_id=1515762729 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.9350377, 0, 0.35454834, 0, 1, 0, -0.35454834, 0, -0.9350377, 32.523304, 0.17999984, 53.558807)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1673,10 +1851,34 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_034" type="Decal" parent="." unique_id=388886417 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.32770443, 0, -0.9447803, 0, 1, 0, 0.9447803, 0, 0.32770443, 32.587807, 0.17999984, -66.623695)
+transform = Transform3D(0.9604885, 0, -0.2783197, 0, 1, 0, 0.2783197, 0, 0.9604885, 30.57094, 0.17999984, -73.613396)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_011" type="Decal" parent="." unique_id=1515762730 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.31429422, 0, -0.9493256, 0, 1, 0, 0.9493256, 0, -0.31429422, 31.104694, 0.17999984, 29.592789)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("24_ta1bw")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_012" type="Decal" parent="." unique_id=1515762731 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(0.9831174, 0, -0.18297601, 0, 1, 0, 0.18297601, 0, 0.9831174, 32.269062, 0.17999984, -54.63789)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1686,7 +1888,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_035" type="Decal" parent="." unique_id=388886418 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.5320816, 0, 0.8466931, 0, 1, 0, -0.8466931, 0, 0.5320816, 31.825352, 0.17999984, 44.23587)
+transform = Transform3D(-0.45706058, 0, -0.8894356, 0, 1, 0, 0.8894356, 0, -0.45706058, 30.241253, 0.17999984, 41.425987)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1698,8 +1900,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Trash_01_016" type="Decal" parent="." unique_id=1515762735 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.9996652, 0, -0.025875365, 0, 1, 0, 0.025875365, 0, 0.9996652, 30.215714, 0.17999984, -43.95768)
+[node name="DC_LA_Trash_01_013" type="Decal" parent="." unique_id=1515762732 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.59502643, 0, -0.8037061, 0, 1, 0, 0.8037061, 0, -0.59502643, 32.43792, 0.17999984, 61.228363)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
@@ -1711,22 +1913,10 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_036" type="Decal" parent="." unique_id=388886419 instance=ExtResource("12_71qan")]
-transform = Transform3D(-0.5025093, 0, 0.8645718, 0, 1, 0, -0.8645718, 0, -0.5025093, 32.485382, 0.17999984, 70.21634)
+transform = Transform3D(-0.75939417, 0, -0.65063083, 0, 1, 0, 0.65063083, 0, -0.75939417, 32.052246, 0.17999984, -29.031105)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
-[node name="DC_LA_Trash_01_017" type="Decal" parent="." unique_id=1515762736 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.6129385, 0, -0.79013056, 0, 1, 0, 0.79013056, 0, 0.6129385, 30.926952, 0.17999984, -26.100307)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15
@@ -1736,7 +1926,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_037" type="Decal" parent="." unique_id=388886420 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.96943015, 0, 0.24536735, 0, 1, 0, -0.24536735, 0, 0.96943015, 32.465332, 0.17999984, 0.2315979)
+transform = Transform3D(-0.34912184, 0, 0.93707734, 0, 1, 0, -0.93707734, 0, -0.34912184, 29.802937, 0.17999984, -25.51046)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1748,20 +1938,8 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Trash_01_018" type="Decal" parent="." unique_id=1515762737 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(0.8652151, 0, 0.5014008, 0, 1, 0, -0.5014008, 0, 0.8652151, 31.69735, 0.17999984, 57.67372)
-size = Vector3(2, 0.12, 2)
-texture_albedo = ExtResource("24_ta1bw")
-normal_fade = 0.3
-upper_fade = 0.15
-lower_fade = 0.15
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 15.0
-metadata/uw_kind = "ground"
-
 [node name="DC_LA_Crack_01_038" type="Decal" parent="." unique_id=388886421 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.99891794, 0, -0.046508044, 0, 1, 0, 0.046508044, 0, 0.99891794, 32.51214, 0.17999984, -42.36486)
+transform = Transform3D(-0.5942539, 0, 0.8042775, 0, 1, 0, -0.8042775, 0, -0.5942539, 31.973478, 0.17999984, 63.723984)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1774,7 +1952,7 @@ distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
 [node name="DC_LA_Crack_01_039" type="Decal" parent="." unique_id=388886422 instance=ExtResource("12_71qan")]
-transform = Transform3D(0.5265229, 0, 0.85016096, 0, 1, 0, -0.85016096, 0, 0.5265229, 31.623354, 0.17999984, 66.00401)
+transform = Transform3D(-0.9968901, 0, 0.07880415, 0, 1, 0, -0.07880415, 0, -0.9968901, 31.592001, 0.17999984, 23.0764)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("13_wn8j6")
 texture_normal = ExtResource("14_tiauh")
@@ -1786,8 +1964,21 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Trash_01_019" type="Decal" parent="." unique_id=1515762738 instance=ExtResource("23_ug7wp")]
-transform = Transform3D(-0.30815625, 0, -0.9513358, 0, 1, 0, 0.9513358, 0, -0.30815625, 31.545712, 0.17999984, 46.977516)
+[node name="DC_LA_Crack_01_040" type="Decal" parent="." unique_id=388886446 instance=ExtResource("12_71qan")]
+transform = Transform3D(0.89283437, 0, 0.45038515, 0, 1, 0, -0.45038515, 0, 0.89283437, 32.014866, 0.17999984, -47.81057)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("13_wn8j6")
+texture_normal = ExtResource("14_tiauh")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_014" type="Decal" parent="." unique_id=1515762733 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.75321984, 0, 0.65776885, 0, 1, 0, -0.65776885, 0, -0.75321984, 31.280464, 0.17999984, 35.692932)
 size = Vector3(2, 0.12, 2)
 texture_albedo = ExtResource("24_ta1bw")
 normal_fade = 0.3
@@ -1798,8 +1989,83 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "ground"
 
-[node name="DC_LA_Graffiti_02_001" type="Decal" parent="." unique_id=880272884 instance=ExtResource("30_0xry6")]
-transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 33.98, 1.8847623, -47.838802)
+[node name="DC_LA_Crack_01_041" type="Decal" parent="." unique_id=388886447 instance=ExtResource("12_71qan")]
+transform = Transform3D(0.760944, 0, 0.64881754, 0, 1, 0, -0.64881754, 0, 0.760944, 32.508575, 0.17999984, 17.712471)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("13_wn8j6")
+texture_normal = ExtResource("14_tiauh")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Trash_01_015" type="Decal" parent="." unique_id=1515762734 instance=ExtResource("23_ug7wp")]
+transform = Transform3D(-0.25496578, 0, 0.96695006, 0, 1, 0, -0.96695006, 0, -0.25496578, 30.204514, 0.17999984, 26.269516)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("24_ta1bw")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Crack_01_042" type="Decal" parent="." unique_id=388886448 instance=ExtResource("12_71qan")]
+transform = Transform3D(-0.986231, 0, -0.16537338, 0, 1, 0, 0.16537338, 0, -0.986231, 29.702126, 0.17999984, 65.77655)
+size = Vector3(2, 0.12, 2)
+texture_albedo = ExtResource("13_wn8j6")
+texture_normal = ExtResource("14_tiauh")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "ground"
+
+[node name="DC_LA_Grime_01_013" type="Decal" parent="." unique_id=2124503710 instance=ExtResource("25_gaatb")]
+transform = Transform3D(-4.371139e-08, 1, 0, 0, 0, -1, -1, -4.371139e-08, 0, 7.444999, 3.1, -65.50204)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_009" type="Decal" parent="." unique_id=879086971 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 14.910001, 1.4598776, -56.309326)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_010" type="Decal" parent="." unique_id=879086995 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(-4.371139e-08, 1, 0, 0, 0, -1, -1, -4.371139e-08, 0, 7.445, 1.8296878, -51.694923)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_003" type="Decal" parent="." unique_id=880272886 instance=ExtResource("30_0xry6")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 12.920001, 1.563874, -44.81964)
 size = Vector3(2.4, 0.3, 1)
 texture_albedo = ExtResource("31_jbiv6")
 normal_fade = 0.3
@@ -1810,11 +2076,209 @@ distance_fade_begin = 60.0
 distance_fade_length = 15.0
 metadata/uw_kind = "wall"
 
-[node name="DC_LA_Grime_01_004" type="Decal" parent="." unique_id=2124503678 instance=ExtResource("25_gaatb")]
-transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 32.829998, 3.1, 9.907263)
+[node name="DC_LA_Graffiti_01_011" type="Decal" parent="." unique_id=879086996 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(-4.371139e-08, 1, 0, 0, 0, -1, -1, -4.371139e-08, 0, 7.445, 1.7324728, -39.026623)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_014" type="Decal" parent="." unique_id=2124503711 instance=ExtResource("25_gaatb")]
+transform = Transform3D(-4.371139e-08, 1, 0, 0, 0, -1, -1, -4.371139e-08, 0, -5.82, 3.1, -24.482729)
 size = Vector3(4, 0.3, 3)
 texture_albedo = ExtResource("26_cgcy0")
 texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_012" type="Decal" parent="." unique_id=879086997 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 13.990001, 1.7072624, -11.382561)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_015" type="Decal" parent="." unique_id=2124503712 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 13.860001, 3.1, 0.43483424)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_016" type="Decal" parent="." unique_id=2124503713 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 12.920002, 3.1, 20.261251)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_004" type="Decal" parent="." unique_id=880272887 instance=ExtResource("30_0xry6")]
+transform = Transform3D(-4.371139e-08, 1, 0, 0, 0, -1, -1, -4.371139e-08, 0, -5.82, 1.7279856, 30.723412)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_017" type="Decal" parent="." unique_id=2124503714 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 1.5950005, 3.1, 40.632793)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_005" type="Decal" parent="." unique_id=880272888 instance=ExtResource("30_0xry6")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 1.595, 1.7739406, 50.609707)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_018" type="Decal" parent="." unique_id=2124503715 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 1.5949996, 3.1, 57.411896)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_013" type="Decal" parent="." unique_id=879086998 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, 1, 0, 0, 0, -1, -1, 4.371139e-08, 0, 1.5949996, 1.801101, 62.82173)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_019" type="Decal" parent="." unique_id=2124503716 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 46.405, 3.1, -58.892754)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Grime_01_020" type="Decal" parent="." unique_id=2124503740 instance=ExtResource("25_gaatb")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 46.405, 3.1, -53.981857)
+size = Vector3(4, 0.3, 3)
+texture_albedo = ExtResource("26_cgcy0")
+texture_orm = ExtResource("27_cxi6a")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_014" type="Decal" parent="." unique_id=879086999 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 46.405, 1.6104604, -48.600315)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_015" type="Decal" parent="." unique_id=879087000 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 46.405, 1.8045136, -37.818207)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_006" type="Decal" parent="." unique_id=880272889 instance=ExtResource("30_0xry6")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 32.829998, 1.814547, 4.118858)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_01_016" type="Decal" parent="." unique_id=879087001 instance=ExtResource("28_1nmdo")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 32.829998, 1.5450424, 8.760469)
+size = Vector3(3.2, 0.3, 1.3)
+texture_albedo = ExtResource("29_8qk5t")
+normal_fade = 0.3
+upper_fade = 0.15
+lower_fade = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+metadata/uw_kind = "wall"
+
+[node name="DC_LA_Graffiti_02_007" type="Decal" parent="." unique_id=880272890 instance=ExtResource("30_0xry6")]
+transform = Transform3D(4.371139e-08, -1, 0, 0, 0, -1, 1, 4.371139e-08, 0, 38.04, 1.6196074, 69.95461)
+size = Vector3(2.4, 0.3, 1)
+texture_albedo = ExtResource("31_jbiv6")
 normal_fade = 0.3
 upper_fade = 0.15
 lower_fade = 0.15

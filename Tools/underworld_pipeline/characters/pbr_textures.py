@@ -917,6 +917,7 @@ def build_teeth_material(cache_dir, asset_prefix):
     fp = os.path.join(cache_dir, "makehuman_system_assets/teeth/teeth_base/teeth.png")
     if os.path.isfile(fp):
         arr = load_image_np(fp, (512, 512), non_color=False)[:, :, :3]
+        arr = np.clip(arr * 1.28 + 0.04, 0.0, 1.0)          # the source reads grey in a dark mouth
         img = pack_np_image(f"T_{asset_prefix}_Teeth_D", arr, non_color=False, file_format="JPEG", jpeg_quality=88)
     else:
         img = None

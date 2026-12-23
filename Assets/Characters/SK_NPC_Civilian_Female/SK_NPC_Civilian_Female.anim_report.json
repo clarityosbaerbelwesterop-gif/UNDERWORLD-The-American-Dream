@@ -7,12 +7,13 @@
     "SK_NPC_Civilian_Female_Eyes": 688,
     "SK_NPC_Civilian_Female_Eyebrows": 192,
     "SK_NPC_Civilian_Female_Eyelashes": 368,
+    "SK_NPC_Civilian_Female_Teeth": 1296,
     "SK_NPC_Civilian_Female_Hair": 3399,
     "SK_NPC_Civilian_Female_Shoes": 1556,
     "SK_NPC_Civilian_Female_Jeans": 2800,
     "SK_NPC_Civilian_Female_Top": 1996
   },
-  "triangles_total": 21101,
+  "triangles_total": 22397,
   "materials": [
     "M_NPC_Civilian_Female_BrowsLashes",
     "M_NPC_Civilian_Female_Eyes",
@@ -20,6 +21,7 @@
     "M_NPC_Civilian_Female_Jeans",
     "M_NPC_Civilian_Female_Shoes",
     "M_NPC_Civilian_Female_Skin",
+    "M_NPC_Civilian_Female_Teeth",
     "M_NPC_Civilian_Female_Top"
   ],
   "bones": [
@@ -78,8 +80,24 @@
     "RightToes"
   ],
   "bone_count": 53,
-  "blendshapes": [],
-  "blendshape_count": 0,
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
+  "blendshape_count": 15,
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
@@ -227,5 +245,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0014,
-  "build_seconds": 21.1
+  "build_seconds": 47.1
 }

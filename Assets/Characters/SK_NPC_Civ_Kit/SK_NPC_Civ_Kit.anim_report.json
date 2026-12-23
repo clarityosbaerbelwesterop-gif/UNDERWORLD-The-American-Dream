@@ -3,16 +3,17 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Civ_Kit.json)",
   "height_m": 1.7856,
   "triangles": {
-    "SK_NPC_Civ_Kit_Body": 9080,
+    "SK_NPC_Civ_Kit_Body": 9079,
     "SK_NPC_Civ_Kit_Eyes": 688,
     "SK_NPC_Civ_Kit_Eyebrows": 192,
     "SK_NPC_Civ_Kit_Eyelashes": 368,
+    "SK_NPC_Civ_Kit_Teeth": 1257,
     "SK_NPC_Civ_Kit_Hair": 3344,
     "SK_NPC_Civ_Kit_Shoes": 1556,
     "SK_NPC_Civ_Kit_Pants": 3199,
     "SK_NPC_Civ_Kit_TShirt": 4106
   },
-  "triangles_total": 22533,
+  "triangles_total": 23789,
   "materials": [
     "M_NPC_Civ_Kit_BrowsLashes",
     "M_NPC_Civ_Kit_Eyes",
@@ -20,7 +21,8 @@
     "M_NPC_Civ_Kit_Pants",
     "M_NPC_Civ_Kit_Shoes",
     "M_NPC_Civ_Kit_Skin",
-    "M_NPC_Civ_Kit_TShirt"
+    "M_NPC_Civ_Kit_TShirt",
+    "M_NPC_Civ_Kit_Teeth"
   ],
   "bones": [
     "Root",
@@ -78,8 +80,24 @@
     "RightToes"
   ],
   "bone_count": 53,
-  "blendshapes": [],
-  "blendshape_count": 0,
+  "blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "jawOpen",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "viseme_E",
+    "viseme_FF",
+    "viseme_O",
+    "viseme_PP",
+    "viseme_aa"
+  ],
+  "blendshape_count": 15,
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
@@ -227,5 +245,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0034,
-  "build_seconds": 20.1
+  "build_seconds": 47.6
 }

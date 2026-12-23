@@ -1,0 +1,19 @@
+{
+ "_status": "DRAFT - owner review (T-OW-22). Station, song and artist names are PROPOSED. Songs: Tools/underworld_pipeline/audio/radio.py.",
+ "gap_s": 1.2,
+ "silent": ["VH_Police_01", "VH_Motorcycle_01", "VH_Plane_Small_01"],
+ "stations": [
+  {"id": "vega", "name": "Radio Vega", "freq": "98.7", "style": "West Coast cruising", "city": ["LA"],
+   "songs": [["MUS_RAD_Vega_01", "Low Sun on Calloway", "Delmar Pryce"], ["MUS_RAD_Vega_02", "Chrome and Dust", "The Hollow Eight"]]},
+  {"id": "stoop", "name": "The Stoop", "freq": "90.7", "style": "Boom bap, straight from the block", "city": ["NY"],
+   "songs": [["MUS_RAD_Stoop_01", "Water Tower", "Nostrand Kids"], ["MUS_RAD_Stoop_02", "Third Rail", "Ellis Boone"]]},
+  {"id": "neon", "name": "Neon Coast", "freq": "104.3", "style": "Night drive synths", "city": ["LA", "NY"],
+   "songs": [["MUS_RAD_Neon_01", "Night Plates", "Vantage 84"], ["MUS_RAD_Neon_02", "Harbor Lights", "Paper Tigers Club"]]},
+  {"id": "faro", "name": "Radio Faro", "freq": "92.1", "style": "Cumbia all day", "city": ["LA", "NY"],
+   "songs": [["MUS_RAD_Faro_01", "La Esquina", "Los Hijos del Puerto"], ["MUS_RAD_Faro_02", "Tres Monedas", "Rosario y su Grupo"]]},
+  {"id": "blue", "name": "Blue Hour", "freq": "88.5", "style": "Late jazz", "city": ["LA", "NY"],
+   "songs": [["MUS_RAD_Blue_01", "Rain on the Avenue", "The Merrin Quartet"], ["MUS_RAD_Blue_02", "Last Train, No Hurry", "Ada Quill"]]},
+  {"id": "lot", "name": "The Lot", "freq": "101.9", "style": "Garage rock", "city": ["LA", "NY"],
+   "songs": [["MUS_RAD_Lot_01", "Runway Five", "Spare Tire"], ["MUS_RAD_Lot_02", "Bad Gasoline", "The Night Clerks"]]}
+ ]
+}

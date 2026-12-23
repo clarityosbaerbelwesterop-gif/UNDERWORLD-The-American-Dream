@@ -351,6 +351,11 @@ func _process(delta: float) -> void:
 	if _area_t > 0.0:
 		_area_t -= delta
 		area_label.modulate.a = clampf(_area_t, 0.0, 1.0)
+	if waypoint != null:
+		var way: Vector3 = waypoint - _world.focus_position()
+		if Vector2(way.x, way.z).length() < ARRIVED:
+			waypoint = null
+			show_notice(UWSettings.text("map_arrived"), 2.5)
 	var tod := _world.get_node_or_null("TimeOfDay") as TimeOfDay
 	if tod != null:
 		clock_label.text = tod.clock_text()
@@ -402,7 +407,17 @@ func _show_interaction(jobs: SideJobManager) -> void:
 	interaction_label.position = (screen - size * Vector2(0.5, 1)).clamp(
 		Vector2(HudLayout.MARGIN, 200), view - size - Vector2(HudLayout.MARGIN, 330))
 
+## T-OW-22: a point he marked on the city map. The route leads there first; the objective stays marked.
+var waypoint: Variant = null
+const ARRIVED := 14.0
+
+func set_waypoint(p: Variant) -> void:
+	waypoint = p
+
 func target_blip() -> Variant:
+	return waypoint if waypoint != null else objective_blip()
+
+func objective_blip() -> Variant:
 	if _mission != null and is_instance_valid(_mission) and _mission.state == MissionManager.State.RUNNING:
 		var obj := _mission.current_objective()
 		if obj != null and is_instance_valid(_mission.level):
@@ -501,6 +516,31 @@ class Minimap extends Control:
 		gps.clear()
 		road_pixels.clear()
 
+	## Streets, lots and houses in metres relative to `o`, on whatever canvas (minimap, city map).
+	static func paint_city(on: Control, o: Vector2, reach: Rect2) -> void:
+		var first := WorldLayout.road_coord(0) - WorldLayout.ROAD_HALF - WorldLayout.SIDEWALK
+		var last := WorldLayout.road_coord(WorldLayout.ROADS - 1) + WorldLayout.ROAD_HALF + WorldLayout.SIDEWALK
+		var district := Rect2(first, first, last - first, last - first)
+		if district.intersects(reach):
+			on.draw_rect(Rect2(district.position - o, district.size), C_SIDEWALK)
+		for bz in WorldLayout.BLOCKS:
+			for bx in WorldLayout.BLOCKS:
+				var r := WorldLayout.block_rect(bx, bz)
+				if r.intersects(reach):
+					on.draw_rect(Rect2(r.position - o, r.size), LOT.get(WorldLayout.zone(bx, bz), C_SIDEWALK))
+		for i in WorldLayout.ROADS:
+			var rc := WorldLayout.road_coord(i)
+			var hw := WorldLayout.ROAD_HALF
+			var along_z := Rect2(rc - hw, first, 2.0 * hw, last - first)
+			var along_x := Rect2(first, rc - hw, last - first, 2.0 * hw)
+			if along_z.intersects(reach):
+				on.draw_rect(Rect2(along_z.position - o, along_z.size), C_ROAD)
+			if along_x.intersects(reach):
+				on.draw_rect(Rect2(along_x.position - o, along_x.size), C_ROAD)
+		for r in footprints():
+			if r.intersects(reach):
+				on.draw_rect(Rect2(r.position - o, r.size), C_BUILDING)
+
 	## Rotation and range for this frame: the active camera's view direction, the car's speed.
 	func _update_view(w: WorldRoot) -> void:
 		rot = view_rotation(get_viewport().get_camera_3d() if get_viewport() != null else null)
@@ -525,28 +565,7 @@ class Minimap extends Control:
 		var reach := Rect2(o - Vector2.ONE * range_m * 1.5, Vector2.ONE * range_m * 3.0)   # turned square
 		# world layers, in metres relative to the focus, turned with the camera
 		draw_set_transform(c, rot, Vector2(k, k))
-		var first := WorldLayout.road_coord(0) - WorldLayout.ROAD_HALF - WorldLayout.SIDEWALK
-		var last := WorldLayout.road_coord(WorldLayout.ROADS - 1) + WorldLayout.ROAD_HALF + WorldLayout.SIDEWALK
-		var district := Rect2(first, first, last - first, last - first)
-		if district.intersects(reach):
-			draw_rect(Rect2(district.position - o, district.size), C_SIDEWALK)
-		for bz in WorldLayout.BLOCKS:
-			for bx in WorldLayout.BLOCKS:
-				var r := WorldLayout.block_rect(bx, bz)
-				if r.intersects(reach):
-					draw_rect(Rect2(r.position - o, r.size), LOT.get(WorldLayout.zone(bx, bz), C_SIDEWALK))
-		for i in WorldLayout.ROADS:
-			var rc := WorldLayout.road_coord(i)
-			var hw := WorldLayout.ROAD_HALF
-			var along_z := Rect2(rc - hw, first, 2.0 * hw, last - first)
-			var along_x := Rect2(first, rc - hw, last - first, 2.0 * hw)
-			if along_z.intersects(reach):
-				draw_rect(Rect2(along_z.position - o, along_z.size), C_ROAD)
-			if along_x.intersects(reach):
-				draw_rect(Rect2(along_x.position - o, along_x.size), C_ROAD)
-		for r in footprints():
-			if r.intersects(reach):
-				draw_rect(Rect2(r.position - o, r.size), C_BUILDING)
+		paint_city(self, o, reach)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var to_map := func(p: Vector3) -> Vector2: return map_point(p, focus, rot, k, c)
 		# T-UI-05: resolve once per visible frame, below every blip and the player arrow.
@@ -558,6 +577,10 @@ class Minimap extends Control:
 			_draw_gps(focus, c, k, goal_px)
 		else:
 			_clear_gps()
+		if hud.waypoint != null:
+			var goal = hud.objective_blip()
+			if goal != null:
+				_blip(to_map.call(goal), CityMap.C_GOAL, 6.0, true)
 		# side jobs
 		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
 		if jobs != null:

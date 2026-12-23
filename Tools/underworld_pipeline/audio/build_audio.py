@@ -32,6 +32,7 @@ from underworld_pipeline.audio import ambience as A  # noqa: E402
 from underworld_pipeline.audio import dsp as D  # noqa: E402
 from underworld_pipeline.audio import foley as F  # noqa: E402
 from underworld_pipeline.audio import music as M  # noqa: E402
+from underworld_pipeline.audio import radio as RD  # noqa: E402
 from underworld_pipeline.audio import vehicles as V  # noqa: E402
 from underworld_pipeline.audio import weapons as W  # noqa: E402
 
@@ -146,6 +147,9 @@ def build_registry():
     R.append(ev("MUS_M01_Tension", "Music", lambda r, v: M.cue_tension(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
     R.append(ev("MUS_M01_Combat", "Music", lambda r, v: M.cue_combat(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
     R.append(ev("MUS_Menu_Theme", "Music", lambda r, v: M.cue_menu(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
+    for song in RD.SONGS:                      # T-OW-22: the car radio (Data/Content/radio.json names them)
+        R.append(ev(song, "Music/Radio", lambda r, v, s=song: RD.SONGS[s](r), "Music", is3d=False, pitch=0.0, vol=0.0))
+    R.append(ev("UI_Radio_Tune", "UI", RD.tuning, "UI", n=2, is3d=False, pitch=0.0, vol=-6.0))
     R.append(ev("MUS_Stinger_MissionPassed", "Music", lambda r, v: M.stinger_passed(r), "Music", is3d=False, pitch=0.0, vol=-2.0))
     R.append(ev("MUS_Stinger_MissionFailed", "Music", lambda r, v: M.stinger_failed(r), "Music", is3d=False, pitch=0.0, vol=-2.0))
     # ---------------------------------------------------------------- UI
@@ -241,7 +245,12 @@ def write_ogg(path, data, ceiling_db=-0.8):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     x = np.clip(data, -1.0, 1.0)
     for _ in range(4):
-        sf.write(path, x.astype(np.float32), D.SR, format="OGG", subtype="VORBIS")
+        if len(x) < 60 * D.SR:
+            sf.write(path, x.astype(np.float32), D.SR, format="OGG", subtype="VORBIS")
+        else:                                  # libsndfile's Vorbis writer overruns the stack on one long buffer
+            with sf.SoundFile(path, "w", D.SR, x.shape[1] if x.ndim == 2 else 1, format="OGG", subtype="VORBIS") as fh:
+                for i in range(0, len(x), D.SR):
+                    fh.write(x[i:i + D.SR].astype(np.float32))
         y, _sr = sf.read(path, always_2d=False)
         pk = D.peak_dbfs(y)
         if pk <= ceiling_db + 0.05:

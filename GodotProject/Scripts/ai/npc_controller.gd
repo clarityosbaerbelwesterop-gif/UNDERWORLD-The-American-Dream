@@ -15,6 +15,9 @@ signal state_changed(from: String, to: String, event: String)
 signal shot_fired(shot: Dictionary)
 signal died
 
+## T-AI-05: a walk across town touches more polygons than the engine's default limit (4096); cut short,
+## the search ends short of the goal. Twice that spans 300 m of city; a goal nobody can reach costs the same few ms.
+const SEARCH_POLYGONS := 8192
 const STATES := ["idle", "alert", "investigate", "engage", "take_cover", "in_cover", "search", "flee", "dead"]
 ## World | Vehicles: what blocks sight.
 const LOS_MASK := 1 | 8
@@ -93,6 +96,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	agent = get_node("NavigationAgent3D") as NavigationAgent3D
+	agent.path_search_max_polygons = SEARCH_POLYGONS
 	pose = get_node("Pose") as Node3D
 	hitboxes = pose.get_node_or_null("Hitboxes") as HumanoidHitboxes
 	visual = pose.get_node_or_null("Visual/CharacterVisual") as CharacterVisual

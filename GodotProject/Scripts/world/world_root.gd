@@ -66,6 +66,11 @@ func _enter_tree() -> void:
 		var interiors := InteriorSystem.new()
 		interiors.name = "Interiors"
 		add_child(interiors)
+	# T-OW-22: city map with a route he sets himself
+	if get_node_or_null("CityMap") == null:
+		var city_map := CityMap.new()
+		city_map.name = "CityMap"
+		add_child(city_map)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

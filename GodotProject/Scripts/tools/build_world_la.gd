@@ -323,7 +323,10 @@ func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	nm.agent_max_climb = 0.25
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
-	nm.filter_baking_aabb = AABB(cc - Vector3(h + 2, 2, h + 2), Vector3(L.CELL_SIZE + 4, 60, L.CELL_SIZE + 4))
+	# T-AI-05: cells meet in the middle of a street. Without the neighbour's half of that street the bake
+	# keeps the agent radius away from the edge on both sides, and nobody can cross: one metre of gap.
+	nm.border_size = NAV_BORDER
+	nm.filter_baking_aabb = AABB(cc - Vector3(h + NAV_BORDER, 2, h + NAV_BORDER), Vector3(L.CELL_SIZE + NAV_BORDER * 2.0, 60, L.CELL_SIZE + NAV_BORDER * 2.0))
 	if CITY == "LA":
 		CellCollision.prepare(cell)
 		cell.set_script(CellCollision)
@@ -339,6 +342,7 @@ func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	var fittings := _shop_fittings(cell, buildings)   # T-OW-19: people walk around the counters
 	NavigationServer3D.parse_source_geometry_data(nm, src, cell)
 	fittings.free()
+	_street_beyond(src, c, cc, h)
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
 	nav.navigation_mesh = nm
 	_save_cell(cell, c)
@@ -347,6 +351,29 @@ func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	cell.queue_free()
 	await process_frame
 
+
+const NAV_BORDER := 1.0
+
+## The strip of street on the far side of every edge that has a neighbour (flat road, nothing stands there).
+func _street_beyond(src: NavigationMeshSourceGeometryData3D, c: Vector2i, cc: Vector3, h: float) -> void:
+	const W := 3.0
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n := c + d
+		if n.x < 0 or n.y < 0 or n.x >= L.CELLS or n.y >= L.CELLS:
+			continue
+		var along := Vector3(absf(d.y), 0, absf(d.x))
+		var out := Vector3(d.x, 0, d.y)
+		var a := cc + out * h - along * (h + (W if _has_cell(c + Vector2i(-absi(d.y), -absi(d.x)) + d) else 0.0))
+		var b := cc + out * h + along * (h + (W if _has_cell(c + Vector2i(absi(d.y), absi(d.x)) + d) else 0.0))
+		var o := out * W
+		# clockwise seen from above
+		var quad := PackedVector3Array([a, a + o, b, b, a + o, b + o])
+		if (quad[1] - quad[0]).cross(quad[2] - quad[0]).y > 0.0:
+			quad = PackedVector3Array([a, b, a + o, b, b + o, a + o])
+		src.add_faces(quad, Transform3D.IDENTITY)
+
+func _has_cell(n: Vector2i) -> bool:
+	return n.x >= 0 and n.y >= 0 and n.x < L.CELLS and n.y < L.CELLS
 
 ## T-OW-19: nothing stands in front of a door one can walk (or drive) through. Street furniture there
 ## slides along the kerb to the side of the doorway, or goes if that spot is taken. Uses no random numbers,

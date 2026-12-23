@@ -18,6 +18,17 @@ for isolated tests with a simulated editor and player.
 
 Each export removes the previous generated executable, external PCK and export/smoke logs before invoking Godot. A missing or empty executable or external PCK fails with exit 5, including `--no-run`. Preserve previous builds elsewhere before rebuilding. This checks output presence, not PCK contents.
 
+## Windows and the play folder (T-BUILD-05)
+
+```bash
+Tools/build/build_windows.sh [--wine]      # Builds/windows/Underworld.exe + Underworld.pck
+Tools/build/make_play_folder.py --windows Builds/windows --linux Builds/linux --out <folder> --stand "24.12.2026"
+```
+Both exports must come from one commit: they share the game data. `--wine` starts the Windows build headless under
+Wine 9 (use a clean environment, see `Docs/TOOLCHAIN_SANDBOX.md`); that is no replacement for a real Windows PC.
+Tests: `Tools/build/test_build_windows.py`, `test_build_linux.py`, `test_play_folder.py`.
+The play folder is published in the branch `agents/claude-code-spiel` (about 300 MB of history per build).
+
 ## What the export contains
 
 Preset `Linux` (x86_64, PCK next to the binary, text→binary resources on):

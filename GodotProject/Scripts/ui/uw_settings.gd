@@ -62,6 +62,11 @@ const TEXT_EN := {
 	"action_weapon_slot_2": "Weapon slot 2 (pistol)", "action_weapon_slot_3": "Weapon slot 3 (SMG)", "action_weapon_slot_4": "Weapon slot 4 (shotgun)",
 	"action_weapon_slot_5": "Weapon slot 5 (rifle)", "action_weapon_slot_6": "Weapon slot 6 (sniper)", "action_weapon_slot_7": "Weapon slot 7 (thrown)",
 	"action_vehicle_accelerate": "Accelerate", "action_vehicle_brake": "Brake / reverse", "action_vehicle_handbrake": "Handbrake",
+	"action_radio_next": "Next radio station", "action_radio_prev": "Previous radio station", "action_city_map": "City map",
+	"radio_off": "Radio off", "map_title": "CITY MAP", "map_set": "Set route", "map_clear": "Clear route", "map_close": "Close", "map_zoom": "Zoom",
+	"map_you": "You", "map_goal": "Objective", "map_way": "Your route", "map_story": "Story", "map_job": "Job", "map_shop": "Open shop",
+	"map_hospital": "Hospital", "map_police": "Police", "map_safe": "Your car", "map_centre": "Back to me", "map_move": "Move",
+	"map_arrived": "You have arrived.",
 	"action_toggle_hud": "Show / hide HUD",
 	"quality_low": "Low", "quality_medium": "Medium", "quality_high": "High",
 	"pad_a": "A", "pad_b": "B", "pad_x": "X", "pad_y": "Y", "pad_back": "Back", "pad_start": "Start",
@@ -104,6 +109,11 @@ const TEXT_DE := {
 	"action_weapon_slot_2": "Waffenplatz 2 (Pistole)", "action_weapon_slot_3": "Waffenplatz 3 (MP)", "action_weapon_slot_4": "Waffenplatz 4 (Schrotflinte)",
 	"action_weapon_slot_5": "Waffenplatz 5 (Gewehr)", "action_weapon_slot_6": "Waffenplatz 6 (Präzisionsgewehr)", "action_weapon_slot_7": "Waffenplatz 7 (Wurfwaffe)",
 	"action_vehicle_accelerate": "Beschleunigen", "action_vehicle_brake": "Bremsen / rückwärts", "action_vehicle_handbrake": "Handbremse",
+	"action_radio_next": "Nächster Radiosender", "action_radio_prev": "Voriger Radiosender", "action_city_map": "Stadtkarte",
+	"radio_off": "Radio aus", "map_title": "STADTKARTE", "map_set": "Route setzen", "map_clear": "Route löschen", "map_close": "Schließen", "map_zoom": "Zoom",
+	"map_you": "Du", "map_goal": "Ziel", "map_way": "Deine Route", "map_story": "Geschichte", "map_job": "Auftrag", "map_shop": "Offener Laden",
+	"map_hospital": "Krankenhaus", "map_police": "Polizei", "map_safe": "Dein Auto", "map_centre": "Zu mir", "map_move": "Bewegen",
+	"map_arrived": "Du bist am Ziel.",
 	"action_toggle_hud": "HUD anzeigen / ausblenden",
 	"quality_low": "Niedrig", "quality_medium": "Mittel", "quality_high": "Hoch",
 	"pad_a": "A", "pad_b": "B", "pad_x": "X", "pad_y": "Y", "pad_back": "Zurück", "pad_start": "Start",
@@ -129,7 +139,8 @@ const ACTIONS := [
 	["weapon_slot_5", "Weapon slot 5 (rifle)", "foot"], ["weapon_slot_6", "Weapon slot 6 (sniper)", "foot"],
 	["weapon_slot_7", "Weapon slot 7 (thrown)", "foot"],
 	["vehicle_accelerate", "Accelerate", "vehicle"], ["vehicle_brake", "Brake / reverse", "vehicle"],
-	["vehicle_handbrake", "Handbrake", "vehicle"], ["toggle_hud", "Show / hide HUD", "any"],
+	["vehicle_handbrake", "Handbrake", "vehicle"], ["radio_next", "Next radio station", "vehicle"],
+	["radio_prev", "Previous radio station", "vehicle"], ["city_map", "City map", "any"], ["toggle_hud", "Show / hide HUD", "any"],
 ]
 ## Pairs that share one button on purpose (TD-010: pad Y = interact AND enter vehicle).
 const SHARED := [["interact", "enter_vehicle"]]

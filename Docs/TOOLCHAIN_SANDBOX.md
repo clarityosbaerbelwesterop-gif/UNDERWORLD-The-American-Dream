@@ -320,3 +320,13 @@ UW_CAPTURE_DIR="$(mktemp -d)" UW_SAVE_DIR="$(mktemp -d)" "$GODOT" \
 ```
 
 For software Vulkan prefix the command with `xvfb-run -a env VK_ICD_FILENAMES="$UW_LAVAPIPE_ICD"`. Mesa lavapipe identifies the adapter as llvmpipe. Check the log for four CAPTURE records and inspect every frame. This tool uses one static cell in each city, High, midday LA and overcast NY. Jason is shown in bind pose and the taxi is staged. No live traffic, weather, animation, distant cells or performance claims. Use the existing full-world scripts for those checks.
+
+## Wine 9 for the Windows build (T-BUILD-05)
+
+Works only with a clean environment, a virtual screen and with `dinput8` switched off:
+```bash
+Xvfb :77 -screen 0 1920x1080x24 &
+env -i HOME=$HOME USER=$USER DISPLAY=:77 PATH=/usr/bin:/bin LANG=C.UTF-8 VK_ICD_FILENAMES=<lavapipe>/lvp_icd.json \
+  WINEPREFIX=<empty dir> WINEDEBUG=-all WINEDLLOVERRIDES=mscoree,mshtml,dinput8= wine Underworld.exe < /dev/null
+```
+Start it in the background: Wine keeps the calling shell open. Never quote frame rates from it.

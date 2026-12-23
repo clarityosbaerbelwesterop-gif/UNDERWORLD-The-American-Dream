@@ -43,6 +43,7 @@ var output := true
 var history: PackedStringArray = []
 var stats := {"played": 0, "culled": 0, "stolen": 0, "missing": 0}
 var music_state := ""
+var radio: CarRadio
 var ambience_key := ""
 
 var _sabotage := false
@@ -141,6 +142,9 @@ func _ready() -> void:
 	# started straight into a level (main scene Game_M01) honours them too, not only the main menu.
 	UWSettings.load_and_apply(get_tree())
 	_build_pools()
+	radio = CarRadio.new()               # T-OW-22
+	add_child(radio)
+	radio.setup(self)
 	get_tree().node_added.connect(_on_node_added)
 	_scan(get_tree().root)
 
@@ -563,6 +567,7 @@ func _hook_player(p: PlayerController) -> void:
 	p.landed.connect(func(speed: float) -> void:
 		var heavy := speed >= float(_char_b().get("land_heavy_mps", 7.0))
 		play_at(String(_char_b().get("land_heavy" if heavy else "land", "SFX_FOL_Land")), p.global_position))
+	radio.bind(p)
 	if ambience_key.is_empty():
 		start_ambience.call_deferred("")
 
@@ -794,6 +799,10 @@ func set_music(state: String) -> void:
 		_music[next].volume_db = -40.0
 		_play(_music[next])
 
+## One tune at a time: while a car radio plays, the score is silent and comes back afterwards.
+func score_rests() -> bool:
+	return radio != null and radio.is_on() and not CarRadio.sabotage("score")
+
 func _update_music(delta: float) -> void:
 	if _combat_left > 0.0:
 		_combat_left -= delta
@@ -803,7 +812,7 @@ func _update_music(delta: float) -> void:
 	var rate := 40.0 / maxf(_music_fade, 0.1)
 	for i in _music.size():
 		var m := _music[i]
-		var target := 0.0 if i == _music_active else -60.0
+		var target := 0.0 if i == _music_active and not score_rests() else -60.0
 		m.volume_db = move_toward(m.volume_db, target, rate * delta)
 		if m.playing and i != _music_active and m.volume_db <= -59.0:
 			m.stop()

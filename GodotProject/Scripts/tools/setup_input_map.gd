@@ -62,6 +62,10 @@ static func bindings() -> Dictionary:
 		# never pauses. H toggles the HUD (also in Settings, first row).
 		"pause": [key(KEY_ESCAPE), key(KEY_P), joy_button(JOY_BUTTON_START)],
 		"toggle_hud": [key(KEY_H)],
+		# T-OW-22: city map; the radio only listens while he sits in a car (D-pad = weapons on foot)
+		"city_map": [key(KEY_M), joy_button(JOY_BUTTON_BACK)],
+		"radio_next": [key(KEY_N), joy_button(JOY_BUTTON_DPAD_RIGHT)],
+		"radio_prev": [key(KEY_B), joy_button(JOY_BUTTON_DPAD_LEFT)],
 		# T-WPN-06: weapon switching. Wheel / D-pad left-right cycle (the D-pad is free on foot);
 		# number keys pick a slot (1 melee, 2 pistol, 3 SMG, 4 shotgun, 5 rifle, 6 sniper, 7 thrown).
 		"weapon_next": [mouse(MOUSE_BUTTON_WHEEL_DOWN), joy_button(JOY_BUTTON_DPAD_RIGHT)],

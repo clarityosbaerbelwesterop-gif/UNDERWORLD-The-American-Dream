@@ -91,6 +91,7 @@ func _refresh() -> void:
 			rows.append(_row("vehicle_brake", "Brake / reverse", "Bremsen / rückwärts"))
 			rows.append(_row("vehicle_handbrake", "Handbrake", "Handbremse"))
 			rows.append(_row("enter_vehicle", "Exit when stopped", "Im Stand aussteigen"))
+			rows.append(_row("radio_next", "Radio", "Radio"))
 		var steer := ("Rollen" if de else "Roll") if _vehicle is Aircraft else ("Lenken" if de else "Steer")
 		rows.append("[%s / %s]  %s" % [_key("move_left"), _key("move_right"), steer])
 	elif _boarding or (_objective != null and _objective.kind == ObjectiveData.Kind.DELIVER and _objective.requires_package):

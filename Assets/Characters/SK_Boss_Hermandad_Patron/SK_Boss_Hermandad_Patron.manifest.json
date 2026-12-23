@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 24670,
+    "lod0": 24674,
     "budget": 30000,
     "per_lod_total": {
-      "LOD0": 24670,
-      "LOD1": 12328,
-      "LOD2": 4927,
-      "LOD3": 1966
+      "LOD0": 24674,
+      "LOD1": 12331,
+      "LOD2": 4929,
+      "LOD3": 1968
     }
   },
   "lods": [
@@ -46,25 +46,25 @@
         {
           "name": "SK_Boss_Hermandad_Patron_Body",
           "level": 0,
-          "triangles": 8345
+          "triangles": 8341
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4171
+          "triangles": 4169
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1669
+          "triangles": 1668
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 666
+          "triangles": 667
         }
       ]
     },
@@ -198,13 +198,13 @@
           "name": "SK_Boss_Hermandad_Patron_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 438
+          "triangles": 439
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 175
+          "triangles": 174
         }
       ]
     },
@@ -220,7 +220,7 @@
           "name": "SK_Boss_Hermandad_Patron_Suit_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 3799
+          "triangles": 3800
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Suit_LOD2",
@@ -270,25 +270,25 @@
         {
           "name": "SK_Boss_Hermandad_Patron_Beard",
           "level": 0,
-          "triangles": 618
+          "triangles": 626
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Beard_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 308
+          "triangles": 312
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Beard_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 122
+          "triangles": 124
         },
         {
           "name": "SK_Boss_Hermandad_Patron_Beard_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 48
+          "triangles": 50
         }
       ]
     }
@@ -473,7 +473,7 @@
   "uv_overlap": {
     "SK_Boss_Hermandad_Patron_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.2818
+      "uv_coverage": 0.2824
     },
     "SK_Boss_Hermandad_Patron_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -492,8 +492,8 @@
     "SK_Boss_Hermandad_Patron_Body": {
       "texture_px": 1024,
       "median_px_per_m": 659.1,
-      "p10_px_per_m": 426.0,
-      "p90_px_per_m": 1228.9
+      "p10_px_per_m": 431.3,
+      "p90_px_per_m": 1234.6
     },
     "SK_Boss_Hermandad_Patron_Eyes": {
       "texture_px": 512,
@@ -521,15 +521,15 @@
     },
     "SK_Boss_Hermandad_Patron_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 1004.6,
-      "p10_px_per_m": 593.5,
-      "p90_px_per_m": 1296.2
+      "median_px_per_m": 995.0,
+      "p10_px_per_m": 593.6,
+      "p90_px_per_m": 1305.4
     },
     "SK_Boss_Hermandad_Patron_Suit": {
       "texture_px": 1024,
-      "median_px_per_m": 644.7,
-      "p10_px_per_m": 569.6,
-      "p90_px_per_m": 778.5
+      "median_px_per_m": 645.0,
+      "p10_px_per_m": 566.3,
+      "p90_px_per_m": 801.6
     },
     "SK_Boss_Hermandad_Patron_Hair": {
       "texture_px": 1024,
@@ -539,9 +539,9 @@
     },
     "SK_Boss_Hermandad_Patron_Beard": {
       "texture_px": 1024,
-      "median_px_per_m": 45802.5,
-      "p10_px_per_m": 41276.7,
-      "p90_px_per_m": 50702.9
+      "median_px_per_m": 45961.2,
+      "p10_px_per_m": 41408.2,
+      "p90_px_per_m": 50612.2
     }
   },
   "clipping": [],
@@ -838,7 +838,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3402,
-        0.8163,
+        0.8132,
         0.0743
       ]
     }
@@ -938,5 +938,5 @@
     "Armature",
     "SK_Boss_Hermandad_Patron"
   ],
-  "glb_bytes": 9256392
+  "glb_bytes": 9281080
 }

@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 19048,
+    "lod0": 19074,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 19048,
-      "LOD1": 9517,
-      "LOD2": 3801,
-      "LOD3": 1517
+      "LOD0": 19074,
+      "LOD1": 9531,
+      "LOD2": 3806,
+      "LOD3": 1519
     }
   },
   "lods": [
@@ -176,7 +176,7 @@
           "name": "SK_NPC_Hermandad_Heavy_Boots_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 206
+          "triangles": 207
         }
       ]
     },
@@ -198,13 +198,13 @@
           "name": "SK_NPC_Hermandad_Heavy_Pants_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 718
+          "triangles": 717
         },
         {
           "name": "SK_NPC_Hermandad_Heavy_Pants_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 287
+          "triangles": 286
         }
       ]
     },
@@ -242,25 +242,25 @@
         {
           "name": "SK_NPC_Hermandad_Heavy_Beard",
           "level": 0,
-          "triangles": 654
+          "triangles": 680
         },
         {
           "name": "SK_NPC_Hermandad_Heavy_Beard_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 326
+          "triangles": 340
         },
         {
           "name": "SK_NPC_Hermandad_Heavy_Beard_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 130
+          "triangles": 136
         },
         {
           "name": "SK_NPC_Hermandad_Heavy_Beard_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 52
+          "triangles": 54
         }
       ]
     }
@@ -443,8 +443,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Hermandad_Heavy_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3319
+      "overlap_fraction": 0.0007,
+      "uv_coverage": 0.3317
     },
     "SK_NPC_Hermandad_Heavy_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -462,9 +462,9 @@
   "texel_density": {
     "SK_NPC_Hermandad_Heavy_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 595.7,
-      "p10_px_per_m": 414.7,
-      "p90_px_per_m": 1195.0
+      "median_px_per_m": 595.0,
+      "p10_px_per_m": 415.9,
+      "p90_px_per_m": 1195.6
     },
     "SK_NPC_Hermandad_Heavy_Eyes": {
       "texture_px": 512,
@@ -486,15 +486,15 @@
     },
     "SK_NPC_Hermandad_Heavy_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 685.7,
+      "median_px_per_m": 683.5,
       "p10_px_per_m": 391.8,
-      "p90_px_per_m": 1026.5
+      "p90_px_per_m": 1043.5
     },
     "SK_NPC_Hermandad_Heavy_Pants": {
       "texture_px": 1024,
-      "median_px_per_m": 1081.0,
-      "p10_px_per_m": 828.9,
-      "p90_px_per_m": 1393.9
+      "median_px_per_m": 1082.4,
+      "p10_px_per_m": 834.3,
+      "p90_px_per_m": 1418.7
     },
     "SK_NPC_Hermandad_Heavy_Sweater": {
       "texture_px": 1024,
@@ -504,9 +504,9 @@
     },
     "SK_NPC_Hermandad_Heavy_Beard": {
       "texture_px": 1024,
-      "median_px_per_m": 46047.7,
-      "p10_px_per_m": 41237.6,
-      "p90_px_per_m": 51680.5
+      "median_px_per_m": 46073.6,
+      "p10_px_per_m": 41457.9,
+      "p90_px_per_m": 51432.3
     }
   },
   "clipping": [
@@ -795,7 +795,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3499,
-        0.8274,
+        0.8242,
         0.0815
       ]
     }
@@ -891,5 +891,5 @@
     "Armature",
     "SK_NPC_Hermandad_Heavy"
   ],
-  "glb_bytes": 7002240
+  "glb_bytes": 7045184
 }

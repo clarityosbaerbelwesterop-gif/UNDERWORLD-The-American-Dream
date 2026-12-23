@@ -9,14 +9,14 @@
     "SK_Jason_Eyelashes": 368,
     "SK_Jason_Teeth": 783,
     "SK_Jason_Hair": 4644,
-    "SK_Jason_Beard": 1268,
+    "SK_Jason_Beard": 1252,
     "SK_Jason_Watch": 444,
     "SK_Jason_Boots": 3600,
-    "SK_Jason_Jeans": 2830,
+    "SK_Jason_Jeans": 2816,
     "SK_Jason_TShirt": 1664,
     "SK_Jason_Jacket": 6808
   },
-  "triangles_total": 39521,
+  "triangles_total": 39491,
   "materials": [
     "M_Jason_Boots",
     "M_Jason_BrowsLashes",
@@ -112,23 +112,14 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Jason_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0134,
+      "reach_clamp_m": 0.0108,
       "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
@@ -327,5 +318,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0034,
-  "build_seconds": 62.9
+  "build_seconds": 85.5
 }

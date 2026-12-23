@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 22510,
+    "lod0": 22508,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22510,
-      "LOD1": 11300,
-      "LOD2": 5503,
-      "LOD3": 3186
+      "LOD0": 22508,
+      "LOD1": 11295,
+      "LOD2": 5499,
+      "LOD3": 3183
     }
   },
   "lods": [
@@ -46,13 +46,13 @@
         {
           "name": "SK_NPC_Civ_Tank_M_Body",
           "level": 0,
-          "triangles": 10508
+          "triangles": 10506
         },
         {
           "name": "SK_NPC_Civ_Tank_M_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 5254
+          "triangles": 5252
         },
         {
           "name": "SK_NPC_Civ_Tank_M_Body_LOD2",
@@ -170,7 +170,7 @@
           "name": "SK_NPC_Civ_Tank_M_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 311
+          "triangles": 310
         },
         {
           "name": "SK_NPC_Civ_Tank_M_Shoes_LOD3",
@@ -192,19 +192,19 @@
           "name": "SK_NPC_Civ_Tank_M_Shorts_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1646
+          "triangles": 1643
         },
         {
           "name": "SK_NPC_Civ_Tank_M_Shorts_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1646
+          "triangles": 1643
         },
         {
           "name": "SK_NPC_Civ_Tank_M_Shorts_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 1646
+          "triangles": 1643
         }
       ]
     },
@@ -444,7 +444,7 @@
   "uv_overlap": {
     "SK_NPC_Civ_Tank_M_Body": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.4357
+      "uv_coverage": 0.4368
     },
     "SK_NPC_Civ_Tank_M_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -455,8 +455,8 @@
       "uv_coverage": 0.1407
     },
     "SK_NPC_Civ_Tank_M_Shorts": {
-      "overlap_fraction": 0.0292,
-      "uv_coverage": 0.3503
+      "overlap_fraction": 0.0425,
+      "uv_coverage": 0.3477
     },
     "SK_NPC_Civ_Tank_M_TShirt": {
       "overlap_fraction": 0.0,
@@ -466,9 +466,9 @@
   "texel_density": {
     "SK_NPC_Civ_Tank_M_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 552.0,
-      "p10_px_per_m": 368.6,
-      "p90_px_per_m": 1074.9
+      "median_px_per_m": 555.2,
+      "p10_px_per_m": 366.8,
+      "p90_px_per_m": 1085.4
     },
     "SK_NPC_Civ_Tank_M_Eyes": {
       "texture_px": 512,
@@ -490,15 +490,15 @@
     },
     "SK_NPC_Civ_Tank_M_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 912.3,
-      "p10_px_per_m": 692.5,
-      "p90_px_per_m": 1119.3
+      "median_px_per_m": 918.3,
+      "p10_px_per_m": 697.9,
+      "p90_px_per_m": 1130.7
     },
     "SK_NPC_Civ_Tank_M_Shorts": {
       "texture_px": 1024,
-      "median_px_per_m": 2839.0,
-      "p10_px_per_m": 706.8,
-      "p90_px_per_m": 5607.0
+      "median_px_per_m": 2937.7,
+      "p10_px_per_m": 682.7,
+      "p90_px_per_m": 5561.2
     },
     "SK_NPC_Civ_Tank_M_TShirt": {
       "texture_px": 1024,
@@ -517,7 +517,7 @@
     {
       "inner": "SK_NPC_Civ_Tank_M_Body",
       "outer": "SK_NPC_Civ_Tank_M_TShirt",
-      "tested_vertices": 158,
+      "tested_vertices": 162,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -799,7 +799,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3381,
-        0.7886,
+        0.7856,
         0.0764
       ]
     }
@@ -895,5 +895,5 @@
     "Armature",
     "SK_NPC_Civ_Tank_M"
   ],
-  "glb_bytes": 7589564
+  "glb_bytes": 7659476
 }

@@ -159,7 +159,7 @@ static func launch(tree: SceneTree, profile: int) -> Error:
 	var previous := active
 	active = profile
 	first_day = info.state == "empty" and destination == LA_SCENE
-	var result := tree.change_scene_to_file(destination)
+	var result := LoadingScreen.travel(tree, destination)
 	if result != OK:
 		active = previous
 		first_day = false

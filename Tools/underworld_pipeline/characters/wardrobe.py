@@ -625,11 +625,25 @@ def _ease_around(me, keys, start, moved, reach, rounds=60):
 
 
 def triangulate(ob):
-    """An uneven quad has two shapes; the game draws one of them, so everything after this has to see the same."""
+    """An uneven quad has two shapes; the game draws one of them, so everything after this has to see the same.
+
+    Where a cut would run along an edge that is there already (or along the cut of another quad), it goes across."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     big = [f for f in bm.faces if len(f.verts) > 3]
     if big:
+        trial = bm.copy()
+        bmesh.ops.triangulate(trial, faces=[f for f in trial.faces if len(f.verts) > 3])
+        shared = [(e.verts[0].index, e.verts[1].index) for e in trial.edges if len(e.link_faces) > 2]
+        trial.free()
+        bm.verts.ensure_lookup_table()
+        for a, b in shared:
+            for f in [f for f in bm.verts[a].link_faces if len(f.verts) == 4]:
+                ring = list(f.verts)
+                k = ring.index(bm.verts[a])
+                if ring[(k + 2) % 4] is bm.verts[b] and bm.edges.get((ring[(k + 1) % 4], ring[(k + 3) % 4])) is None:
+                    bmesh.utils.face_split(f, ring[(k + 1) % 4], ring[(k + 3) % 4])
+        big = [f for f in bm.faces if len(f.verts) > 3]
         bmesh.ops.triangulate(bm, faces=big)
         bm.to_mesh(ob.data)
         ob.data.update()
@@ -730,7 +744,9 @@ def unfold(ob, ref, at_most=0.15, rounds=4):
                 e = min(f.edges, key=lambda e: e.calc_length())
                 a, b = e.verts
                 shared = {x.other_vert(a) for x in a.link_edges} & {x.other_vert(b) for x in b.link_edges}
-                if len(e.link_faces) == 2 and shared == far(e) and not (a.is_boundary or b.is_boundary):
+                around = [{frozenset(w for w in g.verts if w is not v) for g in v.link_faces if g not in e.link_faces} for v in (a, b)]
+                twice = around[0] & around[1]      # both ends carry a face over the same edge: closed, they would lie on each other
+                if len(e.link_faces) == 2 and shared == far(e) and not twice and not (a.is_boundary or b.is_boundary):
                     bmesh.ops.collapse(bm, edges=[e], uvs=True)
     bm.normal_update()
     left = len(wrong())

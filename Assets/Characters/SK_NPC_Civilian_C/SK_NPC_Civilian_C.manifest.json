@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 21763,
+    "lod0": 21758,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 21763,
-      "LOD1": 10799,
-      "LOD2": 4340,
+      "LOD0": 21758,
+      "LOD1": 10797,
+      "LOD2": 4339,
       "LOD3": 1737
     }
   },
@@ -46,19 +46,19 @@
         {
           "name": "SK_NPC_Civilian_C_Body",
           "level": 0,
-          "triangles": 11075
+          "triangles": 11070
         },
         {
           "name": "SK_NPC_Civilian_C_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 5537
+          "triangles": 5535
         },
         {
           "name": "SK_NPC_Civilian_C_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 2215
+          "triangles": 2213
         },
         {
           "name": "SK_NPC_Civilian_C_Body_LOD3",
@@ -198,7 +198,7 @@
           "name": "SK_NPC_Civilian_C_Shorts_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 367
+          "triangles": 368
         },
         {
           "name": "SK_NPC_Civilian_C_Shorts_LOD3",
@@ -443,8 +443,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Civilian_C_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4457
+      "overlap_fraction": 0.0001,
+      "uv_coverage": 0.446
     },
     "SK_NPC_Civilian_C_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -455,8 +455,8 @@
       "uv_coverage": 0.1407
     },
     "SK_NPC_Civilian_C_Shorts": {
-      "overlap_fraction": 0.022,
-      "uv_coverage": 0.1884
+      "overlap_fraction": 0.0242,
+      "uv_coverage": 0.1831
     },
     "SK_NPC_Civilian_C_Top": {
       "overlap_fraction": 0.0001,
@@ -466,9 +466,9 @@
   "texel_density": {
     "SK_NPC_Civilian_C_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 619.1,
-      "p10_px_per_m": 421.2,
-      "p90_px_per_m": 1166.3
+      "median_px_per_m": 622.7,
+      "p10_px_per_m": 419.0,
+      "p90_px_per_m": 1173.3
     },
     "SK_NPC_Civilian_C_Eyes": {
       "texture_px": 512,
@@ -491,14 +491,14 @@
     "SK_NPC_Civilian_C_Shoes": {
       "texture_px": 512,
       "median_px_per_m": 1378.0,
-      "p10_px_per_m": 994.0,
+      "p10_px_per_m": 991.6,
       "p90_px_per_m": 1652.1
     },
     "SK_NPC_Civilian_C_Shorts": {
       "texture_px": 1024,
-      "median_px_per_m": 774.5,
-      "p10_px_per_m": 663.8,
-      "p90_px_per_m": 1865.6
+      "median_px_per_m": 770.0,
+      "p10_px_per_m": 660.3,
+      "p90_px_per_m": 1597.1
     },
     "SK_NPC_Civilian_C_Top": {
       "texture_px": 1024,
@@ -791,7 +791,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.2903,
-        0.7734,
+        0.7706,
         0.0723
       ]
     }
@@ -887,5 +887,5 @@
     "Armature",
     "SK_NPC_Civilian_C"
   ],
-  "glb_bytes": 7917524
+  "glb_bytes": 7906348
 }

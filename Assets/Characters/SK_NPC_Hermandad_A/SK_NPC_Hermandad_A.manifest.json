@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 21215,
+    "lod0": 22312,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 21215,
-      "LOD1": 10598,
-      "LOD2": 4227,
-      "LOD3": 1682
+      "LOD0": 22312,
+      "LOD1": 11149,
+      "LOD2": 4446,
+      "LOD3": 1771
     }
   },
   "lods": [
@@ -46,13 +46,13 @@
         {
           "name": "SK_NPC_Hermandad_A_Body",
           "level": 0,
-          "triangles": 9336
+          "triangles": 9332
         },
         {
           "name": "SK_NPC_Hermandad_A_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4667
+          "triangles": 4666
         },
         {
           "name": "SK_NPC_Hermandad_A_Body_LOD2",
@@ -164,19 +164,19 @@
           "name": "SK_NPC_Hermandad_A_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 777
+          "triangles": 778
         },
         {
           "name": "SK_NPC_Hermandad_A_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 311
+          "triangles": 310
         },
         {
           "name": "SK_NPC_Hermandad_A_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 124
+          "triangles": 123
         }
       ]
     },
@@ -186,19 +186,19 @@
         {
           "name": "SK_NPC_Hermandad_A_Jeans",
           "level": 0,
-          "triangles": 2780
+          "triangles": 2774
         },
         {
           "name": "SK_NPC_Hermandad_A_Jeans_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1390
+          "triangles": 1387
         },
         {
           "name": "SK_NPC_Hermandad_A_Jeans_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 556
+          "triangles": 554
         },
         {
           "name": "SK_NPC_Hermandad_A_Jeans_LOD3",
@@ -214,25 +214,25 @@
         {
           "name": "SK_NPC_Hermandad_A_TShirt",
           "level": 0,
-          "triangles": 2999
+          "triangles": 4106
         },
         {
           "name": "SK_NPC_Hermandad_A_TShirt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1498
+          "triangles": 2052
         },
         {
           "name": "SK_NPC_Hermandad_A_TShirt_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 598
+          "triangles": 820
         },
         {
           "name": "SK_NPC_Hermandad_A_TShirt_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 238
+          "triangles": 328
         }
       ]
     },
@@ -443,8 +443,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Hermandad_A_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3422
+      "overlap_fraction": 0.0002,
+      "uv_coverage": 0.3414
     },
     "SK_NPC_Hermandad_A_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -456,19 +456,19 @@
     },
     "SK_NPC_Hermandad_A_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.389
+      "uv_coverage": 0.3885
     },
     "SK_NPC_Hermandad_A_TShirt": {
-      "overlap_fraction": 0.0012,
-      "uv_coverage": 0.5625
+      "overlap_fraction": 0.0011,
+      "uv_coverage": 0.5639
     }
   },
   "texel_density": {
     "SK_NPC_Hermandad_A_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 597.5,
-      "p10_px_per_m": 392.8,
-      "p90_px_per_m": 1099.5
+      "median_px_per_m": 600.2,
+      "p10_px_per_m": 389.6,
+      "p90_px_per_m": 1102.9
     },
     "SK_NPC_Hermandad_A_Eyes": {
       "texture_px": 512,
@@ -490,21 +490,21 @@
     },
     "SK_NPC_Hermandad_A_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 896.6,
-      "p10_px_per_m": 685.4,
-      "p90_px_per_m": 1098.4
+      "median_px_per_m": 901.2,
+      "p10_px_per_m": 689.9,
+      "p90_px_per_m": 1110.6
     },
     "SK_NPC_Hermandad_A_Jeans": {
       "texture_px": 1024,
-      "median_px_per_m": 690.4,
-      "p10_px_per_m": 590.2,
-      "p90_px_per_m": 797.5
+      "median_px_per_m": 691.2,
+      "p10_px_per_m": 591.8,
+      "p90_px_per_m": 797.6
     },
     "SK_NPC_Hermandad_A_TShirt": {
       "texture_px": 1024,
-      "median_px_per_m": 906.0,
-      "p10_px_per_m": 756.9,
-      "p90_px_per_m": 1047.6
+      "median_px_per_m": 908.9,
+      "p10_px_per_m": 768.5,
+      "p90_px_per_m": 1032.4
     },
     "SK_NPC_Hermandad_A_Hair": {
       "texture_px": 1024,
@@ -517,14 +517,14 @@
     {
       "inner": "SK_NPC_Hermandad_A_Body",
       "outer": "SK_NPC_Hermandad_A_TShirt",
-      "tested_vertices": 298,
+      "tested_vertices": 328,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Hermandad_A_Body",
       "outer": "SK_NPC_Hermandad_A_Jeans",
-      "tested_vertices": 1,
+      "tested_vertices": 5,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -806,7 +806,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3331,
-        0.792,
+        0.7891,
         0.0757
       ]
     }
@@ -902,5 +902,5 @@
     "Armature",
     "SK_NPC_Hermandad_A"
   ],
-  "glb_bytes": 6719756
+  "glb_bytes": 6821284
 }

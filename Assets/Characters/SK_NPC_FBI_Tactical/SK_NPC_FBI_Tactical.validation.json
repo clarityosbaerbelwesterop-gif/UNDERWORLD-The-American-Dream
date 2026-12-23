@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T09:20:51+00:00",
+  "timestamp": "2026-12-23T17:01:19+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_FBI_Tactical/SK_NPC_FBI_Tactical.blend",
@@ -18,25 +18,25 @@
           {
             "name": "SK_NPC_FBI_Tactical_Body",
             "level": 0,
-            "triangles": 9453
+            "triangles": 9451
           },
           {
             "name": "SK_NPC_FBI_Tactical_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4726
+            "triangles": 4724
           },
           {
             "name": "SK_NPC_FBI_Tactical_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1889
+            "triangles": 1890
           },
           {
             "name": "SK_NPC_FBI_Tactical_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 756
+            "triangles": 755
           }
         ]
       },
@@ -164,7 +164,7 @@
             "name": "SK_NPC_FBI_Tactical_Pants_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1798
+            "triangles": 1796
           },
           {
             "name": "SK_NPC_FBI_Tactical_Pants_LOD2",
@@ -176,7 +176,7 @@
             "name": "SK_NPC_FBI_Tactical_Pants_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 286
+            "triangles": 287
           }
         ]
       },
@@ -186,25 +186,25 @@
           {
             "name": "SK_NPC_FBI_Tactical_TShirt",
             "level": 0,
-            "triangles": 2999
+            "triangles": 4106
           },
           {
             "name": "SK_NPC_FBI_Tactical_TShirt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1498
+            "triangles": 2053
           },
           {
             "name": "SK_NPC_FBI_Tactical_TShirt_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 598
+            "triangles": 821
           },
           {
             "name": "SK_NPC_FBI_Tactical_TShirt_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 238
+            "triangles": 328
           }
         ]
       }
@@ -221,7 +221,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_FBI_Tactical/SK_NPC_FBI_Tactical.glb",
-      "bytes": 5059292
+      "bytes": 5164644
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_FBI_Tactical/SK_NPC_FBI_Tactical.manifest.json",
@@ -607,7 +607,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 5059292
+        "bytes": 5164644
       },
       "reimport_objects": [
         "Armature",
@@ -708,7 +708,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_FBI_Tactical_TShirt",
-      "message": "261 open boundary edges (mesh not closed)"
+      "message": "268 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -764,7 +764,7 @@
     "warnings": 0,
     "infos": 15
   },
-  "seconds": 7.78,
+  "seconds": 7.92,
   "exit_code": 0,
   "result": "PASS"
 }

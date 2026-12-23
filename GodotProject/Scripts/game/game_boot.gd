@@ -25,6 +25,12 @@ var level: Node
 var mission: MissionManager
 ## True when this boot continued from a checkpoint on disk instead of starting M01 fresh.
 var resumed := false
+var _stands := false
+var _opened := true          # the title screen is what there is to see
+
+## T-UI-06: the level can be looked at (a title screen always can).
+func stands() -> bool:
+	return _stands or (_opened and has_node("MainMenu"))
 
 static func sabotage() -> bool:
 	# Negative control for Tests/test_boot.gd, never active in a release export.
@@ -41,6 +47,9 @@ func _ready() -> void:
 		add_child(menu)
 		print("UNDERWORLD: GameBoot -> Main Menu")
 		await menu.standalone_selected
+		_opened = false
+		if LoadingScreen.cover(get_tree(), "LA"):
+			await LoadingScreen.current.dark
 		menu.queue_free()
 		await get_tree().process_frame
 	print("UNDERWORLD: GameBoot -> M01 Dead Drop")
@@ -79,6 +88,9 @@ func _ready() -> void:
 		await around.behind_curtain()
 	for i in start_delay_frames:
 		await get_tree().physics_frame
+	_stands = true
+	while LoadingScreen.covers():
+		await get_tree().process_frame              # the first shot belongs to the player, not to the curtain
 	if sabotage():
 		return
 	if not campaign and save_slot != "" and SaveGame.consume_new_game():
@@ -117,4 +129,4 @@ func _save_reward(md: MissionData, flag: String, profile: int) -> bool:
 
 func _back_to_world(_m: MissionData, _cash: int, back: String) -> void:
 	await get_tree().create_timer(6.0, false).timeout
-	get_tree().change_scene_to_file(back)
+	LoadingScreen.travel(get_tree(), back)

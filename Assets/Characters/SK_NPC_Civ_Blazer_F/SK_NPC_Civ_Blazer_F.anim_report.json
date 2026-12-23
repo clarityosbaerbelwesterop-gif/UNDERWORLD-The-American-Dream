@@ -3,7 +3,7 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Civ_Blazer_F.json)",
   "height_m": 1.7307,
   "triangles": {
-    "SK_NPC_Civ_Blazer_F_Body": 9409,
+    "SK_NPC_Civ_Blazer_F_Body": 9407,
     "SK_NPC_Civ_Blazer_F_Eyes": 688,
     "SK_NPC_Civ_Blazer_F_Eyebrows": 192,
     "SK_NPC_Civ_Blazer_F_Eyelashes": 368,
@@ -11,7 +11,7 @@
     "SK_NPC_Civ_Blazer_F_Shoes": 1799,
     "SK_NPC_Civ_Blazer_F_Suit": 6999
   },
-  "triangles_total": 22313,
+  "triangles_total": 22311,
   "materials": [
     "M_NPC_Civ_Blazer_F_BrowsLashes",
     "M_NPC_Civ_Blazer_F_Eyes",
@@ -81,23 +81,14 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.3,
-      "reach_clamp_m": 0.0822,
+      "reach_clamp_m": 0.0797,
       "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
@@ -225,5 +216,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0045,
-  "build_seconds": 16.6
+  "build_seconds": 20.7
 }

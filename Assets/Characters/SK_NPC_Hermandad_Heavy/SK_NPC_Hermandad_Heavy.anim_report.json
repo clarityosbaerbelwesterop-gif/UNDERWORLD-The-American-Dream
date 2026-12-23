@@ -7,12 +7,12 @@
     "SK_NPC_Hermandad_Heavy_Eyes": 688,
     "SK_NPC_Hermandad_Heavy_Eyebrows": 192,
     "SK_NPC_Hermandad_Heavy_Eyelashes": 368,
-    "SK_NPC_Hermandad_Heavy_Beard": 654,
+    "SK_NPC_Hermandad_Heavy_Beard": 680,
     "SK_NPC_Hermandad_Heavy_Boots": 2599,
     "SK_NPC_Hermandad_Heavy_Pants": 3600,
     "SK_NPC_Hermandad_Heavy_Sweater": 2400
   },
-  "triangles_total": 19048,
+  "triangles_total": 19074,
   "materials": [
     "M_NPC_Hermandad_Heavy_Boots",
     "M_NPC_Hermandad_Heavy_BrowsLashes",
@@ -83,16 +83,7 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
@@ -227,5 +218,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0035,
-  "build_seconds": 20.9
+  "build_seconds": 30.8
 }

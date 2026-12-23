@@ -69,7 +69,7 @@ static func armor_for(arch_id: String) -> Array:
 	return out
 
 ## AIProfile for an archetype: its base profile with the archetype's combat values on top.
-static func profile(arch_id: String) -> AIProfile:
+static func profile(arch_id: String, weapon_id := "") -> AIProfile:
 	var a := archetype(arch_id)
 	if a.is_empty():
 		return null
@@ -91,13 +91,64 @@ static func profile(arch_id: String) -> AIProfile:
 		p.use_cover = bool(a["use_cover"])
 	var weapons: Array = a.get("weapons", [])
 	if not weapons.is_empty():
-		p.weapon = weapon(String(weapons[0]))
+		p.weapon = weapon(weapon_id if weapon_id in weapons else String(weapons[0]))
+	# T-AI-03: an automatic is fired as one. More rounds, fast, and wider: most of them are heard, not felt.
+	var fire: Dictionary = (data().get("ai_fire", {}) as Dictionary).get(p.weapon.weapon_class, {}) if p.weapon != null else {}
+	if not fire.is_empty():
+		p.burst_shot_interval = float(fire["interval"])
+		p.burst_min = int(fire["burst"][0])
+		p.burst_max = int(fire["burst"][1])
+		p.aim_error_deg += float(fire["spread_deg"])
 	return p
+
+## T-AI-03: what somebody with this body is in the factions' rosters ("" = nobody who fights).
+static func role_of(body: String) -> String:
+	for f in data().get("factions", {}):
+		var faction = data()["factions"][f]
+		if not faction is Dictionary:
+			continue
+		for role in faction.get("roster", {}):
+			if body in faction["roster"][role]:
+				return String(role)
+	return ""
+
+## T-AI-03: the nth man of a group. The body decides what he is: rosters give him armour, health and a gun, so two men
+## with a pistol and one behind a vest and a rifle are three different problems. Call it before he enters the tree.
+## UW_ROLES_SABOTAGE=clones: everybody is the same man with the same pistol, as before.
+static func cast(npc: NPCController, body: String, n := 0, role := "") -> void:
+	var path := "res://Assets/Characters/%s/%s.glb" % [body, body]
+	var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
+	if cv != null and ResourceLoader.exists(path):
+		cv.set("model_scene", load(path))
+	if OS.is_debug_build() and OS.get_environment("UW_ROLES_SABOTAGE") == "clones" and role == "":
+		return
+	role = role if role != "" else role_of(body)
+	if role != "":
+		apply(npc, role, gun_of(role, n))
+
+## Who turns up when a gang sends n men: soldiers and hired hands, and from the third on somebody heavy.
+static func crew(faction: String, n: int) -> Array[String]:
+	var roster: Dictionary = data()["factions"][faction]["roster"]
+	var order := ["enemy_medium", "enemy_light", "enemy_heavy", "enemy_light"]
+	var out: Array[String] = []
+	for i in n:
+		var bodies: Array = roster.get(order[i % order.size()], roster["enemy_medium"])
+		out.append(String(bodies[(i / order.size() + i) % bodies.size()]))
+	return out
+
+## The gang whose streets these are.
+static func local_gang() -> String:
+	return "la_hermandad" if WorldLayout.city == "NY" else "los_cuervos"
+
+## The gun of the nth man of a group: the role's own first, then its others in turn. Nobody comes to a shoot-out with a bat.
+static func gun_of(role: String, n: int) -> String:
+	var guns: Array = archetype(role).get("weapons", []).filter(func(w: String) -> bool: return weapon(w).magazine_size > 0)
+	return String(guns[n % guns.size()]) if not guns.is_empty() else ""
 
 ## Turns any NPCController into the archetype: profile values, health and armor. Call before the
 ## NPC enters the tree (or right after, before its first physics frame).
-static func apply(npc: NPCController, arch_id: String) -> bool:
-	var p := profile(arch_id)
+static func apply(npc: NPCController, arch_id: String, weapon_id := "") -> bool:
+	var p := profile(arch_id, weapon_id)
 	if p == null:
 		return false
 	npc.profile = p

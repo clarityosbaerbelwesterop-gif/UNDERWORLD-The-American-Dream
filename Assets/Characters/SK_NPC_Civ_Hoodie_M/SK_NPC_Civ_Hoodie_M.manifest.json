@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 24857,
+    "lod0": 24823,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 24857,
-      "LOD1": 12424,
-      "LOD2": 4961,
-      "LOD3": 1981
+      "LOD0": 24823,
+      "LOD1": 12403,
+      "LOD2": 4957,
+      "LOD3": 1980
     }
   },
   "lods": [
@@ -46,25 +46,25 @@
         {
           "name": "SK_NPC_Civ_Hoodie_M_Body",
           "level": 0,
-          "triangles": 8270
+          "triangles": 8242
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4134
+          "triangles": 4120
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1653
+          "triangles": 1648
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 661
+          "triangles": 658
         }
       ]
     },
@@ -186,13 +186,13 @@
         {
           "name": "SK_NPC_Civ_Hoodie_M_Jeans",
           "level": 0,
-          "triangles": 2648
+          "triangles": 2642
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Jeans_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1323
+          "triangles": 1321
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Jeans_LOD2",
@@ -204,7 +204,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 210
+          "triangles": 211
         }
       ]
     },
@@ -220,13 +220,13 @@
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 671
+          "triangles": 669
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 267
+          "triangles": 268
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD3",
@@ -248,7 +248,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Hoodie_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 3799
+          "triangles": 3796
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Hoodie_LOD2",
@@ -260,7 +260,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Hoodie_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 606
+          "triangles": 607
         }
       ]
     },
@@ -502,8 +502,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Civ_Hoodie_M_Body": {
-      "overlap_fraction": 0.0001,
-      "uv_coverage": 0.2668
+      "overlap_fraction": 0.0045,
+      "uv_coverage": 0.264
     },
     "SK_NPC_Civ_Hoodie_M_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -515,23 +515,23 @@
     },
     "SK_NPC_Civ_Hoodie_M_Jeans": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.3704
+      "uv_coverage": 0.3697
     },
     "SK_NPC_Civ_Hoodie_M_TShirt": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.188
+      "overlap_fraction": 0.0117,
+      "uv_coverage": 0.1817
     },
     "SK_NPC_Civ_Hoodie_M_Hoodie": {
-      "overlap_fraction": 0.0052,
-      "uv_coverage": 0.4189
+      "overlap_fraction": 0.0077,
+      "uv_coverage": 0.4165
     }
   },
   "texel_density": {
     "SK_NPC_Civ_Hoodie_M_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 634.6,
-      "p10_px_per_m": 424.5,
-      "p90_px_per_m": 1228.6
+      "median_px_per_m": 641.0,
+      "p10_px_per_m": 421.4,
+      "p90_px_per_m": 1216.2
     },
     "SK_NPC_Civ_Hoodie_M_Eyes": {
       "texture_px": 512,
@@ -553,27 +553,27 @@
     },
     "SK_NPC_Civ_Hoodie_M_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 890.7,
-      "p10_px_per_m": 682.7,
-      "p90_px_per_m": 1089.9
+      "median_px_per_m": 894.5,
+      "p10_px_per_m": 679.8,
+      "p90_px_per_m": 1105.5
     },
     "SK_NPC_Civ_Hoodie_M_Jeans": {
       "texture_px": 1024,
-      "median_px_per_m": 673.2,
-      "p10_px_per_m": 570.2,
-      "p90_px_per_m": 807.9
+      "median_px_per_m": 673.0,
+      "p10_px_per_m": 569.6,
+      "p90_px_per_m": 809.5
     },
     "SK_NPC_Civ_Hoodie_M_TShirt": {
       "texture_px": 1024,
-      "median_px_per_m": 1037.7,
-      "p10_px_per_m": 688.3,
-      "p90_px_per_m": 2794.0
+      "median_px_per_m": 990.0,
+      "p10_px_per_m": 660.6,
+      "p90_px_per_m": 2365.6
     },
     "SK_NPC_Civ_Hoodie_M_Hoodie": {
       "texture_px": 1024,
-      "median_px_per_m": 582.3,
-      "p10_px_per_m": 414.4,
-      "p90_px_per_m": 778.5
+      "median_px_per_m": 581.2,
+      "p10_px_per_m": 411.5,
+      "p90_px_per_m": 773.9
     },
     "SK_NPC_Civ_Hoodie_M_Hair": {
       "texture_px": 1024,
@@ -586,14 +586,14 @@
     {
       "inner": "SK_NPC_Civ_Hoodie_M_Body",
       "outer": "SK_NPC_Civ_Hoodie_M_TShirt",
-      "tested_vertices": 4,
+      "tested_vertices": 2,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     },
     {
       "inner": "SK_NPC_Civ_Hoodie_M_Body",
       "outer": "SK_NPC_Civ_Hoodie_M_Jeans",
-      "tested_vertices": 2,
+      "tested_vertices": 5,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -875,7 +875,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3397,
-        0.7918,
+        0.7888,
         0.0809
       ]
     }
@@ -975,5 +975,5 @@
     "Armature",
     "SK_NPC_Civ_Hoodie_M"
   ],
-  "glb_bytes": 9156096
+  "glb_bytes": 9284640
 }

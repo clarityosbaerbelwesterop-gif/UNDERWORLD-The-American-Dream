@@ -356,6 +356,9 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
         if dressed:
             print("[CHAR] folded skin triangles (found, left): %s" % (WARDROBE.unfold(body_ob, skin_ref),))
+            n_broken = WARDROBE.clean_mesh(body_ob)      # before the face gets its shapes: they are laid on what is left
+            if n_broken:
+                print(f"[CHAR] body: {n_broken} broken connections repaired")
         if face_ref is not None:
             moved = GROOM.put_back_face(body_ob, face_ref)
             print(f"[CHAR] face shapes back on the decimated head: {moved}")

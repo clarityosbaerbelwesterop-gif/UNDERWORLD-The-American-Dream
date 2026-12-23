@@ -6,7 +6,9 @@ extends SceneTree
 ##   * armor: covered zone only, penetration, depletion, reset
 ##   * CombatDB.apply() turns a real NPC into an archetype
 ##   * the shipped WPN_Pistol_01.tres agrees with the database (one source of truth)
-## Negative control: UW_COMBAT_SABOTAGE=1 switches armor off -> armor + TTK checks fail.
+##   * T-AI-03: everybody who shoots at Jason in the story has a role, and it can be seen on him
+## Negative controls: UW_COMBAT_SABOTAGE=1 switches armor off -> armor + TTK checks fail;
+##   UW_ROLES_SABOTAGE=clones -> every enemy is the same man again (3 fails).
 
 var failures: PackedStringArray = []
 
@@ -31,6 +33,7 @@ func _run() -> void:
 	test_pistol_matches_shipped()
 	test_weapon_assets(db)
 	await test_apply_to_npc()
+	await test_roles()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)
@@ -121,6 +124,43 @@ func test_pistol_matches_shipped() -> void:
 		and shipped.magazine_size == db.magazine_size and shipped.reload_time == db.reload_time \
 		and shipped.headshot_multiplier == db.headshot_multiplier
 	check(same, "shipped WPN_Pistol_01.tres agrees with combat.json (damage/rpm/mag/reload/headshot)")
+
+func test_roles() -> void:
+	var nobody := []
+	var fighters := 0
+	for city in ["LA", "NY"]:
+		for m: Dictionary in StoryMissions.load_chain(city):
+			for e: Dictionary in m.get("set", []):
+				if e.get("type") == "npc" and e.get("hostile", false):
+					fighters += 1
+					var role := String(e.get("archetype", CombatDB.role_of(String(e.body))))
+					if role == "" or CombatDB.gun_of(role, 0) == "":
+						nobody.append("%s/%s" % [m.id, e.name])
+	check(fighters >= 20 and nobody.is_empty(), "all %d men who fight Jason in the story have a role %s" % [fighters, nobody])
+	var ps := load("res://Scenes/NPC/PT_NPC_Gunman.tscn") as PackedScene
+	var guns := {}
+	var worn := {}
+	var health := {}
+	for body in ["SK_NPC_Hermandad_A", "SK_NPC_Hermandad_Soldier", "SK_NPC_Hermandad_Heavy"]:
+		var npc := ps.instantiate() as NPCController
+		CombatDB.cast(npc, body, guns.size() % 2)
+		root.add_child(npc)
+		for i in 3:
+			await physics_frame
+		guns[npc.weapon.data.id if npc.weapon != null else ""] = true
+		worn[body] = npc.find_children("Armor_*", "BoneAttachment3D", true, false).size()
+		health[body] = (npc.get_node("Health") as DamageReceiver).max_health
+		npc.queue_free()
+		await physics_frame
+	check(guns.size() == 3, "three kinds of men carry three kinds of guns %s" % [guns.keys()])
+	check(worn.values() == [0, 1, 2], "the vest and the helmet are on the men who have them %s" % [worn])
+	check(health["SK_NPC_Hermandad_A"] < health["SK_NPC_Hermandad_Heavy"], "a heavy takes more than a hired hand %s" % [health])
+	var smg := CombatDB.profile("enemy_medium", "WPN_SMG_01")
+	check(smg.burst_shot_interval < 0.12 and smg.burst_min >= 3, "an automatic is fired in bursts (%.2f s between rounds)" % smg.burst_shot_interval)
+	for gang in ["los_cuervos", "la_hermandad"]:
+		var men := CombatDB.crew(gang, 4)
+		var roles := men.map(func(b: String) -> String: return CombatDB.role_of(b))
+		check(men.size() == 4 and roles.has("enemy_heavy") and roles.has("enemy_light") and roles.has("enemy_medium"), "%s send four different men %s" % [gang, men])
 
 func test_apply_to_npc() -> void:
 	var ps := load("res://Scenes/NPC/PT_NPC_Gunman.tscn") as PackedScene

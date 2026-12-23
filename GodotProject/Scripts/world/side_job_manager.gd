@@ -287,6 +287,7 @@ func start(j: Dictionary) -> void:
 			var t := WorldLayout.v3(j["target"])
 			for i in int(j.get("count", 3)):
 				var g := (load(GUNMAN) as PackedScene).instantiate() as NPCController
+				CombatDB.cast(g, CombatDB.crew("los_cuervos", int(j.get("count", 3)))[i], i / 2)
 				g.position = t + Vector3(cos(i * 2.1) * 4.0, 0.3, sin(i * 2.1) * 4.0)
 				g.rng_seed = 100 + i
 				g.add_to_group(&"job_targets")

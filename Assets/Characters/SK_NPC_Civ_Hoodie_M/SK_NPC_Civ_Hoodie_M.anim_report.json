@@ -3,17 +3,17 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Civ_Hoodie_M.json)",
   "height_m": 1.8204,
   "triangles": {
-    "SK_NPC_Civ_Hoodie_M_Body": 8270,
+    "SK_NPC_Civ_Hoodie_M_Body": 8242,
     "SK_NPC_Civ_Hoodie_M_Eyes": 688,
     "SK_NPC_Civ_Hoodie_M_Eyebrows": 192,
     "SK_NPC_Civ_Hoodie_M_Eyelashes": 368,
     "SK_NPC_Civ_Hoodie_M_Hair": 2192,
     "SK_NPC_Civ_Hoodie_M_Shoes": 1556,
-    "SK_NPC_Civ_Hoodie_M_Jeans": 2648,
+    "SK_NPC_Civ_Hoodie_M_Jeans": 2642,
     "SK_NPC_Civ_Hoodie_M_TShirt": 1344,
     "SK_NPC_Civ_Hoodie_M_Hoodie": 7599
   },
-  "triangles_total": 24857,
+  "triangles_total": 24823,
   "materials": [
     "M_NPC_Civ_Hoodie_M_BrowsLashes",
     "M_NPC_Civ_Hoodie_M_Eyes",
@@ -85,24 +85,15 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0476,
-      "foot_sliding_m": 0.0002,
+      "reach_clamp_m": 0.045,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -229,5 +220,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0034,
-  "build_seconds": 25.8
+  "build_seconds": 29.5
 }

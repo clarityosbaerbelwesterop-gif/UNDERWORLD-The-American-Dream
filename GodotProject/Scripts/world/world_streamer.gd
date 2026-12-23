@@ -85,6 +85,10 @@ func _exit_tree() -> void:
 	_settled = false
 	get_viewport().use_occlusion_culling = _previous_culling
 
+## Everything wanted around the player is in the scene.
+func settled() -> bool:
+	return _settled
+
 func _focus() -> Vector3:
 	if _world != null:
 		return _world.focus_position()

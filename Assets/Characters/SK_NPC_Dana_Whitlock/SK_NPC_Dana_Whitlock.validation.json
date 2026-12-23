@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T09:20:47+00:00",
+  "timestamp": "2026-12-23T17:01:12+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock.blend",
@@ -36,7 +36,7 @@
             "name": "SK_NPC_Dana_Whitlock_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 683
+            "triangles": 684
           }
         ]
       },
@@ -170,13 +170,13 @@
             "name": "SK_NPC_Dana_Whitlock_Shoes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 439
+            "triangles": 440
           },
           {
             "name": "SK_NPC_Dana_Whitlock_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 176
+            "triangles": 175
           }
         ]
       },
@@ -192,13 +192,13 @@
             "name": "SK_NPC_Dana_Whitlock_Suit_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 3498
+            "triangles": 3499
           },
           {
             "name": "SK_NPC_Dana_Whitlock_Suit_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1398
+            "triangles": 1399
           },
           {
             "name": "SK_NPC_Dana_Whitlock_Suit_LOD3",
@@ -249,7 +249,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock.glb",
-      "bytes": 6972040
+      "bytes": 6989600
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Dana_Whitlock/SK_NPC_Dana_Whitlock.manifest.json",
@@ -669,7 +669,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6972040
+        "bytes": 6989600
       },
       "reimport_objects": [
         "Armature",
@@ -842,7 +842,7 @@
     "warnings": 0,
     "infos": 17
   },
-  "seconds": 8.82,
+  "seconds": 7.52,
   "exit_code": 0,
   "result": "PASS"
 }

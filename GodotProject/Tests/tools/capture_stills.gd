@@ -1,0 +1,126 @@
+extends SceneTree
+## T-UI-06 - the pictures of the loading screen, taken in the game itself: people, cars and a lens with depth of field.
+## UW_CITY=LA|NY UW_STILLS=1,3 (empty = all) UW_CAPTURE_DIR=...; Forward Plus, not headless. The painted finish is
+## Tools/underworld_pipeline/ui/loading_stills.py.
+##   people: [body or "Jason", x, z, degrees he faces, role]   cars: [model, x, z, degrees, [crew], emergency]
+const STILLS := {
+	"LA": {
+		1: {"hour": 18.55, "eye": [-247.4, 0.75, 96.0], "at": [-251.0, 1.35, 88.0], "fov": 38.0, "focus": 8.0,
+			"people": [["Jason", -250.6, 88.6, -20.0, ""]], "cars": [["VH_Muscle_01", -253.6, 84.5, 160.0, [], false]]},
+		2: {"hour": 19.6, "eye": [-262.0, 0.7, 166.5], "at": [-271.0, 1.1, 171.0], "fov": 40.0, "focus": 9.0,
+			"people": [["SK_NPC_Cop_LA", -268.6, 168.3, 62.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -270.2, 173.6, 75.0, "fbi_tactical"]],
+			"cars": [["VH_Police_01", -272.5, 171.0, 70.0, [], true]]},
+		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-316.5, 1.7, 336.0], "fov": 46.0, "focus": 9.5,
+			"people": [["Jason", -309.8, 340.2, 40.0, ""], ["SK_NPC_Sam", -311.6, 338.0, 60.0, ""]], "cars": []},
+		4: {"hour": 21.2, "eye": [-90.6, 0.95, -80.2], "at": [-81.0, 1.35, -84.4], "fov": 36.0, "focus": 7.0,
+			"people": [["SK_NPC_Cuervos_Heavy", -84.4, -83.6, -72.0, "enemy_heavy"], ["SK_NPC_Cuervos_Soldier", -83.2, -81.4, -78.0, "enemy_medium"], ["SK_NPC_Cartel_A", -82.6, -85.9, -66.0, "enemy_light"]],
+			"cars": [["VH_Van_01", -78.6, -83.6, -90.0, [], false]]},
+	},
+	"NY": {
+		1: {"hour": 17.4, "eye": [-76.4, 0.9, -66.0], "at": [-81.0, 1.4, -76.0], "fov": 38.0, "focus": 7.5,
+			"people": [["Jason", -79.6, -72.8, 25.0, ""]], "cars": [["VH_Taxi_NY_01", -86.4, -80.0, 6.0, ["SK_NPC_Civ_Senior_M"], false]]},
+		2: {"hour": 22.5, "eye": [-168.4, 0.9, 107.0], "at": [-164.0, 1.35, 98.0], "fov": 36.0, "focus": 8.0,
+			"people": [["SK_NPC_Hermandad_Heavy", -165.6, 99.8, -25.0, "enemy_heavy"], ["SK_NPC_Hermandad_Soldier", -163.4, 99.0, -30.0, "enemy_medium"], ["SK_NPC_Hermandad_A", -167.4, 98.6, -10.0, "enemy_light"]],
+			"cars": [["VH_Sedan_01", -168.6, 92.0, 0.0, [], false]]},
+		3: {"hour": 17.9, "eye": [203.6, 0.8, -83.4], "at": [196.0, 2.2, -92.0], "fov": 48.0, "focus": 8.0,
+			"people": [["Jason", 199.2, -87.4, 35.0, ""], ["SK_NPC_Kings_A", 197.0, -89.4, 40.0, ""], ["SK_NPC_Kings_B", 200.8, -90.2, 28.0, ""]], "cars": []},
+		4: {"hour": 20.6, "eye": [-222.0, 26.0, 60.0], "at": [-120.0, 4.0, -40.0], "fov": 42.0, "focus": 90.0, "people": [], "cars": []},
+	},
+}
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _initialize() -> void:
+	_run()
+
+func _run() -> void:
+	var out := OS.get_environment("UW_CAPTURE_DIR")
+	DirAccess.make_dir_recursive_absolute(out)
+	var city := "NY" if OS.get_environment("UW_CITY") == "NY" else "LA"
+	var only := OS.get_environment("UW_STILLS").split(",", false)
+	var w := (load("res://Scenes/World/%s_World.tscn" % city) as PackedScene).instantiate() as WorldRoot
+	w.save_slot = ""
+	root.add_child(w)
+	RenderingServer.render_loop_enabled = false
+	await frames(10)
+	(w.get_node("Story") as StoryMissions).set_physics_process(false)
+	(w.get_node("TimeOfDay") as TimeOfDay).day_minutes = 1.0e6
+	(w.get_node("Story") as StoryMissions).marker.hide()
+	w.player.health.invulnerable = true
+	WorldMarker.quiet = true
+	for h in root.find_children("*", "WorldHUD", true, false):
+		(h as CanvasLayer).hide()
+	var traffic := w.get_node("Traffic") as TrafficSystem
+	var streamer := w.get_node("WorldStreamer") as WorldStreamer
+	for n: int in STILLS[city]:
+		if not only.is_empty() and not str(n) in only:
+			continue
+		var s: Dictionary = STILLS[city][n]
+		var stage := Node3D.new()
+		w.add_child(stage)
+		(w.get_node("TimeOfDay") as TimeOfDay).hour = s.hour
+		var here := Vector3(s.at[0], 0.2, s.at[2])
+		w.player.global_position = here + Vector3(0, 0, 3)
+		await frames(20)
+		for i in 600:
+			if streamer.settled():
+				break
+			await physics_frame
+		traffic.suspended = true
+		for c: Array in s.cars:
+			var car := streamer.make_car(c[0], Transform3D(Basis(Vector3.UP, deg_to_rad(c[3])), Vector3(c[1], 0.3, c[2])))
+			stage.add_child(car)
+			for i in c[4].size():
+				CarCrew.seat(car, {"body": c[4][i], "tints": {}, "key": c[4][i]}, null, CarCrew.SEATS.keys()[i])
+			var lamps := car.get_node_or_null("Lights") as CarLights
+			if lamps != null:
+				lamps.emergency = c[5]
+				lamps.left_on = true
+		var cast: Array = []
+		var jason := false
+		for p: Array in s.people:
+			var turn := deg_to_rad(p[3])
+			if p[0] == "Jason":
+				jason = true
+				w.player.global_position = Vector3(p[1], 0.25, p[2])
+				w.player.facing_yaw = turn
+				w.player.velocity = Vector3.ZERO
+				continue
+			var npc := (load(StoryMissions.GUNMAN if p[4] != "" else StoryMissions.CIV) as PackedScene).instantiate() as NPCController
+			CombatDB.cast(npc, p[0], 0, p[4])
+			npc.position = Vector3(p[1], 0.25, p[2])
+			npc.rotation.y = turn
+			stage.add_child(npc)
+			npc.set_physics_process(false)
+			cast.append(npc)
+		w.player.visual.visible = jason
+		await frames(90)
+		var cam := Camera3D.new()
+		stage.add_child(cam)
+		cam.fov = s.fov
+		cam.global_position = Vector3(s.eye[0], s.eye[1], s.eye[2])
+		cam.look_at(Vector3(s.at[0], s.at[1], s.at[2]))
+		var lens := CameraAttributesPractical.new()
+		lens.dof_blur_far_enabled = true
+		lens.dof_blur_far_distance = float(s.focus) + 4.0
+		lens.dof_blur_far_transition = 30.0
+		lens.dof_blur_amount = 0.07
+		cam.attributes = lens
+		cam.make_current()
+		await frames(40)
+		paused = true
+		RenderingServer.render_loop_enabled = true
+		for f in 8:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s_%d.png" % [out, city, n])
+		RenderingServer.render_loop_enabled = false
+		paused = false
+		print("[STILLS] ", city, " ", n)
+		stage.queue_free()
+		w.player.visual.visible = true
+		await frames(5)
+	print("[STILLS] done")
+	quit()

@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 22313,
+    "lod0": 22311,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22313,
-      "LOD1": 11106,
+      "LOD0": 22311,
+      "LOD1": 11103,
       "LOD2": 4450,
-      "LOD3": 1776
+      "LOD3": 1777
     }
   },
   "lods": [
@@ -46,25 +46,25 @@
         {
           "name": "SK_NPC_Civ_Blazer_F_Body",
           "level": 0,
-          "triangles": 9409
+          "triangles": 9407
         },
         {
           "name": "SK_NPC_Civ_Blazer_F_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4704
+          "triangles": 4702
         },
         {
           "name": "SK_NPC_Civ_Blazer_F_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1881
+          "triangles": 1880
         },
         {
           "name": "SK_NPC_Civ_Blazer_F_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 751
+          "triangles": 752
         }
       ]
     },
@@ -164,13 +164,13 @@
           "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 899
+          "triangles": 898
         },
         {
           "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 358
+          "triangles": 359
         },
         {
           "name": "SK_NPC_Civ_Blazer_F_Shoes_LOD3",
@@ -399,9 +399,9 @@
   "texel_density": {
     "SK_NPC_Civ_Blazer_F_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 667.4,
-      "p10_px_per_m": 438.9,
-      "p90_px_per_m": 1216.3
+      "median_px_per_m": 676.3,
+      "p10_px_per_m": 437.5,
+      "p90_px_per_m": 1236.1
     },
     "SK_NPC_Civ_Blazer_F_Eyes": {
       "texture_px": 512,
@@ -423,15 +423,15 @@
     },
     "SK_NPC_Civ_Blazer_F_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 1325.3,
-      "p10_px_per_m": 958.3,
-      "p90_px_per_m": 1603.2
+      "median_px_per_m": 1317.5,
+      "p10_px_per_m": 932.0,
+      "p90_px_per_m": 1605.7
     },
     "SK_NPC_Civ_Blazer_F_Suit": {
       "texture_px": 1024,
-      "median_px_per_m": 565.4,
-      "p10_px_per_m": 428.5,
-      "p90_px_per_m": 858.4
+      "median_px_per_m": 563.0,
+      "p10_px_per_m": 427.0,
+      "p90_px_per_m": 871.8
     },
     "SK_NPC_Civ_Blazer_F_Hair": {
       "texture_px": 1024,
@@ -718,7 +718,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3006,
-        0.8344,
+        0.8314,
         0.0846
       ]
     }
@@ -810,5 +810,5 @@
     "Armature",
     "SK_NPC_Civ_Blazer_F"
   ],
-  "glb_bytes": 5898472
+  "glb_bytes": 5930268
 }

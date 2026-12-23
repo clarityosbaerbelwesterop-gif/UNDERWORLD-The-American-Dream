@@ -209,6 +209,8 @@ func _refresh_marker() -> void:
 	_next_in = NEXT_AFTER
 
 func _physics_process(_delta: float) -> void:
+	if LoadingScreen.covers():
+		return                                       # nobody talks behind the curtain
 	if _world == null or _world.player == null:
 		return
 	if current.is_empty():
@@ -279,11 +281,12 @@ func start(m: Dictionary, saved := {}) -> bool:
 			return false
 		GameBoot.return_scene = "res://Scenes/World/LA_World.tscn"
 		GameBoot.return_flag = String(m["id"])
-		get_tree().change_scene_to_file.call_deferred(String(m["scene"]))
+		LoadingScreen.travel.call_deferred(get_tree(), String(m["scene"]))
 		current = m
 		return true
 	current = m
 	_filmed.clear()
+	_guns.clear()
 	if marker != null:
 		marker.queue_free()
 		marker = null
@@ -511,6 +514,7 @@ static func film_beats() -> Dictionary:
 
 var film: StoryShots
 var _filmed: Array[int] = []
+var _guns := {}                             # group -> how many of it are there (CombatDB.cast)
 func _open_shots(obj: ObjectiveData) -> void:
 	if manager == null or manager.state != MissionManager.State.RUNNING or manager.current_objective() != obj:
 		return
@@ -799,7 +803,7 @@ func _on_completed(_md: MissionData, cash: int) -> void:
 			if result != OK:
 				_world.show_notice("New York save unavailable. Return to the menu to retry.", 8.0)
 				return
-		get_tree().change_scene_to_file(next_scene)    # chapter hand-over (M05 Wings -> New York)
+		LoadingScreen.travel(get_tree(), next_scene)    # chapter hand-over (M05 Wings -> New York)
 		return
 	if old != null and is_instance_valid(old):
 		for n in old.get_children():
@@ -886,17 +890,19 @@ func _build(e: Dictionary) -> void:
 				npc.add_to_group(&"depot_cuervos" if cuervos else &"depot_hermandad")
 				(npc as DepotGuard).rival_group = &"depot_hermandad" if cuervos else &"depot_cuervos"
 			npc.name = String(e["name"])
-			var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
-			var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
-			if cv != null and ResourceLoader.exists(body):
-				cv.set("model_scene", load(body))
+			if hostile:
+				_guns[e.get("group", "")] = _guns.get(e.get("group", ""), -1) + 1
+				CombatDB.cast(npc, String(e["body"]), _guns[e.get("group", "")], String(e.get("archetype", "")))
+			else:
+				var body := "res://Assets/Characters/%s/%s.glb" % [String(e["body"]), String(e["body"])]
+				var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
+				if cv != null and ResourceLoader.exists(body):
+					cv.set("model_scene", load(body))
 			npc.position = pos
 			npc.rotation.y = float(e.get("rot", 0.0))
 			if e.has("group"):
 				npc.add_to_group(StringName(str(e["group"])))
 			if hostile:
-				if e.has("archetype"):
-					CombatDB.apply(npc, e.archetype)
 				npc.add_to_group(&"mission_enemies")      # allies (AllyCompanion) only shoot at these
 				if "wave" in npc:
 					npc.set("wave", 0)    # not an M01 ambush wave: MissionManager must not put it to sleep

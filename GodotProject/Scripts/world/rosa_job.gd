@@ -101,6 +101,7 @@ func _unload(count: int) -> void:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var man := (load(SideJobManager.GUNMAN) as PackedScene).instantiate() as MissionEnemy
 		man.position = _van.global_transform * Vector3(side * 1.9, 0.3, 1.2 - 1.7 * (i / 2))
+		CombatDB.cast(man, CombatDB.crew(CombatDB.local_gang(), count)[i], (wave + i) / 2)
 		man.active = false
 		man.rng_seed = 700 + wave * 10 + i
 		man.add_to_group(&"job_targets")

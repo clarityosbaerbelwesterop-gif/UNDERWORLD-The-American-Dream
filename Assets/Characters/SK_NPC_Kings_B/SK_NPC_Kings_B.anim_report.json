@@ -9,13 +9,13 @@
     "SK_NPC_Kings_B_Eyelashes": 368,
     "SK_NPC_Kings_B_Teeth": 1319,
     "SK_NPC_Kings_B_Hair": 2192,
-    "SK_NPC_Kings_B_Beard": 748,
+    "SK_NPC_Kings_B_Beard": 778,
     "SK_NPC_Kings_B_Shoes": 1556,
-    "SK_NPC_Kings_B_Jeans": 2764,
+    "SK_NPC_Kings_B_Jeans": 2758,
     "SK_NPC_Kings_B_TShirt": 1546,
     "SK_NPC_Kings_B_Jacket": 5000
   },
-  "triangles_total": 24935,
+  "triangles_total": 24959,
   "materials": [
     "M_NPC_Kings_B_Beard",
     "M_NPC_Kings_B_BrowsLashes",
@@ -105,24 +105,15 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0342,
-      "foot_sliding_m": 0.0011,
+      "reach_clamp_m": 0.0315,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -249,5 +240,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0037,
-  "build_seconds": 79.0
+  "build_seconds": 33.0
 }

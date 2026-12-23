@@ -441,6 +441,25 @@
    "use_cover": true
   }
  },
+ "ai_fire": {
+  "_doc": "T-AI-03: how an NPC fires a weapon of this class (seconds between rounds, rounds per burst, degrees on top of the archetype's aim error). Balanced with Tests/tools/measure_enemy_fire.gd.",
+  "smg": {
+   "interval": 0.09,
+   "burst": [
+    4,
+    8
+   ],
+   "spread_deg": 3.0
+  },
+  "rifle": {
+   "interval": 0.12,
+   "burst": [
+    3,
+    5
+   ],
+   "spread_deg": 3.5
+  }
+ },
  "factions": {
   "los_cuervos": {
    "display": "Los Cuervos",

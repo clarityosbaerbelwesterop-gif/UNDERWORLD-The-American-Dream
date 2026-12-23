@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T09:20:31+00:00",
+  "timestamp": "2026-12-23T17:09:10+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.blend",
@@ -18,19 +18,19 @@
           {
             "name": "SK_NPC_Cop_LA_Body",
             "level": 0,
-            "triangles": 8033
+            "triangles": 8029
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 4016
+            "triangles": 4014
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1606
+            "triangles": 1605
           },
           {
             "name": "SK_NPC_Cop_LA_Body_LOD3",
@@ -136,19 +136,19 @@
             "name": "SK_NPC_Cop_LA_Boots_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1298
+            "triangles": 1299
           },
           {
             "name": "SK_NPC_Cop_LA_Boots_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 518
+            "triangles": 519
           },
           {
             "name": "SK_NPC_Cop_LA_Boots_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 206
+            "triangles": 207
           }
         ]
       },
@@ -164,7 +164,7 @@
             "name": "SK_NPC_Cop_LA_Pants_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1197
+            "triangles": 1196
           },
           {
             "name": "SK_NPC_Cop_LA_Pants_LOD2",
@@ -249,7 +249,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.glb",
-      "bytes": 5758312
+      "bytes": 5776792
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.manifest.json",
@@ -669,7 +669,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 5758312
+        "bytes": 5776792
       },
       "reimport_objects": [
         "Armature",
@@ -842,7 +842,7 @@
     "warnings": 0,
     "infos": 17
   },
-  "seconds": 8.01,
+  "seconds": 4.73,
   "exit_code": 0,
   "result": "PASS"
 }

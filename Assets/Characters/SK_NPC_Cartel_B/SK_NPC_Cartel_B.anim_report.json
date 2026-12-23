@@ -3,18 +3,18 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_NPC_Cartel_B.json)",
   "height_m": 1.8361,
   "triangles": {
-    "SK_NPC_Cartel_B_Body": 8157,
+    "SK_NPC_Cartel_B_Body": 8136,
     "SK_NPC_Cartel_B_Eyes": 688,
     "SK_NPC_Cartel_B_Eyebrows": 192,
     "SK_NPC_Cartel_B_Eyelashes": 368,
     "SK_NPC_Cartel_B_Teeth": 1308,
-    "SK_NPC_Cartel_B_Beard": 602,
+    "SK_NPC_Cartel_B_Beard": 614,
     "SK_NPC_Cartel_B_Shoes": 1556,
     "SK_NPC_Cartel_B_Jeans": 2584,
     "SK_NPC_Cartel_B_TShirt": 1376,
     "SK_NPC_Cartel_B_Hoodie": 7599
   },
-  "triangles_total": 24430,
+  "triangles_total": 24421,
   "materials": [
     "M_NPC_Cartel_B_BrowsLashes",
     "M_NPC_Cartel_B_Eyes",
@@ -103,23 +103,14 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0127,
+      "reach_clamp_m": 0.01,
       "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
@@ -247,5 +238,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0035,
-  "build_seconds": 58.3
+  "build_seconds": 44.9
 }

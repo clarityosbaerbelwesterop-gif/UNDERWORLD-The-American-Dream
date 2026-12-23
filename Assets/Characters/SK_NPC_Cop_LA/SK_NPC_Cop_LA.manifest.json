@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 20042,
+    "lod0": 20038,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 20042,
-      "LOD1": 10020,
+      "LOD0": 20038,
+      "LOD1": 10018,
       "LOD2": 4000,
-      "LOD3": 1589
+      "LOD3": 1590
     }
   },
   "lods": [
@@ -46,19 +46,19 @@
         {
           "name": "SK_NPC_Cop_LA_Body",
           "level": 0,
-          "triangles": 8033
+          "triangles": 8029
         },
         {
           "name": "SK_NPC_Cop_LA_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4016
+          "triangles": 4014
         },
         {
           "name": "SK_NPC_Cop_LA_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1606
+          "triangles": 1605
         },
         {
           "name": "SK_NPC_Cop_LA_Body_LOD3",
@@ -164,19 +164,19 @@
           "name": "SK_NPC_Cop_LA_Boots_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1298
+          "triangles": 1299
         },
         {
           "name": "SK_NPC_Cop_LA_Boots_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 518
+          "triangles": 519
         },
         {
           "name": "SK_NPC_Cop_LA_Boots_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 206
+          "triangles": 207
         }
       ]
     },
@@ -192,7 +192,7 @@
           "name": "SK_NPC_Cop_LA_Pants_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1197
+          "triangles": 1196
         },
         {
           "name": "SK_NPC_Cop_LA_Pants_LOD2",
@@ -443,8 +443,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Cop_LA_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.2748
+      "overlap_fraction": 0.008,
+      "uv_coverage": 0.2737
     },
     "SK_NPC_Cop_LA_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -455,20 +455,20 @@
       "uv_coverage": 0.1407
     },
     "SK_NPC_Cop_LA_Pants": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3753
+      "overlap_fraction": 0.0013,
+      "uv_coverage": 0.3735
     },
     "SK_NPC_Cop_LA_Shirt": {
-      "overlap_fraction": 0.0011,
+      "overlap_fraction": 0.0008,
       "uv_coverage": 0.3323
     }
   },
   "texel_density": {
     "SK_NPC_Cop_LA_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 631.3,
-      "p10_px_per_m": 443.1,
-      "p90_px_per_m": 1257.9
+      "median_px_per_m": 636.1,
+      "p10_px_per_m": 443.6,
+      "p90_px_per_m": 1240.9
     },
     "SK_NPC_Cop_LA_Eyes": {
       "texture_px": 512,
@@ -490,21 +490,21 @@
     },
     "SK_NPC_Cop_LA_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 711.5,
+      "median_px_per_m": 708.6,
       "p10_px_per_m": 405.6,
-      "p90_px_per_m": 1075.7
+      "p90_px_per_m": 1093.0
     },
     "SK_NPC_Cop_LA_Pants": {
       "texture_px": 1024,
-      "median_px_per_m": 622.1,
-      "p10_px_per_m": 557.2,
-      "p90_px_per_m": 861.7
+      "median_px_per_m": 620.7,
+      "p10_px_per_m": 555.2,
+      "p90_px_per_m": 857.4
     },
     "SK_NPC_Cop_LA_Shirt": {
       "texture_px": 1024,
-      "median_px_per_m": 646.5,
+      "median_px_per_m": 646.3,
       "p10_px_per_m": 569.2,
-      "p90_px_per_m": 984.8
+      "p90_px_per_m": 978.8
     },
     "SK_NPC_Cop_LA_Hair": {
       "texture_px": 1024,
@@ -517,7 +517,7 @@
     {
       "inner": "SK_NPC_Cop_LA_Body",
       "outer": "SK_NPC_Cop_LA_Boots",
-      "tested_vertices": 7,
+      "tested_vertices": 4,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -799,7 +799,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3424,
-        0.8113,
+        0.8082,
         0.0762
       ]
     }
@@ -895,5 +895,5 @@
     "Armature",
     "SK_NPC_Cop_LA"
   ],
-  "glb_bytes": 5758312
+  "glb_bytes": 5776792
 }

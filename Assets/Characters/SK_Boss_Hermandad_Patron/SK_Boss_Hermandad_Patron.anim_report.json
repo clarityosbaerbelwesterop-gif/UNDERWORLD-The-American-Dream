@@ -3,17 +3,17 @@
   "status": "v2 production pipeline (T-PIPE-03, spec SK_Boss_Hermandad_Patron.json)",
   "height_m": 1.8477,
   "triangles": {
-    "SK_Boss_Hermandad_Patron_Body": 8345,
+    "SK_Boss_Hermandad_Patron_Body": 8341,
     "SK_Boss_Hermandad_Patron_Eyes": 688,
     "SK_Boss_Hermandad_Patron_Eyebrows": 192,
     "SK_Boss_Hermandad_Patron_Eyelashes": 368,
     "SK_Boss_Hermandad_Patron_Teeth": 1260,
     "SK_Boss_Hermandad_Patron_Hair": 3400,
-    "SK_Boss_Hermandad_Patron_Beard": 618,
+    "SK_Boss_Hermandad_Patron_Beard": 626,
     "SK_Boss_Hermandad_Patron_Shoes": 2199,
     "SK_Boss_Hermandad_Patron_Suit": 7600
   },
-  "triangles_total": 24670,
+  "triangles_total": 24674,
   "materials": [
     "M_Boss_Hermandad_Patron_Beard",
     "M_Boss_Hermandad_Patron_BrowsLashes",
@@ -101,24 +101,15 @@
   "rest_pose": "T-pose (baked from MakeHuman CC0 hm08 A-pose)",
   "front": "Blender -Y = Godot +Z",
   "root_motion": "none (in place); Root bone has no keys",
-  "mocap_walk_profile": {
-    "source_bvh": "makehuman_walk1.bvh",
-    "source_frames": 14,
-    "source_fps": 24.0,
-    "bob_m": 0.01,
-    "sway_m": 0.008,
-    "pelvis_roll_deg": 5.32,
-    "pelvis_yaw_deg": 7.99,
-    "chest_twist_deg": 3.62
-  },
+  "mocap_walk_profile": null,
   "fps": 30,
   "clips": {
     "A_Humanoid_Walk": {
       "frames": 32,
       "loop": true,
       "speed": 1.4,
-      "reach_clamp_m": 0.0223,
-      "foot_sliding_m": 0.0024,
+      "reach_clamp_m": 0.0197,
+      "foot_sliding_m": 0.0,
       "length_s": 1.0667
     },
     "A_Humanoid_Run": {
@@ -245,5 +236,5 @@
     ]
   },
   "max_foot_sliding_m": 0.0035,
-  "build_seconds": 41.7
+  "build_seconds": 33.8
 }

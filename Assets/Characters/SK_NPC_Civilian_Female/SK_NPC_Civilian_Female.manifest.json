@@ -30,12 +30,12 @@
     ]
   },
   "triangles": {
-    "lod0": 22397,
+    "lod0": 22390,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 22397,
-      "LOD1": 11195,
-      "LOD2": 4472,
+      "LOD0": 22390,
+      "LOD1": 11191,
+      "LOD2": 4471,
       "LOD3": 1784
     }
   },
@@ -46,13 +46,13 @@
         {
           "name": "SK_NPC_Civilian_Female_Body",
           "level": 0,
-          "triangles": 10102
+          "triangles": 10095
         },
         {
           "name": "SK_NPC_Civilian_Female_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 5051
+          "triangles": 5047
         },
         {
           "name": "SK_NPC_Civilian_Female_Body_LOD2",
@@ -198,13 +198,13 @@
           "name": "SK_NPC_Civilian_Female_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 311
+          "triangles": 310
         },
         {
           "name": "SK_NPC_Civilian_Female_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 123
+          "triangles": 124
         }
       ]
     },
@@ -260,7 +260,7 @@
           "name": "SK_NPC_Civilian_Female_Top_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 159
+          "triangles": 158
         }
       ]
     },
@@ -482,8 +482,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Civilian_Female_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4217
+      "overlap_fraction": 0.0001,
+      "uv_coverage": 0.4216
     },
     "SK_NPC_Civilian_Female_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -498,8 +498,8 @@
       "uv_coverage": 0.1332
     },
     "SK_NPC_Civilian_Female_Jeans": {
-      "overlap_fraction": 0.0092,
-      "uv_coverage": 0.4295
+      "overlap_fraction": 0.011,
+      "uv_coverage": 0.4289
     },
     "SK_NPC_Civilian_Female_Top": {
       "overlap_fraction": 0.0,
@@ -509,9 +509,9 @@
   "texel_density": {
     "SK_NPC_Civilian_Female_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 666.2,
-      "p10_px_per_m": 430.8,
-      "p90_px_per_m": 1222.1
+      "median_px_per_m": 667.4,
+      "p10_px_per_m": 429.2,
+      "p90_px_per_m": 1230.9
     },
     "SK_NPC_Civilian_Female_Eyes": {
       "texture_px": 512,
@@ -539,21 +539,21 @@
     },
     "SK_NPC_Civilian_Female_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 997.9,
-      "p10_px_per_m": 876.9,
-      "p90_px_per_m": 1098.7
+      "median_px_per_m": 1000.5,
+      "p10_px_per_m": 859.3,
+      "p90_px_per_m": 1102.8
     },
     "SK_NPC_Civilian_Female_Jeans": {
       "texture_px": 1024,
-      "median_px_per_m": 748.1,
-      "p10_px_per_m": 666.1,
-      "p90_px_per_m": 863.3
+      "median_px_per_m": 750.3,
+      "p10_px_per_m": 661.2,
+      "p90_px_per_m": 870.5
     },
     "SK_NPC_Civilian_Female_Top": {
       "texture_px": 1024,
-      "median_px_per_m": 1221.8,
-      "p10_px_per_m": 1044.1,
-      "p90_px_per_m": 2193.5
+      "median_px_per_m": 1222.0,
+      "p10_px_per_m": 1043.2,
+      "p90_px_per_m": 2137.2
     },
     "SK_NPC_Civilian_Female_Hair": {
       "texture_px": 1024,
@@ -566,7 +566,7 @@
     {
       "inner": "SK_NPC_Civilian_Female_Body",
       "outer": "SK_NPC_Civilian_Female_Jeans",
-      "tested_vertices": 93,
+      "tested_vertices": 106,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -864,7 +864,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.2929,
-        0.8253,
+        0.8224,
         0.0754
       ]
     }
@@ -964,5 +964,5 @@
     "Armature",
     "SK_NPC_Civilian_Female"
   ],
-  "glb_bytes": 8382504
+  "glb_bytes": 8382496
 }

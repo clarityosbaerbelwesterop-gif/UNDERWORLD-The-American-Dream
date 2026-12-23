@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T09:21:15+00:00",
+  "timestamp": "2026-12-23T17:01:30+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Kings_B/SK_NPC_Kings_B.blend",
@@ -30,7 +30,7 @@
             "name": "SK_NPC_Kings_B_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1711
+            "triangles": 1712
           },
           {
             "name": "SK_NPC_Kings_B_Body_LOD3",
@@ -164,7 +164,7 @@
             "name": "SK_NPC_Kings_B_Shoes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 778
+            "triangles": 777
           },
           {
             "name": "SK_NPC_Kings_B_Shoes_LOD2",
@@ -176,7 +176,7 @@
             "name": "SK_NPC_Kings_B_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 123
+            "triangles": 124
           }
         ]
       },
@@ -186,25 +186,25 @@
           {
             "name": "SK_NPC_Kings_B_Jeans",
             "level": 0,
-            "triangles": 2764
+            "triangles": 2758
           },
           {
             "name": "SK_NPC_Kings_B_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1382
+            "triangles": 1379
           },
           {
             "name": "SK_NPC_Kings_B_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 552
+            "triangles": 550
           },
           {
             "name": "SK_NPC_Kings_B_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 221
+            "triangles": 219
           }
         ]
       },
@@ -298,25 +298,25 @@
           {
             "name": "SK_NPC_Kings_B_Beard",
             "level": 0,
-            "triangles": 748
+            "triangles": 778
           },
           {
             "name": "SK_NPC_Kings_B_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 374
+            "triangles": 388
           },
           {
             "name": "SK_NPC_Kings_B_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 148
+            "triangles": 154
           },
           {
             "name": "SK_NPC_Kings_B_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 58
+            "triangles": 62
           }
         ]
       }
@@ -333,7 +333,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Kings_B/SK_NPC_Kings_B.glb",
-      "bytes": 11891072
+      "bytes": 11931116
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Kings_B/SK_NPC_Kings_B.manifest.json",
@@ -853,7 +853,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 11891072
+        "bytes": 11931116
       },
       "reimport_objects": [
         "Armature",
@@ -970,7 +970,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Kings_B_Jeans",
-      "message": "122 open boundary edges (mesh not closed)"
+      "message": "128 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -994,7 +994,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Kings_B_Beard",
-      "message": "1496 open boundary edges (mesh not closed)"
+      "message": "1556 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -1074,7 +1074,7 @@
     "warnings": 0,
     "infos": 23
   },
-  "seconds": 12.08,
+  "seconds": 8.69,
   "exit_code": 0,
   "result": "PASS"
 }

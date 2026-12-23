@@ -52,7 +52,9 @@ func nearby_hint(pos: Vector3) -> Dictionary:
 	return {}
 
 func _spawn(path: String, at: Vector3) -> Node3D:
-	var n := (load(path) as PackedScene).instantiate() as Node3D
+	return _place((load(path) as PackedScene).instantiate() as Node3D, at)
+
+func _place(n: Node3D, at: Vector3) -> Node3D:
 	n.position = at
 	if n is MissionEnemy:
 		n.active = false
@@ -69,7 +71,9 @@ func _encounter() -> void:
 	else:
 		_package = _spawn(CRATE, point)
 	for side in [-1.0, 1.0]:
-		var guard := _spawn(SideJobManager.GUNMAN, point + Vector3(0, 0.2, side * 6.0)) as MissionEnemy
+		var guard := (load(SideJobManager.GUNMAN) as PackedScene).instantiate() as MissionEnemy
+		CombatDB.cast(guard, CombatDB.crew(CombatDB.local_gang(), 2)[0 if side < 0.0 else 1], 0)
+		_place(guard, point + Vector3(0, 0.2, side * 6.0))
 		guard.add_to_group(&"job_targets")
 		guard.activate()
 		_guards.append(guard)

@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 18848,
+    "lod0": 18856,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 18848,
-      "LOD1": 9419,
-      "LOD2": 3761,
-      "LOD3": 1502
+      "LOD0": 18856,
+      "LOD1": 9423,
+      "LOD2": 3765,
+      "LOD3": 1503
     }
   },
   "lods": [
@@ -52,7 +52,7 @@
           "name": "SK_NPC_Civ_Senior_M_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4237
+          "triangles": 4236
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Body_LOD2",
@@ -64,7 +64,7 @@
           "name": "SK_NPC_Civ_Senior_M_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 678
+          "triangles": 677
         }
       ]
     },
@@ -164,13 +164,13 @@
           "name": "SK_NPC_Civ_Senior_M_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1099
+          "triangles": 1100
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 439
+          "triangles": 440
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Shoes_LOD3",
@@ -226,7 +226,7 @@
           "name": "SK_NPC_Civ_Senior_M_Sweater_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 520
+          "triangles": 521
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Sweater_LOD3",
@@ -270,25 +270,25 @@
         {
           "name": "SK_NPC_Civ_Senior_M_Beard",
           "level": 0,
-          "triangles": 68
+          "triangles": 76
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Beard_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 34
+          "triangles": 38
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Beard_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 12
+          "triangles": 14
         },
         {
           "name": "SK_NPC_Civ_Senior_M_Beard_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 4
+          "triangles": 6
         }
       ]
     }
@@ -492,8 +492,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Civ_Senior_M_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3087
+      "overlap_fraction": 0.0005,
+      "uv_coverage": 0.3084
     },
     "SK_NPC_Civ_Senior_M_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -504,20 +504,20 @@
       "uv_coverage": 0.1407
     },
     "SK_NPC_Civ_Senior_M_Pants": {
-      "overlap_fraction": 0.0032,
-      "uv_coverage": 0.4738
+      "overlap_fraction": 0.004,
+      "uv_coverage": 0.4736
     },
     "SK_NPC_Civ_Senior_M_Sweater": {
-      "overlap_fraction": 0.0371,
-      "uv_coverage": 0.6721
+      "overlap_fraction": 0.0374,
+      "uv_coverage": 0.6719
     }
   },
   "texel_density": {
     "SK_NPC_Civ_Senior_M_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 666.5,
-      "p10_px_per_m": 435.6,
-      "p90_px_per_m": 1216.1
+      "median_px_per_m": 666.8,
+      "p10_px_per_m": 440.4,
+      "p90_px_per_m": 1213.8
     },
     "SK_NPC_Civ_Senior_M_Eyes": {
       "texture_px": 512,
@@ -539,21 +539,21 @@
     },
     "SK_NPC_Civ_Senior_M_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 1069.9,
-      "p10_px_per_m": 672.2,
-      "p90_px_per_m": 1368.7
+      "median_px_per_m": 1069.5,
+      "p10_px_per_m": 678.0,
+      "p90_px_per_m": 1370.0
     },
     "SK_NPC_Civ_Senior_M_Pants": {
       "texture_px": 1024,
-      "median_px_per_m": 731.5,
+      "median_px_per_m": 731.1,
       "p10_px_per_m": 620.0,
-      "p90_px_per_m": 845.4
+      "p90_px_per_m": 845.1
     },
     "SK_NPC_Civ_Senior_M_Sweater": {
       "texture_px": 1024,
-      "median_px_per_m": 1017.4,
-      "p10_px_per_m": 752.8,
-      "p90_px_per_m": 4082.7
+      "median_px_per_m": 1009.5,
+      "p10_px_per_m": 747.4,
+      "p90_px_per_m": 3955.0
     },
     "SK_NPC_Civ_Senior_M_Hair": {
       "texture_px": 1024,
@@ -563,9 +563,9 @@
     },
     "SK_NPC_Civ_Senior_M_Beard": {
       "texture_px": 1024,
-      "median_px_per_m": 46146.1,
-      "p10_px_per_m": 41438.6,
-      "p90_px_per_m": 52381.7
+      "median_px_per_m": 45718.3,
+      "p10_px_per_m": 41517.7,
+      "p90_px_per_m": 54072.0
     }
   },
   "clipping": [],
@@ -846,7 +846,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.315,
-        0.808,
+        0.805,
         0.0641
       ]
     }
@@ -946,5 +946,5 @@
     "Armature",
     "SK_NPC_Civ_Senior_M"
   ],
-  "glb_bytes": 10480160
+  "glb_bytes": 10500492
 }

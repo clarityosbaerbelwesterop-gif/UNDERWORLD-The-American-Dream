@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 19143,
+    "lod0": 19127,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 19143,
-      "LOD1": 9568,
-      "LOD2": 3821,
-      "LOD3": 1527
+      "LOD0": 19127,
+      "LOD1": 9560,
+      "LOD2": 3820,
+      "LOD3": 1524
     }
   },
   "lods": [
@@ -58,7 +58,7 @@
           "name": "SK_NPC_Cuervos_Heavy_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1723
+          "triangles": 1724
         },
         {
           "name": "SK_NPC_Cuervos_Heavy_Body_LOD3",
@@ -204,7 +204,7 @@
           "name": "SK_NPC_Cuervos_Heavy_Pants_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 287
+          "triangles": 286
         }
       ]
     },
@@ -242,25 +242,25 @@
         {
           "name": "SK_NPC_Cuervos_Heavy_Beard",
           "level": 0,
-          "triangles": 676
+          "triangles": 660
         },
         {
           "name": "SK_NPC_Cuervos_Heavy_Beard_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 338
+          "triangles": 330
         },
         {
           "name": "SK_NPC_Cuervos_Heavy_Beard_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 134
+          "triangles": 132
         },
         {
           "name": "SK_NPC_Cuervos_Heavy_Beard_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 54
+          "triangles": 52
         }
       ]
     }
@@ -443,8 +443,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Cuervos_Heavy_Body": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.3418
+      "overlap_fraction": 0.0008,
+      "uv_coverage": 0.3423
     },
     "SK_NPC_Cuervos_Heavy_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -455,16 +455,16 @@
       "uv_coverage": 0.1407
     },
     "SK_NPC_Cuervos_Heavy_Sweater": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.4011
+      "overlap_fraction": 0.0002,
+      "uv_coverage": 0.4009
     }
   },
   "texel_density": {
     "SK_NPC_Cuervos_Heavy_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 600.0,
-      "p10_px_per_m": 417.2,
-      "p90_px_per_m": 1197.8
+      "median_px_per_m": 599.9,
+      "p10_px_per_m": 419.4,
+      "p90_px_per_m": 1194.6
     },
     "SK_NPC_Cuervos_Heavy_Eyes": {
       "texture_px": 512,
@@ -486,15 +486,15 @@
     },
     "SK_NPC_Cuervos_Heavy_Boots": {
       "texture_px": 512,
-      "median_px_per_m": 693.0,
+      "median_px_per_m": 692.6,
       "p10_px_per_m": 394.3,
-      "p90_px_per_m": 1040.4
+      "p90_px_per_m": 1051.8
     },
     "SK_NPC_Cuervos_Heavy_Pants": {
       "texture_px": 1024,
-      "median_px_per_m": 1097.2,
-      "p10_px_per_m": 842.3,
-      "p90_px_per_m": 1413.6
+      "median_px_per_m": 1098.7,
+      "p10_px_per_m": 843.3,
+      "p90_px_per_m": 1439.0
     },
     "SK_NPC_Cuervos_Heavy_Sweater": {
       "texture_px": 1024,
@@ -504,9 +504,9 @@
     },
     "SK_NPC_Cuervos_Heavy_Beard": {
       "texture_px": 1024,
-      "median_px_per_m": 45968.3,
-      "p10_px_per_m": 40866.7,
-      "p90_px_per_m": 51718.6
+      "median_px_per_m": 45677.8,
+      "p10_px_per_m": 41322.9,
+      "p90_px_per_m": 51175.3
     }
   },
   "clipping": [
@@ -795,7 +795,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3484,
-        0.8194,
+        0.8162,
         0.0816
       ]
     }
@@ -891,5 +891,5 @@
     "Armature",
     "SK_NPC_Cuervos_Heavy"
   ],
-  "glb_bytes": 6842872
+  "glb_bytes": 6875416
 }

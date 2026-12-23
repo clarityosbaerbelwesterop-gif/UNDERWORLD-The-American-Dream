@@ -184,4 +184,4 @@ func _main_menu() -> void:
 	if not _save():
 		return
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU)
+	LoadingScreen.travel(get_tree(), MAIN_MENU, "")

@@ -1,7 +1,7 @@
 """T-CHAR-02: how cloth, skin and texture meet after the reduction (wardrobe.seat_skin & co), on small shapes.
 
   blender -b --factory-startup --python-exit-code 1 --python test_cloth_fit.py
-UW_FIT_SABOTAGE=seat|chin|ease|quads|uv|seam|fold takes one repair away; the test must then fail.
+UW_FIT_SABOTAGE=seat|chin|ease|quads|cut|uv|seam|fold takes one repair away; the test must then fail.
 """
 import math
 import os
@@ -92,6 +92,20 @@ shirt = mesh("Shirt", [(0, 0, 0), (0.04, 0, 0.006), (0.04, 0.04, 0), (0, 0.04, 0
 if SABOTAGE != "quads":
     W.triangulate(shirt)
 check("what is checked is what the game draws: triangles only", all(len(p.vertices) == 3 for p in shirt.data.polygons))
+# two quads over the same two corners: cut the same way, four triangles would hang on one edge
+tent = mesh("Tent", [(0, 0, 0), (0.05, 0.01, 0.01), (0.02, 0.02, 0), (0.01, 0.05, 0.01), (0.01, 0.011, 0.05), (0.012, 0.01, -0.05)],
+            [(0, 1, 2, 3), (0, 5, 2, 4)])
+if SABOTAGE == "cut":
+    m = tent.modifiers.new("T", "TRIANGULATE")
+    m.quad_method = "FIXED"
+    W._apply(tent, m)
+else:
+    W.triangulate(tent)
+bm = bmesh.new()
+bm.from_mesh(tent.data)
+most = max(len(e.link_faces) for e in bm.edges)
+check("no two quads are cut along the same edge", most <= 2 and len(bm.faces) == 4, f"{most} faces on one edge")
+bm.free()
 jacket = mesh("Jacket", [(x * 0.01 - 0.02, y * 0.01 - 0.02, 0.002) for y in range(9) for x in range(9)],
               [(y * 9 + x, y * 9 + x + 1, (y + 1) * 9 + x + 1, (y + 1) * 9 + x) for y in range(8) for x in range(8)])
 W.seat_layers([shirt, jacket], W._bvh(flat))

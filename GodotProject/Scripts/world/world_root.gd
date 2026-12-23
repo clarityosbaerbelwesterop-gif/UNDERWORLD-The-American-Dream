@@ -177,6 +177,11 @@ func settle_activity(id: String, run: int, amount: int, delay: float, finished :
 	cash_changed.emit(cash, amount, id)
 	return OK
 
+## T-UI-06: every piece of city around him is there and he has the ground under his feet.
+func stands() -> bool:
+	var streamer := get_node_or_null("WorldStreamer") as WorldStreamer
+	return (streamer == null or streamer.settled()) and (player == null or player.is_on_floor() or player.vehicle != null)
+
 func focus_position() -> Vector3:
 	if player == null:
 		return Vector3.ZERO

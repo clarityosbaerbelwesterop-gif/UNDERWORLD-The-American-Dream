@@ -30,13 +30,13 @@
     ]
   },
   "triangles": {
-    "lod0": 23789,
+    "lod0": 23784,
     "budget": 25000,
     "per_lod_total": {
-      "LOD0": 23789,
-      "LOD1": 11890,
-      "LOD2": 4750,
-      "LOD3": 1894
+      "LOD0": 23784,
+      "LOD1": 11888,
+      "LOD2": 4748,
+      "LOD3": 1893
     }
   },
   "lods": [
@@ -46,25 +46,25 @@
         {
           "name": "SK_NPC_Civ_Kit_Body",
           "level": 0,
-          "triangles": 9079
+          "triangles": 9074
         },
         {
           "name": "SK_NPC_Civ_Kit_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4538
+          "triangles": 4536
         },
         {
           "name": "SK_NPC_Civ_Kit_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1815
+          "triangles": 1813
         },
         {
           "name": "SK_NPC_Civ_Kit_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 725
+          "triangles": 724
         }
       ]
     },
@@ -482,8 +482,8 @@
   ],
   "uv_overlap": {
     "SK_NPC_Civ_Kit_Body": {
-      "overlap_fraction": 0.0004,
-      "uv_coverage": 0.3177
+      "overlap_fraction": 0.0005,
+      "uv_coverage": 0.3179
     },
     "SK_NPC_Civ_Kit_Eyebrows": {
       "overlap_fraction": 0.0,
@@ -498,20 +498,20 @@
       "uv_coverage": 0.1276
     },
     "SK_NPC_Civ_Kit_Pants": {
-      "overlap_fraction": 0.0006,
-      "uv_coverage": 0.4612
+      "overlap_fraction": 0.001,
+      "uv_coverage": 0.461
     },
     "SK_NPC_Civ_Kit_TShirt": {
       "overlap_fraction": 0.0011,
-      "uv_coverage": 0.5639
+      "uv_coverage": 0.5638
     }
   },
   "texel_density": {
     "SK_NPC_Civ_Kit_Body": {
       "texture_px": 1024,
-      "median_px_per_m": 617.2,
-      "p10_px_per_m": 383.2,
-      "p90_px_per_m": 1190.6
+      "median_px_per_m": 625.6,
+      "p10_px_per_m": 383.4,
+      "p90_px_per_m": 1195.9
     },
     "SK_NPC_Civ_Kit_Eyes": {
       "texture_px": 512,
@@ -539,21 +539,21 @@
     },
     "SK_NPC_Civ_Kit_Shoes": {
       "texture_px": 512,
-      "median_px_per_m": 915.4,
-      "p10_px_per_m": 691.9,
-      "p90_px_per_m": 1120.5
+      "median_px_per_m": 922.4,
+      "p10_px_per_m": 694.7,
+      "p90_px_per_m": 1142.2
     },
     "SK_NPC_Civ_Kit_Pants": {
       "texture_px": 1024,
-      "median_px_per_m": 726.7,
-      "p10_px_per_m": 618.3,
+      "median_px_per_m": 726.5,
+      "p10_px_per_m": 617.7,
       "p90_px_per_m": 839.9
     },
     "SK_NPC_Civ_Kit_TShirt": {
       "texture_px": 1024,
-      "median_px_per_m": 895.1,
-      "p10_px_per_m": 758.0,
-      "p90_px_per_m": 989.7
+      "median_px_per_m": 896.5,
+      "p10_px_per_m": 759.9,
+      "p90_px_per_m": 991.0
     },
     "SK_NPC_Civ_Kit_Hair": {
       "texture_px": 1024,
@@ -566,7 +566,7 @@
     {
       "inner": "SK_NPC_Civ_Kit_Body",
       "outer": "SK_NPC_Civ_Kit_TShirt",
-      "tested_vertices": 310,
+      "tested_vertices": 301,
       "clipped_vertices": 0,
       "clipped_fraction": 0.0
     }
@@ -864,7 +864,7 @@
       "parent_bone": "RightHand",
       "position_godot": [
         -0.3386,
-        0.7911,
+        0.7881,
         0.0785
       ]
     }
@@ -964,5 +964,5 @@
     "Armature",
     "SK_NPC_Civ_Kit"
   ],
-  "glb_bytes": 8095212
+  "glb_bytes": 8100732
 }

@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T09:21:19+00:00",
+  "timestamp": "2026-12-23T17:01:38+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Kings_Lieutenant/SK_NPC_Kings_Lieutenant.blend",
@@ -30,7 +30,7 @@
             "name": "SK_NPC_Kings_Lieutenant_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1701
+            "triangles": 1702
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Body_LOD3",
@@ -164,7 +164,7 @@
             "name": "SK_NPC_Kings_Lieutenant_Shoes_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1099
+            "triangles": 1100
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Shoes_LOD2",
@@ -176,7 +176,7 @@
             "name": "SK_NPC_Kings_Lieutenant_Shoes_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 175
+            "triangles": 176
           }
         ]
       },
@@ -192,7 +192,7 @@
             "name": "SK_NPC_Kings_Lieutenant_Suit_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 3798
+            "triangles": 3799
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Suit_LOD2",
@@ -204,7 +204,7 @@
             "name": "SK_NPC_Kings_Lieutenant_Suit_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 607
+            "triangles": 606
           }
         ]
       },
@@ -214,25 +214,25 @@
           {
             "name": "SK_NPC_Kings_Lieutenant_Beard",
             "level": 0,
-            "triangles": 406
+            "triangles": 426
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Beard_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 202
+            "triangles": 212
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Beard_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 80
+            "triangles": 84
           },
           {
             "name": "SK_NPC_Kings_Lieutenant_Beard_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 32
+            "triangles": 34
           }
         ]
       }
@@ -249,7 +249,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Kings_Lieutenant/SK_NPC_Kings_Lieutenant.glb",
-      "bytes": 6109800
+      "bytes": 6155060
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Kings_Lieutenant/SK_NPC_Kings_Lieutenant.manifest.json",
@@ -670,7 +670,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6109800
+        "bytes": 6155060
       },
       "reimport_objects": [
         "Armature",
@@ -781,7 +781,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SK_NPC_Kings_Lieutenant_Beard",
-      "message": "812 open boundary edges (mesh not closed)"
+      "message": "852 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -843,7 +843,7 @@
     "warnings": 0,
     "infos": 17
   },
-  "seconds": 8.69,
+  "seconds": 6.13,
   "exit_code": 0,
   "result": "PASS"
 }

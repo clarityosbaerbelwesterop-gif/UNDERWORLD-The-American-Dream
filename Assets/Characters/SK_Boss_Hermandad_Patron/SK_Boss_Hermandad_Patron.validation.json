@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T06:33:56+00:00",
+  "timestamp": "2026-12-23T09:19:24+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron.blend",
@@ -170,7 +170,7 @@
             "name": "SK_Boss_Hermandad_Patron_Shoes_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 439
+            "triangles": 438
           },
           {
             "name": "SK_Boss_Hermandad_Patron_Shoes_LOD3",
@@ -198,13 +198,13 @@
             "name": "SK_Boss_Hermandad_Patron_Suit_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1519
+            "triangles": 1520
           },
           {
             "name": "SK_Boss_Hermandad_Patron_Suit_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 608
+            "triangles": 607
           }
         ]
       },
@@ -277,25 +277,13 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron.glb",
-      "bytes": 8908860
+      "bytes": 9256392
     },
-    "preview": {
-      "front": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_front.png",
-      "3q": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_3q.png",
-      "side": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_side.png",
-      "back": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_back.png",
-      "face": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_face.png",
-      "face_side": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_face_side.png",
-      "default": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview.png",
-      "aim": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron_preview_aim.png"
-    },
+    "preview": "skipped",
     "manifest": "Assets/Characters/SK_Boss_Hermandad_Patron/SK_Boss_Hermandad_Patron.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
-          "SK_Boss_Hermandad_Patron_Beard_LOD1",
-          "SK_Boss_Hermandad_Patron_Beard_LOD2",
-          "SK_Boss_Hermandad_Patron_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -350,6 +338,9 @@
           "Spine",
           "Hips",
           "Root",
+          "SK_Boss_Hermandad_Patron_Beard_LOD1",
+          "SK_Boss_Hermandad_Patron_Beard_LOD2",
+          "SK_Boss_Hermandad_Patron_Beard_LOD3",
           "SK_Boss_Hermandad_Patron_Beard",
           "SK_Boss_Hermandad_Patron_Body_LOD1",
           "SK_Boss_Hermandad_Patron_Body_LOD2",
@@ -741,54 +732,45 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 8908860
+        "bytes": 9256392
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_Boss_Hermandad_Patron",
         "SK_Boss_Hermandad_Patron_Beard",
-        "SK_Boss_Hermandad_Patron_Beard.001",
         "SK_Boss_Hermandad_Patron_Beard_LOD1",
         "SK_Boss_Hermandad_Patron_Beard_LOD2",
         "SK_Boss_Hermandad_Patron_Beard_LOD3",
         "SK_Boss_Hermandad_Patron_Body",
-        "SK_Boss_Hermandad_Patron_Body.001",
         "SK_Boss_Hermandad_Patron_Body_LOD1",
         "SK_Boss_Hermandad_Patron_Body_LOD2",
         "SK_Boss_Hermandad_Patron_Body_LOD3",
         "SK_Boss_Hermandad_Patron_Eyebrows",
-        "SK_Boss_Hermandad_Patron_Eyebrows.001",
         "SK_Boss_Hermandad_Patron_Eyebrows_LOD1",
         "SK_Boss_Hermandad_Patron_Eyebrows_LOD2",
         "SK_Boss_Hermandad_Patron_Eyebrows_LOD3",
         "SK_Boss_Hermandad_Patron_Eyelashes",
-        "SK_Boss_Hermandad_Patron_Eyelashes.001",
         "SK_Boss_Hermandad_Patron_Eyelashes_LOD1",
         "SK_Boss_Hermandad_Patron_Eyelashes_LOD2",
         "SK_Boss_Hermandad_Patron_Eyelashes_LOD3",
         "SK_Boss_Hermandad_Patron_Eyes",
-        "SK_Boss_Hermandad_Patron_Eyes.001",
         "SK_Boss_Hermandad_Patron_Eyes_LOD1",
         "SK_Boss_Hermandad_Patron_Eyes_LOD2",
         "SK_Boss_Hermandad_Patron_Eyes_LOD3",
         "SK_Boss_Hermandad_Patron_Hair",
-        "SK_Boss_Hermandad_Patron_Hair.001",
         "SK_Boss_Hermandad_Patron_Hair_LOD1",
         "SK_Boss_Hermandad_Patron_Hair_LOD2",
         "SK_Boss_Hermandad_Patron_Hair_LOD3",
         "SK_Boss_Hermandad_Patron_Shoes",
-        "SK_Boss_Hermandad_Patron_Shoes.001",
         "SK_Boss_Hermandad_Patron_Shoes_LOD1",
         "SK_Boss_Hermandad_Patron_Shoes_LOD2",
         "SK_Boss_Hermandad_Patron_Shoes_LOD3",
         "SK_Boss_Hermandad_Patron_Suit",
-        "SK_Boss_Hermandad_Patron_Suit.001",
         "SK_Boss_Hermandad_Patron_Suit_LOD1",
         "SK_Boss_Hermandad_Patron_Suit_LOD2",
         "SK_Boss_Hermandad_Patron_Suit_LOD3",
         "SK_Boss_Hermandad_Patron_Teeth",
-        "SK_Boss_Hermandad_Patron_Teeth.001",
         "SK_Boss_Hermandad_Patron_Teeth_LOD1",
         "SK_Boss_Hermandad_Patron_Teeth_LOD2",
         "SK_Boss_Hermandad_Patron_Teeth_LOD3",
@@ -939,7 +921,7 @@
     "warnings": 0,
     "infos": 19
   },
-  "seconds": 214.61,
+  "seconds": 10.5,
   "exit_code": 0,
   "result": "PASS"
 }

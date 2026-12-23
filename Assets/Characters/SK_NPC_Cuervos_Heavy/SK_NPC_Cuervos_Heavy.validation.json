@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:34:48+00:00",
+  "timestamp": "2026-12-23T09:20:38+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy.blend",
@@ -36,7 +36,7 @@
             "name": "SK_NPC_Cuervos_Heavy_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 688
+            "triangles": 689
           }
         ]
       },
@@ -164,19 +164,19 @@
             "name": "SK_NPC_Cuervos_Heavy_Pants_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1798
+            "triangles": 1797
           },
           {
             "name": "SK_NPC_Cuervos_Heavy_Pants_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 717
+            "triangles": 718
           },
           {
             "name": "SK_NPC_Cuervos_Heavy_Pants_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 286
+            "triangles": 287
           }
         ]
       },
@@ -198,13 +198,13 @@
             "name": "SK_NPC_Cuervos_Heavy_Sweater_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 480
+            "triangles": 479
           },
           {
             "name": "SK_NPC_Cuervos_Heavy_Sweater_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 192
+            "triangles": 191
           }
         ]
       },
@@ -249,25 +249,13 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy.glb",
-      "bytes": 6595408
+      "bytes": 6842872
     },
-    "preview": {
-      "front": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_front.png",
-      "3q": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_3q.png",
-      "side": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_side.png",
-      "back": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_back.png",
-      "face": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_face.png",
-      "face_side": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_face_side.png",
-      "default": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview.png",
-      "aim": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy_preview_aim.png"
-    },
+    "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Cuervos_Heavy/SK_NPC_Cuervos_Heavy.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
-          "SK_NPC_Cuervos_Heavy_Beard_LOD1",
-          "SK_NPC_Cuervos_Heavy_Beard_LOD2",
-          "SK_NPC_Cuervos_Heavy_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -322,6 +310,9 @@
           "Spine",
           "Hips",
           "Root",
+          "SK_NPC_Cuervos_Heavy_Beard_LOD1",
+          "SK_NPC_Cuervos_Heavy_Beard_LOD2",
+          "SK_NPC_Cuervos_Heavy_Beard_LOD3",
           "SK_NPC_Cuervos_Heavy_Beard",
           "SK_NPC_Cuervos_Heavy_Body_LOD1",
           "SK_NPC_Cuervos_Heavy_Body_LOD2",
@@ -679,49 +670,41 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 6595408
+        "bytes": 6842872
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Cuervos_Heavy",
         "SK_NPC_Cuervos_Heavy_Beard",
-        "SK_NPC_Cuervos_Heavy_Beard.001",
         "SK_NPC_Cuervos_Heavy_Beard_LOD1",
         "SK_NPC_Cuervos_Heavy_Beard_LOD2",
         "SK_NPC_Cuervos_Heavy_Beard_LOD3",
         "SK_NPC_Cuervos_Heavy_Body",
-        "SK_NPC_Cuervos_Heavy_Body.001",
         "SK_NPC_Cuervos_Heavy_Body_LOD1",
         "SK_NPC_Cuervos_Heavy_Body_LOD2",
         "SK_NPC_Cuervos_Heavy_Body_LOD3",
         "SK_NPC_Cuervos_Heavy_Boots",
-        "SK_NPC_Cuervos_Heavy_Boots.001",
         "SK_NPC_Cuervos_Heavy_Boots_LOD1",
         "SK_NPC_Cuervos_Heavy_Boots_LOD2",
         "SK_NPC_Cuervos_Heavy_Boots_LOD3",
         "SK_NPC_Cuervos_Heavy_Eyebrows",
-        "SK_NPC_Cuervos_Heavy_Eyebrows.001",
         "SK_NPC_Cuervos_Heavy_Eyebrows_LOD1",
         "SK_NPC_Cuervos_Heavy_Eyebrows_LOD2",
         "SK_NPC_Cuervos_Heavy_Eyebrows_LOD3",
         "SK_NPC_Cuervos_Heavy_Eyelashes",
-        "SK_NPC_Cuervos_Heavy_Eyelashes.001",
         "SK_NPC_Cuervos_Heavy_Eyelashes_LOD1",
         "SK_NPC_Cuervos_Heavy_Eyelashes_LOD2",
         "SK_NPC_Cuervos_Heavy_Eyelashes_LOD3",
         "SK_NPC_Cuervos_Heavy_Eyes",
-        "SK_NPC_Cuervos_Heavy_Eyes.001",
         "SK_NPC_Cuervos_Heavy_Eyes_LOD1",
         "SK_NPC_Cuervos_Heavy_Eyes_LOD2",
         "SK_NPC_Cuervos_Heavy_Eyes_LOD3",
         "SK_NPC_Cuervos_Heavy_Pants",
-        "SK_NPC_Cuervos_Heavy_Pants.001",
         "SK_NPC_Cuervos_Heavy_Pants_LOD1",
         "SK_NPC_Cuervos_Heavy_Pants_LOD2",
         "SK_NPC_Cuervos_Heavy_Pants_LOD3",
         "SK_NPC_Cuervos_Heavy_Sweater",
-        "SK_NPC_Cuervos_Heavy_Sweater.001",
         "SK_NPC_Cuervos_Heavy_Sweater_LOD1",
         "SK_NPC_Cuervos_Heavy_Sweater_LOD2",
         "SK_NPC_Cuervos_Heavy_Sweater_LOD3",
@@ -860,7 +843,7 @@
     "warnings": 0,
     "infos": 17
   },
-  "seconds": 91.93,
+  "seconds": 8.05,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -63,6 +63,60 @@ static func prepare() -> int:
 	return saved
 
 
+## Pictures an older version of a .glb was unpacked to. Godot never removes them, so they were counted,
+## imported and exported with the game (178 pictures, 190 MiB, after the characters were rebuilt).
+static func leftovers() -> PackedStringArray:
+	var out := PackedStringArray()
+	for glb in _models(TextureRules.ROOT):
+		var file := FileAccess.open(glb, FileAccess.READ)
+		if file == null or file.get_length() < 28 or file.get_32() != 0x46546C67:
+			continue
+		file.seek(12)
+		var size := file.get_32()
+		file.seek(20)
+		var json: Variant = JSON.parse_string(file.get_buffer(size).get_string_from_utf8())
+		if not json is Dictionary:
+			continue
+		var dir := glb.get_base_dir()
+		var stem := glb.get_file().get_basename()
+		var wanted := GltfTextures.extracted_paths(json, dir, stem)
+		for name in DirAccess.get_files_at(dir):
+			if name.begins_with(stem + "_T_") and name.get_extension() in ["png", "jpg"] and not wanted.has(dir.path_join(name)):
+				out.append(dir.path_join(name))
+	return out
+
+
+## A model imported before its picture was shared still has, and names, its own copy. The copy goes and
+## the model is imported again (its .md5 is what tells Godot that it is up to date). Also mends a model whose
+## copy went but which was not imported again. After `prepare`.
+static func drop_own_copies() -> int:
+	var dropped := 0
+	for glb: String in files:
+		var file := FileAccess.open(glb, FileAccess.READ)
+		file.seek(12)
+		var size := file.get_32()
+		file.seek(20)
+		var own := GltfTextures.extracted_paths(JSON.parse_string(file.get_buffer(size).get_string_from_utf8()), glb.get_base_dir(), glb.get_file().get_basename())
+		var again := false
+		for i: int in files[glb]:
+			if FileAccess.file_exists(own[i]):
+				DirAccess.remove_absolute(own[i])
+				DirAccess.remove_absolute(own[i] + ".import")
+				dropped += 1
+				again = true
+		var stamp := "res://.godot/imported/%s-%s.md5" % [glb.get_file(), glb.md5_text()]
+		var settings := glb + ".import"
+		if not again and (FileAccess.file_exists(stamp) or not FileAccess.file_exists(settings)):
+			continue
+		DirAccess.remove_absolute(stamp)
+		# Godot looks at the stamp only if one of the two files is newer than in its own list.
+		if FileAccess.file_exists(settings):
+			var text := FileAccess.get_file_as_string(settings)
+			var out := FileAccess.open(settings, FileAccess.WRITE)
+			out.store_string(text)
+	return dropped
+
+
 static func keeps_own(path: String) -> bool:
 	for prefix in NAMED_ELSEWHERE:
 		if path.get_file().begins_with(prefix):

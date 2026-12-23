@@ -210,18 +210,14 @@ def billboard(P):
 
 
 def bush(P):
-    """Shrub cluster ~1.6 m: stacked double-sided leaf cards around a woody core (no alpha needed
-    at street distance; P6 replaces it with the vegetation generator's alpha cards)."""
-    P.cyl((0, 0, 0.2), 0.05, 0.4, "wood_creosote", segs=6)
-    k = 0
-    for ring, (r, z, n) in enumerate(((0.55, 0.45, 7), (0.45, 0.85, 6), (0.25, 1.2, 4))):
-        for i in range(n):
-            a = i * TAU / n + ring * 0.4
-            P.sphere((math.cos(a) * r, math.sin(a) * r, z), 0.42 - 0.06 * ring, "foliage", segs=8, rings=5,
-                     scale=(1.0, 1.0, 0.8))
-            k += 1
-    P.sphere((0, 0, 1.25), 0.35, "foliage", segs=8, rings=5)
-    P.col_box((0, 0, 0.75), (1.6, 1.6, 1.5))
+    """Shrub ~1.6 m: four overlapping masses of leaf cards on a few stems (T-LOOK-13)."""
+    from .foliage import leaves
+    for a in (0.3, 2.2, 4.4):
+        P.tube([(math.cos(a) * 0.08, math.sin(a) * 0.08, 0.0), (math.cos(a) * 0.32, math.sin(a) * 0.32, 0.7)], 0.025, "bark_stem", segs=5)
+    masses = [((0.0, 0.0, 0.92), (0.58, 0.58, 0.56)), ((0.38, 0.12, 0.58), (0.44, 0.44, 0.46)),
+              ((-0.30, 0.32, 0.55), (0.46, 0.44, 0.44)), ((-0.12, -0.40, 0.54), (0.46, 0.42, 0.44))]
+    leaves(P, "bush", masses, 0.62, density=11.0, seed=2, floor=0.02)
+    P.col_exact()                                          # one brushes through the leaves; only the stems are solid
 
 
 def power_pole(P):
@@ -325,7 +321,7 @@ def pallet(P):
         for x, wx in ((-0.5275, 0.145), (0.0, 0.145), (0.5275, 0.145)):
             P.box((x, y, 0.0585), (wx, wy, 0.078), "wood_worn", bevel=0.004)
         P.box((0, y, 0.0098), (1.2, wy, 0.0195), "wood_worn", bevel=0.003)
-    P.col_box((0, 0, 0.072), (1.2, 0.8, 0.144))
+    P.col_exact()                                          # it also leans against walls: one shoots between the boards
 
 
 def toolbox(P):

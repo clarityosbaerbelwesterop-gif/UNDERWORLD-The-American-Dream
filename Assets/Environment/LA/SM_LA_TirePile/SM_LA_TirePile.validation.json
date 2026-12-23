@@ -1,0 +1,133 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T11:02:21+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_TirePile_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_TirePile_Mesh",
+            "level": 0,
+            "triangles": 1568
+          },
+          {
+            "name": "SM_LA_TirePile_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 784
+          },
+          {
+            "name": "SM_LA_TirePile_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 392
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_TirePile-colonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.glb",
+      "bytes": 383932
+    },
+    "preview": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_TirePile_Mesh_LOD1",
+          "SM_LA_TirePile_Mesh_LOD2",
+          "SM_LA_TirePile_Mesh",
+          "UCX_SM_LA_TirePile-colonly",
+          "SM_LA_TirePile"
+        ],
+        "node_extras": {
+          "SM_LA_TirePile_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_TirePile_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_TirePile_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
+        "materials": [
+          "M_Prop_Rubber"
+        ],
+        "images": 3,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 383932
+      },
+      "reimport_objects": [
+        "SM_LA_TirePile",
+        "SM_LA_TirePile_Mesh",
+        "SM_LA_TirePile_Mesh_LOD1",
+        "SM_LA_TirePile_Mesh_LOD2",
+        "UCX_SM_LA_TirePile-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_TirePile",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_TirePile_Mesh",
+      "message": "224 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_TirePile-colonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+  },
+  "seconds": 1.21,
+  "exit_code": 0,
+  "result": "PASS"
+}

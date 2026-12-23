@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T06:53:48+00:00",
+  "timestamp": "2026-12-23T09:21:28+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Marco/SK_NPC_Marco.blend",
@@ -24,7 +24,7 @@
             "name": "SK_NPC_Marco_Body_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 3246
+            "triangles": 3245
           },
           {
             "name": "SK_NPC_Marco_Body_LOD2",
@@ -192,19 +192,19 @@
             "name": "SK_NPC_Marco_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1414
+            "triangles": 1413
           },
           {
             "name": "SK_NPC_Marco_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 565
+            "triangles": 564
           },
           {
             "name": "SK_NPC_Marco_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 225
+            "triangles": 226
           }
         ]
       },
@@ -248,7 +248,7 @@
             "name": "SK_NPC_Marco_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2500
+            "triangles": 2499
           },
           {
             "name": "SK_NPC_Marco_Jacket_LOD2",
@@ -276,7 +276,7 @@
             "name": "SK_NPC_Marco_Hair_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1698
+            "triangles": 1699
           },
           {
             "name": "SK_NPC_Marco_Hair_LOD2",
@@ -288,7 +288,7 @@
             "name": "SK_NPC_Marco_Hair_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 271
+            "triangles": 270
           }
         ]
       }
@@ -305,25 +305,13 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.glb",
-      "bytes": 9635748
+      "bytes": 9975628
     },
-    "preview": {
-      "front": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_front.png",
-      "3q": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_3q.png",
-      "side": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_side.png",
-      "back": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_back.png",
-      "face": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_face.png",
-      "face_side": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_face_side.png",
-      "default": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview.png",
-      "aim": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco_preview_aim.png"
-    },
+    "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Marco/SK_NPC_Marco.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
-          "SK_NPC_Marco_Body_LOD1",
-          "SK_NPC_Marco_Body_LOD2",
-          "SK_NPC_Marco_Body_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -378,6 +366,9 @@
           "Spine",
           "Hips",
           "Root",
+          "SK_NPC_Marco_Body_LOD1",
+          "SK_NPC_Marco_Body_LOD2",
+          "SK_NPC_Marco_Body_LOD3",
           "SK_NPC_Marco_Body",
           "SK_NPC_Marco_Boots_LOD1",
           "SK_NPC_Marco_Boots_LOD2",
@@ -799,59 +790,49 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 9635748
+        "bytes": 9975628
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Marco",
         "SK_NPC_Marco_Body",
-        "SK_NPC_Marco_Body.001",
         "SK_NPC_Marco_Body_LOD1",
         "SK_NPC_Marco_Body_LOD2",
         "SK_NPC_Marco_Body_LOD3",
         "SK_NPC_Marco_Boots",
-        "SK_NPC_Marco_Boots.001",
         "SK_NPC_Marco_Boots_LOD1",
         "SK_NPC_Marco_Boots_LOD2",
         "SK_NPC_Marco_Boots_LOD3",
         "SK_NPC_Marco_Eyebrows",
-        "SK_NPC_Marco_Eyebrows.001",
         "SK_NPC_Marco_Eyebrows_LOD1",
         "SK_NPC_Marco_Eyebrows_LOD2",
         "SK_NPC_Marco_Eyebrows_LOD3",
         "SK_NPC_Marco_Eyelashes",
-        "SK_NPC_Marco_Eyelashes.001",
         "SK_NPC_Marco_Eyelashes_LOD1",
         "SK_NPC_Marco_Eyelashes_LOD2",
         "SK_NPC_Marco_Eyelashes_LOD3",
         "SK_NPC_Marco_Eyes",
-        "SK_NPC_Marco_Eyes.001",
         "SK_NPC_Marco_Eyes_LOD1",
         "SK_NPC_Marco_Eyes_LOD2",
         "SK_NPC_Marco_Eyes_LOD3",
         "SK_NPC_Marco_Hair",
-        "SK_NPC_Marco_Hair.001",
         "SK_NPC_Marco_Hair_LOD1",
         "SK_NPC_Marco_Hair_LOD2",
         "SK_NPC_Marco_Hair_LOD3",
         "SK_NPC_Marco_Jacket",
-        "SK_NPC_Marco_Jacket.001",
         "SK_NPC_Marco_Jacket_LOD1",
         "SK_NPC_Marco_Jacket_LOD2",
         "SK_NPC_Marco_Jacket_LOD3",
         "SK_NPC_Marco_Jeans",
-        "SK_NPC_Marco_Jeans.001",
         "SK_NPC_Marco_Jeans_LOD1",
         "SK_NPC_Marco_Jeans_LOD2",
         "SK_NPC_Marco_Jeans_LOD3",
         "SK_NPC_Marco_TShirt",
-        "SK_NPC_Marco_TShirt.001",
         "SK_NPC_Marco_TShirt_LOD1",
         "SK_NPC_Marco_TShirt_LOD2",
         "SK_NPC_Marco_TShirt_LOD3",
         "SK_NPC_Marco_Teeth",
-        "SK_NPC_Marco_Teeth.001",
         "SK_NPC_Marco_Teeth_LOD1",
         "SK_NPC_Marco_Teeth_LOD2",
         "SK_NPC_Marco_Teeth_LOD3",
@@ -1014,7 +995,7 @@
     "warnings": 0,
     "infos": 21
   },
-  "seconds": 64.49,
+  "seconds": 10.39,
   "exit_code": 0,
   "result": "PASS"
 }

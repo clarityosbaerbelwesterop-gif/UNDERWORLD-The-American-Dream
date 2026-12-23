@@ -10,6 +10,7 @@ const CORNER := 13.0         # where a corner starts, metres before the intersec
 const WIDE := 0.1            # how far inside the middle the turning point of a tight corner may lie
 const GRIP := 7.0            # sideways m/s² the driver dares
 const BRAKE := 6.5           # m/s² he plans to brake with
+const CLEAR := 2.1          # metres from the middle that stay free of the cars parked at both kerbs
 const CAR_MASK := 0b1110     # vehicles, characters, police: what he steers around
 
 var car: Vehicle
@@ -25,6 +26,7 @@ var _streamer: WorldStreamer
 var _index := 0
 var _stuck := 0.0
 var _reverse := 0.0
+var _offset := 0.0           # metres right of the middle his line runs
 var _side := 0.0             # metres he moved over to get past somebody
 var _blocked := INF
 var _scan := 0.0
@@ -33,6 +35,7 @@ var _scan := 0.0
 func setup(vehicle: Vehicle, streamer: WorldStreamer, nodes: Array, offset := 2.0) -> void:
 	car = vehicle
 	_streamer = streamer
+	_offset = clampf(offset, -CLEAR, CLEAR)
 	var path := route(nodes, offset)
 	points = path.points
 	node_at = path.node_at
@@ -194,6 +197,6 @@ func _look_ahead(delta: float, speed: float) -> void:
 				side = signf((car.global_transform.affine_inverse() * ((hit.collider as Node3D).global_position)).x)
 		if _blocked < INF:
 			# local +x is his left: somebody left of the middle is passed on the right
-			_side = clampf(_side + (0.9 if side >= 0.0 else -0.9), -2.6, 2.6)
+			_side = clampf(_side + (0.9 if side >= 0.0 else -0.9), maxf(-2.6, -CLEAR - _offset), minf(2.6, CLEAR - _offset))
 	if _blocked == INF:
 		_side = move_toward(_side, 0.0, delta * 1.2)

@@ -1,9 +1,9 @@
 {
-	"_status": "DRAFT - owner review (T-OW-19). Names, prices and the Radio Vega tapes are PROPOSED.",
+	"_status": "DRAFT - owner review (T-OW-19, T-OW-21). Names, prices, the Radio Vega tapes and the yards are PROPOSED.",
 	"stream": {
 		"load": 40.0,
 		"free": 54.0,
-		"max": 5,
+		"max": 6,
 		"clerk": 22.0,
 		"restock_seconds": 600.0,
 		"hold_up_seconds": 2.5,
@@ -182,5 +182,24 @@
 			"garage@198,322",
 			"garage@322,292"
 		]
+	},
+	"yards": {
+		"key": "yard",
+		"name": "Yard",
+		"room": [
+			31.0,
+			31.0
+		],
+		"clerks": [
+			"SK_NPC_Civ_Tank_M",
+			"SK_NPC_Civ_Senior_M",
+			"SK_NPC_Civ_Sweater_F",
+			"SK_NPC_Civ_Kit"
+		],
+		"lights": [],
+		"grill": {
+			"text": "Grab a hot dog",
+			"heal": 35.0
+		}
 	}
 }

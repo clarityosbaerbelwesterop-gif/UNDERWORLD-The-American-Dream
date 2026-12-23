@@ -163,14 +163,27 @@ static func _height(img: Image, u: float, v: float, hmax: float) -> float:
 	return lerpf(a, b, ty)
 
 
+## One mesh of all parts (wood and leaves) for the MultiMesh. The hills are far away, so every part gives its
+## first coarser level where it has one (T-LOOK-13: the levels are parts of the scene, not of the mesh).
 static func _veg_mesh(id: String) -> Mesh:
 	var p := "res://Assets/Environment/Vegetation/%s/%s.glb" % [id, id]
 	if not ResourceLoader.exists(p):
 		return null
 	var inst := (load(p) as PackedScene).instantiate()
-	var out: Mesh = null
+	var parts := {}
 	for c in inst.find_children("SM_*", "MeshInstance3D", true, false):
-		if not String(c.name).contains("LOD"):
-			out = (c as MeshInstance3D).mesh
+		var part := String(c.name).get_slice("_LOD", 0)
+		if not String(c.name).contains("_LOD"):
+			parts[part] = parts.get(part, (c as MeshInstance3D).mesh)
+		elif String(c.name).ends_with("_LOD1"):
+			parts[part] = (c as MeshInstance3D).mesh
 	inst.free()
+	if parts.is_empty():
+		return null
+	var out := ArrayMesh.new()
+	for part in parts:
+		var m := parts[part] as Mesh
+		for s in m.get_surface_count():
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			out.surface_set_material(out.get_surface_count() - 1, m.surface_get_material(s))
 	return out

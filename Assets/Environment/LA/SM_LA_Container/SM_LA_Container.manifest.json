@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -3.4,
+      -3.03,
       0.0,
-      -1.27
+      -1.2205
     ],
     "max": [
-      3.4,
+      3.104,
       2.59,
-      1.27
+      1.2205
     ],
     "size": [
-      6.8,
+      6.134,
       2.59,
-      2.54
+      2.441
     ]
   },
   "triangles": {
-    "lod0": 104,
+    "lod0": 2270,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 104,
-      "LOD1": 52,
-      "LOD2": 26
+      "LOD0": 2270,
+      "LOD1": 1128,
+      "LOD2": 561
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "SM_LA_Container_Mesh",
           "level": 0,
-          "triangles": 104
+          "triangles": 2270
         },
         {
           "name": "SM_LA_Container_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 52
+          "triangles": 1128
         },
         {
           "name": "SM_LA_Container_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 26
+          "triangles": 561
         }
       ]
     }
@@ -66,24 +66,199 @@
     "mode": "authored",
     "generated": [],
     "existing": [
-      "UCX_SM_LA_Container_00-convcolonly"
+      "UCX_SM_LA_Container_00-convcolonly",
+      "UCX_SM_LA_Container_01-convcolonly",
+      "UCX_SM_LA_Container_02-convcolonly",
+      "UCX_SM_LA_Container_03-convcolonly",
+      "UCX_SM_LA_Container_04-convcolonly",
+      "UCX_SM_LA_Container_05-convcolonly",
+      "UCX_SM_LA_Container_06-convcolonly",
+      "UCX_SM_LA_Container_07-convcolonly",
+      "UCX_SM_LA_Container_08-convcolonly",
+      "UCX_SM_LA_Container_09-convcolonly",
+      "UCX_SM_LA_Container_10-convcolonly"
     ],
     "micro_lips": 0
   },
   "materials": [
-    "M_LA_Container_Floor",
-    "M_LA_Container_Metal",
-    "M_LA_Container_Paint",
-    "M_LA_Container_Rust"
+    "M_Prop_ContBlue",
+    "M_Prop_LA_Container_Labels",
+    "M_Prop_MetalDark",
+    "M_Prop_MetalGalv",
+    "M_Prop_Plywood",
+    "M_Prop_Rubber"
   ],
-  "textures": [],
-  "uv_overlap": {
+  "textures": [
+    {
+      "image": "T_Prop_ContBlue_D",
+      "material": "M_Prop_ContBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ContBlue_ORM",
+      "material": "M_Prop_ContBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ContBlue_N",
+      "material": "M_Prop_ContBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LA_Container_Labels_D",
+      "material": "M_Prop_LA_Container_Labels",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_D",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_ORM",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_N",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_D",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_ORM",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_N",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_D",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_ORM",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_N",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_D",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_ORM",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_N",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
     "SM_LA_Container_Mesh": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.6875
+      "texture_px": 512,
+      "median_px_per_m": 256.0,
+      "p10_px_per_m": 215.3,
+      "p90_px_per_m": 512.0
     }
   },
-  "texel_density": {},
   "clipping": [],
   "armatures": {},
   "blendshapes": [],
@@ -95,7 +270,17 @@
     "SM_LA_Container_Mesh_LOD2",
     "SM_LA_Container_Mesh",
     "UCX_SM_LA_Container_00-convcolonly",
+    "UCX_SM_LA_Container_01-convcolonly",
+    "UCX_SM_LA_Container_02-convcolonly",
+    "UCX_SM_LA_Container_03-convcolonly",
+    "UCX_SM_LA_Container_04-convcolonly",
+    "UCX_SM_LA_Container_05-convcolonly",
+    "UCX_SM_LA_Container_06-convcolonly",
+    "UCX_SM_LA_Container_07-convcolonly",
+    "UCX_SM_LA_Container_08-convcolonly",
+    "UCX_SM_LA_Container_09-convcolonly",
+    "UCX_SM_LA_Container_10-convcolonly",
     "SM_LA_Container"
   ],
-  "glb_bytes": 25836
+  "glb_bytes": 1058012
 }

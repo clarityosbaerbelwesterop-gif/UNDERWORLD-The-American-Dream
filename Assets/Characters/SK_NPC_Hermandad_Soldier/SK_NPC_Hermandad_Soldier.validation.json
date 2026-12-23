@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T00:37:56+00:00",
+  "timestamp": "2026-12-23T09:21:06+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier.blend",
@@ -36,7 +36,7 @@
             "name": "SK_NPC_Hermandad_Soldier_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 648
+            "triangles": 649
           }
         ]
       },
@@ -164,19 +164,19 @@
             "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1381
+            "triangles": 1382
           },
           {
             "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 550
+            "triangles": 551
           },
           {
             "name": "SK_NPC_Hermandad_Soldier_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 220
+            "triangles": 221
           }
         ]
       },
@@ -220,7 +220,7 @@
             "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 2499
+            "triangles": 2500
           },
           {
             "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD2",
@@ -232,7 +232,7 @@
             "name": "SK_NPC_Hermandad_Soldier_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 400
+            "triangles": 399
           }
         ]
       },
@@ -305,25 +305,13 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier.glb",
-      "bytes": 7942700
+      "bytes": 8277368
     },
-    "preview": {
-      "front": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_front.png",
-      "3q": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_3q.png",
-      "side": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_side.png",
-      "back": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_back.png",
-      "face": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_face.png",
-      "face_side": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_face_side.png",
-      "default": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview.png",
-      "aim": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier_preview_aim.png"
-    },
+    "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Hermandad_Soldier/SK_NPC_Hermandad_Soldier.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
-          "SK_NPC_Hermandad_Soldier_Beard_LOD1",
-          "SK_NPC_Hermandad_Soldier_Beard_LOD2",
-          "SK_NPC_Hermandad_Soldier_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -378,6 +366,9 @@
           "Spine",
           "Hips",
           "Root",
+          "SK_NPC_Hermandad_Soldier_Beard_LOD1",
+          "SK_NPC_Hermandad_Soldier_Beard_LOD2",
+          "SK_NPC_Hermandad_Soldier_Beard_LOD3",
           "SK_NPC_Hermandad_Soldier_Beard",
           "SK_NPC_Hermandad_Soldier_Body_LOD1",
           "SK_NPC_Hermandad_Soldier_Body_LOD2",
@@ -801,59 +792,49 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7942700
+        "bytes": 8277368
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_NPC_Hermandad_Soldier",
         "SK_NPC_Hermandad_Soldier_Beard",
-        "SK_NPC_Hermandad_Soldier_Beard.001",
         "SK_NPC_Hermandad_Soldier_Beard_LOD1",
         "SK_NPC_Hermandad_Soldier_Beard_LOD2",
         "SK_NPC_Hermandad_Soldier_Beard_LOD3",
         "SK_NPC_Hermandad_Soldier_Body",
-        "SK_NPC_Hermandad_Soldier_Body.001",
         "SK_NPC_Hermandad_Soldier_Body_LOD1",
         "SK_NPC_Hermandad_Soldier_Body_LOD2",
         "SK_NPC_Hermandad_Soldier_Body_LOD3",
         "SK_NPC_Hermandad_Soldier_Boots",
-        "SK_NPC_Hermandad_Soldier_Boots.001",
         "SK_NPC_Hermandad_Soldier_Boots_LOD1",
         "SK_NPC_Hermandad_Soldier_Boots_LOD2",
         "SK_NPC_Hermandad_Soldier_Boots_LOD3",
         "SK_NPC_Hermandad_Soldier_Eyebrows",
-        "SK_NPC_Hermandad_Soldier_Eyebrows.001",
         "SK_NPC_Hermandad_Soldier_Eyebrows_LOD1",
         "SK_NPC_Hermandad_Soldier_Eyebrows_LOD2",
         "SK_NPC_Hermandad_Soldier_Eyebrows_LOD3",
         "SK_NPC_Hermandad_Soldier_Eyelashes",
-        "SK_NPC_Hermandad_Soldier_Eyelashes.001",
         "SK_NPC_Hermandad_Soldier_Eyelashes_LOD1",
         "SK_NPC_Hermandad_Soldier_Eyelashes_LOD2",
         "SK_NPC_Hermandad_Soldier_Eyelashes_LOD3",
         "SK_NPC_Hermandad_Soldier_Eyes",
-        "SK_NPC_Hermandad_Soldier_Eyes.001",
         "SK_NPC_Hermandad_Soldier_Eyes_LOD1",
         "SK_NPC_Hermandad_Soldier_Eyes_LOD2",
         "SK_NPC_Hermandad_Soldier_Eyes_LOD3",
         "SK_NPC_Hermandad_Soldier_Hair",
-        "SK_NPC_Hermandad_Soldier_Hair.001",
         "SK_NPC_Hermandad_Soldier_Hair_LOD1",
         "SK_NPC_Hermandad_Soldier_Hair_LOD2",
         "SK_NPC_Hermandad_Soldier_Hair_LOD3",
         "SK_NPC_Hermandad_Soldier_Jacket",
-        "SK_NPC_Hermandad_Soldier_Jacket.001",
         "SK_NPC_Hermandad_Soldier_Jacket_LOD1",
         "SK_NPC_Hermandad_Soldier_Jacket_LOD2",
         "SK_NPC_Hermandad_Soldier_Jacket_LOD3",
         "SK_NPC_Hermandad_Soldier_Jeans",
-        "SK_NPC_Hermandad_Soldier_Jeans.001",
         "SK_NPC_Hermandad_Soldier_Jeans_LOD1",
         "SK_NPC_Hermandad_Soldier_Jeans_LOD2",
         "SK_NPC_Hermandad_Soldier_Jeans_LOD3",
         "SK_NPC_Hermandad_Soldier_TShirt",
-        "SK_NPC_Hermandad_Soldier_TShirt.001",
         "SK_NPC_Hermandad_Soldier_TShirt_LOD1",
         "SK_NPC_Hermandad_Soldier_TShirt_LOD2",
         "SK_NPC_Hermandad_Soldier_TShirt_LOD3",
@@ -1016,7 +997,7 @@
     "warnings": 0,
     "infos": 21
   },
-  "seconds": 96.16,
+  "seconds": 8.56,
   "exit_code": 0,
   "result": "PASS"
 }

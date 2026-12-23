@@ -49,12 +49,15 @@ var rng := RandomNumberGenerator.new()
 # Their placement must never re-roll the next building, tree, parking spot or subway.
 const NY_TRIM := ["SM_LA_Sign_Wall", "SM_LA_Sign_Projecting", "SM_LA_Awning", "SM_LA_Sign_Pole"]
 var trim_rng := RandomNumberGenerator.new()
+const Yards := preload("res://Scripts/tools/yard_sets.gd")
+var yard_rng := RandomNumberGenerator.new()      # T-OW-21: own draws, nothing else in the city moves
+var kept := PackedVector2Array()
 var kit := {}          # name -> PackedScene
 var aabb := {}         # name -> AABB of the visible meshes (local)
 var shared := {}       # key -> Mesh (saved, external)
 var mats := {}
 var _mounts: Array[Dictionary] = []
-var data := {"version": 1, "seed": SEED, "buildings": [], "parking": [], "anchors": {}, "side_jobs": [],
+var data := {"version": 1, "seed": SEED, "buildings": [], "parking": [], "yards": [], "anchors": {}, "side_jobs": [],
 	"grid": {"origin": L.ORIGIN, "pitch": L.PITCH, "roads": L.ROADS}}
 
 
@@ -71,6 +74,8 @@ func _run() -> void:
 	WORLD_SCENE = "res://Scenes/World/%s_World.tscn" % CITY
 	rng.seed = SEED + (0 if CITY == "LA" else 1)
 	trim_rng.seed = SEED + 2
+	yard_rng.seed = SEED + 3 + (0 if CITY == "LA" else 1)
+	kept = Yards.kept_places()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(L.cell_dir()))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHARED))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://Data/World/"))
@@ -113,6 +118,9 @@ func _load_kit() -> bool:
 					push_error("[WORLD] failed to load " + p)
 					return false
 				aabb[n] = _scene_aabb(kit[n])
+	for n in ["SM_Prop_Barrel", "SM_Prop_Pallet"]:   # T-OW-21 yards
+		kit[n] = load("res://Assets/Props/%s/%s.glb" % [n, n])
+		aabb[n] = _scene_aabb(kit[n])
 	print("[WORLD] kit: %d pieces" % kit.size())
 	# Preflight before rewriting shared meshes, scenes or layout. Missing imports
 	# used to produce empty cells and thousands of zero-sized building records.
@@ -120,6 +128,9 @@ func _load_kit() -> bool:
 	for z in L.BLOCKS:
 		for x in L.BLOCKS:
 			required.append_array(ZONE_BUILDINGS[L.zone(x, z)])
+			required.append_array(Yards.ZONES[L.zone(x, z)].wall.keys() + ["SM_LA_WoodFence"])
+	for s: Dictionary in Yards.SETS.values():
+		required.append_array(s.props.map(func(e): return e[0]))
 	if OS.is_debug_build() and OS.get_environment("UW_KIT_SABOTAGE") == "1":
 		aabb.erase("SM_LA_Road_Straight")
 	for piece in required:
@@ -410,6 +421,8 @@ func _prop(name: String, parent: Node3D, pos: Vector3, rot_y: float) -> Node3D:
 	parent.add_child(inst)
 	inst.position = pos
 	inst.rotation.y = rot_y
+	if name == "SM_LA_PalmTree":      # no two alike; by place, so that no other draw of the city moves
+		inst.scale = Vector3.ONE * lerpf(0.86, 1.42, float(hash(Vector2i(Vector2(pos.x, pos.z) * 10.0)) % 1000) / 999.0)
 	return inst
 
 
@@ -493,6 +506,7 @@ func _block(bx: int, bz: int, cell: Node3D, buildings: Node3D, props: Node3D, pa
 			z += w + rng.randf_range(0.8, 3.5)
 	_street_furniture(bx, bz, zone, props)
 	_backlot(r, zone, props)
+	_yards(r, zone, Vector2i(bx, bz), props)
 	_parking(bx, bz, zone, parked)
 
 
@@ -523,6 +537,159 @@ func _backlot(r: Rect2, zone: String, props: Node3D) -> void:
 				inst.rotation.y = rng.randf() * TAU
 
 
+## T-OW-21: lived-in yards. Small scenes (yard_sets.gd) in the free middle of the block, things along the
+## backs of the houses, and the places where something can be found (runtime: interior_system.gd).
+func _yards(r: Rect2, zone: String, block: Vector2i, props: Node3D) -> void:
+	var plan: Dictionary = Yards.ZONES[zone]
+	var solid: Array[Rect2] = []
+	var houses: Array = data["buildings"].filter(func(b): return Vector2i(b.block[0], b.block[1]) == block)
+	for b in houses:
+		solid.append(Rect2(b.rect[0], b.rect[1], b.rect[2], b.rect[3]).grow(1.0))
+	for p: Node3D in props.get_children():
+		if r.has_point(Vector2(p.position.x, p.position.z)):
+			solid.append(_footprint(p).grow(0.5))
+	for k in kept:
+		if r.has_point(k):
+			solid.append(Rect2(k, Vector2.ZERO).grow(2.2))
+	var centre := r.get_center()
+	var site := {"id": "yard@%d,%d" % [block.x, block.y], "zone": zone, "pos": _arr(Vector3(centre.x, 0, centre.y)), "sets": [], "finds": []}
+	var room := r.grow(-2.0)
+	var picks: Array = (plan.pick as Array).duplicate()
+	for n in int(plan.count):
+		var id: String = picks.pop_at(picks.find(plan.first) if n == 0 and plan.has("first") else yard_rng.randi() % picks.size())
+		var s: Dictionary = Yards.SETS[id]
+		for attempt in 300:
+			var turn := (yard_rng.randi() % 4) * PI * 0.5
+			var half := Vector2(s.half[0], s.half[1]) if absf(sin(turn)) < 0.5 else Vector2(s.half[1], s.half[0])
+			var at := Vector2(yard_rng.randf_range(room.position.x + half.x, room.end.x - half.x), yard_rng.randf_range(room.position.y + half.y, room.end.y - half.y))
+			var area := Rect2(at - half, half * 2.0)
+			if solid.any(func(o: Rect2): return o.intersects(area)):
+				continue
+			solid.append(area.grow(0.9))        # one walks between two of them
+			_place_set(id, s, Transform3D(Basis(Vector3.UP, turn), Vector3(at.x, 0, at.y)), props, site)
+			break
+	for b in houses:
+		_behind(b, plan, solid, r, props)
+	# Nothing is hidden where nobody can go: every find needs a spot in reach that is connected to the pavement.
+	var free := _walkable(r, houses, props)
+	var c3 := L.v3(site.pos)
+	var before: int = site.finds.size()
+	site.finds = site.finds.filter(func(f): return _reach(free, r, L.v3(f) + c3))
+	if site.has("grill") and not _reach(free, r, L.v3(site.grill) + c3):
+		site.erase("grill")
+		site.erase("cook")
+	if site.finds.size() < before:
+		print("[WORLD]   %s: %d of %d finds out of reach, left out" % [site.id, before - site.finds.size(), before])
+	if not site.finds.is_empty():
+		data["yards"].append(site)
+
+
+const GRAIN := 0.25
+## Cells of the block a body of 0.7 m can walk to from the pavement (0 free, 1 blocked, 2 reached).
+func _walkable(r: Rect2, houses: Array, props: Node3D) -> PackedByteArray:
+	var n := int(r.size.x / GRAIN)
+	var g := PackedByteArray()
+	g.resize(n * n)
+	var block := func(o: Rect2) -> void:
+		var q := Rect2(o.position - r.position, o.size).grow(0.38)
+		for j in range(maxi(0, ceili(q.position.y / GRAIN - 0.5)), mini(n, floori(q.end.y / GRAIN - 0.5) + 1)):
+			for i in range(maxi(0, ceili(q.position.x / GRAIN - 0.5)), mini(n, floori(q.end.x / GRAIN - 0.5) + 1)):
+				g[j * n + i] = 1
+	for b in houses:
+		block.call(Rect2(b.rect[0], b.rect[1], b.rect[2], b.rect[3]))
+	for p: Node3D in props.get_children():
+		if r.grow(1.0).has_point(Vector2(p.position.x, p.position.z)) and p.position.y < 1.8:
+			if p.scene_file_path.contains("ContainerOpen"):      # one walks in: three walls and half a door
+				for wall: Rect2 in [Rect2(-3.03, -1.22, 6.06, 0.12), Rect2(-3.03, 1.10, 6.06, 0.28), Rect2(-3.03, -1.22, 0.12, 2.44), Rect2(2.95, -1.22, 0.08, 1.22)]:
+					var w: AABB = p.transform * AABB(Vector3(wall.position.x, 0, wall.position.y), Vector3(wall.size.x, 1, wall.size.y))
+					block.call(Rect2(w.position.x, w.position.z, w.size.x, w.size.z))
+				continue
+			block.call(_footprint(p).grow(-0.3) if p.scene_file_path.contains("Tree") else _footprint(p))
+	var todo := PackedInt32Array()
+	for k in n:
+		for e in [k, (n - 1) * n + k, k * n, k * n + n - 1]:
+			if g[e] == 0:
+				g[e] = 2
+				todo.append(e)
+	while not todo.is_empty():
+		var at := todo[todo.size() - 1]
+		todo.remove_at(todo.size() - 1)
+		for step in [-1, 1, -n, n]:
+			var to: int = at + step
+			if to < 0 or to >= n * n or g[to] != 0 or (absi(step) == 1 and to / n != at / n):
+				continue
+			g[to] = 2
+			todo.append(to)
+	return g
+
+
+func _reach(g: PackedByteArray, r: Rect2, p: Vector3) -> bool:
+	var n := int(r.size.x / GRAIN)
+	for j in n:
+		for i in n:
+			if g[j * n + i] == 2 and r.position.distance_to(Vector2(p.x, p.z) - Vector2(i + 0.5, j + 0.5) * GRAIN) < 1.3:
+				return true
+	return false
+
+
+func _place_set(id: String, s: Dictionary, xf: Transform3D, props: Node3D, site: Dictionary) -> void:
+	for e: Array in s.props:
+		var stacked: float = e[4] if e.size() > 4 else 0.0
+		var sway := 0.0 if String(e[0]) in ["SM_LA_Pool", "SM_LA_Container", "SM_LA_ContainerOpen"] or stacked > 0.0 else yard_rng.randf_range(-0.09, 0.09)
+		_prop(e[0], props, xf * Vector3(e[1], stacked, e[2]), xf.basis.get_euler().y + deg_to_rad(float(e[3])) + sway)
+	site.sets.append(id)
+	var c := L.v3(site.pos)
+	for f: Array in s.finds:
+		if site.finds.size() < 3:
+			site.finds.append(_arr(xf * Vector3(f[0], f[1], f[2]) - c))
+	if s.has("grill") and not site.has("grill"):
+		site["grill"] = _arr(xf * L.v3(s.grill[0]) - c)
+		site["cook"] = _arr(xf * L.v3(s.grill[1]) - c)
+
+
+## Air conditioners and sheds on the back wall, and a board fence between two gardens.
+func _behind(b: Dictionary, plan: Dictionary, solid: Array[Rect2], r: Rect2, props: Node3D) -> void:
+	var rect := Rect2(b.rect[0], b.rect[1], b.rect[2], b.rect[3])
+	var out := Vector2(-sin(float(b.rot)), -cos(float(b.rot))).round()      # away from the street
+	var side := Vector2(out.y, -out.x)
+	var edge := rect.get_center() + out * (rect.size * 0.5).dot(out.abs())
+	var wide := (rect.size * 0.5).dot(side.abs())
+	var turn := atan2(out.x, out.y)
+	for piece: String in plan.wall:
+		if yard_rng.randf() >= float(plan.wall[piece]):
+			continue
+		var a: AABB = aabb[piece]
+		var along := yard_rng.randf_range(-wide + 1.6, wide - 1.6)
+		var at := edge + side * along + out * (0.12 - a.position.z)
+		_lean(piece, at, turn, rect, solid, r, props)
+	if yard_rng.randf() < float(plan.fence):
+		for i in 3:                              # 3 m boards, end to end, straight out from the corner of the house
+			var at := edge + side * (wide - 0.1) + out * (1.7 + 3.09 * i)
+			if not _lean("SM_LA_WoodFence", at, turn + PI * 0.5, rect, solid, r.grow(-7.0), props):      # never out to the street
+				break
+
+
+## Own house excepted, nothing may be in the way. True if it stands.
+func _lean(piece: String, at: Vector2, turn: float, own: Rect2, solid: Array[Rect2], r: Rect2, props: Node3D) -> bool:
+	var a := Transform3D(Basis(Vector3.UP, turn), Vector3(at.x, 0, at.y)) * (aabb[piece] as AABB)
+	var area := Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
+	var skin := own.grow(1.0)
+	if not r.encloses(area) or own.intersects(area) or solid.any(func(o: Rect2): return o.intersects(area) and not o.is_equal_approx(skin)):
+		return false
+	_prop(piece, props, Vector3(at.x, 0, at.y), turn)
+	solid.append(area if piece == "SM_LA_WoodFence" else area.grow(0.6))
+	return true
+
+
+func _footprint(p: Node3D) -> Rect2:
+	var piece := p.scene_file_path.get_file().get_basename()
+	var at := Vector2(p.position.x, p.position.z)
+	if piece.contains("Tree"):                   # one stands under a crown
+		return Rect2(at, Vector2.ZERO).grow(0.6)
+	var a: AABB = p.transform * (aabb.get(piece, AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)) as AABB)
+	return Rect2(a.position.x, a.position.z, a.size.x, a.size.z)
+
+
 ## Kerb-side furniture on the four sidewalks of a block (the sidewalk of the block side).
 func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 	var r := L.block_rect(bx, bz)
@@ -542,19 +709,21 @@ func _street_furniture(bx: int, bz: int, zone: String, props: Node3D) -> void:
 		for i in 3:
 			var p: Vector3 = kerb - to_road * 0.6 + run * (11.0 + 22.0 * i) + Vector3(0, 0.16, 0)
 			_prop("SM_LA_Streetlight" if zone not in ["harbor"] else "SM_LA_PowerPole", props, p, rot_road)
-		# NY: street trees in pits on the kerb side (oaks), no palms
-		if CITY == "NY" and zone != "waterfront" and kit.has("SM_Veg_OakTree_01"):
+		# NY: street trees in pits on the kerb side, no palms
+		if CITY == "NY" and zone != "waterfront" and kit.has("SM_Veg_PlaneTree_01"):
 			for i in 3:
 				if rng.randf() < 0.75:
 					var pt: Vector3 = kerb - to_road * 1.0 + run * (22.0 + 22.0 * i + rng.randf_range(-2.0, 2.0)) + Vector3(0, 0.16, 0)
-					var tree := _prop("SM_Veg_OakTree_01", props, pt, rng.randf() * TAU)
+					# T-LOOK-13: London planes (REQ_L9_NY_STREET_TREE), crown to the road. Same two draws as before.
+					var tree := _prop("SM_Veg_PlaneTree_01", props, pt, rot_road + lerpf(-0.17, 0.17, rng.randf()))
 					if tree != null:
-						tree.scale = Vector3.ONE * rng.randf_range(0.55, 0.75)
-		# palms / bushes on the building side
+						tree.scale = Vector3.ONE * lerpf(0.76, 0.85, inverse_lerp(0.55, 0.75, rng.randf_range(0.55, 0.75)))
+		# T-LOOK-12: palms stand in the strip along the kerb, between the street lamps (at 11, 33, 55 m).
+		# They stood 1.1 m off the walls before, with half the crown inside the taller houses.
 		if zone in ["east_hollow", "crestmont", "downtown"] and kit.has("SM_LA_PalmTree"):
 			for i in 4:
 				if rng.randf() < (0.85 if zone != "downtown" else 0.45):
-					var p2: Vector3 = kerb - to_road * (L.SIDEWALK - 1.1) + run * (5.0 + 16.0 * i + rng.randf_range(-1.0, 1.0)) + Vector3(0, 0.16, 0)
+					var p2: Vector3 = kerb - to_road * 1.0 + run * (float([4.0, 22.0, 44.0, 62.0][i]) + rng.randf_range(-1.0, 1.0)) + Vector3(0, 0.16, 0)
 					_prop("SM_LA_PalmTree", props, p2, rng.randf() * TAU)
 		var extras: Array = []
 		match zone:

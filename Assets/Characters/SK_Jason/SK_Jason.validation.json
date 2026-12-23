@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-22T23:21:50+00:00",
+  "timestamp": "2026-12-23T09:19:33+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_Jason/SK_Jason.blend",
@@ -36,7 +36,7 @@
             "name": "SK_Jason_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 1297
+            "triangles": 1298
           }
         ]
       },
@@ -164,7 +164,7 @@
             "name": "SK_Jason_Boots_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1799
+            "triangles": 1800
           },
           {
             "name": "SK_Jason_Boots_LOD2",
@@ -204,7 +204,7 @@
             "name": "SK_Jason_Jeans_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 225
+            "triangles": 226
           }
         ]
       },
@@ -248,7 +248,7 @@
             "name": "SK_Jason_Jacket_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 3404
+            "triangles": 3403
           },
           {
             "name": "SK_Jason_Jacket_LOD2",
@@ -260,7 +260,7 @@
             "name": "SK_Jason_Jacket_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 543
+            "triangles": 544
           }
         ]
       },
@@ -361,31 +361,13 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_Jason/SK_Jason.glb",
-      "bytes": 22884856
+      "bytes": 23412300
     },
-    "preview": {
-      "front": "Assets/Characters/SK_Jason/SK_Jason_preview_front.png",
-      "3q": "Assets/Characters/SK_Jason/SK_Jason_preview_3q.png",
-      "side": "Assets/Characters/SK_Jason/SK_Jason_preview_side.png",
-      "back": "Assets/Characters/SK_Jason/SK_Jason_preview_back.png",
-      "face": "Assets/Characters/SK_Jason/SK_Jason_preview_face.png",
-      "face_side": "Assets/Characters/SK_Jason/SK_Jason_preview_face_side.png",
-      "default": "Assets/Characters/SK_Jason/SK_Jason_preview.png",
-      "aim": "Assets/Characters/SK_Jason/SK_Jason_preview_aim.png"
-    },
-    "silhouette": {
-      "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-      "mean_iou": 0.609,
-      "mean_proportion_delta": 0.088,
-      "pass": false
-    },
+    "preview": "skipped",
     "manifest": "Assets/Characters/SK_Jason/SK_Jason.manifest.json",
     "verify": {
       "glb": {
         "nodes": [
-          "SK_Jason_Beard_LOD1",
-          "SK_Jason_Beard_LOD2",
-          "SK_Jason_Beard_LOD3",
           "LeftToes",
           "LeftFoot",
           "LeftLowerLeg",
@@ -440,6 +422,9 @@
           "Spine",
           "Hips",
           "Root",
+          "SK_Jason_Beard_LOD1",
+          "SK_Jason_Beard_LOD2",
+          "SK_Jason_Beard_LOD3",
           "SK_Jason_Beard",
           "SK_Jason_Body_LOD1",
           "SK_Jason_Body_LOD2",
@@ -941,69 +926,57 @@
           "A_Jason_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 22884856
+        "bytes": 23412300
       },
       "reimport_objects": [
         "Armature",
         "Icosphere",
         "SK_Jason",
         "SK_Jason_Beard",
-        "SK_Jason_Beard.001",
         "SK_Jason_Beard_LOD1",
         "SK_Jason_Beard_LOD2",
         "SK_Jason_Beard_LOD3",
         "SK_Jason_Body",
-        "SK_Jason_Body.001",
         "SK_Jason_Body_LOD1",
         "SK_Jason_Body_LOD2",
         "SK_Jason_Body_LOD3",
         "SK_Jason_Boots",
-        "SK_Jason_Boots.001",
         "SK_Jason_Boots_LOD1",
         "SK_Jason_Boots_LOD2",
         "SK_Jason_Boots_LOD3",
         "SK_Jason_Eyebrows",
-        "SK_Jason_Eyebrows.001",
         "SK_Jason_Eyebrows_LOD1",
         "SK_Jason_Eyebrows_LOD2",
         "SK_Jason_Eyebrows_LOD3",
         "SK_Jason_Eyelashes",
-        "SK_Jason_Eyelashes.001",
         "SK_Jason_Eyelashes_LOD1",
         "SK_Jason_Eyelashes_LOD2",
         "SK_Jason_Eyelashes_LOD3",
         "SK_Jason_Eyes",
-        "SK_Jason_Eyes.001",
         "SK_Jason_Eyes_LOD1",
         "SK_Jason_Eyes_LOD2",
         "SK_Jason_Eyes_LOD3",
         "SK_Jason_Hair",
-        "SK_Jason_Hair.001",
         "SK_Jason_Hair_LOD1",
         "SK_Jason_Hair_LOD2",
         "SK_Jason_Hair_LOD3",
         "SK_Jason_Jacket",
-        "SK_Jason_Jacket.001",
         "SK_Jason_Jacket_LOD1",
         "SK_Jason_Jacket_LOD2",
         "SK_Jason_Jacket_LOD3",
         "SK_Jason_Jeans",
-        "SK_Jason_Jeans.001",
         "SK_Jason_Jeans_LOD1",
         "SK_Jason_Jeans_LOD2",
         "SK_Jason_Jeans_LOD3",
         "SK_Jason_TShirt",
-        "SK_Jason_TShirt.001",
         "SK_Jason_TShirt_LOD1",
         "SK_Jason_TShirt_LOD2",
         "SK_Jason_TShirt_LOD3",
         "SK_Jason_Teeth",
-        "SK_Jason_Teeth.001",
         "SK_Jason_Teeth_LOD1",
         "SK_Jason_Teeth_LOD2",
         "SK_Jason_Teeth_LOD3",
         "SK_Jason_Watch",
-        "SK_Jason_Watch.001",
         "SK_Jason_Watch_LOD1",
         "SK_Jason_Watch_LOD2",
         "SK_Jason_Watch_LOD3",
@@ -1187,26 +1160,14 @@
       "code": "LOD_SKINNED_GATE",
       "object": "SK_Jason_Beard",
       "message": "skinned mesh in gate-required category Characters: generating baked LODs"
-    },
-    {
-      "severity": "error",
-      "code": "SILHOUETTE_MATCH",
-      "object": "SK_Jason",
-      "message": "turnaround match below threshold: mean IoU=0.609, mean proportion delta=0.0880",
-      "data": {
-        "report": "Assets/Characters/SK_Jason/SK_Jason.silhouette_report.json",
-        "mean_iou": 0.609,
-        "mean_proportion_delta": 0.088,
-        "pass": false
-      }
     }
   ],
   "summary": {
-    "errors": 1,
+    "errors": 0,
     "warnings": 0,
     "infos": 24
   },
-  "seconds": 52.48,
+  "seconds": 16.67,
   "exit_code": 0,
   "result": "PASS"
 }

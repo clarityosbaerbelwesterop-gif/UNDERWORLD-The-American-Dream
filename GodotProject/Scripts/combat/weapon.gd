@@ -494,7 +494,16 @@ func _next_kick(aiming: bool) -> Vector2:
 	_pattern_index += 1
 	return k * (data.recoil_aim_multiplier if aiming else 1.0)
 
+## Negative control (debug builds): UW_CREW_SABOTAGE=bulletproof (cars shrug off the player's rounds).
+static func _sabotage_cars() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_CREW_SABOTAGE").strip_edges() == "bulletproof"
+
 func _resolve_hit(hit: Dictionary, origin: Vector3, dir: Vector3, shooter: Node) -> DamageInfo:
+	# T-OW-20: the player's rounds went through cars as if they were walls. (An NPC settles his own hits on a
+	# car, npc_controller TD-015 R2.)
+	if hit.collider is Vehicle and shooter != null and shooter.is_in_group("player") and not _sabotage_cars():
+		var on_car := (hit.collider as Vehicle).apply_hit_damage(data.damage_at(origin.distance_to(hit.position)), hit.position, shooter)
+		return on_car if on_car.amount > 0.0 else null
 	var box := hit.collider as Hitbox
 	if box == null:
 		return null

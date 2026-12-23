@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T05:21:41+00:00",
+  "timestamp": "2026-12-23T11:02:28+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Pallet/SM_Prop_Pallet.blend",
@@ -39,13 +39,13 @@
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_Prop_Pallet_00-convcolonly"
+        "UCX_SM_Prop_Pallet-colonly"
       ]
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet.glb",
-      "bytes": 390340
+      "bytes": 481988
     },
     "preview": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet_preview.png",
     "manifest": "Assets/Props/SM_Prop_Pallet/SM_Prop_Pallet.manifest.json",
@@ -55,7 +55,7 @@
           "SM_Prop_Pallet_Mesh_LOD1",
           "SM_Prop_Pallet_Mesh_LOD2",
           "SM_Prop_Pallet_Mesh",
-          "UCX_SM_Prop_Pallet_00-convcolonly",
+          "UCX_SM_Prop_Pallet-colonly",
           "SM_Prop_Pallet"
         ],
         "node_extras": {
@@ -91,14 +91,14 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 390340
+        "bytes": 481988
       },
       "reimport_objects": [
         "SM_Prop_Pallet",
         "SM_Prop_Pallet_Mesh",
         "SM_Prop_Pallet_Mesh_LOD1",
         "SM_Prop_Pallet_Mesh_LOD2",
-        "UCX_SM_Prop_Pallet_00-convcolonly"
+        "UCX_SM_Prop_Pallet-colonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -112,7 +112,7 @@
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_Prop_Pallet_00-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_Prop_Pallet-colonly']"
     }
   ],
   "summary": {

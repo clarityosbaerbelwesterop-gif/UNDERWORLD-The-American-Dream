@@ -179,6 +179,8 @@ func _spawn_cruiser(focus: Vector3) -> void:
 	car.add_to_group(&"police")
 	car.add_to_group(&"police_cars")
 	_world.vehicles_root.add_child(car)
+	for place: StringName in CarCrew.SEATS:                  # T-OW-20: two officers on patrol
+		CarCrew.seat(car, {"body": CarCrew.COP, "tints": {}, "key": CarCrew.COP}, null, place)
 	cruisers.append({"car": car, "dismounted": false})
 
 func _spawn_ok(pos: Vector3, focus: Vector3) -> bool:
@@ -233,6 +235,7 @@ func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
 	var p := _world.player
 	if p != null and p.vehicle == car:
 		cruisers.erase(d)        # the player stole the cruiser
+		CarCrew.clear(car)
 		report("cop_assaulted")
 		return
 	var to := focus - car.global_position
@@ -246,6 +249,7 @@ func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
 		car.set_controls(0, 1, 0)
 		if not d["dismounted"] and car.forward_speed < 2.0:
 			d["dismounted"] = true
+			CarCrew.clear(car)
 			for side in [-1.0, 1.0]:
 				_spawn_cop(car.global_transform * Vector3(side * 1.9, 0.3, 0.4))
 		return

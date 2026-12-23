@@ -177,7 +177,48 @@ def powder_coat(s):
     return grey(0.92 + 0.14 * marks), 0.34 + 0.22 * marks + 0.06 * dust, relief(dust, 0.25)
 
 
-GENERATORS = {"own_steel": steel, "own_galv": galvanised, "own_paint": painted, "own_corrugated": corrugated, "own_ply": plywood, "own_planks": planks, "own_planks_worn": planks_worn,
+def render_coat(s):
+    """Painted render of a kept house: float marks, a faint cloudiness, a hint of dust in the low spots."""
+    grain, floated, cloud = noise(s, 170, 71), noise(s, 40, 72), noise(s, 6, 73)
+    h = 0.55 * grain + 0.45 * floated
+    low = np.clip((0.42 - h) * 5, 0, 1)
+    d = grey(0.965 + 0.06 * cloud + 0.05 * (grain - 0.5) + 0.03 * (floated - 0.5))
+    d = d * (1 - np.array([0.05, 0.07, 0.10], np.float32) * low[..., None])
+    return d, 0.80 + 0.08 * grain, relief(h, 0.55)
+
+
+def formwork(s):
+    """Fair-faced concrete, 1.5 x 1 m panels: joints, tie holes, small voids, run marks under the joints."""
+    cloud, fine, run, void = noise(s, 10, 81), noise(s, 128, 82), streaks(s, 83), noise(s, 96, 84)
+    y, x = np.mgrid[0:s, 0:s]
+    px, py = s // 2, s // 3
+    seam = np.maximum((np.minimum(x % px, px - x % px) < 1.6), (np.minimum(y % py, py - y % py) < 1.6)).astype(np.float32)
+    hole = np.zeros((s, s), np.float32)
+    for cx in (0.2, 0.8):
+        for cy in (0.25, 0.75):
+            r2 = (x % px - cx * px) ** 2 + (y % py - cy * py) ** 2
+            hole = np.maximum(hole, np.clip(1.6 - np.sqrt(r2) / (s / 200), 0, 1))
+    pore = np.clip((void - 0.84) * 14, 0, 1)
+    ids = (np.floor(x / px) + 2 * np.floor(y / py)).astype(int)
+    panel = np.random.default_rng(85).random(6).astype(np.float32)[ids % 6]
+    d = grey((0.88 + 0.12 * cloud + 0.05 * (fine - 0.5) + 0.06 * panel + 0.05 * run) * (1 - 0.42 * seam) * (1 - 0.55 * hole) * (1 - 0.30 * pore))
+    return d, 0.72 + 0.14 * fine, relief(0.12 * fine - 0.8 * seam - 0.9 * hole - 0.5 * pore, 0.9)
+
+
+def mosaic(s):
+    """Glazed pool mosaic, 10 x 10 stones: every stone its own shade, pale joints."""
+    n = 10
+    y, x = np.mgrid[0:s, 0:s]
+    cx, cy = (x * n // s) % n, (y * n // s) % n
+    shade = np.random.default_rng(91).random((n, n)).astype(np.float32)[cy, cx]
+    fx, fy = (x * n / s) % 1, (y * n / s) % 1
+    edge = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy))
+    joint = np.clip((0.07 - edge) * 30, 0, 1).astype(np.float32)
+    d = grey(0.78 + 0.36 * shade) * (1 - joint[..., None]) + np.array([1.7, 1.25, 1.15], np.float32) * joint[..., None]
+    return d, 0.12 + 0.6 * joint, relief(-joint, 0.7)
+
+
+GENERATORS = {"own_mosaic": mosaic, "own_render": render_coat, "own_formwork": formwork, "own_steel": steel, "own_galv": galvanised, "own_paint": painted, "own_corrugated": corrugated, "own_ply": plywood, "own_planks": planks, "own_planks_worn": planks_worn,
               "own_concrete": cast_concrete, "own_rubber": rubber, "own_leather": leather,
               "shop_paint": wall_emulsion, "shop_veneer": veneer, "shop_metal": powder_coat}
 
@@ -185,6 +226,8 @@ GENERATORS = {"own_steel": steel, "own_galv": galvanised, "own_paint": painted, 
 OVERRIDES = {
     "concrete":       ("gen:own_concrete", (0.60, 0.585, 0.55), 2.0, 0.0, 0.0, 0.9),
     "concrete_dirty": ("gen:own_concrete", (0.47, 0.45, 0.41), 2.0, 0.0, 0.0, 0.9),
+    "plaster_white":  ("gen:own_render", (0.855, 0.845, 0.815), 3.0, 0.0, 0.0, 0.7),       # T-LOOK-13: the scan looked mouldy
+    "concrete_wall":  ("gen:own_formwork", (0.655, 0.645, 0.615), 3.0, 0.0, 0.0, 0.8),    # and this one mustard yellow
     "metal_dark":     ("gen:own_steel", (0.21, 0.22, 0.235), 1.0, 0.45, 0.0, 0.7),
     "metal_galv":     ("gen:own_galv", (0.60, 0.62, 0.64), 1.0, 0.60, 0.0, 0.6),
     "metal_green":    ("gen:own_paint", (0.16, 0.31, 0.22), 1.5, 0.05, 0.0, 0.8),

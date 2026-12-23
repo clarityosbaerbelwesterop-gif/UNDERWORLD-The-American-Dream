@@ -10,8 +10,17 @@ var _gltf: GLTFDocumentExtension
 
 
 func _enter_tree() -> void:
+	var old := SharedTextures.leftovers()
+	for path in old:
+		DirAccess.remove_absolute(path)
+		DirAccess.remove_absolute(path + ".import")
+	if not old.is_empty():
+		print("uw_import: %d pictures of older models removed" % old.size())
 	var saved := SharedTextures.prepare()
 	print("uw_import: %d pictures shared instead of copied" % saved)
+	var own := SharedTextures.drop_own_copies()
+	if own > 0:
+		print("uw_import: %d own copies of shared pictures removed" % own)
 	var changed := TextureRules.apply_tree(TextureRules.ROOT)
 	if changed > 0:
 		print("uw_import: import settings written for %d pictures" % changed)

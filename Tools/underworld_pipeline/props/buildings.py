@@ -80,15 +80,17 @@ def band(Pb, w, d, z, mat, proud=0.05, h=0.14, sides=("front", "right", "back", 
         origin, normal, length = _frame(s, w, d)
         P, u, n = _P(origin, normal)
         c = P(length / 2, z, -proud / 2)
-        Pb.box(tuple(c), (length + 2 * proud, proud, h), mat, rot=(0, 0, _yaw(u)))
+        # butt joints: two overlapping bands share faces, and those showed as black corners (T-LOOK-13)
+        over = 2 * proud if s in ("front", "back") else 0.0
+        Pb.box(tuple(c), (length + over, proud, h), mat, rot=(0, 0, _yaw(u)))
 
 
 def flat_roof(Pb, w, d, h, parapet=0.9, wall_mat="concrete_wall", cap="concrete_wall"):
     Pb.quad((-w / 2, -d / 2, h), (w / 2, -d / 2, h), (w / 2, d / 2, h), (-w / 2, d / 2, h), "roof_gravel")
     t = 0.22
-    for (cx, cy, sx, sy) in ((0, -d / 2 + t / 2, w, t), (0, d / 2 - t / 2, w, t), (-w / 2 + t / 2, 0, t, d), (w / 2 - t / 2, 0, t, d)):
+    for (cx, cy, sx, sy) in ((0, -d / 2 + t / 2, w, t), (0, d / 2 - t / 2, w, t), (-w / 2 + t / 2, 0, t, d - 2 * t), (w / 2 - t / 2, 0, t, d - 2 * t)):
         Pb.box((cx, cy, h + parapet / 2), (sx, sy, parapet), wall_mat)
-        Pb.box((cx, cy, h + parapet + 0.04), (sx + 0.06, sy + 0.06, 0.08), cap)
+        Pb.box((cx, cy, h + parapet + 0.04), (sx + 0.06, sy + (0.06 if sx > sy else -0.06), 0.08), cap)      # butt joints, see band()
 
 
 def hip_roof(Pb, w, d, h, rise, overhang=0.55, mat="roof_tiles"):

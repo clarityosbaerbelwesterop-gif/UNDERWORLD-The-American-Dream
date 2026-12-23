@@ -1,0 +1,206 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T11:13:22+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_RaisedBed_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_RaisedBed_Mesh",
+            "level": 0,
+            "triangles": 684
+          },
+          {
+            "name": "SM_LA_RaisedBed_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 342
+          },
+          {
+            "name": "SM_LA_RaisedBed_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 170
+          }
+        ]
+      },
+      {
+        "object": "SM_LA_RaisedBed_Leaves",
+        "levels": [
+          {
+            "name": "SM_LA_RaisedBed_Leaves",
+            "level": 0,
+            "triangles": 980
+          },
+          {
+            "name": "SM_LA_RaisedBed_Leaves_LOD1",
+            "level": 1,
+            "triangles": 548
+          },
+          {
+            "name": "SM_LA_RaisedBed_Leaves_LOD2",
+            "level": 2,
+            "triangles": 500
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_RaisedBed-colonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed.glb",
+      "bytes": 1203576
+    },
+    "preview": "Assets/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_RaisedBed_Leaves_LOD1",
+          "SM_LA_RaisedBed_Leaves_LOD2",
+          "SM_LA_RaisedBed_Leaves",
+          "SM_LA_RaisedBed_Mesh_LOD1",
+          "SM_LA_RaisedBed_Mesh_LOD2",
+          "SM_LA_RaisedBed_Mesh",
+          "UCX_SM_LA_RaisedBed-colonly",
+          "SM_LA_RaisedBed"
+        ],
+        "node_extras": {
+          "SM_LA_RaisedBed_Leaves_LOD1": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_RaisedBed_Leaves_LOD2": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              450.0
+            ]
+          },
+          "SM_LA_RaisedBed_Leaves": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          },
+          "SM_LA_RaisedBed_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_RaisedBed_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_RaisedBed_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 7,
+        "materials": [
+          "M_Prop_LeafGarden",
+          "M_Prop_LeafcoreGarden",
+          "M_Prop_WoodWorn",
+          "M_Prop_Soil",
+          "M_Prop_Wood",
+          "M_Prop_PaintRed"
+        ],
+        "images": 16,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 1203576
+      },
+      "reimport_objects": [
+        "SM_LA_RaisedBed",
+        "SM_LA_RaisedBed_Leaves",
+        "SM_LA_RaisedBed_Leaves_LOD1",
+        "SM_LA_RaisedBed_Leaves_LOD2",
+        "SM_LA_RaisedBed_Mesh",
+        "SM_LA_RaisedBed_Mesh_LOD1",
+        "SM_LA_RaisedBed_Mesh_LOD2",
+        "UCX_SM_LA_RaisedBed-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_RaisedBed",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_RaisedBed_Leaves",
+      "message": "552 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_RaisedBed_Leaves_LOD1",
+      "message": "304 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_RaisedBed_Leaves_LOD2",
+      "message": "208 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "LOD_SKIP",
+      "object": "SM_LA_RaisedBed_Leaves",
+      "message": "uw_no_lod set or hand-made LODs present"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_RaisedBed-colonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 5
+  },
+  "seconds": 1.86,
+  "exit_code": 0,
+  "result": "PASS"
+}

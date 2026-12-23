@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_pictures()
 	_materials()
 	_copies()
+	_leftovers()
 	_references()
 	print("[GPTEST] RESULT: ", "PASS" if fails == 0 else "FAIL")
 	quit(0 if fails == 0 else 1)
@@ -158,6 +159,17 @@ func _copies() -> void:
 			copies.append(path)
 		seen[hash] = true
 	check(seen.size() > 400 and copies.is_empty(), "%d pictures from models, none stored twice %s" % [seen.size(), str(copies.slice(0, 4))])
+
+
+func _leftovers() -> void:
+	print("[GPTEST] == leftovers")
+	var file := "res://Assets/Characters/SK_Jason/SK_Jason_T_Nobody_D.png"        # as an older Jason would leave it
+	Image.create_empty(4, 4, false, Image.FORMAT_RGB8).save_png(file)
+	var found := Shared.leftovers()
+	DirAccess.remove_absolute(file)
+	check(found.has(file), "a picture no model contains any more is noticed")
+	found.remove_at(found.find(file))
+	check(found.is_empty(), "no pictures of older models lie around (%d) %s" % [found.size(), str(found.slice(0, 3))])
 
 
 func _references() -> void:

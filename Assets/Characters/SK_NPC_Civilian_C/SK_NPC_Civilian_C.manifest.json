@@ -5,17 +5,8 @@
   "budget_key": "Characters/SK_NPC",
   "source_blend": "Blender/Source/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.blend",
   "export_glb": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C.glb",
-  "preview_png": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview.png",
-  "previews": {
-    "front": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_front.png",
-    "3q": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_3q.png",
-    "side": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_side.png",
-    "back": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_back.png",
-    "face": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_face.png",
-    "face_side": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_face_side.png",
-    "default": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview.png",
-    "aim": "Assets/Characters/SK_NPC_Civilian_C/SK_NPC_Civilian_C_preview_aim.png"
-  },
+  "preview_png": null,
+  "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
   "units": "metres (1 BU = 1 m = 1 Godot unit)",
@@ -43,8 +34,8 @@
     "budget": 25000,
     "per_lod_total": {
       "LOD0": 21763,
-      "LOD1": 10812,
-      "LOD2": 4337,
+      "LOD1": 10799,
+      "LOD2": 4340,
       "LOD3": 1737
     }
   },
@@ -73,7 +64,7 @@
           "name": "SK_NPC_Civilian_C_Body_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 886
+          "triangles": 885
         }
       ]
     },
@@ -173,13 +164,13 @@
           "name": "SK_NPC_Civilian_C_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 900
+          "triangles": 899
         },
         {
           "name": "SK_NPC_Civilian_C_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 359
+          "triangles": 360
         },
         {
           "name": "SK_NPC_Civilian_C_Shoes_LOD3",
@@ -201,7 +192,7 @@
           "name": "SK_NPC_Civilian_C_Shorts_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 920
+          "triangles": 919
         },
         {
           "name": "SK_NPC_Civilian_C_Shorts_LOD2",
@@ -229,19 +220,19 @@
           "name": "SK_NPC_Civilian_C_Top_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 1132
+          "triangles": 1121
         },
         {
           "name": "SK_NPC_Civilian_C_Top_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 469
+          "triangles": 471
         },
         {
           "name": "SK_NPC_Civilian_C_Top_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 190
+          "triangles": 191
         }
       ]
     },
@@ -807,9 +798,6 @@
   },
   "silhouette": null,
   "nodes": [
-    "SK_NPC_Civilian_C_Body_LOD1",
-    "SK_NPC_Civilian_C_Body_LOD2",
-    "SK_NPC_Civilian_C_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -864,6 +852,9 @@
     "Spine",
     "Hips",
     "Root",
+    "SK_NPC_Civilian_C_Body_LOD1",
+    "SK_NPC_Civilian_C_Body_LOD2",
+    "SK_NPC_Civilian_C_Body_LOD3",
     "SK_NPC_Civilian_C_Body",
     "SK_NPC_Civilian_C_Eyebrows_LOD1",
     "SK_NPC_Civilian_C_Eyebrows_LOD2",
@@ -896,5 +887,5 @@
     "Armature",
     "SK_NPC_Civilian_C"
   ],
-  "glb_bytes": 7635368
+  "glb_bytes": 7917524
 }

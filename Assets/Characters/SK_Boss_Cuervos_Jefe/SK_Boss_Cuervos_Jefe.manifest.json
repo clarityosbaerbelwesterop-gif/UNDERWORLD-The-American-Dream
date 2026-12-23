@@ -5,17 +5,8 @@
   "budget_key": "Characters/SK_Boss",
   "source_blend": "Blender/Source/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe.blend",
   "export_glb": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe.glb",
-  "preview_png": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview.png",
-  "previews": {
-    "front": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_front.png",
-    "3q": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_3q.png",
-    "side": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_side.png",
-    "back": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_back.png",
-    "face": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_face.png",
-    "face_side": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_face_side.png",
-    "default": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview.png",
-    "aim": "Assets/Characters/SK_Boss_Cuervos_Jefe/SK_Boss_Cuervos_Jefe_preview_aim.png"
-  },
+  "preview_png": null,
+  "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
   "units": "metres (1 BU = 1 m = 1 Godot unit)",
@@ -43,8 +34,8 @@
     "budget": 30000,
     "per_lod_total": {
       "LOD0": 21025,
-      "LOD1": 10510,
-      "LOD2": 4199,
+      "LOD1": 10511,
+      "LOD2": 4200,
       "LOD3": 1675
     }
   },
@@ -179,7 +170,7 @@
           "name": "SK_Boss_Cuervos_Jefe_Shoes_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 439
+          "triangles": 440
         },
         {
           "name": "SK_Boss_Cuervos_Jefe_Shoes_LOD3",
@@ -213,7 +204,7 @@
           "name": "SK_Boss_Cuervos_Jefe_Suit_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 607
+          "triangles": 606
         }
       ]
     },
@@ -229,7 +220,7 @@
           "name": "SK_Boss_Cuervos_Jefe_Hair_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 524
+          "triangles": 525
         },
         {
           "name": "SK_Boss_Cuervos_Jefe_Hair_LOD2",
@@ -241,7 +232,7 @@
           "name": "SK_Boss_Cuervos_Jefe_Hair_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 83
+          "triangles": 84
         }
       ]
     },
@@ -789,9 +780,6 @@
   },
   "silhouette": null,
   "nodes": [
-    "SK_Boss_Cuervos_Jefe_Beard_LOD1",
-    "SK_Boss_Cuervos_Jefe_Beard_LOD2",
-    "SK_Boss_Cuervos_Jefe_Beard_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -846,6 +834,9 @@
     "Spine",
     "Hips",
     "Root",
+    "SK_Boss_Cuervos_Jefe_Beard_LOD1",
+    "SK_Boss_Cuervos_Jefe_Beard_LOD2",
+    "SK_Boss_Cuervos_Jefe_Beard_LOD3",
     "SK_Boss_Cuervos_Jefe_Beard",
     "SK_Boss_Cuervos_Jefe_Body_LOD1",
     "SK_Boss_Cuervos_Jefe_Body_LOD2",
@@ -878,5 +869,5 @@
     "Armature",
     "SK_Boss_Cuervos_Jefe"
   ],
-  "glb_bytes": 7001512
+  "glb_bytes": 7273272
 }

@@ -1,0 +1,131 @@
+{
+  "asset": "SM_LA_TirePile",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.3513,
+      0.0,
+      -0.445
+    ],
+    "max": [
+      1.005,
+      0.7326,
+      0.6542
+    ],
+    "size": [
+      1.3563,
+      0.7326,
+      1.0992
+    ]
+  },
+  "triangles": {
+    "lod0": 1568,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 1568,
+      "LOD1": 784,
+      "LOD2": 392
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_TirePile_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_TirePile_Mesh",
+          "level": 0,
+          "triangles": 1568
+        },
+        {
+          "name": "SM_LA_TirePile_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 784
+        },
+        {
+          "name": "SM_LA_TirePile_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 392
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_TirePile-colonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_Rubber"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_Rubber_D",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_ORM",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_N",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_TirePile_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 575.6,
+      "p10_px_per_m": 231.9,
+      "p90_px_per_m": 829.2
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_TirePile_Mesh_LOD1",
+    "SM_LA_TirePile_Mesh_LOD2",
+    "SM_LA_TirePile_Mesh",
+    "UCX_SM_LA_TirePile-colonly",
+    "SM_LA_TirePile"
+  ],
+  "glb_bytes": 383932
+}

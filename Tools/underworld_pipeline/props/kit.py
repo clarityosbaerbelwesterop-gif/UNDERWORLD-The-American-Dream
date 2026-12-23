@@ -307,6 +307,17 @@ class Prop:
             dm, r, nrm = res[:3]
             s_ = r.shape[0]                    # a generator may return a larger map (T-OW-19 goods)
             met = res[3] if len(res) > 3 else np.full((s_, s_), metallic, np.float32)   # T-WPN-03 inlays
+            if dm.shape[2] == 4:               # T-LOOK-13: cut-out leaves. Alpha through ROUND = glTF alphaMode MASK
+                img = PBR.pack_np_image(f"T_{name}_D", dm, False, "PNG")
+                m = PBR.make_pbr_material(f"M_{name}", img, roughness=float(r.mean()), alpha_mode="CLIP")
+                bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                source = bsdf.inputs["Alpha"].links[0].from_socket
+                cut = m.node_tree.nodes.new("ShaderNodeMath")
+                cut.operation = "ROUND"
+                m.node_tree.links.new(source, cut.inputs[0])
+                m.node_tree.links.new(cut.outputs[0], bsdf.inputs["Alpha"])
+                m.use_backface_culling = False
+                return m
             diff = np.clip(dm * np.array(rgb, np.float32), 0, 1)
             r = np.clip(r + (float(rough) if not isinstance(rough, str) else 0.0) * 0.0, 0.05, 0.97)
             orm = np.stack([np.ones((s_, s_), np.float32), r, met], axis=2)
@@ -388,6 +399,10 @@ class Prop:
         for v in self.bm.verts:
             if v not in mark:
                 v.co = fn(v.co.copy())
+
+    def weld(self, mark):
+        """Join the loose quads made since `mark` into sheets: col_exact() leaves single loose faces out."""
+        bmesh.ops.remove_doubles(self.bm, verts=[v for v in self.bm.verts if v not in mark], dist=0.0005)
 
     def box(self, center, size, mat, bevel=0.0, rot=(0, 0, 0), uv="world"):
         before = set(self.bm.faces)
@@ -670,11 +685,17 @@ class Prop:
                     bmesh.ops.triangulate(bm, faces=caps)
             uv0 = bm.loops.layers.uv.new("UVMap")
             for f in bm.faces:
-                if f[uvl] == 1:
+                if f[uvl] >= 2:                 # a leaf card: one of the four twigs, corners in order
+                    q = f[uvl] - 2
+                    for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                        lp[uv0].uv = ((q % 2 + u) * 0.5, (q // 2 + v) * 0.5)
+                elif f[uvl] == 1:
                     _fit_uv(f, uv0, rects[f[lid]] if f[lid] >= 0 else None)
                 else:
                     _world_uv(f, uv0, _tile_for(self.mats[f.material_index]))
             oname = f"{self.name}_Mesh" if pname == "__main__" else pname
+            if pname.startswith("Leaves"):
+                oname = f"{self.name}_{pname}"
             me = bpy.data.meshes.new(oname)
             bm.to_mesh(me)
             bm.free()
@@ -684,6 +705,10 @@ class Prop:
             for m in self.mats:
                 me.materials.append(m)
             ob["uw_allow_uv_overlap"] = 1        # UV0 tiles on purpose (world-space texel density)
+            if "leaf_normal" in me.attributes:   # light the crown as one body
+                normals = [tuple(d.vector) for d in me.attributes["leaf_normal"].data]
+                me.attributes.remove(me.attributes["leaf_normal"])
+                me.normals_split_custom_set_from_vertices(normals)
             _lightmap_uv(ob)
             objects[pname] = ob
             if below > 0.0:
@@ -700,12 +725,20 @@ class Prop:
                 obj['uw_visibility_range'] = list(distances[level:level + 2])
                 if obj.data.validate(clean_customdata=False):
                     raise ValueError(f'{obj.name}: invalid bank mesh before export')
+        if "Leaves" in objects:                  # T-LOOK-13: levels of detail made from the same crown
+            distances = (0.0, 40.0, 100.0, 450.0)
+            for level in range(3):
+                obj = objects["Leaves" + (f"_LOD{level}" if level else "")]
+                if level:
+                    obj.parent = objects["Leaves"]
+                obj["uw_lod"] = level
+                obj["uw_visibility_range"] = list(distances[level:level + 2])
         for i, (kind, c, s, r) in enumerate(self.cols):
             if kind == "exact":
                 cme = bpy.data.meshes.new(f"UCX_{self.name}-colonly")
                 cbm = bmesh.new()
-                for ob in objects.values():
-                    if "uw_lod" not in ob or ob["uw_lod"] == 0:
+                for part, ob in objects.items():
+                    if not part.startswith("Leaves") and not part.endswith("_Wires") and ("uw_lod" not in ob or ob["uw_lod"] == 0):
                         cbm.from_mesh(ob.data)
                 # Label cards lie on a body that is solid already; open ends (wire, domes) get a lid.
                 bmesh.ops.delete(cbm, geom=[f for f in cbm.faces if all(e.is_boundary for e in f.edges)], context="FACES")
@@ -725,7 +758,8 @@ class Prop:
             hint = "-colonly" if kind == "slab" else "-convcolonly"
             cname = f"UCX_{self.name}_{i:02d}{hint}"
             cbm = bmesh.new()
-            bmesh.ops.create_cube(cbm, size=1.0, matrix=Matrix.Translation((c[0], c[1], cz)) @ Euler(r).to_matrix().to_4x4() @ Matrix.Diagonal((*s, 1.0)))
+            place = Matrix.Translation((c[0], c[1], cz)) @ Euler(r).to_matrix().to_4x4() @ Matrix.Diagonal((*s, 1.0))
+            bmesh.ops.create_cube(cbm, size=1.0, matrix=place)
             cme = bpy.data.meshes.new(cname)
             cbm.to_mesh(cme)
             cbm.free()

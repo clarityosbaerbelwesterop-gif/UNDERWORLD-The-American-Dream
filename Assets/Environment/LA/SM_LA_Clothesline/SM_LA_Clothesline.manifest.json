@@ -1,0 +1,317 @@
+{
+  "asset": "SM_LA_Clothesline",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_Clothesline/SM_LA_Clothesline.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_Clothesline/SM_LA_Clothesline.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_Clothesline/SM_LA_Clothesline_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -2.035,
+      0.0,
+      -0.7217
+    ],
+    "max": [
+      2.035,
+      1.925,
+      0.65
+    ],
+    "size": [
+      4.07,
+      1.925,
+      1.3717
+    ]
+  },
+  "triangles": {
+    "lod0": 1272,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 1272,
+      "LOD1": 624,
+      "LOD2": 316
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_Clothesline_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Clothesline_Mesh",
+          "level": 0,
+          "triangles": 1188
+        },
+        {
+          "name": "SM_LA_Clothesline_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 594
+        },
+        {
+          "name": "SM_LA_Clothesline_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 296
+        }
+      ]
+    },
+    {
+      "object": "SM_LA_Clothesline_Wires",
+      "levels": [
+        {
+          "name": "SM_LA_Clothesline_Wires",
+          "level": 0,
+          "triangles": 84
+        },
+        {
+          "name": "SM_LA_Clothesline_Wires_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 30
+        },
+        {
+          "name": "SM_LA_Clothesline_Wires_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 20
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Clothesline-colonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_ClothBlue",
+    "M_Prop_ClothMustard",
+    "M_Prop_ClothRed",
+    "M_Prop_ClothWhite",
+    "M_Prop_MetalGalv",
+    "M_Prop_PlasticGrey"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_ClothBlue_D",
+      "material": "M_Prop_ClothBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothBlue_ORM",
+      "material": "M_Prop_ClothBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothBlue_N",
+      "material": "M_Prop_ClothBlue",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothMustard_D",
+      "material": "M_Prop_ClothMustard",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothMustard_ORM",
+      "material": "M_Prop_ClothMustard",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothMustard_N",
+      "material": "M_Prop_ClothMustard",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothRed_D",
+      "material": "M_Prop_ClothRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothRed_ORM",
+      "material": "M_Prop_ClothRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothRed_N",
+      "material": "M_Prop_ClothRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothWhite_D",
+      "material": "M_Prop_ClothWhite",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothWhite_ORM",
+      "material": "M_Prop_ClothWhite",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ClothWhite_N",
+      "material": "M_Prop_ClothWhite",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_D",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_ORM",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_N",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticGrey_D",
+      "material": "M_Prop_PlasticGrey",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticGrey_ORM",
+      "material": "M_Prop_PlasticGrey",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticGrey_N",
+      "material": "M_Prop_PlasticGrey",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_Clothesline_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 511.3,
+      "p10_px_per_m": 492.1,
+      "p90_px_per_m": 512.0
+    },
+    "SM_LA_Clothesline_Wires": {
+      "texture_px": 512,
+      "median_px_per_m": 92.5,
+      "p10_px_per_m": 92.4,
+      "p90_px_per_m": 511.7
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_Clothesline_Mesh_LOD1",
+    "SM_LA_Clothesline_Mesh_LOD2",
+    "SM_LA_Clothesline_Mesh",
+    "SM_LA_Clothesline_Wires_LOD1",
+    "SM_LA_Clothesline_Wires_LOD2",
+    "SM_LA_Clothesline_Wires",
+    "UCX_SM_LA_Clothesline-colonly",
+    "SM_LA_Clothesline"
+  ],
+  "glb_bytes": 573764
+}

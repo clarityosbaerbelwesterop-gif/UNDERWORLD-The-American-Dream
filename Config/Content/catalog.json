@@ -639,19 +639,13 @@
       "id": "SM_LA_Container",
       "type": "environment",
       "milestone": "P3",
-      "generator": "build-env --only SM_LA_Container",
-      "status": "PRODUCTION-READY",
+      "generator": "build-props --only SM_LA_Container",
+      "status": "WIP",
       "quality_target": "blockout+",
-      "description": "20ft shipping container for harbor zone",
+      "description": "20 ft shipping container, blue, shut: corrugated sheet, corner castings, lock rods (replaces the 2026-12-05 blockout, T-OW-21)",
       "source": "Blender/Source/Environment/LA/SM_LA_Container/SM_LA_Container.blend",
       "asset": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.glb",
-      "gate": "uwp --profile gate PASS 2026-12-05",
-      "review": {
-        "status": "APPROVED",
-        "date": "2026-12-05",
-        "reviewer": "L9",
-        "notes": "20ft shipping container - LOD0/1/2 + collision, gate pass"
-      }
+      "gate": "uwp --profile gate PASS 2026-12-23"
     },
     {
       "id": "DC_LA_Decals",
@@ -1619,6 +1613,150 @@
         "UI"
       ],
       "asset": "GodotProject/Data/Content/audio.json"
+    },
+    {
+      "id": "SM_LA_Clothesline",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_Clothesline",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "clothesline with laundry",
+      "source": "Blender/Source/Environment/LA/SM_LA_Clothesline/SM_LA_Clothesline.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Clothesline/SM_LA_Clothesline.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_PicnicTable",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_PicnicTable",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "picnic table",
+      "source": "Blender/Source/Environment/LA/SM_LA_PicnicTable/SM_LA_PicnicTable.blend",
+      "asset": "Assets/Environment/LA/SM_LA_PicnicTable/SM_LA_PicnicTable.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_LawnChair",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_LawnChair",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "white garden chair",
+      "source": "Blender/Source/Environment/LA/SM_LA_LawnChair/SM_LA_LawnChair.blend",
+      "asset": "Assets/Environment/LA/SM_LA_LawnChair/SM_LA_LawnChair.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_Grill",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_Grill",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "barrel grill",
+      "source": "Blender/Source/Environment/LA/SM_LA_Grill/SM_LA_Grill.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Grill/SM_LA_Grill.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_Shed",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_Shed",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "board shed with tin roof",
+      "source": "Blender/Source/Environment/LA/SM_LA_Shed/SM_LA_Shed.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Shed/SM_LA_Shed.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_ContainerOpen",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_ContainerOpen",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "20 ft shipping container, oxide red, one door folded back, walkable (T-OW-21)",
+      "source": "Blender/Source/Environment/LA/SM_LA_ContainerOpen/SM_LA_ContainerOpen.blend",
+      "asset": "Assets/Environment/LA/SM_LA_ContainerOpen/SM_LA_ContainerOpen.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_RaisedBed",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_RaisedBed",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "raised bed with tomatoes and lettuce",
+      "source": "Blender/Source/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed.blend",
+      "asset": "Assets/Environment/LA/SM_LA_RaisedBed/SM_LA_RaisedBed.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_Hoop",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_Hoop",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "basketball hoop on a pole",
+      "source": "Blender/Source/Environment/LA/SM_LA_Hoop/SM_LA_Hoop.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Hoop/SM_LA_Hoop.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_TirePile",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_TirePile",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "pile of tyres",
+      "source": "Blender/Source/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.blend",
+      "asset": "Assets/Environment/LA/SM_LA_TirePile/SM_LA_TirePile.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_WoodFence",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_WoodFence",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "board fence, 3 m",
+      "source": "Blender/Source/Environment/LA/SM_LA_WoodFence/SM_LA_WoodFence.blend",
+      "asset": "Assets/Environment/LA/SM_LA_WoodFence/SM_LA_WoodFence.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_ACUnit",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_ACUnit",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "air conditioner outdoor unit",
+      "source": "Blender/Source/Environment/LA/SM_LA_ACUnit/SM_LA_ACUnit.blend",
+      "asset": "Assets/Environment/LA/SM_LA_ACUnit/SM_LA_ACUnit.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_Pool",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-props --only SM_LA_Pool",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "description": "above-ground pool 7.4 x 3.8 m",
+      "source": "Blender/Source/Environment/LA/SM_LA_Pool/SM_LA_Pool.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Pool/SM_LA_Pool.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
     }
   ]
 }

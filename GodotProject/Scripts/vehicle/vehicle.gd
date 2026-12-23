@@ -23,6 +23,7 @@ signal exit_blocked
 signal door_changed(door: StringName, open: bool)
 signal crashed(impact_speed: float, damage: float)
 signal wrecked
+signal shot_at(zone: StringName, source: Node)      # every round that arrives (T-OW-20)
 
 enum State { IDLE, ENTERING, DRIVING, EXITING }
 
@@ -401,6 +402,7 @@ func _play_driver_clip(slot: String, right_side := false) -> void:
 ## Returns the DamageInfo that was applied to the CAR so callers can report a hit.
 func apply_hit_damage(amount: float, hit_position: Vector3, source: Node = null) -> DamageInfo:
 	var split := VehicleTargeting.split_damage(self, hit_position, amount)
+	shot_at.emit(VehicleTargeting.hit_zone(self, hit_position, 0.6), source)
 	var info := DamageInfo.new()
 	info.amount = float(split["car"])
 	info.base_damage = amount
@@ -410,6 +412,7 @@ func apply_hit_damage(amount: float, hit_position: Vector3, source: Node = null)
 	if info.amount > 0.0:
 		var was := is_wrecked()
 		health = maxf(health - info.amount, 0.0)
+		CarFire.update(self, source)
 		crashed.emit(0.0, info.amount)
 		if not was and is_wrecked():
 			wrecked.emit()

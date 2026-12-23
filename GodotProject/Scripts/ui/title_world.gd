@@ -151,12 +151,16 @@ func _cast() -> void:
 		add_child(own)
 		own.set_controls(0, 1, 0, 1)
 	var lanes := [[[7, 0], [7, 4]], [[7, 4], [7, 0]], [[8, 2], [5, 2]], [[7, 1], [7, 4]]]
+	var looks := PedLooks.new()
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
 	var bodies := ["VH_Sedan_01", "VH_Van_01", "VH_Pickup_01", "VH_Sedan_01"]
 	for i in lanes.size():
 		var car := fleet.make_car(bodies[i], Transform3D.IDENTITY)
 		if car == null:
 			continue
 		add_child(car)
+		CarCrew.seat(car, looks.pick(dice), looks)
 		var drive := RoadDriver.new()
 		drive.setup(car, null, lanes[i])
 		drive.cruise = 11.0 + i

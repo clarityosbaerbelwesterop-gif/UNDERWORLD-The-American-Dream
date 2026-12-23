@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bush/SM_LA_Bush.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush.glb",
-  "preview_png": null,
+  "preview_png": "Assets/Environment/LA/SM_LA_Bush/SM_LA_Bush_preview.png",
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -14,27 +14,52 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.895,
+      -0.9583,
       0.0,
-      -0.9357
+      -0.9306
     ],
     "max": [
-      0.9494,
-      1.6,
-      0.9357
+      0.967,
+      1.5997,
+      1.009
     ],
     "size": [
-      1.8444,
-      1.6,
-      1.8714
+      1.9253,
+      1.5997,
+      1.9396
     ]
   },
   "triangles": {
-    "lod0": 1172,
+    "lod0": 554,
     "budget": 10000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 506,
+      "LOD1": 270,
+      "LOD2": 202
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SM_LA_Bush_Leaves",
+      "levels": [
+        {
+          "name": "SM_LA_Bush_Leaves",
+          "level": 0,
+          "triangles": 506
+        },
+        {
+          "name": "SM_LA_Bush_Leaves_LOD1",
+          "level": 1,
+          "triangles": 270
+        },
+        {
+          "name": "SM_LA_Bush_Leaves_LOD2",
+          "level": 2,
+          "triangles": 202
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -44,78 +69,95 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Foliage",
-    "M_Prop_WoodCreosote"
+    "M_Prop_BarkStem",
+    "M_Prop_LeafBush",
+    "M_Prop_LeafcoreBush"
   ],
   "textures": [
     {
-      "image": "T_Prop_Foliage_D",
-      "material": "M_Prop_Foliage",
+      "image": "T_Prop_BarkStem_D",
+      "material": "M_Prop_BarkStem",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_gsy5z1no/T_Prop_Foliage_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Foliage_ORM",
-      "material": "M_Prop_Foliage",
+      "image": "T_Prop_BarkStem_ORM",
+      "material": "M_Prop_BarkStem",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ld0zv5y4/T_Prop_Foliage_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Foliage_N",
-      "material": "M_Prop_Foliage",
+      "image": "T_Prop_BarkStem_N",
+      "material": "M_Prop_BarkStem",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_c75pvp9g/T_Prop_Foliage_N.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_WoodCreosote_D",
-      "material": "M_Prop_WoodCreosote",
+      "image": "T_Prop_LeafBush_D",
+      "material": "M_Prop_LeafBush",
       "size": [
-        512,
-        512
+        1024,
+        1024
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_vnw_bhp8/T_Prop_WoodCreosote_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_WoodCreosote_ORM",
-      "material": "M_Prop_WoodCreosote",
+      "image": "T_Prop_LeafcoreBush_D",
+      "material": "M_Prop_LeafcoreBush",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_9w_ffsrg/T_Prop_WoodCreosote_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_WoodCreosote_N",
-      "material": "M_Prop_WoodCreosote",
+      "image": "T_Prop_LeafcoreBush_ORM",
+      "material": "M_Prop_LeafcoreBush",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_1tj2q1ju/T_Prop_WoodCreosote_N.jpg"
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LeafcoreBush_N",
+      "material": "M_Prop_LeafcoreBush",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
   "texel_density": {
     "SM_LA_Bush_Mesh": {
-      "texture_px": 512,
-      "median_px_per_m": 448.4,
-      "p10_px_per_m": 430.7,
-      "p90_px_per_m": 502.3
+      "texture_px": 1024,
+      "median_px_per_m": 1531.0,
+      "p10_px_per_m": 388.3,
+      "p90_px_per_m": 1978.8
+    },
+    "SM_LA_Bush_Leaves": {
+      "texture_px": 1024,
+      "median_px_per_m": 886.2,
+      "p10_px_per_m": 825.8,
+      "p90_px_per_m": 992.0
     }
   },
   "clipping": [],
@@ -125,9 +167,12 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
+    "SM_LA_Bush_Leaves_LOD1",
+    "SM_LA_Bush_Leaves_LOD2",
+    "SM_LA_Bush_Leaves",
     "SM_LA_Bush_Mesh",
     "UCX_SM_LA_Bush-colonly",
     "SM_LA_Bush"
   ],
-  "glb_bytes": 1204804
+  "glb_bytes": 742096
 }

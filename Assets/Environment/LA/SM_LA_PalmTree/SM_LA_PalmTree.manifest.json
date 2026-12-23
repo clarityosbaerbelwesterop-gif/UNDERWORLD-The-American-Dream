@@ -14,64 +14,85 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -2.2593,
+      -2.0563,
       0.0,
-      -2.23
+      -2.1704
     ],
     "max": [
-      2.6407,
-      10.5842,
-      2.67
+      2.5926,
+      12.3914,
+      2.4527
     ],
     "size": [
-      4.9,
-      10.5842,
-      4.9
+      4.6489,
+      12.3914,
+      4.6231
     ]
   },
   "triangles": {
-    "lod0": 616,
+    "lod0": 3162,
     "budget": 10000,
     "per_lod_total": {
-      "LOD0": 616,
-      "LOD1": 308,
-      "LOD2": 154
+      "LOD0": 3162,
+      "LOD1": 694,
+      "LOD2": 336
     }
   },
   "lods": [
     {
-      "object": "SM_LA_PalmTree_Mesh",
+      "object": "SM_LA_PalmTree_Trunk",
       "levels": [
         {
-          "name": "SM_LA_PalmTree_Mesh",
+          "name": "SM_LA_PalmTree_Trunk",
           "level": 0,
-          "triangles": 616
+          "triangles": 442
         },
         {
-          "name": "SM_LA_PalmTree_Mesh_LOD1",
+          "name": "SM_LA_PalmTree_Trunk_LOD1",
           "level": 1,
-          "ratio": 0.5,
-          "triangles": 308
+          "triangles": 150
         },
         {
-          "name": "SM_LA_PalmTree_Mesh_LOD2",
+          "name": "SM_LA_PalmTree_Trunk_LOD2",
           "level": 2,
-          "ratio": 0.25,
-          "triangles": 154
+          "triangles": 64
+        }
+      ]
+    },
+    {
+      "object": "SM_LA_PalmTree_Crown",
+      "levels": [
+        {
+          "name": "SM_LA_PalmTree_Crown",
+          "level": 0,
+          "triangles": 2720
+        },
+        {
+          "name": "SM_LA_PalmTree_Crown_LOD1",
+          "level": 1,
+          "triangles": 544
+        },
+        {
+          "name": "SM_LA_PalmTree_Crown_LOD2",
+          "level": 2,
+          "triangles": 272
         }
       ]
     }
   ],
   "collision": {
-    "mode": "trimesh",
-    "generated": [
-      {
-        "name": "UCX_SM_LA_PalmTree_Mesh-colonly",
-        "vertices": 438,
-        "triangles": 616
-      }
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_PalmTree_00-convcolonly",
+      "UCX_SM_LA_PalmTree_01-convcolonly",
+      "UCX_SM_LA_PalmTree_02-convcolonly",
+      "UCX_SM_LA_PalmTree_03-convcolonly",
+      "UCX_SM_LA_PalmTree_04-convcolonly",
+      "UCX_SM_LA_PalmTree_05-convcolonly",
+      "UCX_SM_LA_PalmTree_06-convcolonly",
+      "UCX_SM_LA_PalmTree_07-convcolonly"
     ],
-    "existing": [],
     "micro_lips": 0
   },
   "materials": [
@@ -87,7 +108,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_xeit13eh/T_LA_PalmBark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_PalmBark_ORM",
@@ -97,7 +118,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_k_b78tz9/T_LA_PalmBark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_LA_PalmBark_N",
@@ -107,21 +128,32 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_apx6flbw/T_LA_PalmBark_N.png"
+      "filepath": ""
+    },
+    {
+      "image": "T_LA_PalmFrond_D",
+      "material": "M_LA_PalmFrond",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
     }
   ],
-  "uv_overlap": {
-    "SM_LA_PalmTree_Mesh": {
-      "overlap_fraction": 0.0,
-      "uv_coverage": 0.383
-    }
-  },
+  "uv_overlap": {},
   "texel_density": {
-    "SM_LA_PalmTree_Mesh": {
+    "SM_LA_PalmTree_Trunk": {
       "texture_px": 512,
-      "median_px_per_m": 52.1,
-      "p10_px_per_m": 49.2,
-      "p90_px_per_m": 54.8
+      "median_px_per_m": 399.9,
+      "p10_px_per_m": 345.2,
+      "p90_px_per_m": 425.8
+    },
+    "SM_LA_PalmTree_Crown": {
+      "texture_px": 1024,
+      "median_px_per_m": 525.6,
+      "p10_px_per_m": 410.5,
+      "p90_px_per_m": 732.0
     }
   },
   "clipping": [],
@@ -131,11 +163,21 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
-    "SM_LA_PalmTree_Mesh_LOD1",
-    "SM_LA_PalmTree_Mesh_LOD2",
-    "SM_LA_PalmTree_Mesh",
-    "UCX_SM_LA_PalmTree_Mesh-colonly",
+    "SM_LA_PalmTree_Crown_LOD1",
+    "SM_LA_PalmTree_Crown_LOD2",
+    "SM_LA_PalmTree_Crown",
+    "SM_LA_PalmTree_Trunk_LOD1",
+    "SM_LA_PalmTree_Trunk_LOD2",
+    "SM_LA_PalmTree_Trunk",
+    "UCX_SM_LA_PalmTree_00-convcolonly",
+    "UCX_SM_LA_PalmTree_01-convcolonly",
+    "UCX_SM_LA_PalmTree_02-convcolonly",
+    "UCX_SM_LA_PalmTree_03-convcolonly",
+    "UCX_SM_LA_PalmTree_04-convcolonly",
+    "UCX_SM_LA_PalmTree_05-convcolonly",
+    "UCX_SM_LA_PalmTree_06-convcolonly",
+    "UCX_SM_LA_PalmTree_07-convcolonly",
     "SM_LA_PalmTree"
   ],
-  "glb_bytes": 1050520
+  "glb_bytes": 1150048
 }

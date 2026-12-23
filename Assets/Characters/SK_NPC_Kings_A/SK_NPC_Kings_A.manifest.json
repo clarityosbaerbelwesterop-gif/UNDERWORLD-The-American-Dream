@@ -5,17 +5,8 @@
   "budget_key": "Characters/SK_NPC",
   "source_blend": "Blender/Source/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.blend",
   "export_glb": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.glb",
-  "preview_png": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview.png",
-  "previews": {
-    "front": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_front.png",
-    "3q": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_3q.png",
-    "side": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_side.png",
-    "back": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_back.png",
-    "face": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_face.png",
-    "face_side": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_face_side.png",
-    "default": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview.png",
-    "aim": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A_preview_aim.png"
-  },
+  "preview_png": null,
+  "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
   "units": "metres (1 BU = 1 m = 1 Godot unit)",
@@ -43,9 +34,9 @@
     "budget": 25000,
     "per_lod_total": {
       "LOD0": 24060,
-      "LOD1": 12025,
-      "LOD2": 4803,
-      "LOD3": 1919
+      "LOD1": 12026,
+      "LOD2": 4805,
+      "LOD3": 1916
     }
   },
   "lods": [
@@ -61,7 +52,7 @@
           "name": "SK_NPC_Kings_A_Body_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 4160
+          "triangles": 4159
         },
         {
           "name": "SK_NPC_Kings_A_Body_LOD2",
@@ -201,7 +192,7 @@
           "name": "SK_NPC_Kings_A_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 777
+          "triangles": 778
         },
         {
           "name": "SK_NPC_Kings_A_Shoes_LOD2",
@@ -213,7 +204,7 @@
           "name": "SK_NPC_Kings_A_Shoes_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 124
+          "triangles": 123
         }
       ]
     },
@@ -235,7 +226,7 @@
           "name": "SK_NPC_Kings_A_Jeans_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 529
+          "triangles": 531
         },
         {
           "name": "SK_NPC_Kings_A_Jeans_LOD3",
@@ -269,7 +260,7 @@
           "name": "SK_NPC_Kings_A_TShirt_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 109
+          "triangles": 108
         }
       ]
     },
@@ -285,7 +276,7 @@
           "name": "SK_NPC_Kings_A_Hoodie_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 3798
+          "triangles": 3799
         },
         {
           "name": "SK_NPC_Kings_A_Hoodie_LOD2",
@@ -297,7 +288,7 @@
           "name": "SK_NPC_Kings_A_Hoodie_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 607
+          "triangles": 606
         }
       ]
     }
@@ -901,9 +892,6 @@
   },
   "silhouette": null,
   "nodes": [
-    "SK_NPC_Kings_A_Body_LOD1",
-    "SK_NPC_Kings_A_Body_LOD2",
-    "SK_NPC_Kings_A_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -958,6 +946,9 @@
     "Spine",
     "Hips",
     "Root",
+    "SK_NPC_Kings_A_Body_LOD1",
+    "SK_NPC_Kings_A_Body_LOD2",
+    "SK_NPC_Kings_A_Body_LOD3",
     "SK_NPC_Kings_A_Body",
     "SK_NPC_Kings_A_Eyebrows_LOD1",
     "SK_NPC_Kings_A_Eyebrows_LOD2",
@@ -994,5 +985,5 @@
     "Armature",
     "SK_NPC_Kings_A"
   ],
-  "glb_bytes": 6813116
+  "glb_bytes": 7152176
 }

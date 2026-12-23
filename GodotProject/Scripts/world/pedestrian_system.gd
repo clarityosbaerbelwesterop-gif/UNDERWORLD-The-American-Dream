@@ -242,10 +242,31 @@ func _on_died(id: int) -> void:
 	if o != null:
 		npc_died.emit(o as NPCController)
 
+## T-OW-20: somebody who sat in a car is on the street at `at` and runs from `scare`; later he walks on along
+## the nearest pavement like everybody else.
+func put_out(look: Dictionary, at: Vector3, scare: Vector3) -> NPCController:
+	if _routes == null or not _routes.is_inside_tree():
+		return null
+	var block := Vector2i.ZERO
+	var index := 0
+	var near := INF
+	for bx in WorldLayout.ROADS - 1:
+		for bz in WorldLayout.ROADS - 1:
+			var loop := WorldLayout.sidewalk_loop(bx, bz)
+			for i in loop.size():
+				var d := (loop[i] as Vector3).distance_squared_to(at)
+				if d < near:
+					near = d
+					block = Vector2i(bx, bz)
+					index = i
+	var npc := spawn_at(block, index, at + Vector3(0, 0.1, 0), Vector3.ZERO, 0, look)
+	npc.hear_noise.call_deferred(scare, 40.0, _world.player, "gunshot")
+	return npc
+
 ## Spawns one civilian on block `b`'s sidewalk loop at point index `i`. Public for tests.
 ## `walk` (T-OW-11): the way the walk should go (StreetView.walk_dir); ZERO = either way at random.
 ## `way` (T-OW-11): +1 loop order, -1 reverse (route_view picked it); 0 = decide by `walk`.
-func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -> NPCController:
+func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0, look := {}) -> NPCController:
 	var route := NPCRoute.new()
 	route.name = "PedRoute_%d_%d_%d" % [b.x, b.y, rng.randi() % 100000]
 	route.loop = true
@@ -271,7 +292,8 @@ func spawn_at(b: Vector2i, i: int, p: Vector3, walk := Vector3.ZERO, way := 0) -
 	var npc := _civilian.instantiate() as NPCController
 	npc.name = "Ped_%d" % (rng.randi() % 1000000)
 	var cv := npc.get_node_or_null("Pose/Visual/CharacterVisual")
-	var look := looks.pick(rng)
+	if look.is_empty():
+		look = looks.pick(rng)
 	var body := _body(look["body"])
 	if cv != null and body != null:
 		cv.set("model_scene", body)

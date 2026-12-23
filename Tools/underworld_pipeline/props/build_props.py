@@ -11,11 +11,12 @@ from .recipes import RECIPES
 from .buildings import BUILDINGS
 from .interiors import INTERIORS
 from .vegetation import VEGETATION
+from .yard import YARD
 
 
 def build_all(repo_root, only=None, cache_dir=None, registry=None):
     cache_dir = cache_dir or os.environ.get("UWP_CACHE") or os.path.join(repo_root, ".cache", "uwp_sources")
-    reg = RECIPES if registry is None else registry
+    reg = {**RECIPES, **YARD} if registry is None else registry
     names = list(reg) if not only else [n.strip() for n in only.split(",")]
     unknown = [n for n in names if n not in reg]
     if unknown:

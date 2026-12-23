@@ -1,0 +1,317 @@
+{
+  "asset": "SM_LA_Shed",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_Shed/SM_LA_Shed.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_Shed/SM_LA_Shed.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_Shed/SM_LA_Shed_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -1.38,
+      0.0,
+      -1.1476
+    ],
+    "max": [
+      1.38,
+      2.3283,
+      1.1476
+    ],
+    "size": [
+      2.76,
+      2.3283,
+      2.2952
+    ]
+  },
+  "triangles": {
+    "lod0": 312,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 312,
+      "LOD1": 156,
+      "LOD2": 78
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_Shed_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Shed_Mesh",
+          "level": 0,
+          "triangles": 312
+        },
+        {
+          "name": "SM_LA_Shed_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 156
+        },
+        {
+          "name": "SM_LA_Shed_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 78
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Shed-colonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_ConcreteDirty",
+    "M_Prop_Corrugated",
+    "M_Prop_Gold",
+    "M_Prop_MetalGalv",
+    "M_Prop_PaintGreen",
+    "M_Prop_Wood",
+    "M_Prop_WoodWorn"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_ConcreteDirty_D",
+      "material": "M_Prop_ConcreteDirty",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteDirty_ORM",
+      "material": "M_Prop_ConcreteDirty",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ConcreteDirty_N",
+      "material": "M_Prop_ConcreteDirty",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Corrugated_D",
+      "material": "M_Prop_Corrugated",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Corrugated_ORM",
+      "material": "M_Prop_Corrugated",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Corrugated_N",
+      "material": "M_Prop_Corrugated",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Gold_D",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Gold_ORM",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Gold_N",
+      "material": "M_Prop_Gold",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_D",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_ORM",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_N",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PaintGreen_D",
+      "material": "M_Prop_PaintGreen",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PaintGreen_ORM",
+      "material": "M_Prop_PaintGreen",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PaintGreen_N",
+      "material": "M_Prop_PaintGreen",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Wood_D",
+      "material": "M_Prop_Wood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Wood_ORM",
+      "material": "M_Prop_Wood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Wood_N",
+      "material": "M_Prop_Wood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WoodWorn_D",
+      "material": "M_Prop_WoodWorn",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WoodWorn_ORM",
+      "material": "M_Prop_WoodWorn",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WoodWorn_N",
+      "material": "M_Prop_WoodWorn",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_Shed_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 426.7,
+      "p10_px_per_m": 384.8,
+      "p90_px_per_m": 512.0
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_Shed_Mesh_LOD1",
+    "SM_LA_Shed_Mesh_LOD2",
+    "SM_LA_Shed_Mesh",
+    "UCX_SM_LA_Shed-colonly",
+    "SM_LA_Shed"
+  ],
+  "glb_bytes": 1108704
+}

@@ -87,6 +87,7 @@ func _send_van(nodes: Array, stop: float, speed: float) -> void:
 	_van = streamer.make_car(String(_job.get("van", "VH_Van_01")), probe.transform_at(6.0))
 	_van.add_to_group(&"job_van")
 	_world.vehicles_root.add_child(_van)
+	CarCrew.seat(_van, {"body": "SK_NPC_Civ_Tank_M", "tints": {}, "key": "van"}, null)
 	_jobs._spawned.append(_van)
 	SideJobManager.GARAGE_JOB._paint(_van, Color(String(_job.get("paint", "26282c"))))
 	_drive.setup(_van, streamer, nodes)

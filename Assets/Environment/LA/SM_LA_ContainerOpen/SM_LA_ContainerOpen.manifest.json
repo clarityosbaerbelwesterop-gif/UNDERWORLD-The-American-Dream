@@ -1,0 +1,286 @@
+{
+  "asset": "SM_LA_ContainerOpen",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_ContainerOpen/SM_LA_ContainerOpen.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_ContainerOpen/SM_LA_ContainerOpen.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_ContainerOpen/SM_LA_ContainerOpen_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -3.03,
+      0.0,
+      -1.2205
+    ],
+    "max": [
+      3.104,
+      2.59,
+      1.3873
+    ],
+    "size": [
+      6.134,
+      2.59,
+      2.6078
+    ]
+  },
+  "triangles": {
+    "lod0": 2270,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 2270,
+      "LOD1": 1128,
+      "LOD2": 561
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_ContainerOpen_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_ContainerOpen_Mesh",
+          "level": 0,
+          "triangles": 2270
+        },
+        {
+          "name": "SM_LA_ContainerOpen_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1128
+        },
+        {
+          "name": "SM_LA_ContainerOpen_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 561
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_ContainerOpen_00-convcolonly",
+      "UCX_SM_LA_ContainerOpen_01-convcolonly",
+      "UCX_SM_LA_ContainerOpen_02-convcolonly",
+      "UCX_SM_LA_ContainerOpen_03-convcolonly",
+      "UCX_SM_LA_ContainerOpen_04-convcolonly",
+      "UCX_SM_LA_ContainerOpen_05-convcolonly",
+      "UCX_SM_LA_ContainerOpen_06-convcolonly",
+      "UCX_SM_LA_ContainerOpen_07-convcolonly",
+      "UCX_SM_LA_ContainerOpen_08-convcolonly",
+      "UCX_SM_LA_ContainerOpen_09-convcolonly",
+      "UCX_SM_LA_ContainerOpen_10-convcolonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_ContRed",
+    "M_Prop_LA_ContainerOpen_Labels",
+    "M_Prop_MetalDark",
+    "M_Prop_MetalGalv",
+    "M_Prop_Plywood",
+    "M_Prop_Rubber"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_ContRed_D",
+      "material": "M_Prop_ContRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ContRed_ORM",
+      "material": "M_Prop_ContRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ContRed_N",
+      "material": "M_Prop_ContRed",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LA_ContainerOpen_Labels_D",
+      "material": "M_Prop_LA_ContainerOpen_Labels",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_D",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_ORM",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalDark_N",
+      "material": "M_Prop_MetalDark",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_D",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_ORM",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_MetalGalv_N",
+      "material": "M_Prop_MetalGalv",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_D",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_ORM",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Plywood_N",
+      "material": "M_Prop_Plywood",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_D",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_ORM",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Rubber_N",
+      "material": "M_Prop_Rubber",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_ContainerOpen_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 256.0,
+      "p10_px_per_m": 194.5,
+      "p90_px_per_m": 512.0
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_ContainerOpen_Mesh_LOD1",
+    "SM_LA_ContainerOpen_Mesh_LOD2",
+    "SM_LA_ContainerOpen_Mesh",
+    "UCX_SM_LA_ContainerOpen_00-convcolonly",
+    "UCX_SM_LA_ContainerOpen_01-convcolonly",
+    "UCX_SM_LA_ContainerOpen_02-convcolonly",
+    "UCX_SM_LA_ContainerOpen_03-convcolonly",
+    "UCX_SM_LA_ContainerOpen_04-convcolonly",
+    "UCX_SM_LA_ContainerOpen_05-convcolonly",
+    "UCX_SM_LA_ContainerOpen_06-convcolonly",
+    "UCX_SM_LA_ContainerOpen_07-convcolonly",
+    "UCX_SM_LA_ContainerOpen_08-convcolonly",
+    "UCX_SM_LA_ContainerOpen_09-convcolonly",
+    "UCX_SM_LA_ContainerOpen_10-convcolonly",
+    "SM_LA_ContainerOpen"
+  ],
+  "glb_bytes": 1057792
+}

@@ -49,6 +49,11 @@ func _ready() -> void:
 		var id := site_id(type.key, b.pos)
 		index[id] = {"id": id, "kit": b.kit, "type": type,
 			"xform": Transform3D(Basis(Vector3.UP, float(b.rot)), Vector3(b.pos[0], b.pos[1], b.pos[2]))}
+	# T-OW-21: a yard behind the houses is a site without a shell: things to find, and a neighbour at the grill.
+	for y: Dictionary in WorldLayout.data().get("yards", []):
+		var type: Dictionary = config.yards.duplicate()
+		type.finds = y.finds
+		index[y.id] = {"id": y.id, "kit": "", "type": type, "yard": y, "xform": Transform3D(Basis.IDENTITY, WorldLayout.v3(y.pos))}
 	if index.is_empty() or _world == null:
 		set_physics_process(false)
 		return
@@ -143,6 +148,8 @@ func _building(site: Dictionary) -> Node3D:
 	var cell := streamer.loaded.get(WorldLayout.cell_of(site.xform.origin)) as Node3D
 	if cell == null:
 		return null
+	if site.has("yard"):
+		return cell.get_node("Props") as Node3D
 	for b: Node3D in cell.get_node("Buildings").get_children():
 		if b.scene_file_path.get_file().get_basename() == site.kit and _flat(b.global_position, site.xform.origin) < 0.5:
 			return b
@@ -163,8 +170,9 @@ func _open(entry: Dictionary) -> void:
 	site.held = 0.0
 	var root := Node3D.new()
 	root.name = "Interior_" + String(site.id).validate_node_name()
-	root.transform = building.global_transform
-	site.xform = building.global_transform
+	if not site.has("yard"):
+		site.xform = building.global_transform
+	root.transform = site.xform
 	site.node = root
 	var points := {}
 	if site.type.has("scene"):
@@ -182,6 +190,10 @@ func _open(entry: Dictionary) -> void:
 	for i in (site.type.get("finds", []) as Array).size():
 		var f: Array = site.type.finds[i]
 		points["find_" + "abc"[i]] = Vector3(f[0], f[1], f[2])
+	if site.has("yard") and site.yard.has("grill"):
+		points["grill"] = WorldLayout.v3(site.yard.grill)
+		points["counter"] = points.grill
+		points["clerk"] = WorldLayout.v3(site.yard.cook)
 	site.points = points
 	for l: Array in site.type.lights:
 		var lamp := OmniLight3D.new()
@@ -284,7 +296,7 @@ func _bark(site: Dictionary, context: String) -> void:
 func _update_hold_up(delta: float) -> void:
 	var p := _world.player
 	for site: Dictionary in open_sites.values():
-		if not _clerk_alive(site) or not _stocked(site.id, "register"):
+		if not site.points.has("register") or not _clerk_alive(site) or not _stocked(site.id, "register"):
 			continue
 		if not _threatens(p, site):
 			site.held = maxf(site.held - delta, 0.0)
@@ -397,6 +409,8 @@ func options(site: Dictionary) -> Array:
 		elif not behind and _clerk_serves(site):
 			var buy: Dictionary = site.type.buy
 			out.append({"site": site, "point": "buy", "at": at.call("register"), "text": "%s  %s" % [buy.text, "on the house" if _price(site) == 0 else "$%d" % _price(site)]})
+	if site.points.has("grill") and _clerk_serves(site) and _stocked(site.id, "grill"):
+		out.append({"site": site, "point": "grill", "at": at.call("grill"), "text": config.yards.grill.text})
 	if site.points.has("safe") and _stocked(site.id, "safe") and cracking.is_empty():
 		out.append({"site": site, "point": "safe", "at": at.call("safe"), "text": "Crack the safe"})
 	return out
@@ -438,6 +452,15 @@ func try_interact(by: Node3D) -> bool:
 	match String(o.point):
 		"buy":
 			_buy(site)
+		"grill":
+			var ate := roundi(_world.player.health.heal(float(config.yards.grill.heal)))
+			if ate == 0:
+				_world.show_notice("You are not hungry", 2.0)
+				return true
+			_mark(site.id, "grill")
+			_bark(site, "cook_serves")
+			_world.show_notice("Hot off the grill  +%d" % ate, 2.0)
+			taken.emit(site.id, "grill", ate)
 		"register":
 			if _clerk_alive(site):
 				(site.clerk as NPCController).send_event("heard_gunshot")

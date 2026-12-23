@@ -1,4 +1,4 @@
-"""Vegetation set (T-VEG-01): geometry foliage for terrain distances (no alpha cards yet).
+"""Vegetation set (T-VEG-01): plants from leaf cards (foliage.py, T-LOOK-13).
 
   SM_Veg_ChaparralBush_01  - low Californian scrub: 7 overlapping squashed leaf blobs on a dark base
   SM_Veg_ChaparralBush_02  - taller, sparser variant
@@ -19,21 +19,25 @@ import random
 import numpy as np
 
 from . import kit
+from .foliage import leaves
 
 
-def _blobs(P, rng, n, spread, z0, r0, mat, squash=0.75, rand=0.25):
+def _masses(rng, n, spread, z0, r0, squash=0.75, rand=0.25):
+    """[(centre, radii)] of n overlapping leaf masses."""
+    out = []
     for i in range(n):
         a = rng.random() * math.tau
         d = spread * math.sqrt(rng.random())
         r = r0 * (1.0 + (rng.random() - 0.5) * rand * 2)
-        P.sphere((math.cos(a) * d, math.sin(a) * d, z0 + r * squash * (0.6 + 0.4 * rng.random())), r, mat,
-                 segs=10, rings=6, scale=(1.0, 1.0 + (rng.random() - 0.5) * 0.3, squash))
+        out.append(((math.cos(a) * d, math.sin(a) * d, z0 + r * squash * (0.6 + 0.4 * rng.random())),
+                    (r, r * (1.0 + (rng.random() - 0.5) * 0.3), r * squash)))
+    return out
 
 
 def chaparral_bush(P):
     rng = random.Random(4101)
-    P.sphere((0, 0, 0.12), 0.55, "wood_creosote", segs=8, rings=4, scale=(1.2, 1.1, 0.35), hemi=True)
-    _blobs(P, rng, 7, 0.75, 0.25, 0.48, "chaparral")
+    P.sphere((0, 0, 0.12), 0.5, "bark_stem", segs=8, rings=4, scale=(1.2, 1.1, 0.30), hemi=True)
+    leaves(P, "scrub", _masses(rng, 7, 0.75, 0.25, 0.48, 0.75), 0.52, density=9.0, seed=41, floor=0.02)
     P.col_box((0, 0, 0.45), (1.6, 1.6, 0.9))
 
 
@@ -41,8 +45,8 @@ def chaparral_bush_tall(P):
     rng = random.Random(4102)
     for k in range(3):                                  # woody stems
         a = k * math.tau / 3
-        P.tube([(0, 0, 0), (math.cos(a) * 0.3, math.sin(a) * 0.3, 0.9)], 0.04, "wood_creosote", segs=6)
-    _blobs(P, rng, 6, 0.6, 0.75, 0.42, "chaparral", squash=0.85)
+        P.tube([(0, 0, 0), (math.cos(a) * 0.3, math.sin(a) * 0.3, 0.9)], 0.04, "bark_stem", segs=6)
+    leaves(P, "scrub", _masses(rng, 6, 0.6, 0.75, 0.42, 0.85), 0.52, density=9.0, seed=42, floor=0.10)
     P.col_box((0, 0, 0.7), (1.4, 1.4, 1.4))
 
 
@@ -55,7 +59,9 @@ def oak_tree(P):
         mid = tuple((x + y) / 2 + (0.3 if i == 2 else 0.0) for i, (x, y) in enumerate(zip(a, b)))
         P.tube([a, mid, b], 0.16, "bark_oak", segs=8)
     # broad, low crown typical of coast live oaks
-    _blobs(P, rng, 9, 3.2, 4.4, 1.7, "oak_leaves", squash=0.62, rand=0.3)
+    crown = _masses(rng, 9, 3.2, 4.4, 1.7, 0.62, 0.3)
+    crown += [((2.6, 0.8, 4.9), (1.5, 1.5, 0.95)), ((-1.9, 1.6, 5.2), (1.5, 1.4, 0.95)), ((0.6, -2.4, 5.0), (1.5, 1.5, 0.95))]   # one on every limb
+    leaves(P, "oak", crown, 1.35, density=1.9, seed=43)
     P.col_box((0.2, 0.1, 1.5), (0.8, 0.8, 3.0))
 
 
@@ -160,10 +166,12 @@ def plane_tree(P):
                 if end[1] < BACK_LIMIT - 0.5:
                     P.tube([mid, end], 0.06, "bark_plane", segs=6)
 
+    crown = []
+
     def mass(c, r, scale, segs=12, rings=7):
         """A leaf mass, pulled in from the facade side so it ends BACK_LIMIT behind the trunk."""
         y = min(c[1], BACK_LIMIT - r * scale[1])
-        P.sphere((c[0], y, c[2]), r, "plane_leaves", segs=segs, rings=rings, scale=scale)
+        crown.append(((c[0], y, c[2]), (r * scale[0], r * scale[1], r * scale[2])))
 
     # crown: lumpy high dome over the road - masses on the shell of an offset ellipsoid (golden-angle
     # spiral, open underside), then the outline broken up, then filled from below
@@ -187,6 +195,8 @@ def plane_tree(P):
     for i in range(4):
         a = i * math.tau / 4 + 0.8
         mass((cx + math.cos(a) * 1.5, cy + math.sin(a) * 1.5, cz - 0.7), 1.55, (1.0, 1.0, 0.75))
+    leaves(P, "plane", crown, 1.45, density=1.15, seed=44, floor=4.55,
+           limit=lambda v: (max(-4.55 - v[0], 0.0) or min(4.55 - v[0], 0.0), min(BACK_LIMIT - v[1], 0.0) or max(-5.7 - v[1], 0.0), 0.0))
     # trunk only (nothing in the crown): two 0.5 m boxes, the second turned 45 deg, fit the 0.31 m
     # bole within +-4 cm all round (one 0.62 m box stood 13 cm proud of the bark at its corners)
     P.col_box((0.03, -0.05, 1.7), (0.5, 0.5, 3.4))

@@ -5,17 +5,8 @@
   "budget_key": "Characters/SK_NPC",
   "source_blend": "Blender/Source/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M.blend",
   "export_glb": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M.glb",
-  "preview_png": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview.png",
-  "previews": {
-    "front": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_front.png",
-    "3q": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_3q.png",
-    "side": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_side.png",
-    "back": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_back.png",
-    "face": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_face.png",
-    "face_side": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_face_side.png",
-    "default": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview.png",
-    "aim": "Assets/Characters/SK_NPC_Civ_Hoodie_M/SK_NPC_Civ_Hoodie_M_preview_aim.png"
-  },
+  "preview_png": null,
+  "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
   "units": "metres (1 BU = 1 m = 1 Godot unit)",
@@ -43,8 +34,8 @@
     "budget": 25000,
     "per_lod_total": {
       "LOD0": 24857,
-      "LOD1": 12423,
-      "LOD2": 4964,
+      "LOD1": 12424,
+      "LOD2": 4961,
       "LOD3": 1981
     }
   },
@@ -67,7 +58,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Body_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1654
+          "triangles": 1653
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Body_LOD3",
@@ -117,7 +108,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Eyebrows_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 95
+          "triangles": 96
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Eyebrows_LOD2",
@@ -173,7 +164,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Shoes_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 777
+          "triangles": 778
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Shoes_LOD2",
@@ -213,7 +204,7 @@
           "name": "SK_NPC_Civ_Hoodie_M_Jeans_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 209
+          "triangles": 210
         }
       ]
     },
@@ -229,13 +220,13 @@
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 672
+          "triangles": 671
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 268
+          "triangles": 267
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_TShirt_LOD3",
@@ -263,13 +254,13 @@
           "name": "SK_NPC_Civ_Hoodie_M_Hoodie_LOD2",
           "level": 2,
           "ratio": 0.2,
-          "triangles": 1519
+          "triangles": 1518
         },
         {
           "name": "SK_NPC_Civ_Hoodie_M_Hoodie_LOD3",
           "level": 3,
           "ratio": 0.08,
-          "triangles": 607
+          "triangles": 606
         }
       ]
     },
@@ -891,9 +882,6 @@
   },
   "silhouette": null,
   "nodes": [
-    "SK_NPC_Civ_Hoodie_M_Body_LOD1",
-    "SK_NPC_Civ_Hoodie_M_Body_LOD2",
-    "SK_NPC_Civ_Hoodie_M_Body_LOD3",
     "LeftToes",
     "LeftFoot",
     "LeftLowerLeg",
@@ -948,6 +936,9 @@
     "Spine",
     "Hips",
     "Root",
+    "SK_NPC_Civ_Hoodie_M_Body_LOD1",
+    "SK_NPC_Civ_Hoodie_M_Body_LOD2",
+    "SK_NPC_Civ_Hoodie_M_Body_LOD3",
     "SK_NPC_Civ_Hoodie_M_Body",
     "SK_NPC_Civ_Hoodie_M_Eyebrows_LOD1",
     "SK_NPC_Civ_Hoodie_M_Eyebrows_LOD2",
@@ -984,5 +975,5 @@
     "Armature",
     "SK_NPC_Civ_Hoodie_M"
   ],
-  "glb_bytes": 8792784
+  "glb_bytes": 9156096
 }

@@ -33,6 +33,8 @@ const KEEP_AFFINITY := 0.1            # T-OW-11: below this (StreetView.affinity
 const BODIES := ["VH_Sedan_01", "VH_Taxi_NY_01", "VH_Pickup_01", "VH_Van_01", "VH_Muscle_01", "VH_Sedan_01"]
 var drivers: Array = []               # Array[Dictionary]
 var clock := 0.0
+var looks := PedLooks.new()
+var crew_rng := RandomNumberGenerator.new()   # its own dice: who sits inside never changes where cars appear
 var rng := RandomNumberGenerator.new()
 var _world: WorldRoot
 var _streamer: WorldStreamer
@@ -60,6 +62,8 @@ static func sabotage() -> String:
 
 func _ready() -> void:
 	rng.seed = seed_value
+	crew_rng.seed = seed_value + 1
+	CarCrew.prepare.call_deferred(self, looks.bodies.keys())
 	_world = WorldRoot.of(self)
 	if _world != null:
 		_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
@@ -83,8 +87,14 @@ func _physics_process(delta: float) -> void:
 		var hijacked := p != null and p.vehicle == car
 		if hijacked or car.is_wrecked():
 			drivers.erase(d)          # the player took it / it is wrecked: no longer ambient
+			_everybody_out(car, hijacked)
 			if not hijacked:
 				car.set_controls(0, 1, 0)
+			continue
+		if CarCrew.is_dead(car):
+			# nobody drives: it rolls out where it is (brake at a standstill would mean reverse)
+			var rolling := car.forward_speed > 2.5
+			car.set_controls(0, 0.4 if rolling else 0.0, 0, 0.0 if rolling else 1.0)
 			continue
 		var dist := car.global_position.distance_to(focus)
 		var stale := cam != null and dist > recycle_distance and clock - float(d.get("born", 0.0)) > recycle_grace \
@@ -180,7 +190,34 @@ func _spawn_car(a: Vector2i, b: Vector2i, pos: Vector3, fwd: Vector3) -> void:
 	_world.vehicles_root.add_child(car)
 	car.linear_velocity = fwd * cruise_speed * 0.8
 	drivers.append({"car": car, "a": a, "b": b, "next": _choose_next(a, b), "stuck": 0.0, "stopped_red": false, "born": clock})
+	_crew(car)
 	car_spawned.emit(car)
+
+## T-OW-20: somebody sits in it. A taxi often has a fare on the way, other cars a passenger now and then.
+func _crew(car: Vehicle) -> void:
+	CarCrew.seat(car, looks.pick(crew_rng), looks)
+	if crew_rng.randf() < 0.3:
+		CarCrew.seat(car, looks.pick(crew_rng), looks, CarCrew.PASSENGER)
+	car.shot_at.connect(_on_car_shot.bind(car))
+
+func _on_car_shot(zone: StringName, source: Node, car: Vehicle) -> void:
+	if zone == &"driver_window" and CarCrew.kill(car):
+		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+		if wanted != null and source != null and source == _world.player:
+			wanted.report("civilian_killed")
+
+## Whoever is still alive stands in the street and runs; taking the car is a crime somebody saw.
+func _everybody_out(car: Vehicle, jacked: bool) -> void:
+	var people := CarCrew.clear(car)
+	var peds := _world.get_node_or_null("Pedestrians") as PedestrianSystem
+	if peds != null:
+		for i in people.size():
+			var side := 1.0 if i == 0 else -1.0
+			peds.put_out(people[i], car.global_transform * Vector3(side * 1.7, 0.0, -1.6), car.global_position)
+	if jacked and not people.is_empty():
+		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
+		if wanted != null:
+			wanted.report("car_jacked")
 
 func _occupied(pos: Vector3, r: float) -> bool:
 	for d in drivers:

@@ -8,7 +8,7 @@ bark_brown_02, metal_plate), ready for `Tools/uwp export` (auto LOD1/LOD2 + trim
   3./4. SM_LA_Bldg_ShopStucco and SM_LA_Bldg_GarageM01 moved to the building grammar
         (props/buildings.py, `Tools/uwp build-buildings`, T-LOOK-07); their v0 boxes are gone.
   5. SM_LA_Streetlight       (7.2 m LA gooseneck sodium-vapor streetlamp)
-  6. SM_LA_PalmTree          (11.5 m California fan palm w/ curved bark trunk & layered frond crown)
+  6. SM_LA_PalmTree          (11.5 m Washingtonia fan palm, cut-out leaves and a skirt of dead ones: palm.py, T-LOOK-12)
   7. SM_Prop_PackageCrate    (0.6 x 0.4 x 0.4 m M01 sealed delivery crate per M01_DeadDrop.md)
 """
 import argparse
@@ -297,58 +297,28 @@ def build_streetlight(repo_root, cache_dir):
 
 
 def build_palm_tree(repo_root, cache_dir):
+    from underworld_pipeline.environment import palm
     sc = _reset()
-    name = "SM_LA_PalmTree"
-    root = bpy.data.objects.new(name, None)
+    root = bpy.data.objects.new("SM_LA_PalmTree", None)
     sc.collection.objects.link(root)
-    m_bark = _ph_mat(cache_dir, "LA_PalmBark", "bark_brown_02", tint=(0.76, 0.68, 0.58), tile=3.0)
-    m_frond = _flat_mat("LA_PalmFrond", (0.16, 0.30, 0.12, 1.0), rough=0.72)
-
-    bm = bmesh.new()
-    # Iconic tall subtly-curved LA Mexican fan palm trunk (10.5 m)
-    segs = 14
-    n_ring = 10
-    rings = []
-    for k in range(segs + 1):
-        t = k / segs
-        z = t * 10.5
-        bend_x = 0.42 * math.sin(t * math.pi * 0.85)
-        bend_y = -0.22 * (t ** 1.6)
-        r = 0.28 * (1.0 - 0.52 * t) * (1.0 + 0.04 * (k % 2))
-        rings.append([bm.verts.new((bend_x + math.cos(2 * math.pi * i / n_ring) * r,
-                                    bend_y + math.sin(2 * math.pi * i / n_ring) * r, z)) for i in range(n_ring)])
-    for r0, r1 in zip(rings, rings[1:]):
-        for i in range(n_ring):
-            j = (i + 1) % n_ring
-            f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
-            f.material_index = 0
-    bm.faces.new(rings[0][::-1]).material_index = 0
-    bm.faces.new(rings[-1]).material_index = 0
-
-    # 16 gracefully arching palm fronds radiating from crown top
-    top_c = Vector((0.42 * math.sin(math.pi * 0.85), -0.22, 10.45))
-    for i in range(16):
-        ang = (2.0 * math.pi * i / 16.0) + (0.15 if i % 2 else 0.0)
-        pitch = 0.25 if i % 2 == 0 else -0.18
-        f_len = 2.45 if i % 2 == 0 else 2.15
-        d_xy = Vector((math.cos(ang), math.sin(ang), 0.0))
-        side = Vector((-math.sin(ang), math.cos(ang), 0.0))
-        prev = None
-        for s in range(6):
-            u = s / 5.0
-            w = 0.48 * math.sin(math.pi * max(0.08, u ** 0.8))
-            p = top_c + d_xy * (f_len * u) + Vector((0, 0, pitch * u * f_len - 1.15 * (u ** 2.1)))
-            vl = bm.verts.new(p - side * w)
-            vc = bm.verts.new(p + Vector((0, 0, 0.06 * math.sin(math.pi * u))))
-            vr = bm.verts.new(p + side * w)
-            if prev is not None:
-                for quad in ((prev[0], prev[1], vc, vl), (prev[1], prev[2], vr, vc)):
-                    f = bm.faces.new(quad)
-                    f.material_index = 1
-            prev = (vl, vc, vr)
-
-    _finalize_mesh(bm, f"{name}_Mesh", root, [m_bark, m_frond], smooth=True)
-    return _save(repo_root, "Environment/LA", name)
+    trunk = palm.build(root, PBR)["Trunk"]
+    # A body or a car meets the trunk, never the leaves: convex slices of the drawn trunk up to 3 m
+    # (a cone beside the leaning, flared trunk left 97 rays through it, test_world_collision).
+    sides = palm.SIDES[0]
+    rings = [[v.co.copy() for v in trunk.data.vertices[k * sides:(k + 1) * sides]] for k in range(palm.RINGS[0] + 1)]
+    top = next(k for k, ring in enumerate(rings) if ring[0].z > 3.0)
+    for k in range(top):
+        bm = bmesh.new()
+        for co in rings[k] + rings[k + 1]:
+            bm.verts.new(co)
+        bmesh.ops.convex_hull(bm, input=list(bm.verts))
+        me = bpy.data.meshes.new(f"UCX_SM_LA_PalmTree_{k:02d}-convcolonly")
+        bm.to_mesh(me)
+        bm.free()
+        col = bpy.data.objects.new(me.name, me)
+        sc.collection.objects.link(col)
+        col.parent = root
+    return _save(repo_root, "Environment/LA", "SM_LA_PalmTree")
 
 
 def build_package_crate(repo_root, cache_dir):

@@ -11,6 +11,11 @@ def _bake_copy(ob, name, extra_mod=None):
     tmp = ob.copy()
     tmp.data = ob.data.copy()
     S.link_like(tmp, ob)
+    # A skinned mesh is baked as it was bound, and stays bound: otherwise the far LODs of every character stood
+    # in the walking figure as a stiff doll (T-PERF-09).
+    rigs = [(m.name, m.object) for m in tmp.modifiers if m.type == "ARMATURE" and m.object]
+    for name_, _rig in rigs:
+        tmp.modifiers.remove(tmp.modifiers[name_])
     if extra_mod:
         extra_mod(tmp)
     dg = bpy.context.evaluated_depsgraph_get()
@@ -19,6 +24,8 @@ def _bake_copy(ob, name, extra_mod=None):
     tmp.modifiers.clear()
     tmp.data = me
     bpy.data.meshes.remove(old)
+    for name_, rig in rigs:
+        tmp.modifiers.new(name_, "ARMATURE").object = rig
     tmp.name = name
     me.name = name
     return tmp

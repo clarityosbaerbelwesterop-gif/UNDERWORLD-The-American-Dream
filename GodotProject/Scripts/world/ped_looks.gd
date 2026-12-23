@@ -93,11 +93,11 @@ func dress(model: Node, tints: Dictionary) -> int:
 				continue
 			for suffix: String in tints:
 				if m.resource_name.ends_with("_" + suffix):
-					mi.set_surface_override_material(si, _tinted(m, tints[suffix]))
+					mi.set_surface_override_material(si, tinted(m, tints[suffix]))
 					n += 1
 	return n
 
-func _tinted(m: StandardMaterial3D, tint: Color) -> StandardMaterial3D:
+func tinted(m: StandardMaterial3D, tint: Color) -> StandardMaterial3D:
 	if tint == Color.WHITE:
 		return m
 	var key := "%d/%s" % [m.get_instance_id(), tint.to_html(false)]

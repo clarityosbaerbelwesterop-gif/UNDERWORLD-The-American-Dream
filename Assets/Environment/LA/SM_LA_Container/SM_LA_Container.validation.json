@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:03+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-23T11:20:14+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Container/SM_LA_Container.blend",
   "steps": {
@@ -18,19 +18,19 @@
           {
             "name": "SM_LA_Container_Mesh",
             "level": 0,
-            "triangles": 104
+            "triangles": 2270
           },
           {
             "name": "SM_LA_Container_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 52
+            "triangles": 1128
           },
           {
             "name": "SM_LA_Container_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 26
+            "triangles": 561
           }
         ]
       }
@@ -39,14 +39,24 @@
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_Container_00-convcolonly"
+        "UCX_SM_LA_Container_00-convcolonly",
+        "UCX_SM_LA_Container_01-convcolonly",
+        "UCX_SM_LA_Container_02-convcolonly",
+        "UCX_SM_LA_Container_03-convcolonly",
+        "UCX_SM_LA_Container_04-convcolonly",
+        "UCX_SM_LA_Container_05-convcolonly",
+        "UCX_SM_LA_Container_06-convcolonly",
+        "UCX_SM_LA_Container_07-convcolonly",
+        "UCX_SM_LA_Container_08-convcolonly",
+        "UCX_SM_LA_Container_09-convcolonly",
+        "UCX_SM_LA_Container_10-convcolonly"
       ],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.glb",
-      "bytes": 25836
+      "bytes": 1058012
     },
     "preview": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Container/SM_LA_Container.manifest.json",
@@ -57,6 +67,16 @@
           "SM_LA_Container_Mesh_LOD2",
           "SM_LA_Container_Mesh",
           "UCX_SM_LA_Container_00-convcolonly",
+          "UCX_SM_LA_Container_01-convcolonly",
+          "UCX_SM_LA_Container_02-convcolonly",
+          "UCX_SM_LA_Container_03-convcolonly",
+          "UCX_SM_LA_Container_04-convcolonly",
+          "UCX_SM_LA_Container_05-convcolonly",
+          "UCX_SM_LA_Container_06-convcolonly",
+          "UCX_SM_LA_Container_07-convcolonly",
+          "UCX_SM_LA_Container_08-convcolonly",
+          "UCX_SM_LA_Container_09-convcolonly",
+          "UCX_SM_LA_Container_10-convcolonly",
           "SM_LA_Container"
         ],
         "node_extras": {
@@ -75,6 +95,7 @@
             ]
           },
           "SM_LA_Container_Mesh": {
+            "uw_allow_uv_overlap": 1,
             "uw_lod": 0,
             "uw_visibility_range": [
               0.0,
@@ -82,24 +103,38 @@
             ]
           }
         },
-        "meshes": 4,
+        "meshes": 14,
         "materials": [
-          "M_LA_Container_Paint",
-          "M_LA_Container_Floor"
+          "M_Prop_ContBlue",
+          "M_Prop_MetalDark",
+          "M_Prop_Plywood",
+          "M_Prop_MetalGalv",
+          "M_Prop_Rubber",
+          "M_Prop_LA_Container_Labels"
         ],
-        "images": 0,
+        "images": 16,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 25836
+        "bytes": 1058012
       },
       "reimport_objects": [
         "SM_LA_Container",
         "SM_LA_Container_Mesh",
         "SM_LA_Container_Mesh_LOD1",
         "SM_LA_Container_Mesh_LOD2",
-        "UCX_SM_LA_Container_00-convcolonly"
+        "UCX_SM_LA_Container_00-convcolonly",
+        "UCX_SM_LA_Container_01-convcolonly",
+        "UCX_SM_LA_Container_02-convcolonly",
+        "UCX_SM_LA_Container_03-convcolonly",
+        "UCX_SM_LA_Container_04-convcolonly",
+        "UCX_SM_LA_Container_05-convcolonly",
+        "UCX_SM_LA_Container_06-convcolonly",
+        "UCX_SM_LA_Container_07-convcolonly",
+        "UCX_SM_LA_Container_08-convcolonly",
+        "UCX_SM_LA_Container_09-convcolonly",
+        "UCX_SM_LA_Container_10-convcolonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -113,13 +148,13 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_LA_Container_Mesh",
-      "message": "112 open boundary edges (mesh not closed)"
+      "message": "1612 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Container_00-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Container_00-convcolonly', 'UCX_SM_LA_Container_01-convcolonly', 'UCX_SM_LA_Container_02-convcolonly', 'UCX_SM_LA_Container_03-convcolonly', 'UCX_SM_LA_Container_04-convcolonly', 'UCX_SM_LA_Container_05-convcolonly', 'UCX_SM_LA_Container_06-convcolonly', 'UCX_SM_LA_Container_07-convcolonly', 'UCX_SM_LA_Container_08-convcolonly', 'UCX_SM_LA_Container_09-convcolonly', 'UCX_SM_LA_Container_10-convcolonly']"
     }
   ],
   "summary": {
@@ -127,7 +162,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.51,
+  "seconds": 1.59,
   "exit_code": 0,
   "result": "PASS"
 }

@@ -104,7 +104,7 @@ func test_hygiene() -> void:
 	var unused := LevelAudit.unused_ext(LEVEL_TSCN)
 	check(unused.is_empty(), "no unused ext_resource in %s (%s)" % [LEVEL_TSCN.get_file(), unused])
 	var text := FileAccess.get_file_as_string(LEVEL_TSCN)
-	check(text.contains("Bldg_Shop_01") and text.contains("Garage_Wall_N"),
+	check(text.contains("Bldg_Shop_01") and text.contains("Bldg_GarageM01"),
 		"the buildings and the garage are actually IN the shipped scene")
 	check(text.contains("NavRegion_Block"), "the navmesh region is in the shipped scene")
 	# The painted surface copies are level-owned meshes. Their transform has to come from the kit

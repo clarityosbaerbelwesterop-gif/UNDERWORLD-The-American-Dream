@@ -93,7 +93,7 @@ func _load_kit() -> void:
 			"SM_LA_TrafficLight", "SM_LA_Hydrant", "SM_LA_TrashCan", "SM_LA_NewspaperBox",
 			"SM_LA_PhoneBooth", "SM_LA_ParkingMeter", "SM_LA_StreetSign",
 			# T-LVL-04: the rest of the block
-			"SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Motel", "SM_LA_BusStop", "SM_LA_PowerPole", "SM_LA_Billboard"]:
+			"SM_LA_Dumpster", "SM_LA_Bldg_Warehouse", "SM_LA_Bldg_Motel", "SM_LA_BusStop", "SM_LA_PowerPole", "SM_LA_Billboard"]:
 		var res_path: String = KIT_DIR + n + "/" + n + ".glb"
 		kit[n] = load(res_path) if ResourceLoader.exists(res_path) else null
 		if kit[n] == null:
@@ -541,9 +541,45 @@ func _build_garage(b: Node3D) -> void:
 		_static_box("Bldg_GarageM01_N", Vector3(10.0, 4.9, 0.3), garage_pos + Vector3(0, 2.45, 4.0), shell_mat, b)
 		_static_box("Bldg_GarageM01_S", Vector3(10.0, 4.9, 0.3), garage_pos + Vector3(0, 2.45, -4.0), shell_mat, b)
 		_static_box("Bldg_GarageM01_Roof", Vector3(10.0, 0.3, 8.0), garage_pos + Vector3(0, 4.9, 0), shell_mat, b)
+	var g := garage_pos
+	if not kit.get("SM_LA_Bldg_GarageM01") is PackedScene:
+		_greybox_garage(g, b)
+	else:
+		# T-LVL-03: the shell brings its own walls, floor, workbench, rack and tyres. The grey boxes that stood
+		# inside it hid all that; what is added here is the mission's cover, drawn with real models.
+		_dress_garage(g, b)
+	# Beside the bay, with its lid against the wall
+	if kit.get("SM_LA_Dumpster") is PackedScene:
+		_kit_piece("SM_LA_Dumpster", Vector3(X_EAST_FRONT - 2.0, 0.16, -2.0), 0.0, Vector3(2.0, 1.3, 1.2), _mat(Color(0.18, 0.32, 0.24), 0.8), b)
+	else:
+		_static_box("Forecourt_Dumpster", Vector3(2.0, 1.3, 1.2), Vector3(X_EAST_FRONT - 2.0, 0.65, -2.0),
+			_mat(Color(0.18, 0.32, 0.24), 0.8), b)
+	# Cover anchors (layout §3.3 + §5 are binding: 6 x CoverPoint). They were missing - neither the
+	# AI cover-lite nor a player-side check had anything to use (B-LVL-04, T-BUILD-02). Each sits
+	# on the side away from the roll-up door / street, where wave 1 and 2 come from.
+	var cover_script := load("res://Scripts/ai/cover_point.gd")
+	var covers := {
+		# Every spot keeps >= 0.6 m to walls (navmesh agent radius 0.5) - test_level checks
+		# that each one sits ON the navmesh, otherwise "go to cover" routes around the building.
+		"Cover_Garage_Car_L": g + Vector3(1.05, 0.16, -2.2),     # east of the car
+		"Cover_Garage_Crate_A": g + Vector3(3.9, 0.16, -2.7),     # east of the drums
+		"Cover_Garage_Bench": g + Vector3(2.75, 0.16, 2.6),       # east of the pallets
+		"Cover_Garage_Pillar_N": g + Vector3(-2.3, 0.16, 3.6),
+		"Cover_Garage_Pillar_S": g + Vector3(-3.7, 0.16, -5.0),  # behind the pillar in the south-west corner
+		"Cover_Forecourt_Dumpster": Vector3(X_EAST_FRONT - 2.0, 0.16, -0.8),  # north of it
+	}
+	for cn in covers:
+		var cp := Marker3D.new()
+		cp.set_script(cover_script)
+		cp.name = cn
+		b.add_child(cp)
+		cp.position = covers[cn]
+
+
+## The first blockout, still used when the kit is missing.
+func _greybox_garage(g: Vector3, b: Node3D) -> void:
 	# Hollow it out visually: the interior box is drawn, the shell stays collision only.
 	var walls := _mat(Color(0.52, 0.50, 0.47), 0.92)
-	var g := garage_pos
 	_static_box("Garage_Floor", Vector3(10.0, 0.2, 8.0), g + Vector3(0, -0.1, 0), walls, b)
 	_static_box("Garage_Wall_N", Vector3(10.0, 4.6, 0.3), g + Vector3(0, 2.3, 4.0), walls, b)
 	_static_box("Garage_Wall_S", Vector3(10.0, 4.6, 0.3), g + Vector3(0, 2.3, -4.0), walls, b)
@@ -567,28 +603,62 @@ func _build_garage(b: Node3D) -> void:
 		_mat(Color(0.42, 0.34, 0.24), 0.9), b)
 	_static_box("Garage_Pillar_N", Vector3(0.4, 4.6, 0.4), g + Vector3(-3.0, 2.3, 3.5), walls, b)
 	_static_box("Garage_Pillar_S", Vector3(0.4, 4.6, 0.4), g + Vector3(-3.0, 2.3, -1.5), walls, b)
-	_static_box("Forecourt_Dumpster", Vector3(2.0, 1.3, 1.2), Vector3(X_EAST_FRONT - 2.0, 0.65, -2.0),
-		_mat(Color(0.18, 0.32, 0.24), 0.8), b)
-	# Cover anchors (layout §3.3 + §5 are binding: 6 x CoverPoint). They were missing - neither the
-	# AI cover-lite nor a player-side check had anything to use (B-LVL-04, T-BUILD-02). Each sits
-	# on the side away from the roll-up door / street, where wave 1 and 2 come from.
-	var cover_script := load("res://Scripts/ai/cover_point.gd")
-	var covers := {
-		# Every spot keeps >= 0.6 m to walls (navmesh agent radius 0.5) - test_level checks
-		# that each one sits ON the navmesh, otherwise "go to cover" routes around the building.
-		"Cover_Garage_Car_L": g + Vector3(0.55, 0.16, -2.0),     # east of the wreck (x 36.1..37.9)
-		"Cover_Garage_Crate_A": g + Vector3(2.5, 0.16, -2.0),     # west of the crate stack, south face (aligns with Bench X, passes navmesh)
-		"Cover_Garage_Bench": g + Vector3(2.5, 0.16, 1.5),       # south of the bench
-		"Cover_Garage_Pillar_N": g + Vector3(-2.4, 0.16, 3.2),
-		"Cover_Garage_Pillar_S": g + Vector3(-3.0, 0.16, -2.3),  # south of the pillar, clear of the wreck
-		"Cover_Forecourt_Dumpster": Vector3(X_EAST_FRONT - 2.0, 0.16, -0.8),  # north of it
-	}
-	for cn in covers:
-		var cp := Marker3D.new()
-		cp.set_script(cover_script)
-		cp.name = cn
-		b.add_child(cp)
-		cp.position = covers[cn]
+
+
+## T-LVL-03. Room: x -4.7..4.7, z -5.7..5.7 around g, floor 0.16. Bay in the west (z -2.4..2.4), side door north.
+## In the shell: workbench at the east wall, tool chest, rack in the south, drum and tyres in the north.
+func _dress_garage(g: Vector3, b: Node3D) -> void:
+	var props := "res://Assets/Props/%s/%s.glb"
+	var floor_y := 0.16
+	var barrel := load(props % ["SM_Prop_Barrel", "SM_Prop_Barrel"]) as PackedScene
+	var pallet := load(props % ["SM_Prop_Pallet", "SM_Prop_Pallet"]) as PackedScene
+	var tools := load(props % ["SM_Prop_Toolbox", "SM_Prop_Toolbox"]) as PackedScene
+	var car := load("res://Assets/Vehicles/VH_Muscle_01/VH_Muscle_01.glb") as PackedScene
+	# the car somebody never came back for
+	_dressed_box("Garage_WreckCar", Vector3(2.0, 1.3, 4.8), g + Vector3(-1.0, floor_y, -2.2), 0.1, b, [[car, Vector3.ZERO, 0.0]])
+	# oil drums on pallets, two high beside the car, one high behind it
+	var tier := func(y: float) -> Array:
+		return [[pallet, Vector3(0, y, 0), 0.0], [barrel, Vector3(-0.3, y + 0.144, 0.02), 0.4], [barrel, Vector3(0.3, y + 0.144, -0.03), 2.1]]
+	_dressed_box("Garage_Drums_A", Vector3(1.22, 2.05, 0.8), g + Vector3(2.6, floor_y, -2.6), 0.0, b, tier.call(0.0) + tier.call(1.026))
+	_dressed_box("Garage_Drums_B", Vector3(1.22, 1.03, 0.8), g + Vector3(2.6, floor_y, -3.9), 0.06, b, tier.call(0.0))
+	# a stack of empty pallets with a toolbox on it: the cover next to the workbench
+	var stack := []
+	for i in 7:
+		stack.append([pallet, Vector3(0.02 * float(i % 3 - 1), 0.144 * i, 0.015 * float(i % 2)), PI * float(i % 2) + 0.03 * float(i % 3)])
+	stack.append([tools, Vector3(-0.2, 1.008, 0.05), 0.5])
+	_dressed_box("Garage_Pallets", Vector3(1.22, 1.01, 0.8), g + Vector3(1.6, floor_y, 2.6), 0.0, b, stack)
+	# two concrete columns with steel guards carry the roof beams
+	var concrete := _tex_mat(KIT_DIR + "SM_LA_Sidewalk_Curb/SM_LA_Sidewalk_Curb_T_LA_Concrete", Color(0.66, 0.64, 0.60), Color(0.50, 0.49, 0.46), 0.6)
+	var guard := _mat(Color(0.62, 0.47, 0.10), 0.55, 0.4)
+	for side in ["N", "S"]:
+		var at := g + Vector3(-3.0, 0.0, 3.0 if side == "N" else -4.6)
+		_static_box("Garage_Pillar_" + side, Vector3(0.4, 4.3, 0.4), at + Vector3(0, floor_y + 2.15, 0), concrete, b)
+		for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			_visual_box("Garage_PillarGuard_%s_%d%d" % [side, int(c.x), int(c.y)], Vector3(0.07, 1.2, 0.07), at + Vector3(c.x * 0.18, floor_y + 0.6, c.y * 0.18), guard, b)
+	# light over the bench and the bay: a workshop at dusk, not a cave
+	for lamp in [["Garage_Light_Bench", Vector3(2.6, 3.4, 0.6), 2.2], ["Garage_Light_Car", Vector3(-1.6, 3.5, -1.8), 1.6], ["Garage_Light_North", Vector3(-1.6, 3.5, 3.6), 1.1]]:
+		var l := OmniLight3D.new()
+		l.name = lamp[0]
+		l.light_color = Color(1.0, 0.80, 0.55)
+		l.light_energy = lamp[2]
+		l.omni_range = 7.5
+		l.omni_attenuation = 1.3
+		l.shadow_enabled = lamp[0] == "Garage_Light_Bench"
+		b.add_child(l)
+		l.position = g + (lamp[1] as Vector3)
+
+
+## A cover box (collision, navmesh) drawn by models: [scene, offset from the box's foot, yaw]. `pos` = foot.
+func _dressed_box(n: String, size: Vector3, pos: Vector3, rot_y: float, parent: Node3D, models: Array) -> void:
+	var box := _static_box(n, size, pos + Vector3(0, size.y * 0.5, 0), _mat(Color(0.35, 0.33, 0.30), 0.8), parent, rot_y)
+	if models.is_empty() or models[0][0] == null:
+		return
+	for mi in box.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).visible = false
+	for i in models.size():
+		if models[i][0] != null:
+			var off: Vector3 = models[i][1]
+			_visual_copy(models[i][0], box, Transform3D(Basis(Vector3.UP, models[i][2]), off - Vector3(0, size.y * 0.5, 0)), "Visual_%02d" % i)
 
 
 func _build_props() -> void:
@@ -749,13 +819,11 @@ func _build_spawns_and_ai() -> void:
 		"Spawn_Wave1_B": Vector3(EAST_X + 2.0, 0.16, -6.0),
 		"Spawn_Wave1_C": Vector3(ESIDE_W, 0.16, 12.0),
 		"Spawn_Wave2_Van": Vector3(EAST_X, 0.16, -8.0),
-		# On the garage ROOF above the door (layout §3.3 "rooftop"). It was (EAST_X + 1, 4.9, 2):
-		# in mid-air over the service lane - the gunman dropped onto Jason's parked car roof
-		# (B-LVL-05, T-BUILD-02).
-		# B-007 (T-LVL-02): at the roof EDGE (0.6 m from the front at x = 33). 1.5 m further back
-		# he could neither be seen nor see the street - a stand-off the autopilot hit whenever the
-		# deterministic replay shifted (seeds 1/3/4, and seed 2 after the level dressing).
-		"Spawn_Wave2_Roof": garage + Vector3(-4.4, 4.95, -1.5),
+		# On the roof ACROSS the lane (T-LVL-03, B-LVL-06). He used to stand on the garage's own roof right above
+		# the door: from inside nobody could see him or be seen by him, and the fight stood still until the
+		# player happened to walk out into the road and look up. From over there he covers the open bay, and the
+		# player has him in view from most of the garage. Without the kit houses the old post stays.
+		"Spawn_Wave2_Roof": Vector3(13.1, 7.97, 0.6) if kit.get("SM_LA_Bldg_ShopStucco") is PackedScene else garage + Vector3(-4.4, 4.95, -1.5),
 	}
 	for k in markers:
 		var m := Marker3D.new()
@@ -854,7 +922,7 @@ func _build_mission_anchors() -> void:
 	m.add_child(seat)
 	# Trigger areas with the exact M01 names
 	_area("Area_GarageArrival", garage_door + Vector3(-6.0, 0.0, 0.0), 8.0, true)
-	_area_box("Area_GarageInside", Vector3(X_EAST_FRONT + 5.0, 1.5, 6.0), Vector3(10.0, 3.0, 8.0))
+	_area_box("Area_GarageInside", Vector3(X_EAST_FRONT + 5.0, 1.5, 6.0), Vector3(10.0, 3.0, 11.4))
 	_area_box("Area_Warehouse", Vector3(X_EAST_FRONT - 3.0, 3.0, 78.0), Vector3(12.0, 6.0, 10.0))
 	var door := Marker3D.new()
 	door.name = "Marker_GarageDoor"
@@ -864,7 +932,8 @@ func _build_mission_anchors() -> void:
 	var pkg := Node3D.new()
 	pkg.name = "Pickup_Package"
 	pkg.set_script(load("res://Scripts/mission/carried_item.gd"))
-	pkg.position = Vector3(X_EAST_FRONT + 7.5, 1.35, 8.5)
+	# on the workbench (SOCKET_PackageBench of the shell); it used to float beside the grey bench
+	pkg.position = Vector3(X_EAST_FRONT + 5.0, 0.0, 6.0) + (Vector3(3.95, 0.94, 0.0) if kit.get("SM_LA_Bldg_GarageM01") is PackedScene else Vector3(2.5, 1.35, 2.5))
 	pkg.add_to_group("interactables", true)
 	m.add_child(pkg)
 	var crate: Node3D = null

@@ -37,8 +37,8 @@ func _process(_d: float) -> bool:
 	return false
 
 ## Deterministic replay: every NPC/weapon RNG is seeded (Weapon.replay_seed). Seed 2 is a
-## recorded, reviewed run; seeds 1/3/4 currently stall on the rooftop gunman (bot cannot get a
-## clean shot past the parapet) - logged as B-LVL-06 OPEN, see BERICHT_T-BUILD-02.md.
+## recorded, reviewed run. Seeds 1/3/4 used to stall on the rooftop gunman (B-LVL-06); since he stands on the
+## roof across the lane (T-LVL-03) all four finish.
 const REPLAY_SEED := "2"
 
 func _open_with_pad(game: Node) -> bool:

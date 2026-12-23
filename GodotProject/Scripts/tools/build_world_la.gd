@@ -31,9 +31,16 @@ const ZONE_BUILDINGS := {
 }
 const ZONE_GROUND := {   # lot surface colour behind / between buildings
 	"east_hollow": Color(0.44, 0.42, 0.39), "downtown": Color(0.40, 0.40, 0.41),
-	"crestmont": Color(0.33, 0.40, 0.22), "harbor": Color(0.36, 0.35, 0.33),
+	"crestmont": Color(0.42, 0.38, 0.25), "harbor": Color(0.36, 0.35, 0.33),
 	"park_slope": Color(0.30, 0.29, 0.28), "flatbush": Color(0.31, 0.31, 0.32), "bk_downtown": Color(0.30, 0.30, 0.32),
 	"waterfront": Color(0.28, 0.29, 0.30),
+}
+## T-LOOK-11: [open soil 0..1, how much grows, its colour, slab size in m]
+const ZONE_LAND := {
+	"east_hollow": [0.0, 0.8, Color(0.33, 0.33, 0.16), 4.5], "downtown": [0.0, 0.25, Color(0.28, 0.31, 0.16), 3.0],
+	"crestmont": [1.0, 0.72, Color(0.35, 0.38, 0.18), 4.5], "harbor": [0.0, 0.9, Color(0.36, 0.34, 0.20), 7.0],
+	"park_slope": [0.0, 0.7, Color(0.18, 0.25, 0.11), 3.0], "flatbush": [0.0, 0.6, Color(0.20, 0.24, 0.12), 4.5],
+	"bk_downtown": [0.0, 0.2, Color(0.20, 0.24, 0.12), 3.0], "waterfront": [0.0, 0.8, Color(0.25, 0.26, 0.15), 7.0],
 }
 const PARK_CARS := ["VH_Sedan_01", "VH_Muscle_01", "VH_Pickup_01", "VH_Van_01", "VH_Taxi_NY_01"]
 
@@ -199,12 +206,21 @@ func _make_shared() -> void:
 		inst.free()
 	var city_zones := ["east_hollow", "downtown", "crestmont", "harbor"] if CITY == "LA" else ["park_slope", "flatbush", "bk_downtown", "waterfront"]
 	for z in city_zones:
-		var gm := StandardMaterial3D.new()
-		gm.albedo_color = ZONE_GROUND[z]
-		gm.roughness = 0.95
-		ResourceSaver.save(gm, SHARED + "M_Lot_%s.tres" % z)
+		ResourceSaver.save(_land(ZONE_GROUND[z], ZONE_LAND[z]), SHARED + "M_Lot_%s.tres" % z)
 		mats[z] = load(SHARED + "M_Lot_%s.tres" % z)
 	print("[WORLD] shared meshes: %s" % str(shared.keys().filter(func(k): return not String(k).ends_with("_xf"))))
+
+
+func _land(tint: Color, how: Array) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://Scripts/game/lot_ground.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("wild", how[0])
+	m.set_shader_parameter("green", how[1])
+	m.set_shader_parameter("growth", how[2])
+	m.set_shader_parameter("slab", how[3])
+	m.set_shader_parameter("grain_map", load("res://Assets/Materials/Own/MAT_Asphalt_Worn/MAT_Asphalt_Worn_normal.png"))
+	return m
 
 
 # --- cell -----------------------------------------------------------------------------------
@@ -765,10 +781,7 @@ func _build_world_root() -> void:
 	var opm := PlaneMesh.new()
 	opm.size = Vector2(2800, 2800)
 	om.mesh = opm
-	var omat := StandardMaterial3D.new()
-	omat.albedo_color = Color(0.46, 0.40, 0.30)
-	omat.roughness = 1.0
-	ResourceSaver.save(omat, SHARED + "M_Outskirts.tres")
+	ResourceSaver.save(_land(Color(0.46, 0.40, 0.30), [1.0, 0.45, Color(0.36, 0.34, 0.18), 6.0]), SHARED + "M_Outskirts.tres")
 	om.material_override = load(SHARED + "M_Outskirts.tres")
 	om.position = Vector3(0, -0.03, -200)
 	out.add_child(om)

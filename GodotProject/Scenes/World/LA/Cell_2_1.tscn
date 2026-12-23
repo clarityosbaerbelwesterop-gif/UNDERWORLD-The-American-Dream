@@ -147,146 +147,146 @@ geometry_collision_mask = 1
 agent_height = 2.0
 filter_baking_aabb = AABB(-2, -2, -170, 172, 60, 172)
 
-[node name="Cell_2_1" type="Node3D" unique_id=882411226]
+[node name="Cell_2_1" type="Node3D" unique_id=1981997534]
 script = ExtResource("1_uol8i")
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=209364888]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=952609746]
 
-[node name="@CollisionShape3D@1958" type="CollisionShape3D" parent="Ground" unique_id=1650898720]
+[node name="@CollisionShape3D@1958" type="CollisionShape3D" parent="Ground" unique_id=814454600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, -0.5, -84)
 shape = SubResource("BoxShape3D_c7ja6")
 
-[node name="@CollisionShape3D@1959" type="CollisionShape3D" parent="Ground" unique_id=14378022]
+[node name="@CollisionShape3D@1959" type="CollisionShape3D" parent="Ground" unique_id=886918180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.08, -175)
 shape = SubResource("BoxShape3D_5lx6h")
 
-[node name="@CollisionShape3D@1960" type="CollisionShape3D" parent="Ground" unique_id=23334639]
+[node name="@CollisionShape3D@1960" type="CollisionShape3D" parent="Ground" unique_id=480469645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.08, -161)
 shape = SubResource("BoxShape3D_0v1r2")
 
-[node name="@CollisionShape3D@1961" type="CollisionShape3D" parent="Ground" unique_id=656016819]
+[node name="@CollisionShape3D@1961" type="CollisionShape3D" parent="Ground" unique_id=1333295960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.08, -175)
 shape = SubResource("BoxShape3D_3pijg")
 
-[node name="@CollisionShape3D@1962" type="CollisionShape3D" parent="Ground" unique_id=1866737998]
+[node name="@CollisionShape3D@1962" type="CollisionShape3D" parent="Ground" unique_id=1057745349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.08, -161)
 shape = SubResource("BoxShape3D_lj3qg")
 
-[node name="@CollisionShape3D@1963" type="CollisionShape3D" parent="Ground" unique_id=1630121332]
+[node name="@CollisionShape3D@1963" type="CollisionShape3D" parent="Ground" unique_id=1890436931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.08, -91)
 shape = SubResource("BoxShape3D_fkmuw")
 
-[node name="@CollisionShape3D@1964" type="CollisionShape3D" parent="Ground" unique_id=892018518]
+[node name="@CollisionShape3D@1964" type="CollisionShape3D" parent="Ground" unique_id=1735997997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.08, -77)
 shape = SubResource("BoxShape3D_opx8u")
 
-[node name="@CollisionShape3D@1965" type="CollisionShape3D" parent="Ground" unique_id=152176112]
+[node name="@CollisionShape3D@1965" type="CollisionShape3D" parent="Ground" unique_id=1931137363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.08, -91)
 shape = SubResource("BoxShape3D_cpcth")
 
-[node name="@CollisionShape3D@1966" type="CollisionShape3D" parent="Ground" unique_id=2139980929]
+[node name="@CollisionShape3D@1966" type="CollisionShape3D" parent="Ground" unique_id=1835765735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.08, -77)
 shape = SubResource("BoxShape3D_i48kd")
 
-[node name="@CollisionShape3D@1967" type="CollisionShape3D" parent="Ground" unique_id=603093094]
+[node name="@CollisionShape3D@1967" type="CollisionShape3D" parent="Ground" unique_id=1540061952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -126)
 shape = SubResource("BoxShape3D_hq5fn")
 
-[node name="@CollisionShape3D@1968" type="CollisionShape3D" parent="Ground" unique_id=1199763646]
+[node name="@CollisionShape3D@1968" type="CollisionShape3D" parent="Ground" unique_id=2042257587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -126)
 shape = SubResource("BoxShape3D_6isp3")
 
-[node name="@CollisionShape3D@1969" type="CollisionShape3D" parent="Ground" unique_id=927616045]
+[node name="@CollisionShape3D@1969" type="CollisionShape3D" parent="Ground" unique_id=1204158511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -42)
 shape = SubResource("BoxShape3D_nhn86")
 
-[node name="@CollisionShape3D@1970" type="CollisionShape3D" parent="Ground" unique_id=1035932270]
+[node name="@CollisionShape3D@1970" type="CollisionShape3D" parent="Ground" unique_id=1337702002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -42)
 shape = SubResource("BoxShape3D_fr3gq")
 
-[node name="@CollisionShape3D@1971" type="CollisionShape3D" parent="Ground" unique_id=1544575800]
+[node name="@CollisionShape3D@1971" type="CollisionShape3D" parent="Ground" unique_id=980417811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -126)
 shape = SubResource("BoxShape3D_1mf8n")
 
-[node name="@CollisionShape3D@1972" type="CollisionShape3D" parent="Ground" unique_id=219212297]
+[node name="@CollisionShape3D@1972" type="CollisionShape3D" parent="Ground" unique_id=1721308067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -126)
 shape = SubResource("BoxShape3D_e3len")
 
-[node name="@CollisionShape3D@1973" type="CollisionShape3D" parent="Ground" unique_id=326813321]
+[node name="@CollisionShape3D@1973" type="CollisionShape3D" parent="Ground" unique_id=164850337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -42)
 shape = SubResource("BoxShape3D_ni6xr")
 
-[node name="@CollisionShape3D@1974" type="CollisionShape3D" parent="Ground" unique_id=583833805]
+[node name="@CollisionShape3D@1974" type="CollisionShape3D" parent="Ground" unique_id=1898121640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -42)
 shape = SubResource("BoxShape3D_htgs5")
 
-[node name="@CollisionShape3D@1975" type="CollisionShape3D" parent="Ground" unique_id=615336280]
+[node name="@CollisionShape3D@1975" type="CollisionShape3D" parent="Ground" unique_id=1931855560]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -175)
 shape = SubResource("BoxShape3D_fgc2b")
 
-[node name="@CollisionShape3D@1976" type="CollisionShape3D" parent="Ground" unique_id=540746570]
+[node name="@CollisionShape3D@1976" type="CollisionShape3D" parent="Ground" unique_id=423324595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -161)
 shape = SubResource("BoxShape3D_a6583")
 
-[node name="@CollisionShape3D@1977" type="CollisionShape3D" parent="Ground" unique_id=1968414571]
+[node name="@CollisionShape3D@1977" type="CollisionShape3D" parent="Ground" unique_id=596592170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -175)
 shape = SubResource("BoxShape3D_ss72c")
 
-[node name="@CollisionShape3D@1978" type="CollisionShape3D" parent="Ground" unique_id=1398129670]
+[node name="@CollisionShape3D@1978" type="CollisionShape3D" parent="Ground" unique_id=1259949350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -161)
 shape = SubResource("BoxShape3D_eascl")
 
-[node name="@CollisionShape3D@1980" type="CollisionShape3D" parent="Ground" unique_id=1294869497]
+[node name="@CollisionShape3D@1980" type="CollisionShape3D" parent="Ground" unique_id=644903120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -91)
 shape = SubResource("BoxShape3D_b5cq6")
 
-[node name="@CollisionShape3D@1982" type="CollisionShape3D" parent="Ground" unique_id=929676342]
+[node name="@CollisionShape3D@1982" type="CollisionShape3D" parent="Ground" unique_id=765504988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.08, -77)
 shape = SubResource("BoxShape3D_ye128")
 
-[node name="@CollisionShape3D@1983" type="CollisionShape3D" parent="Ground" unique_id=279287112]
+[node name="@CollisionShape3D@1983" type="CollisionShape3D" parent="Ground" unique_id=2063108567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -91)
 shape = SubResource("BoxShape3D_sje07")
 
-[node name="@CollisionShape3D@1984" type="CollisionShape3D" parent="Ground" unique_id=523626254]
+[node name="@CollisionShape3D@1984" type="CollisionShape3D" parent="Ground" unique_id=1978675937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.08, -77)
 shape = SubResource("BoxShape3D_tib8q")
 
-[node name="@CollisionShape3D@1986" type="CollisionShape3D" parent="Ground" unique_id=1440974172]
+[node name="@CollisionShape3D@1986" type="CollisionShape3D" parent="Ground" unique_id=214007658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -175)
 shape = SubResource("BoxShape3D_5wnwf")
 
-[node name="@CollisionShape3D@1988" type="CollisionShape3D" parent="Ground" unique_id=857708705]
+[node name="@CollisionShape3D@1988" type="CollisionShape3D" parent="Ground" unique_id=1278051685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -161)
 shape = SubResource("BoxShape3D_xo6qj")
 
-[node name="@CollisionShape3D@1989" type="CollisionShape3D" parent="Ground" unique_id=1404853071]
+[node name="@CollisionShape3D@1989" type="CollisionShape3D" parent="Ground" unique_id=951176787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -175)
 shape = SubResource("BoxShape3D_am0dt")
 
-[node name="@CollisionShape3D@1990" type="CollisionShape3D" parent="Ground" unique_id=1267080025]
+[node name="@CollisionShape3D@1990" type="CollisionShape3D" parent="Ground" unique_id=2092474242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -161)
 shape = SubResource("BoxShape3D_blde2")
 
-[node name="@CollisionShape3D@1992" type="CollisionShape3D" parent="Ground" unique_id=1494251687]
+[node name="@CollisionShape3D@1992" type="CollisionShape3D" parent="Ground" unique_id=305313294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -91)
 shape = SubResource("BoxShape3D_o31ye")
 
-[node name="@CollisionShape3D@1994" type="CollisionShape3D" parent="Ground" unique_id=594672190]
+[node name="@CollisionShape3D@1994" type="CollisionShape3D" parent="Ground" unique_id=1500345684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.08, -77)
 shape = SubResource("BoxShape3D_qxarh")
 
-[node name="@CollisionShape3D@1995" type="CollisionShape3D" parent="Ground" unique_id=169377402]
+[node name="@CollisionShape3D@1995" type="CollisionShape3D" parent="Ground" unique_id=515732481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -91)
 shape = SubResource("BoxShape3D_vqeqk")
 
-[node name="@CollisionShape3D@1996" type="CollisionShape3D" parent="Ground" unique_id=1936470165]
+[node name="@CollisionShape3D@1996" type="CollisionShape3D" parent="Ground" unique_id=524317030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, 0.08, -77)
 shape = SubResource("BoxShape3D_v1802")
 
-[node name="Buildings" type="Node3D" parent="." unique_id=1203065587]
+[node name="Buildings" type="Node3D" parent="." unique_id=1340479681]
 
-[node name="Bldg_Apartment4F" type="Node3D" parent="Buildings" unique_id=1547767423 instance=ExtResource("2_k4l81")]
+[node name="Bldg_Apartment4F" type="Node3D" parent="Buildings" unique_id=828101142 instance=ExtResource("2_k4l81")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 18.205254, 0, -151.79)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -299,7 +299,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 6
 
-[node name="Bldg_GarageM01" type="Node3D" parent="Buildings" unique_id=533805141 instance=ExtResource("4_xmm0a")]
+[node name="Bldg_GarageM01" type="Node3D" parent="Buildings" unique_id=844940422 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 34.661335, 0, -153.53955)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -312,7 +312,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 6
 
-[node name="Bldg_GasStation" type="Node3D" parent="Buildings" unique_id=741199697 instance=ExtResource("5_igy7i")]
+[node name="Bldg_GasStation" type="Node3D" parent="Buildings" unique_id=1137299660 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 53.652374, 0, -149.31999)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -325,7 +325,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 6
 
-[node name="Bldg_ShopStucco" type="Node3D" parent="Buildings" unique_id=1828697683 instance=ExtResource("6_0nrcq")]
+[node name="Bldg_ShopStucco" type="Node3D" parent="Buildings" unique_id=1569905107 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 68.06384, 0, -153.74)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -338,7 +338,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="Bldg_LiquorStore" type="Node3D" parent="Buildings" unique_id=1289676097 instance=ExtResource("7_22h0s")]
+[node name="Bldg_LiquorStore" type="Node3D" parent="Buildings" unique_id=1677247750 instance=ExtResource("7_22h0s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.176344, 0, -99.31)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -351,7 +351,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@1998" type="Node3D" parent="Buildings" unique_id=915490092 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@1998" type="Node3D" parent="Buildings" unique_id=249095341 instance=ExtResource("5_igy7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.110374, 0, -102.68)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -364,7 +364,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@1999" type="Node3D" parent="Buildings" unique_id=892001705 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@1999" type="Node3D" parent="Buildings" unique_id=571261739 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.89915, 0, -98.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -377,7 +377,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2000" type="Node3D" parent="Buildings" unique_id=452516132 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2000" type="Node3D" parent="Buildings" unique_id=1441890682 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.66883, 0, -98.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -390,7 +390,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 4
 
-[node name="@Node3D@2001" type="Node3D" parent="Buildings" unique_id=1721757952 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2001" type="Node3D" parent="Buildings" unique_id=525979497 instance=ExtResource("2_k4l81")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 16.210001, 0, -130.04)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -403,7 +403,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2002" type="Node3D" parent="Buildings" unique_id=571108982 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2002" type="Node3D" parent="Buildings" unique_id=1231041155 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 65.32, 0, -127.59031)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -416,7 +416,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 0
 
-[node name="@Node3D@2044" type="Node3D" parent="Buildings" unique_id=1093921555 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2044" type="Node3D" parent="Buildings" unique_id=81342059 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 104.37576, 0, -149.31999)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -429,7 +429,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 0
 
-[node name="@Node3D@2045" type="Node3D" parent="Buildings" unique_id=212468691 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2045" type="Node3D" parent="Buildings" unique_id=1232445182 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 125.45518, 0, -149.31999)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -442,7 +442,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2046" type="Node3D" parent="Buildings" unique_id=525287824 instance=ExtResource("7_22h0s")]
+[node name="@Node3D@2046" type="Node3D" parent="Buildings" unique_id=1327824287 instance=ExtResource("7_22h0s")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 140.15201, 0, -152.69)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -455,7 +455,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 7
 
-[node name="@Node3D@2047" type="Node3D" parent="Buildings" unique_id=1891761072 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2047" type="Node3D" parent="Buildings" unique_id=360031014 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 152.89413, 0, -153.53955)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -468,7 +468,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 7
 
-[node name="@Node3D@2048" type="Node3D" parent="Buildings" unique_id=1640038098 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2048" type="Node3D" parent="Buildings" unique_id=1102153625 instance=ExtResource("2_k4l81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.240425, 0, -100.21)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -481,7 +481,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="@Node3D@2049" type="Node3D" parent="Buildings" unique_id=881071798 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2049" type="Node3D" parent="Buildings" unique_id=1018914137 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.66279, 0, -98.46046)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -494,7 +494,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2050" type="Node3D" parent="Buildings" unique_id=900723620 instance=ExtResource("7_22h0s")]
+[node name="@Node3D@2050" type="Node3D" parent="Buildings" unique_id=207768394 instance=ExtResource("7_22h0s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133.14188, 0, -99.31)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -507,7 +507,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2051" type="Node3D" parent="Buildings" unique_id=1979303436 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2051" type="Node3D" parent="Buildings" unique_id=759489163 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.0554, 0, -98.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -520,7 +520,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 7
 
-[node name="@Node3D@2052" type="Node3D" parent="Buildings" unique_id=1253046354 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2052" type="Node3D" parent="Buildings" unique_id=708648283 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 102.68, 0, -130.22)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -533,7 +533,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2053" type="Node3D" parent="Buildings" unique_id=1554864176 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2053" type="Node3D" parent="Buildings" unique_id=2114846235 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 149.32, 0, -127.59031)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -546,7 +546,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2106" type="Node3D" parent="Buildings" unique_id=1784394729 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2106" type="Node3D" parent="Buildings" unique_id=1549592299 instance=ExtResource("2_k4l81")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 17.670282, 0, -67.79)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -559,7 +559,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 4
 
-[node name="@Node3D@2107" type="Node3D" parent="Buildings" unique_id=853442184 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2107" type="Node3D" parent="Buildings" unique_id=1939074483 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 33.512028, 0, -69.74)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -572,7 +572,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="@Node3D@2108" type="Node3D" parent="Buildings" unique_id=351442275 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2108" type="Node3D" parent="Buildings" unique_id=1753145767 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 46.468456, 0, -69.53954)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -585,7 +585,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2109" type="Node3D" parent="Buildings" unique_id=490060777 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2109" type="Node3D" parent="Buildings" unique_id=2022574456 instance=ExtResource("2_k4l81")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 61.89504, 0, -67.79)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -598,7 +598,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2110" type="Node3D" parent="Buildings" unique_id=1566713059 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2110" type="Node3D" parent="Buildings" unique_id=33565793 instance=ExtResource("5_igy7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.475788, 0, -18.68)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -611,7 +611,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 0
 
-[node name="@Node3D@2111" type="Node3D" parent="Buildings" unique_id=1529969214 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2111" type="Node3D" parent="Buildings" unique_id=1211816200 instance=ExtResource("5_igy7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.976166, 0, -18.68)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -624,7 +624,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 7
 
-[node name="@Node3D@2112" type="Node3D" parent="Buildings" unique_id=1062885387 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2112" type="Node3D" parent="Buildings" unique_id=494432416 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.37944, 0, -14.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -637,7 +637,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="@Node3D@2113" type="Node3D" parent="Buildings" unique_id=1323294676 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2113" type="Node3D" parent="Buildings" unique_id=1179566091 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 14.460456, 0, -54.569996)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -650,7 +650,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2114" type="Node3D" parent="Buildings" unique_id=391192694 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2114" type="Node3D" parent="Buildings" unique_id=250035336 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 14.26, 0, -40.59374)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -663,7 +663,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="@Node3D@2115" type="Node3D" parent="Buildings" unique_id=1807463085 instance=ExtResource("7_22h0s")]
+[node name="@Node3D@2115" type="Node3D" parent="Buildings" unique_id=1540742775 instance=ExtResource("7_22h0s")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 68.69, 0, -54.579998)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -676,7 +676,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2116" type="Node3D" parent="Buildings" unique_id=1371908866 instance=ExtResource("7_22h0s")]
+[node name="@Node3D@2116" type="Node3D" parent="Buildings" unique_id=1026257234 instance=ExtResource("7_22h0s")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 68.69, 0, -40.9057)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -689,7 +689,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 6
 
-[node name="@Node3D@2166" type="Node3D" parent="Buildings" unique_id=252657746 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2166" type="Node3D" parent="Buildings" unique_id=1170614595 instance=ExtResource("2_k4l81")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 101.59328, 0, -67.79)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -702,7 +702,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 0
 
-[node name="@Node3D@2167" type="Node3D" parent="Buildings" unique_id=1458195937 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2167" type="Node3D" parent="Buildings" unique_id=1237098571 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 115.77197, 0, -69.74)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -715,7 +715,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 7
 
-[node name="@Node3D@2168" type="Node3D" parent="Buildings" unique_id=1612565689 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2168" type="Node3D" parent="Buildings" unique_id=332239911 instance=ExtResource("5_igy7i")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 133.65604, 0, -65.32)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -728,7 +728,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 2
 
-[node name="@Node3D@2169" type="Node3D" parent="Buildings" unique_id=1271324314 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2169" type="Node3D" parent="Buildings" unique_id=1221870426 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 149.19058, 0, -69.74)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -741,7 +741,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2170" type="Node3D" parent="Buildings" unique_id=624603593 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2170" type="Node3D" parent="Buildings" unique_id=545088128 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.80824, 0, -14.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -754,7 +754,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2171" type="Node3D" parent="Buildings" unique_id=268772351 instance=ExtResource("2_k4l81")]
+[node name="@Node3D@2171" type="Node3D" parent="Buildings" unique_id=464659652 instance=ExtResource("2_k4l81")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.8516, 0, -16.210001)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -767,7 +767,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2172" type="Node3D" parent="Buildings" unique_id=1618081452 instance=ExtResource("5_igy7i")]
+[node name="@Node3D@2172" type="Node3D" parent="Buildings" unique_id=986041777 instance=ExtResource("5_igy7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.0664, 0, -18.68)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -780,7 +780,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="@Node3D@2173" type="Node3D" parent="Buildings" unique_id=1761205725 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2173" type="Node3D" parent="Buildings" unique_id=256014693 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 149.40123, 0, -14.26)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -793,7 +793,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2174" type="Node3D" parent="Buildings" unique_id=1531849617 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2174" type="Node3D" parent="Buildings" unique_id=706903460 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 98.46046, 0, -48.179996)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -806,7 +806,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2175" type="Node3D" parent="Buildings" unique_id=1167817639 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2175" type="Node3D" parent="Buildings" unique_id=235957744 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 98.26, 0, -35.73067)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -819,7 +819,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 1
 
-[node name="@Node3D@2176" type="Node3D" parent="Buildings" unique_id=1316388211 instance=ExtResource("4_xmm0a")]
+[node name="@Node3D@2176" type="Node3D" parent="Buildings" unique_id=2023403296 instance=ExtResource("4_xmm0a")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 153.53955, 0, -48.144997)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -832,7 +832,7 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 5
 
-[node name="@Node3D@2177" type="Node3D" parent="Buildings" unique_id=650703891 instance=ExtResource("6_0nrcq")]
+[node name="@Node3D@2177" type="Node3D" parent="Buildings" unique_id=546725170 instance=ExtResource("6_0nrcq")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 153.74, 0, -35.90427)
 script = ExtResource("3_2f6ss")
 metadata/uw_post_import = {
@@ -845,9 +845,9 @@ metadata/uw_post_import = {
 }
 metadata/uw_tint = 3
 
-[node name="Props" type="Node3D" parent="." unique_id=1497157453]
+[node name="Props" type="Node3D" parent="." unique_id=1341138237]
 
-[node name="TrafficLight" type="Node3D" parent="Props" unique_id=1839045641 instance=ExtResource("8_5xu3v")]
+[node name="TrafficLight" type="Node3D" parent="Props" unique_id=710807496 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.4, 0.16, -174.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -858,7 +858,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1979" type="Node3D" parent="Props" unique_id=1665184026 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1979" type="Node3D" parent="Props" unique_id=574343084 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.4, 0.16, -161.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -869,7 +869,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1981" type="Node3D" parent="Props" unique_id=296565975 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1981" type="Node3D" parent="Props" unique_id=181155441 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.4, 0.16, -90.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -880,7 +880,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1985" type="Node3D" parent="Props" unique_id=1264488943 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1985" type="Node3D" parent="Props" unique_id=1008965903 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.4, 0.16, -77.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -891,7 +891,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1987" type="Node3D" parent="Props" unique_id=401185199 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1987" type="Node3D" parent="Props" unique_id=20167038 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.6, 0.16, -174.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -902,7 +902,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1991" type="Node3D" parent="Props" unique_id=1129459966 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1991" type="Node3D" parent="Props" unique_id=1322936399 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 90.4, 0.16, -161.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -913,7 +913,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1993" type="Node3D" parent="Props" unique_id=961408171 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1993" type="Node3D" parent="Props" unique_id=1339515950 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.6, 0.16, -90.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -924,7 +924,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@1997" type="Node3D" parent="Props" unique_id=19310265 instance=ExtResource("8_5xu3v")]
+[node name="@Node3D@1997" type="Node3D" parent="Props" unique_id=1506236340 instance=ExtResource("8_5xu3v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 90.4, 0.16, -77.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -935,7 +935,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Streetlight" type="Node3D" parent="Props" unique_id=1639903156 instance=ExtResource("9_r8t32")]
+[node name="Streetlight" type="Node3D" parent="Props" unique_id=422680430 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 20, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -946,7 +946,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2003" type="Node3D" parent="Props" unique_id=1745738092 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2003" type="Node3D" parent="Props" unique_id=34096340 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 42, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -957,7 +957,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2004" type="Node3D" parent="Props" unique_id=165027214 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2004" type="Node3D" parent="Props" unique_id=1162961958 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 64, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -968,7 +968,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PalmTree" type="Node3D" parent="Props" unique_id=1597301301 instance=ExtResource("10_bittm")]
+[node name="PalmTree" type="Node3D" parent="Props" unique_id=412168436 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9993219, 0, 0.03682077, 0, 1, 0, -0.03682077, 0, 0.9993219, 13.067634, 0.16, -160.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -979,7 +979,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2005" type="Node3D" parent="Props" unique_id=2063491041 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2005" type="Node3D" parent="Props" unique_id=1625590764 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.093461126, 0, 0.99562293, 0, 1, 0, -0.99562293, 0, 0.093461126, 29.4898, 0.16, -160.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -990,7 +990,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2006" type="Node3D" parent="Props" unique_id=272045046 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2006" type="Node3D" parent="Props" unique_id=1163801066 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.84727865, 0, -0.5311487, 0, 1, 0, 0.5311487, 0, -0.84727865, 46.729877, 0.16, -160.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1001,7 +1001,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Hydrant" type="Node3D" parent="Props" unique_id=1461280043 instance=ExtResource("11_vpp42")]
+[node name="Hydrant" type="Node3D" parent="Props" unique_id=1913325654 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.9393325, 0, -0.34300798, 0, 1, 0, 0.34300798, 0, -0.9393325, 47.53465, 0.16, -162.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1012,7 +1012,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="TrashCan" type="Node3D" parent="Props" unique_id=876035280 instance=ExtResource("12_tlagr")]
+[node name="TrashCan" type="Node3D" parent="Props" unique_id=979459694 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.6084028, 0, 0.79362845, 0, 1, 0, -0.79362845, 0, -0.6084028, 50.407665, 0.16, -159.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1023,7 +1023,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="NewspaperBox" type="Node3D" parent="Props" unique_id=743529251 instance=ExtResource("13_egask")]
+[node name="NewspaperBox" type="Node3D" parent="Props" unique_id=1467782958 instance=ExtResource("13_egask")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 16.75556, 0.16, -159.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1034,7 +1034,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="ParkingMeter" type="Node3D" parent="Props" unique_id=2040479486 instance=ExtResource("14_pukf1")]
+[node name="ParkingMeter" type="Node3D" parent="Props" unique_id=37766084 instance=ExtResource("14_pukf1")]
 transform = Transform3D(0.3708701, 0, -0.9286848, 0, 1, 0, 0.9286848, 0, 0.3708701, 51.908585, 0.16, -162.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1045,7 +1045,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2007" type="Node3D" parent="Props" unique_id=36990126 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2007" type="Node3D" parent="Props" unique_id=1172130158 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1056,7 +1056,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2008" type="Node3D" parent="Props" unique_id=1024579648 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2008" type="Node3D" parent="Props" unique_id=1350441165 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1067,7 +1067,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2009" type="Node3D" parent="Props" unique_id=286833479 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2009" type="Node3D" parent="Props" unique_id=1494481128 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1078,7 +1078,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2010" type="Node3D" parent="Props" unique_id=373405170 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2010" type="Node3D" parent="Props" unique_id=205629168 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.4166613, 0, -0.9090618, 0, 1, 0, 0.9090618, 0, -0.4166613, 13.526344, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1089,7 +1089,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2011" type="Node3D" parent="Props" unique_id=1564592448 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2011" type="Node3D" parent="Props" unique_id=1046257075 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.062476255, 0, 0.99804646, 0, 1, 0, -0.99804646, 0, -0.062476255, 30.022223, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1100,7 +1100,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2012" type="Node3D" parent="Props" unique_id=1964028798 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2012" type="Node3D" parent="Props" unique_id=17546493 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.5700064, 0, 0.8216403, 0, 1, 0, -0.8216403, 0, 0.5700064, 45.632946, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1111,7 +1111,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2013" type="Node3D" parent="Props" unique_id=2071924890 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2013" type="Node3D" parent="Props" unique_id=109286838 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9731048, 0, 0.23036294, 0, 1, 0, -0.23036294, 0, -0.9731048, 63.16883, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1122,7 +1122,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2014" type="Node3D" parent="Props" unique_id=1482019654 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2014" type="Node3D" parent="Props" unique_id=1299938491 instance=ExtResource("11_vpp42")]
 transform = Transform3D(0.59235144, 0, 0.80567974, 0, 1, 0, -0.80567974, 0, 0.59235144, 59.55695, 0.16, -89.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1133,7 +1133,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2015" type="Node3D" parent="Props" unique_id=1055990391 instance=ExtResource("13_egask")]
+[node name="@Node3D@2015" type="Node3D" parent="Props" unique_id=1455889876 instance=ExtResource("13_egask")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.316544, 0.16, -92.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1144,7 +1144,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="PhoneBooth" type="Node3D" parent="Props" unique_id=1764821383 instance=ExtResource("15_psawl")]
+[node name="PhoneBooth" type="Node3D" parent="Props" unique_id=1267647098 instance=ExtResource("15_psawl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.53262, 0.16, -92.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1155,7 +1155,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2017" type="Node3D" parent="Props" unique_id=1535407093 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2017" type="Node3D" parent="Props" unique_id=621423645 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6, 0.16, -148)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1166,7 +1166,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2018" type="Node3D" parent="Props" unique_id=1462072746 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2018" type="Node3D" parent="Props" unique_id=1299705015 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6, 0.16, -126)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1177,7 +1177,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2019" type="Node3D" parent="Props" unique_id=1213665055 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2019" type="Node3D" parent="Props" unique_id=1148407435 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6, 0.16, -104)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1188,7 +1188,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2020" type="Node3D" parent="Props" unique_id=2136539372 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2020" type="Node3D" parent="Props" unique_id=757668387 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.72769326, 0, 0.6859027, 0, 1, 0, -0.6859027, 0, 0.72769326, 7.9, 0.16, -153.6191)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1199,7 +1199,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2021" type="Node3D" parent="Props" unique_id=99165082 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2021" type="Node3D" parent="Props" unique_id=323123255 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.11867581, 0, 0.99293303, 0, 1, 0, -0.99293303, 0, 0.11867581, 7.9, 0.16, -137.7196)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1210,7 +1210,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2022" type="Node3D" parent="Props" unique_id=1025479443 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2022" type="Node3D" parent="Props" unique_id=1740218410 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.96442354, 0, 0.26436195, 0, 1, 0, -0.26436195, 0, -0.96442354, 7.9, 0.16, -122.23894)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1221,7 +1221,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2023" type="Node3D" parent="Props" unique_id=1607793520 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2023" type="Node3D" parent="Props" unique_id=847145290 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.47441798, 0, -0.8802997, 0, 1, 0, 0.8802997, 0, 0.47441798, 7.9, 0.16, -105.85149)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1232,7 +1232,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2024" type="Node3D" parent="Props" unique_id=83098682 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2024" type="Node3D" parent="Props" unique_id=127332626 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.07127119, 0, 0.99745697, 0, 1, 0, -0.99745697, 0, -0.07127119, 5.5, 0.16, -126.83061)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1243,7 +1243,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2025" type="Node3D" parent="Props" unique_id=246706821 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2025" type="Node3D" parent="Props" unique_id=472431782 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.70006055, 0, 0.7140835, 0, 1, 0, -0.7140835, 0, 0.70006055, 8.4, 0.16, -149.94257)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1254,7 +1254,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2026" type="Node3D" parent="Props" unique_id=1887988906 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2026" type="Node3D" parent="Props" unique_id=396471505 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.11918658, 0, -0.9928719, 0, 1, 0, 0.9928719, 0, -0.11918658, 5.5, 0.16, -127.30673)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1265,7 +1265,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2027" type="Node3D" parent="Props" unique_id=2000510227 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2027" type="Node3D" parent="Props" unique_id=1570803391 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0.16, -152.80298)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1276,7 +1276,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="BusStop" type="Node3D" parent="Props" unique_id=1114077623 instance=ExtResource("16_jwafq")]
+[node name="BusStop" type="Node3D" parent="Props" unique_id=1331204925 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.05, 0.16, -132.6547)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1287,7 +1287,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2028" type="Node3D" parent="Props" unique_id=116425857 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2028" type="Node3D" parent="Props" unique_id=1817752405 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -148)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1298,7 +1298,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2029" type="Node3D" parent="Props" unique_id=2119340008 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2029" type="Node3D" parent="Props" unique_id=1762303122 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -126)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1309,7 +1309,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2030" type="Node3D" parent="Props" unique_id=1478026065 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2030" type="Node3D" parent="Props" unique_id=2144096071 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -104)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1320,7 +1320,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2031" type="Node3D" parent="Props" unique_id=629929381 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2031" type="Node3D" parent="Props" unique_id=1085305907 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.3800873, 0, -0.9249506, 0, 1, 0, 0.9249506, 0, -0.3800873, 76.1, 0.16, -105.680176)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1331,7 +1331,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2032" type="Node3D" parent="Props" unique_id=347921199 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2032" type="Node3D" parent="Props" unique_id=716082697 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.9755013, 0, 0.21999356, 0, 1, 0, -0.21999356, 0, -0.9755013, 75.6, 0.16, -117.33118)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1342,7 +1342,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2033" type="Node3D" parent="Props" unique_id=659566046 instance=ExtResource("13_egask")]
+[node name="@Node3D@2033" type="Node3D" parent="Props" unique_id=1270660694 instance=ExtResource("13_egask")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.6, 0.16, -152.51984)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1353,7 +1353,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2034" type="Node3D" parent="Props" unique_id=1118491929 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2034" type="Node3D" parent="Props" unique_id=168055459 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.03595523, 0, 0.9993534, 0, 1, 0, -0.9993534, 0, -0.03595523, 78.5, 0.16, -133.54391)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1364,7 +1364,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2035" type="Node3D" parent="Props" unique_id=709013005 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2035" type="Node3D" parent="Props" unique_id=1529874374 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.6, 0.16, -118.903046)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1375,7 +1375,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2036" type="Node3D" parent="Props" unique_id=1187119544 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2036" type="Node3D" parent="Props" unique_id=755612000 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.95, 0.16, -126.38515)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1386,7 +1386,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Dumpster" type="Node3D" parent="Props" unique_id=946697242 instance=ExtResource("17_1ujp3")]
+[node name="Dumpster" type="Node3D" parent="Props" unique_id=100830917 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(0.8485066, 0, -0.5291847, 0, 1, 0, 0.5291847, 0, 0.8485066, 36.01633, 0, -120.20582)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1397,7 +1397,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2037" type="Node3D" parent="Props" unique_id=387108010 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2037" type="Node3D" parent="Props" unique_id=805247438 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(-0.9711163, 0, -0.23860672, 0, 1, 0, 0.23860672, 0, -0.9711163, 42.664436, 0, -118.918304)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1408,7 +1408,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2038" type="Node3D" parent="Props" unique_id=1383140306 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2038" type="Node3D" parent="Props" unique_id=117355157 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.42718166, 0, 0.9041658, 0, 1, 0, -0.9041658, 0, 0.42718166, 49.733044, 0, -121.83385)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1419,7 +1419,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2039" type="Node3D" parent="Props" unique_id=477310690 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2039" type="Node3D" parent="Props" unique_id=341188019 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.13473685, 0, 0.99088144, 0, 1, 0, -0.99088144, 0, 0.13473685, 48.220776, 0, -121.35835)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1430,7 +1430,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Bush" type="Node3D" parent="Props" unique_id=723476865 instance=ExtResource("18_4i0xc")]
+[node name="Bush" type="Node3D" parent="Props" unique_id=867897280 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(-0.13112222, 0, 0.9913662, 0, 1, 0, -0.9913662, 0, -0.13112222, 42.54222, 0, -121.024475)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -1441,7 +1441,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2040" type="Node3D" parent="Props" unique_id=357847654 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2040" type="Node3D" parent="Props" unique_id=1345471411 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(0.9506193, 0, 0.3103594, 0, 1, 0, -0.3103594, 0, 0.9506193, 47.239357, 0, -119.72221)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -1452,7 +1452,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2041" type="Node3D" parent="Props" unique_id=421387035 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2041" type="Node3D" parent="Props" unique_id=1392202912 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.29708278, 0, 0.95485175, 0, 1, 0, -0.95485175, 0, 0.29708278, 39.54845, 0, -122.271576)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1463,7 +1463,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2042" type="Node3D" parent="Props" unique_id=1791074148 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2042" type="Node3D" parent="Props" unique_id=1927556386 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.91203403, 0, 0.41011456, 0, 1, 0, -0.41011456, 0, -0.91203403, 46.04043, 0, -129.59418)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1474,7 +1474,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2054" type="Node3D" parent="Props" unique_id=1977728457 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2054" type="Node3D" parent="Props" unique_id=2717558 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 104, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1485,7 +1485,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2055" type="Node3D" parent="Props" unique_id=1871254148 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2055" type="Node3D" parent="Props" unique_id=1623922267 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 126, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1496,7 +1496,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2056" type="Node3D" parent="Props" unique_id=270266952 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2056" type="Node3D" parent="Props" unique_id=1295299432 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 148, 0.16, -162.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1507,7 +1507,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2057" type="Node3D" parent="Props" unique_id=1495337005 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2057" type="Node3D" parent="Props" unique_id=625862125 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9977904, 0, -0.06644007, 0, 1, 0, 0.06644007, 0, 0.9977904, 129.15082, 0.16, -160.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1518,7 +1518,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2058" type="Node3D" parent="Props" unique_id=218849097 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2058" type="Node3D" parent="Props" unique_id=71849246 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9695497, 0, -0.24489449, 0, 1, 0, 0.24489449, 0, -0.9695497, 146.54472, 0.16, -160.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1529,7 +1529,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2059" type="Node3D" parent="Props" unique_id=363462781 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2059" type="Node3D" parent="Props" unique_id=1656863607 instance=ExtResource("11_vpp42")]
 transform = Transform3D(0.59009033, 0, -0.8073372, 0, 1, 0, 0.8073372, 0, 0.59009033, 128.18567, 0.16, -162.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1540,7 +1540,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2060" type="Node3D" parent="Props" unique_id=437278129 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2060" type="Node3D" parent="Props" unique_id=194602199 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.9718554, 0, 0.23557812, 0, 1, 0, -0.23557812, 0, -0.9718554, 138.50201, 0.16, -159.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1551,7 +1551,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2061" type="Node3D" parent="Props" unique_id=336806733 instance=ExtResource("13_egask")]
+[node name="@Node3D@2061" type="Node3D" parent="Props" unique_id=935738138 instance=ExtResource("13_egask")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 103.297775, 0.16, -159.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1562,7 +1562,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2062" type="Node3D" parent="Props" unique_id=1817852320 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2062" type="Node3D" parent="Props" unique_id=706106749 instance=ExtResource("14_pukf1")]
 transform = Transform3D(0.9676125, 0, -0.25244007, 0, 1, 0, 0.25244007, 0, 0.9676125, 148.83292, 0.16, -162.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1573,7 +1573,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2063" type="Node3D" parent="Props" unique_id=1089796405 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2063" type="Node3D" parent="Props" unique_id=253244105 instance=ExtResource("15_psawl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 112.30737, 0.16, -159.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1584,7 +1584,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2064" type="Node3D" parent="Props" unique_id=379252862 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2064" type="Node3D" parent="Props" unique_id=1819434161 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 148.14413, 0.16, -159.95)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1595,7 +1595,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2065" type="Node3D" parent="Props" unique_id=1443443514 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2065" type="Node3D" parent="Props" unique_id=1044753558 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1606,7 +1606,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2066" type="Node3D" parent="Props" unique_id=1557446834 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2066" type="Node3D" parent="Props" unique_id=642093902 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1617,7 +1617,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2067" type="Node3D" parent="Props" unique_id=1229663533 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2067" type="Node3D" parent="Props" unique_id=2064645454 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.5554, 0.16, -89.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1628,7 +1628,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2068" type="Node3D" parent="Props" unique_id=2111904913 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2068" type="Node3D" parent="Props" unique_id=338255992 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9829451, 0, -0.18389922, 0, 1, 0, 0.18389922, 0, -0.9829451, 97.899086, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1639,7 +1639,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2069" type="Node3D" parent="Props" unique_id=202811805 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2069" type="Node3D" parent="Props" unique_id=213557838 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.18271583, 0, 0.98316574, 0, 1, 0, -0.98316574, 0, 0.18271583, 113.76337, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1650,7 +1650,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2070" type="Node3D" parent="Props" unique_id=219047688 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2070" type="Node3D" parent="Props" unique_id=1094604525 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.52899265, 0, -0.8486264, 0, 1, 0, 0.8486264, 0, 0.52899265, 129.18564, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1661,7 +1661,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2071" type="Node3D" parent="Props" unique_id=1212737934 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2071" type="Node3D" parent="Props" unique_id=2124507110 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.975992, 0, -0.21780623, 0, 1, 0, 0.21780623, 0, 0.975992, 145.5554, 0.16, -91.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1672,7 +1672,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2072" type="Node3D" parent="Props" unique_id=2119203243 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2072" type="Node3D" parent="Props" unique_id=285015524 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.12472836, 0, 0.99219096, 0, 1, 0, -0.99219096, 0, -0.12472836, 97.4637, 0.16, -89.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1683,7 +1683,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2073" type="Node3D" parent="Props" unique_id=183123655 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2073" type="Node3D" parent="Props" unique_id=1330557360 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.9167291, 0, 0.39950934, 0, 1, 0, -0.39950934, 0, 0.9167291, 113.46329, 0.16, -92.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1694,7 +1694,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2074" type="Node3D" parent="Props" unique_id=824313806 instance=ExtResource("13_egask")]
+[node name="@Node3D@2074" type="Node3D" parent="Props" unique_id=944079659 instance=ExtResource("13_egask")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136.79305, 0.16, -92.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1705,7 +1705,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2075" type="Node3D" parent="Props" unique_id=1309844788 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2075" type="Node3D" parent="Props" unique_id=461151516 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.12697414, 0, 0.99190605, 0, 1, 0, -0.99190605, 0, -0.12697414, 100.442726, 0.16, -89.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1716,7 +1716,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2076" type="Node3D" parent="Props" unique_id=1306567701 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2076" type="Node3D" parent="Props" unique_id=1326326936 instance=ExtResource("15_psawl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.49188, 0.16, -92.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1727,7 +1727,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2077" type="Node3D" parent="Props" unique_id=694190916 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2077" type="Node3D" parent="Props" unique_id=575270420 instance=ExtResource("16_jwafq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.9951, 0.16, -92.05)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1738,7 +1738,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2078" type="Node3D" parent="Props" unique_id=1721801138 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2078" type="Node3D" parent="Props" unique_id=1269310617 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -148)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1749,7 +1749,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2079" type="Node3D" parent="Props" unique_id=1466351652 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2079" type="Node3D" parent="Props" unique_id=273425962 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -126)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1760,7 +1760,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2080" type="Node3D" parent="Props" unique_id=1465487416 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2080" type="Node3D" parent="Props" unique_id=1056668948 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -104)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1771,7 +1771,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2081" type="Node3D" parent="Props" unique_id=1344558380 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2081" type="Node3D" parent="Props" unique_id=1971877346 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.34125778, 0, -0.9399698, 0, 1, 0, 0.9399698, 0, -0.34125778, 91.9, 0.16, -153.23346)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1782,7 +1782,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2082" type="Node3D" parent="Props" unique_id=822406970 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2082" type="Node3D" parent="Props" unique_id=286633185 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.71455985, 0, -0.6995743, 0, 1, 0, 0.6995743, 0, 0.71455985, 91.9, 0.16, -137.77042)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1793,7 +1793,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2083" type="Node3D" parent="Props" unique_id=1366682639 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2083" type="Node3D" parent="Props" unique_id=1088637597 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.47646236, 0, 0.87919486, 0, 1, 0, -0.87919486, 0, 0.47646236, 91.9, 0.16, -122.39505)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1804,7 +1804,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2084" type="Node3D" parent="Props" unique_id=428647734 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2084" type="Node3D" parent="Props" unique_id=972842870 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.95804745, 0, 0.28660956, 0, 1, 0, -0.28660956, 0, -0.95804745, 91.9, 0.16, -106.04057)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1815,7 +1815,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2085" type="Node3D" parent="Props" unique_id=1787610172 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2085" type="Node3D" parent="Props" unique_id=2057346284 instance=ExtResource("11_vpp42")]
 transform = Transform3D(0.9636587, 0, 0.2671366, 0, 1, 0, -0.2671366, 0, 0.9636587, 89.5, 0.16, -143.82115)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1826,7 +1826,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2086" type="Node3D" parent="Props" unique_id=1346847975 instance=ExtResource("13_egask")]
+[node name="@Node3D@2086" type="Node3D" parent="Props" unique_id=868224871 instance=ExtResource("13_egask")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.4, 0.16, -103.73609)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1837,7 +1837,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2087" type="Node3D" parent="Props" unique_id=1456228330 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2087" type="Node3D" parent="Props" unique_id=1319485802 instance=ExtResource("14_pukf1")]
 transform = Transform3D(0.3842003, 0, -0.9232498, 0, 1, 0, 0.9232498, 0, 0.3842003, 89.5, 0.16, -113.13893)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1848,7 +1848,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2088" type="Node3D" parent="Props" unique_id=1357513403 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2088" type="Node3D" parent="Props" unique_id=237707311 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.4, 0.16, -100.22123)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1859,7 +1859,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2089" type="Node3D" parent="Props" unique_id=1866374924 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2089" type="Node3D" parent="Props" unique_id=565633607 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.05, 0.16, -135.28989)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1870,7 +1870,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2090" type="Node3D" parent="Props" unique_id=822206628 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2090" type="Node3D" parent="Props" unique_id=1055598222 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -148)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1881,7 +1881,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2091" type="Node3D" parent="Props" unique_id=1364582779 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2091" type="Node3D" parent="Props" unique_id=1637475419 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -126)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1892,7 +1892,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2092" type="Node3D" parent="Props" unique_id=615457013 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2092" type="Node3D" parent="Props" unique_id=2140027199 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -104)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1903,7 +1903,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2093" type="Node3D" parent="Props" unique_id=1139541209 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2093" type="Node3D" parent="Props" unique_id=1004193490 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.74869245, 0, -0.6629175, 0, 1, 0, 0.6629175, 0, -0.74869245, 160.1, 0.16, -121.05621)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1914,7 +1914,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2094" type="Node3D" parent="Props" unique_id=690917296 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2094" type="Node3D" parent="Props" unique_id=792705195 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.86776525, 0, -0.49697432, 0, 1, 0, 0.49697432, 0, -0.86776525, 162.5, 0.16, -113.82797)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1925,7 +1925,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2095" type="Node3D" parent="Props" unique_id=1447667137 instance=ExtResource("13_egask")]
+[node name="@Node3D@2095" type="Node3D" parent="Props" unique_id=852034576 instance=ExtResource("13_egask")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 159.6, 0.16, -114.086754)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1936,7 +1936,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2096" type="Node3D" parent="Props" unique_id=1710974374 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2096" type="Node3D" parent="Props" unique_id=361918038 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(-0.019130656, 0, 0.999817, 0, 1, 0, -0.999817, 0, -0.019130656, 122.96454, 0, -130.56113)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1947,7 +1947,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2097" type="Node3D" parent="Props" unique_id=1847252358 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2097" type="Node3D" parent="Props" unique_id=2031433000 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(0.6954845, 0, -0.7185411, 0, 1, 0, 0.7185411, 0, 0.6954845, 125.98312, 0, -125.88843)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1958,7 +1958,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2098" type="Node3D" parent="Props" unique_id=1270860783 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2098" type="Node3D" parent="Props" unique_id=293342625 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.98270494, 0, 0.18517819, 0, 1, 0, -0.18517819, 0, 0.98270494, 133.99606, 0, -123.263435)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1969,7 +1969,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2099" type="Node3D" parent="Props" unique_id=1918272070 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2099" type="Node3D" parent="Props" unique_id=90008860 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9601143, 0, -0.2796078, 0, 1, 0, 0.2796078, 0, 0.9601143, 128.28902, 0, -120.79616)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -1980,7 +1980,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2100" type="Node3D" parent="Props" unique_id=2059082517 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2100" type="Node3D" parent="Props" unique_id=641007752 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(-0.777775, 0, -0.62854284, 0, 1, 0, 0.62854284, 0, -0.777775, 128.93994, 0, -118.302536)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -1991,7 +1991,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2101" type="Node3D" parent="Props" unique_id=566217064 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2101" type="Node3D" parent="Props" unique_id=831232441 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(0.1913286, 0, 0.981526, 0, 1, 0, -0.981526, 0, 0.1913286, 122.75604, 0, -125.5328)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -2002,7 +2002,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2102" type="Node3D" parent="Props" unique_id=1960491416 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2102" type="Node3D" parent="Props" unique_id=761889358 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.95929146, 0, -0.28241804, 0, 1, 0, 0.28241804, 0, 0.95929146, 124.133385, 0, -123.54589)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2013,7 +2013,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2103" type="Node3D" parent="Props" unique_id=1360117081 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2103" type="Node3D" parent="Props" unique_id=1300000528 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.9560714, 0, -0.29313388, 0, 1, 0, 0.29313388, 0, -0.9560714, 132.822, 0, -125.47899)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2024,7 +2024,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2117" type="Node3D" parent="Props" unique_id=1714309898 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2117" type="Node3D" parent="Props" unique_id=766412069 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 20, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2035,7 +2035,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2118" type="Node3D" parent="Props" unique_id=534681240 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2118" type="Node3D" parent="Props" unique_id=160187329 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 42, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2046,7 +2046,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2119" type="Node3D" parent="Props" unique_id=378290955 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2119" type="Node3D" parent="Props" unique_id=258968495 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 64, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2057,7 +2057,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2120" type="Node3D" parent="Props" unique_id=1330663768 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2120" type="Node3D" parent="Props" unique_id=1505037999 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.3218279, 0, 0.9467982, 0, 1, 0, -0.9467982, 0, 0.3218279, 13.699901, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2068,7 +2068,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2121" type="Node3D" parent="Props" unique_id=1222009048 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2121" type="Node3D" parent="Props" unique_id=716733051 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.74639636, 0, 0.6655017, 0, 1, 0, -0.6655017, 0, -0.74639636, 30.570688, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2079,7 +2079,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2122" type="Node3D" parent="Props" unique_id=2051023017 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2122" type="Node3D" parent="Props" unique_id=1043699316 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.7346638, 0, -0.67843133, 0, 1, 0, 0.67843133, 0, 0.7346638, 49.618454, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2090,7 +2090,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2123" type="Node3D" parent="Props" unique_id=485266178 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2123" type="Node3D" parent="Props" unique_id=828910978 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.5183335, 0, 0.85517853, 0, 1, 0, -0.85517853, 0, 0.5183335, 62.90436, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2101,7 +2101,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2124" type="Node3D" parent="Props" unique_id=1231155248 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2124" type="Node3D" parent="Props" unique_id=1047373605 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.68814456, 0, -0.7255736, 0, 1, 0, 0.7255736, 0, -0.68814456, 55.333797, 0.16, -78.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2112,7 +2112,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2125" type="Node3D" parent="Props" unique_id=1548888298 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2125" type="Node3D" parent="Props" unique_id=182032492 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.09780478, 0, 0.99520564, 0, 1, 0, -0.99520564, 0, 0.09780478, 43.318455, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2123,7 +2123,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2126" type="Node3D" parent="Props" unique_id=224920891 instance=ExtResource("13_egask")]
+[node name="@Node3D@2126" type="Node3D" parent="Props" unique_id=17151894 instance=ExtResource("13_egask")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 51.338295, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2134,7 +2134,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2127" type="Node3D" parent="Props" unique_id=783874447 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2127" type="Node3D" parent="Props" unique_id=1427927003 instance=ExtResource("15_psawl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 38.7977, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2145,7 +2145,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2128" type="Node3D" parent="Props" unique_id=41794225 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2128" type="Node3D" parent="Props" unique_id=1739114072 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.16, -5.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2156,7 +2156,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2129" type="Node3D" parent="Props" unique_id=144321716 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2129" type="Node3D" parent="Props" unique_id=1354151259 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.16, -5.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2167,7 +2167,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2130" type="Node3D" parent="Props" unique_id=722851612 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2130" type="Node3D" parent="Props" unique_id=51439611 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 0.16, -5.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2178,7 +2178,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2131" type="Node3D" parent="Props" unique_id=142488943 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2131" type="Node3D" parent="Props" unique_id=1003948833 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9686979, 0, 0.2482426, 0, 1, 0, -0.2482426, 0, 0.9686979, 30.091473, 0.16, -7.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2189,7 +2189,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2132" type="Node3D" parent="Props" unique_id=606218167 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2132" type="Node3D" parent="Props" unique_id=1544788487 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.5679935, 0, -0.82303303, 0, 1, 0, 0.82303303, 0, -0.5679935, 45.85398, 0.16, -7.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2200,7 +2200,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2133" type="Node3D" parent="Props" unique_id=1288447526 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2133" type="Node3D" parent="Props" unique_id=2105179057 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.6336407, 0, -0.77362746, 0, 1, 0, 0.77362746, 0, -0.6336407, 61.5849, 0.16, -7.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2211,7 +2211,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2134" type="Node3D" parent="Props" unique_id=1211605485 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2134" type="Node3D" parent="Props" unique_id=986219360 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.9692017, 0, -0.24626845, 0, 1, 0, 0.24626845, 0, 0.9692017, 47.582787, 0.16, -8.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2222,7 +2222,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2135" type="Node3D" parent="Props" unique_id=1736473123 instance=ExtResource("13_egask")]
+[node name="@Node3D@2135" type="Node3D" parent="Props" unique_id=1228774572 instance=ExtResource("13_egask")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.61149, 0.16, -8.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2233,7 +2233,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2136" type="Node3D" parent="Props" unique_id=1757252595 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2136" type="Node3D" parent="Props" unique_id=1942719373 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.5030926, 0, -0.8642325, 0, 1, 0, 0.8642325, 0, -0.5030926, 24.551765, 0.16, -5.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2244,7 +2244,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2137" type="Node3D" parent="Props" unique_id=1090589357 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2137" type="Node3D" parent="Props" unique_id=854992408 instance=ExtResource("16_jwafq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.337746, 0.16, -8.05)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2255,7 +2255,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2138" type="Node3D" parent="Props" unique_id=463189712 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2138" type="Node3D" parent="Props" unique_id=534863856 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6, 0.16, -64)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2266,7 +2266,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2139" type="Node3D" parent="Props" unique_id=227065208 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2139" type="Node3D" parent="Props" unique_id=1676060274 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6000004, 0.16, -42.09374)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2277,7 +2277,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2140" type="Node3D" parent="Props" unique_id=1017637274 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2140" type="Node3D" parent="Props" unique_id=829618862 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6, 0.16, -20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2288,7 +2288,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2141" type="Node3D" parent="Props" unique_id=2068445805 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2141" type="Node3D" parent="Props" unique_id=1939873830 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.15993707, 0, -0.9871272, 0, 1, 0, 0.9871272, 0, 0.15993707, 7.9000006, 0.16, -51.419994)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2299,7 +2299,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2142" type="Node3D" parent="Props" unique_id=1498084547 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2142" type="Node3D" parent="Props" unique_id=713777644 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.45197225, 0, -0.89203197, 0, 1, 0, 0.89203197, 0, 0.45197225, 7.9, 0.16, -38.56213)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2310,7 +2310,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2143" type="Node3D" parent="Props" unique_id=1610921970 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2143" type="Node3D" parent="Props" unique_id=769854243 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.83992714, 0, 0.5426992, 0, 1, 0, -0.5426992, 0, -0.83992714, 7.9, 0.16, -21.221493)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2321,7 +2321,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2144" type="Node3D" parent="Props" unique_id=620973288 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2144" type="Node3D" parent="Props" unique_id=624128499 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.4, 0.16, -60.93188)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2332,7 +2332,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2145" type="Node3D" parent="Props" unique_id=307970078 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2145" type="Node3D" parent="Props" unique_id=1270815094 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -64)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2343,7 +2343,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2146" type="Node3D" parent="Props" unique_id=254269999 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2146" type="Node3D" parent="Props" unique_id=1323053710 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -42.555702)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2354,7 +2354,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2147" type="Node3D" parent="Props" unique_id=1835086472 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2147" type="Node3D" parent="Props" unique_id=89695774 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.4, 0.16, -20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2365,7 +2365,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2148" type="Node3D" parent="Props" unique_id=40415004 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2148" type="Node3D" parent="Props" unique_id=354501941 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9677052, 0, -0.25208455, 0, 1, 0, 0.25208455, 0, -0.9677052, 76.1, 0.16, -69.77628)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2376,7 +2376,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2149" type="Node3D" parent="Props" unique_id=200981841 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2149" type="Node3D" parent="Props" unique_id=1552590755 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.8282306, 0, -0.56038743, 0, 1, 0, 0.56038743, 0, -0.8282306, 76.1, 0.16, -38.93273)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2387,7 +2387,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2150" type="Node3D" parent="Props" unique_id=215980440 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2150" type="Node3D" parent="Props" unique_id=1101117080 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.91183954, 0, 0.4105468, 0, 1, 0, -0.4105468, 0, -0.91183954, 76.1, 0.16, -21.245972)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2398,7 +2398,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2151" type="Node3D" parent="Props" unique_id=1793831179 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2151" type="Node3D" parent="Props" unique_id=241308935 instance=ExtResource("11_vpp42")]
 transform = Transform3D(-0.43405804, 0, 0.9008849, 0, 1, 0, -0.9008849, 0, -0.43405804, 78.5, 0.16, -66.936584)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2409,7 +2409,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2153" type="Node3D" parent="Props" unique_id=916291270 instance=ExtResource("13_egask")]
+[node name="@Node3D@2153" type="Node3D" parent="Props" unique_id=1535145066 instance=ExtResource("13_egask")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.6, 0.16, -57.965336)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2420,7 +2420,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2154" type="Node3D" parent="Props" unique_id=1344925048 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2154" type="Node3D" parent="Props" unique_id=995313450 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.6, 0.16, -56.850334)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2431,7 +2431,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2155" type="Node3D" parent="Props" unique_id=1143779385 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2155" type="Node3D" parent="Props" unique_id=800012027 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 75.95, 0.16, -29.755291)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2442,7 +2442,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2156" type="Node3D" parent="Props" unique_id=1223277364 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2156" type="Node3D" parent="Props" unique_id=2137461411 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(-0.56583065, 0, 0.8245215, 0, 1, 0, -0.8245215, 0, -0.56583065, 44.254574, 0, -38.211765)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2453,7 +2453,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2157" type="Node3D" parent="Props" unique_id=1081856854 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2157" type="Node3D" parent="Props" unique_id=1774023160 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(0.8772699, 0, -0.47999734, 0, 1, 0, 0.47999734, 0, 0.8772699, 34.800842, 0, -38.92106)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2464,7 +2464,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2158" type="Node3D" parent="Props" unique_id=1329265573 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2158" type="Node3D" parent="Props" unique_id=154075989 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.93948245, 0, -0.342597, 0, 1, 0, 0.342597, 0, -0.93948245, 47.79829, 0, -38.888454)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2475,7 +2475,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2159" type="Node3D" parent="Props" unique_id=882465183 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2159" type="Node3D" parent="Props" unique_id=30724730 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.1737045, 0, -0.98479784, 0, 1, 0, 0.98479784, 0, 0.1737045, 38.437153, 0, -45.88221)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2486,7 +2486,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2160" type="Node3D" parent="Props" unique_id=785910084 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2160" type="Node3D" parent="Props" unique_id=1499271365 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(0.90899134, 0, 0.416815, 0, 1, 0, -0.416815, 0, 0.90899134, 43.646065, 0, -49.916447)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -2497,7 +2497,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2161" type="Node3D" parent="Props" unique_id=1061232787 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2161" type="Node3D" parent="Props" unique_id=632445107 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(-0.9380228, 0, 0.3465736, 0, 1, 0, -0.3465736, 0, -0.9380228, 41.729637, 0, -37.233192)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -2508,7 +2508,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2162" type="Node3D" parent="Props" unique_id=1980206731 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2162" type="Node3D" parent="Props" unique_id=321162113 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.95128965, 0, -0.30829853, 0, 1, 0, 0.30829853, 0, -0.95128965, 44.68711, 0, -45.939262)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2519,7 +2519,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2163" type="Node3D" parent="Props" unique_id=462943351 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2163" type="Node3D" parent="Props" unique_id=502501204 instance=ExtResource("12_tlagr")]
 transform = Transform3D(0.98840386, 0, -0.15184782, 0, 1, 0, 0.15184782, 0, 0.98840386, 48.02879, 0, -39.45194)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2530,7 +2530,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2178" type="Node3D" parent="Props" unique_id=519255397 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2178" type="Node3D" parent="Props" unique_id=814296732 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 104, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2541,7 +2541,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2179" type="Node3D" parent="Props" unique_id=308467297 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2179" type="Node3D" parent="Props" unique_id=1332252084 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 126, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2552,7 +2552,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2180" type="Node3D" parent="Props" unique_id=1644994036 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2180" type="Node3D" parent="Props" unique_id=486129905 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 147.69058, 0.16, -78.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2563,7 +2563,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2181" type="Node3D" parent="Props" unique_id=27513985 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2181" type="Node3D" parent="Props" unique_id=850552357 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.5592419, 0, -0.8290045, 0, 1, 0, 0.8290045, 0, -0.5592419, 97.464554, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2574,7 +2574,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2182" type="Node3D" parent="Props" unique_id=496713508 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2182" type="Node3D" parent="Props" unique_id=570660614 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.7034861, 0, 0.71070904, 0, 1, 0, -0.71070904, 0, -0.7034861, 113.91721, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2585,7 +2585,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2183" type="Node3D" parent="Props" unique_id=468900853 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2183" type="Node3D" parent="Props" unique_id=1342156579 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.5527089, 0, 0.8333744, 0, 1, 0, -0.8333744, 0, -0.5527089, 130.56319, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2596,7 +2596,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2184" type="Node3D" parent="Props" unique_id=737342455 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2184" type="Node3D" parent="Props" unique_id=613648652 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.69806117, 0, 0.71603817, 0, 1, 0, -0.71603817, 0, -0.69806117, 145.63348, 0.16, -76.1)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2607,7 +2607,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2185" type="Node3D" parent="Props" unique_id=257331264 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2185" type="Node3D" parent="Props" unique_id=1032148926 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.5477751, 0, 0.83662564, 0, 1, 0, -0.83662564, 0, -0.5477751, 113.444084, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2618,7 +2618,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2186" type="Node3D" parent="Props" unique_id=162734425 instance=ExtResource("13_egask")]
+[node name="@Node3D@2186" type="Node3D" parent="Props" unique_id=2005785948 instance=ExtResource("13_egask")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 142.38165, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2629,7 +2629,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2187" type="Node3D" parent="Props" unique_id=762914947 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2187" type="Node3D" parent="Props" unique_id=1463474396 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.87460667, 0, 0.4848331, 0, 1, 0, -0.4848331, 0, -0.87460667, 99.402504, 0.16, -78.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2640,7 +2640,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2188" type="Node3D" parent="Props" unique_id=1874181597 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2188" type="Node3D" parent="Props" unique_id=1705519838 instance=ExtResource("15_psawl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 153.0958, 0.16, -75.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2651,7 +2651,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2189" type="Node3D" parent="Props" unique_id=94692463 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2189" type="Node3D" parent="Props" unique_id=1451826031 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 133.36313, 0.16, -75.95)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2662,7 +2662,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2190" type="Node3D" parent="Props" unique_id=1282988588 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2190" type="Node3D" parent="Props" unique_id=1651854982 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, 0.16, -5.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2673,7 +2673,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2191" type="Node3D" parent="Props" unique_id=64583373 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2191" type="Node3D" parent="Props" unique_id=661137826 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.16, -5.6)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2684,7 +2684,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2192" type="Node3D" parent="Props" unique_id=700210441 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2192" type="Node3D" parent="Props" unique_id=889212378 instance=ExtResource("9_r8t32")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.90123, 0.16, -5.6000004)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2695,7 +2695,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2193" type="Node3D" parent="Props" unique_id=1964508294 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2193" type="Node3D" parent="Props" unique_id=955765329 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.76151264, 0, -0.64815, 0, 1, 0, 0.64815, 0, -0.76151264, 97.41339, 0.16, -7.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2706,7 +2706,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2194" type="Node3D" parent="Props" unique_id=1354171764 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2194" type="Node3D" parent="Props" unique_id=122276862 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9633923, 0, -0.26809567, 0, 1, 0, 0.26809567, 0, -0.9633923, 113.73683, 0.16, -7.9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2717,7 +2717,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2195" type="Node3D" parent="Props" unique_id=547050302 instance=ExtResource("11_vpp42")]
+[node name="@Node3D@2195" type="Node3D" parent="Props" unique_id=1835885175 instance=ExtResource("11_vpp42")]
 transform = Transform3D(0.056602262, 0, -0.9983968, 0, 1, 0, 0.9983968, 0, 0.056602262, 125.26864, 0.16, -5.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2728,7 +2728,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2196" type="Node3D" parent="Props" unique_id=991075856 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2196" type="Node3D" parent="Props" unique_id=1693260700 instance=ExtResource("14_pukf1")]
 transform = Transform3D(-0.9973968, 0, -0.07210795, 0, 1, 0, 0.07210795, 0, -0.9973968, 120.203735, 0.16, -5.5)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2739,7 +2739,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2197" type="Node3D" parent="Props" unique_id=448319567 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2197" type="Node3D" parent="Props" unique_id=306184186 instance=ExtResource("15_psawl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138.49104, 0.16, -8.4)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2750,7 +2750,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2199" type="Node3D" parent="Props" unique_id=1764883259 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2199" type="Node3D" parent="Props" unique_id=1520340360 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -64)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2761,7 +2761,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2200" type="Node3D" parent="Props" unique_id=1332211466 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2200" type="Node3D" parent="Props" unique_id=49762113 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -42)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2772,7 +2772,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2201" type="Node3D" parent="Props" unique_id=781883820 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2201" type="Node3D" parent="Props" unique_id=871966384 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 89.6, 0.16, -20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2783,7 +2783,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2202" type="Node3D" parent="Props" unique_id=1487355552 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2202" type="Node3D" parent="Props" unique_id=2130029840 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.013076899, 0, -0.99991447, 0, 1, 0, 0.99991447, 0, 0.013076899, 91.9, 0.16, -70.3338)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2794,7 +2794,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2203" type="Node3D" parent="Props" unique_id=892102738 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2203" type="Node3D" parent="Props" unique_id=176113701 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.9099524, 0, 0.41471267, 0, 1, 0, -0.41471267, 0, -0.9099524, 91.9, 0.16, -37.917557)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2805,7 +2805,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2204" type="Node3D" parent="Props" unique_id=2144226160 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2204" type="Node3D" parent="Props" unique_id=1126589476 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9395603, 0, 0.34238356, 0, 1, 0, -0.34238356, 0, 0.9395603, 91.9, 0.16, -22.79792)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2816,7 +2816,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2205" type="Node3D" parent="Props" unique_id=1636131653 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2205" type="Node3D" parent="Props" unique_id=88467501 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.9591826, 0, -0.2827874, 0, 1, 0, 0.2827874, 0, -0.9591826, 92.4, 0.16, -13.144817)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2827,7 +2827,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2206" type="Node3D" parent="Props" unique_id=1398247348 instance=ExtResource("13_egask")]
+[node name="@Node3D@2206" type="Node3D" parent="Props" unique_id=2023572851 instance=ExtResource("13_egask")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.4, 0.16, -27.086926)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2838,7 +2838,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2207" type="Node3D" parent="Props" unique_id=1724061130 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2207" type="Node3D" parent="Props" unique_id=834065657 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.4, 0.16, -17.35559)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2849,7 +2849,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2208" type="Node3D" parent="Props" unique_id=160401545 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2208" type="Node3D" parent="Props" unique_id=465549489 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 92.05, 0.16, -53.379906)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2860,7 +2860,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2209" type="Node3D" parent="Props" unique_id=361103162 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2209" type="Node3D" parent="Props" unique_id=332177415 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -64)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2871,7 +2871,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2210" type="Node3D" parent="Props" unique_id=832606870 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2210" type="Node3D" parent="Props" unique_id=1507147573 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -42)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2882,7 +2882,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2211" type="Node3D" parent="Props" unique_id=1879858156 instance=ExtResource("9_r8t32")]
+[node name="@Node3D@2211" type="Node3D" parent="Props" unique_id=1278959330 instance=ExtResource("9_r8t32")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 162.4, 0.16, -20)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2893,7 +2893,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2212" type="Node3D" parent="Props" unique_id=341759223 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2212" type="Node3D" parent="Props" unique_id=983161655 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.99907213, 0, -0.04306781, 0, 1, 0, 0.04306781, 0, -0.99907213, 160.1, 0.16, -69.99653)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2904,7 +2904,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2213" type="Node3D" parent="Props" unique_id=82121142 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2213" type="Node3D" parent="Props" unique_id=1066481688 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.17371954, 0, -0.98479515, 0, 1, 0, 0.98479515, 0, 0.17371954, 160.1, 0.16, -37.40427)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2915,7 +2915,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2214" type="Node3D" parent="Props" unique_id=31868440 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2214" type="Node3D" parent="Props" unique_id=1691463162 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.9959351, 0, 0.09007403, 0, 1, 0, -0.09007403, 0, 0.9959351, 160.1, 0.16, -21.038685)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2926,7 +2926,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2215" type="Node3D" parent="Props" unique_id=742479953 instance=ExtResource("14_pukf1")]
+[node name="@Node3D@2215" type="Node3D" parent="Props" unique_id=471817240 instance=ExtResource("14_pukf1")]
 transform = Transform3D(0.5932176, 0, -0.80504215, 0, 1, 0, 0.80504215, 0, 0.5932176, 162.5, 0.16, -51.295)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2937,7 +2937,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2216" type="Node3D" parent="Props" unique_id=1546073883 instance=ExtResource("15_psawl")]
+[node name="@Node3D@2216" type="Node3D" parent="Props" unique_id=1987817562 instance=ExtResource("15_psawl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 159.6, 0.16, -51.295)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2948,7 +2948,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2217" type="Node3D" parent="Props" unique_id=1987551322 instance=ExtResource("16_jwafq")]
+[node name="@Node3D@2217" type="Node3D" parent="Props" unique_id=1043219841 instance=ExtResource("16_jwafq")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 159.95, 0.16, -66.28653)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2959,7 +2959,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2218" type="Node3D" parent="Props" unique_id=179888548 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2218" type="Node3D" parent="Props" unique_id=1213450917 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(-0.88487506, 0, -0.46582842, 0, 1, 0, 0.46582842, 0, -0.88487506, 121.13055, 0, -34.29568)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2970,7 +2970,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2219" type="Node3D" parent="Props" unique_id=581945426 instance=ExtResource("17_1ujp3")]
+[node name="@Node3D@2219" type="Node3D" parent="Props" unique_id=1450716165 instance=ExtResource("17_1ujp3")]
 transform = Transform3D(-0.9989984, 0, 0.044745672, 0, 1, 0, -0.044745672, 0, -0.9989984, 127.22533, 0, -34.122158)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2981,7 +2981,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2220" type="Node3D" parent="Props" unique_id=2078668024 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2220" type="Node3D" parent="Props" unique_id=1302203202 instance=ExtResource("10_bittm")]
 transform = Transform3D(0.21056275, 0, -0.97758037, 0, 1, 0, 0.97758037, 0, 0.21056275, 120.97017, 0, -39.990345)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -2992,7 +2992,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2221" type="Node3D" parent="Props" unique_id=289692704 instance=ExtResource("10_bittm")]
+[node name="@Node3D@2221" type="Node3D" parent="Props" unique_id=482365230 instance=ExtResource("10_bittm")]
 transform = Transform3D(-0.016910212, 0, -0.999857, 0, 1, 0, 0.999857, 0, -0.016910212, 122.883095, 0, -42.328983)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3003,7 +3003,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2222" type="Node3D" parent="Props" unique_id=1158018020 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2222" type="Node3D" parent="Props" unique_id=853930398 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(-0.03963766, 0, -0.9992141, 0, 1, 0, 0.9992141, 0, -0.03963766, 127.21489, 0, -43.229935)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -3014,7 +3014,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2223" type="Node3D" parent="Props" unique_id=1411657645 instance=ExtResource("18_4i0xc")]
+[node name="@Node3D@2223" type="Node3D" parent="Props" unique_id=273387629 instance=ExtResource("18_4i0xc")]
 transform = Transform3D(-0.045135405, 0, -0.9989809, 0, 1, 0, 0.9989809, 0, -0.045135405, 129.70323, 0, -42.61937)
 metadata/uw_post_import = {
 "lod_nodes": 0,
@@ -3025,7 +3025,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2224" type="Node3D" parent="Props" unique_id=161145698 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2224" type="Node3D" parent="Props" unique_id=1598969012 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.7504808, 0, -0.6608923, 0, 1, 0, 0.6608923, 0, -0.7504808, 118.86669, 0, -44.973812)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3036,7 +3036,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2225" type="Node3D" parent="Props" unique_id=125177771 instance=ExtResource("12_tlagr")]
+[node name="@Node3D@2225" type="Node3D" parent="Props" unique_id=667783018 instance=ExtResource("12_tlagr")]
 transform = Transform3D(-0.55989987, 0, -0.8285603, 0, 1, 0, 0.8285603, 0, -0.55989987, 131.63132, 0, -35.56067)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3047,7 +3047,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sign_Wall" type="Node3D" parent="Props" unique_id=840590521 instance=ExtResource("19_ts4yl")]
+[node name="Sign_Wall" type="Node3D" parent="Props" unique_id=976422536 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 64.117455, 3.38, -157.81)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3058,7 +3058,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Sign_Projecting" type="Node3D" parent="Props" unique_id=1089573402 instance=ExtResource("20_01t2a")]
+[node name="Sign_Projecting" type="Node3D" parent="Props" unique_id=2088000073 instance=ExtResource("20_01t2a")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 32.87404, 3.38, -158.53955)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3069,7 +3069,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Awning" type="Node3D" parent="Props" unique_id=2129198721 instance=ExtResource("21_n547g")]
+[node name="Awning" type="Node3D" parent="Props" unique_id=816420499 instance=ExtResource("21_n547g")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 66.930786, 2.68, -159)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3080,7 +3080,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2308" type="Node3D" parent="Props" unique_id=316306822 instance=ExtResource("19_ts4yl")]
+[node name="@Node3D@2308" type="Node3D" parent="Props" unique_id=1457445643 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.210001, 3.38, -136.7471)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3091,7 +3091,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2309" type="Node3D" parent="Props" unique_id=652775010 instance=ExtResource("19_ts4yl")]
+[node name="@Node3D@2309" type="Node3D" parent="Props" unique_id=1374696391 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 154.751, 3.38, -158.53955)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3102,7 +3102,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2310" type="Node3D" parent="Props" unique_id=593046614 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2310" type="Node3D" parent="Props" unique_id=2012009269 instance=ExtResource("21_n547g")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 138.88557, 2.68, -157.69)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3113,7 +3113,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2311" type="Node3D" parent="Props" unique_id=1338801921 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2311" type="Node3D" parent="Props" unique_id=1655077636 instance=ExtResource("21_n547g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.16128, 2.68, -93.46046)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3124,7 +3124,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2312" type="Node3D" parent="Props" unique_id=2144442924 instance=ExtResource("19_ts4yl")]
+[node name="@Node3D@2312" type="Node3D" parent="Props" unique_id=1130794221 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 16.31931, 3.38, -73.79)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3135,7 +3135,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2313" type="Node3D" parent="Props" unique_id=449104041 instance=ExtResource("19_ts4yl")]
+[node name="@Node3D@2313" type="Node3D" parent="Props" unique_id=100485519 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.09513, 3.38, -10.190001)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3146,7 +3146,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2314" type="Node3D" parent="Props" unique_id=1641826647 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2314" type="Node3D" parent="Props" unique_id=1684665239 instance=ExtResource("21_n547g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.43242, 2.68, -9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3157,7 +3157,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2315" type="Node3D" parent="Props" unique_id=1863729869 instance=ExtResource("20_01t2a")]
+[node name="@Node3D@2315" type="Node3D" parent="Props" unique_id=1456928457 instance=ExtResource("20_01t2a")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 12.475788, 3.38, -27.223034)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3168,7 +3168,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2316" type="Node3D" parent="Props" unique_id=185296539 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2316" type="Node3D" parent="Props" unique_id=347387963 instance=ExtResource("21_n547g")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 119.139534, 2.68, -75)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3179,7 +3179,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2317" type="Node3D" parent="Props" unique_id=1888917617 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2317" type="Node3D" parent="Props" unique_id=1388037817 instance=ExtResource("21_n547g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.74178, 2.68, -9)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3190,7 +3190,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2318" type="Node3D" parent="Props" unique_id=700805492 instance=ExtResource("19_ts4yl")]
+[node name="@Node3D@2318" type="Node3D" parent="Props" unique_id=1212753554 instance=ExtResource("19_ts4yl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 94.19, 3.38, -37.030945)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3201,7 +3201,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2319" type="Node3D" parent="Props" unique_id=1069599497 instance=ExtResource("20_01t2a")]
+[node name="@Node3D@2319" type="Node3D" parent="Props" unique_id=1772981750 instance=ExtResource("20_01t2a")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 94.1601, 3.38, -40.377693)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3212,7 +3212,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2320" type="Node3D" parent="Props" unique_id=956387285 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2320" type="Node3D" parent="Props" unique_id=364192674 instance=ExtResource("21_n547g")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 93.59328, 2.68, -65.35524)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3223,7 +3223,7 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="@Node3D@2321" type="Node3D" parent="Props" unique_id=1857475190 instance=ExtResource("21_n547g")]
+[node name="@Node3D@2321" type="Node3D" parent="Props" unique_id=625851700 instance=ExtResource("21_n547g")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 154.40123, 2.68, -18.01046)
 metadata/uw_post_import = {
 "lod_nodes": 3,
@@ -3234,81 +3234,81 @@ metadata/uw_post_import = {
 "unlisted_animations": PackedStringArray()
 }
 
-[node name="Parked" type="Node3D" parent="." unique_id=2006321711]
+[node name="Parked" type="Node3D" parent="." unique_id=1869901538]
 
-[node name="ParkedSpot" type="Node3D" parent="Parked" unique_id=1326884105]
+[node name="ParkedSpot" type="Node3D" parent="Parked" unique_id=1310046606]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28.671295, 0.05, -88)
 metadata/uw_car = "VH_Sedan_01"
 
-[node name="@Node3D@2043" type="Node3D" parent="Parked" unique_id=1865143912]
+[node name="@Node3D@2043" type="Node3D" parent="Parked" unique_id=1141604514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0.05, -121.2883)
 metadata/uw_car = "VH_Sedan_01"
 
-[node name="@Node3D@2104" type="Node3D" parent="Parked" unique_id=1950546918]
+[node name="@Node3D@2104" type="Node3D" parent="Parked" unique_id=1321895031]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 120.88604, 0.05, -88)
 metadata/uw_car = "VH_Van_01"
 
-[node name="@Node3D@2105" type="Node3D" parent="Parked" unique_id=240387928]
+[node name="@Node3D@2105" type="Node3D" parent="Parked" unique_id=2001342279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, 0.05, -140.97864)
 metadata/uw_car = "VH_Van_01"
 
-[node name="@Node3D@2164" type="Node3D" parent="Parked" unique_id=982287128]
+[node name="@Node3D@2164" type="Node3D" parent="Parked" unique_id=1663568797]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 61.381912, 0.05, -80)
 metadata/uw_car = "VH_Taxi_NY_01"
 
-[node name="@Node3D@2165" type="Node3D" parent="Parked" unique_id=1843312416]
+[node name="@Node3D@2165" type="Node3D" parent="Parked" unique_id=1691584198]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0.05, -44.821453)
 metadata/uw_car = "VH_Muscle_01"
 
-[node name="@Node3D@2226" type="Node3D" parent="Parked" unique_id=356313844]
+[node name="@Node3D@2226" type="Node3D" parent="Parked" unique_id=612242528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164, 0.05, -48.541084)
 metadata/uw_car = "VH_Muscle_01"
 
-[node name="@Node3D@2227" type="Node3D" parent="Parked" unique_id=1057942051]
+[node name="@Node3D@2227" type="Node3D" parent="Parked" unique_id=1385991218]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 88, 0.05, -32.77764)
 metadata/uw_car = "VH_Pickup_01"
 
-[node name="Lot_4_2" type="MeshInstance3D" parent="." unique_id=129321960]
+[node name="Lot_4_2" type="MeshInstance3D" parent="." unique_id=96420227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.012, -126)
 material_override = ExtResource("22_aox8f")
 mesh = SubResource("PlaneMesh_tam88")
 
-[node name="Lot_5_2" type="MeshInstance3D" parent="." unique_id=925126]
+[node name="Lot_5_2" type="MeshInstance3D" parent="." unique_id=1465020840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.012, -126)
 material_override = ExtResource("22_aox8f")
 mesh = SubResource("PlaneMesh_5pv43")
 
-[node name="Lot_4_3" type="MeshInstance3D" parent="." unique_id=1103170091]
+[node name="Lot_4_3" type="MeshInstance3D" parent="." unique_id=36185491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.012, -42)
 material_override = ExtResource("22_aox8f")
 mesh = SubResource("PlaneMesh_6vxx7")
 
-[node name="Lot_5_3" type="MeshInstance3D" parent="." unique_id=1685852643]
+[node name="Lot_5_3" type="MeshInstance3D" parent="." unique_id=1459778432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0.012, -42)
 material_override = ExtResource("22_aox8f")
 mesh = SubResource("PlaneMesh_c7q7k")
 
-[node name="Streets" type="Node3D" parent="." unique_id=916185172]
+[node name="Streets" type="Node3D" parent="." unique_id=1146875480]
 
-[node name="MM_crosswalk" type="MultiMeshInstance3D" parent="Streets" unique_id=1042928318]
+[node name="MM_crosswalk" type="MultiMeshInstance3D" parent="Streets" unique_id=1012415178]
 script = ExtResource("23_r7vhg")
 batch_mesh = ExtResource("24_fdtdd")
 xforms = PackedFloat32Array(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 14, 0, -168, 1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 70, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 98, 0, -168, 1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 154, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 14, 0, -84, 1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 70, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 98, 0, -84, 1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, 154, 0, -84, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -154, -1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -98, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -70, -1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -14, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -154, -1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 84, 0, -98, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -70, -1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 84, 0, -14)
 
-[node name="MM_road" type="MultiMeshInstance3D" parent="Streets" unique_id=339253074]
+[node name="MM_road" type="MultiMeshInstance3D" parent="Streets" unique_id=1275306053]
 script = ExtResource("23_r7vhg")
 batch_mesh = ExtResource("25_t6boy")
 xforms = PackedFloat32Array(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 42, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 112, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 126, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140, 0, -168, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 42, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 56, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 112, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 126, 0, -84, -4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 140, 0, -84, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -140, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -126, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -112, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -140, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -126, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -112, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -56, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -42, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -28)
 
-[node name="MM_sidewalk" type="MultiMeshInstance3D" parent="Streets" unique_id=2121235431]
+[node name="MM_sidewalk" type="MultiMeshInstance3D" parent="Streets" unique_id=1230513906]
 script = ExtResource("23_r7vhg")
 batch_mesh = ExtResource("26_g3wcm")
 xforms = PackedFloat32Array(1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 13.714286, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 23.142857, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 32.57143, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 42, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 51.42857, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 60.857143, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 70.28571, 0, -175, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 13.714286, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 23.142857, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 32.57143, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 42, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 51.42857, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 60.857143, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 70.28571, 0, -161, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 97.71429, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 107.14286, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 116.57143, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 126, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 135.42857, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 144.85715, 0, -175, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 154.28572, 0, -175, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 97.71429, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 107.14286, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 116.57143, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 126, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 135.42857, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 144.85715, 0, -161, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 154.28572, 0, -161, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 13.714286, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 23.142857, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 32.57143, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 42, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 51.42857, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 60.857143, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 70.28571, 0, -91, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 13.714286, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 23.142857, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 32.57143, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 42, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 51.42857, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 60.857143, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 70.28571, 0, -77, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 97.71429, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 107.14286, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 116.57143, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 126, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 135.42857, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 144.85715, 0, -91, 1.3113416e-07, 0, 1, 0, 1, 0, -0.94285715, 0, 1.2364079e-07, 154.28572, 0, -91, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 97.71429, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 107.14286, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 116.57143, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 126, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 135.42857, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 144.85715, 0, -77, -4.371139e-08, 0, -1, 0, 1, 0, 0.94285715, 0, -4.1213596e-08, 154.28572, 0, -77, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -154.28572, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -144.85715, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -135.42857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -126, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -116.57143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -107.14286, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -97.71429, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -154.28572, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -144.85715, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -135.42857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -126, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -116.57143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -107.14286, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -97.71429, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -70.28571, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -60.857143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -51.42857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -42, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -32.57143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -23.142857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, -7, 0, -13.714286, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -70.28571, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -60.857143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -51.42857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -42, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -32.57143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -23.142857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 7, 0, -13.714286, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -154.28572, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -144.85715, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -135.42857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -126, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -116.57143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -107.14286, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -97.71429, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -154.28572, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -144.85715, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -135.42857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -126, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -116.57143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -107.14286, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -97.71429, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -70.28571, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -60.857143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -51.42857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -42, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -32.57143, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -23.142857, -1, 0, 8.742278e-08, 0, 1, 0, -8.242719e-08, 0, -0.94285715, 77, 0, -13.714286, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -70.28571, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -60.857143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -51.42857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -42, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -32.57143, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -23.142857, 1, 0, 0, 0, 1, 0, 0, 0, 0.94285715, 91, 0, -13.714286, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, -7, 0, -175, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, -7, 0, -161, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 7, 0, -175, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 7, 0, -161, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, -7, 0, -91, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, -7, 0, -77, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 7, 0, -91, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 7, 0, -77, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 77, 0, -175, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 77, 0, -161, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 91, 0, -175, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 91, 0, -161, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 77, 0, -91, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 77, 0, -77, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 91, 0, -91, 1, 0, 0, 0, 1, 0, 0, 0, 0.4, 91, 0, -77)
 
-[node name="MM_intersection" type="MultiMeshInstance3D" parent="Streets" unique_id=1830774371]
+[node name="MM_intersection" type="MultiMeshInstance3D" parent="Streets" unique_id=1652162389]
 script = ExtResource("23_r7vhg")
 batch_mesh = ExtResource("27_k8uyk")
 xforms = PackedFloat32Array(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -168, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -84, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -168, 1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -84)
 
-[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=1540262667]
+[node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=1321418844]
 navigation_mesh = SubResource("NavigationMesh_nynuv")

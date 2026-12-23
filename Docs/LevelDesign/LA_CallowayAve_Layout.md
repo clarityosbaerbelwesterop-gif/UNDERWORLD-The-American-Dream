@@ -105,7 +105,7 @@ requirement and leaves room for a pursuit.
 | `Area_GarageInside` | `Area3D` | (+24, 0, +6) | box 10 × 3 × 8 | detect layer 2 (player) | objective 3 complete |
 | `Pickup_Package` | `Area3D` + crate mesh | on the bench, (+26.5, 1.0, +8.5) | box 0.9 × 0.9 × 0.9 | detect layer 2 | objective 5 |
 | `Spawn_Wave1_*` (×3) | `Marker3D` | (−14, 0, +22) / (−14, 0, +2) / (+2, 0, +20) | – | – | objective 4 wave 1 |
-| `Spawn_Wave2_*` (×2) | `Marker3D` | van at (+30, 0, −8); rooftop (+29.6, 4.9, +6) | – | – | objective 4 wave 2 |
+| `Spawn_Wave2_*` (×2) | `Marker3D` | van at (+30, 0, −8); rooftop across the lane (+13.1, 8.0, +0.6) | – | – | objective 4 wave 2 |
 | `Cover_Garage_*` (×6) | `Node3D` + `CoverPoint` | see §5 | – | – | AI cover-lite |
 | `Area_Warehouse` | `Area3D` | (+26, 0, +78) | box 12 × 6 × 10 | detect layer 3 | objective 6 complete |
 | `NavRegion_Block` | `NavigationRegion3D` | whole block | – | – | baked, cell 0.25 |
@@ -134,7 +134,7 @@ Interior is 10 × 8 m with the door on the west wall. Objects inside:
 
 Flank routes: the open roll-up door (west) and a personnel door on the north wall. Both are 1.0 m wide
 so the player can break line of sight; the AI never spawns behind the player's back inside the garage
-(wave 1 comes from the street, wave 2 from the van and the roof hatch).
+(wave 1 comes from the street, wave 2 from the van and the roof across the lane).
 
 ## 6. Lighting and atmosphere
 

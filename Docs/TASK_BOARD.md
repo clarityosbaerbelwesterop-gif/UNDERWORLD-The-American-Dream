@@ -118,6 +118,8 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-UI-06 | P1 | Claude Code | Opening, living title city, credits page, icon and boot picture | T-UI-05 | PARTIAL (`test_title` 24 PASS + 3 sabotage; no real GPU; studio card PROPOSED; `Handoffs/claude-code/T-UI-06.md`) |
 | T-MIS-07 | P1 | Claude Code | Speaking faces, directed conversations, mission cards, opening of Dead Drop | T-CHAR-02 | PARTIAL (`test_dialogue` 21, `test_mission_opening` 13, 5 sabotage modes; no voices, no real GPU; `Handoffs/claude-code/T-MIS-07.md`) |
 | T-LVL-04 | P1 | Claude Code | Houses between the streets of Calloway Ave and the city around the block | T-LVL-02 | PARTIAL (`test_level_surroundings` 7 + sabotage; frame rate on a real GPU unknown; `Handoffs/claude-code/T-MIS-07.md`) |
+| T-LVL-03 | P1 | Claude Code | Garage of Dead Drop with its own room and real models; gunman across the lane (B-LVL-06) | T-BLDG-03 | PARTIAL (`test_lot_ground` 11 + sabotage, playthrough seeds 1-4; no real GPU; `Handoffs/claude-code/T-LVL-03.md`) |
+| T-LOOK-11 | P1 | Claude Code | Ground between the houses in both cities | T-LOOK-06 | PARTIAL (same test and note) |
 | T-LOOK-10 | P1 | Claude Code | Clouds and stars in every level, office windows lit per tenant | T-LOOK-06 | PARTIAL (`test_city_sky` 12 PASS + 2 sabotage; no real GPU, no art review) |
 | T-PERF-08 | P1 | Claude Code | Textures in graphics-card format, equal pictures stored once (805 → 582 MiB) | - | PARTIAL (`test_texture_import` 10 PASS + 2 sabotage; export check open) |
 | T-QA-06 | P1 | Claude Code | C13 isolated gate, captures, negative controls and handoff tooling | T-CC-ENV | IN PROGRESS |

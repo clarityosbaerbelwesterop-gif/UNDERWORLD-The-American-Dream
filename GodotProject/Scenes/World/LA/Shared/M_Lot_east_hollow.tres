@@ -1,5 +1,16 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Scripts/game/lot_ground.gdshader" id="1_pgfs1"]
+[ext_resource type="Texture2D" path="res://Assets/Materials/Own/MAT_Asphalt_Worn/MAT_Asphalt_Worn_normal.png" id="2_c3vwm"]
 
 [resource]
-albedo_color = Color(0.44, 0.42, 0.39, 1)
-roughness = 0.95
+render_priority = 0
+shader = ExtResource("1_pgfs1")
+shader_parameter/tint = Color(0.44, 0.42, 0.39, 1)
+shader_parameter/growth = Color(0.33, 0.33, 0.16, 1)
+shader_parameter/wild = 0.0
+shader_parameter/green = 0.8
+shader_parameter/slab = 4.5
+shader_parameter/grain_map = ExtResource("2_c3vwm")
+shader_parameter/wetness = null
+shader_parameter/detailed = null

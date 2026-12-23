@@ -21,6 +21,8 @@ func set_quality(quality: int) -> void:
 		mat.set_shader_parameter("detailed", _detailed)
 
 func prepare(cell: Node3D) -> void:
+	if not (OS.is_debug_build() and OS.get_environment("UW_SURFACE_SABOTAGE") == "1"):
+		_land(cell)
 	var streets := cell.get_node_or_null("Streets")
 	if streets == null or (OS.is_debug_build() and OS.get_environment("UW_SURFACE_SABOTAGE") == "1"):
 		return
@@ -28,6 +30,17 @@ func prepare(cell: Node3D) -> void:
 	for batch in streets.get_children():
 		if batch is MultiMeshInstance3D and "batch_mesh" in batch and batch.batch_mesh != null:
 			batch.batch_mesh = _variant(batch.batch_mesh)
+
+## T-LOOK-11: the yards get the rain and the quality level of the streets beside them.
+func _land(cell: Node3D) -> void:
+	for lot in cell.get_children():
+		if not String(lot.name).begins_with("Lot_") or not lot is MeshInstance3D:
+			continue
+		var mat := lot.material_override as ShaderMaterial
+		if mat != null and not _materials.has(mat):
+			_materials[mat] = mat
+			mat.set_shader_parameter("wetness", _wetness)
+			mat.set_shader_parameter("detailed", _detailed)
 
 func _variant(source: Mesh) -> Mesh:
 	if _meshes.has(source):

@@ -5,9 +5,9 @@ setlocal enableextensions
 title UNDERWORLD - THE AMERICAN DREAM
 cd /d "%~dp0"
 
-call :join "Underworld.exe" "109268480" "teile\Underworld.exe.01+teile\Underworld.exe.02"
+call :join "Underworld.exe" "109167104" "teile\Underworld.exe.01+teile\Underworld.exe.02"
 if errorlevel 1 goto broken
-call :join "Underworld.pck" "586789576" "teile\Underworld.pck.01+teile\Underworld.pck.02+teile\Underworld.pck.03+teile\Underworld.pck.04+teile\Underworld.pck.05+teile\Underworld.pck.06+teile\Underworld.pck.07"
+call :join "Underworld.pck" "747917220" "teile\Underworld.pck.01+teile\Underworld.pck.02+teile\Underworld.pck.03+teile\Underworld.pck.04+teile\Underworld.pck.05+teile\Underworld.pck.06+teile\Underworld.pck.07+teile\Underworld.pck.08"
 if errorlevel 1 goto broken
 
 echo Das Spiel startet ...

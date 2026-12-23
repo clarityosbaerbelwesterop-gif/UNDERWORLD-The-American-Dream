@@ -1,6 +1,6 @@
 # UNDERWORLD – THE AMERICAN DREAM (spielbarer Stand)
 
-Stand: **22.12.2026**
+Stand: **23.12.2026**
 
 Das ist das ganze Spiel, nicht die Demo: Geschichte, offene Welt in Los Angeles und New York.
 Es ist noch in Entwicklung und nicht fertig poliert.

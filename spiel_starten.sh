@@ -16,6 +16,6 @@ join() {  # file, exact size in bytes
   mv "$1.tmp" "$1"
 }
 
-join Underworld.pck 586789576
+join Underworld.pck 747917220
 chmod +x Underworld.x86_64
 exec ./Underworld.x86_64 "$@"

@@ -60,7 +60,7 @@ if [[ -n "$tex_python" ]]; then
   # T-LOOK-08: dressed characters (hair winding, no skin under cloth, licences, label removal).
   rc=$("$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe.log" 2>&1; echo $?)
   expect_rc "dressed characters: hair, layers, licences, maps" 0 "$rc" "$T/logs/wardrobe.log"
-  for mode in winding skin licence labels credits; do
+  for mode in winding skin licence labels credits black; do
     rc=$(UW_WARDROBE_SABOTAGE=$mode "$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe_$mode.log" 2>&1; echo $?)
     expect_rc "wardrobe sabotage '$mode' is caught" 1 "$rc" "$T/logs/wardrobe_$mode.log"
   done
@@ -72,7 +72,7 @@ fi
 # T-CHAR-02: skin under collars, shirts under jackets, texture and folds after the reduction (+ negative controls).
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_cloth_fit.py" > "$T/logs/cloth_fit.log" 2>&1
 expect_rc "cloth, skin and texture fit after the reduction" 0 $? "$T/logs/cloth_fit.log"
-for mode in seat chin ease quads uv seam fold; do
+for mode in seat chin ease quads uv seam fold bake; do
   UW_FIT_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_cloth_fit.py" > "$T/logs/cloth_fit_$mode.log" 2>&1
   expect_rc "cloth fit sabotage '$mode' is caught" 1 $? "$T/logs/cloth_fit_$mode.log"
 done

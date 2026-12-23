@@ -224,7 +224,7 @@ func _process_long_ik(sk: Skeleton3D, delta: float) -> void:
 	var aim := _aim_w * (1.0 - _reload_w)
 	# Left side to the front, cheek on the stock.
 	if _spine_idx >= 0 and aim > 0.01:
-		var blade := Basis(Vector3.UP, LongGunHold.BLADE * aim * w)
+		var blade := Basis(Vector3.UP, float(LongGunHold.GUNS[_gun_id].get("blade", LongGunHold.BLADE)) * aim * w)
 		var spine := sk.get_bone_global_pose(_spine_idx)
 		spine.basis = blade * spine.basis
 		sk.set_bone_global_pose(_spine_idx, spine)

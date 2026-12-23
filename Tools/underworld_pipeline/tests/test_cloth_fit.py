@@ -1,7 +1,7 @@
 """T-CHAR-02: how cloth, skin and texture meet after the reduction (wardrobe.seat_skin & co), on small shapes.
 
   blender -b --factory-startup --python-exit-code 1 --python test_cloth_fit.py
-UW_FIT_SABOTAGE=seat|chin|ease|quads|cut|uv|seam|fold takes one repair away; the test must then fail.
+UW_FIT_SABOTAGE=seat|chin|ease|quads|cut|uv|seam|fold|bake takes one repair away; the test must then fail.
 """
 import math
 import os
@@ -9,6 +9,7 @@ import sys
 
 import bpy
 import bmesh
+import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -172,6 +173,20 @@ head.data.update()
 bad = sum(p.normal.dot(ref.find_nearest(p.center)[1]) < 0.15 for p in head.data.polygons)
 found, left = (bad, bad) if SABOTAGE == "fold" else W.unfold(head, ref)
 check("a folded triangle is found and turned back", bad > 0 and found == bad and left == 0, f"{bad} folded, {found} found, {left} left")
+
+# --- outside and lining on the same piece of the texture: the lining must not paint its shadow on the outside (T-CHAR-03)
+flat = lambda z, x=0.0: [(x, 0, z), (x + 0.2, 0, z), (x + 0.2, 0.2, z), (x, 0.2, z)]
+whole = [(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)]
+coat = mesh("Coat", flat(5.0) + flat(5.0, 2.0), [(0, 1, 2, 3), (4, 5, 6, 7)], [whole, whole])
+mesh("Lid", flat(5.008, 2.0), [(0, 3, 2, 1)])                        # 8 mm over the lining, which is baked last
+if SABOTAGE == "bake":
+    W.texture_sheets = lambda ob, size: [(list(range(len(ob.data.polygons))), np.ones((size, size), bool))]
+sheets = [len(s[0]) for s in W.texture_sheets(coat, 64)]
+ao = W.bake_ao(coat, size=64, samples=16)
+uv_back = [tuple(round(c, 3) for c in d.uv) for d in coat.data.uv_layers.active.data][:4]
+check("two layers on one piece of texture: the open one keeps its light", float(ao[20:44, 20:44].min()) > 0.8,
+      f"sheets {sheets}, middle {float(ao[20:44, 20:44].mean()):.2f}")
+check("covered cloth is dark, never a black hole, and the texture is where it was", float(ao.min()) >= W.AO_FLOOR - 1e-4 and uv_back == whole)
 
 print(f"[FIT] {'FAIL' if fails else 'PASS'} ({fails} failed)")
 sys.exit(1 if fails else 0)

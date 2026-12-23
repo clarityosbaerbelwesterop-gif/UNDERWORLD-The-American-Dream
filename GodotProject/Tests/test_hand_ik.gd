@@ -155,7 +155,7 @@ func _test_aim_pose(p: PlayerController, sk: Skeleton3D) -> void:
 	Input.action_press("reload")
 	await frames(2)
 	Input.action_release("reload")
-	check(weapon.is_reloading and p.visual.hand_ik.ik_mode == "none", "reload frees the support hand for the magazine")
+	check(weapon.is_reloading and p.visual.hand_ik.ik_mode != "pistol", "reload frees the support hand for the magazine")
 	await seconds(weapon.data.reload_time * 0.4)
 	check(left.global_position.distance_to(right.global_position) > 0.15, "reload animation reaches away from the grip")
 	await seconds(weapon.data.reload_time * 0.6 + 0.2)
@@ -163,7 +163,7 @@ func _test_aim_pose(p: PlayerController, sk: Skeleton3D) -> void:
 		rad_to_deg(weapon.muzzle.global_basis.z.angle_to(rig.get_aim_ray()[1])) < 0.5, "aim returns after reload")
 	Input.action_release("aim")
 	await frames(30)
-	check(p.visual.hand_ik.ik_mode == "none", "releasing aim restores the idle clip")
+	check(p.visual.hand_ik.ik_mode == "carry", "releasing aim gives the arms back to the idle clip, the fingers stay on the grip")
 	for node in nodes.values():
 		node.queue_free()
 	p.global_position = Vector3(0, 0.1, 0)

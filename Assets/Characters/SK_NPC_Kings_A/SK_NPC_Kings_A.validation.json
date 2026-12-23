@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-23T17:01:29+00:00",
+  "timestamp": "2026-12-23T17:55:06+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.blend",
@@ -30,13 +30,13 @@
             "name": "SK_NPC_Kings_A_Body_LOD2",
             "level": 2,
             "ratio": 0.2,
-            "triangles": 1659
+            "triangles": 1660
           },
           {
             "name": "SK_NPC_Kings_A_Body_LOD3",
             "level": 3,
             "ratio": 0.08,
-            "triangles": 663
+            "triangles": 664
           }
         ]
       },
@@ -277,7 +277,7 @@
     },
     "export": {
       "glb": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.glb",
-      "bytes": 7266852
+      "bytes": 7219444
     },
     "preview": "skipped",
     "manifest": "Assets/Characters/SK_NPC_Kings_A/SK_NPC_Kings_A.manifest.json",
@@ -728,7 +728,7 @@
           "A_Humanoid_Walk"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 7266852
+        "bytes": 7219444
       },
       "reimport_objects": [
         "Armature",
@@ -917,7 +917,7 @@
     "warnings": 0,
     "infos": 19
   },
-  "seconds": 9.16,
+  "seconds": 5.76,
   "exit_code": 0,
   "result": "PASS"
 }

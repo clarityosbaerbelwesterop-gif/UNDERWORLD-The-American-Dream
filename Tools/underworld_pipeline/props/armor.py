@@ -141,13 +141,31 @@ def plate_off(T, mid, off, thick, flat, z_of=None):
 
 
 def patch(P, T, deg, z, off, size, label, mat):
-    """Hook-and-loop board with a name on it, square to the body."""
-    p = T.point(deg, z, off)
-    turn = (0, 0, math.radians(deg))
-    a = math.radians(deg)
-    n = (math.sin(a), -math.cos(a))
-    P.box((p[0] - n[0] * 0.003, p[1] - n[1] * 0.003, z), (size[0] + 0.008, 0.012, size[1] + 0.008), mat, bevel=0.002, rot=turn)
-    P.label((p[0] + n[0] * 0.0036, p[1] + n[1] * 0.0036, z), size, label, rot=turn)
+    """Hook-and-loop board with a name on it. It bends with the panel it is sewn to; off is a number or off(deg, z)."""
+    lift = off if callable(off) else (lambda _a, _z: off)
+    half = math.degrees(math.asin(min(size[0] / 2 / T.radius(deg, z), 0.95)))
+    n = 8
+    before = set(P.bm.faces)
+    rim_a, rim_z = math.degrees(0.004 / T.radius(deg, z)), 0.004
+
+    def at(i, j, out):
+        a = deg - half - rim_a + (2 * (half + rim_a)) * i / n
+        h = z + (size[1] / 2 + rim_z) * (2 * j - 1)
+        return T.point(a, h, lift(a, h) + out)
+    sheet(P, lambda i, j: at(i, j, 0.0045), n, 1, mat)                          # the board
+    for j in (0, 1):                                                             # its edge above and below
+        sheet(P, lambda i, k, j=j: at(i, j, 0.0045 * (k if j == 0 else 1 - k)), n, 1, mat)
+    before = set(P.bm.faces)
+
+    def text(i, j):
+        a = deg - half + 2 * half * i / n
+        h = z + size[1] / 2 * (2 * j - 1)
+        return T.point(a, h, lift(a, h) + 0.0060)
+    g = [[P.bm.verts.new(text(i, j)) for j in (0, 1)] for i in range(n + 1)]
+    strips = [P.bm.faces.new((g[i][0], g[i + 1][0], g[i + 1][1], g[i][1])) for i in range(n)]
+    P._tag(P._new_faces(before), label, smooth=True)
+    for i, f in enumerate(strips):
+        f[P.uvmode] = -(i * 64 + n)
 
 
 def pouch(P, T, mat, web, deg, z0, z1, off, wide=0.074, deep=0.030):
@@ -177,9 +195,9 @@ def light(P, cloth="cordura_black", web="webbing_black", front=None, back=None, 
     if police:
         radio(P, T, cloth, 38, 0.29)
     if front:
-        patch(P, T, 0, 0.300, 0.0205, (0.150, 0.046), front, cloth)
+        patch(P, T, 0, 0.290, 0.019, (0.165, 0.050), front, cloth)
     if back:
-        patch(P, T, 180, 0.345, 0.0205, (0.220, 0.070), back, cloth)
+        patch(P, T, 180, 0.340, 0.019, (0.225, 0.072), back, cloth)
     P.col_box((0, 0.03, 0.27), (0.42, 0.34, 0.50))
 
 
@@ -203,9 +221,9 @@ def heavy(P, cloth="cordura_olive", web="webbing_olive", front=None, back=None):
     radio(P, T, cloth, 40, 0.285, on_front(40, 0.31))
     pad(P, T, cloth, 152, 208, 0.285, 0.400, on_back(180, 0.34) - 0.002, 0.034, nu=6, nv=6, soft=0.014)          # flat pack
     if front:
-        patch(P, T, 0, 0.352, on_front(0, 0.352) + 0.0015, (0.130, 0.048), front, cloth)
+        patch(P, T, 0, 0.352, on_front, (0.135, 0.050), front, cloth)
     if back:
-        patch(P, T, 180, 0.342, on_back(180, 0.342) + 0.0335, (0.150, 0.072), back, cloth)
+        patch(P, T, 180, 0.342, lambda a, h: on_back(180, 0.34) + 0.031, (0.150, 0.072), back, cloth)
     P.col_box((0, 0.03, 0.27), (0.44, 0.38, 0.50))
 
 

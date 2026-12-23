@@ -784,8 +784,68 @@ def texel_density(ob, size):
     return size * math.sqrt(a_uv / max(a_3d, 1e-9))
 
 
+def texture_sheets(ob, size=512, most=6):
+    """Faces that lie on the same piece of the texture (left and right half, outside and lining) go on different sheets.
+    -> [(face indices, mask of the texels they cover)]"""
+    me = ob.data
+    uv = me.uv_layers.active.data
+    sheets = []
+    for p in me.polygons:
+        ids = list(p.loop_indices)
+        xs, ys = [uv[i].uv.x * size for i in ids], [uv[i].uv.y * size for i in ids]
+        x0, y0 = max(int(min(xs)), 0), max(int(min(ys)), 0)
+        x1, y1 = min(int(max(xs)) + 1, size), min(int(max(ys)) + 1, size)
+        inside = None
+        if x1 > x0 and y1 > y0:
+            gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            inside = np.zeros(gx.shape, bool)
+            for k in range(1, len(ids) - 1):
+                (ax, bx, cx), (ay, by, cy) = (xs[0], xs[k], xs[k + 1]), (ys[0], ys[k], ys[k + 1])
+                d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                if abs(d) > 1e-9:
+                    u = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / d
+                    v = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / d
+                    inside |= (u > 1e-6) & (v > 1e-6) & (u + v < 1 - 1e-6)
+        for faces, mask in sheets:
+            if inside is None or not (mask[y0:y1, x0:x1] & inside).any() or (len(sheets) >= most and mask is sheets[-1][1]):
+                break
+        else:
+            faces, mask = [], np.zeros((size, size), bool)
+            sheets.append((faces, mask))
+        faces.append(p.index)
+        if inside is not None:
+            mask[y0:y1, x0:x1] |= inside
+    return sheets
+
+
+AO_FLOOR = 0.22     # cloth that a jacket covers in the rest pose comes to light when he moves: dark, never a black hole
+
+
 def bake_ao(ob, size=512, samples=48, distance=0.10):
-    """Ambient occlusion of one garment with everything else the person wears still in the scene."""
+    """Ambient occlusion of one garment with everything else the person wears still in the scene.
+
+    One texel often stands for several places. The brightest of them wins: baked in one go the last triangle won,
+    and the lining painted its black over the outside (T-CHAR-03, 25 garments)."""
+    me = ob.data
+    layer = me.uv_layers.active
+    was = np.empty(len(me.loops) * 2, np.float32)
+    layer.data.foreach_get("uv", was)
+    sheets = texture_sheets(ob, size)
+    best, rim = np.full((size, size), -1.0, np.float32), np.zeros((size, size), np.float32)
+    for faces, mask in sheets:
+        away = was.reshape(-1, 2) + 8.0                    # everybody else's texels are out of the picture
+        for f in faces:
+            r = me.polygons[f].loop_indices
+            away[r.start:r.stop] -= 8.0
+        layer.data.foreach_set("uv", away.ravel())
+        a = _bake_ao(ob, size, samples, distance)
+        best = np.where(mask, np.maximum(best, a), best)
+        rim = np.maximum(rim, a)
+    layer.data.foreach_set("uv", was)
+    return AO_FLOOR + (1.0 - AO_FLOOR) * np.clip(np.where(best >= 0.0, best, rim), 0.0, 1.0)
+
+
+def _bake_ao(ob, size, samples, distance):
     sc = bpy.context.scene
     prev = sc.render.engine
     sc.render.engine = "CYCLES"

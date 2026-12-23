@@ -1,6 +1,6 @@
 """Dressed characters (T-LOOK-08): checks the shipped GLB and the texture half, no Blender needed.
 
-UW_WARDROBE_SABOTAGE=winding|skin|licence|labels|credits breaks one thing after loading; the test must then fail.
+UW_WARDROBE_SABOTAGE=winding|skin|licence|labels|credits|black breaks one thing after loading; the test must then fail.
 """
 import json
 import os
@@ -95,6 +95,28 @@ class DressedJason(unittest.TestCase):
                    for nd in self.glb.js["nodes"] if "mesh" in nd and "_LOD" not in nd["name"]
                    for pr in self.glb.js["meshes"][nd["mesh"]]["primitives"])
         self.assertLessEqual(tris, 40000)
+
+
+class EveryBody(unittest.TestCase):
+    def test_no_black_holes_in_the_clothes(self):
+        # T-CHAR-03: baked in one go, the lining's shadow (0) lay on the outside of suits, cargo trousers and boots.
+        import io
+        from PIL import Image
+        seen = 0
+        for path in sorted((ROOT / "Assets/Characters").glob("SK_*/SK_*.glb")):
+            glb = Glb(path)
+            for m in glb.js["materials"]:
+                if "occlusionTexture" not in m or any(t in m["name"] for t in ("Skin", "Hair", "Beard", "Eye", "Brow", "Teeth", "Watch")):
+                    continue
+                img = glb.js["images"][glb.js["textures"][m["occlusionTexture"]["index"]]["source"]]
+                v = glb.js["bufferViews"][img["bufferView"]]
+                raw = glb.bin[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
+                ao = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB").resize((128, 128)))[..., 0] / 255.0
+                if SABOTAGE == "black":
+                    ao = ao * 0.4
+                seen += 1
+                self.assertLess(float((ao < 0.12).mean()), 0.01, f"{path.stem}: {m['name']} has black patches")
+        self.assertGreater(seen, 60)
 
 
 class Sources(unittest.TestCase):

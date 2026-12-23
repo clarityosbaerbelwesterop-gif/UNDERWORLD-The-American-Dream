@@ -14,14 +14,14 @@ extends RefCounted
 const GUNS := {
 	"WPN_Rifle_01": {"fore": Vector3(0, 0.040, 0.36), "near": 0.20, "butt": 0.315, "stock": 0.045, "mag": Vector3(0, -0.12, 0.11), "kick": 0.7},
 	"WPN_SMG_01": {"fore": Vector3(0, 0.046, 0.21), "near": 0.15, "butt": 0.242, "stock": 0.055, "mag": Vector3(0, -0.12, 0.07), "kick": 0.45},
-	"WPN_Shotgun_01": {"fore": Vector3(0, 0.026, 0.42), "near": 0.22, "butt": 0.380, "stock": 0.000, "mag": Vector3(0, -0.01, 0.12), "kick": 1.6},
+	"WPN_Shotgun_01": {"fore": Vector3(0, 0.026, 0.42), "near": 0.22, "butt": 0.380, "stock": 0.000, "mag": Vector3(0, -0.01, 0.12), "kick": 1.6, "blade": -0.50},
 	"WPN_Sniper_01": {"fore": Vector3(0, 0.020, 0.38), "near": 0.18, "butt": 0.320, "stock": 0.030, "mag": Vector3(0, -0.02, 0.07), "kick": 1.8},
 }
 ## Off the right shoulder: [grip, muzzle direction].
 const READY := [Vector3(0.075, -0.33, 0.20), Vector3(0.62, -0.60, 0.50)]
 const PORT := [Vector3(0.060, -0.27, 0.24), Vector3(0.60, 0.68, 0.34)]
 const RELOAD := [Vector3(0.045, -0.15, 0.27), Vector3(0.16, 0.22, 0.95)]
-const BLADE := -0.32                 ## the body turns its left side to the target (radians)
+const BLADE := -0.32                 ## the body turns its left side to the target (radians); more for a long stock and a far pump
 const PALM := Vector3(0.0, 0.085, 0.0)
 const PALM_DEPTH := 0.028            ## from the bones of the hand to what lies in it
 

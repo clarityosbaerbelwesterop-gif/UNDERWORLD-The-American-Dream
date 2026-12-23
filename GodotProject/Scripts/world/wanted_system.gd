@@ -22,8 +22,6 @@ signal evaded
 @export var max_stars := 5
 @export var search_radius := 70.0
 const COP_SCENE := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
-const COP_BODY := "res://Assets/Characters/SK_NPC_Cop_LA/SK_NPC_Cop_LA.glb"
-const COP_PROFILE := "res://Data/AI/AI_Gunman_Cartel.tres"
 
 var stars := 0
 var unseen_time := 0.0
@@ -36,7 +34,7 @@ var rng := RandomNumberGenerator.new()
 var _world: WorldRoot
 var _streamer: WorldStreamer
 var _spawn_cool := 0.0
-var _cop_profile: AIProfile
+var _sent := 0                 ## how many have come on foot so far: decides who the next one is
 
 static func sabotage() -> bool:
 	return sabotage_mode() == "1"
@@ -52,11 +50,7 @@ func _ready() -> void:
 	if _world == null:
 		return
 	_streamer = _world.get_node_or_null("WorldStreamer") as WorldStreamer
-	var base := load(COP_PROFILE) as AIProfile
-	if base != null:
-		_cop_profile = base.duplicate() as AIProfile
-		_cop_profile.id = "AI_Cop_LA"
-		_cop_profile.aim_error_deg = base.aim_error_deg * 1.3
+	ArmorFit.warm(["lapd", "fbi"])
 	await get_tree().process_frame
 	var p := _world.player
 	if p != null:
@@ -320,13 +314,16 @@ static func arrival_length(from: Vector3, wps: Array, target: Vector3, reach: fl
 		p = q
 	return l
 
+## T-CHAR-03: patrolmen with a vest and a pistol; from four stars on every second one is from the FBI, with plates and a rifle.
+static func who_comes(level: int, nth: int) -> String:
+	return "SK_NPC_FBI_Tactical" if level >= 4 and nth % 2 == 1 else "SK_NPC_Cop_LA"
+
 func _spawn_cop(pos: Vector3) -> void:
 	var cop := (load(COP_SCENE) as PackedScene).instantiate() as NPCController
-	var cv := cop.get_node_or_null("Pose/Visual/CharacterVisual")
-	if cv != null and ResourceLoader.exists(COP_BODY):
-		cv.set("model_scene", load(COP_BODY))
-	if _cop_profile != null:
-		cop.profile = _cop_profile
+	CombatDB.cast(cop, who_comes(stars, _sent), _sent)
+	if cop.profile != null:
+		cop.profile.aim_error_deg *= 1.4               # they shoot on the run, in the open street
+	_sent += 1
 	cop.position = pos
 	cop.add_to_group(&"police")
 	_world.add_child(cop)

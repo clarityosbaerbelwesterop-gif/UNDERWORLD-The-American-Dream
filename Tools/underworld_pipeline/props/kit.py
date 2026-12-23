@@ -689,6 +689,11 @@ class Prop:
                     q = f[uvl] - 2
                     for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
                         lp[uv0].uv = ((q % 2 + u) * 0.5, (q // 2 + v) * 0.5)
+                elif f[uvl] < 0:                # strip n of a label that bends around a body (armor.patch)
+                    n, k = divmod(-f[uvl], 64)
+                    u0, v0, u1, v1 = rects[f[lid]] if f[lid] >= 0 else (0.0, 0.0, 1.0, 1.0)
+                    for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                        lp[uv0].uv = (u0 + (u1 - u0) * (n + u) / k, v0 + (v1 - v0) * v)
                 elif f[uvl] == 1:
                     _fit_uv(f, uv0, rects[f[lid]] if f[lid] >= 0 else None)
                 else:

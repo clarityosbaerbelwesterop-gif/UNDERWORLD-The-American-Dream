@@ -33,6 +33,7 @@ func _run() -> void:
 	test_pistol_matches_shipped()
 	test_weapon_assets(db)
 	await test_apply_to_npc()
+	test_police_answer()
 	await test_roles()
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
@@ -161,6 +162,17 @@ func test_roles() -> void:
 		var men := CombatDB.crew(gang, 4)
 		var roles := men.map(func(b: String) -> String: return CombatDB.role_of(b))
 		check(men.size() == 4 and roles.has("enemy_heavy") and roles.has("enemy_light") and roles.has("enemy_medium"), "%s send four different men %s" % [gang, men])
+
+## T-CHAR-03: patrolmen first, from four stars on the FBI is among them - and each of them is dressed for it.
+func test_police_answer() -> void:
+	var low := {}
+	var high := {}
+	for n in 6:
+		low[WantedSystem.who_comes(3, n)] = true
+		high[WantedSystem.who_comes(4, n)] = true
+	check(low.keys() == ["SK_NPC_Cop_LA"] and high.size() == 2 and high.has("SK_NPC_FBI_Tactical"), "up to three stars the patrol comes, from four on the FBI too %s %s" % [low.keys(), high.keys()])
+	check(CombatDB.worn("police_patrol").get("vest_light") == "SM_Prop_Vest_Police" and CombatDB.worn("fbi_tactical").get("vest_heavy") == "SM_Prop_Vest_FBI" \
+		and CombatDB.worn("enemy_heavy").get("vest_heavy") == "SM_Prop_Vest_Heavy", "POLICE and FBI on their own vests only")
 
 func test_apply_to_npc() -> void:
 	var ps := load("res://Scenes/NPC/PT_NPC_Gunman.tscn") as PackedScene

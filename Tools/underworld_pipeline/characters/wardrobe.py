@@ -27,6 +27,7 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 from underworld_pipeline.characters import pbr_textures as PBR
 from underworld_pipeline.characters import wardrobe_maps as MAPS
@@ -165,6 +166,99 @@ def reduce_to(ob, target_tris):
     m.use_collapse_triangulate = True
     _apply(ob, m)
     return triangles(ob)
+
+
+class Drawn:
+    """A mesh as it was before a reduction, to look up which place of the texture belongs to a point on it."""
+
+    def __init__(self, ob):
+        me = ob.data
+        uv = me.uv_layers.active.data
+        self.co = [v.co.copy() for v in me.vertices]
+        self.faces = [tuple(p.vertices) for p in me.polygons]
+        self.uvs = [[uv[l].uv.copy() for l in p.loop_indices] for p in me.polygons]
+        self.normals = [p.normal.copy() for p in me.polygons]
+        self.tree = BVHTree.FromPolygons(self.co, self.faces)
+        up = list(range(len(self.faces)))
+
+        def top(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+
+        seen = {}
+        for f, vs in enumerate(self.faces):
+            for k, a in enumerate(vs):
+                m = (k + 1) % len(vs)
+                ends = sorted(((a, self.uvs[f][k]), (vs[m], self.uvs[f][m])), key=lambda e: e[0])
+                key = tuple((v, round(q.x, 5), round(q.y, 5)) for v, q in ends)
+                if key in seen:
+                    up[top(f)] = top(seen[key])
+                seen[key] = f
+        self.island = [top(f) for f in range(len(self.faces))]
+        self.sheets = {}
+        of = {v: i for i, part in enumerate(loose_parts(me, 1)) for v in part}
+        self.part = [of[vs[0]] for vs in self.faces]
+
+    def sheet(self, island):
+        if island not in self.sheets:
+            ids = [f for f, i in enumerate(self.island) if i == island]
+            self.sheets[island] = (ids, BVHTree.FromPolygons(self.co, [self.faces[f] for f in ids]))
+        return self.sheets[island]
+
+    def uv_at(self, f, p):
+        w = poly_3d_calc([self.co[i] for i in self.faces[f]], p)
+        return sum((q * k for q, k in zip(self.uvs[f], w)), Vector((0.0, 0.0)))
+
+    def metres_per_uv(self, f):
+        a, b = self.faces[f][0], self.faces[f][1]
+        return (self.co[a] - self.co[b]).length / max((self.uvs[f][0] - self.uvs[f][1]).length, 1e-7)
+
+
+def mend_uvs(ob, was, strict=True):
+    """Triangles that a reduction pulled across a seam show a wrong piece of the texture: white shards on a
+    leather jacket, blouse on a lapel. They get the place back that lies under them on the old mesh. -> count
+
+    `strict` looks at every corner (cloth); a face with its eyelids and lips is only touched where a whole
+    triangle shows something else.
+    """
+    me = ob.data
+    uv = me.uv_layers.active.data
+    # a blouse lies a millimetre under the lapel: look only at the piece the triangle comes from
+    of = {v: i for i, part in enumerate(loose_parts(me, 1)) for v in part}
+    votes = {}
+    for p in me.polygons:
+        f = was.tree.find_nearest(p.center)[2]
+        v = votes.setdefault(of[p.vertices[0]], {})
+        v[was.part[f]] = v.get(was.part[f], 0.0) + p.area
+    piece = {i: max(v, key=v.get) for i, v in votes.items()}
+    n = 0
+    for p in me.polygons:
+        want = piece[of[p.vertices[0]]]
+        near = [h for h in was.tree.find_nearest_range(p.center, 0.008)
+                if was.part[h[2]] == want and was.normals[h[2]].dot(p.normal) > 0.3]
+        if not near:
+            continue
+        loc, _, f, _ = min(near, key=lambda h: h[3])
+        ids, tree = was.sheet(was.island[f])
+        longest = max((me.vertices[a].co - me.vertices[b].co).length for a, b in p.edge_keys)
+        new = []
+        for l in p.loop_indices:
+            q, _, k, _ = tree.find_nearest(me.vertices[me.loops[l].vertex_index].co)
+            new.append(was.uv_at(ids[k], q))
+        diff = [a - uv[l].uv for a, l in zip(new, p.loop_indices)]
+        if strict:
+            fine = max(d.length for d in diff) * was.metres_per_uv(f) < 0.008 + 0.35 * longest
+        else:
+            fine = (sum(diff, Vector((0.0, 0.0))) / len(diff)).length * was.metres_per_uv(f) < 0.005 + 0.25 * longest
+        if fine:
+            continue
+        for a, l in zip(new, p.loop_indices):
+            uv[l].uv = a
+        n += 1
+    me.update()
+    return n
 
 
 def smooth_surface(ob, levels):
@@ -377,6 +471,255 @@ def tuck_under(inner, outer, margin=0.0025, probe=0.03, border_hops=1, rounds=3)
             break
     me.update()
     return len(moved)
+
+
+class Face:
+    """The side of a garment that faces the street: no linings, no turned-in hems, and where its rims run."""
+
+    def __init__(self, garment, skin, only=None):
+        me = garment.data
+        self.faces = []
+        for p in me.polygons:
+            if only is not None and p.vertices[0] not in only:
+                continue
+            near = skin.find_nearest(p.center, 0.12)
+            # a lining looks at the skin, a hem along it, the street side looks the same way as the skin below
+            if near[0] is None or p.normal.dot(near[1]) > 0.3:
+                self.faces.append(tuple(p.vertices))
+        self.co = [v.co.copy() for v in me.vertices]
+        self.tree = BVHTree.FromPolygons(self.co, self.faces)
+        count = {}
+        for f in self.faces:
+            for k, a in enumerate(f):
+                e = tuple(sorted((a, f[(k + 1) % len(f)])))
+                count[e] = count.get(e, 0) + 1
+        self.rim = {e for e, n in count.items() if n == 1}
+
+    def above(self, p, reach):
+        """How far p stands out of the cloth, as (height, outward normal); None out of reach or past a rim.
+
+        Next to a rim the skin may only rise slowly: cloth lies on skin, skin does not start on top of cloth.
+        """
+        loc, nrm, f, _ = self.tree.find_nearest(p, reach)
+        if loc is None:
+            return None
+        vs = self.faces[f]
+        for k, a in enumerate(vs):
+            b = vs[(k + 1) % len(vs)]
+            if tuple(sorted((a, b))) in self.rim:
+                ab = self.co[b] - self.co[a]
+                t = max(0.0, min(1.0, (loc - self.co[a]).dot(ab) / max(ab.length_squared, 1e-12)))
+                if (self.co[a] + ab * t - loc).length < 4e-4:
+                    out = p - loc
+                    h = out.dot(nrm)
+                    past = (out - nrm * h).length
+                    return None if past > 0.014 else (h - 0.45 * past + 0.0015, nrm)
+        return (p - loc).dot(nrm), nrm
+
+
+def seat_skin(body, garments, skin_ref, depth=0.004, reach=0.030, highest=0.018, rounds=16, ease=0.040, only=None):
+    """Skin that stands on top of a collar, cuff or hem goes underneath it, whole triangles and not only corners.
+
+    tuck_under leaves the rows next to a rim alone and looks at corners only; after the reduction for NPCs the
+    skin's large triangles then cut through the collar in saw teeth (Civ_Kit, Civ_Hoodie_M). Returns how many
+    corners moved and how many sample points still stand out.
+    """
+    me = body.data
+    faces = [g if isinstance(g, Face) else Face(g, skin_ref) for g in garments]
+    keys = me.shape_keys.key_blocks if me.shape_keys else []
+    start = [v.co.copy() for v in me.vertices]
+    # a chin hangs over the knot of a tie but does not lie on it: skin and cloth have to face the same way
+    looks = [p.normal.copy() for p in me.polygons]
+    moved, left = set(), 0
+    for _ in range(rounds):
+        push = {}
+        left = 0
+        for p in me.polygons:
+            vs = list(p.vertices)
+            if only is not None and vs[0] not in only:
+                continue
+            cs = [me.vertices[i].co for i in vs]
+            n = len(vs)
+            samples = [(cs[k], (k,)) for k in range(n)]
+            samples += [((cs[k] + cs[(k + 1) % n]) / 2, (k, (k + 1) % n)) for k in range(n)]
+            samples.append((sum(cs, Vector()) / n, tuple(range(n))))
+            for co, who in samples:
+                for cloth in faces:
+                    hit = cloth.above(co, reach)
+                    if hit is None or hit[0] <= -depth * 0.5 or hit[0] > highest or looks[p.index].dot(hit[1]) < 0.35:
+                        continue
+                    left += hit[0] > 0.0
+                    step = hit[1] * -(hit[0] + depth)
+                    for k in who:
+                        old = push.get(vs[k])
+                        if old is None or step.length > old.length:
+                            push[vs[k]] = step
+        if not push:
+            break
+        for i, step in push.items():
+            step = step * min(1.0, 0.010 / max(step.length, 1e-9))
+            whole = me.vertices[i].co + step - start[i]
+            if whole.length > highest + depth:
+                step = step + whole * ((highest + depth) / whole.length - 1.0)
+            me.vertices[i].co += step
+            for kb in keys:
+                kb.data[i].co += step
+            moved.add(i)
+    if ease > 0.0:
+        _ease_around(me, keys, start, moved, ease)
+    me.update()
+    return len(moved), left
+
+
+def _ease_around(me, keys, start, moved, reach, rounds=60):
+    """The skin next to a pushed place gives way too, less and less over `reach` metres.
+
+    Without it the bare neck folds sharply over the edge of a tight shirt collar (Cop_LA, Civ_Office_M, Sam).
+    """
+    near = [[] for _ in me.vertices]
+    for e in me.edges:
+        a, b = e.vertices
+        d = (start[a] - start[b]).length
+        near[a].append((b, d))
+        near[b].append((a, d))
+    dist = {i: 0.0 for i in moved}
+    heap = [(0.0, i) for i in moved]
+    heapq.heapify(heap)
+    while heap:
+        d, i = heapq.heappop(heap)
+        if d > dist[i]:
+            continue
+        for j, l in near[i]:
+            if d + l < min(reach, dist.get(j, reach)):
+                dist[j] = d + l
+                heapq.heappush(heap, (d + l, j))
+    shift = {i: me.vertices[i].co - start[i] for i in moved}
+    ring = [i for i in dist if i not in shift]
+    now = {i: Vector() for i in ring}
+    for _ in range(rounds):
+        new = {}
+        for i in ring:
+            total, weight = Vector(), 0.0
+            for j, l in near[i]:
+                w = 1.0 / max(l, 1e-4)
+                weight += w
+                s = shift.get(j) or now.get(j)
+                if s is not None:
+                    total += s * w
+            new[i] = total / max(weight, 1e-9)
+        now = new
+    for i, s in now.items():
+        me.vertices[i].co += s
+        for kb in keys:
+            kb.data[i].co += s
+
+
+def triangulate(ob):
+    """An uneven quad has two shapes; the game draws one of them, so everything after this has to see the same."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    big = [f for f in bm.faces if len(f.verts) > 3]
+    if big:
+        bmesh.ops.triangulate(bm, faces=big)
+        bm.to_mesh(ob.data)
+        ob.data.update()
+    bm.free()
+    return len(big)
+
+
+def loose_parts(me, at_least=60):
+    """Vertex sets of the pieces of a mesh that hang together (a blouse, its tie and the blazer are three)."""
+    up = list(range(len(me.vertices)))
+
+    def top(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+
+    for e in me.edges:
+        a, b = top(e.vertices[0]), top(e.vertices[1])
+        if a != b:
+            up[a] = b
+    parts = {}
+    for i in range(len(up)):
+        parts.setdefault(top(i), set()).add(i)
+    return [p for p in parts.values() if len(p) >= at_least]
+
+
+def _parts_over(me, skin_ref, garment, reach):
+    """[(part, [street sides of the parts worn over it])]: where two overlap, the one nearer to the skin is inside."""
+    parts = loose_parts(me)
+    if len(parts) < 2:
+        return []
+    sides = [Face(garment, skin_ref, part) for part in parts]
+    far = {}
+    for a, part in enumerate(parts):
+        for b, side in enumerate(sides):
+            if a != b and side.faces:
+                d = [skin_ref.find_nearest(me.vertices[v].co)[3] for v in part
+                     if side.tree.find_nearest(me.vertices[v].co, reach)[0] is not None]
+                if len(d) >= 8:
+                    far[a, b] = float(np.median(d))
+    out = []
+    for a, part in enumerate(parts):
+        over = [sides[b] for b in range(len(parts)) if (a, b) in far and (b, a) in far and far[a, b] < far[b, a]]
+        if over:
+            out.append((part, over))
+    return out
+
+
+def seat_layers(garments, skin_ref, depth=0.003, reach=0.022, highest=0.016):
+    """Cloth that flashes through the cloth over it goes back inside: a shirt in the folds of a jacket, a blouse
+    on a lapel. `garments` run from the skin outwards. -> moved corners"""
+    n = 0
+    for i in range(len(garments) - 1, -1, -1):
+        for part, over in _parts_over(garments[i].data, skin_ref, garments[i], 0.012):
+            n += seat_skin(garments[i], over, skin_ref, 0.002, 0.012, 0.007, ease=0.0, only=part)[0]
+        if i + 1 < len(garments):
+            n += seat_skin(garments[i], garments[i + 1:], skin_ref, depth, reach, highest, ease=0.0)[0]
+    return n
+
+
+def unfold(ob, ref, at_most=0.15, rounds=4):
+    """Triangles the reduction folded over (they look into the head: a dark, straight-edged spot on Sam's cheek).
+
+    The longest edge is turned; if that does not help, the shortest one is closed. Returns (found, left).
+    """
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+
+    def wrong():
+        out = []
+        for f in bm.faces:
+            near = ref.find_nearest(f.calc_center_median(), 0.03)
+            if near[0] is not None and f.calc_area() > 2e-6 and f.normal.dot(near[1]) < at_most:
+                out.append(f)
+        return out
+
+    found = None
+    for k in range(rounds):
+        bm.normal_update()
+        bad = wrong()
+        found = len(bad) if found is None else found
+        if not bad:
+            break
+        for f in bad:
+            if not f.is_valid or len(f.verts) != 3:
+                continue
+            e = max(f.edges, key=lambda e: e.calc_length())
+            if k % 2 == 0 and len(e.link_faces) == 2 and all(len(g.verts) == 3 for g in e.link_faces):
+                bmesh.ops.rotate_edges(bm, edges=[e], use_ccw=False)
+            else:
+                e = min(f.edges, key=lambda e: e.calc_length())
+                if len(e.link_faces) == 2 and not any(v.is_boundary for v in e.verts):
+                    bmesh.ops.collapse(bm, edges=[e], uvs=True)
+    bm.normal_update()
+    left = len(wrong())
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    return found or 0, left
 
 
 def sole_height(mh, asset):
@@ -625,6 +968,7 @@ def layer(body_ob, pieces):
                         feet |= inside_trousers(body_ob, o)
             removed[inner.name] = cull_hidden(inner, outers, feet, start=0.012 if inner is body_ob else 0.032)
     print(f"[WARDROBE] hidden faces removed: {removed}")
+    was = {ob.name: Drawn(ob) for ob in [body_ob] + obs}
     for ob, _, cfg in vals:
         before = triangles(ob)
         after = reduce_to(ob, int(cfg.get("tris", 0)))
@@ -640,4 +984,4 @@ def layer(body_ob, pieces):
             n = tuck_under(inner, outer, margin=float(cfg.get("clearance_m", 0.0025)), rounds=int(cfg.get("tuck_rounds", 3)))
             if n:
                 print(f"[WARDROBE] tucked {n} vertices of {inner.name} under {outer.name}")
-    return removed
+    return was

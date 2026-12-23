@@ -325,7 +325,8 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
 
     # 7. Cull fully occluded body skin faces underneath opaque clothing (saves ~11k tris + eliminates internal clip!)
     if dressed:
-        WARDROBE.layer(body_ob, dressed)
+        skin_ref = WARDROBE._bvh(body_ob)
+        before = WARDROBE.layer(body_ob, dressed)
     else:
         culled = CLOTH.cull_occluded_body_faces(
             body_ob, arm,
@@ -353,10 +354,23 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                 if GROOM.LIPS in ob_d.vertex_groups:
                     ob_d.vertex_groups.remove(ob_d.vertex_groups[GROOM.LIPS])
                 MH.MakeHumanBase._clean_normalize_weights(ob_d, max_inf=4)
+        if dressed:
+            print("[CHAR] folded skin triangles (found, left): %s" % (WARDROBE.unfold(body_ob, skin_ref),))
         if face_ref is not None:
             moved = GROOM.put_back_face(body_ob, face_ref)
             print(f"[CHAR] face shapes back on the decimated head: {moved}")
         print(f"[CHAR] NPC decimation applied (unified ratio={npc_dec:.2f} for body and all garments)")
+
+    if dressed:
+        for ob_d in [body_ob] + [p[0] for p in dressed.values()]:
+            WARDROBE.triangulate(ob_d)
+            n_uv = WARDROBE.mend_uvs(ob_d, before[ob_d.name], strict=ob_d is not body_ob)
+            if n_uv:
+                print(f"[WARDROBE] {ob_d.name}: {n_uv} triangles got their piece of the texture back")
+        cloth = [p[0] for p in dressed.values()]
+        print(f"[WARDROBE] {WARDROBE.seat_layers(cloth, skin_ref)} corners of inner garments went back under the piece above")
+        n_moved, n_left = WARDROBE.seat_skin(body_ob, cloth, skin_ref)
+        print(f"[WARDROBE] skin seated under every rim: {n_moved} corners moved, {n_left} samples still above the cloth")
 
     # 8. Cycles High-to-Low Normal & AO Bake + CC0 Poly Haven PBR Compositing for every garment!
     bake_profiles = {

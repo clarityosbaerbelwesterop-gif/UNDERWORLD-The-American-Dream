@@ -120,6 +120,7 @@ func _ready() -> void:
 	_engine_audio = get_node_or_null("EngineAudio") as AudioStreamPlayer3D
 	_prev_velocity = linear_velocity
 	_snap_camera()
+	CarLights.fit(self)                # T-VEH-07
 
 # --- asset wiring -------------------------------------------------------------
 

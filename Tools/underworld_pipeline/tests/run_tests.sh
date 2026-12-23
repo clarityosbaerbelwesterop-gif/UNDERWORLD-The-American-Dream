@@ -69,6 +69,14 @@ else
   bad "texture detail: no Python with NumPy + Pillow, log $T/logs/texture_detail.log"
 fi
 
+# T-CHAR-02: skin under collars, shirts under jackets, texture and folds after the reduction (+ negative controls).
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_cloth_fit.py" > "$T/logs/cloth_fit.log" 2>&1
+expect_rc "cloth, skin and texture fit after the reduction" 0 $? "$T/logs/cloth_fit.log"
+for mode in seat chin ease quads uv fold; do
+  UW_FIT_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_cloth_fit.py" > "$T/logs/cloth_fit_$mode.log" 2>&1
+  expect_rc "cloth fit sabotage '$mode' is caught" 1 $? "$T/logs/cloth_fit_$mode.log"
+done
+
 python3 "$HERE/test_cycles_device.py" > "$T/logs/cycles_device.log" 2>&1
 expect_rc "Cycles backend selection and missing device handling" 0 $? "$T/logs/cycles_device.log"
 

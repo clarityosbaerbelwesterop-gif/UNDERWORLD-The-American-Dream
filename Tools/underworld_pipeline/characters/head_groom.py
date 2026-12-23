@@ -192,8 +192,10 @@ class Head:
             jaw = side = jaw * 0.0
         d = np.maximum(jaw, np.maximum(tache, side * 0.9)) * (y < -0.050)
         # lips, and the two bare spots beside the soul patch
-        lip_z = np.where(z > m, (z - m) / 0.0098, (m - z) / 0.0112)
-        lips = np.clip(1.10 - np.sqrt((A / 0.0265) ** 2 + lip_z ** 2), 0.0, 1.0) * 7.0
+        lips = np.clip(1.10 - np.sqrt((A / 0.0265) ** 2 + ((m - z) / 0.0112) ** 2), 0.0, 1.0) * 7.0
+        # the upper lip is a bow, not an ellipse: an ellipse left a bare, bright strip under the moustache
+        bow = np.interp(A, [0.0, 0.005, 0.012, 0.020, 0.027], [0.0066, 0.0076, 0.0064, 0.0038, 0.0])
+        lips = np.where(z > m, smooth(0.0009, -0.0009, z - m - bow), lips)
         d = d * (1 - np.clip(lips, 0, 1) * (y < -0.105))
         spot = np.exp(-(((A - 0.0170) / 0.0070) ** 2 + ((z - (m - 0.0185)) / 0.0042) ** 2))
         d = d * (1 - 0.75 * spot * (y < -0.105))
@@ -261,6 +263,9 @@ def paint_hairs(head, size, seed=7, beard=1.0, fade=1.0, beard_len_m=0.0038, hai
     big = size * SS
     im = Image.new("L", (big, big), 0)
     dr = ImageDraw.Draw(im)
+    tone = Image.new("L", (big, big), 128)                              # how light each single hair is
+    td = ImageDraw.Draw(tone)
+    tones = np.random.default_rng(seed + 991)
     dots = Image.new("L", (size, size), 0)
     dd = ImageDraw.Draw(dots)
     for kind, count in (("scalp", int(hairs[0] * fade)), ("beard", int(hairs[1] * beard))):
@@ -283,13 +288,15 @@ def paint_hairs(head, size, seed=7, beard=1.0, fade=1.0, beard_len_m=0.0038, hai
         ok = np.linalg.norm(dU, axis=1) < 0.02
         for u, du, v in zip(U[ok], dU[ok], val[ok]):
             _draw(dr, u, du, big, 0, 1, v)
+            _draw(td, u, du, big, 0, 1, 235 if tones.random() < 0.45 else tones.uniform(15, 110))
             x, y = u * size
             dd.ellipse((x - 1.6, y - 1.6, x + 1.6, y + 1.6), fill=int(min(255, v)))
     hair = np.asarray(im, dtype=np.float32).reshape(size, SS, size, SS).mean(axis=(1, 3)) / 255.0
     from underworld_pipeline.characters import wardrobe_maps as MAPS
     root = MAPS.box_blur(np.asarray(dots, dtype=np.float32)[..., None] / 255.0, 3)[..., 0]
     root = MAPS.box_blur(root[..., None], 3)[..., 0]
-    return {"hair": np.clip(hair * 1.9, 0, 1), "root": np.clip(root * 1.25, 0, 1)}
+    tone = np.asarray(tone, dtype=np.float32).reshape(size, SS, size, SS).mean(axis=(1, 3)) / 255.0
+    return {"tone": tone, "hair": np.clip(hair * 1.9, 0, 1), "root": np.clip(root * 1.25, 0, 1)}
 
 
 def surface_maps(head, size, fields):
@@ -771,7 +778,10 @@ def skin_maps(head, cache_dir, cfg, size=2048):
     out = out * (1 - shadow) + out * tint * shadow
     cover = np.clip(F["cover"], 0, 1)[..., None] * {"buzz": 0.62, "cover": 0.86, "bald": 0.0}.get(head.style, 0.93)
     k = np.clip(h["hair"], 0, 1)[..., None] * 0.88
-    out = out * (1 - k) + hair * k
+    # grey beards are white and dark hairs side by side; one even grey looks like paint on the chin
+    grey = float(np.clip((max(cfg["hair_color_rgb"]) - 0.30) / 0.10, 0, 1)) * F["beard"][..., None]
+    mix = np.clip(0.5 + (h["tone"][..., None] - 0.5) * 1.8, 0, 1)
+    out = out * (1 - k) + hair * (1 - grey + grey * (0.10 + 2.3 * mix)) * k
     out = out * (1 - cover) + hair * 0.75 * cover
     # scars of the character sheet: a bright, thin line through the brow
     scar = np.zeros((size, size), dtype=np.float32)

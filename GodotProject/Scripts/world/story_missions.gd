@@ -276,6 +276,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		current = m
 		return true
 	current = m
+	_filmed.clear()
 	if marker != null:
 		marker.queue_free()
 		marker = null
@@ -287,6 +288,8 @@ func start(m: Dictionary, saved := {}) -> bool:
 	_world.add_child(set_root)
 	for e in m.get("set", []):
 		_build(e)
+	for e in film_beats().get(m["id"], {}).get("set", []):       # T-MIS-08: cars that only dress the scene
+		_build(e)
 	var md := MissionData.new()
 	md.id = String(m["id"])
 	md.title = String(m["title"])
@@ -297,6 +300,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		md.reward_cash = split.share
 	md.fail_restart_seconds = 3.0
 	var objs: Array[ObjectiveData] = []
+	var beats: Dictionary = film_beats().get(md.id, {})
 	for o in m.get("objectives", []):
 		var od := ObjectiveData.new()
 		od.kind = ObjectiveData.Kind.get(String(o.get("kind", "NONE")), ObjectiveData.Kind.NONE)
@@ -323,6 +327,13 @@ func start(m: Dictionary, saved := {}) -> bool:
 		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on", "on_foot", "credits"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
+		var beat: Dictionary = beats.get(str(objs.size()), {})
+		if beat.has("shots"):
+			od.set_meta(&"uw_shots", beat.shots)
+		if beat.has("hour"):
+			od.set_meta(&"uw_hour", float(beat.hour))
+		if beat.has("spawn"):
+			od.set_meta(&"uw_spawn", (o.get("spawn", []) as Array) + (beat.spawn as Array))
 		if bool(o.get("require_wanted_clear", false)):
 			od.set_meta(&"uw_wanted_clear", true)
 		for k in ["require_in", "require_alt", "require_beyond_x"]:
@@ -352,7 +363,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 	manager.subtitle.connect(_on_line)
 	# Clear an interrupted cutscene before checkpoint retry can hand control back.
 	if ny:
-		manager.mission_failed.connect(func(_reason): end_dialogue_cam())
+		manager.mission_failed.connect(_cut)
 	manager.mission_completed.connect(_on_completed)
 	if m.has("player_health"):
 		var hp := _world.player.get_node_or_null("Health") as DamageReceiver
@@ -483,6 +494,32 @@ func _open_dialogue(obj: ObjectiveData) -> void:
 	if manager != null and manager.state == MissionManager.State.RUNNING and manager.current_objective() == obj:
 		start_dialogue_cam(String(obj.get_meta(&"uw_cam_on")))
 
+## T-MIS-08: film moments, {mission: {number of the objective: {"shots": [...], "hour": 19.5, "spawn": [...]}}}.
+const BEATS := "res://Data/Missions/film_beats.json"
+static func film_beats() -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(BEATS)) if FileAccess.file_exists(BEATS) else null
+	return d.get("beats", {}) if d is Dictionary else {}
+
+var film: StoryShots
+var _filmed: Array[int] = []
+func _open_shots(obj: ObjectiveData) -> void:
+	if manager == null or manager.state != MissionManager.State.RUNNING or manager.current_objective() != obj:
+		return
+	end_shots()
+	if manager.current_index in _filmed:         # a second try at the fight does not wait for the film again
+		return
+	_filmed.append(manager.current_index)
+	film = StoryShots.roll(_world, set_root, obj.get_meta(&"uw_shots"))
+
+func end_shots() -> void:
+	if is_instance_valid(film) and not film.is_queued_for_deletion():
+		film.finish()
+	film = null
+
+func _cut(_reason: String) -> void:
+	end_shots()
+	end_dialogue_cam()
+
 func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 	obj.set_meta(&"uw_started", 1.0)
 	if obj.has_meta(&"uw_credits") and not NYManager.broken("credits"):
@@ -493,10 +530,16 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		credits.begin(obj.get_meta(&"uw_credits"), obj.auto_seconds, _control_hint("interact"))
 	if obj.has_meta(&"uw_cam_on"):
 		_open_dialogue.call_deferred(obj)
+	elif obj.has_meta(&"uw_shots"):
+		_open_shots.call_deferred(obj)
 	if obj.has_meta(&"uw_wanted"):
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
 			wanted.set_level(int(obj.get_meta(&"uw_wanted")), String(current.get("id", "story")))
+	if obj.has_meta(&"uw_hour"):       # the raid comes at dusk, whatever the time was when he got there
+		var tod := _world.get_node_or_null("TimeOfDay") as TimeOfDay
+		if tod != null:
+			tod.hour = obj.get_meta(&"uw_hour")
 	if obj.has_meta(&"uw_notice"):
 		_world.show_notice(String(obj.get_meta(&"uw_notice")), 4.0)
 	if obj.has_meta(&"uw_teleport"):
@@ -602,6 +645,7 @@ func _blend_dialogue_return() -> void:
 		end_dialogue_cam())
 
 func start_dialogue_cam(npc_name: String) -> void:
+	end_shots()
 	end_dialogue_cam()
 	var npc := set_root.get_node_or_null(npc_name) as Node3D if set_root != null else null
 	var p := _world.player
@@ -708,6 +752,7 @@ func end_dialogue_cam() -> void:
 		hud.set_letterbox(false)
 
 func _on_completed(_md: MissionData, cash: int) -> void:
+	end_shots()
 	end_dialogue_cam()
 	if _done_handled:
 		return
@@ -785,6 +830,12 @@ func _build(e: Dictionary) -> void:
 				if bool(e.get("mission_car", false)):
 					car.add_to_group(&"mission_car")
 				set_root.add_child(car)
+				var lamps := car.get_node_or_null("Lights") as CarLights
+				if lamps != null:
+					lamps.emergency = bool(e.get("emergency", false))
+					lamps.left_on = bool(e.get("lights", false))
+				if e.has("drive"):
+					CarArrival.drive(car, e.drive)
 		"prop", "action":
 			var kp := "res://Assets/Environment/%s/%s/%s.glb" % ["NY" if String(e["kit"]).begins_with("SM_NY_") else "LA", String(e["kit"]), String(e["kit"])]
 			if String(e.kit).begins_with("SM_Prop_"):

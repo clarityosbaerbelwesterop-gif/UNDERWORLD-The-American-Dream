@@ -1,0 +1,143 @@
+"""T-CHAR-02: how cloth, skin and texture meet after the reduction (wardrobe.seat_skin & co), on small shapes.
+
+  blender -b --factory-startup --python-exit-code 1 --python test_cloth_fit.py
+UW_FIT_SABOTAGE=seat|chin|ease|quads|uv|fold takes one repair away; the test must then fail.
+"""
+import math
+import os
+import sys
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from underworld_pipeline.characters import wardrobe as W  # noqa: E402
+
+SABOTAGE = os.getenv("UW_FIT_SABOTAGE", "")
+fails = 0
+
+
+def check(name, ok, detail=""):
+    global fails
+    fails += not ok
+    print(f"[FIT][{'PASS' if ok else 'FAIL'}] {name}{' - ' + detail if detail else ''}")
+
+
+def mesh(name, co, faces, uvs=None):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(c) for c in co], [], faces)
+    layer = me.uv_layers.new(name="UVMap")
+    if uvs:
+        for p, u in zip(me.polygons, uvs):
+            for l, q in zip(p.loop_indices, u):
+                layer.data[l].uv = q
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def tube(name, radius, z0, z1, rows, sides=32):
+    co = [(radius(z0 + (z1 - z0) * r / rows) * math.cos(2 * math.pi * s / sides),
+           radius(z0 + (z1 - z0) * r / rows) * math.sin(2 * math.pi * s / sides), z0 + (z1 - z0) * r / rows)
+          for r in range(rows + 1) for s in range(sides)]
+    faces = [(r * sides + s, r * sides + (s + 1) % sides, (r + 1) * sides + (s + 1) % sides, (r + 1) * sides + s)
+             for r in range(rows) for s in range(sides)]
+    return mesh(name, co, faces)
+
+
+def reach(v):
+    return math.hypot(v.co.x, v.co.y)
+
+
+# --- a neck in a collar that is 3 mm too tight
+neck = tube("Neck", lambda z: 0.060, -0.10, 0.20, 60)
+collar = tube("Collar", lambda z: 0.057, 0.04, 0.09, 6)
+key = neck.shape_key_add(name="Basis")
+smile = neck.shape_key_add(name="smile")
+for d in smile.data:
+    d.co.z += 0.001
+skin = W._bvh(neck)
+if SABOTAGE != "seat":
+    W.seat_skin(neck, [collar], skin, ease=0.0 if SABOTAGE == "ease" else 0.040)
+inside = [v for v in neck.data.vertices if 0.042 < v.co.z < 0.088]
+check("skin under a tight collar lies inside it", max(reach(v) for v in inside) < 0.057,
+      f"{max(reach(v) for v in inside) * 1000:.1f} mm in a collar of 57 mm")
+rings = {}
+for v in neck.data.vertices:
+    rings.setdefault(round(v.index // 32), []).append(reach(v))
+r = [sum(x) / len(x) for _, x in sorted(rings.items())]
+step = max(abs(a - b) for a, b in zip(r[38:], r[39:]))
+check("the bare neck above it narrows gently, without a fold", 0.0 < step < 0.0024, f"{step * 1000:.2f} mm from row to row")
+check("skin far from the collar stays", abs(r[-1] - 0.060) < 1e-6 and abs(r[0] - 0.060) < 1e-6)
+b, s = neck.data.shape_keys.key_blocks
+check("the face shapes come along", max(((s.data[i].co - b.data[i].co) - Vector((0, 0, 0.001))).length
+                                       for i in range(len(b.data))) < 1e-6)
+
+# --- a chin hangs 12 mm over the knot of a tie
+chin = mesh("Chin", [(x * 0.01, y * 0.01, 0.012) for y in range(6) for x in range(6)],
+            [(y * 6 + x, (y + 1) * 6 + x, (y + 1) * 6 + x + 1, y * 6 + x + 1) for y in range(5) for x in range(5)])
+knot = mesh("Knot", [(x * 0.02 - 0.02, y * 0.02 - 0.02, 0.0) for y in range(6) for x in range(6)],
+            [(y * 6 + x, y * 6 + x + 1, (y + 1) * 6 + x + 1, (y + 1) * 6 + x) for y in range(5) for x in range(5)])
+flat = mesh("Below", [(-1, -1, -0.01), (1, -1, -0.01), (1, 1, -0.01), (-1, 1, -0.01)], [(0, 1, 2, 3)])
+if SABOTAGE == "chin":
+    chin.data.flip_normals()
+W.seat_skin(chin, [knot], W._bvh(flat))
+low = min(v.co.z for v in chin.data.vertices)
+check("a chin above a tie is not skin on top of cloth", low > 0.0119, f"{low * 1000:.1f} mm over the knot")
+
+# --- uneven quads, a shirt between the folds of a jacket
+shirt = mesh("Shirt", [(0, 0, 0), (0.04, 0, 0.006), (0.04, 0.04, 0), (0, 0.04, 0.006)], [(0, 1, 2, 3)])
+if SABOTAGE != "quads":
+    W.triangulate(shirt)
+check("what is checked is what the game draws: triangles only", all(len(p.vertices) == 3 for p in shirt.data.polygons))
+jacket = mesh("Jacket", [(x * 0.01 - 0.02, y * 0.01 - 0.02, 0.002) for y in range(9) for x in range(9)],
+              [(y * 9 + x, y * 9 + x + 1, (y + 1) * 9 + x + 1, (y + 1) * 9 + x) for y in range(8) for x in range(8)])
+W.seat_layers([shirt, jacket], W._bvh(flat))
+top = max(v.co.z for v in shirt.data.vertices)
+check("a shirt does not flash through the jacket", top < 0.002, f"highest corner {top * 1000:.1f} mm, jacket 2.0 mm")
+
+# --- texture: two pieces side by side, the seam in the middle, one triangle pulled across
+n = 12
+co = [(x * 0.01, y * 0.01, 0.0) for y in range(n + 1) for x in range(n + 1)]
+faces, uvs = [], []
+for y in range(n):
+    for x in range(n):
+        a = y * (n + 1) + x
+        f = (a, a + 1, a + n + 2, a + n + 1)
+        shift = 0.0 if x < n // 2 else 0.4
+        faces.append(f)
+        uvs.append([(co[i][0] * 2 + shift, co[i][1] * 2) for i in f])
+cloth = mesh("Cloth", co, faces, uvs)
+was = W.Drawn(cloth)
+W.triangulate(cloth)
+layer = cloth.data.uv_layers.active.data
+torn = cloth.data.polygons[40]
+right = [layer[l].uv.copy() for l in torn.loop_indices]
+layer[torn.loop_indices[0]].uv = (0.9, 0.9)
+fixed = 0 if SABOTAGE == "uv" else W.mend_uvs(cloth, was)
+off = max((layer[l].uv - q).length for l, q in zip(torn.loop_indices, right))
+check("a triangle torn across the texture gets its place back, no other one is touched", off < 1e-3 and fixed == 1,
+      f"{fixed} repaired, off by {off:.4f}")
+
+# --- a triangle folded over by the reduction
+bm = bmesh.new()
+bmesh.ops.create_icosphere(bm, subdivisions=4, radius=0.1)
+ref_me = bpy.data.meshes.new("Head")
+bm.to_mesh(ref_me)
+head = bpy.data.objects.new("Head", ref_me)
+bpy.context.scene.collection.objects.link(head)
+bm.free()
+ref = W._bvh(head)
+v = head.data.vertices[200]
+f = next(p for p in head.data.polygons if 200 in p.vertices)
+others = [head.data.vertices[i].co for i in f.vertices if i != 200]
+v.co = v.co + ((others[0] + others[1]) / 2 - v.co) * 1.6           # over the opposite edge
+head.data.update()
+bad = sum(p.normal.dot(ref.find_nearest(p.center)[1]) < 0.15 for p in head.data.polygons)
+found, left = (bad, bad) if SABOTAGE == "fold" else W.unfold(head, ref)
+check("a folded triangle is found and turned back", bad > 0 and found == bad and left == 0, f"{bad} folded, {found} found, {left} left")
+
+print(f"[FIT] {'FAIL' if fails else 'PASS'} ({fails} failed)")
+sys.exit(1 if fails else 0)

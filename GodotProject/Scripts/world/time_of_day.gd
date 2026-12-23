@@ -121,6 +121,7 @@ func apply() -> void:
 	var day := hour >= 5.5 and hour <= 20.5
 	var az := lerpf(80.0, 280.0, clampf((hour - 6.0) / 13.0, 0.0, 1.0)) if day else float(pa[1])
 	darkness = clampf(1.0 - energy / 1.1, 0.0, 1.0) if not day or energy < 0.6 else 0.0
+	CarLights.darkness = darkness
 	if _world != null:
 		var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
 		if streamer != null:
@@ -173,6 +174,9 @@ func _place_lamps() -> void:
 			lamps[i].global_position = n.global_position + n.global_basis.z * 1.9 + Vector3(0, 6.7, 0)
 		else:
 			lamps[i].visible = false
+
+func _exit_tree() -> void:
+	CarLights.darkness = 0.0           # Calloway Avenue has its own fixed evening light
 
 func lit_lamps() -> int:
 	return lamps.filter(func(l): return l.visible and l.light_energy > 0.1).size()

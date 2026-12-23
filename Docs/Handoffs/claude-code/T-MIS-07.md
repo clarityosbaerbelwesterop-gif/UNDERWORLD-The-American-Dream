@@ -13,6 +13,9 @@
 - `MissionOpening`: street, Marco in the car, Jason, during the 8 s call. Any playing key ends it; the mission clock is unchanged. The game now starts behind Jason, not in front of his face.
 - **T-LVL-04:** twelve kit houses between the two streets, motel and warehouse instead of two blank boxes (`build_level_calloway.gd`). `LevelSurroundings` puts eight pieces of the open-world city, land and hills around the block, with collision and shut shops, loaded behind black.
 
+## Traffic jam before the buyer (M07, Astra's note)
+- Cause: two ambient cars met in a junction and each waited for the other; the street behind them filled up (Los Angeles, seed 56, 4 minutes: longest wait 116 s, cars stood 34 % of the time without a red light). Now they feel their way past, back up if that fails, and go round a car nobody drives when the other lane is free; for people they always wait. After: 10 s and 5 %. `test_traffic_jam` 6, sabotage `UW_TRAFFIC_SABOTAGE=jam` FAIL (3).
+
 ## Evidence
 - `test_dialogue` 21, sabotage mute / stiff / still / blind each FAIL. `test_mission_opening` 13, sabotage stay FAIL. `test_level_surroundings` 7, sabotage empty FAIL.
 - Pictures with `Tests/tools/capture_dialogue.gd` (`UW_CITY`, `UW_MISSION`) and `capture_opening.gd`, Forward+ on lavapipe (CPU).
@@ -20,4 +23,4 @@
 
 ## Open
 - Frame rate of the eight extra city pieces on a real graphics card unknown. No independent art review. Only M00, M07 and Dead Drop were looked at as pictures.
-- M07: getting stuck in traffic before the buyer and the sign at the pick-up are not worked on yet.
+- M07: the sign in front of Jason at the pick-up. The way to the buyer was not driven again from start to end after the traffic fix.

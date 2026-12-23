@@ -53,6 +53,7 @@ var suspended := false:
 ## =spawn (no ambient car ever spawns; test_world_ny proves the streets are not empty),
 ## =uniform (the pre-T-OW-11 even spread around Jason; test_street_life sees too few cars in view),
 ## =approach (omit the approaching lanes from the shortlist),
+## =jam (nobody gives way in a junction; test_traffic_jam sees the street fill up),
 ## =popin (cars may appear close in plain view; test_street_life catches the pop-in).
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
@@ -267,8 +268,19 @@ func _drive(d: Dictionary, delta: float) -> void:
 		want = minf(want, maxf(0.0, (stop_dist - 0.5) * 0.9))
 	# obstacles ahead
 	var block := _obstacle_distance(car)
+	var gap := 5.0
+	if sabotage() != "jam":
+		gap = _patience(d, car, block, want, delta)
+	if float(d.get("back", 0.0)) > 0.0:
+		d["back"] = float(d["back"]) - delta
+		car.set_controls(0.0, 0.5 if car.forward_speed > -2.0 else 0.0, 0.0)      # brake at a stop = reverse
+		return
+	if float(d.get("round", 0.0)) > 0.0:
+		target = _round_target(d, target, a, b)
 	if block < 16.0:
-		want = minf(want, maxf(0.0, (block - 5.0) * 0.8))
+		want = minf(want, maxf(0.0, (block - gap) * 0.8))
+	if gap < 5.0:
+		want = minf(want, 2.5 if block < 12.0 else 6.0)
 	var local := car.global_transform.affine_inverse() * target
 	var steer := clampf(atan2(local.x, maxf(local.z, 0.1)) / 0.55, -1.0, 1.0)
 	var speed := car.forward_speed
@@ -289,7 +301,83 @@ func _drive(d: Dictionary, delta: float) -> void:
 	else:
 		d["stuck"] = 0.0
 
+## What is a driver to do who stands with nothing red in front of him? Two cars that met in a junction used
+## to wait for each other for ever, and the street behind them filled up (T-MIS-07; M07 ended there).
+## Behind a queue he waits. Nose to nose with another standing car he feels his way past, and if that does not
+## help he backs up. Round a car nobody drives (parked in the lane, or Jason's with Jason in it) he goes over
+## the other lane when that is empty. For people on foot he always waits.
+## Returns how much room he leaves in front of him.
+const NOSE := 2.6                     # ray start in front of the car's middle
+func _patience(d: Dictionary, car: Vehicle, block: float, want: float, delta: float) -> float:
+	if float(d.get("feel", 0.0)) > 0.0:
+		d["feel"] = float(d["feel"]) - delta
+		if not (_ahead is Vehicle):
+			return 5.0
+		return 0.8
+	if float(d.get("round", 0.0)) > 0.0:
+		var facing := _ahead as Vehicle
+		return 0.8 if facing != null and absf(facing.forward_speed) < 0.4 else 5.0
+	var standing := absf(car.forward_speed) < 0.4 and block < 6.5 and want > 1.0
+	if not standing:
+		if absf(car.forward_speed) > 2.0:
+			d["held"] = 0.0
+		return 5.0
+	var other := _ahead as Vehicle
+	if other == null or absf(other.forward_speed) > 0.4:
+		return 5.0
+	d["held"] = float(d.get("held", 0.0)) + delta
+	var held: float = d["held"]
+	var ambient := drivers.any(func(e): return is_instance_valid(e["car"]) and e["car"] == other)
+	if ambient and other.global_basis.z.dot(car.global_basis.z) > 0.75:
+		return 5.0                                    # a queue: the first one has to sort it out
+	if not ambient and held > 4.0 and _other_lane_free(car, other):
+		d["round"] = other.global_position.distance_to(car.global_position) + 9.0
+		d["round_from"] = car.global_position
+		d["held"] = 0.0
+		return 0.8
+	# not both at the same moment: the one who has been on the road longer moves first
+	var first := 2.5 if car.get_instance_id() < other.get_instance_id() else 5.0
+	if held > first + 5.0:
+		d["held"] = first - 1.5                       # then feel forward again soon
+		if _room_behind(car):
+			d["back"] = 1.6
+	elif held > first and float(d.get("felt", -99.0)) < clock - 5.0:
+		d["felt"] = clock
+		d["feel"] = 3.5
+	return 5.0
+
+func _clear(car: Vehicle, from: Vector3, to: Vector3, but: Vehicle = null) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [car.get_rid()] if but == null else [car.get_rid(), but.get_rid()]
+	q.collision_mask = 0b1110
+	return car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func _room_behind(car: Vehicle) -> bool:
+	var tail := car.global_position + Vector3(0, 0.8, 0) - car.global_basis.z * NOSE
+	return _clear(car, tail, tail - car.global_basis.z * 4.0)
+
+func _other_lane_free(car: Vehicle, other: Vehicle) -> bool:
+	var left := car.global_basis.x * WorldLayout.LANE_OFFSET * 2.0
+	for off in [-0.9, 0.0, 0.9]:
+		var from: Vector3 = car.global_position + Vector3(0, 0.8, 0) + left + car.global_basis.x * float(off) - car.global_basis.z * 3.0
+		if not _clear(car, from, from + car.global_basis.z * 38.0, other):
+			return false
+	return true
+
+## Over the other lane until the standing car is behind him.
+func _round_target(d: Dictionary, target: Vector3, a: Vector2i, b: Vector2i) -> Vector3:
+	var gone: float = (d["car"] as Vehicle).global_position.distance_to(d["round_from"])
+	if gone > float(d["round"]) or (d["a"] != d.get("round_a", d["a"])):
+		d["round"] = 0.0
+		d.erase("round_a")
+		return target
+	d["round_a"] = d["a"]
+	var dir := Vector3(b.x - a.x, 0.0, b.y - a.y)
+	return target + Vector3(dir.z, 0.0, -dir.x) * WorldLayout.LANE_OFFSET * 2.0
+
+var _ahead: Object = null             # what _obstacle_distance found nearest
 func _obstacle_distance(car: Vehicle) -> float:
+	_ahead = null
 	var space := car.get_world_3d().direct_space_state
 	var best := INF
 	var fwd := car.global_basis.z
@@ -301,5 +389,8 @@ func _obstacle_distance(car: Vehicle) -> float:
 		q.collision_mask = 0b1110          # vehicles, characters, NPCs (not the static world)
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
-			best = minf(best, from.distance_to(hit["position"]))
+			var dist := from.distance_to(hit["position"])
+			if dist < best:
+				best = dist
+				_ahead = hit["collider"]
 	return best

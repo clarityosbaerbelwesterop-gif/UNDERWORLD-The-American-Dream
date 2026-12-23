@@ -13,3 +13,4 @@ func _ready() -> void:
 		return
 	environment = SunPreset.graded_environment(preset)
 	UWSettings.apply_environment(environment)
+	CitySky.attach(self, preset)

@@ -8,12 +8,16 @@ extends SceneTree
 ##   3. every normal map a .glb material uses, whatever the picture is called
 ##   4. video memory of all pictures together stays inside the budget
 ## Fails on a checkout imported without the plugin (watched on e1d8d829: 1097 wrong pictures).
-## Negative control (debug builds only): UW_TEXIMPORT_SABOTAGE=1 decompresses one picture -> FAIL
+##   6. every file a saved mesh, material or scene names exists
+##   5. no picture of a .glb is stored a second time (505 copies before shared_textures.gd)
+## Negative control (debug builds only): UW_TEXIMPORT_SABOTAGE=1 decompresses one picture,
+## UW_TEXIMPORT_SABOTAGE=copies looks at one picture twice -> FAIL
 
 const Rules := preload("res://addons/uw_import/texture_rules.gd")
 const Gltf := preload("res://addons/uw_import/gltf_textures.gd")
+const Shared := preload("res://addons/uw_import/shared_textures.gd")
 const BUDGET_MIB := 700.0
-const MIN_PICTURES := 900
+const MIN_PICTURES := 600       # 1157 before equal ones were shared
 const MIN_NORMALS := 150
 
 var fails := 0
@@ -31,6 +35,8 @@ func _initialize() -> void:
 	_rules()
 	_pictures()
 	_materials()
+	_copies()
+	_references()
 	print("[GPTEST] RESULT: ", "PASS" if fails == 0 else "FAIL")
 	quit(0 if fails == 0 else 1)
 
@@ -134,4 +140,44 @@ func _models(dir: String) -> PackedStringArray:
 			out.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
 		out.append_array(_models(dir.path_join(sub)))
+	return out
+
+
+func _copies() -> void:
+	print("[GPTEST] == copies")
+	var seen := {}
+	var copies := PackedStringArray()
+	var paths := Rules.pictures(Rules.ROOT)
+	if OS.is_debug_build() and OS.get_environment("UW_TEXIMPORT_SABOTAGE") == "copies":
+		paths.append(Shared.DIR.path_join(DirAccess.get_files_at(Shared.DIR)[0].trim_suffix(".import")))
+	for path in paths:
+		if not path.get_file().contains("_T_") or Shared.keeps_own(path):
+			continue                                   # not taken out of a .glb
+		var hash := FileAccess.get_md5(path)
+		if seen.has(hash):
+			copies.append(path)
+		seen[hash] = true
+	check(seen.size() > 400 and copies.is_empty(), "%d pictures from models, none stored twice %s" % [seen.size(), str(copies.slice(0, 4))])
+
+
+func _references() -> void:
+	print("[GPTEST] == references")
+	var missing := {}
+	var count := 0
+	for file in _resources("res://Scenes"):
+		for entry in ResourceLoader.get_dependencies(file):
+			var path := entry.get_slice("::", 2) if entry.contains("::") else entry
+			count += 1
+			if not ResourceLoader.exists(path):
+				missing[path] = file
+	check(count > 500 and missing.is_empty(), "%d references of saved scenes, meshes and materials resolve %s" % [count, str(missing.keys().slice(0, 4))])
+
+
+func _resources(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for file in DirAccess.get_files_at(dir):
+		if file.get_extension() in ["tres", "mesh", "tscn", "res"]:
+			out.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		out.append_array(_resources(dir.path_join(sub)))
 	return out

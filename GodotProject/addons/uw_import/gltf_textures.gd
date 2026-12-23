@@ -12,8 +12,16 @@ func _import_preflight(state: GLTFState, _extensions: PackedStringArray) -> Erro
 		return OK
 	var normals := normal_images(state.json)
 	var paths := extracted_paths(state.json, state.base_path, state.filename)
+	var shared: Dictionary = load("res://addons/uw_import/shared_textures.gd").files.get(state.base_path.path_join(state.filename + ".glb"), {})
+	var json := state.json
 	for i in paths.size():
+		if shared.has(i):
+			# up to res://Assets, then down to the shared file
+			var up := "../".repeat(state.base_path.trim_prefix(TextureRules.ROOT).count("/"))
+			json.images[i] = {"name": json.images[i].get("name", ""), "uri": up + String(shared[i]).trim_prefix(TextureRules.ROOT + "/")}
+			continue
 		TextureRules.apply(paths[i], "normal" if normals.has(i) else "color", true)
+	state.json = json
 	return OK
 
 

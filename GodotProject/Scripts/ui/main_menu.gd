@@ -8,6 +8,9 @@ signal standalone_selected
 var items_box: VBoxContainer
 var settings_box: VBoxContainer
 var slots_box: VBoxContainer
+var credits_box: VBoxContainer
+var world: TitleWorld              # T-UI-06: the live city behind the menu, null where nothing is drawn
+var _credits_btn: Button
 var _settings_btn: Button
 var _story_btn: Button
 var _message: Label
@@ -24,6 +27,10 @@ func _ready() -> void:
 	var bg := preload("res://Scripts/ui/title_skyline.gd").new()
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if wants_world():
+		world = TitleWorld.new()
+		world.ready_to_show.connect(_on_world_ready.bind(bg))
+		add_child(world)
 	var v := VBoxContainer.new()
 	add_child(v)
 	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
@@ -59,6 +66,7 @@ func _ready() -> void:
 	_story_btn = _item(items_box, "Story", UWSettings.text("menu_story"), show_slots)
 	_item(items_box, "DeadDrop", UWSettings.text("menu_dead_drop"), _standalone)
 	_settings_btn = _item(items_box, "Settings", UWSettings.text("menu_settings"), show_settings)
+	_credits_btn = _item(items_box, "Credits", UWSettings.text("menu_credits"), show_credits)
 	_item(items_box, "Quit", UWSettings.text("menu_quit"), AudioDirector.quit_game.bind(get_tree()))
 	slots_box = VBoxContainer.new()
 	slots_box.name = "Slots"
@@ -76,6 +84,9 @@ func _ready() -> void:
 	settings_box.visible = false
 	settings_box.custom_minimum_size = Vector2(560, 0)
 	v.add_child(settings_box)
+	credits_box = TitleCredits.build_panel(back)
+	credits_box.visible = false
+	v.add_child(credits_box)
 	_message = Label.new()
 	_message.add_theme_font_size_override("font_size", 22)
 	_message.add_theme_color_override("font_color", Color("ffb486"))
@@ -85,6 +96,32 @@ func _ready() -> void:
 	if AudioDirector.instance != null:
 		AudioDirector.instance.set_music("menu")
 	_on_locale_changed()
+	if TitleIntro.wanted():
+		var intro := TitleIntro.new()
+		intro.waiting = func() -> bool: return world != null and not world.shown
+		v.modulate.a = 0.0
+		intro.done.connect(func(): create_tween().tween_property(v, "modulate:a", 1.0, 0.6))
+		add_child(intro)
+
+## The city needs a graphics card to be worth its loading time.
+static func wants_world() -> bool:
+	return DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus" \
+		and int(UWSettings.values["quality"]) > 0
+
+func _on_world_ready(painted: Control) -> void:
+	var shade := TextureRect.new()                    # keeps the words readable in front of any shot
+	var ramp := GradientTexture2D.new()
+	ramp.gradient = Gradient.new()
+	ramp.gradient.offsets = PackedFloat32Array([0.0, 0.32, 0.62])
+	ramp.gradient.colors = PackedColorArray([Color(0.03, 0.02, 0.05, 0.82), Color(0.03, 0.02, 0.05, 0.62), Color(0.03, 0.02, 0.05, 0.0)])
+	shade.texture = ramp
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	move_child(shade, painted.get_index())
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade := create_tween()
+	fade.tween_property(painted, "modulate:a", 0.0, 1.2)
+	fade.tween_callback(painted.hide)
 
 func _item(parent: VBoxContainer, id: String, caption: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -128,6 +165,7 @@ func _on_locale_changed() -> void:
 			"Story": item.text = UWSettings.text("menu_story")
 			"DeadDrop": item.text = UWSettings.text("menu_dead_drop")
 			"Settings": item.text = UWSettings.text("menu_settings")
+			"Credits": item.text = UWSettings.text("menu_credits")
 			"Quit": item.text = UWSettings.text("menu_quit")
 	for item in slots_box.get_children():
 		if not item is Button:
@@ -137,6 +175,8 @@ func _on_locale_changed() -> void:
 		elif String(item.name).begins_with("Slot"):
 			var profile := int(String(item.name).trim_prefix("Slot"))
 			item.text = "%02d    %s" % [profile, _summary(CampaignSlots.inspect(profile))]
+	if credits_box != null:
+		TitleCredits.refresh(credits_box)
 	if _message != null and _message.has_meta("uw_save_error"):
 		_message.text = UWSettings.text("open_save_error") % String(_message.get_meta("uw_save_error"))
 
@@ -156,7 +196,7 @@ func _exit_tree() -> void:
 		AudioDirector.instance.set_music("")      # the theme never runs on into the game
 
 func _unhandled_input(e: InputEvent) -> void:
-	if (settings_box.visible or slots_box.visible) and e.is_action_pressed("ui_cancel"):
+	if (settings_box.visible or slots_box.visible or credits_box.visible) and e.is_action_pressed("ui_cancel"):
 		back()
 		get_viewport().set_input_as_handled()
 
@@ -166,9 +206,16 @@ func show_settings() -> void:
 	UWSettings.refresh(settings_box.get_node("Scroll/List"))     # H may have changed "hud" meanwhile
 	(settings_box.get_node("Back") as Button).grab_focus()
 
+func show_credits() -> void:
+	items_box.visible = false
+	credits_box.visible = true
+	(credits_box.get_node("Scroll") as ScrollContainer).scroll_vertical = 0
+	(credits_box.get_node("Back") as Button).grab_focus()
+
 func back() -> void:
 	UISounds.play("back")
-	var previous := _story_btn if slots_box.visible else _settings_btn
+	var previous := _story_btn if slots_box.visible else (_credits_btn if credits_box.visible else _settings_btn)
+	credits_box.hide()
 	slots_box.hide()
 	settings_box.visible = false
 	items_box.visible = true

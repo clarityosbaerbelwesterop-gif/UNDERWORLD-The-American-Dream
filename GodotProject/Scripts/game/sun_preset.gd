@@ -55,6 +55,7 @@ static func environment(preset: String) -> Environment:
 ## LUT-free on disk (the LUT is generated, never saved).
 static func graded_environment(preset: String) -> Environment:
 	var env := (environment(preset)).duplicate() as Environment
+	env.fog_sky_affect = 0.4        # T-LOOK-10: the haze lies in the streets, the sky keeps its own colours
 	var lut := Grading.lut(String(CHAPTER.get(preset, "LA")))
 	if lut != null:
 		env.adjustment_enabled = true

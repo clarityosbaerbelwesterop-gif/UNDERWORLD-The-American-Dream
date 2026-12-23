@@ -18,6 +18,8 @@ static func dead_drop(game: Node) -> bool:
 	if menu == null:
 		return false
 	var tree := game.get_tree()
+	if menu.has_node("Intro"):                    # T-UI-06: only where a window is open
+		(menu.get_node("Intro") as TitleIntro).finish()
 	await tree.process_frame
 	await tree.process_frame
 	press(tree.root, KEY_DOWN)

@@ -378,3 +378,11 @@ Keep GameBoot as the entry. The owner decided at 23:05 MEZ that exploration, job
 ## TD-043 – Volatile RTX test host (T-BUILD-02, 2026-12-18) – PROPOSED
 
 Use the owner-provisioned RTX 4090 within the existing time allocation. Transfer tracked game inputs and the pinned Godot and Blender binaries over SSH. Keep all development commits local and on the project branch. Copy results to ignored Builds/pod-results via rsync after runs. Use only verified distribution packages for missing system libraries, X server and local rsync. Extract to scratch without running package installation scripts. Keep the host driver, select the device explicitly, log the actual renderer, and separate simulation tests from rendered evidence. No credentials in game files or reports.
+
+## TD-044 – Block-compressed textures, equal pictures once (T-PERF-08, 2026-12-23) – PROPOSED
+
+The editor plugin `addons/uw_import` sets the import format of every picture under `Assets/` (BC7 colour, BC5 normals) and, before the first model import, writes pictures that several `.glb` files contain once to `Assets/Shared/` (generated, ignored by git). The models then point at the shared file. 1,157 → 745 pictures, about 2.3 GB uncompressed → 582 MiB. Sources in git stay unchanged. Removing the plugin restores the old import.
+
+## TD-045 – Sky as a dome over calibrated environments (T-LOOK-10, 2026-12-23) – PROPOSED
+
+Clouds and stars are an unshaded dome mesh instead of a new sky shader. Ambient light and reflections keep coming from the measured `ENV_*` resources, so exposure and haze tests stay valid. Cost: one full-screen pass with about ten texture reads, not measured on hardware yet.

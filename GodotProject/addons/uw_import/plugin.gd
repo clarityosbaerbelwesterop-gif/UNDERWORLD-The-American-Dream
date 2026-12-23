@@ -4,11 +4,14 @@ extends EditorPlugin
 
 const TextureRules := preload("res://addons/uw_import/texture_rules.gd")
 const GltfTextures := preload("res://addons/uw_import/gltf_textures.gd")
+const SharedTextures := preload("res://addons/uw_import/shared_textures.gd")
 
 var _gltf: GLTFDocumentExtension
 
 
 func _enter_tree() -> void:
+	var saved := SharedTextures.prepare()
+	print("uw_import: %d pictures shared instead of copied" % saved)
 	var changed := TextureRules.apply_tree(TextureRules.ROOT)
 	if changed > 0:
 		print("uw_import: import settings written for %d pictures" % changed)

@@ -9,6 +9,10 @@ config/name="UNDERWORLD - The American Dream"
 config/description="Original open-world third-person crime game. Milestone 1: LA vertical slice."
 run/main_scene="res://Scenes/Game_M01.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/image="res://Assets/UI/UW_BootSplash.png"
+config/icon="res://Assets/UI/UW_Icon.png"
+config/windows_native_icon="res://Assets/UI/UW_Icon.ico"
 
 [autoload]
 

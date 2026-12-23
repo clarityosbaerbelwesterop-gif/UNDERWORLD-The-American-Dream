@@ -365,6 +365,9 @@ func _process(delta: float) -> void:
 ## prompt clear of the minimap, subtitles and the cash / wanted stack.
 func _show_interaction(jobs: SideJobManager) -> void:
 	var hint := jobs.nearby_hint() if jobs != null else {}
+	var interiors := _world.get_node_or_null("Interiors") as InteriorSystem
+	if hint.is_empty() and jobs != null and interiors != null:
+		hint = interiors.nearby_hint()
 	var camera := get_viewport().get_camera_3d()
 	if hint.is_empty() or camera == null or HudLayout.sabotage("hint"):
 		interaction_label.text = ""

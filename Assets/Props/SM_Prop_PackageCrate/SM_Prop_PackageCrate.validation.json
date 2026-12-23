@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:25+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-23T05:25:03+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.blend",
   "steps": {
@@ -49,7 +49,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.glb",
-      "bytes": 1088376
+      "bytes": 344324
     },
     "preview": "Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate_preview.png",
     "manifest": "Assets/Props/SM_Prop_PackageCrate/SM_Prop_PackageCrate.manifest.json",
@@ -95,7 +95,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 1088376
+        "bytes": 344324
       },
       "reimport_objects": [
         "SM_Prop_PackageCrate",
@@ -117,7 +117,7 @@
     "warnings": 0,
     "infos": 0
   },
-  "seconds": 0.59,
+  "seconds": 1.2,
   "exit_code": 0,
   "result": "PASS"
 }

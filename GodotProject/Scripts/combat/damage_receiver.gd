@@ -81,6 +81,16 @@ func _absorb_with_armor(info: DamageInfo) -> void:
 static func _sabotage_armor() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_COMBAT_SABOTAGE").strip_edges() == "1"
 
+## First aid. Returns the health actually gained (0 when dead or unhurt).
+func heal(amount: float) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	var gained := minf(amount, max_health - health)
+	if gained > 0.0:
+		health += gained
+		health_changed.emit(health, max_health)
+	return gained
+
 ## Revive with the checkpoint value in a mission. Other spawns start at full health.
 func reset(saved_health := 0.0) -> void:
 	for p in armor_pieces:

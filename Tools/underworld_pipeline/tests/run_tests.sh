@@ -52,6 +52,11 @@ if [[ -n "$tex_python" ]]; then
   expect_rc "no flat stand-in albedo on a scanned surface in shipped GLBs" 0 "$rc" "$T/logs/texture_detail.log"
   rc=$(UW_TEXDETAIL_SABOTAGE=1 "$tex_python" "$HERE/test_texture_detail.py" > "$T/logs/texture_detail_sabotage.log" 2>&1; echo $?)
   expect_rc "texture detail sabotage (one scan flattened) is caught" 1 "$rc" "$T/logs/texture_detail_sabotage.log"
+  # T-LOOK-09: the kit's own surface maps; no shipped kit material may be black by accident.
+  rc=$("$tex_python" "$HERE/test_own_surfaces.py" > "$T/logs/own_surfaces.log" 2>&1; echo $?)
+  expect_rc "own surface maps tile, keep their colour, nothing ships black" 0 "$rc" "$T/logs/own_surfaces.log"
+  rc=$(UW_SURFACE_SABOTAGE=linear "$tex_python" "$HERE/test_own_surfaces.py" > "$T/logs/own_surfaces_sabotage.log" 2>&1; echo $?)
+  expect_rc "own surfaces sabotage (scene-linear stored as sRGB) is caught" 1 "$rc" "$T/logs/own_surfaces_sabotage.log"
   # T-LOOK-08: dressed characters (hair winding, no skin under cloth, licences, label removal).
   rc=$("$tex_python" "$HERE/test_wardrobe.py" > "$T/logs/wardrobe.log" 2>&1; echo $?)
   expect_rc "dressed characters: hair, layers, licences, maps" 0 "$rc" "$T/logs/wardrobe.log"
@@ -434,7 +439,7 @@ grep -q '"A_WPN_Rifle_01_Reload"' "$T/out/wpn/WPN_Rifle_01/WPN_Rifle_01.manifest
 grep -q "T_Prop_LA_StreetSign_Labels_D" "$T/out/props/SM_LA_StreetSign/SM_LA_StreetSign.manifest.json" 2>/dev/null \
   && ok "street sign labels packed into one atlas texture" || bad "label atlas missing in SM_LA_StreetSign manifest"
 # Negative: no texture cache -> loud failure, never silent grey materials.
-UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_LA_Hydrant > "$T/logs/props_nocache.log" 2>&1
+UWP_CACHE="$T/propcache_empty" "$UWP" build-props --repo "$T/proprepo" --only SM_Prop_Duffel > "$T/logs/props_nocache.log" 2>&1
 rc=$?
 [ $rc -ne 0 ] && grep -q "CC0 texture sets missing" "$T/logs/props_nocache.log" && ok "build-props without texture cache fails loudly" || bad "build-props without cache did not fail (rc $rc)"
 

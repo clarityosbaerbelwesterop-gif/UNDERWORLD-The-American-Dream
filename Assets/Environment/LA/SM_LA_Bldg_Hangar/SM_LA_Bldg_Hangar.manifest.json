@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar.glb",
-  "preview_png": null,
+  "preview_png": "Assets/Environment/LA/SM_LA_Bldg_Hangar/SM_LA_Bldg_Hangar_preview.png",
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,9 +32,36 @@
   "triangles": {
     "lod0": 492,
     "budget": 10000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 492,
+      "LOD1": 246,
+      "LOD2": 123
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SM_LA_Bldg_Hangar_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Bldg_Hangar_Mesh",
+          "level": 0,
+          "triangles": 492
+        },
+        {
+          "name": "SM_LA_Bldg_Hangar_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 246
+        },
+        {
+          "name": "SM_LA_Bldg_Hangar_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 123
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -216,6 +243,8 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
+    "SM_LA_Bldg_Hangar_Mesh_LOD1",
+    "SM_LA_Bldg_Hangar_Mesh_LOD2",
     "SM_LA_Bldg_Hangar_Mesh",
     "UCX_SM_LA_Bldg_Hangar_00-convcolonly",
     "UCX_SM_LA_Bldg_Hangar_01-convcolonly",
@@ -238,5 +267,5 @@
     "UCX_SM_LA_Bldg_Hangar_18-convcolonly",
     "SM_LA_Bldg_Hangar"
   ],
-  "glb_bytes": 664684
+  "glb_bytes": 624984
 }

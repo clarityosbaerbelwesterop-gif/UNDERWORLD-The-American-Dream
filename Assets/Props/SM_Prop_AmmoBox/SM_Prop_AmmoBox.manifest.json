@@ -1,0 +1,110 @@
+{
+  "asset": "SM_Prop_AmmoBox",
+  "status": "READY FOR REVIEW",
+  "category": "Props",
+  "budget_key": "Props",
+  "source_blend": "Blender/Source/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox.blend",
+  "export_glb": "Assets/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox.glb",
+  "preview_png": "Assets/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.0884,
+      0.0,
+      -0.066
+    ],
+    "max": [
+      0.0888,
+      0.162,
+      0.0662
+    ],
+    "size": [
+      0.1772,
+      0.162,
+      0.1322
+    ]
+  },
+  "triangles": {
+    "lod0": 138,
+    "budget": 5000,
+    "per_lod_total": {
+      "LOD0": 138,
+      "LOD1": 66,
+      "LOD2": 32
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_Prop_AmmoBox_Mesh",
+      "levels": [
+        {
+          "name": "SM_Prop_AmmoBox_Mesh",
+          "level": 0,
+          "triangles": 138
+        },
+        {
+          "name": "SM_Prop_AmmoBox_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 66
+        },
+        {
+          "name": "SM_Prop_AmmoBox_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 32
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_Prop_AmmoBox_00-convcolonly"
+    ]
+  },
+  "materials": [
+    "M_Prop_Prop_AmmoBox_Labels"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_Prop_AmmoBox_Labels_D",
+      "material": "M_Prop_Prop_AmmoBox_Labels",
+      "size": [
+        512,
+        128
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_Prop_AmmoBox_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 3422.9,
+      "p10_px_per_m": 716.5,
+      "p90_px_per_m": 23554.9
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_Prop_AmmoBox_Mesh_LOD1",
+    "SM_Prop_AmmoBox_Mesh_LOD2",
+    "SM_Prop_AmmoBox_Mesh",
+    "UCX_SM_Prop_AmmoBox_00-convcolonly",
+    "SM_Prop_AmmoBox"
+  ],
+  "glb_bytes": 48672
+}

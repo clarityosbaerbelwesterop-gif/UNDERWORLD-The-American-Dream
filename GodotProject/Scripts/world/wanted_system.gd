@@ -82,6 +82,8 @@ func report(crime: String) -> void:
 			stars = maxi(stars, 1)
 		"car_jacked":
 			stars = maxi(stars, 1)
+		"robbery":
+			stars = maxi(stars, 2)
 		"civilian_killed":
 			stars = maxi(stars + 1, 2)
 		"cop_killed":

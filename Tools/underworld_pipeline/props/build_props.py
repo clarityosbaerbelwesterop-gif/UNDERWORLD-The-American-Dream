@@ -9,6 +9,7 @@ import os
 from . import kit
 from .recipes import RECIPES
 from .buildings import BUILDINGS
+from .interiors import INTERIORS
 from .vegetation import VEGETATION
 
 
@@ -35,4 +36,4 @@ def build_vegetation(repo_root, only=None, cache_dir=None):
 
 def build_buildings(repo_root, only=None, cache_dir=None):
     """`Tools/uwp build-buildings [--only ID]` - building grammar (props/buildings.py, T-BLDG-01)."""
-    return build_all(repo_root, only=only, cache_dir=cache_dir, registry=BUILDINGS)
+    return build_all(repo_root, only=only, cache_dir=cache_dir, registry={**BUILDINGS, **INTERIORS})

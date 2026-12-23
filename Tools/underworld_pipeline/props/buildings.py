@@ -52,7 +52,8 @@ def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete_w
     Pb.wall(origin, normal, length, height, mat, [o[:4] for o in openings], reveal_mat=reveal, depth=depth)
     P, u, n = _P(origin, normal)
     fills = {"glass": "window_glass", "store": "window_glass", "door": "metal_dark", "rollup": "rollup_door",
-             "curtain": "curtain_glass", "dark": "metal_dark", "wood_door": "wood"}
+             "curtain": "curtain_glass", "dark": "metal_dark", "wood_door": "wood",
+             "shop": "store_glass"}                           # T-OW-19: panes of a shop one can walk into
     for (u0, u1, v0, v1, kind) in openings:
         dd = depth - 0.01
         if kind == "open":                                 # T-LOOK-07: a real walk-through doorway
@@ -60,8 +61,8 @@ def facade(Pb, side, w, d, height, mat, openings, depth=0.22, reveal="concrete_w
         Pb.quad(P(u0, v0, dd), P(u1, v0, dd), P(u1, v1, dd), P(u0, v1, dd), fills[kind])
         if kind == "glass" and sills:
             c = P((u0 + u1) / 2, v0 - 0.035, -0.04)
-            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), "concrete_wall", rot=(0, 0, _yaw(u)))
-        if kind in ("glass", "store"):                     # mullion
+            Pb.box(tuple(c), (u1 - u0 + 0.12, 0.10, 0.07), "concrete" if reveal == "concrete" else "concrete_wall", rot=(0, 0, _yaw(u)))
+        if kind in ("glass", "store", "shop"):             # mullion
             if u1 - u0 > 1.6:
                 for k in range(1, int((u1 - u0) / 1.2) + 1):
                     um = u0 + (u1 - u0) * k / (int((u1 - u0) / 1.2) + 1)
@@ -168,7 +169,57 @@ def water_tank(Pb, x, y, z):
 
 
 # ------------------------------------------------------------------ buildings
-def _bldg_wall_cols(Pb, side, w, d, h, fh, nf, openings, off=(0.0, 0.0, 0.0)):
+def _into(thick):
+    """Depth of a wall collider's centre: thin legacy plates sit on the facade, real walls behind it."""
+    return -thick / 2 if thick < 0.1 else thick / 2
+
+
+def _room(Pb, w, d, t, z0, z1, openings, wall="concrete_wall", floor="concrete_wall", ceil="concrete_wall"):
+    """T-OW-19: inner faces of a walkable ground floor (walls with the same openings as the facades,
+    floor, ceiling). openings: {side: [(u0, u1, v0, v1, kind)]} in facade metres."""
+    xi, yi = w / 2 - t, d / 2 - t
+    for side in ("front", "right", "back", "left"):
+        origin, normal, ln = _frame(side, w, d)
+        P, _u, _n = _P(origin, normal)
+        ops = [o for o in openings.get(side, []) if o[4] in ("shop", "open")]
+        us = sorted({t, ln - t, *[min(max(c, t), ln - t) for o in ops for c in o[:2]]})
+        vs = sorted({z0, z1, *[min(max(c, z0), z1) for o in ops for c in o[2:4]]})
+        for a, b in zip(us, us[1:]):
+            for c, e in zip(vs, vs[1:]):
+                cu, cv = (a + b) / 2, (c + e) / 2
+                if not any(o[0] < cu < o[1] and o[2] < cv < o[3] for o in ops):
+                    Pb.quad(P(b, c, t), P(a, c, t), P(a, e, t), P(b, e, t), wall)
+        for o in ops:                                   # door sill: fills the wall depth, 3 cm proud of the facade
+            if o[4] == "open":
+                Pb.box(tuple(P((o[0] + o[1]) / 2, z0 / 2, t / 2 - 0.015)), (o[1] - o[0], t + 0.03, z0), floor, rot=(0, 0, _yaw(_u)))
+    Pb.quad((-xi, -yi, z0), (xi, -yi, z0), (xi, yi, z0), (-xi, yi, z0), floor)
+    Pb.quad((-xi, -yi, z1), (-xi, yi, z1), (xi, yi, z1), (xi, -yi, z1), ceil)
+
+
+def _glass_leaf(Pb, x, y, width, height, z0, side=1):
+    """Shop door leaf standing open: a steel frame swung 90 degrees into the room at jamb x."""
+    s, fr = 0.05, "metal_dark"
+    for (cy, cz, sy, sz) in ((s / 2, height / 2, s, height), (width - s / 2, height / 2, s, height),
+                             (width / 2, s, width, 2 * s), (width / 2, height - s / 2, width, s), (width / 2, 1.02, width, 0.06)):
+        Pb.box((x - side * 0.03, y + cy, z0 + cz), (0.04, sy, sz), fr)
+    Pb.box((x - side * 0.07, y + width - 0.12, z0 + 1.1), (0.03, 0.03, 0.5), fr)            # pull handle
+
+
+def _shell_cols(Pb, w, d, h, t, z0, z1, openings):
+    """Collision of a walkable shop: walls with real door gaps, panes, floor slab, everything above."""
+    for side in ("front", "right", "back", "left"):
+        ops = openings.get(side, [])
+        cut = [(o[0], o[1], o[2] if o[4] == "shop" else 0.0, o[3], "glass") for o in ops if o[4] in ("shop", "open")]
+        _bldg_wall_cols(Pb, side, w, d, h, h, 1, cut, thick=t)
+        P, u, _n = _P(*_frame(side, w, d)[:2])
+        for o in ops:
+            if o[4] == "shop":
+                Pb.col_box(tuple(P((o[0] + o[1]) / 2, (o[2] + o[3]) / 2, t / 2)), (o[1] - o[0], t, o[3] - o[2]), rot=(0, 0, _yaw(u)))
+    Pb.col_slab((w, d), z0)
+    Pb.col_box((0, 0, (z1 + h) / 2), (w - 2 * t, d - 2 * t, h - z1))
+
+
+def _bldg_wall_cols(Pb, side, w, d, h, fh, nf, openings, off=(0.0, 0.0, 0.0), thick=0.08):
     """Solid-wall colliders for one wall, skipping see-through openings (glass/store/curtain)
     and colliding opaque ones (door/rollup/wood_door). Decomposes the wall into horizontal
     bands split at every opening edge, then into solid segments between openings, so rays
@@ -178,7 +229,6 @@ def _bldg_wall_cols(Pb, side, w, d, h, fh, nf, openings, off=(0.0, 0.0, 0.0)):
     origin = (origin[0] + off[0], origin[1] + off[1], origin[2] + off[2])
     P, u, n = _P(origin, normal)
     yaw = _yaw(u)
-    thick = 0.08
     see_through = ("glass", "store", "curtain")
     opps = sorted([o for o in openings if o[4] in see_through], key=lambda o: (o[2], o[0]))
     opaque = [o for o in openings if o[4] not in see_through]
@@ -186,7 +236,7 @@ def _bldg_wall_cols(Pb, side, w, d, h, fh, nf, openings, off=(0.0, 0.0, 0.0)):
         c = P((u0 + u1) / 2, (v0 + v1) / 2, -thick / 2)
         Pb.col_box(tuple(c), (u1 - u0, thick, v1 - v0), rot=(0, 0, yaw))
     if not opps:
-        c = P(ln / 2, h / 2, -thick / 2)
+        c = P(ln / 2, h / 2, _into(thick))
         Pb.col_box(tuple(c), (ln, thick, h), rot=(0, 0, yaw))
         return
     v_edges = sorted(set([0.0, h] + [v for (_, _, v0, v1, _) in opps for v in (v0, v1)]))
@@ -210,7 +260,7 @@ def _bldg_wall_cols(Pb, side, w, d, h, fh, nf, openings, off=(0.0, 0.0, 0.0)):
         for (s0, s1) in segs:
             if s1 - s0 < 0.05:
                 continue
-            c = P((s0 + s1) / 2, (zb + zt) / 2, -thick / 2)
+            c = P((s0 + s1) / 2, (zb + zt) / 2, _into(thick))
             Pb.col_box(tuple(c), (s1 - s0, thick, zt - zb), rot=(0, 0, yaw))
 
 
@@ -266,10 +316,10 @@ def motel(Pb):
             u0 = r * rw
             ops.append((u0 + 0.5, u0 + 1.4, f * fh + 0.05, f * fh + 2.2, "door"))
             ops.append((u0 + 1.9, u0 + 3.3, f * fh + 0.95, f * fh + 2.2, "glass"))
-    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_cream", ops)
+    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_cream", ops, reveal="concrete")
     for side, ln in (("right", d), ("left", d)):
-        facade(Pb, side, w, d, h, "stucco_cream", [(ln / 2 - 0.7, ln / 2 + 0.7, f * fh + 1.0, f * fh + 2.1, "glass") for f in range(2)])
-    facade(Pb, "back", w, d, h, "stucco_cream", [(uc - 0.4, uc + 0.4, f * fh + 1.5, f * fh + 2.2, "glass") for f in range(2) for uc in bays(w, rooms, 0.8)])
+        facade(Pb, side, w, d, h, "stucco_cream", [(ln / 2 - 0.7, ln / 2 + 0.7, f * fh + 1.0, f * fh + 2.1, "glass") for f in range(2)], reveal="concrete")
+    facade(Pb, "back", w, d, h, "stucco_cream", [(uc - 0.4, uc + 0.4, f * fh + 1.5, f * fh + 2.2, "glass") for f in range(2) for uc in bays(w, rooms, 0.8)], reveal="concrete")
     # gallery slab + railing + posts
     gd = 1.8
     Pb.box((0, -d / 2 - gd / 2, fh), (w + 0.4, gd, 0.2), "concrete")
@@ -477,10 +527,10 @@ def villa_crestmont(Pb):
     front = [(1.2, 4.8, 0.05, 2.6, "rollup"),                  # garage
              (6.2, 8.0, 0.05, 2.7, "wood_door"), (8.8, 11.6, 0.6, 2.8, "store"), (12.6, 16.8, 0.6, 2.8, "store"),
              (1.6, 4.4, fh + 0.9, fh + 2.6, "glass"), (6.0, 11.8, fh + 0.05, fh + 2.8, "store"), (13.0, 16.4, fh + 0.9, fh + 2.6, "glass")]
-    P, u, n, L = facade(Pb, "front", w, d, h, "plaster_white", front, depth=0.25, reveal="concrete_wall")
+    P, u, n, L = facade(Pb, "front", w, d, h, "plaster_white", front, depth=0.25, reveal="concrete")
     for side, ln in (("right", d), ("left", d)):
-        facade(Pb, side, w, d, h, "plaster_white", [(uc - 0.8, uc + 0.8, f * fh + 0.9, f * fh + 2.5, "glass") for f in range(2) for uc in bays(ln, 2, 1.6)])
-    facade(Pb, "back", w, d, h, "plaster_white", [(2.0, 16.0, 0.05, 2.8, "store")] + [(uc - 1.0, uc + 1.0, fh + 0.9, fh + 2.6, "glass") for uc in bays(w, 4, 2.0)])
+        facade(Pb, side, w, d, h, "plaster_white", [(uc - 0.8, uc + 0.8, f * fh + 0.9, f * fh + 2.5, "glass") for f in range(2) for uc in bays(ln, 2, 1.6)], reveal="concrete")
+    facade(Pb, "back", w, d, h, "plaster_white", [(2.0, 16.0, 0.05, 2.8, "store")] + [(uc - 1.0, uc + 1.0, fh + 0.9, fh + 2.6, "glass") for uc in bays(w, 4, 2.0)], reveal="concrete")
     band(Pb, w, d, fh, "plaster_white", proud=0.06, h=0.18)
     # balcony over the entrance with glass rail
     Pb.box(tuple(P(8.9, fh, -0.9)), (6.4, 1.8, 0.22), "plaster_white", rot=(0, 0, _yaw(u)))
@@ -496,15 +546,21 @@ def villa_crestmont(Pb):
 
 
 def liquor_store(Pb):
-    """Corner liquor store 12 x 10 x 4.6 m: storefront with security bars, awning, roof sign."""
-    w, d, h = 12.0, 10.0, 4.6
-    ops = [(0.8, 4.6, 0.6, 3.0, "store"), (5.1, 6.9, 0.05, 2.6, "door"), (7.4, 11.2, 0.6, 3.0, "store")]
-    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_peach", ops, depth=0.22)
-    facade(Pb, "right", w, d, h, "stucco_peach", [(1.0, 4.0, 0.6, 2.6, "store")])
+    """Corner liquor store 12 x 10 x 4.6 m: storefront with security bars, awning, roof sign.
+    T-OW-19: the door stands open and the ground floor is a real room; the shop fittings are
+    SM_LA_Int_LiquorStore (props/interiors.py), streamed in near the player."""
+    w, d, h, t, fz, cz = 12.0, 10.0, 4.6, 0.22, 0.16, 3.4
+    ops = [(0.8, 4.6, 0.6, 3.0, "shop"), (5.1, 6.9, fz, 2.6, "open"), (7.4, 11.2, 0.6, 3.0, "shop")]
+    side_ops = [(1.0, 4.0, 0.6, 2.6, "shop")]
+    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_peach", ops, depth=t)
+    facade(Pb, "right", w, d, h, "stucco_peach", side_ops, depth=t)
+    _room(Pb, w, d, t, fz, cz, {"front": ops, "right": side_ops})
+    _glass_leaf(Pb, 0.9, -d / 2 + 0.02, 0.88, 2.4, fz)
+    _glass_leaf(Pb, -0.9, -d / 2 + 0.02, 0.88, 2.4, fz, side=-1)
     facade(Pb, "back", w, d, h, "stucco_peach", [(w - 2.0, w - 1.0, 0.05, 2.2, "door")])
     facade(Pb, "left", w, d, h, "stucco_peach", [])
     for (u0, u1, v0, v1, k) in ops:                                     # security bars on the shop windows
-        if k == "store":
+        if k == "shop":
             nb = int((u1 - u0) / 0.16)
             for b in range(1, nb):
                 uu = u0 + (u1 - u0) * b / nb
@@ -519,29 +575,28 @@ def liquor_store(Pb):
     flat_roof(Pb, w, d, h, parapet=0.7, wall_mat="stucco_peach", cap="paint_white")
     Pb.box((0, -d / 2 + 0.11, h + 1.3), (5.0, 0.22, 1.2), "stucco_peach")                         # stepped parapet
     rooftop_unit(Pb, 2.5, 2.5, h)
-    # solid walls only, skipping the storefront glazing; the door is opaque and collided.
-    _bldg_wall_cols(Pb, "front", w, d, h, 4.6, 1, ops)
-    _bldg_wall_cols(Pb, "right", w, d, h, 4.6, 1, [(1.0, 4.0, 0.6, 2.6, "store")])
-    _bldg_wall_cols(Pb, "back", w, d, h, 4.6, 1, [(w - 2.0, w - 1.0, 0.05, 2.2, "door")])
-    _bldg_wall_cols(Pb, "left", w, d, h, 4.6, 1, [])
+    _shell_cols(Pb, w, d, h, t, fz, cz, {"front": ops, "right": side_ops})
 
 
 def shop_stucco(Pb):
     """T-LOOK-07: the most placed LA infill (113 placements). Two-storey stucco 'taxpayer' block,
     shop below and flats above. 10 x 8 x 7.2 m like the v0 kit box it replaces (same footprint,
-    pivot and front -Y), so every placement upgrades without moving. Closed volume, no interior."""
-    w, d, h, fl = 10.0, 8.0, 7.2, 3.6
-    shop = [(0.45, 3.85, 0.55, 3.0, "store"), (4.35, 5.65, 0.05, 2.65, "door"), (6.15, 9.55, 0.55, 3.0, "store")]
+    pivot and front -Y), so every placement upgrades without moving. T-OW-19: the shop floor is a real
+    room behind an open 1.5 m door; fittings = SM_LA_Int_Cleaners, streamed in near the player."""
+    w, d, h, fl, t, fz, cz = 10.0, 8.0, 7.2, 3.6, 0.24, 0.16, 3.3
+    shop = [(0.45, 3.85, 0.55, 3.0, "shop"), (4.25, 5.75, fz, 2.65, "open"), (6.15, 9.55, 0.55, 3.0, "shop")]
     upper = [(uc - 0.62, uc + 0.62, fl + 0.95, fl + 2.55, "glass") for uc in bays(w, 4, 1.24)]
-    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_sand", shop + upper, depth=0.24)
+    P, u, n, L = facade(Pb, "front", w, d, h, "stucco_sand", shop + upper, depth=t)
+    _room(Pb, w, d, t, fz, cz, {"front": shop})
+    _glass_leaf(Pb, 0.75, -d / 2 + 0.02, 1.4, 2.4, fz)
     facade(Pb, "right", w, d, h, "stucco_sand", [(uc - 0.6, uc + 0.6, fl + 0.95, fl + 2.45, "glass") for uc in bays(d, 2, 1.2)])
     back = [(1.2, 2.2, 0.05, 2.2, "door")] + [(uc - 0.6, uc + 0.6, fl + 0.95, fl + 2.45, "glass") for uc in bays(w, 3, 1.2)]
     facade(Pb, "back", w, d, h, "stucco_sand", back)
     facade(Pb, "left", w, d, h, "stucco_sand", [])
     yaw = _yaw(u)
-    for (u0, u1, v0, v1, k) in shop:                                   # tiled bulkheads under the glass
-        if k == "store":
-            Pb.box(tuple(P((u0 + u1) / 2, v0 / 2, -0.03)), (u1 - u0 + 0.24, 0.06, v0), "brick", rot=(0, 0, yaw))
+    for (u0, u1, v0, v1, k) in shop:                                   # bulkheads under the glass
+        if k == "shop":
+            Pb.box(tuple(P((u0 + u1) / 2, v0 / 2, -0.03)), (u1 - u0 + 0.24, 0.06, v0), "metal_dark", rot=(0, 0, yaw))   # was brick: the slot is the store glass now
     for uc in (0.22, 4.1, 5.9, 9.78):                                  # shopfront pilasters
         Pb.box(tuple(P(uc, fl / 2, -0.05)), (0.36, 0.10, fl), "concrete_wall", rot=(0, 0, yaw))
     _lintels(Pb, P, u, upper, "concrete_wall")
@@ -561,7 +616,7 @@ def shop_stucco(Pb):
     rooftop_unit(Pb, -2.2, 1.6, h)
     Pb.box((2.8, 2.2, h + 1.15), (2.0, 2.2, 2.3), "stucco_sand")            # stair bulkhead
     Pb.box((2.8, 2.2, h + 2.34), (2.1, 2.3, 0.08), "concrete_wall")
-    Pb.col_box((0, 0, (h + 0.75) / 2), (w, d, h + 0.75))
+    _shell_cols(Pb, w, d, h + 0.75, t, fz, cz, {"front": shop})
 
 
 def garage_m01(Pb):

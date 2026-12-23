@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore.glb",
-  "preview_png": null,
+  "preview_png": "Assets/Environment/LA/SM_LA_Bldg_LiquorStore/SM_LA_Bldg_LiquorStore_preview.png",
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -30,11 +30,38 @@
     ]
   },
   "triangles": {
-    "lod0": 1028,
+    "lod0": 1250,
     "budget": 10000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 1250,
+      "LOD1": 624,
+      "LOD2": 312
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SM_LA_Bldg_LiquorStore_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Bldg_LiquorStore_Mesh",
+          "level": 0,
+          "triangles": 1250
+        },
+        {
+          "name": "SM_LA_Bldg_LiquorStore_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 624
+        },
+        {
+          "name": "SM_LA_Bldg_LiquorStore_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 312
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -51,7 +78,15 @@
       "UCX_SM_LA_Bldg_LiquorStore_09-convcolonly",
       "UCX_SM_LA_Bldg_LiquorStore_10-convcolonly",
       "UCX_SM_LA_Bldg_LiquorStore_11-convcolonly",
-      "UCX_SM_LA_Bldg_LiquorStore_12-convcolonly"
+      "UCX_SM_LA_Bldg_LiquorStore_12-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_13-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_14-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_15-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_16-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_17-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_18-convcolonly",
+      "UCX_SM_LA_Bldg_LiquorStore_19-colonly",
+      "UCX_SM_LA_Bldg_LiquorStore_20-convcolonly"
     ],
     "micro_lips": 0
   },
@@ -62,8 +97,8 @@
     "M_Prop_PaintRed",
     "M_Prop_PaintWhite",
     "M_Prop_RoofGravel",
-    "M_Prop_StuccoPeach",
-    "M_Prop_WindowGlass"
+    "M_Prop_StoreGlass",
+    "M_Prop_StuccoPeach"
   ],
   "textures": [
     {
@@ -227,6 +262,36 @@
       "filepath": ""
     },
     {
+      "image": "T_Prop_StoreGlass_D",
+      "material": "M_Prop_StoreGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_StoreGlass_ORM",
+      "material": "M_Prop_StoreGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_StoreGlass_N",
+      "material": "M_Prop_StoreGlass",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
       "image": "T_Prop_StuccoPeach_D",
       "material": "M_Prop_StuccoPeach",
       "size": [
@@ -255,36 +320,6 @@
       ],
       "packed": true,
       "filepath": ""
-    },
-    {
-      "image": "T_Prop_WindowGlass_D",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": ""
-    },
-    {
-      "image": "T_Prop_WindowGlass_ORM",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": ""
-    },
-    {
-      "image": "T_Prop_WindowGlass_N",
-      "material": "M_Prop_WindowGlass",
-      "size": [
-        512,
-        512
-      ],
-      "packed": true,
-      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -303,6 +338,8 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
+    "SM_LA_Bldg_LiquorStore_Mesh_LOD1",
+    "SM_LA_Bldg_LiquorStore_Mesh_LOD2",
     "SM_LA_Bldg_LiquorStore_Mesh",
     "UCX_SM_LA_Bldg_LiquorStore_00-convcolonly",
     "UCX_SM_LA_Bldg_LiquorStore_01-convcolonly",
@@ -317,7 +354,15 @@
     "UCX_SM_LA_Bldg_LiquorStore_10-convcolonly",
     "UCX_SM_LA_Bldg_LiquorStore_11-convcolonly",
     "UCX_SM_LA_Bldg_LiquorStore_12-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_13-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_14-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_15-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_16-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_17-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_18-convcolonly",
+    "UCX_SM_LA_Bldg_LiquorStore_19-colonly",
+    "UCX_SM_LA_Bldg_LiquorStore_20-convcolonly",
     "SM_LA_Bldg_LiquorStore"
   ],
-  "glb_bytes": 1645100
+  "glb_bytes": 1571612
 }

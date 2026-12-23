@@ -34,8 +34,8 @@
     "budget": 10000,
     "per_lod_total": {
       "LOD0": 1676,
-      "LOD1": 838,
-      "LOD2": 418
+      "LOD1": 349,
+      "LOD2": 157
     }
   },
   "lods": [
@@ -50,14 +50,12 @@
         {
           "name": "SM_NY_Bldg_Bank_Mesh_LOD1",
           "level": 1,
-          "ratio": 0.5,
-          "triangles": 838
+          "triangles": 349
         },
         {
           "name": "SM_NY_Bldg_Bank_Mesh_LOD2",
           "level": 2,
-          "ratio": 0.25,
-          "triangles": 418
+          "triangles": 157
         }
       ]
     }
@@ -72,7 +70,7 @@
     "micro_lips": 0
   },
   "materials": [
-    "M_Prop_Concrete",
+    "M_Prop_ConcreteWall",
     "M_Prop_Limestone",
     "M_Prop_MetalDark",
     "M_Prop_NY_Bldg_Bank_Labels",
@@ -81,34 +79,34 @@
   ],
   "textures": [
     {
-      "image": "T_Prop_Concrete_D",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_D",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_2mm5u9sz/T_Prop_Concrete_D.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_ORM",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_ORM",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_r2qgafe8/T_Prop_Concrete_ORM.jpg"
+      "filepath": ""
     },
     {
-      "image": "T_Prop_Concrete_N",
-      "material": "M_Prop_Concrete",
+      "image": "T_Prop_ConcreteWall_N",
+      "material": "M_Prop_ConcreteWall",
       "size": [
         512,
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_zi_mjofz/T_Prop_Concrete_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Limestone_D",
@@ -118,7 +116,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cgnyg_2n/T_Prop_Limestone_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Limestone_ORM",
@@ -128,7 +126,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_srs8_t24/T_Prop_Limestone_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Limestone_N",
@@ -138,7 +136,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_uf52jzm2/T_Prop_Limestone_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -148,7 +146,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ssarnlgc/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -158,7 +156,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_rjli9qbm/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -168,7 +166,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_igbl165k/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_NY_Bldg_Bank_Labels_D",
@@ -178,7 +176,7 @@
         64
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_h1h7ox5s/T_Prop_NY_Bldg_Bank_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_D",
@@ -188,7 +186,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ppb82dbt/T_Prop_RoofGravel_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_ORM",
@@ -198,7 +196,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ad6_e7ln/T_Prop_RoofGravel_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_RoofGravel_N",
@@ -208,7 +206,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_auuduwnc/T_Prop_RoofGravel_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_D",
@@ -218,7 +216,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_s6xgo3x5/T_Prop_WindowGlass_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_ORM",
@@ -228,7 +226,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_o4p228fx/T_Prop_WindowGlass_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_WindowGlass_N",
@@ -238,7 +236,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_zpbdvgjz/T_Prop_WindowGlass_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -264,5 +262,5 @@
     "UCX_SM_NY_Bldg_Bank_01-convcolonly",
     "SM_NY_Bldg_Bank"
   ],
-  "glb_bytes": 1468728
+  "glb_bytes": 1314372
 }

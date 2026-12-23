@@ -442,6 +442,12 @@ func _build_buildings() -> void:
 		var node := _building(piece, X_WEST_FRONT, entry[1], "west", shop_size, entry[2])
 		node.name = n + "_Block"
 		b.add_child(node)
+		# T-OW-19: the kit shops are walk-in shells now. M01 does not furnish them, so they are closed here
+		# (front face looks east, the doorway is centred on it).
+		var door: Vector2 = {"SM_LA_Bldg_LiquorStore": Vector2(1.8, 2.44), "SM_LA_Bldg_ShopStucco": Vector2(1.5, 2.5)}.get(piece, Vector2.ZERO)
+		if door != Vector2.ZERO:
+			_static_box(n + "_Shutter", Vector3(0.10, door.y, door.x), Vector3(X_WEST_FRONT - 0.16, 0.16 + door.y * 0.5, entry[1]),
+				_mat(Color(0.30, 0.31, 0.32), 0.45, 0.7), b)
 	# East block: garage + industrial behind the east sidewalk (front face x = +33).
 	# Their entrances face west onto the east service lane.
 	for entry in [

@@ -208,6 +208,8 @@ func _make_shared() -> void:
 
 
 # --- cell -----------------------------------------------------------------------------------
+var _interiors := {}
+
 func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	var cell := Node3D.new()
 	cell.name = "Cell_%d_%d" % [c.x, c.y]
@@ -301,12 +303,15 @@ func _build_cell(c: Vector2i, write_cell: bool) -> void:
 	await process_frame
 	await physics_frame
 	_mount_on_facades(props, buildings)
+	_clear_doorways(props, buildings)
 	if not write_cell:
 		cell.queue_free()
 		await process_frame
 		return
 	var src := NavigationMeshSourceGeometryData3D.new()
+	var fittings := _shop_fittings(cell, buildings)   # T-OW-19: people walk around the counters
 	NavigationServer3D.parse_source_geometry_data(nm, src, cell)
+	fittings.free()
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
 	nav.navigation_mesh = nm
 	_save_cell(cell, c)
@@ -314,6 +319,61 @@ func _build_cell(c: Vector2i, write_cell: bool) -> void:
 		buildings.get_child_count(), props.get_child_count(), parked.get_child_count(), nm.get_polygon_count()])
 	cell.queue_free()
 	await process_frame
+
+
+## T-OW-19: nothing stands in front of a door one can walk (or drive) through. Street furniture there
+## slides along the kerb to the side of the doorway, or goes if that spot is taken. Uses no random numbers,
+## so the rest of the city stays where it is.
+func _clear_doorways(props: Node3D, buildings: Node3D) -> void:
+	var moved := 0
+	var dropped := 0
+	for b: Node3D in buildings.get_children():
+		var type: Dictionary = _walk_in(b)
+		if type.is_empty():
+			continue
+		var to_door := b.transform.affine_inverse()
+		for p: Node3D in props.get_children():
+			if p.position.y > 1.0:
+				continue
+			var l: Vector3 = to_door * p.position
+			var half := 2.3 if p.scene_file_path.contains("BusStop") else 0.7
+			var keep := float(type.door) + half
+			var out := l.z - float(type.room[1])
+			if absf(l.x) >= keep or out < -0.5 or out > 6.5:
+				continue
+			l.x = (keep + 0.05) * (1.0 if l.x >= 0.0 else -1.0)
+			var spot: Vector3 = b.transform * l
+			var free := true
+			for o: Node3D in props.get_children():
+				free = free and (o == p or o.position.y > 1.0 or o.position.distance_to(spot) > 1.0)
+			if free:
+				p.position = spot
+				moved += 1
+			else:
+				props.remove_child(p)
+				p.queue_free()
+				dropped += 1
+	if moved + dropped > 0:
+		print("[WORLD]   doorways cleared: %d props moved, %d dropped" % [moved, dropped])
+
+
+func _walk_in(b: Node3D) -> Dictionary:
+	if _interiors.is_empty():
+		_interiors = JSON.parse_string(FileAccess.get_file_as_string(InteriorSystem.DATA)).types
+	return _interiors.get(b.scene_file_path.get_file().get_basename(), {})
+
+
+## The furniture the game streams in (InteriorSystem) - only while the navmesh is baked, never saved.
+func _shop_fittings(cell: Node3D, buildings: Node3D) -> Node3D:
+	var out := Node3D.new()
+	cell.add_child(out)
+	for b: Node3D in buildings.get_children():
+		var type := _walk_in(b)
+		if type.has("scene"):
+			var fit := (load(type.scene) as PackedScene).instantiate() as Node3D
+			fit.transform = b.transform * Transform3D(Basis.IDENTITY, Vector3(0, 0.16, 0))
+			out.add_child(fit)
+	return out
 
 
 func _box_shape(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:

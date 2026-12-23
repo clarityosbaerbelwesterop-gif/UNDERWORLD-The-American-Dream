@@ -1,0 +1,186 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T05:23:28+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_Int_LiquorStore_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Int_LiquorStore_Mesh",
+            "level": 0,
+            "triangles": 7488
+          },
+          {
+            "name": "SM_LA_Int_LiquorStore_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 3744
+          },
+          {
+            "name": "SM_LA_Int_LiquorStore_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 1872
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Int_LiquorStore_00-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_01-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_02-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_03-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_04-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_05-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_06-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_07-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_08-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_09-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_10-convcolonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.glb",
+      "bytes": 2302848
+    },
+    "preview": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Int_LiquorStore_Mesh_LOD1",
+          "SM_LA_Int_LiquorStore_Mesh_LOD2",
+          "SM_LA_Int_LiquorStore_Mesh",
+          "SOCKET_Clerk",
+          "SOCKET_Counter",
+          "SOCKET_Find_A",
+          "SOCKET_Find_B",
+          "SOCKET_Find_C",
+          "SOCKET_Register",
+          "SOCKET_Safe",
+          "SOCKET_Snack",
+          "UCX_SM_LA_Int_LiquorStore_00-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_01-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_02-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_03-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_04-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_05-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_06-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_07-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_08-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_09-convcolonly",
+          "UCX_SM_LA_Int_LiquorStore_10-convcolonly",
+          "SM_LA_Int_LiquorStore"
+        ],
+        "node_extras": {
+          "SM_LA_Int_LiquorStore_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Int_LiquorStore_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Int_LiquorStore_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 14,
+        "materials": [
+          "M_Prop_Lino",
+          "M_Prop_ShopPaint",
+          "M_Prop_ShopMetal",
+          "M_Prop_LightPanel",
+          "M_Prop_ShopVeneer",
+          "M_Prop_Goods",
+          "M_Prop_LA_Int_LiquorStore_Labels",
+          "M_Prop_GlassBottle"
+        ],
+        "images": 19,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 2302848
+      },
+      "reimport_objects": [
+        "SM_LA_Int_LiquorStore",
+        "SM_LA_Int_LiquorStore_Mesh",
+        "SM_LA_Int_LiquorStore_Mesh_LOD1",
+        "SM_LA_Int_LiquorStore_Mesh_LOD2",
+        "SOCKET_Clerk",
+        "SOCKET_Counter",
+        "SOCKET_Find_A",
+        "SOCKET_Find_B",
+        "SOCKET_Find_C",
+        "SOCKET_Register",
+        "SOCKET_Safe",
+        "SOCKET_Snack",
+        "UCX_SM_LA_Int_LiquorStore_00-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_01-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_02-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_03-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_04-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_05-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_06-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_07-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_08-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_09-convcolonly",
+        "UCX_SM_LA_Int_LiquorStore_10-convcolonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_Int_LiquorStore",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_Int_LiquorStore_Mesh",
+      "message": "8338 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Int_LiquorStore_00-convcolonly', 'UCX_SM_LA_Int_LiquorStore_01-convcolonly', 'UCX_SM_LA_Int_LiquorStore_02-convcolonly', 'UCX_SM_LA_Int_LiquorStore_03-convcolonly', 'UCX_SM_LA_Int_LiquorStore_04-convcolonly', 'UCX_SM_LA_Int_LiquorStore_05-convcolonly', 'UCX_SM_LA_Int_LiquorStore_06-convcolonly', 'UCX_SM_LA_Int_LiquorStore_07-convcolonly', 'UCX_SM_LA_Int_LiquorStore_08-convcolonly', 'UCX_SM_LA_Int_LiquorStore_09-convcolonly', 'UCX_SM_LA_Int_LiquorStore_10-convcolonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+  },
+  "seconds": 1.95,
+  "exit_code": 0,
+  "result": "PASS"
+}

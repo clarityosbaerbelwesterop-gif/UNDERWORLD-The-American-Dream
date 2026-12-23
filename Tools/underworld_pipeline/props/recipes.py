@@ -69,7 +69,7 @@ def hydrant(P):
     for i in range(6):
         a = i * TAU / 6
         P.cyl((math.cos(a) * 0.14, math.sin(a) * 0.14, 0.055), 0.015, 0.03, "metal_dark", segs=6)
-    P.col_box((0, 0, 0.38), (0.34, 0.34, 0.76))
+    P.col_exact()
 
 
 def trash_can(P):
@@ -116,7 +116,7 @@ def fence_chainlink(P):
         P.cyl((x, 0, 1.0), 0.03, 2.0, "metal_galv", segs=10)
         P.cyl((x, 0, 2.01), 0.036, 0.03, "metal_galv", segs=10)
     P.tube([(-1.5, 0, 1.95), (1.5, 0, 1.95)], 0.02, "metal_galv", segs=8)
-    P.tube([(-1.5, 0, 0.08), (1.5, 0, 0.08)], 0.008, "metal_galv", segs=4)
+    P.tube([(-1.5, 0, 0.08), (1.5, 0, 0.08)], 0.011, "metal_galv", segs=4)
     # diamond wire mesh: diagonal strands (12 per direction)
     n = 12
     for i in range(n + 1):
@@ -125,7 +125,7 @@ def fence_chainlink(P):
             run = min(1.87, (1.5 - x0) if d > 0 else (x0 + 1.5))
             if run > 0.05:
                 P.tube([(x0, 0, 0.08), (x0 + d * run, 0, 0.08 + run)], 0.0035, "metal_galv", segs=3, closed_ends=False)
-    P.col_box((0, 0, 1.0), (3.0, 0.08, 2.0))
+    P.col_exact()
 
 
 def dumpster(P):
@@ -153,7 +153,7 @@ def phone_booth(P):
     P.box((-0.11, 0.0, 1.38), (0.05, 0.05, 0.22), "plastic_black", bevel=0.01)              # handset
     P.tube([(-0.11, 0.02, 1.27), (-0.10, -0.02, 1.15), (-0.05, 0.0, 1.10), (0.0, 0.02, 1.15)], 0.006, "plastic_black", segs=4)
     P.box((0, 0.05, 1.05), (0.5, 0.25, 0.03), "metal_galv")                                  # shelf
-    P.col_box((0, 0.15, 1.05), (0.9, 0.5, 2.1))
+    P.col_exact()
 
 
 def newspaper_box(P):
@@ -165,7 +165,8 @@ def newspaper_box(P):
     P.box((0, -0.235, 0.53), (0.16, 0.02, 0.05), "chrome")                                  # handle
     P.box((0.17, -0.235, 0.88), (0.06, 0.02, 0.10), "chrome")                               # coin slot
     P.box((0, 0, 1.0), (0.52, 0.47, 0.04), "metal_blue", bevel=0.01)
-    P.col_box((0, 0, 0.51), (0.52, 0.47, 1.02))
+    P.col_box((0, 0, 0.18), (0.10, 0.10, 0.36))
+    P.col_box((0, 0, 0.685), (0.51, 0.46, 0.67))
 
 
 def parking_meter(P):
@@ -175,7 +176,7 @@ def parking_meter(P):
     P.sphere((0, 0, 1.36), 0.09, "chrome", segs=12, rings=6, scale=(1, 0.65, 0.6), hemi=True)
     P.box((0, -0.061, 1.25), (0.11, 0.005, 0.07), "glass")
     P.label((0, -0.0605, 1.15), (0.12, 0.05), "label:MeterLabel:2 HR|f4f4f4|222222|256x96")
-    P.col_box((0, 0, 0.72), (0.2, 0.14, 1.45))
+    P.col_exact()
 
 
 def street_sign(P):
@@ -337,6 +338,34 @@ def toolbox(P):
     P.col_box((0, 0, 0.12), (0.5, 0.22, 0.24))
 
 
+def mixtape(P):
+    """Compact cassette in its case, 0.109 x 0.017 x 0.069 m (T-OW-19 collectible)."""
+    P.box((0, 0, 0.035), (0.109, 0.017, 0.069), "plastic_black", bevel=0.0015)
+    P.label((0, -0.0088, 0.044), (0.098, 0.040), "label:Tape:RADIO VEGA\\nMIX|2a1008|f2b33c|256x104")
+    P.label((0, 0.0088, 0.035), (0.098, 0.058), "label:TapeBack:SIDE B|f6ecd2|7a1f3a|256x152", rot=(0, 0, math.pi))
+    for x in (-0.021, 0.021):
+        P.cyl((x, -0.0092, 0.022), 0.0055, 0.001, "chrome", segs=10, rot=(math.pi / 2, 0, 0))
+    P.col_box((0, 0, 0.035), (0.109, 0.018, 0.07))
+
+
+def medkit(P):
+    """First-aid tin 0.30 x 0.11 x 0.21 m. White cross on green (ISO first-aid sign, not the protected red cross)."""
+    P.box((0, 0, 0.10), (0.30, 0.11, 0.20), "label:Tin:|e8e6dc|e8e6dc|32x32", bevel=0.012)
+    P.label((0, -0.0558, 0.10), (0.15, 0.15), "label:Aid:+|ffffff|0c7a3e|128x128")
+    P.tube([(-0.05, 0, 0.198), (-0.05, 0, 0.225), (0.05, 0, 0.225), (0.05, 0, 0.198)], 0.006, "plastic_black", segs=6)
+    for x in (-0.09, 0.09):
+        P.box((x, -0.057, 0.165), (0.03, 0.008, 0.022), "chrome", bevel=0.002)
+    P.col_box((0, 0, 0.105), (0.30, 0.11, 0.21))
+
+
+def ammo_box(P):
+    """Cartridge cartons, three stacked, 0.16 x 0.12 x 0.17 m."""
+    for k, (dx, a) in enumerate(((0.0, 0.0), (0.006, 0.05), (-0.004, -0.08))):
+        P.box((dx, 0, 0.027 + 0.055 * k), (0.16, 0.12, 0.052), "label:Carton:|7d2b1c|7d2b1c|32x32", bevel=0.002, rot=(0, 0, a))
+        P.label((dx + 0.0605 * math.sin(a), -0.0608 * math.cos(a), 0.027 + 0.055 * k), (0.14, 0.042), "label:Rounds:50 CARTRIDGES|ffe9c4|7d2b1c|256x76", rot=(0, 0, a))
+    P.col_box((0, 0, 0.083), (0.17, 0.13, 0.166))
+
+
 def workbench(P):
     """Garage workbench 2.0 x 0.75 x 0.9 m: butcher-block top, steel frame, shelf, vise."""
     P.box((0, 0, 0.88), (2.0, 0.75, 0.05), "wood", bevel=0.006)
@@ -430,6 +459,9 @@ RECIPES = {
     "SM_Prop_Pallet": (pallet, "Props"),
     "SM_Prop_Toolbox": (toolbox, "Props"),
     "SM_Prop_Workbench": (workbench, "Props"),
+    "SM_Prop_Mixtape": (mixtape, "Props"),
+    "SM_Prop_Medkit": (medkit, "Props"),
+    "SM_Prop_AmmoBox": (ammo_box, "Props"),
     "SM_Prop_Vest_Light": (vest_light, "Props"),
     "SM_Prop_Vest_Heavy": (vest_heavy, "Props"),
     "SM_Prop_Helmet_Tactical": (helmet, "Props"),

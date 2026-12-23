@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:09+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-23T05:23:43+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.blend",
   "steps": {
@@ -49,7 +49,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.glb",
-      "bytes": 542696
+      "bytes": 380612
     },
     "preview": "Assets/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Sign_Pole/SM_LA_Sign_Pole.manifest.json",
@@ -100,7 +100,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 542696
+        "bytes": 380612
       },
       "reimport_objects": [
         "SM_LA_Sign_Pole",
@@ -138,7 +138,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 0.48,
+  "seconds": 1.06,
   "exit_code": 0,
   "result": "PASS"
 }

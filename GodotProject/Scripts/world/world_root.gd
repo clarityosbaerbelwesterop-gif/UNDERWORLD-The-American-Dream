@@ -61,6 +61,11 @@ func _enter_tree() -> void:
 		var encounters := StreetEncounterSystem.new()
 		encounters.name = "StreetEncounters"
 		add_child(encounters)
+	# T-OW-19: walk-in shops and garages with things to find (Data/World/interiors.json)
+	if get_node_or_null("Interiors") == null:
+		var interiors := InteriorSystem.new()
+		interiors.name = "Interiors"
+		add_child(interiors)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

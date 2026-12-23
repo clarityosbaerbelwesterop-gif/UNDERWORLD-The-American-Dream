@@ -1,0 +1,352 @@
+{
+  "asset": "SM_LA_Int_Cleaners",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -4.763,
+      0.0,
+      -3.76
+    ],
+    "max": [
+      4.763,
+      3.14,
+      3.96
+    ],
+    "size": [
+      9.526,
+      3.14,
+      7.72
+    ]
+  },
+  "triangles": {
+    "lod0": 6098,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 6098,
+      "LOD1": 3048,
+      "LOD2": 1524
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_Int_Cleaners_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Int_Cleaners_Mesh",
+          "level": 0,
+          "triangles": 6098
+        },
+        {
+          "name": "SM_LA_Int_Cleaners_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 3048
+        },
+        {
+          "name": "SM_LA_Int_Cleaners_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 1524
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Int_Cleaners_00-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_01-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_02-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_03-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_04-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_05-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_06-convcolonly",
+      "UCX_SM_LA_Int_Cleaners_07-convcolonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_Chrome",
+    "M_Prop_LA_Int_Cleaners_Labels",
+    "M_Prop_LightPanel",
+    "M_Prop_Lino",
+    "M_Prop_ShopMetal",
+    "M_Prop_ShopPaint",
+    "M_Prop_ShopVeneer"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_Chrome_D",
+      "material": "M_Prop_Chrome",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Chrome_ORM",
+      "material": "M_Prop_Chrome",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Chrome_N",
+      "material": "M_Prop_Chrome",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LA_Int_Cleaners_Labels_D",
+      "material": "M_Prop_LA_Int_Cleaners_Labels",
+      "size": [
+        1024,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_D",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_ORM",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_N",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_D",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_ORM",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_N",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_D",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_ORM",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_N",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_D",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_ORM",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_N",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_Int_Cleaners_Mesh": {
+      "texture_px": 1024,
+      "median_px_per_m": 828.5,
+      "p10_px_per_m": 185.2,
+      "p90_px_per_m": 1096.0
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {
+    "SOCKET_Clerk": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        0.6,
+        0.0,
+        -0.3
+      ]
+    },
+    "SOCKET_Counter": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        0.6,
+        0.0,
+        1.35
+      ]
+    },
+    "SOCKET_Register": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        0.6,
+        1.15,
+        0.55
+      ]
+    },
+    "SOCKET_Safe": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        2.6,
+        0.5,
+        -3.0
+      ]
+    },
+    "SOCKET_Find_A": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        3.95,
+        0.86,
+        -1.05
+      ]
+    },
+    "SOCKET_Find_B": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        -4.35,
+        0.05,
+        -3.35
+      ]
+    },
+    "SOCKET_Find_C": {
+      "parent": "SM_LA_Int_Cleaners",
+      "parent_bone": null,
+      "position_godot": [
+        4.35,
+        0.05,
+        3.45
+      ]
+    }
+  },
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_Int_Cleaners_Mesh_LOD1",
+    "SM_LA_Int_Cleaners_Mesh_LOD2",
+    "SM_LA_Int_Cleaners_Mesh",
+    "SOCKET_Clerk",
+    "SOCKET_Counter",
+    "SOCKET_Find_A",
+    "SOCKET_Find_B",
+    "SOCKET_Find_C",
+    "SOCKET_Register",
+    "SOCKET_Safe",
+    "UCX_SM_LA_Int_Cleaners_00-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_01-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_02-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_03-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_04-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_05-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_06-convcolonly",
+    "UCX_SM_LA_Int_Cleaners_07-convcolonly",
+    "SM_LA_Int_Cleaners"
+  ],
+  "glb_bytes": 1867220
+}

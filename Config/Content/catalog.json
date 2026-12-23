@@ -119,6 +119,30 @@
       "asset": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.glb"
     },
     {
+      "id": "SM_LA_Int_LiquorStore",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-buildings --only SM_LA_Int_LiquorStore",
+      "status": "WIP",
+      "quality_target": "authored",
+      "description": "fittings of the walkable liquor store",
+      "source": "Blender/Source/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_LA_Int_Cleaners",
+      "type": "environment",
+      "milestone": "P3",
+      "generator": "build-buildings --only SM_LA_Int_Cleaners",
+      "status": "WIP",
+      "quality_target": "authored",
+      "description": "fittings of the walkable cleaners & tailor",
+      "source": "Blender/Source/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.blend",
+      "asset": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
       "id": "SM_LA_Bldg_GarageM01",
       "type": "environment",
       "milestone": "P3",
@@ -1322,6 +1346,42 @@
       "source": "Blender/Source/Props/SM_Prop_Toolbox/SM_Prop_Toolbox.blend",
       "asset": "Assets/Props/SM_Prop_Toolbox/SM_Prop_Toolbox.glb",
       "gate": "uwp --profile gate PASS 2026-11-23"
+    },
+    {
+      "id": "SM_Prop_Mixtape",
+      "type": "prop",
+      "milestone": "P5",
+      "generator": "build-props --only SM_Prop_Mixtape",
+      "status": "WIP",
+      "quality_target": "authored",
+      "description": "cassette collectible",
+      "source": "Blender/Source/Props/SM_Prop_Mixtape/SM_Prop_Mixtape.blend",
+      "asset": "Assets/Props/SM_Prop_Mixtape/SM_Prop_Mixtape.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_Prop_Medkit",
+      "type": "prop",
+      "milestone": "P5",
+      "generator": "build-props --only SM_Prop_Medkit",
+      "status": "WIP",
+      "quality_target": "authored",
+      "description": "first-aid tin",
+      "source": "Blender/Source/Props/SM_Prop_Medkit/SM_Prop_Medkit.blend",
+      "asset": "Assets/Props/SM_Prop_Medkit/SM_Prop_Medkit.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_Prop_AmmoBox",
+      "type": "prop",
+      "milestone": "P5",
+      "generator": "build-props --only SM_Prop_AmmoBox",
+      "status": "WIP",
+      "quality_target": "authored",
+      "description": "cartridge cartons",
+      "source": "Blender/Source/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox.blend",
+      "asset": "Assets/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
     },
     {
       "id": "SM_Prop_Workbench",

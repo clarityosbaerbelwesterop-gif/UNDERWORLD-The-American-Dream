@@ -1,0 +1,186 @@
+{
+	"_status": "DRAFT - owner review (T-OW-19). Names, prices and the Radio Vega tapes are PROPOSED.",
+	"stream": {
+		"load": 40.0,
+		"free": 54.0,
+		"max": 5,
+		"clerk": 22.0,
+		"restock_seconds": 600.0,
+		"hold_up_seconds": 2.5,
+		"crack_seconds": 4.0
+	},
+	"types": {
+		"SM_LA_Bldg_LiquorStore": {
+			"key": "liquor",
+			"name": "Vega Liquor & Deli",
+			"scene": "res://Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.glb",
+			"room": [
+				5.78,
+				4.78
+			],
+			"clerks": [
+				"SK_NPC_Civ_Kit",
+				"SK_NPC_Civ_Senior_M",
+				"SK_NPC_Civ_Hoodie_M"
+			],
+			"register": [
+				60,
+				190
+			],
+			"safe": [
+				280,
+				760
+			],
+			"buy": {
+				"text": "Hot dog & coffee",
+				"price": 12,
+				"heal": 45.0
+			},
+			"lights": [
+				[
+					-2.8,
+					-0.6
+				],
+				[
+					2.6,
+					-0.6
+				]
+			],
+			"door": 0.9
+		},
+		"SM_LA_Bldg_ShopStucco": {
+			"key": "cleaners",
+			"name": "Marisol Cleaners & Tailor",
+			"scene": "res://Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.glb",
+			"room": [
+				4.76,
+				3.76
+			],
+			"clerks": [
+				"SK_NPC_Civilian_Female",
+				"SK_NPC_Civ_Sweater_F"
+			],
+			"register": [
+				40,
+				140
+			],
+			"safe": [
+				220,
+				540
+			],
+			"buy": {
+				"text": "Fresh clothes: lose the cops",
+				"price": 90,
+				"wanted_max": 2
+			},
+			"lights": [
+				[
+					-2.4,
+					0.3
+				],
+				[
+					2.2,
+					0.3
+				]
+			],
+			"door": 0.75
+		},
+		"SM_LA_Bldg_GarageM01": {
+			"key": "garage",
+			"name": "Garage",
+			"room": [
+				5.7,
+				4.7
+			],
+			"finds": [
+				[
+					-0.9,
+					0.97,
+					-3.95
+				],
+				[
+					5.1,
+					0.17,
+					-1.7
+				],
+				[
+					-5.1,
+					0.17,
+					4.2
+				]
+			],
+			"lights": [],
+			"door": 2.4
+		}
+	},
+	"finds": {
+		"cash": {
+			"weight": 3,
+			"text": "Pocket the cash",
+			"model": "res://Assets/Props/SM_Prop_CashBundle/SM_Prop_CashBundle.glb",
+			"amount": [
+				35,
+				160
+			]
+		},
+		"medkit": {
+			"weight": 3,
+			"text": "First-aid tin",
+			"model": "res://Assets/Props/SM_Prop_Medkit/SM_Prop_Medkit.glb",
+			"heal": 60.0
+		},
+		"ammo": {
+			"weight": 3,
+			"text": "Cartridges",
+			"model": "res://Assets/Props/SM_Prop_AmmoBox/SM_Prop_AmmoBox.glb"
+		},
+		"none": {
+			"weight": 3
+		}
+	},
+	"tapes": {
+		"text": "Radio Vega mixtape",
+		"model": "res://Assets/Props/SM_Prop_Mixtape/SM_Prop_Mixtape.glb",
+		"cash": 100,
+		"rewards": {
+			"6": {
+				"cash": 750
+			},
+			"12": {
+				"cash": 2000
+			},
+			"18": {
+				"cash": 4000
+			},
+			"24": {
+				"cash": 10000
+			}
+		},
+		"sites": [
+			"liquor@-50,15",
+			"liquor@-153,36",
+			"cleaners@-14,130",
+			"cleaners@-20,-98",
+			"garage@-133,154",
+			"cleaners@70,55",
+			"liquor@-236,-15",
+			"liquor@-133,-153",
+			"liquor@-279,99",
+			"cleaners@100,154",
+			"cleaners@68,-154",
+			"cleaners@149,-14",
+			"garage@-238,207",
+			"cleaners@-322,-125",
+			"garage@-154,294",
+			"garage@-21,322",
+			"liquor@237,39",
+			"garage@182,207",
+			"liquor@229,-153",
+			"garage@-322,294",
+			"liquor@317,-15",
+			"cleaners@296,154",
+			"garage@198,322",
+			"garage@322,292"
+		]
+	}
+}

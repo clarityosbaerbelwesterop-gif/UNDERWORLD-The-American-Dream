@@ -21,6 +21,7 @@ func _run() -> void:
 		var seen := {}
 		var covered := 0
 		var total := 0
+		var walk_in: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(InteriorSystem.DATA)) as Dictionary).types
 		var fitted := true
 		var shared := true
 		var skipped := true
@@ -31,8 +32,11 @@ func _run() -> void:
 				var cell: Node3D = streamer.loaded[c]
 				streamer.occlusion.prepare(cell) # repeat must not duplicate blockers
 				for b in cell.get_node("Buildings").get_children():
-					total += 1
 					var id := b.scene_file_path.get_file().get_basename()
+					if walk_in.has(id):          # T-OW-19: one looks and walks into these, they must never hide the street
+						skipped = skipped and b.find_children("*", "OccluderInstance3D", true, false).is_empty()
+						continue
+					total += 1
 					var blocks := b.find_children("*", "OccluderInstance3D", true, false)
 					if id in ["SM_LA_Bldg_GasStation", "SM_LA_Bldg_GarageM01", "SM_LA_Bldg_Hangar"]:
 						skipped = skipped and blocks.is_empty()

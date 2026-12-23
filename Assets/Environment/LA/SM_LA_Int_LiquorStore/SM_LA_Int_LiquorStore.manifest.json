@@ -1,0 +1,399 @@
+{
+  "asset": "SM_LA_Int_LiquorStore",
+  "status": "READY FOR REVIEW",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "source_blend": "Blender/Source/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.blend",
+  "export_glb": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore.glb",
+  "preview_png": "Assets/Environment/LA/SM_LA_Int_LiquorStore/SM_LA_Int_LiquorStore_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -5.783,
+      0.0,
+      -4.78
+    ],
+    "max": [
+      5.783,
+      3.24,
+      4.98
+    ],
+    "size": [
+      11.566,
+      3.24,
+      9.76
+    ]
+  },
+  "triangles": {
+    "lod0": 7488,
+    "budget": 10000,
+    "per_lod_total": {
+      "LOD0": 7488,
+      "LOD1": 3744,
+      "LOD2": 1872
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_LA_Int_LiquorStore_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_Int_LiquorStore_Mesh",
+          "level": 0,
+          "triangles": 7488
+        },
+        {
+          "name": "SM_LA_Int_LiquorStore_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 3744
+        },
+        {
+          "name": "SM_LA_Int_LiquorStore_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 1872
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_LA_Int_LiquorStore_00-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_01-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_02-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_03-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_04-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_05-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_06-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_07-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_08-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_09-convcolonly",
+      "UCX_SM_LA_Int_LiquorStore_10-convcolonly"
+    ],
+    "micro_lips": 0
+  },
+  "materials": [
+    "M_Prop_GlassBottle",
+    "M_Prop_Goods",
+    "M_Prop_LA_Int_LiquorStore_Labels",
+    "M_Prop_LightPanel",
+    "M_Prop_Lino",
+    "M_Prop_ShopMetal",
+    "M_Prop_ShopPaint",
+    "M_Prop_ShopVeneer"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_GlassBottle_D",
+      "material": "M_Prop_GlassBottle",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_GlassBottle_ORM",
+      "material": "M_Prop_GlassBottle",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_GlassBottle_N",
+      "material": "M_Prop_GlassBottle",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Goods_D",
+      "material": "M_Prop_Goods",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Goods_ORM",
+      "material": "M_Prop_Goods",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Goods_N",
+      "material": "M_Prop_Goods",
+      "size": [
+        1024,
+        1024
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_LA_Int_LiquorStore_Labels_D",
+      "material": "M_Prop_LA_Int_LiquorStore_Labels",
+      "size": [
+        1024,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_D",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_ORM",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Lino_N",
+      "material": "M_Prop_Lino",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_D",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_ORM",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopMetal_N",
+      "material": "M_Prop_ShopMetal",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_D",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_ORM",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopPaint_N",
+      "material": "M_Prop_ShopPaint",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_D",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_ORM",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_ShopVeneer_N",
+      "material": "M_Prop_ShopVeneer",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_LA_Int_LiquorStore_Mesh": {
+      "texture_px": 1024,
+      "median_px_per_m": 853.3,
+      "p10_px_per_m": 853.3,
+      "p90_px_per_m": 1076.4
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {
+    "SOCKET_Clerk": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -4.45,
+        0.0,
+        2.35
+      ]
+    },
+    "SOCKET_Counter": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -2.55,
+        0.0,
+        2.45
+      ]
+    },
+    "SOCKET_Register": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -3.45,
+        1.15,
+        2.45
+      ]
+    },
+    "SOCKET_Snack": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        1.55,
+        0.94,
+        2.0
+      ]
+    },
+    "SOCKET_Safe": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -5.38,
+        0.5,
+        -4.0
+      ]
+    },
+    "SOCKET_Find_A": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -3.0,
+        0.86,
+        -4.5
+      ]
+    },
+    "SOCKET_Find_B": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        5.35,
+        0.05,
+        -3.35
+      ]
+    },
+    "SOCKET_Find_C": {
+      "parent": "SM_LA_Int_LiquorStore",
+      "parent_bone": null,
+      "position_godot": [
+        -4.4,
+        0.05,
+        3.95
+      ]
+    }
+  },
+  "silhouette": null,
+  "nodes": [
+    "SM_LA_Int_LiquorStore_Mesh_LOD1",
+    "SM_LA_Int_LiquorStore_Mesh_LOD2",
+    "SM_LA_Int_LiquorStore_Mesh",
+    "SOCKET_Clerk",
+    "SOCKET_Counter",
+    "SOCKET_Find_A",
+    "SOCKET_Find_B",
+    "SOCKET_Find_C",
+    "SOCKET_Register",
+    "SOCKET_Safe",
+    "SOCKET_Snack",
+    "UCX_SM_LA_Int_LiquorStore_00-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_01-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_02-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_03-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_04-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_05-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_06-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_07-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_08-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_09-convcolonly",
+    "UCX_SM_LA_Int_LiquorStore_10-convcolonly",
+    "SM_LA_Int_LiquorStore"
+  ],
+  "glb_bytes": 2302848
+}

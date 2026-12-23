@@ -2,8 +2,8 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-13T17:57:29+01:00",
-  "command": "export-all",
+  "timestamp": "2026-12-23T05:26:25+00:00",
+  "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Workbench/SM_Prop_Workbench.blend",
   "steps": {
@@ -24,7 +24,7 @@
             "name": "SM_Prop_Workbench_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 166
+            "triangles": 164
           },
           {
             "name": "SM_Prop_Workbench_Mesh_LOD2",
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Workbench/SM_Prop_Workbench.glb",
-      "bytes": 859244
+      "bytes": 578828
     },
     "preview": "Assets/Props/SM_Prop_Workbench/SM_Prop_Workbench_preview.png",
     "manifest": "Assets/Props/SM_Prop_Workbench/SM_Prop_Workbench.manifest.json",
@@ -95,7 +95,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 859244
+        "bytes": 578828
       },
       "reimport_objects": [
         "SM_Prop_Workbench",
@@ -124,7 +124,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.73,
+  "seconds": 1.36,
   "exit_code": 0,
   "result": "PASS"
 }

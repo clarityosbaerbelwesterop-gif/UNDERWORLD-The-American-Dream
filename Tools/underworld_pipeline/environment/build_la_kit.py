@@ -29,6 +29,7 @@ if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
 from underworld_pipeline.characters import pbr_textures as PBR  # noqa: E402
+from underworld_pipeline.props import own_surfaces  # noqa: E402
 
 
 def _reset():
@@ -41,6 +42,13 @@ def _reset():
 
 
 def _ph_mat(cache_dir, name, ph_id, tint=(1, 1, 1), tile=2.0, tex_sz=512, rough_bias=0.0, metallic=0.0, mean_srgb=None):
+    if ph_id.startswith("own:"):        # T-LOOK-09: own maps; tint = the sRGB colour one sees
+        d, r, n, *m = own_surfaces.GENERATORS[ph_id[4:]](tex_sz)
+        orm = np.stack([np.ones_like(r), np.clip(r + rough_bias, 0.05, 0.97), m[0] if m else np.full_like(r, metallic)], axis=2)
+        img_d = PBR.pack_np_image(f"T_{name}_D", np.clip(d * np.array(tint, np.float32), 0, 1), False, "JPEG", 88)
+        img_n = PBR.pack_np_image(f"T_{name}_N", n, True, "JPEG", 92)
+        img_orm = PBR.pack_np_image(f"T_{name}_ORM", orm, True, "JPEG", 85)
+        return PBR.make_pbr_material(f"M_{name}", img_d, img_n, img_orm, normal_strength=0.7)
     # T-LOOK-07: fail closed. A missing scan used to become a flat 0.5 grey texture that shipped
     # (ShopStucco, GarageM01, Awning: 300+ placements) - now it stops the build instead.
     maps = PBR.require_polyhaven_maps(cache_dir, ph_id, ("diff", "nor", "rough", "ao"))
@@ -271,7 +279,7 @@ def build_streetlight(repo_root, cache_dir):
     name = "SM_LA_Streetlight"
     root = bpy.data.objects.new(name, None)
     sc.collection.objects.link(root)
-    m_pole = _ph_mat(cache_dir, "LA_LampMetal", "metal_plate", tint=(0.35, 0.37, 0.39), tile=2.0, metallic=0.82)
+    m_pole = _ph_mat(cache_dir, "LA_LampMetal", "own:own_steel", tint=(0.27, 0.29, 0.30))
     m_lamp = _flat_mat("LA_SodiumLamp", (1.0, 0.78, 0.42, 1.0), rough=0.15, emit=4.0)
 
     bm = bmesh.new()
@@ -349,8 +357,8 @@ def build_package_crate(repo_root, cache_dir):
     name = "SM_Prop_PackageCrate"
     root = bpy.data.objects.new(name, None)
     sc.collection.objects.link(root)
-    m_wood = _ph_mat(cache_dir, "Prop_CrateWood", "bark_brown_02", tint=(0.68, 0.56, 0.42), tile=2.0)
-    m_strap = _ph_mat(cache_dir, "Prop_CrateMetal", "metal_plate", tint=(0.24, 0.25, 0.27), tile=2.0, metallic=0.80)
+    m_wood = _ph_mat(cache_dir, "Prop_CrateWood", "own:own_planks_worn", tint=(0.50, 0.38, 0.25))
+    m_strap = _ph_mat(cache_dir, "Prop_CrateMetal", "own:own_steel", tint=(0.23, 0.24, 0.26))
 
     bm = bmesh.new()
     _box(bm, (0, 0, 0.20), (0.60, 0.40, 0.40), mat_idx=0, bevel=0.008)

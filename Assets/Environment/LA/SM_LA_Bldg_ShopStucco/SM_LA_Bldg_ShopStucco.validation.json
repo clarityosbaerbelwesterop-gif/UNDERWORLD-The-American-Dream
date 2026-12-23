@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-21T16:43:19+00:00",
+  "timestamp": "2026-12-23T05:23:21+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.blend",
@@ -18,19 +18,19 @@
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh",
             "level": 0,
-            "triangles": 1254
+            "triangles": 1390
           },
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 626
+            "triangles": 694
           },
           {
             "name": "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 313
+            "triangles": 347
           }
         ]
       }
@@ -39,14 +39,30 @@
       "mode": "authored",
       "generated": [],
       "existing": [
-        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
+        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_01-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_02-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_03-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_04-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_05-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_06-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_07-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_08-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_09-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_10-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_11-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_12-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_13-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_14-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_15-colonly",
+        "UCX_SM_LA_Bldg_ShopStucco_16-convcolonly"
       ],
       "micro_lips": 0
     },
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.glb",
-      "bytes": 2124456
+      "bytes": 1763140
     },
     "preview": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco_preview.png",
     "manifest": "Assets/Environment/LA/SM_LA_Bldg_ShopStucco/SM_LA_Bldg_ShopStucco.manifest.json",
@@ -57,6 +73,22 @@
           "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
           "SM_LA_Bldg_ShopStucco_Mesh",
           "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_01-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_02-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_03-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_04-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_05-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_06-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_07-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_08-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_09-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_10-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_11-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_12-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_13-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_14-convcolonly",
+          "UCX_SM_LA_Bldg_ShopStucco_15-colonly",
+          "UCX_SM_LA_Bldg_ShopStucco_16-convcolonly",
           "SM_LA_Bldg_ShopStucco"
         ],
         "node_extras": {
@@ -83,13 +115,13 @@
             ]
           }
         },
-        "meshes": 4,
+        "meshes": 20,
         "materials": [
           "M_Prop_StuccoSand",
           "M_Prop_ConcreteWall",
-          "M_Prop_WindowGlass",
+          "M_Prop_StoreGlass",
           "M_Prop_MetalDark",
-          "M_Prop_Brick",
+          "M_Prop_WindowGlass",
           "M_Prop_Canvas",
           "M_Prop_LA_Bldg_ShopStucco_Labels",
           "M_Prop_RoofGravel"
@@ -99,14 +131,30 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 2124456
+        "bytes": 1763140
       },
       "reimport_objects": [
         "SM_LA_Bldg_ShopStucco",
         "SM_LA_Bldg_ShopStucco_Mesh",
         "SM_LA_Bldg_ShopStucco_Mesh_LOD1",
         "SM_LA_Bldg_ShopStucco_Mesh_LOD2",
-        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly"
+        "UCX_SM_LA_Bldg_ShopStucco_00-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_01-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_02-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_03-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_04-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_05-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_06-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_07-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_08-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_09-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_10-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_11-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_12-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_13-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_14-convcolonly",
+        "UCX_SM_LA_Bldg_ShopStucco_15-colonly",
+        "UCX_SM_LA_Bldg_ShopStucco_16-convcolonly"
       ],
       "reimport_actions": [],
       "problems": []
@@ -120,13 +168,13 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_LA_Bldg_ShopStucco_Mesh",
-      "message": "788 open boundary edges (mesh not closed)"
+      "message": "892 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "COLLISION_AUTHORED",
       "object": null,
-      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bldg_ShopStucco_00-convcolonly']"
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Bldg_ShopStucco_00-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_01-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_02-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_03-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_04-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_05-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_06-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_07-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_08-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_09-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_10-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_11-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_12-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_13-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_14-convcolonly', 'UCX_SM_LA_Bldg_ShopStucco_15-colonly', 'UCX_SM_LA_Bldg_ShopStucco_16-convcolonly']"
     }
   ],
   "summary": {
@@ -134,7 +182,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 1.89,
+  "seconds": 1.7,
   "exit_code": 0,
   "result": "PASS"
 }

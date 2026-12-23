@@ -23,9 +23,10 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 from ..characters import pbr_textures as PBR
+from . import own_surfaces
 from .albedo import FACADE_ALBEDO_TARGETS, normalize_scan_albedo
 
-NEUTRAL_SCAN_KEYS = {"canvas"}   # T-LOOK-07: scans used for luminance only (target sRGB mean)
+NEUTRAL_SCAN_KEYS = {"canvas", "roof_tiles"}   # T-LOOK-07: scans used for luminance only (target sRGB mean)
 TEX_SIZE = 512          # per material; 512 px over 1-2 m = 256-512 px/m (budget min 128)
 
 # name: (poly haven id | None, tint/colour rgb, tile metres, metallic, roughness bias / value, normal strength)
@@ -89,6 +90,7 @@ MATERIALS = {
     "brick_ny":       ("red_brick_03",      FACADE_ALBEDO_TARGETS["brick_ny"]["srgb"], 2.0, 0.0, 0.0, 1.0),
     "limestone":      ("white_plaster_02",  FACADE_ALBEDO_TARGETS["limestone"]["srgb"], 3.0, 0.0, 0.0, 0.7),
     "window_glass":   (None, (0.045, 0.06, 0.07), 1.0, 0.0, 0.06, 0.0),
+    "store_glass":    (None, (0.045, 0.06, 0.07), 1.0, 0.0, 0.06, 0.0),   # T-OW-19: swapped for clear glass while the shop is streamed in
     "curtain_glass":  ("gen:curtain",       (0.06, 0.09, 0.12), 3.0, 0.0, 0.08, 0.0),
     "rollup_door":    ("gen:rollup",        (0.62, 0.64, 0.66), 2.0, 0.70, 0.35, 1.0),
     # weapon library (T-WPN-01): small tiles -> ~2000 px/m on hand-held objects
@@ -204,7 +206,8 @@ def _gen_scroll_grip(s):
     return d, r, _nrm_from(m, 4.0), m
 
 
-GENERATED = {"curtain": _gen_curtain, "rollup": _gen_rollup, "scroll": _gen_scroll, "scroll_grip": _gen_scroll_grip}
+GENERATED = {"curtain": _gen_curtain, "rollup": _gen_rollup, "scroll": _gen_scroll, "scroll_grip": _gen_scroll_grip, **own_surfaces.GENERATORS}
+MATERIALS.update(own_surfaces.OVERRIDES)   # T-LOOK-09: own maps instead of scans that shipped nearly black
 # name: (rgb, strength)
 EMISSIVE = {
     "lamp_sodium": ((1.0, 0.78, 0.42), 4.0),
@@ -302,6 +305,7 @@ class Prop:
             s_ = TEX_SIZE
             res = GENERATED[ph[4:]](s_)
             dm, r, nrm = res[:3]
+            s_ = r.shape[0]                    # a generator may return a larger map (T-OW-19 goods)
             met = res[3] if len(res) > 3 else np.full((s_, s_), metallic, np.float32)   # T-WPN-03 inlays
             diff = np.clip(dm * np.array(rgb, np.float32), 0, 1)
             r = np.clip(r + (float(rough) if not isinstance(rough, str) else 0.0) * 0.0, 0.05, 0.97)
@@ -582,6 +586,11 @@ class Prop:
     def col_box(self, center, size, rot=(0, 0, 0)):
         self.cols.append(("box", center, size, rot))
 
+    def col_exact(self):
+        """Street furniture people brush past and shoot around: the drawn triangles are the collision
+        (-colonly trimesh, T-QA-27). Replaces the boxes."""
+        self.cols = [("exact",) + ((0, 0, 0),) * 3]
+
     def socket(self, name, loc):
         """Named empty (SOCKET_*) parented to the root; loc in asset metres before grounding."""
         if not name.startswith("SOCKET_"):
@@ -692,6 +701,26 @@ class Prop:
                 if obj.data.validate(clean_customdata=False):
                     raise ValueError(f'{obj.name}: invalid bank mesh before export')
         for i, (kind, c, s, r) in enumerate(self.cols):
+            if kind == "exact":
+                cme = bpy.data.meshes.new(f"UCX_{self.name}-colonly")
+                cbm = bmesh.new()
+                for ob in objects.values():
+                    if "uw_lod" not in ob or ob["uw_lod"] == 0:
+                        cbm.from_mesh(ob.data)
+                # Label cards lie on a body that is solid already; open ends (wire, domes) get a lid.
+                bmesh.ops.delete(cbm, geom=[f for f in cbm.faces if all(e.is_boundary for e in f.edges)], context="FACES")
+                bmesh.ops.holes_fill(cbm, edges=[e for e in cbm.edges if e.is_boundary], sides=0)
+                for layers in (cbm.loops.layers.uv, cbm.faces.layers.int):
+                    for layer in list(layers.values()):
+                        layers.remove(layer)
+                for f in cbm.faces:
+                    f.material_index = 0
+                cbm.to_mesh(cme)
+                cbm.free()
+                co = bpy.data.objects.new(cme.name, cme)
+                bpy.context.scene.collection.objects.link(co)
+                co.parent = self.root
+                continue
             cz = c[2] - (zmin if ground and kind != "slab" else 0.0)
             hint = "-colonly" if kind == "slab" else "-convcolonly"
             cname = f"UCX_{self.name}_{i:02d}{hint}"

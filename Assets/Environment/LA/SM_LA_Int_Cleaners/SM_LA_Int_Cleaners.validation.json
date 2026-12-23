@@ -1,0 +1,174 @@
+{
+  "tool": "underworld_pipeline",
+  "version": "1.0.0",
+  "blender": "5.2.4 LTS",
+  "timestamp": "2026-12-23T05:23:31+00:00",
+  "command": "export",
+  "profile": "gate",
+  "input": "Blender/Source/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.blend",
+  "steps": {
+    "validate": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "lods": [
+      {
+        "object": "SM_LA_Int_Cleaners_Mesh",
+        "levels": [
+          {
+            "name": "SM_LA_Int_Cleaners_Mesh",
+            "level": 0,
+            "triangles": 6098
+          },
+          {
+            "name": "SM_LA_Int_Cleaners_Mesh_LOD1",
+            "level": 1,
+            "ratio": 0.5,
+            "triangles": 3048
+          },
+          {
+            "name": "SM_LA_Int_Cleaners_Mesh_LOD2",
+            "level": 2,
+            "ratio": 0.25,
+            "triangles": 1524
+          }
+        ]
+      }
+    ],
+    "collision": {
+      "mode": "authored",
+      "generated": [],
+      "existing": [
+        "UCX_SM_LA_Int_Cleaners_00-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_01-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_02-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_03-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_04-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_05-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_06-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_07-convcolonly"
+      ],
+      "micro_lips": 0
+    },
+    "foot_slide": null,
+    "export": {
+      "glb": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.glb",
+      "bytes": 1867220
+    },
+    "preview": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_Int_Cleaners/SM_LA_Int_Cleaners.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Int_Cleaners_Mesh_LOD1",
+          "SM_LA_Int_Cleaners_Mesh_LOD2",
+          "SM_LA_Int_Cleaners_Mesh",
+          "SOCKET_Clerk",
+          "SOCKET_Counter",
+          "SOCKET_Find_A",
+          "SOCKET_Find_B",
+          "SOCKET_Find_C",
+          "SOCKET_Register",
+          "SOCKET_Safe",
+          "UCX_SM_LA_Int_Cleaners_00-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_01-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_02-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_03-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_04-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_05-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_06-convcolonly",
+          "UCX_SM_LA_Int_Cleaners_07-convcolonly",
+          "SM_LA_Int_Cleaners"
+        ],
+        "node_extras": {
+          "SM_LA_Int_Cleaners_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Int_Cleaners_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Int_Cleaners_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 11,
+        "materials": [
+          "M_Prop_Lino",
+          "M_Prop_ShopPaint",
+          "M_Prop_ShopMetal",
+          "M_Prop_LightPanel",
+          "M_Prop_ShopVeneer",
+          "M_Prop_LA_Int_Cleaners_Labels",
+          "M_Prop_Chrome"
+        ],
+        "images": 16,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 1867220
+      },
+      "reimport_objects": [
+        "SM_LA_Int_Cleaners",
+        "SM_LA_Int_Cleaners_Mesh",
+        "SM_LA_Int_Cleaners_Mesh_LOD1",
+        "SM_LA_Int_Cleaners_Mesh_LOD2",
+        "SOCKET_Clerk",
+        "SOCKET_Counter",
+        "SOCKET_Find_A",
+        "SOCKET_Find_B",
+        "SOCKET_Find_C",
+        "SOCKET_Register",
+        "SOCKET_Safe",
+        "UCX_SM_LA_Int_Cleaners_00-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_01-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_02-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_03-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_04-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_05-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_06-convcolonly",
+        "UCX_SM_LA_Int_Cleaners_07-convcolonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
+  },
+  "asset": "SM_LA_Int_Cleaners",
+  "category": "Environment/LA",
+  "budget_key": "Environment",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "OPEN_BOUNDARY",
+      "object": "SM_LA_Int_Cleaners_Mesh",
+      "message": "156 open boundary edges (mesh not closed)"
+    },
+    {
+      "severity": "info",
+      "code": "COLLISION_AUTHORED",
+      "object": null,
+      "message": "authored collision kept, nothing generated: ['UCX_SM_LA_Int_Cleaners_00-convcolonly', 'UCX_SM_LA_Int_Cleaners_01-convcolonly', 'UCX_SM_LA_Int_Cleaners_02-convcolonly', 'UCX_SM_LA_Int_Cleaners_03-convcolonly', 'UCX_SM_LA_Int_Cleaners_04-convcolonly', 'UCX_SM_LA_Int_Cleaners_05-convcolonly', 'UCX_SM_LA_Int_Cleaners_06-convcolonly', 'UCX_SM_LA_Int_Cleaners_07-convcolonly']"
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 2
+  },
+  "seconds": 1.69,
+  "exit_code": 0,
+  "result": "PASS"
+}

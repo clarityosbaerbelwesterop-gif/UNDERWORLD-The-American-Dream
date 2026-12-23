@@ -5,7 +5,6 @@ extends RefCounted
 
 const SHELLS := {
 	"SM_LA_Bldg_Apartment4F": Vector3(16, 12.4, 12),
-	"SM_LA_Bldg_LiquorStore": Vector3(12, 4.6, 10),
 	"SM_LA_Bldg_Motel": Vector3(30, 6, 9),
 	"SM_LA_Bldg_OfficeDowntown": Vector3(20, 28.8, 20),
 	"SM_LA_Bldg_VillaCrestmont": Vector3(18, 6.6, 12),

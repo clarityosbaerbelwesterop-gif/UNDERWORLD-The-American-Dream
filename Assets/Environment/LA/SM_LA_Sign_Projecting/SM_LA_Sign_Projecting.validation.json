@@ -2,9 +2,9 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-15T19:17:56+01:00",
+  "timestamp": "2026-12-23T05:23:41+00:00",
   "command": "export",
-  "profile": "dev",
+  "profile": "gate",
   "input": "Blender/Source/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.blend",
   "steps": {
     "validate": {
@@ -50,10 +50,66 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.glb",
-      "bytes": 533112
+      "bytes": 377352
     },
-    "preview": "skipped",
-    "manifest": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.manifest.json"
+    "preview": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting_preview.png",
+    "manifest": "Assets/Environment/LA/SM_LA_Sign_Projecting/SM_LA_Sign_Projecting.manifest.json",
+    "verify": {
+      "glb": {
+        "nodes": [
+          "SM_LA_Sign_Projecting_Mesh_LOD1",
+          "SM_LA_Sign_Projecting_Mesh_LOD2",
+          "SM_LA_Sign_Projecting_Mesh",
+          "UCX_SM_LA_Sign_Projecting_Mesh-colonly",
+          "SM_LA_Sign_Projecting"
+        ],
+        "node_extras": {
+          "SM_LA_Sign_Projecting_Mesh_LOD1": {
+            "uw_lod": 1,
+            "uw_visibility_range": [
+              40.0,
+              100.0
+            ]
+          },
+          "SM_LA_Sign_Projecting_Mesh_LOD2": {
+            "uw_lod": 2,
+            "uw_visibility_range": [
+              100.0,
+              300.0
+            ]
+          },
+          "SM_LA_Sign_Projecting_Mesh": {
+            "uw_allow_uv_overlap": 1,
+            "uw_lod": 0,
+            "uw_visibility_range": [
+              0.0,
+              40.0
+            ]
+          }
+        },
+        "meshes": 4,
+        "materials": [
+          "M_Prop_MetalDark",
+          "M_Prop_PaintBlue",
+          "M_Prop_LA_Sign_Projecting_Labels"
+        ],
+        "images": 7,
+        "skins": [],
+        "joint_names": [],
+        "animations": [],
+        "asset_generator": "Khronos glTF Blender I/O v5.2.41",
+        "bytes": 377352
+      },
+      "reimport_objects": [
+        "SM_LA_Sign_Projecting",
+        "SM_LA_Sign_Projecting_Mesh",
+        "SM_LA_Sign_Projecting_Mesh_LOD1",
+        "SM_LA_Sign_Projecting_Mesh_LOD2",
+        "UCX_SM_LA_Sign_Projecting_Mesh-colonly"
+      ],
+      "reimport_actions": [],
+      "problems": []
+    }
   },
   "asset": "SM_LA_Sign_Projecting",
   "category": "Environment/LA",
@@ -71,7 +127,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 0.12,
+  "seconds": 1.2,
   "exit_code": 0,
   "result": "PASS"
 }

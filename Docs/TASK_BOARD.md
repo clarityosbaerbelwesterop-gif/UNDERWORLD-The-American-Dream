@@ -112,6 +112,9 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-LOOK-05 | P1 | Claude Code | C12 quality levels for SSR, TAA and MSAA | T-LOOK-04 | IN PROGRESS |
 | T-LOOK-08 | P1 | Claude Code | Jason: MakeHuman garments, own leather bomber, photo skin, strand hair and beard | T-LOOK-07 | PARTIAL (export gate + suites PASS, independent review and GPU open) |
 | T-CHAR-02 | P1 | Claude Code | 24 NPCs + 2 bosses in real clothes, 6 new civilians, 143 pedestrian looks (`ped_looks.json`) | T-LOOK-08 | PARTIAL (export gate + suites PASS, independent review and GPU open) |
+| T-OW-19 | P1 | Claude Code | Walk-in liquor store, cleaners and garage in LA: clerk, food, till, safe, hold-up with alarm, 24 cassettes | T-CHAR-02 | PARTIAL (`test_interiors` 51 PASS + 4 sabotage; no GPU, no art review; `Handoffs/claude-code/T-OW-19.md`) |
+| T-LOOK-09 | P1 | Claude Code | Own surface maps for the LA kit, no black kit materials; exact street-furniture collision now lives in the generator | T-LOOK-OWN-TEXTURES | PARTIAL (export gate + `test_own_surfaces` + `test_world_collision` PASS; no independent review; `Handoffs/claude-code/T-LOOK-09.md`) |
+| T-OW-18 | P1 | Claude Code | Three street races and the three jobs around Rosa's shop in LA (DRAFT, `Docs/Design/ROSA_AND_RACES.md`) | T-OW-19 | PARTIAL (`test_races_and_rosa` 44 PASS + 5 sabotage; names and story need the owner's OK) |
 | T-QA-06 | P1 | Claude Code | C13 isolated gate, captures, negative controls and handoff tooling | T-CC-ENV | IN PROGRESS |
 | T-BUILD-03 | P0 | Claude Code | Fail Linux exports with resource errors or a crashing smoke process | T-BUILD-01 | IN PROGRESS (9 isolated tests pass, 17 materials repaired, Linux smoke passes locally) |
 | T-SAVE-02 | P0 | Claude Code | Separate the campaign checkpoint for Dead Drop from standalone play and verify the LA return | T-SAVE-01 | IN PROGRESS |

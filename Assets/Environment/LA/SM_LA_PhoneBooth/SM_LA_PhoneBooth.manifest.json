@@ -5,7 +5,7 @@
   "budget_key": "Environment",
   "source_blend": "Blender/Source/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth.blend",
   "export_glb": "Assets/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth.glb",
-  "preview_png": null,
+  "preview_png": "Assets/Environment/LA/SM_LA_PhoneBooth/SM_LA_PhoneBooth_preview.png",
   "previews": null,
   "tool": "underworld_pipeline 1.0.0",
   "blender_version": "5.2.4 LTS",
@@ -32,9 +32,36 @@
   "triangles": {
     "lod0": 230,
     "budget": 10000,
-    "per_lod_total": {}
+    "per_lod_total": {
+      "LOD0": 230,
+      "LOD1": 114,
+      "LOD2": 56
+    }
   },
-  "lods": [],
+  "lods": [
+    {
+      "object": "SM_LA_PhoneBooth_Mesh",
+      "levels": [
+        {
+          "name": "SM_LA_PhoneBooth_Mesh",
+          "level": 0,
+          "triangles": 230
+        },
+        {
+          "name": "SM_LA_PhoneBooth_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 114
+        },
+        {
+          "name": "SM_LA_PhoneBooth_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 56
+        }
+      ]
+    }
+  ],
   "collision": {
     "mode": "authored",
     "generated": [],
@@ -59,7 +86,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_x1v2y7sg/T_Prop_Chrome_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Chrome_ORM",
@@ -69,7 +96,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_nq7nrs3r/T_Prop_Chrome_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_Chrome_N",
@@ -79,7 +106,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_ppox48eq/T_Prop_Chrome_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_LA_PhoneBooth_Labels_D",
@@ -89,7 +116,7 @@
         128
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_cj9jrfgk/T_Prop_LA_PhoneBooth_Labels_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_D",
@@ -99,7 +126,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_3s4pxdq_/T_Prop_MetalDark_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_ORM",
@@ -109,7 +136,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8z13gz1k/T_Prop_MetalDark_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalDark_N",
@@ -119,7 +146,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_jnltyxtv/T_Prop_MetalDark_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalGalv_D",
@@ -129,7 +156,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8a4vh3mv/T_Prop_MetalGalv_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalGalv_ORM",
@@ -139,7 +166,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex__ai5ctbr/T_Prop_MetalGalv_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_MetalGalv_N",
@@ -149,7 +176,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_8azw1wk6/T_Prop_MetalGalv_N.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PlasticBlack_D",
@@ -159,7 +186,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_5nl_lz5o/T_Prop_PlasticBlack_D.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PlasticBlack_ORM",
@@ -169,7 +196,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_w8uyir07/T_Prop_PlasticBlack_ORM.jpg"
+      "filepath": ""
     },
     {
       "image": "T_Prop_PlasticBlack_N",
@@ -179,7 +206,7 @@
         512
       ],
       "packed": true,
-      "filepath": "//../../../../../../../uwp_tex_66lh1rnc/T_Prop_PlasticBlack_N.jpg"
+      "filepath": ""
     }
   ],
   "uv_overlap": {},
@@ -198,9 +225,11 @@
   "sockets": {},
   "silhouette": null,
   "nodes": [
+    "SM_LA_PhoneBooth_Mesh_LOD1",
+    "SM_LA_PhoneBooth_Mesh_LOD2",
     "SM_LA_PhoneBooth_Mesh",
     "UCX_SM_LA_PhoneBooth-colonly",
     "SM_LA_PhoneBooth"
   ],
-  "glb_bytes": 621296
+  "glb_bytes": 412572
 }

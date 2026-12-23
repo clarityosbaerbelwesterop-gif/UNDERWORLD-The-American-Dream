@@ -1,5 +1,56 @@
 {
-	"_status": "DRAFT - owner review (Docs/Design/OPTIONAL_BROOKLYN.md)",
+	"_status": "DRAFT - owner review (Docs/Design/OPTIONAL_BROOKLYN.md, Docs/Design/ROSA_AND_RACES.md)",
+	"LA": [
+		{
+			"id": "race_01", "type": "race", "manual": false, "title": "Hollow Loop", "giver": "Street race • stop here in a car",
+			"after": "M00_Arrival", "start": [-228, 0.05, 3.0], "nodes": [[1, 4], [3, 4], [4, 4], [4, 6], [2, 6], [2, 5], [1, 5]], "laps": 2,
+			"prizes": [800, 300, 100], "cooldown": 60,
+			"rivals": [
+				{"name": "Dez", "car": "VH_Muscle_01", "skill": 0.90, "power": 1.2, "paint": "7a1c1c"},
+				{"name": "Pilar", "car": "VH_Sedan_01", "skill": 0.86, "power": 1.2, "paint": "d8b23a"},
+				{"name": "Smoke", "car": "VH_Pickup_01", "skill": 0.82, "power": 1.2, "paint": "2f4f3a"}]
+		},
+		{
+			"id": "race_02", "type": "race", "manual": false, "title": "Crestmont Sprint", "giver": "Street race • stop here in a car",
+			"after": "M02_TheRoute", "requires": ["race_01"], "start": [-333, 0.05, -24], "nodes": [[0, 4], [0, 1], [2, 1], [2, 0], [5, 0], [5, 2], [7, 2]],
+			"prizes": [1500, 500, 200], "cooldown": 60,
+			"rivals": [
+				{"name": "Dez", "car": "VH_Muscle_01", "skill": 0.95, "power": 1.3, "paint": "7a1c1c"},
+				{"name": "Pilar", "car": "VH_Muscle_01", "skill": 0.92, "power": 1.3, "paint": "d8b23a"},
+				{"name": "Rook", "car": "VH_Sedan_01", "skill": 0.88, "power": 1.3, "paint": "e8e6e0"}]
+		},
+		{
+			"id": "race_03", "type": "race", "manual": false, "title": "Harbor After Dark", "giver": "Street race • stop here in a car",
+			"after": "M01_DeadDrop", "requires": ["race_02"], "start": [333, 0.05, 24], "nodes": [[8, 4], [8, 8], [5, 8], [5, 6], [2, 6], [2, 8], [0, 8], [0, 5]],
+			"prizes": [3000, 1000, 300], "cooldown": 60,
+			"rivals": [
+				{"name": "Dez", "car": "VH_Muscle_01", "skill": 1.0, "power": 1.45, "paint": "7a1c1c"},
+				{"name": "Pilar", "car": "VH_Muscle_01", "skill": 0.97, "power": 1.4, "paint": "d8b23a"},
+				{"name": "Rook", "car": "VH_Muscle_01", "skill": 0.94, "power": 1.4, "paint": "e8e6e0"}]
+		},
+		{
+			"id": "rosa_01", "type": "defend", "title": "Closing Time • 1/3", "giver": "Tía Rosa", "once": true, "after": "M02_TheRoute",
+			"start": [-50.3, 0.16, 7.4], "shop": [-50.3, 0.16, 8.5], "route": [[1, 4], [3, 4], [4, 4]], "stop": 194, "waves": [2, 3, 3], "damage": 1.5, "reward": 900,
+			"line": "They want half the register, every Friday. I told them no. Today is Friday.",
+			"half": "My windows! Mijo, get them away from the door!",
+			"finish": "Twenty years I sell bread here. Nobody ever stood in the door for me. Come by tomorrow."
+		},
+		{
+			"id": "rosa_02", "type": "tail", "title": "The Collector • 2/3", "giver": "Tía Rosa", "once": true, "after": "M02_TheRoute", "requires": ["rosa_01"],
+			"start": [-50.3, 0.16, 7.4], "van_at": [82, 0.05, 6], "nodes": [[5, 4], [5, 5], [3, 5], [3, 6], [1, 6], [1, 7], [4, 7], [4, 8]], "guards": 3, "reward": 1000,
+			"line": "One man drives around and collects from the whole street. He writes it all down in a book. Find out where he takes it.",
+			"spotted": "There he is. Nice and slow. He's never seen this car before.",
+			"drop": "End of the line. Now I want that book.",
+			"finish": "Every shop on this side of town is in here. Names, amounts... Rosa should see this."
+		},
+		{
+			"id": "rosa_03", "type": "ledger", "title": "Whose Block Is It • 3/3", "giver": "Tía Rosa", "once": true, "after": "M02_TheRoute", "requires": ["rosa_02"],
+			"start": [-50.3, 0.16, 7.4], "marco": [-156, 0.16, 184], "price": 3000, "reward": 0,
+			"line": "You have it? Then you decide, mijo. With me it goes in the oven. With your friend Marco it is worth money.",
+			"gift": "Look at it burn. From today your money is no good in any of our shops. You hungry? You eat.",
+			"sold": "Three grand for a book with bad handwriting. Now they pay us. Rosa? She'll get over it."
+		}
+	],
 	"NY": [
 		{
 			"id": "garage_01", "type": "garage", "title": "Second Shift • 1/3", "once": true,

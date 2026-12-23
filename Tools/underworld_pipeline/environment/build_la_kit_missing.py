@@ -16,7 +16,7 @@ if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
 from underworld_pipeline.props.kit import Prop  # noqa: E402
-from underworld_pipeline.characters import pbr_textures as PBR  # noqa: E402
+from underworld_pipeline.environment.build_la_kit import _ph_mat  # noqa: E402  (one material helper, not two)
 
 
 def _reset():
@@ -26,27 +26,6 @@ def _reset():
     sc.unit_settings.scale_length = 1.0
     sc.render.fps, sc.render.fps_base = 30, 1.0
     return sc
-
-
-def _ph_mat(cache_dir, name, ph_id, tint=(1, 1, 1), tile=2.0, tex_sz=512, rough_bias=0.0, metallic=0.0, mean_srgb=None):
-    """Create a PBR material from Poly Haven source (same as build_la_kit.py)."""
-    # T-LOOK-07: fail closed. A missing scan used to become a flat 0.5 grey texture that shipped
-    # (ShopStucco, GarageM01, Awning: 300+ placements) - now it stops the build instead.
-    maps = PBR.require_polyhaven_maps(cache_dir, ph_id, ("diff", "nor", "rough", "ao"))
-    diff = PBR.tile_array(PBR.load_image_np(maps["diff"], None, False)[:, :, :3], tile, tile, tex_sz)
-    nrm = PBR.tile_array(PBR.load_image_np(maps["nor"], None, True)[:, :, :3], tile, tile, tex_sz)
-    rough = PBR.tile_array(PBR.load_image_np(maps["rough"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-    ao = PBR.tile_array(PBR.load_image_np(maps["ao"], None, True)[:, :, 0:1], tile, tile, tex_sz)[:, :, 0]
-    if mean_srgb is not None:
-        luma = diff @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-        diff = np.repeat((luma / max(float(luma.mean()), 1e-4))[:, :, None], 3, axis=2) * np.array(mean_srgb, dtype=np.float32)[None, None, :]
-    diff = np.clip(diff * np.array(tint, dtype=np.float32)[None, None, :], 0.0, 1.0)
-    rough = np.clip(rough + rough_bias, 0.15, 0.96)
-    orm = np.stack([ao, rough, np.full_like(rough, metallic)], axis=2)
-    img_d = PBR.pack_np_image(f"T_{name}_D", diff, False, "JPEG", 88)
-    img_n = PBR.pack_np_image(f"T_{name}_N", nrm, True, "PNG")
-    img_orm = PBR.pack_np_image(f"T_{name}_ORM", orm, True, "JPEG", 85)
-    return PBR.make_pbr_material(f"M_{name}", img_d, img_n, img_orm, normal_strength=0.9)
 
 
 def _flat_mat(name, rgba, rough=0.6, met=0.0, emit=0.0):
@@ -82,7 +61,7 @@ def build_awning(repo_root, cache_dir):
 
     # Canvas material (Poly Haven hessian_380 weave; fabric_pattern_07 has no Diffuse map, T-LOOK-07) - default green, can be tinted via material override
     m_canvas = _ph_mat(cache_dir, "LA_AwningCanvas", "hessian_380", mean_srgb=(0.17, 0.30, 0.16), tile=0.8, rough_bias=0.05)
-    m_metal = _ph_mat(cache_dir, "LA_AwningFrame", "metal_plate", tint=(0.45, 0.45, 0.48), tile=1.5, metallic=0.75)
+    m_metal = _ph_mat(cache_dir, "LA_AwningFrame", "own:own_steel", tint=(0.30, 0.31, 0.33))
     m_valance = m_canvas  # textured (9/9 surfaces): valance shares M_LA_AwningCanvas
 
     bm = bmesh.new()

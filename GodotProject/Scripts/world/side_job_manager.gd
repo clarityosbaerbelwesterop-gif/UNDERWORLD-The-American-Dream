@@ -20,6 +20,10 @@ const BANK_JOB := preload("res://Scripts/world/bank_job.gd")
 const OFFER_REACH := 2.2
 const DEALER_JOB := preload("res://Scripts/world/dealer_job.gd")
 const GARAGE_JOB := preload("res://Scripts/world/garage_job.gd")
+const RACE_JOB := preload("res://Scripts/world/race_job.gd")
+const ROSA_JOB := preload("res://Scripts/world/rosa_job.gd")
+var _race: RACE_JOB
+var _rosa: ROSA_JOB
 var _garage: GARAGE_JOB
 var _dealer: DEALER_JOB
 var _bank: BANK_JOB
@@ -56,7 +60,7 @@ func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NEIGHBORHOOD))
 	_offers = data.get(_world.city, [])
 	for offer in _offers:
-		offer.manual = true
+		offer.manual = offer.get("manual", true)      # false: roll into the marker (races)
 		jobs.append(offer)
 	if _story != null:
 		_story.story_mission_completed.connect(_refresh_offers)
@@ -101,6 +105,8 @@ func _closest_offer(radius: float) -> Dictionary:
 	var best := radius * radius
 	var result := {}
 	for j in _offers:
+		if not j.manual:
+			continue
 		var marker := markers.get(j.id) as Node3D
 		if marker != null and marker.visible:
 			var d := marker.global_position.distance_squared_to(_world.player.global_position)
@@ -119,6 +125,8 @@ func nearby_hint() -> Dictionary:
 		return _dealer.nearby_hint(_world.player.global_position)
 	if _garage != null:
 		return _garage.nearby_hint(_world.player.global_position)
+	if _rosa != null:
+		return _rosa.nearby_hint(_world.player.global_position)
 	if is_active():
 		return {}
 	var j := _closest_offer(22.0)
@@ -138,6 +146,8 @@ func try_interact(by: Node3D) -> bool:
 			return _garage.interact(by.global_position)
 		if _dealer != null:
 			return _dealer.interact(by.global_position)
+		if _rosa != null:
+			return _rosa.interact(by.global_position)
 		return _bank != null and _bank.interact(by.global_position)
 	var offer := _closest_offer(OFFER_REACH)
 	if offer.is_empty():
@@ -235,10 +245,16 @@ func _physics_process(delta: float) -> void:
 				continue
 			var r := 4.5 if _world.player.vehicle != null else 2.2
 			if Vector2(focus.x - m.global_position.x, focus.z - m.global_position.z).length() < r:
+				if j.type == "race" and not _on_the_grid():
+					continue
 				start(j)
 				break
 		return
 	match String(active["type"]):
+		"race":
+			_race.tick(focus, delta)
+		"defend", "tail", "ledger":
+			_rosa.tick(focus, delta)
 		"garage":
 			_garage.tick(focus, delta)
 		"recover", "rescue", "consignment", "operation":
@@ -254,6 +270,11 @@ func _physics_process(delta: float) -> void:
 		"taxi":
 			_tick_taxi(focus, delta)
 
+## A race starts for a driver who stops on the marker, never for one who only passes.
+func _on_the_grid() -> bool:
+	var car := _world.player.vehicle as Vehicle
+	return car != null and car.state == Vehicle.State.DRIVING and absf(car.forward_speed) < 3.0 and not car.is_wrecked()
+
 func start(j: Dictionary) -> void:
 	if sabotage() or is_active() or _settling or j.type == "collection" or not markers.has(j.id) or not _available(j):
 		return
@@ -267,6 +288,12 @@ func start(j: Dictionary) -> void:
 	active = j.duplicate()
 	(markers[j["id"]] as Node3D).visible = false
 	match String(j["type"]):
+		"race":
+			_race = RACE_JOB.new()
+			_race.begin(self)
+		"defend", "tail", "ledger":
+			_rosa = ROSA_JOB.new()
+			_rosa.begin(self)
 		"garage":
 			_garage = GARAGE_JOB.new()
 			if not _garage.begin(self):
@@ -465,10 +492,10 @@ func complete() -> void:
 		result = "Gang operations unlocked • +$%d" % reward
 	elif j.id == "garage_03":
 		result = "Garage unlocked • +$%d" % reward
-	_world.show_notice(result, 4.0)
+	_world.show_notice(j.get("result", result), 4.0)
 	job_completed.emit(j, reward)
 	if j.has("finish"):
-		subtitle({"rescue": "Runner", "garage": "Mechanic"}.get(j.type, "Dealer"), j.finish)
+		subtitle(j.get("speaker", {"rescue": "Runner", "garage": "Mechanic", "defend": "Tía Rosa", "tail": "Jason"}.get(j.type, "Dealer")), j.finish)
 	_end(j, delay)
 
 func cancel_offer() -> void:
@@ -480,7 +507,7 @@ func fail(reason: String) -> void:
 		return
 	_settling = true
 	var j := active
-	_world.show_notice("JOB FAILED - " + reason, 4.0)
+	_world.show_notice(("RACE OVER - " if j.type == "race" else "JOB FAILED - ") + reason, 4.0)
 	job_failed.emit(j, reason)
 	_end(j, 20.0)
 
@@ -491,6 +518,10 @@ func _end(j: Dictionary, cd: float) -> void:
 			encounters.clear_markers()
 	_dealer = null
 	_garage = null
+	_rosa = null
+	if _race != null:
+		_race.end()
+		_race = null
 	if _bank != null:
 		_bank.end()
 		_bank = null

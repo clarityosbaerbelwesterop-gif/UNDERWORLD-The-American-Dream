@@ -14,7 +14,7 @@ Owner directive 2026-12-22: MakeHuman for Jason **and** the NPCs. Scope: 24 NPCs
 ## Evidence
 - `uwp export --profile gate`: 26 of 26 PASS, 17,997 to 24,857 triangles (budget 25,000; bosses 30,000).
 - `test_ped_looks.gd` PASS; `UW_PEDLOOKS_SABOTAGE=clones|repeat` fail as intended. `test_wardrobe.py` PASS, 5 sabotage modes fail (new: `credits`).
-- 15 gameplay suites around people, streets and missions PASS; `run_tests.sh` PASS. **No full gate yet.**
+- 15 gameplay suites around people, streets and missions PASS; `run_tests.sh`: one failure (six new civilians missing in `catalog.json`), fixed, that step re-run PASS. **No full gate yet.**
 - Engine capture (Forward+, lavapipe software renderer) of the nine civilians looked at by the author only.
 
 ## Open

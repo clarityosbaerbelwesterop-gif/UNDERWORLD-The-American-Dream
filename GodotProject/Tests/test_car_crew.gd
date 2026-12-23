@@ -20,6 +20,26 @@ func frames(n: int) -> void:
 	for i in n:
 		await physics_frame
 
+## What a bullet from his shoulder would meet first on the way to `to`.
+func _line_hits(player: PlayerController, to: Vector3) -> Object:
+	var from := player.global_position + Vector3(0, 1.4, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, to + (to - from) * 0.1, 1 | 4 | 8, player.get_self_rids())
+	return player.get_world_3d().direct_space_state.intersect_ray(q).get("collider")
+
+## A place for a car `far` metres away with nothing on it or in front of it.
+func _open_ground(player: PlayerController, far: float) -> Vector3:
+	var box := BoxShape3D.new()
+	box.size = Vector3(4.6, 1.2, 5.2)
+	for i in 24:
+		var at := player.global_position + Vector3(0, 0.3, far).rotated(Vector3.UP, TAU * i / 24.0)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.7, 0))
+		q.collision_mask = 1 | 4 | 8
+		if player.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty() and _line_hits(player, at + Vector3(0, 0.3, 0)) == null:
+			return at
+	return player.global_position + Vector3(0, 0.3, far)
+
 func _run() -> void:
 	var world := (load("res://Scenes/World/LA_World.tscn") as PackedScene).instantiate() as WorldRoot
 	root.add_child(world)
@@ -104,13 +124,18 @@ func _run() -> void:
 	wanted.clear()
 
 	# 4. the pistol against the bodywork, aimed low so nobody's window is hit
-	var target := streamer.make_car("VH_Sedan_01", Transform3D(Basis.IDENTITY, player.global_position + Vector3(0, 0.3, 9)))
+	var target := streamer.make_car("VH_Sedan_01", Transform3D(Basis.IDENTITY, _open_ground(player, 9.0)))
 	target.add_to_group(&"traffic")
 	world.vehicles_root.add_child(target)
 	await frames(40)
 	(player.get_node("Health") as DamageReceiver).invulnerable = false
 	var gun := (player.get_node("WeaponController") as Node).get("weapon") as Weapon
 	var full := target.health
+	# a passer-by may walk through the line of fire
+	for i in 600:
+		if _line_hits(player, target.global_position + Vector3(0, 0.55, 0)) == target:
+			break
+		await physics_frame
 	var aim := (target.global_position + Vector3(0, 0.55, 0) - (player.global_position + Vector3(0, 1.4, 0))).normalized()
 	var origin := player.global_position + Vector3(0, 1.4, 0)
 	gun.trigger(true, true, origin, aim, {}, player, player.get_self_rids())

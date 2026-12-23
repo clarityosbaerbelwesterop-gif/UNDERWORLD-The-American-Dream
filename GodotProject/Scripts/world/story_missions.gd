@@ -179,6 +179,20 @@ func next_mission() -> Dictionary:
 func is_active() -> bool:
 	return not current.is_empty()
 
+## T-MIS-07: between missions he is told once what comes next and where to look for it.
+const NEXT_AFTER := 7.0                # seconds, the result of the last mission is read first
+var _next_in := -1.0
+
+func _tell_next(delta: float) -> void:
+	if _next_in < 0.0:
+		return
+	_next_in -= delta
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if _next_in < 0.0 and hud != null and (hud.letterbox_on() or hud.fade_alpha() > 0.05 or not _world.player.input_enabled):
+		_next_in = 0.5                     # not into a scene or a black screen
+	elif _next_in < 0.0 and not (OS.is_debug_build() and OS.get_environment("UW_FIRSTDAY_SABOTAGE") == "mute"):
+		_world.show_notice(UWSettings.text("story_next") % [String(next_mission().title), UWSettings.label_of(UWSettings.current("city_map", false))], 6.0)
+
 func _refresh_marker() -> void:
 	if marker != null and is_instance_valid(marker):
 		marker.queue_free()
@@ -213,6 +227,7 @@ func _refresh_marker() -> void:
 	marker.add_child(lbl)
 	marker.position = WorldLayout.v3(m["start"])
 	_world.add_child(marker)
+	_next_in = NEXT_AFTER
 
 func _physics_process(_delta: float) -> void:
 	if _world == null or _world.player == null:
@@ -230,6 +245,8 @@ func _physics_process(_delta: float) -> void:
 		var r := 4.5 if _world.player.vehicle != null else 2.4
 		if Vector2(f.x - marker.global_position.x, f.z - marker.global_position.z).length() < r:
 			start(next_mission())
+		else:
+			_tell_next(_delta)
 		return
 	if manager == null:
 		return

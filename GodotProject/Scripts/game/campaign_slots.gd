@@ -15,6 +15,8 @@ const LABS := ["lab_west", "lab_east"]
 const LAB_CAPACITY := 3
 
 static var active := 1
+## Set for an empty slot: the story begins where Jason lands, not at the flat he has not seen yet.
+static var first_day := false
 
 static func key(profile: int, slot: String) -> String:
 	if profile < 1 or profile > COUNT or slot not in [LA, NY, M01]:
@@ -156,9 +158,11 @@ static func launch(tree: SceneTree, profile: int) -> Error:
 		GameBoot.return_flag = "M01_DeadDrop"
 	var previous := active
 	active = profile
+	first_day = info.state == "empty" and destination == LA_SCENE
 	var result := tree.change_scene_to_file(destination)
 	if result != OK:
 		active = previous
+		first_day = false
 		GameBoot.return_scene = ""
 		GameBoot.return_flag = ""
 	return result

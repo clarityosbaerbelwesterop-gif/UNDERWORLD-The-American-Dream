@@ -16,7 +16,12 @@
 ## Traffic jam before the buyer (M07, Astra's note)
 - Cause: two ambient cars met in a junction and each waited for the other; the street behind them filled up (Los Angeles, seed 56, 4 minutes: longest wait 116 s, cars stood 34 % of the time without a red light). Now they feel their way past, back up if that fails, and go round a car nobody drives when the other lane is free; for people they always wait. After: 10 s and 5 %. `test_traffic_jam` 6, sabotage `UW_TRAFFIC_SABOTAGE=jam` FAIL (3).
 
+## The first day
+- A new campaign used to begin at Jason's flat, 200 m from the scene in which he lands and is told where that flat is. An empty slot now opens on the marker of Arrival, Jason and the camera look at Sam (`CampaignSlots.first_day`, `WorldRoot._land`).
+- Between missions the next station is named once, with the key for the city map (EN / DE).
+
 ## Evidence
+- `test_first_day` 8 PASS through the real slot launch; sabotage `home` FAIL (2), `mute` FAIL (1). Seen in Forward+ on lavapipe.
 - `test_dialogue` 21, sabotage mute / stiff / still / blind each FAIL. `test_mission_opening` 13, sabotage stay FAIL. `test_level_surroundings` 7, sabotage empty FAIL.
 - Pictures with `Tests/tools/capture_dialogue.gd` (`UW_CITY`, `UW_MISSION`) and `capture_opening.gd`, Forward+ on lavapipe (CPU).
 - Test changes: `test_bank_camera_return` measures the way back from where the last cut stood; `test_level` waits for the navigation map and steps round people (never round walls).

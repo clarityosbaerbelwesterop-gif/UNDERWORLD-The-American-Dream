@@ -37,6 +37,9 @@ func _enter_tree() -> void:
 	# children (streamer, traffic, ...) run _ready before this node: everything they reach for
 	# through WorldRoot must exist from _enter_tree on
 	player = get_node_or_null("Player") as PlayerController
+	if CampaignSlots.first_day and city == "LA" and player != null:
+		_land()                          # before the streamer picks the first cells
+	CampaignSlots.first_day = false
 	if vehicles_root == null:
 		vehicles_root = Node3D.new()
 		vehicles_root.name = "Vehicles"
@@ -98,6 +101,18 @@ func _ready() -> void:
 			wc.from_save(d["weapons"])
 		if player != null and d.has("player"):
 			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
+
+## T-MIS-07: a new campaign opens with Arrival. He stands on its marker, looking at the man he came to meet.
+func _land() -> void:
+	if OS.is_debug_build() and OS.get_environment("UW_FIRSTDAY_SABOTAGE") == "home":
+		return
+	var first: Dictionary = StoryMissions.load_chain("LA")[0]
+	player.position = WorldLayout.v3(first.start) + Vector3(0, 0.1, 0)
+	var way := WorldLayout.v3(first.set[0].pos) - player.position
+	player.facing_yaw = atan2(way.x, way.z)
+	player.ready.connect(func() -> void:
+		if player.camera_rig != null:
+			player.camera_rig.set_yaw(atan2(-way.x, -way.z)), CONNECT_ONE_SHOT)
 
 func add_cash(amount: int, reason: String) -> void:
 	cash = maxi(0, cash + amount)

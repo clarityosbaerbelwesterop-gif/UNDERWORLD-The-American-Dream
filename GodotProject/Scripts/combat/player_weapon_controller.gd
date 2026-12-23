@@ -18,7 +18,11 @@ signal shot_fired(shot: Dictionary)
 var player: PlayerController
 var weapon: Weapon
 var last_hitmarker: Dictionary = {}
-var _drawn_before_entry := false
+## T-MIS-08: nobody walks through a city with a drawn gun. It comes out with the trigger, the sights, a reload
+## or a switch, without costing a frame, and goes away again after a quiet while; in a conversation at once.
+const REST_AFTER := 9.0
+var _rest := REST_AFTER                ## seconds since it was last needed; the day starts with it put away
+var _stowed := false                   ## a scene is played
 
 func _ready() -> void:
 	player = get_parent() as PlayerController
@@ -48,14 +52,28 @@ var _stand_in_parent: Node
 
 ## The driver's visual returns as soon as the sit clip starts. Stow the whole
 ## attachment, leaving the inventory and the thrown model's ammo visibility alone.
-func _on_vehicle_changed(current: Node3D) -> void:
+func _on_vehicle_changed(_current: Node3D) -> void:
 	if OS.is_debug_build() and OS.get_environment("UW_DRIVER_SABOTAGE") == "drawn":
 		return
-	if current != null:
-		_drawn_before_entry = weapon.visible
-		weapon.hide()
-	else:
-		weapon.visible = _drawn_before_entry
+	_show_weapon()
+
+func stow(on: bool) -> void:
+	_stowed = on
+	if on:
+		_rest = REST_AFTER
+	_show_weapon()
+
+func is_drawn() -> bool:
+	return weapon != null and weapon.visible
+
+func draw() -> void:
+	_rest = 0.0
+	_show_weapon()
+
+func _show_weapon() -> void:
+	if weapon != null and player != null:
+		var resting := _rest >= REST_AFTER and not (OS.is_debug_build() and OS.get_environment("UW_HOLSTER_SABOTAGE") == "1")
+		weapon.visible = player.vehicle == null and not (_stowed or resting)
 
 func _visual() -> CharacterVisual:
 	if player == null:
@@ -99,6 +117,11 @@ func _physics_process(delta: float) -> void:
 	player.camera_rig.recoil_recovery_rate = weapon.data.recoil_recovery if weapon.data else 8.0
 	if not player.input_enabled:
 		return
+	if player.is_aiming or player.combat_face_time > 0.0 or weapon.is_reloading or switch_left > 0.0:
+		draw()
+	elif weapon.visible:
+		_rest += delta
+		_show_weapon()
 	switch_left = maxf(switch_left - delta, 0.0)
 	if player.vehicle == null:
 		_switch_input()
@@ -114,6 +137,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not can_fire():
 		return
+	draw()
 	var ray := player.camera_rig.get_aim_ray()
 	var exclude: Array[RID] = player.get_self_rids()
 	var shot := weapon.trigger(just, held, ray[0], ray[1], get_stance(), player, exclude)

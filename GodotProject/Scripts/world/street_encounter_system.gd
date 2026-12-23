@@ -215,36 +215,9 @@ func _start_event(event: Dictionary, pickup_pos: Vector3, dropoff_pos: Vector3) 
 	_world.add_child(_pickup)
 
 func _make_marker(pos: Vector3, text: String, color: Color) -> Node3D:
-	var marker := Node3D.new()
+	var marker := WorldMarker.make(color, 0.85, 1.1, text, 1.9)
 	marker.position = pos
 	marker.add_to_group(&"street_encounter_markers")
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.78
-	mesh.bottom_radius = 0.78
-	mesh.height = 0.06
-	mesh_instance.mesh = mesh
-	mesh_instance.position.y = 0.04
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(color.r, color.g, color.b, 0.48)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.emission_enabled = true
-	material.emission = color
-	material.emission_energy_multiplier = 0.7
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = material
-	marker.add_child(mesh_instance)
-	var label := Label3D.new()
-	label.name = "EncounterLabel"
-	label.text = text
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position.y = 2.0
-	label.font_size = 42
-	label.pixel_size = 0.006
-	label.outline_size = 8
-	label.modulate = color.lightened(0.25)
-	marker.add_child(label)
 	return marker
 
 func can_use_at(pos: Vector3) -> bool:

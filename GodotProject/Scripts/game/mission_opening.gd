@@ -5,7 +5,7 @@ class_name MissionOpening
 extends Node
 
 const CARD_SECONDS := 4.2
-const BAR := 96.0
+const BAR := WorldHUD.BAR
 const PLAY := ["move_forward", "move_back", "move_left", "move_right", "jump", "interact", "enter_vehicle", "fire", "aim", "sprint", "crouch", "ui_accept"]
 
 var manager: MissionManager

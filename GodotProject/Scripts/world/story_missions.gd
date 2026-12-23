@@ -202,31 +202,8 @@ func _refresh_marker() -> void:
 	var m := next_mission()
 	if m.is_empty() or not current.is_empty():
 		return
-	marker = Node3D.new()
+	marker = WorldMarker.make(Color(1.0, 0.24, 0.16), 1.3, 1.9, String(m["title"]))
 	marker.name = "StoryMarker_" + String(m["id"])
-	var mi := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.3
-	cyl.bottom_radius = 1.3
-	cyl.height = 2.2
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.95, 0.15, 0.12, 0.35)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cyl.surface_set_material(0, mat)
-	mi.mesh = cyl
-	mi.position.y = 1.1
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.add_child(mi)
-	var lbl := Label3D.new()
-	lbl.text = "%s\n(story)" % String(m["title"])
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.font_size = 56
-	lbl.pixel_size = 0.006
-	lbl.outline_size = 10
-	lbl.modulate = Color(1, 0.55, 0.5)
-	lbl.position.y = 3.0
-	marker.add_child(lbl)
 	marker.position = WorldLayout.v3(m["start"])
 	_world.add_child(marker)
 	_next_in = NEXT_AFTER
@@ -662,6 +639,8 @@ func start_dialogue_cam(npc_name: String) -> void:
 	dialogue_cam.make_current()
 	_saved_input = p.input_enabled
 	p.input_enabled = false
+	WorldMarker.quiet = true
+	_stow(true)
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
 	if hud != null:
 		hud.set_letterbox(true)
@@ -693,8 +672,15 @@ func _talk(speaker: String, partner: Node3D) -> void:
 		else:
 			talk.leave()
 
+## A conversation is no hold-up: his gun is put away for as long as it is filmed.
+func _stow(on: bool) -> void:
+	var wc := _world.player.get_node_or_null("WeaponController") as PlayerWeaponController if _world != null and _world.player != null else null
+	if wc != null:
+		wc.stow(on)
+
 func end_dialogue_cam() -> void:
 	director = null
+	WorldMarker.quiet = false
 	if AudioDirector.instance != null:
 		AudioDirector.instance.talk_music(false)
 	if _dialogue_return != null:
@@ -705,6 +691,7 @@ func end_dialogue_cam() -> void:
 		return
 	dialogue_cam.queue_free()
 	dialogue_cam = null
+	_stow(false)
 	var p := _world.player
 	if p != null:
 		p.input_enabled = _saved_input or p.vehicle == null

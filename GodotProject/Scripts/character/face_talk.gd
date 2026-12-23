@@ -63,7 +63,7 @@ static func of(who: Node) -> FaceTalk:
 func _ready() -> void:
 	_rng.seed = hash(get_skeleton().get_path())
 	for node in get_skeleton().get_parent().find_children("*", "MeshInstance3D", true, false):
-		var mesh := (node as MeshInstance3D).mesh
+		var mesh := (node as MeshInstance3D).mesh as ArrayMesh      # a phone or a glass in the hand is a plain primitive
 		if mesh == null or mesh.get_blend_shape_count() == 0:
 			continue
 		var index := {}

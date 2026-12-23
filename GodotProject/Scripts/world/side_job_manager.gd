@@ -159,38 +159,10 @@ func try_interact(by: Node3D) -> bool:
 	return is_active()
 
 func _make_marker(j: Dictionary) -> void:
-	var m := Node3D.new()
+	var quiet_offer: bool = j.get("manual", false)          # a find: only a glow at its feet
+	var m := WorldMarker.make(Color(1.0, 0.70, 0.18), 1.1, 0.0 if quiet_offer else 1.5,
+		"" if quiet_offer else "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))])
 	m.name = "JobMarker_" + String(j["id"])
-	var mi := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.1
-	cyl.bottom_radius = 1.1
-	cyl.height = 1.6
-	mi.mesh = cyl
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.82, 0.2, 0.35)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.7, 0.1)
-	mat.emission_energy_multiplier = 0.6
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mi.mesh.surface_set_material(0, mat)
-	mi.position.y = 0.8
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.add_child(mi)
-	if j.get("manual", false):
-		cyl.height = 0.04
-		mi.position.y = 0.03
-		mi.visibility_range_end = 65.0
-	else:
-		var lbl := Label3D.new()
-		lbl.text = "%s\n%s" % [String(j["title"]), String(j.get("giver", ""))]
-		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		lbl.position.y = 2.6
-		lbl.font_size = 48
-		lbl.pixel_size = 0.006
-		lbl.outline_size = 10
-		m.add_child(lbl)
 	m.position = WorldLayout.v3(j["start"])
 	m.visible = not cooldown.has(j.id)
 	_world.add_child(m)

@@ -337,7 +337,7 @@ static func fit_subtitle(l: Label) -> void:
 	if sb != null:
 		w += sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
 	w += 2.0 * l.get_theme_constant("outline_size") + 4.0       # outline both sides + rounding slack
-	l.custom_minimum_size.x = minf(ceilf(w), HudLayout.SUB_MAX_W)
+	l.custom_minimum_size.x = minf(ceilf(w), HudLayout.sub_w)
 
 ## Size (Small / Medium / Large) and a dark band behind the line (0-100 % opacity).
 static func style_subtitle(l: Label) -> void:

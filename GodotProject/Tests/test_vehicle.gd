@@ -303,6 +303,7 @@ func test_enter_too_far() -> void:
 
 func test_enter() -> void:
 	var joints := _attach_arm_probes(player.visual.find_skeleton())
+	(player.get_node("WeaponController") as PlayerWeaponController).draw()     # T-MIS-08: it is put away until needed
 	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
 	check(held.model.is_visible_in_tree(), "drawn weapon visible before entry")
 	var rounds := held.ammo
@@ -514,7 +515,10 @@ func _block(pos: Vector3) -> StaticBody3D:
 func test_exit_blocked_sides() -> void:
 	# Re-enter (player is next to the left door), block the left exit -> leave on the right.
 	var held := (player.get_node("WeaponController") as PlayerWeaponController).weapon
-	held.hide()
+	var wc := player.get_node("WeaponController") as PlayerWeaponController
+	wc.stow(true)
+	wc.stow(false)
+	check(not held.visible, "put away before entry")
 	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.6
 	await frames(2)
 	await tap("enter_vehicle")
@@ -528,7 +532,7 @@ func test_exit_blocked_sides() -> void:
 	var r := car.get_socket(&"SOCKET_Exit_Right").global_position
 	check(player.vehicle == null and player.global_position.distance_to(r) < 0.05, "left blocked -> player exits at SOCKET_Exit_Right")
 	check(not held.visible, "a weapon already hidden before entry stays hidden on exit")
-	held.show()
+	wc.draw()
 	# Both blocked -> stays in.
 	await frames(3)
 	player.global_position = r + (-car.global_basis.x) * 0.6

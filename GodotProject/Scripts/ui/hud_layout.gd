@@ -37,6 +37,8 @@ const AMMO_H := 44.0
 const WEAPON_H := 30.0
 const AMMO_BOTTOM := MARGIN + AREA_H + GAP    ## ammo's lower edge above the screen bottom
 const SUB_MAX_W := 1000.0                     ## widest subtitle band; shorter lines get a shorter band
+const SUB_SCENE_W := 1720.0                   ## while the cinema bars are on: one line fits in the lower bar
+static var sub_w := SUB_MAX_W                 ## what holds right now
 const SUB_BOTTOM := 60.0                      ## bottom-centre stack's lower edge above the screen bottom
 
 static var _sabotage := "?"

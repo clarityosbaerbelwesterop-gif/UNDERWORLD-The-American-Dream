@@ -20,37 +20,37 @@ DEFAULT_CACHE = os.path.join(REPO_ROOT, ".cache", "uwp_sources")
 
 MAKEHUMAN_PACKS = {
     "faceunits01": {
-        "url": "https://files2.makehumancommunity.org/functional/faceunits01.zip",
+        "url": "https://files.makehumancommunity.org/functional/faceunits01.zip",
         "license": "CC0-1.0",
         "author": "Mika Suominen / MakeHuman Community",
         "group": "characters",
     },
     "visemes01": {
-        "url": "https://files2.makehumancommunity.org/functional/visemes01.zip",
+        "url": "https://files.makehumancommunity.org/functional/visemes01.zip",
         "license": "CC0-1.0",
         "author": "Mika Suominen / MakeHuman Community",
         "group": "characters",
     },
     "makehuman_system_assets": {
-        "url": "https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+        "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
         "license": "CC0-1.0",
         "author": "MakeHuman Team (makehumancommunity.org)",
         "group": "characters",
     },
     "skins02": {
-        "url": "https://files2.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip",
+        "url": "https://files.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip",
         "license": "CC0-1.0",
         "author": "MakeHuman Community (MargaretToigo, Mindfront, jartur69, OnlyTheGhosts)",
         "group": "characters",
     },
     "suits01": {
-        "url": "https://files2.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip",
+        "url": "https://files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip",
         "license": "CC0-1.0",
         "author": "MargaretToigo / MakeHuman Community",
         "group": "npcs",
     },
     "skins01": {
-        "url": "https://files2.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip",
+        "url": "https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip",
         "license": "CC0-1.0",
         "author": "MakeHuman Community",
         "group": "npcs",

@@ -52,6 +52,7 @@ func _ready() -> void:
 	if _world == null:
 		return
 	_world.cash_changed.connect(func(c: int, d: int, _r: String): _set_cash(c, d))
+	HudLayout.sub_w = HudLayout.SUB_MAX_W
 	_world.notice.connect(show_notice)
 	_set_cash(_world.cash, 0)
 	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
@@ -68,7 +69,8 @@ func _ready() -> void:
 		barks.line.connect(show_subtitle)
 
 ## T-OW-08: cinema bars for dialogue cameras.
-const LINE_IN_BAR := 10.0          # reference pixels from the lower edge while the bars are on
+const BAR := 131.0                  # height of a cinema bar, reference pixels: 1920 x 1080 becomes 2.35 : 1
+const LINE_IN_BAR := 14.0          # reference pixels from the lower edge while the bars are on
 var _bottom: VBoxContainer
 var _bars: Array = []
 func set_letterbox(on: bool) -> void:
@@ -80,17 +82,25 @@ func set_letterbox(on: bool) -> void:
 			r.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
 			r.anchor_left = 0.0
 			r.anchor_right = 1.0
-			r.offset_top = 0.0 if top else -96.0
-			r.offset_bottom = 96.0 if top else 0.0
+			r.visible = false
 			root_control.add_child(r)
 			root_control.move_child(r, 0)
 			_bars.append(r)
-	for r in _bars:
-		(r as Control).visible = on
+	for i in _bars.size():
+		var bar := _bars[i] as Control
+		if on and not bar.visible:                    # they close like shutters, they do not just appear
+			bar.offset_bottom = 0.0
+			bar.offset_top = 0.0
+			var side := "offset_bottom" if i == 0 else "offset_top"
+			bar.create_tween().tween_property(bar, side, BAR if i == 0 else -BAR, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		bar.visible = on
 	# in a scene the lines stand in the lower bar, not half on it and half on the picture
 	if _bottom != null:
 		_bottom.offset_top = -LINE_IN_BAR if on else -HudLayout.SUB_BOTTOM
 		_bottom.offset_bottom = _bottom.offset_top
+		HudLayout.sub_w = HudLayout.SUB_SCENE_W if on else HudLayout.SUB_MAX_W
+		_bottom.offset_left = -HudLayout.sub_w * 0.5
+		_bottom.offset_right = HudLayout.sub_w * 0.5
 	set_hud_hidden(on)
 
 ## Cinema mode (dialogue bars, WASTED/BUSTED): only bars, titles and subtitles stay; the combat HUD
@@ -321,6 +331,7 @@ func show_subtitle(speaker: String, text: String) -> void:
 	if not UWSettings.subtitles_on():
 		UWSettings.set_subtitle(subtitle_label, "")
 		return
+	speaker = speaker.get_slice("_", 0)                  # "Crew_A" is a name for the script, not for the screen
 	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
 	_sub_t = UWSettings.subtitle_seconds(subtitle_label.text)
 

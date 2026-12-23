@@ -235,6 +235,10 @@ func _physics_process(_delta: float) -> void:
 	var obj := manager.current_objective()
 	if obj != null and manager.state == MissionManager.State.RUNNING and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
 		var v := _world.player.vehicle
+		if obj.has_meta(&"uw_near") and v == null and not manager.current_index in _filmed:      # filmed when he gets there on foot
+			var there := set_root.get_node_or_null(String(obj.get_meta(&"uw_near")[0])) as Node3D
+			if there != null and there.global_position.distance_to(_world.player.global_position) < float(obj.get_meta(&"uw_near")[1]):
+				_open_shots(obj)
 		if obj.has_meta(&"uw_require_in") and v != null and String(v.name) == String(obj.get_meta(&"uw_require_in")):
 			manager.debug_complete_current()
 			return
@@ -248,6 +252,9 @@ func _physics_process(_delta: float) -> void:
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null and wanted.stars == 0 and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
 			manager.debug_complete_current()
+
+static func city_name() -> String:
+	return "NEW YORK" if WorldLayout.city == "NY" else "LOS ANGELES"
 
 static func _control_hint(action: String) -> String:
 	var key := UWSettings.label_of(UWSettings.current(action, false))
@@ -332,6 +339,8 @@ func start(m: Dictionary, saved := {}) -> bool:
 			od.set_meta(&"uw_shots", beat.shots)
 		if beat.has("hour"):
 			od.set_meta(&"uw_hour", float(beat.hour))
+		if beat.has("near"):
+			od.set_meta(&"uw_near", beat.near)
 		if beat.has("spawn"):
 			od.set_meta(&"uw_spawn", (o.get("spawn", []) as Array) + (beat.spawn as Array))
 		if bool(o.get("require_wanted_clear", false)):
@@ -387,7 +396,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		manager.start()
 		if ny:
 			_store_checkpoint(-1)
-	MissionOpening.card(_world, String(m["title"]), "NEW YORK" if ny else "LOS ANGELES")
+	MissionOpening.card(_world, String(m["title"]), city_name())
 	story_mission_started.emit(String(m["id"]))
 	return true
 
@@ -522,6 +531,7 @@ func _cut(_reason: String) -> void:
 
 func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 	obj.set_meta(&"uw_started", 1.0)
+	end_shots()                                    # what was filmed is over: hands back on the keys
 	if obj.has_meta(&"uw_credits") and not NYManager.broken("credits"):
 		_world.player.input_enabled = false
 		credits = Credits.new()
@@ -530,7 +540,7 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		credits.begin(obj.get_meta(&"uw_credits"), obj.auto_seconds, _control_hint("interact"))
 	if obj.has_meta(&"uw_cam_on"):
 		_open_dialogue.call_deferred(obj)
-	elif obj.has_meta(&"uw_shots"):
+	elif obj.has_meta(&"uw_shots") and not obj.has_meta(&"uw_near"):
 		_open_shots.call_deferred(obj)
 	if obj.has_meta(&"uw_wanted"):
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
@@ -540,7 +550,7 @@ func _on_objective_started(_i: int, obj: ObjectiveData) -> void:
 		var tod := _world.get_node_or_null("TimeOfDay") as TimeOfDay
 		if tod != null:
 			tod.hour = obj.get_meta(&"uw_hour")
-	if obj.has_meta(&"uw_notice"):
+	if obj.has_meta(&"uw_notice") and not (_i == 0 and String(obj.get_meta(&"uw_notice")).to_upper() == String(current.get("title", "")).to_upper()):
 		_world.show_notice(String(obj.get_meta(&"uw_notice")), 4.0)
 	if obj.has_meta(&"uw_teleport"):
 		var p := _world.player
@@ -688,6 +698,7 @@ func start_dialogue_cam(npc_name: String) -> void:
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
 	if hud != null:
 		hud.set_letterbox(true)
+	DialogueSkip.roll(dialogue_cam, manager, hud)
 
 func _lines_now() -> int:
 	var o := manager.current_objective() if manager != null else null
@@ -834,6 +845,8 @@ func _build(e: Dictionary) -> void:
 				if lamps != null:
 					lamps.emergency = bool(e.get("emergency", false))
 					lamps.left_on = bool(e.get("lights", false))
+				for i in mini((e.get("crew", []) as Array).size(), CarCrew.SEATS.size()):
+					CarCrew.seat(car, {"body": String(e.crew[i]), "tints": {}, "key": String(e.crew[i])}, null, CarCrew.SEATS.keys()[i])
 				if e.has("drive"):
 					CarArrival.drive(car, e.drive)
 		"prop", "action":

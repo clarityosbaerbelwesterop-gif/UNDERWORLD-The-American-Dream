@@ -482,9 +482,12 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
     if worn:
         order = list(worn.values())
         pairs = [(i, o) for k, o in enumerate(order) for i in [body_ob] + order[:k]]
-    for inner_ob, outer_ob in pairs:
-        if inner_ob is not None and outer_ob is not None:
-            CLOTH._fix_release_gate_pokes(inner_ob, outer_ob)
+    # Under two garments a corner can be pushed out of one by the other: again, a little deeper, until none is left.
+    for k in range(6):
+        moved = sum(CLOTH._fix_release_gate_pokes(i, o, tuck_margin=0.001 + 0.0015 * k)
+                    for i, o in pairs if i is not None and o is not None)
+        if not moved:
+            break
     # Clean degenerate faces on ALL meshes after clearance/tuck operations (tuck can create them on garments too)
     import bmesh as _bm
     for gob in all_meshes:
@@ -559,6 +562,13 @@ def build_from_spec(spec_path, repo_root=REPO_ROOT, cache_dir=None, out_blend=No
                             pt.co.x -= cx
                             pt.co.y -= cy
                 ob.data.update()
+
+    if worn:
+        # Between the legs and in the armpit cloth lies against cloth, and moving the figure to the origin is enough to
+        # make the other layer the nearest one: such a corner of skin, out of sight, goes.
+        n_cut = sum(CLOTH._drop_buried_corners(body_ob, o, list(worn.values())) for o in worn.values())
+        if n_cut:
+            print(f"[WARDROBE] {n_cut} buried corners of skin between two layers of cloth removed")
 
     # Re-verify weight normalization & <=4 influences across all meshes
     for ob in all_meshes:

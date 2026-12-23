@@ -137,6 +137,19 @@ func _run() -> void:
 	var any_ped: NPCController = peds.alive()[0] if not peds.alive().is_empty() else null
 	var said := barks.say(any_ped, "chatter") if any_ped != null else ""
 	check(said != "", "a pedestrian can strike up small talk (\"%s\", %d pedestrians)" % [said, peds.alive().size()])
+	if any_ped != null:
+		any_ped.global_position = w.focus_position() + Vector3(2.0, 0.0, 0.0)       # he still sits in the car he brought back
+		hud._sub_t = 0.0
+		barks._talking = 0
+		said = barks.say(any_ped, "chatter")
+		check(hud.subtitle_label.text == said and any_ped.find_children("*", "Label3D", true, false).is_empty(), "it is a subtitle, no letters float over the street (\"%s\")" % hud.subtitle_label.text)
+		hud.show_subtitle("Sam", "Listen to me.")
+		barks._talking = 0
+		barks.say(any_ped, "chatter")
+		check(hud.subtitle_label.text == "Sam: Listen to me.", "nobody on the street talks over the story")
+		WorldMarker.quiet = true
+		check(barks.say(any_ped, "chatter") == "", "and nobody talks while a scene is filmed")
+		WorldMarker.quiet = false
 	w.queue_free()
 	await seconds(0.5)
 	if failures.is_empty():

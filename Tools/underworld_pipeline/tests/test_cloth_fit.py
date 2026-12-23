@@ -1,7 +1,7 @@
 """T-CHAR-02: how cloth, skin and texture meet after the reduction (wardrobe.seat_skin & co), on small shapes.
 
   blender -b --factory-startup --python-exit-code 1 --python test_cloth_fit.py
-UW_FIT_SABOTAGE=seat|chin|ease|quads|uv|fold takes one repair away; the test must then fail.
+UW_FIT_SABOTAGE=seat|chin|ease|quads|uv|seam|fold takes one repair away; the test must then fail.
 """
 import math
 import os
@@ -120,6 +120,26 @@ fixed = 0 if SABOTAGE == "uv" else W.mend_uvs(cloth, was)
 off = max((layer[l].uv - q).length for l, q in zip(torn.loop_indices, right))
 check("a triangle torn across the texture gets its place back, no other one is touched", off < 1e-3 and fixed == 1,
       f"{fixed} repaired, off by {off:.4f}")
+
+# --- a head: one piece, sewn to itself at the back
+sides, rows = 24, 10
+co = [(0.1 * math.cos(2 * math.pi * s / sides), 0.1 * math.sin(2 * math.pi * s / sides), 0.02 * r)
+      for r in range(rows + 1) for s in range(sides)]
+faces = [(r * sides + s, r * sides + (s + 1) % sides, (r + 1) * sides + (s + 1) % sides, (r + 1) * sides + s)
+         for r in range(rows) for s in range(sides)]
+uvs = [[(s / sides, r / rows), ((s + 1) / sides, r / rows), ((s + 1) / sides, (r + 1) / rows), (s / sides, (r + 1) / rows)]
+       for r in range(rows) for s in range(sides)]
+back = mesh("Back", co, faces, uvs)
+was = W.Drawn(back)
+W.triangulate(back)
+if SABOTAGE == "seam":
+    W.SPAN = 1e9
+    W.Drawn.corner = lambda self, sheet, p, centre: self.uv_at(sheet[0][sheet[1].find_nearest(p)[2]], p)
+n = [W.mend_uvs(back, was, strict=s) for s in (True, False)]
+wide = max(max(q.x for q in t) - min(q.x for q in t) for t in
+           ([back.data.uv_layers.active.data[l].uv for l in p.loop_indices] for p in back.data.polygons))
+check("nothing is pulled across the seam of a piece that meets itself", n == [0, 0] and wide < 0.05,
+      f"{n} changed, widest triangle {wide:.2f} of the texture")
 
 # --- a triangle folded over by the reduction
 bm = bmesh.new()

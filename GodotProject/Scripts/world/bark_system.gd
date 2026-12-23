@@ -1,8 +1,9 @@
 # UNDERWORLD - ambient dialogue and reactions ("barks", T-OW-01). People in the world react with
 # a voice: scared lines when they flee, relief when it is over, small talk when the player walks
 # by, officers shouting, and Jason's own dry remarks on wanted levels and jobs. Lines live in
-# Data/World/barks.json (original writing, owner/writer review). A line shows as a speech label
-# above the speaker; lines within `subtitle_range` also go to the HUD subtitle (no VO yet, M8).
+# Data/World/barks.json (original writing, owner/writer review). The speaker's mouth moves, and what is
+# said within `subtitle_range` is a subtitle (no VO yet, M8). No letters float in the air (T-MIS-08), and
+# while a scene is filmed the street keeps quiet.
 class_name BarkSystem
 extends Node
 
@@ -17,7 +18,7 @@ var spoken := 0
 var rng := RandomNumberGenerator.new()
 var _world: WorldRoot
 var _chatter := 6.0
-var _active_labels := 0
+var _talking := 0
 
 func _ready() -> void:
 	rng.seed = 31337
@@ -53,36 +54,30 @@ func _hook_npc(npc: NPCController) -> void:
 		elif from == "flee" and to == "idle" and rng.randf() < 0.35:
 			say(npc, "calm_down"))
 
-## A line above `speaker` (Label3D, 2.8 s). Returns the text ("" if none / too many talking).
+## `speaker` says something (2.8 s). Returns the text ("" if none / too many talking / a scene is running).
 func say(speaker: Node3D, context: String) -> String:
-	if speaker == null or not is_instance_valid(speaker) or _active_labels >= 3:
+	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet:
 		return ""
 	var text := pick(context)
 	if text == "":
 		return ""
-	var lbl := Label3D.new()
-	lbl.text = text
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.font_size = 40
-	lbl.pixel_size = 0.005
-	lbl.outline_size = 8
-	lbl.modulate = Color(1, 1, 0.92)
-	lbl.position = Vector3(0, 2.15, 0)
-	lbl.no_depth_test = false
-	speaker.add_child(lbl)
-	_active_labels += 1
+	_talking += 1
 	spoken += 1
-	# bind the instance id, never the node: the speaker (and its label) may be freed first
-	get_tree().create_timer(2.8).timeout.connect(_label_done.bind(lbl.get_instance_id()))
-	if _world != null and speaker.global_position.distance_to(_world.focus_position()) < subtitle_range:
+	var near := _world != null and speaker.global_position.distance_to(_world.focus_position()) < subtitle_range
+	var face := FaceTalk.of(speaker) if near else null
+	if face != null:
+		face.speak(text, 2.4)
+	# bind the instance id, never the node: the speaker may be freed first
+	get_tree().create_timer(2.8).timeout.connect(_said.bind(face.get_instance_id() if face != null else 0))
+	if near:
 		line.emit("", text)
 	return text
 
-func _label_done(id: int) -> void:
-	_active_labels = maxi(0, _active_labels - 1)
-	var o := instance_from_id(id)
+func _said(face: int) -> void:
+	_talking = maxi(0, _talking - 1)
+	var o := instance_from_id(face) as FaceTalk if face != 0 else null
 	if o != null and is_instance_valid(o):
-		(o as Node).queue_free()
+		o.leave()
 
 ## Jason / named speaker: subtitle only.
 func say_line(speaker: String, context: String) -> String:

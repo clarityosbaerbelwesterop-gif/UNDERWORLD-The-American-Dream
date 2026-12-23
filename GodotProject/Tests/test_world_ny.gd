@@ -192,6 +192,10 @@ func _run() -> void:
 	check(String(story.next_mission().get("id", "")) == "M06_NewYork" and story.marker != null, "chapter 2 opens with M06 New York")
 	_put(w, story.marker.global_position)
 	await _wait_until(func(): return story.is_active() and story.manager != null and story.manager.state == MissionManager.State.RUNNING, 4.0)
+	await _wait_until(func(): return w.get_node_or_null("MissionCard") != null, 2.0)
+	var card := w.get_node_or_null("MissionCard")
+	var words := card.find_children("*", "Label", true, false).map(func(l): return (l as Label).text) if card != null else []
+	check(words.has("NEW YORK") and not words.has("LOS ANGELES"), "the card of the mission names the right city %s" % [words])
 	_put(w, Vector3(-77.0, 0.0, 18.0))
 	await _wait_until(func(): return story.manager != null and story.manager.objective_text().begins_with("Find work"), 12.0)
 	check(story.manager != null and story.manager.objective_text().begins_with("Find work"), "room paid, next: find work at the cab garage")

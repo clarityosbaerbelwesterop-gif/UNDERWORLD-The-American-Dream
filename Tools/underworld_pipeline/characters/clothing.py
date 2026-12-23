@@ -10,7 +10,7 @@ import math
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
@@ -331,6 +331,41 @@ def _border_face_indices(outer_ob, hops=2):
     border = {f.index for f in bm_o.faces if any(v.index in b_verts2 for v in f.verts)}
     bm_o.free()
     return border
+
+
+def _drop_buried_corners(body, garment, cloth, max_probe_m=0.014, poke_thresh_m=0.0025, cover_m=0.25):
+    """Skin corners the export gate would still flag against `garment`, if a garment covers them. -> count
+
+    Covered = of nine ways out of the skin at least six end at cloth within `cover_m`: nobody can look at it."""
+    from .. import scene as _S
+    with _S.rest_pose(bpy.context.scene):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        border = _border_face_indices(garment)
+        shell = BVHTree.FromObject(garment, dg)
+        around = [BVHTree.FromObject(o, dg) for o in cloth]
+    gone = []
+    for v in body.data.vertices:
+        loc, nrm, fidx, dist = shell.find_nearest(v.co)
+        if loc is None or dist > max_probe_m or fidx in border or (v.co - loc).dot(nrm) <= poke_thresh_m:
+            continue
+        side = v.normal.orthogonal()
+        ways = [v.normal] + [(v.normal + Quaternion(v.normal, k * math.pi / 4) @ side).normalized() for k in range(8)]
+        if sum(any(t.ray_cast(v.co + w * 1e-4, w, cover_m)[0] is not None for t in around) for w in ways) >= 6:
+            gone.append(v.index)
+    if gone:
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context="VERTS")
+        for kind, left in (("EDGES", bm.edges), ("VERTS", bm.verts)):
+            loose = [g for g in left if not g.link_faces]
+            if loose:
+                bmesh.ops.delete(bm, geom=loose, context=kind)
+        bm.to_mesh(body.data)
+        bm.free()
+        body.data.update()
+    return len(gone)
 
 
 def _fix_release_gate_pokes(inner_ob, outer_ob, max_probe_m=0.014, poke_thresh_m=0.0025,

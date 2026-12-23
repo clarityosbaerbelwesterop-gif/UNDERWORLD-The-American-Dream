@@ -211,9 +211,19 @@ class Drawn:
         w = poly_3d_calc([self.co[i] for i in self.faces[f]], p)
         return sum((q * k for q, k in zip(self.uvs[f], w)), Vector((0.0, 0.0)))
 
+    def corner(self, sheet, p, centre):
+        """Texture place of the point `p`. At a seam it has two, one per side: the one next to `centre` counts."""
+        ids, tree = sheet
+        d = tree.find_nearest(p)[3]
+        return min((self.uv_at(ids[k], q) for q, _, k, _ in tree.find_nearest_range(p, d + 2e-4)),
+                   key=lambda u: (u - centre).length)
+
     def metres_per_uv(self, f):
         a, b = self.faces[f][0], self.faces[f][1]
         return (self.co[a] - self.co[b]).length / max((self.uvs[f][0] - self.uvs[f][1]).length, 1e-7)
+
+
+SPAN = 2.0          # a triangle of the texture may be this much larger than the one on the body
 
 
 def mend_uvs(ob, was, strict=True):
@@ -241,12 +251,12 @@ def mend_uvs(ob, was, strict=True):
         if not near:
             continue
         loc, _, f, _ = min(near, key=lambda h: h[3])
-        ids, tree = was.sheet(was.island[f])
+        sheet = was.sheet(was.island[f])
+        centre = was.uv_at(f, loc)
         longest = max((me.vertices[a].co - me.vertices[b].co).length for a, b in p.edge_keys)
-        new = []
-        for l in p.loop_indices:
-            q, _, k, _ = tree.find_nearest(me.vertices[me.loops[l].vertex_index].co)
-            new.append(was.uv_at(ids[k], q))
+        new = [was.corner(sheet, me.vertices[me.loops[l].vertex_index].co, centre) for l in p.loop_indices]
+        if max((a - centre).length for a in new) * was.metres_per_uv(f) > 0.004 + SPAN * longest:
+            continue                                     # no better place: it spans a seam of the piece itself
         diff = [a - uv[l].uv for a, l in zip(new, p.loop_indices)]
         if strict:
             fine = max(d.length for d in diff) * was.metres_per_uv(f) < 0.008 + 0.35 * longest
@@ -697,6 +707,10 @@ def unfold(ob, ref, at_most=0.15, rounds=4):
                 out.append(f)
         return out
 
+    def far(e):
+        """The corners opposite an edge; turning or closing it must not lay two surfaces on one edge."""
+        return {v for g in e.link_faces for v in g.verts if v not in e.verts}
+
     found = None
     for k in range(rounds):
         bm.normal_update()
@@ -709,10 +723,14 @@ def unfold(ob, ref, at_most=0.15, rounds=4):
                 continue
             e = max(f.edges, key=lambda e: e.calc_length())
             if k % 2 == 0 and len(e.link_faces) == 2 and all(len(g.verts) == 3 for g in e.link_faces):
-                bmesh.ops.rotate_edges(bm, edges=[e], use_ccw=False)
+                ends = far(e)
+                if len(ends) == 2 and bm.edges.get(tuple(ends)) is None:
+                    bmesh.ops.rotate_edges(bm, edges=[e], use_ccw=False)
             else:
                 e = min(f.edges, key=lambda e: e.calc_length())
-                if len(e.link_faces) == 2 and not any(v.is_boundary for v in e.verts):
+                a, b = e.verts
+                shared = {x.other_vert(a) for x in a.link_edges} & {x.other_vert(b) for x in b.link_edges}
+                if len(e.link_faces) == 2 and shared == far(e) and not (a.is_boundary or b.is_boundary):
                     bmesh.ops.collapse(bm, edges=[e], uvs=True)
     bm.normal_update()
     left = len(wrong())

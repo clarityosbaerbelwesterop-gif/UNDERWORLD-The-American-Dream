@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 			_stand()
 		return
 	if _t - delta < wait or v < speed * 0.5 and _t < wait + 0.5:
-		car.linear_velocity = way * speed              # it was on its way before the camera looked
+		car.roll_on(way * speed)                       # it was on its way before the camera looked
 	var side := (goal - car.global_position).slide(way)
 	var nose := car.global_basis.z.signed_angle_to(way, Vector3.UP)
 	car.set_controls(clampf((speed - v) * 0.4, 0.0, 1.0), 0.0, clampf(nose * 2.0 + side.dot(way.cross(Vector3.UP)) * -0.15, -0.5, 0.5))

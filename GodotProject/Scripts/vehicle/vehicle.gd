@@ -432,6 +432,11 @@ func apply_hit_damage(amount: float, hit_position: Vector3, source: Node = null)
 func get_wheel_visual_centre(wn: StringName) -> Vector3:
 	return (wheel_meshes[wn] as Node3D).global_position
 
+## Already rolling at this speed: a car that enters a scene in motion did not hit anything to get there.
+func roll_on(velocity: Vector3) -> void:
+	linear_velocity = velocity
+	_prev_velocity = velocity
+
 func _check_crash() -> void:
 	var dv := (linear_velocity - _prev_velocity).length()
 	_prev_velocity = linear_velocity

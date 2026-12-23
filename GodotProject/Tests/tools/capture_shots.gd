@@ -22,6 +22,7 @@ func _run() -> void:
 	tod.day_minutes = 1.0e6
 	var st := w.get_node("Story") as StoryMissions
 	st.auto_chapter_switch = false
+	st.set_physics_process(false)                         # standing on the ring would start it by itself
 	w.player.health.invulnerable = true
 	for id in OS.get_environment("UW_MISSIONS").split(","):
 		var m := {}
@@ -33,7 +34,14 @@ func _run() -> void:
 			continue
 		w.player.global_position = WorldLayout.v3(m.start) + Vector3.UP * 0.2
 		await frames(30)
-		st.start(m)
+		for x: Dictionary in st.missions:                 # Brooklyn only gives out the next one in line
+			if x.id == id:
+				break
+			if not x.id in w.story_done:
+				w.story_done.append(x.id)
+		if not await st.start(m):
+			print("[SHOTS] will not start: ", id)
+			continue
 		for i in 300:
 			await physics_frame
 			if st.manager != null and st.manager.state == MissionManager.State.RUNNING:
@@ -44,6 +52,9 @@ func _run() -> void:
 				continue
 			var n := int(key)
 			for k in range(n, -1, -1):                    # where the player will stand by then
+				if m.objectives[k].has("teleport"):
+					w.player.global_position = WorldLayout.v3(m.objectives[k].teleport)
+					break
 				var target := String(m.objectives[k].get("target", "")).get_slice("/", 0)
 				var spot := st.set_root.get_node_or_null(target) as Node3D if target != "" else null
 				if spot != null and k < n:
@@ -54,6 +65,8 @@ func _run() -> void:
 			st.end_shots()
 			st._filmed.clear()
 			st.manager.debug_set_objective(n)
+			if beats[key].has("near"):
+				st._open_shots(st.manager.current_objective())
 			for i in 40:
 				await physics_frame
 				if is_instance_valid(st.film):

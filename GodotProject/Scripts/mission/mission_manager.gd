@@ -882,6 +882,25 @@ func _show_next_subtitle() -> void:
 	_subtitle_left = float(line.get("seconds", 2.5))
 	subtitle.emit(String(line.get("speaker", "")), String(line.get("text", "")))
 
+## T-MIS-08: on to the next line of a conversation, or past all of them. The clock of the objective loses the time
+## that was not spoken; after the last line the conversation is over. Only objectives with a clock can be cut short.
+func skip_lines(all := false) -> void:
+	var obj := current_objective()
+	if state != State.RUNNING or obj == null or obj.auto_seconds <= 0.0:
+		return
+	if all or _subtitle_queue.is_empty():
+		_subtitle_queue.clear()
+		_subtitle_left = 0.0
+		subtitle.emit("", "")
+		_complete_current()
+		return
+	_auto_left -= maxf(_subtitle_left, 0.0)
+	_show_next_subtitle()
+	var rest := _subtitle_left
+	for line in _subtitle_queue:
+		rest += float(line.get("seconds", 2.5))
+	_auto_left = maxf(_auto_left, rest)
+
 func _tick_subtitles(delta: float) -> void:
 	if _subtitle_left <= 0.0:
 		return

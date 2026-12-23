@@ -26,6 +26,7 @@ var map: Control
 var cash_label: Label
 var stars_label: Label
 var notice_label: Label
+const NOTICE_TOP := 90.0
 var objective_label: Label
 var timer_label: Label
 var interaction_label: Label
@@ -66,7 +67,7 @@ func _ready() -> void:
 			_has_target = t != "")
 	var barks := _world.get_node_or_null("Barks") as BarkSystem
 	if barks != null:
-		barks.line.connect(show_subtitle)
+		barks.line.connect(show_remark)
 
 ## T-OW-08: cinema bars for dialogue cameras.
 const BAR := 131.0                  # height of a cinema bar, reference pixels: 1920 x 1080 becomes 2.35 : 1
@@ -101,7 +102,34 @@ func set_letterbox(on: bool) -> void:
 		HudLayout.sub_w = HudLayout.SUB_SCENE_W if on else HudLayout.SUB_MAX_W
 		_bottom.offset_left = -HudLayout.sub_w * 0.5
 		_bottom.offset_right = HudLayout.sub_w * 0.5
+	if notice_label != null:                          # "THREE WEEKS LATER" stands in the upper bar, not across its edge
+		notice_label.offset_top = (BAR - 48.0) * 0.5 if on else NOTICE_TOP
+		notice_label.offset_bottom = notice_label.offset_top + 48.0
 	set_hud_hidden(on)
+
+## T-MIS-08: small print at the right end of the lower bar: how to go on. Fades after a few seconds.
+var skip_hint: Label
+func show_skip_hint(key: String, pad: String) -> void:
+	if _bars.is_empty():
+		return
+	if skip_hint == null:
+		skip_hint = Label.new()
+		skip_hint.name = "SkipHint"
+		skip_hint.add_theme_font_size_override("font_size", 20)
+		skip_hint.add_theme_color_override("font_color", Color(0.72, 0.72, 0.70))
+		skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		(_bars[1] as Control).add_child(skip_hint)
+		skip_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		skip_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		skip_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		skip_hint.offset_right = -44.0
+		skip_hint.offset_bottom = -12.0
+	skip_hint.text = "%s / %s   next line    hold to skip" % [key, pad]
+	skip_hint.modulate.a = 0.0
+	var tw := skip_hint.create_tween()
+	tw.tween_property(skip_hint, "modulate:a", 0.9, 0.4).set_delay(0.5)
+	tw.tween_property(skip_hint, "modulate:a", 0.0, 0.8).set_delay(4.0)
 
 ## Cinema mode (dialogue bars, WASTED/BUSTED): only bars, titles and subtitles stay; the combat HUD
 ## (crosshair, ammo, health) and the world read-outs (cash, stars, clock, map, objective) step aside
@@ -240,7 +268,7 @@ func _build() -> void:
 	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	notice_label.offset_left = -500
 	notice_label.offset_right = 500
-	notice_label.offset_top = 90
+	notice_label.offset_top = NOTICE_TOP
 	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	info_root.add_child(notice_label)
 	interaction_label = _label("", 25, Color(1, 0.87, 0.42), HORIZONTAL_ALIGNMENT_CENTER)
@@ -334,6 +362,11 @@ func show_subtitle(speaker: String, text: String) -> void:
 	speaker = speaker.get_slice("_", 0)                  # "Crew_A" is a name for the script, not for the screen
 	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
 	_sub_t = UWSettings.subtitle_seconds(subtitle_label.text)
+
+## Somebody on the street says something: only while nobody of the story is speaking.
+func show_remark(speaker: String, text: String) -> void:
+	if _sub_t <= 0.0:
+		show_subtitle(speaker, text)
 
 func area_name(pos: Vector3) -> String:
 	if pos.z < WorldLayout.MIN_XZ:

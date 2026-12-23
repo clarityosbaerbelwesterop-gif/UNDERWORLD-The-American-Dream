@@ -11,10 +11,10 @@ const BEAM_M := 34.0
 const BEAM_FADE := 70.0                ## metres from the camera where the beams end (the lamps stay lit)
 const TURN := 0.25                     ## seconds one colour of the bar has before the other takes over
 const GLOW := {                        ## emission strength per lamp and state
-	&"Headlight": {&"off": 0.25, &"on": 7.0},
+	&"Headlight": {&"off": 0.25, &"on": 3.2},
 	&"Taillight": {&"off": 0.08, &"on": 1.3, &"brake": 6.0},
-	&"LightRed": {&"off": 0.15, &"on": 11.0},
-	&"LightBlue": {&"off": 0.15, &"on": 13.0},
+	&"LightRed": {&"off": 0.15, &"on": 6.0},
+	&"LightBlue": {&"off": 0.15, &"on": 7.0},
 }
 const TINT := {&"Taillight": Color(0.95, 0.05, 0.03)}
 static var darkness := 0.0             ## set by TimeOfDay

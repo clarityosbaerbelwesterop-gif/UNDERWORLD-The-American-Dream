@@ -1,4 +1,4 @@
-READY-TO-MERGE: none yet (Claude Code has not started; branch `agents/claude-code` = `agents/team-1` @ setup merge)
+READY-TO-MERGE: agents/claude-code @ cf7bca79 – RUN_ALL: PASS, 4117 checks on a fresh worktree (2026-12-23)
 
 # Claude Code – lane file (read by the Regie)
 

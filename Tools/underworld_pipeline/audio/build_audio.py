@@ -33,6 +33,7 @@ from underworld_pipeline.audio import dsp as D  # noqa: E402
 from underworld_pipeline.audio import foley as F  # noqa: E402
 from underworld_pipeline.audio import music as M  # noqa: E402
 from underworld_pipeline.audio import radio as RD  # noqa: E402
+from underworld_pipeline.audio import score as SC  # noqa: E402
 from underworld_pipeline.audio import vehicles as V  # noqa: E402
 from underworld_pipeline.audio import weapons as W  # noqa: E402
 
@@ -144,14 +145,12 @@ def build_registry():
     R.append(ev("AMB_OS_Distant_Horn", "Ambience/OneShots", lambda r, v: A.distant_horn(r), "Ambience", n=3, is3d=False, vol=-4.0))
     R.append(ev("AMB_OS_Dog_Bark", "Ambience/OneShots", lambda r, v: A.dog_bark(r), "Ambience", n=2, is3d=False, vol=-6.0))
     # ---------------------------------------------------------------- music
-    R.append(ev("MUS_M01_Tension", "Music", lambda r, v: M.cue_tension(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
-    R.append(ev("MUS_M01_Combat", "Music", lambda r, v: M.cue_combat(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
-    R.append(ev("MUS_Menu_Theme", "Music", lambda r, v: M.cue_menu(r), "Music", loop=True, is3d=False, pitch=0.0, vol=-4.0))
+    for cue in SC.CUES:                        # T-AUD-03: the score, one tune, sampled orchestra (samples/vsco2ce)
+        stinger = "Stinger" in cue
+        R.append(ev(cue, "Music", lambda r, v, c=cue: SC.CUES[c](r), "Music", loop=not stinger, is3d=False, pitch=0.0, vol=0.0 if stinger else -3.0))
     for song in RD.SONGS:                      # T-OW-22: the car radio (Data/Content/radio.json names them)
         R.append(ev(song, "Music/Radio", lambda r, v, s=song: RD.SONGS[s](r), "Music", is3d=False, pitch=0.0, vol=0.0))
     R.append(ev("UI_Radio_Tune", "UI", RD.tuning, "UI", n=2, is3d=False, pitch=0.0, vol=-6.0))
-    R.append(ev("MUS_Stinger_MissionPassed", "Music", lambda r, v: M.stinger_passed(r), "Music", is3d=False, pitch=0.0, vol=-2.0))
-    R.append(ev("MUS_Stinger_MissionFailed", "Music", lambda r, v: M.stinger_failed(r), "Music", is3d=False, pitch=0.0, vol=-2.0))
     # ---------------------------------------------------------------- UI
     ui = [("UI_Click", M.ui_click, 2), ("UI_Hover", M.ui_hover, 1), ("UI_Back", M.ui_back, 1),
           ("UI_Objective_New", M.ui_objective_new, 1), ("UI_Objective_Complete", M.ui_objective_complete, 1),
@@ -220,6 +219,10 @@ BINDINGS = {
                  "oneshot_interval_s": [9.0, 26.0]},
     "music": {"explore": "MUS_M01_Tension", "combat": "MUS_M01_Combat", "menu": "MUS_Menu_Theme",
               "passed": "MUS_Stinger_MissionPassed", "failed": "MUS_Stinger_MissionFailed",
+              "talk": "MUS_SCO_Talk", "tension": "MUS_M01_Tension", "finale": "MUS_SCO_Finale",
+              "LA": {"explore": "MUS_SCO_LA_Day", "explore_night": "MUS_SCO_LA_Night"},
+              "NY": {"explore": "MUS_SCO_NY_Day", "explore_night": "MUS_SCO_NY_Night", "combat": "MUS_SCO_Combat_NY"},
+              "chase": ["MUS_SCO_Chase_1", "MUS_SCO_Chase_2"], "chase_full_stars": 3,
               "combat_hold_s": 9.0, "crossfade_s": 2.5},
     "ui": {"objective_new": "UI_Objective_New", "objective_complete": "UI_Objective_Complete", "checkpoint": "UI_Checkpoint",
            "cash": "UI_Cash", "hitmarker": "UI_Hitmarker", "killmarker": "UI_Killmarker", "phone_ring": "UI_Phone_Ring",
@@ -245,7 +248,7 @@ def write_ogg(path, data, ceiling_db=-0.8):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     x = np.clip(data, -1.0, 1.0)
     for _ in range(4):
-        if len(x) < 60 * D.SR:
+        if len(x) < 20 * D.SR:
             sf.write(path, x.astype(np.float32), D.SR, format="OGG", subtype="VORBIS")
         else:                                  # libsndfile's Vorbis writer overruns the stack on one long buffer
             with sf.SoundFile(path, "w", D.SR, x.shape[1] if x.ndim == 2 else 1, format="OGG", subtype="VORBIS") as fh:

@@ -40,7 +40,7 @@ def voiced(sym, centre=60, prev=None):
 
 # ------------------------------------------------------------------------------------ instruments
 def string(rng, f, dur, bright=0.5, damp=0.996):
-    """Plucked string: a noise burst in a tuned, damped comb (fast form of music.pluck)."""
+    """Plucked string: a noise burst in a tuned, damped comb (Karplus-Strong, as a filter)."""
     n = D.n_of(dur)
     p = max(2, int(round(D.SR / f)))
     x = np.zeros(n)

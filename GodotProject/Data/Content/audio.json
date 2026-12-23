@@ -64,13 +64,30 @@
    "FX_Steam_NY": "SFX_STEAM_Loop"
   },
   "music": {
+   "LA": {
+    "explore": "MUS_SCO_LA_Day",
+    "explore_night": "MUS_SCO_LA_Night"
+   },
+   "NY": {
+    "combat": "MUS_SCO_Combat_NY",
+    "explore": "MUS_SCO_NY_Day",
+    "explore_night": "MUS_SCO_NY_Night"
+   },
+   "chase": [
+    "MUS_SCO_Chase_1",
+    "MUS_SCO_Chase_2"
+   ],
+   "chase_full_stars": 3,
    "combat": "MUS_M01_Combat",
    "combat_hold_s": 9.0,
    "crossfade_s": 2.5,
    "explore": "MUS_M01_Tension",
    "failed": "MUS_Stinger_MissionFailed",
+   "finale": "MUS_SCO_Finale",
    "menu": "MUS_Menu_Theme",
-   "passed": "MUS_Stinger_MissionPassed"
+   "passed": "MUS_Stinger_MissionPassed",
+   "talk": "MUS_SCO_Talk",
+   "tension": "MUS_M01_Tension"
   },
   "ricochet_chance": 0.18,
   "ui": {
@@ -469,7 +486,7 @@
    "pitch_jitter": 0.0,
    "positional": false,
    "unit_size": 8.0,
-   "volume_db": -4.0
+   "volume_db": -3.0
   },
   "MUS_M01_Tension": {
    "bus": "Music",
@@ -481,7 +498,7 @@
    "pitch_jitter": 0.0,
    "positional": false,
    "unit_size": 8.0,
-   "volume_db": -4.0
+   "volume_db": -3.0
   },
   "MUS_Menu_Theme": {
    "bus": "Music",
@@ -493,7 +510,7 @@
    "pitch_jitter": 0.0,
    "positional": false,
    "unit_size": 8.0,
-   "volume_db": -4.0
+   "volume_db": -3.0
   },
   "MUS_RAD_Blue_01": {
    "bus": "Music",
@@ -639,6 +656,114 @@
    "unit_size": 8.0,
    "volume_db": 0.0
   },
+  "MUS_SCO_Chase_1": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_Chase_1.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_Chase_2": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_Chase_2.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_Combat_NY": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_Combat_NY.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_Finale": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_Finale.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_LA_Day": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_LA_Day.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_LA_Night": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_LA_Night.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_NY_Day": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_NY_Day.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_NY_Night": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_NY_Night.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
+  "MUS_SCO_Talk": {
+   "bus": "Music",
+   "files": [
+    "res://Assets/Audio/Music/MUS_SCO_Talk.ogg"
+   ],
+   "loop": true,
+   "max_distance": 120.0,
+   "pitch_jitter": 0.0,
+   "positional": false,
+   "unit_size": 8.0,
+   "volume_db": -3.0
+  },
   "MUS_Stinger_MissionFailed": {
    "bus": "Music",
    "files": [
@@ -649,7 +774,7 @@
    "pitch_jitter": 0.0,
    "positional": false,
    "unit_size": 8.0,
-   "volume_db": -2.0
+   "volume_db": 0.0
   },
   "MUS_Stinger_MissionPassed": {
    "bus": "Music",
@@ -661,7 +786,7 @@
    "pitch_jitter": 0.0,
    "positional": false,
    "unit_size": 8.0,
-   "volume_db": -2.0
+   "volume_db": 0.0
   },
   "SFX_BUL_Flyby": {
    "bus": "SFX",

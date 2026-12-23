@@ -1,8 +1,6 @@
-"""UI sounds and the procedural score (T-AUD-01).
+"""UI sounds and the synthesized instruments of the music (T-AUD-01): drums, 808 with glide, pads, risers.
 
-Music is sequenced from code: synthesized drums (kick, snare, hats, rim), an 808-style bass with
-glide, detuned super-saw pads through a resonant low-pass, Karplus-Strong plucks and riser/impact
-FX. Key/tempo per cue; loops are rendered bar-exact so they repeat without a seam.
+The score itself is in score.py, the car radio in radio.py.
 """
 import math
 
@@ -72,36 +70,10 @@ def pad(rng, freqs, dur, cutoff=1200.0, attack=0.8):
     return out * D.env_adsr(dur, attack, 0.5, 0.85, min(1.2, dur * 0.3))
 
 
-def pluck(rng, freq, dur, bright=0.5):
-    """Karplus-Strong string."""
-    n = D.n_of(dur)
-    p = max(2, int(D.SR / freq))
-    buf = rng.uniform(-1, 1, p)
-    out = np.zeros(n)
-    damp = 0.4 + 0.1 * bright
-    for i in range(n):
-        out[i] = buf[i % p]
-        nxt = (i + 1) % p
-        buf[i % p] = damp * (buf[i % p] + buf[nxt]) * 0.996 + (1 - 2 * damp) * buf[i % p] * 0.0
-    return D.lp(out, 2000 + 5000 * bright) * D.env_exp(dur, dur * 0.5, 0.001)
-
-
-def stab(rng, freqs, dur=0.25):
-    out = sum(D.osc(dur, f, "saw") + 0.5 * D.osc(dur, f * 1.004, "saw") for f in freqs) / len(freqs)
-    out = D.sweep_lp(out, 4000, 600, 0.5)
-    return out * D.env_adsr(dur, 0.004, 0.1, 0.4, 0.08)
-
-
 def riser(rng, dur):
     n = D.white(rng, dur)
     out = D.sweep_lp(n, 300, 9000, 1.6) * np.linspace(0, 1, D.n_of(dur)) ** 2
     return out * 0.4
-
-
-def impact_hit(rng, dur=3.0):
-    boom = D.sine_sweep(dur, 120, 35, 4) * D.env_exp(dur, 0.6, 0.002)
-    noise = D.sweep_lp(D.brown(rng, dur) * D.env_exp(dur, 0.4, 0.002), 5000, 200, 0.4)
-    return D.saturate(boom * 1.2 + noise * 0.8, 2.0)
 
 
 # ----------------------------------------------------------------------------- sequencer
@@ -134,131 +106,6 @@ def _bus_reverb(rng, x, rt=2.2, wet=0.35):
     ir = D.make_ir(rt * 1.2, rt, rng, early=[(0.013, 0.3), (0.021, 0.25), (0.034, 0.2)], damping=6000, predelay=0.02)
     y = D.convolve(x, ir, wet=wet)
     return y[:len(x)]
-
-
-def cue_tension(rng):
-    """M01 tension / stealth loop: D minor, 92 BPM, 16 bars. Pulse bass, dark pad, ticking percussion."""
-    T = Track(92, 16)
-    prog = [("D", ["D", "F", "A"]), ("Bb", ["Bb", "D", "F"]), ("G", ["G", "Bb", "D"]), ("A", ["A", "C#", "E"])]
-    pads = np.zeros_like(T.buf)
-    for bar in range(16):
-        root, chord = prog[(bar // 2) % 4]
-        if bar % 2 == 0:
-            fr = [hz(n, 3 if n in ("A", "Bb", "G") else 4) for n in chord]
-            p = pad(rng, fr, T.beat * 8, cutoff=700 + 300 * math.sin(bar / 16 * math.pi), attack=1.4)
-            s = D.n_of(bar * 4 * T.beat)
-            st = D.to_stereo(p, 0.9)
-            m = min(len(st), len(pads) - s)
-            pads[s:s + m] += st[:m] * 0.32
-        for e in range(8):  # 8th-note pulse bass with sidechain feel
-            f = hz(root, 1)
-            b = sub808(f, T.beat * 0.45) * (1.0 if e % 2 == 0 else 0.6)
-            T.place(D.lp(b, 400), bar * 4 + e * 0.5, 0.5)
-        T.place(kick(rng, 0.8), bar * 4, 0.55)
-        if bar % 2 == 1:
-            T.place(kick(rng, 0.8), bar * 4 + 2.5, 0.35)
-        for s16 in range(16):
-            if rng.random() < 0.55:
-                T.place(hat(rng), bar * 4 + s16 * 0.25, 0.12 + 0.08 * (s16 % 4 == 2), pan=0.3)
-        if bar >= 4:
-            T.place(rim(rng), bar * 4 + 3.0, 0.25, pan=-0.3)
-        if bar >= 8 and bar % 4 == 3:
-            T.place(riser(rng, T.beat * 4), bar * 4, 0.25, width=0.9)
-    # sparse pluck motif
-    motif = [("D", 5), ("F", 5), ("A", 4), ("E", 5)]
-    for bar in range(4, 16, 2):
-        for i, (n, o) in enumerate(motif):
-            T.place(pluck(rng, hz(n, o), 1.2, 0.4), bar * 4 + i * 0.75, 0.18, pan=(-0.4 + 0.25 * i))
-    T.buf = T.buf + _bus_reverb(rng, pads, 2.8, 0.45)
-    T.buf = _bus_reverb(rng, T.buf, 1.4, 0.12)
-    return D.normalize_rms(T.render_loop(), -18.0, -1.0)
-
-
-def cue_combat(rng):
-    """Shoot-out loop: E minor, 104 BPM, 16 bars. Driving drums, 808 line, staccato stabs, risers."""
-    T = Track(104, 16)
-    prog = [["E", "G", "B"], ["C", "E", "G"], ["D", "F#", "A"], ["B", "D#", "F#"]]
-    roots = ["E", "C", "D", "B"]
-    bass_pat = [0, 0.75, 1.5, 2.0, 2.75, 3.5]
-    for bar in range(16):
-        ci = (bar // 2) % 4
-        for b in (0, 1.5, 2.5):
-            T.place(kick(rng, 1.0), bar * 4 + b, 0.7)
-        T.place(snare(rng), bar * 4 + 1, 0.5)
-        T.place(snare(rng), bar * 4 + 3, 0.5)
-        T.place(clap(rng), bar * 4 + 3, 0.25, width=0.5)
-        for s8 in range(8):
-            T.place(hat(rng, open_=(s8 == 7)), bar * 4 + s8 * 0.5, 0.18 if s8 % 2 else 0.25, pan=0.25)
-        for i, bpos in enumerate(bass_pat):
-            f = hz(roots[ci], 1) * (2 if i == 4 else 1)
-            T.place(sub808(f, T.beat * 0.6, glide_from=f * 1.5 if i == 0 else None), bar * 4 + bpos, 0.45)
-        fr = [hz(n, 4) for n in prog[ci]]
-        for spos in (0.5, 2.0, 3.25):
-            T.place(stab(rng, fr), bar * 4 + spos, 0.22, width=0.8)
-        if bar % 4 == 3:
-            T.place(riser(rng, T.beat * 4), bar * 4, 0.3, width=1.0)
-            T.place(snare(rng), bar * 4 + 3.5, 0.4)
-            T.place(snare(rng), bar * 4 + 3.75, 0.45)
-        if bar % 8 == 0:
-            T.place(impact_hit(rng, 2.5), bar * 4, 0.4, width=0.8)
-    pads_ = np.zeros_like(T.buf)
-    for bar in range(0, 16, 2):
-        fr = [hz(n, 3) for n in prog[(bar // 2) % 4]]
-        p = D.to_stereo(pad(rng, fr, T.beat * 8, 900, 0.3), 0.9)
-        s = D.n_of(bar * 4 * T.beat)
-        m = min(len(p), len(pads_) - s)
-        pads_[s:s + m] += p[:m] * 0.18
-    T.buf = T.buf + _bus_reverb(rng, pads_, 2.0, 0.4)
-    T.buf = _bus_reverb(rng, T.buf, 1.1, 0.1)
-    return D.normalize_rms(T.render_loop(), -16.0, -1.0)
-
-
-def cue_menu(rng):
-    """Main theme bed: A minor, 80 BPM, 8 bars, wide pads + pluck arpeggio + soft sub."""
-    T = Track(80, 8)
-    prog = [["A", "C", "E"], ["F", "A", "C"], ["C", "E", "G"], ["G", "B", "D"]]
-    pads_ = np.zeros_like(T.buf)
-    for bar in range(8):
-        ci = bar % 4
-        fr = [hz(n, 3) for n in prog[ci]]
-        p = D.to_stereo(pad(rng, fr, T.beat * 4.5, 1500, 0.9), 1.0)
-        s = D.n_of(bar * 4 * T.beat)
-        m = min(len(p), len(pads_) - s)
-        pads_[s:s + m] += p[:m] * 0.3
-        T.place(D.lp(sub808(hz(prog[ci][0], 1), T.beat * 3.5), 300), bar * 4, 0.35)
-        arp = [prog[ci][0], prog[ci][1], prog[ci][2], prog[ci][1]] * 2
-        for i, n in enumerate(arp):
-            T.place(pluck(rng, hz(n, 5), 1.0, 0.6), bar * 4 + i * 0.5, 0.12, pan=math.sin(i) * 0.5)
-        if bar >= 4:
-            T.place(kick(rng, 0.7), bar * 4, 0.35)
-            T.place(snare(rng), bar * 4 + 2, 0.2)
-    T.buf = T.buf + _bus_reverb(rng, pads_, 3.2, 0.5)
-    T.buf = _bus_reverb(rng, T.buf, 2.0, 0.2)
-    return D.normalize_rms(T.render_loop(), -19.0, -1.0)
-
-
-def stinger_passed(rng):
-    dur = 5.0
-    fr = [hz("D", 3), hz("F#", 3), hz("A", 3), hz("D", 4), hz("A", 4)]
-    brass = sum(D.supersaw(dur, f, 5, 0.006, rng) for f in fr) / len(fr)
-    brass = D.sweep_lp(brass, 600, 5000, 0.4) * D.env_adsr(dur, 0.05, 0.6, 0.6, 2.5)
-    hitp = impact_hit(rng, 4.0) * 0.6
-    cym = D.hp(D.white(rng, dur), 5000) * D.env_exp(dur, 1.2, 0.002) * 0.25
-    out = D.mix(D.to_stereo(brass, 0.9), D.to_stereo(hitp, 0.4), D.to_stereo(cym, 1.0))
-    out = _bus_reverb(rng, D.pad_to(out, dur + 1.0), 2.5, 0.35)
-    return D.normalize(D.fade(out, 0.002, 1.0), -1.0)
-
-
-def stinger_failed(rng):
-    dur = 5.0
-    drone = sum(D.supersaw(dur, f, 5, 0.01, rng) for f in (hz("C", 2), hz("Gb", 2), hz("C", 3))) / 3
-    tt = D.t_axis(dur)
-    drone = D.lp(drone, 900) * D.env_adsr(dur, 0.02, 0.4, 0.7, 3.0)
-    bend = np.interp(np.arange(len(drone)) * (1 - 0.08 * tt / dur), np.arange(len(drone)), drone)
-    hitp = impact_hit(rng, 4.5)
-    out = D.mix(D.to_stereo(bend, 0.9), D.to_stereo(hitp, 0.4))
-    out = _bus_reverb(rng, D.pad_to(out, dur + 1.0), 3.0, 0.4)
-    return D.normalize(D.fade(out, 0.002, 1.2), -1.0)
 
 
 # ----------------------------------------------------------------------------- UI

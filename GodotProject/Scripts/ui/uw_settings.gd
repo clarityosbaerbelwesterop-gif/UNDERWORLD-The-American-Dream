@@ -33,7 +33,7 @@ const BUS_GROUPS := {"master": ["Master"], "music": ["Music"], "effects": ["SFX"
 const TEXT_EN := {
 	"menu_story": "Story", "menu_dead_drop": "Dead Drop  ·  Single mission", "menu_settings": "Settings", "menu_quit": "Quit",
 	"menu_credits": "Credits", "intro_presents": "PRESENTS", "credits_wardrobe": "Clothes and hair of the characters", "credits_changed": "All of it recoloured, simplified and refitted for this game.",
-	"credits_free": "Made with", "credits_libraries": "Libraries inside the engine",
+	"credits_music": "Orchestra recordings in the score", "credits_free": "Made with", "credits_libraries": "Libraries inside the engine",
 	"menu_back": "Back", "slot_unreadable": "Unreadable save  ·  File protected", "slot_new_story": "New story  ·  Arrival",
 	"slot_continue": "Continue  ·  %s  ·  $%d", "slot_dead_drop": "Dead Drop  ·  Checkpoint", "city_new_york": "New York", "city_los_angeles": "Los Angeles",
 	"open_save_error": "Could not open this save. %s", "pause_title": "PAUSED", "pause_resume": "Resume", "pause_save": "Save",
@@ -80,7 +80,7 @@ const TEXT_EN := {
 const TEXT_DE := {
 	"menu_story": "Geschichte", "menu_dead_drop": "Dead Drop  ·  Einzeleinsatz", "menu_settings": "Einstellungen", "menu_quit": "Beenden",
 	"menu_credits": "Mitwirkende", "intro_presents": "PRÄSENTIERT", "credits_wardrobe": "Kleidung und Haare der Figuren", "credits_changed": "Alles für dieses Spiel umgefärbt, vereinfacht und angepasst.",
-	"credits_free": "Entstanden mit", "credits_libraries": "Bibliotheken in der Engine",
+	"credits_music": "Orchesteraufnahmen in der Filmmusik", "credits_free": "Entstanden mit", "credits_libraries": "Bibliotheken in der Engine",
 	"menu_back": "Zurück", "slot_unreadable": "Spielstand unlesbar  ·  Datei geschützt", "slot_new_story": "Neue Geschichte  ·  Ankunft",
 	"slot_continue": "Fortsetzen  ·  %s  ·  $%d", "slot_dead_drop": "Dead Drop  ·  Kontrollpunkt", "city_new_york": "New York", "city_los_angeles": "Los Angeles",
 	"open_save_error": "Spielstand konnte nicht geöffnet werden. %s", "pause_title": "PAUSE", "pause_resume": "Fortsetzen", "pause_save": "Speichern",

@@ -93,6 +93,8 @@ static func _station_valid(entry: Dictionary) -> bool:
 		return false
 	if not entry.get("set") is Array or not entry.get("objectives") is Array or entry.objectives.is_empty():
 		return false
+	if not entry.get("score", "") is String:
+		return false
 	if entry.get("game_end", false) != (entry.get("id") == "M16_Epilogue") or entry.has("next_scene"):
 		return false
 	var targets := {}
@@ -381,6 +383,8 @@ func start(m: Dictionary, saved := {}) -> bool:
 			hp.health = hp.max_health * float(m["player_health"])
 			hp.health_changed.emit(hp.health, hp.max_health)
 	_done_handled = false
+	if AudioDirector.instance != null:
+		AudioDirector.instance.mission_score = String(m.get("score", ""))
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
@@ -650,6 +654,8 @@ func start_dialogue_cam(npc_name: String) -> void:
 	dialogue_cam.look_at(mid, Vector3.UP)
 	if p.vehicle == null:
 		director = DialogueDirector.roll(dialogue_cam, p, npc, _lines_now())
+		if AudioDirector.instance != null and String(current.get("score", "")) != "finale":
+			AudioDirector.instance.talk_music(true)
 		if _line[1] != "":
 			director.line(_line[0] == "Jason", _line[1], _line[2])
 			_talk(_line[0], npc)
@@ -689,6 +695,8 @@ func _talk(speaker: String, partner: Node3D) -> void:
 
 func end_dialogue_cam() -> void:
 	director = null
+	if AudioDirector.instance != null:
+		AudioDirector.instance.talk_music(false)
 	if _dialogue_return != null:
 		_dialogue_return.kill()
 		_dialogue_return = null

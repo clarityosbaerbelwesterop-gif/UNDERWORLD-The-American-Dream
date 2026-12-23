@@ -10,6 +10,8 @@ Checks (prints [TEST][PASS]/[TEST][FAIL], exit 1 on any failure):
     loops wrap without a click (seam jump below the 99.9th-percentile sample step)
   * determinism: rendering the same event twice gives identical samples
   * negative control: the seam checker flags a deliberately broken loop
+  * score (T-AUD-03): no melody note rubs a semitone against the harmony, both chase stages are the same length,
+    every committed cue is stereo, inside its loudness window, below full scale and loops without a click
 The repo is never written to.
 """
 import argparse
@@ -26,6 +28,8 @@ sys.path.insert(0, TOOLS)
 
 from underworld_pipeline.audio import build_audio as B  # noqa: E402
 from underworld_pipeline.audio import dsp as D  # noqa: E402
+from underworld_pipeline.audio import orchestra as O  # noqa: E402
+from underworld_pipeline.audio import score as S  # noqa: E402
 
 FAILS = []
 
@@ -41,6 +45,37 @@ def seam_ok(x):
     jump = abs(m[0] - m[-1])
     p999 = float(np.percentile(np.abs(np.diff(m)), 99.9))
     return jump <= p999, jump, p999
+
+
+def score_checks(byid, sf):
+    """What can be measured about the music. Whether it is any good is for ears."""
+    O.SHEET_ONLY = True
+    rubs, length = {}, {}
+    for cue, write in S.CUES.items():
+        length[cue] = len(write())
+        found = O.rubs(S.WRITTEN[0])
+        if found:
+            rubs[cue] = found[:3]
+    O.SHEET_ONLY = False
+    check(not rubs, f"score: no melody note rubs a semitone against the harmony in {len(S.CUES)} cues {rubs}")
+    clash = [("tune", "violins", 70, 0.0, 2.0), ("strings", "violas", 69, 0.0, 4.0)]
+    check(len(O.rubs(clash)) == 1, "score: the clash checker finds B flat over A (negative control)")
+    a, b = (length[c] for c in B.BINDINGS["music"]["chase"])
+    check(a == b, f"score: both stages of the chase are the same length ({a} / {b} samples), so they can swap mid-bar")
+    bank = json.load(open(os.path.join(O.HERE, "bank.json")))["instruments"]
+    gone = [i for i in bank if not os.path.isfile(os.path.join(O.HERE, i + ".ogg"))]
+    check(not gone and len(bank) >= 20, f"score: the orchestra is complete ({len(bank)} instruments) {gone}")
+    bad = []
+    for cue in S.CUES:
+        e = byid[cue]
+        x, sr = sf.read(os.path.join(REPO, B.rel_path(e, 0)), always_2d=True)
+        lufs, pk = O.loudness(x), D.peak_dbfs(x)
+        fine = sr == 48000 and x.shape[1] == 2 and -24.0 <= lufs <= -14.0 and pk <= -0.3 and (not e["loop"] or seam_ok(x)[0])
+        if abs(len(x) - length[cue]) > 64:
+            fine = False
+        if not fine:
+            bad.append(f"{cue}: {lufs:.1f} LUFS, peak {pk:.1f}, {len(x)} of {length[cue]} samples")
+    check(not bad, f"score: every committed cue holds its length, loudness (-24..-14 LUFS), ceiling and loop {bad}")
 
 
 def main():
@@ -74,8 +109,9 @@ def main():
             missing.append(fx)
     for sec in ("ui", "character", "music"):
         for k, v in B.BINDINGS[sec].items():
-            if isinstance(v, str) and v not in idset:
-                missing.append(f"{sec}.{k}")
+            for one in v.values() if isinstance(v, dict) else v if isinstance(v, list) else [v]:
+                if isinstance(one, str) and one not in idset:
+                    missing.append(f"{sec}.{k}")
     for kind in set(B.BINDINGS["vehicles"]["engine_sets"].values()):
         for layer in ("Idle", "Low", "High"):
             if f"SFX_VEH_{kind}_Engine_{layer}" not in idset:
@@ -123,6 +159,7 @@ def main():
             raw = B.render(e, 0)
             good, jump, p = seam_ok(raw)
             check(good, f"{eid}: seamless loop (wrap jump {jump:.4f} <= p99.9 step {p:.4f})")
+    score_checks(byid, sf)
     # determinism
     e = byid["SFX_WPN_Rifle_Fire"]
     x1, x2 = B.render(e, 1), B.render(e, 1)

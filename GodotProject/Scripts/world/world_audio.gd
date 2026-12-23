@@ -4,7 +4,8 @@
 #   rain layer      over the street bed while Weather rains, light or heavy by intensity
 #   sirens          every police cruiser that is chasing (stars > 0): wail far, yelp inside 35 m;
 #                   off when the chase ends, the car is wrecked or the player drives it
-#   chase score     wanted level up -> "combat" score; it rests 9 s after the last star is gone
+#   chase score     wanted level up -> "combat" score, the full orchestra from three stars; it rests 9 s after the last star is gone
+#   score           tells AudioDirector the city and whether it is night (T-AUD-03)
 #   UI cues         a new wanted star, cash gained, WASTED / BUSTED stinger
 # Negative control: UW_WORLD_AUDIO_SABOTAGE=1 (debug builds) -> nothing is wired -> tests FAIL.
 class_name WorldAudio
@@ -28,6 +29,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var tod := _world.get_node_or_null("TimeOfDay") as TimeOfDay
 	_night = tod != null and tod.darkness > NIGHT_ON
+	AudioDirector.instance.score_place = WorldLayout.city
+	AudioDirector.instance.score_night = _night
 	AudioDirector.instance.start_ambience(_bed_key())
 	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 	if wanted != null:
@@ -51,8 +54,10 @@ func _stinger() -> void:
 func _exit_tree() -> void:
 	if AudioDirector.instance != null and not sabotage():
 		AudioDirector.instance.stop_ambience()
+		AudioDirector.instance.score_place = ""
+		AudioDirector.instance.mission_score = ""
 		AudioDirector.instance.set_rain_bed(0.0)
-		if AudioDirector.instance.music_state == "combat":
+		if AudioDirector.instance.music_state in ["combat", "talk", "explore"]:
 			AudioDirector.instance.set_music("")
 
 func _bed_key() -> String:
@@ -64,7 +69,7 @@ func _on_wanted(stars: int, _reason: String) -> void:
 		a.play_2d(String(a.bindings.get("ui", {}).get("wanted", "UI_Wanted")))
 	_stars = stars
 	if stars > 0:
-		a.chase_music(true)
+		a.chase_music(true, stars)
 	else:
 		a.chase_music(false)
 	_update_sirens()
@@ -102,6 +107,7 @@ func _process(delta: float) -> void:
 		var n := tod.darkness > (NIGHT_OFF if _night else NIGHT_ON)
 		if n != _night:
 			_night = n
+			AudioDirector.instance.score_night = n
 			AudioDirector.instance.start_ambience(_bed_key())
 	_update_rain()
 	_update_sirens()

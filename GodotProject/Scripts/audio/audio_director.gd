@@ -61,6 +61,14 @@ var _music_fade := 0.0
 var _combat_left := 0.0
 var _chase_rest := false
 var _pre_chase := ""                   ## T-AUD-02: score to return to after a chase ("" or a mission's "explore")
+## T-AUD-03: where and when the score plays; WorldAudio and StoryMissions keep these current.
+var score_place := ""                  # "LA", "NY"; "" in a level of its own (Dead Drop)
+var score_night := false
+var mission_score := ""                # key of bindings.music a mission asks for instead of the city's own cue
+var music_id := ""                     # the cue behind music_state
+var _chase_stage := 0                  # 1 and 2 are the same bars, played by few or by everybody
+var _pre_talk := ""
+var _left_at := {}                     # cue -> seconds: a cue that comes back goes on where it was
 var _amb: AudioStreamPlayer
 var _amb_old: AudioStreamPlayer        ## T-AUD-02: the bed that fades out under a new one
 var _rain: AudioStreamPlayer           ## T-AUD-02: rain layer over the street bed
@@ -762,8 +770,9 @@ func _hook_mission(m: MissionManager) -> void:
 	m.objective_completed.connect(func(_i: int, _o: ObjectiveData) -> void: play_2d(String(ui.get("objective_complete", "UI_Objective_Complete"))))
 	m.checkpoint_saved.connect(func(_i: int) -> void: play_2d(String(ui.get("checkpoint", "UI_Checkpoint"))))
 	m.mission_completed.connect(func(_md: MissionData, cash: int) -> void:
-		set_music("")
-		play_2d(String(mus.get("passed", "MUS_Stinger_MissionPassed")))
+		if mission_score != "finale":        # the last one is played to the end
+			set_music("")
+			play_2d(String(mus.get("passed", "MUS_Stinger_MissionPassed")))
 		if cash > 0:
 			_later(1.2, func() -> void: play_2d(String(ui.get("cash", "UI_Cash")))))
 	m.mission_failed.connect(func(_r: String) -> void:
@@ -773,10 +782,10 @@ func _hook_mission(m: MissionManager) -> void:
 func _combat_ping() -> void:
 	var mus: Dictionary = bindings.get("music", {})
 	_combat_left = float(mus.get("combat_hold_s", 9.0))
-	if music_state == "explore":
+	if music_state in ["explore", "talk"]:
 		set_music("combat")
 
-## "" stops the score; otherwise a key of bindings.music ("explore", "combat", "menu").
+## "" stops the score; otherwise a key of bindings.music ("explore", "combat", "menu", "talk").
 func set_music(state: String) -> void:
 	if state == music_state:
 		return
@@ -785,9 +794,35 @@ func set_music(state: String) -> void:
 	_music_fade = float(mus.get("crossfade_s", 2.5))
 	if state.is_empty():
 		_music_active = -1
+		music_id = ""
 		return
-	var id := String(mus.get(state, ""))
-	id = _resolve(id)
+	_start_cue(_cue(state), state in ["explore", "talk"])
+
+## The cue for a state: a mission's own, else by city and time of day, else the plain binding.
+func _cue(state: String) -> String:
+	var mus: Dictionary = bindings.get("music", {})
+	var plain := String(mus.get(state, ""))
+	if score_sabotage("plain"):
+		return _resolve(plain)
+	if state == "combat" and _chase_stage > 0:
+		var stages: Array = mus.get("chase", [])
+		if not stages.is_empty():
+			return _resolve(String(stages[mini(_chase_stage, stages.size()) - 1]))
+	if state == "explore" and mission_score != "":
+		return _resolve(String(mus.get(mission_score, plain)))
+	var here: Dictionary = mus.get(score_place, {})
+	if score_night and here.has(state + "_night"):
+		return _resolve(String(here[state + "_night"]))
+	return _resolve(String(here.get(state, plain)))
+
+static func score_sabotage(what: String) -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_SCORE_SABOTAGE") == what
+
+## Fades to a cue. `again` = go on where it was left; `at` = start there (the other stage of the chase).
+func _start_cue(id: String, again := false, at := 0.0) -> void:
+	if _music_active >= 0 and music_id != "" and _music[_music_active].playing:
+		_left_at[music_id] = _music[_music_active].get_playback_position()
+	music_id = id
 	var s: AudioStream = null
 	if events.has(id):
 		s = pick_stream(id)
@@ -797,7 +832,16 @@ func set_music(state: String) -> void:
 	if s != null and enabled:
 		_music[next].stream = s
 		_music[next].volume_db = -40.0
-		_play(_music[next])
+		if output:
+			_music[next].play(fmod(float(_left_at.get(id, 0.0)) if again else at, maxf(s.get_length(), 0.1)))
+
+## T-AUD-03: soft music under a conversation; the mission's own cue comes back where it stopped.
+func talk_music(on: bool) -> void:
+	if on and music_state in ["", "explore"]:
+		_pre_talk = music_state
+		set_music("talk")
+	elif not on and music_state == "talk":
+		set_music(_pre_talk)
 
 ## One tune at a time: while a car radio plays, the score is silent and comes back afterwards.
 func score_rests() -> bool:
@@ -807,6 +851,7 @@ func _update_music(delta: float) -> void:
 	if _combat_left > 0.0:
 		_combat_left -= delta
 		if _combat_left <= 0.0 and music_state == "combat":
+			_chase_stage = 0
 			set_music(_pre_chase if _chase_rest else "explore")    # back to what played before the chase
 			_chase_rest = false
 	var rate := 40.0 / maxf(_music_fade, 0.1)
@@ -869,12 +914,18 @@ func rain_bed_id() -> String:
 
 ## T-AUD-02: chase score while wanted; rests combat_hold_s after the chase ends (never cuts a
 ## story mission's own score: only "", "explore" and "combat" are touched).
-func chase_music(on: bool) -> void:
+func chase_music(on: bool, stars := 1) -> void:
 	if on:
 		_combat_left = 1.0e9
-		if music_state in ["", "explore"]:
-			_pre_chase = music_state
+		var was := _chase_stage
+		_chase_stage = 2 if stars >= int(bindings.get("music", {}).get("chase_full_stars", 3)) else 1
+		if music_state in ["", "explore", "talk"]:
+			_pre_chase = _pre_talk if music_state == "talk" else music_state
 			set_music("combat")
+		elif music_state == "combat" and was != _chase_stage and not score_sabotage("stage"):
+			_music_fade = 1.2
+			var now := _music[_music_active] if _music_active >= 0 else null
+			_start_cue(_cue("combat"), false, now.get_playback_position() if was > 0 and now != null and now.playing else 0.0)
 	elif music_state == "combat":
 		_combat_left = float(bindings.get("music", {}).get("combat_hold_s", 9.0))
 		_chase_rest = true

@@ -34,7 +34,8 @@ func _ready() -> void:
 		# T-GP-04: the reload CLIP is driven by the weapon's own reload, so animation and
 		# gameplay cannot drift apart (both are 1.6 s; the test asserts the clip length).
 		weapon.reload_started.connect(func(_d):
-			if weapon.data == null or not weapon.data.is_thrown():  # a grenade is drawn, not reloaded
+			# A grenade is drawn, not reloaded; the hands on a long gun do it themselves (T-ANIM-03).
+			if weapon.data == null or not (weapon.data.is_thrown() or LongGunHold.knows(weapon.data.id)):
 				_play("reload"))
 		_stand_in_parent = weapon.get_parent()
 		_init_inventory()
@@ -150,7 +151,7 @@ func _physics_process(delta: float) -> void:
 func _on_weapon_fired(shot: Dictionary) -> void:
 	var vis := _visual()
 	if vis != null:
-		vis.play_one_shot("shoot")
+		vis.shot_from(weapon)
 	shot_fired.emit(shot)
 
 

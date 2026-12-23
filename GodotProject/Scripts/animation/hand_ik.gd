@@ -3,6 +3,8 @@
 # A SkeletonModifier3D that adjusts hand placement for:
 #   - Support hand on pistol grip (wraps around primary hand)
 #   - Both hands on steering wheel (9-and-3 position, follows wheel rotation)
+#   - Both hands on a rifle, shotgun or submachine gun (T-ANIM-03, poses in long_gun_hold.gd)
+#   - Fingers closed around whatever the right hand carries
 #
 # It runs after the animated pose and the spine layer. Both modes solve the
 # full arms so grip contact does not change the length of the forearms.
@@ -16,7 +18,7 @@
 class_name HandIK
 extends SkeletonModifier3D
 
-## Current IK mode: "none", "pistol", "steering".
+## Current IK mode: "none", "pistol", "steering", "long", "carry" (only the fingers of the right hand).
 var ik_mode := "none"
 ## Pistol grip target (global transform of WPN_Pistol_01 SOCKET_Grip).
 var pistol_grip_target := Transform3D.IDENTITY
@@ -84,6 +86,10 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 
 	match ik_mode:
+		"long":
+			_process_long_ik(sk, _delta)
+		"carry":
+			_close_fingers(sk, "Right", 1.0)
 		"pistol":
 			_process_pistol_ik(sk)
 		"steering":
@@ -156,6 +162,162 @@ func _solve_arm(sk: Skeleton3D, upper_id: int, lower_id: int, wrist_id: int, tar
 	wrist.origin = upper.origin + axis * d
 	wrist.basis = swing * wrist.basis
 	sk.set_bone_global_pose(wrist_id, wrist)
+
+# --- two-handed guns (T-ANIM-03) ----------------------------------------------------
+
+## Finger pose around a grip, taken from the aim clip: bone index -> rotation. CharacterVisual fills it.
+var grip_fingers := {}
+var _gun_id := ""
+var _aim_w := 0.0
+var _run_w := 0.0
+var _reload_p := -1.0
+var _reload_w := 0.0
+var _hold_w := 0.0
+var _kick := 0.0
+var _palm_axis := Vector3.ZERO
+var _neck_idx := -1
+var _hips_idx := -1
+## What the last pass wanted and did (world): gun, point under the fore-end, palm of the left hand.
+var gun_world := Transform3D.IDENTITY
+var fore_world := Vector3.ZERO
+var palm_world := Vector3.ZERO
+
+## `reload` is the progress 0..1 of a magazine change, below 0 = none. `weight` 0 = the clip's own arms.
+func set_long_mode(id: String, grip_in_hand: Transform3D, direction: Vector3, aim: float, run: float, reload: float, weight: float) -> void:
+	if ik_mode != "long":
+		_reload_w = 0.0
+		_kick = 0.0
+	ik_mode = "long"
+	_gun_id = id
+	_grip_in_hand = grip_in_hand
+	_aim_direction = direction
+	_aim_w = aim
+	_run_w = run
+	_reload_p = reload
+	_hold_w = weight
+
+func set_carry_mode() -> void:
+	ik_mode = "carry"
+	_invalidate_applied_poses()
+
+## A shot was fired: the gun jumps back and up and settles again.
+func kick() -> void:
+	_kick = 1.0
+
+func _close_fingers(sk: Skeleton3D, side: String, weight: float) -> void:
+	for i: int in grip_fingers:
+		if sk.get_bone_name(i).begins_with(side):
+			sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i).slerp(grip_fingers[i], weight))
+
+func _process_long_ik(sk: Skeleton3D, delta: float) -> void:
+	if _right_upper_arm_idx < 0 or _right_lower_arm_idx < 0 or _left_upper_arm_idx < 0 or _left_lower_arm_idx < 0 or _hold_w <= 0.001:
+		_invalidate_applied_poses()
+		return
+	if _neck_idx < 0:
+		_neck_idx = sk.find_bone("Neck")
+		_hips_idx = sk.find_bone("Hips")
+		_palm_axis = (sk.get_bone_global_rest(_left_hand_idx).basis.inverse() * Vector3.DOWN).normalized()
+	_kick = _kick * exp(-15.0 * delta)
+	_reload_w = move_toward(_reload_w, 1.0 if _reload_p >= 0.0 else 0.0, delta * 5.0)
+	var w := _hold_w
+	var dir := (sk.global_basis.inverse() * _aim_direction).normalized()
+	var aim := _aim_w * (1.0 - _reload_w)
+	# Left side to the front, cheek on the stock.
+	if _spine_idx >= 0 and aim > 0.01:
+		var blade := Basis(Vector3.UP, LongGunHold.BLADE * aim * w)
+		var spine := sk.get_bone_global_pose(_spine_idx)
+		spine.basis = blade * spine.basis
+		sk.set_bone_global_pose(_spine_idx, spine)
+		if _neck_idx >= 0:
+			var neck := sk.get_bone_global_pose(_neck_idx)
+			neck.basis = Basis(Vector3.BACK, 0.16 * aim * w) * Basis(Vector3.RIGHT, 0.12 * aim * w) * blade.inverse() * neck.basis
+			sk.set_bone_global_pose(_neck_idx, neck)
+	var shoulder := sk.get_bone_global_pose(_right_upper_arm_idx).origin
+	var gun := LongGunHold.gun(_gun_id, shoulder, dir, aim, _run_w * (1.0 - _aim_w), _reload_w, _kick)
+	# Right hand: the grip lies in it the way the socket says.
+	var right := sk.get_bone_global_pose(_right_hand_idx)
+	var right_goal := right.interpolate_with(gun * _grip_in_hand.affine_inverse(), w)
+	_reach(sk, _right_upper_arm_idx, _right_lower_arm_idx, _right_hand_idx, right_goal, Vector3(-0.55, -0.85, -0.15))
+	right = sk.get_bone_global_pose(_right_hand_idx)
+	gun = right * _grip_in_hand
+	# Left hand: as far out under the fore-end as his arm is long.
+	var g: Dictionary = LongGunHold.GUNS[_gun_id]
+	var left := sk.get_bone_global_pose(_left_hand_idx)
+	var upper := sk.get_bone_global_pose(_left_upper_arm_idx).origin
+	var elbow := sk.get_bone_global_pose(_left_lower_arm_idx).origin
+	var arm := (upper.distance_to(elbow) + elbow.distance_to(left.origin)) * 0.97
+	var palm_dir := (gun.basis.y * 0.80 - gun.basis.x * 0.60).normalized()
+	var hand := _hand_basis((gun.basis.z * 0.80 - gun.basis.x * 0.50).slide(palm_dir), palm_dir)
+	var fore: Vector3 = g.fore
+	var wrist := Vector3.ZERO
+	for i in 6:
+		wrist = gun * fore - hand * LongGunHold.PALM - palm_dir * LongGunHold.PALM_DEPTH
+		var over := upper.distance_to(wrist) - arm
+		if over <= 0.0 or fore.z <= float(g.near):
+			break
+		fore.z = maxf(fore.z - maxf(over, 0.01) * 1.2, float(g.near))
+	var goal := Transform3D(hand, wrist)
+	if _reload_w > 0.001:
+		var way := LongGunHold.reload_hand(maxf(_reload_p, 0.0))
+		var at_mag := Transform3D(hand, gun * (g.mag as Vector3) - hand * LongGunHold.PALM)
+		var hip := sk.get_bone_global_pose(_hips_idx).origin if _hips_idx >= 0 else upper + Vector3.DOWN * 0.5
+		var at_belt := Transform3D(_hand_basis(Vector3(-0.35, -0.9, 0.2), Vector3(-0.9, 0.3, 0.0)), hip + Vector3(0.20, 0.10, 0.06))
+		goal = goal.interpolate_with(at_mag, way.x * _reload_w).interpolate_with(at_belt, way.y * _reload_w)
+	_reach(sk, _left_upper_arm_idx, _left_lower_arm_idx, _left_hand_idx, left.interpolate_with(goal, w), Vector3(0.40, -0.92, 0.0))
+	_close_fingers(sk, "Right", w)
+	_close_fingers(sk, "Left", w * 0.75)
+	left = sk.get_bone_global_pose(_left_hand_idx)
+	gun_world = sk.global_transform * gun
+	fore_world = sk.global_transform * (gun * fore)
+	palm_world = sk.global_transform * (left * (LongGunHold.PALM + _palm_axis * LongGunHold.PALM_DEPTH))
+	_applied_right_world_pose = sk.global_transform * right
+	_applied_left_world_pose = sk.global_transform * left
+	_applied_left_valid = true
+	_applied_right_valid = true
+
+## A left hand whose fingers point along `fingers` and whose palm looks along `palm`.
+func _hand_basis(fingers: Vector3, palm: Vector3) -> Basis:
+	palm = palm.normalized()
+	fingers = fingers.slide(palm).normalized()
+	var have := Basis(Vector3.UP.cross(_palm_axis).normalized(), Vector3.UP, _palm_axis.slide(Vector3.UP).normalized())
+	have.x = have.y.cross(have.z)
+	var want := Basis(fingers.cross(palm), fingers, palm)
+	return want * have.inverse()
+
+## Two bones to a wrist that is given with its turn; the elbow points to `pole`, the forearm takes half of the wrist's roll.
+func _reach(sk: Skeleton3D, upper_id: int, lower_id: int, wrist_id: int, goal: Transform3D, pole: Vector3) -> void:
+	var upper := sk.get_bone_global_pose(upper_id)
+	var lower := sk.get_bone_global_pose(lower_id)
+	var wrist := sk.get_bone_global_pose(wrist_id)
+	var a := upper.origin.distance_to(lower.origin)
+	var b := lower.origin.distance_to(wrist.origin)
+	var reach := goal.origin - upper.origin
+	if minf(a, b) < 0.001 or reach.length_squared() < 0.000001:
+		return
+	var axis := reach.normalized()
+	var d := clampf(reach.length(), absf(a - b) + 0.001, a + b - 0.001)
+	var bend := pole.slide(axis)
+	if bend.length_squared() < 0.000001:
+		bend = Vector3.DOWN.slide(axis)
+	var x := (a * a - b * b + d * d) / (2.0 * d)
+	var elbow := upper.origin + axis * x + bend.normalized() * sqrt(maxf(0.0, a * a - x * x))
+	upper.basis = Basis(Quaternion((lower.origin - upper.origin).normalized(), (elbow - upper.origin).normalized())) * upper.basis
+	sk.set_bone_global_pose(upper_id, upper)
+	lower = sk.get_bone_global_pose(lower_id)
+	wrist = sk.get_bone_global_pose(wrist_id)
+	var end := upper.origin + axis * d
+	var along := (end - elbow).normalized()
+	lower.origin = elbow
+	lower.basis = Basis(Quaternion((wrist.origin - lower.origin).normalized(), along)) * lower.basis
+	# Roll of the hand against a straight wrist, seen along the forearm.
+	var straight := lower.basis * (sk.get_bone_global_rest(lower_id).basis.inverse() * sk.get_bone_global_rest(wrist_id).basis)
+	var turn := Quaternion((goal.basis.orthonormalized() * straight.orthonormalized().inverse()).orthonormalized())
+	if turn.w < 0.0:
+		turn = -turn
+	var roll := 2.0 * atan2(Vector3(turn.x, turn.y, turn.z).dot(along), turn.w)
+	lower.basis = Basis(along, wrapf(roll, -PI, PI) * 0.5) * lower.basis
+	sk.set_bone_global_pose(lower_id, lower)
+	sk.set_bone_global_pose(wrist_id, Transform3D(goal.basis.orthonormalized(), end))
 
 func _rim_offset() -> Vector3:
 	# Forward is vehicle +Z, so 9 o'clock is vehicle +X, even on a slope.
@@ -262,6 +424,11 @@ func get_position_errors() -> Vector2:
 		if not _applied_left_valid:
 			left_world = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
 		left_error = left_world.origin.distance_to(support_pos)
+	elif ik_mode == "long":
+		if not _applied_left_valid:
+			return Vector2(INF, INF)
+		left_error = palm_world.distance_to(fore_world)
+		right_error = (_applied_right_world_pose * _grip_in_hand).origin.distance_to(gun_world.origin)
 	elif ik_mode == "steering":
 		var offset := _rim_offset()
 		var left_world = _applied_left_world_pose

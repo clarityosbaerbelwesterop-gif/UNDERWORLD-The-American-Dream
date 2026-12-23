@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-21T16:43:29+00:00",
+  "timestamp": "2026-12-23T17:34:59+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.blend",
@@ -18,19 +18,19 @@
           {
             "name": "SM_Prop_Vest_Heavy_Mesh",
             "level": 0,
-            "triangles": 858
+            "triangles": 2668
           },
           {
             "name": "SM_Prop_Vest_Heavy_Mesh_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 414
+            "triangles": 1320
           },
           {
             "name": "SM_Prop_Vest_Heavy_Mesh_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 212
+            "triangles": 659
           }
         ]
       }
@@ -45,7 +45,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.glb",
-      "bytes": 749332
+      "bytes": 879004
     },
     "preview": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy_preview.png",
     "manifest": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.manifest.json",
@@ -84,17 +84,16 @@
         },
         "meshes": 4,
         "materials": [
-          "M_Prop_Ballistic",
-          "M_Prop_PlasticOlive",
-          "M_Prop_Canvas",
-          "M_Prop_Prop_Vest_Heavy_Labels"
+          "M_Prop_CorduraOlive",
+          "M_Prop_WebbingOlive",
+          "M_Prop_PlasticBlack"
         ],
-        "images": 10,
+        "images": 9,
         "skins": [],
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 749332
+        "bytes": 879004
       },
       "reimport_objects": [
         "SM_Prop_Vest_Heavy",
@@ -115,7 +114,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_Vest_Heavy_Mesh",
-      "message": "4 open boundary edges (mesh not closed)"
+      "message": "204 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -129,7 +128,7 @@
     "warnings": 0,
     "infos": 2
   },
-  "seconds": 1.3,
+  "seconds": 0.82,
   "exit_code": 0,
   "result": "PASS"
 }

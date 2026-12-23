@@ -1,0 +1,203 @@
+{
+  "asset": "SM_Prop_Vest_FBI",
+  "status": "READY FOR REVIEW",
+  "category": "Props",
+  "budget_key": "Props",
+  "source_blend": "Blender/Source/Props/SM_Prop_Vest_FBI/SM_Prop_Vest_FBI.blend",
+  "export_glb": "Assets/Props/SM_Prop_Vest_FBI/SM_Prop_Vest_FBI.glb",
+  "preview_png": "Assets/Props/SM_Prop_Vest_FBI/SM_Prop_Vest_FBI_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.1924,
+      0.0,
+      -0.2289
+    ],
+    "max": [
+      0.1937,
+      0.4876,
+      0.1715
+    ],
+    "size": [
+      0.3861,
+      0.4876,
+      0.4004
+    ]
+  },
+  "triangles": {
+    "lod0": 2760,
+    "budget": 5000,
+    "per_lod_total": {
+      "LOD0": 2760,
+      "LOD1": 1364,
+      "LOD2": 681
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_Prop_Vest_FBI_Mesh",
+      "levels": [
+        {
+          "name": "SM_Prop_Vest_FBI_Mesh",
+          "level": 0,
+          "triangles": 2760
+        },
+        {
+          "name": "SM_Prop_Vest_FBI_Mesh_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1364
+        },
+        {
+          "name": "SM_Prop_Vest_FBI_Mesh_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 681
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_Prop_Vest_FBI_00-convcolonly"
+    ]
+  },
+  "materials": [
+    "M_Prop_CorduraBlack",
+    "M_Prop_PlasticBlack",
+    "M_Prop_Prop_Vest_FBI_Labels",
+    "M_Prop_WebbingBlack"
+  ],
+  "textures": [
+    {
+      "image": "T_Prop_CorduraBlack_D",
+      "material": "M_Prop_CorduraBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_CorduraBlack_ORM",
+      "material": "M_Prop_CorduraBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_CorduraBlack_N",
+      "material": "M_Prop_CorduraBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticBlack_D",
+      "material": "M_Prop_PlasticBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticBlack_ORM",
+      "material": "M_Prop_PlasticBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_PlasticBlack_N",
+      "material": "M_Prop_PlasticBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_Prop_Vest_FBI_Labels_D",
+      "material": "M_Prop_Prop_Vest_FBI_Labels",
+      "size": [
+        512,
+        256
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WebbingBlack_D",
+      "material": "M_Prop_WebbingBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WebbingBlack_ORM",
+      "material": "M_Prop_WebbingBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_Prop_WebbingBlack_N",
+      "material": "M_Prop_WebbingBlack",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {},
+  "texel_density": {
+    "SM_Prop_Vest_FBI_Mesh": {
+      "texture_px": 512,
+      "median_px_per_m": 4928.9,
+      "p10_px_per_m": 4086.2,
+      "p90_px_per_m": 6194.9
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_Prop_Vest_FBI_Mesh_LOD1",
+    "SM_Prop_Vest_FBI_Mesh_LOD2",
+    "SM_Prop_Vest_FBI_Mesh",
+    "UCX_SM_Prop_Vest_FBI_00-convcolonly",
+    "SM_Prop_Vest_FBI"
+  ],
+  "glb_bytes": 899728
+}

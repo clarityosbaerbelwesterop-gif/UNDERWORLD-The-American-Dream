@@ -166,6 +166,7 @@ func set_model(scene: PackedScene) -> void:
 		hand_ik = HandIK.new()
 		hand_ik.name = "HandIK"
 		sk.add_child(hand_ik)
+		hand_ik.grip_fingers = _grip_fingers(sk)
 	if animation_player != null and animation_tree == null:
 		animation_tree = build_default_tree(animation_player)
 		_auto_tree = true
@@ -544,6 +545,72 @@ static func find_vehicle_ancestor(node: Node) -> Vehicle:
 	return null
 
 
+## How the hands close around a grip: the fingers of the pistol clip, for every gun and every pose (T-ANIM-03).
+func _grip_fingers(sk: Skeleton3D) -> Dictionary:
+	var out := {}
+	if animation_player == null:
+		return out
+	var clip := _clip("aim_idle", animation_player)
+	if clip == "" or not animation_player.has_animation(clip):
+		return out
+	var anim := animation_player.get_animation(clip)
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone := String(anim.track_get_path(i).get_concatenated_subnames())
+		for part in ["Thumb", "Index", "Middle", "Ring", "Little", "Pinky"]:
+			if part in bone and sk.find_bone(bone) >= 0:
+				out[sk.find_bone(bone)] = anim.rotation_track_interpolate(i, 0.0)
+	return out
+
+## The gun in the right hand, in the space of the hand's bone. Empty when it does not hang on a hand.
+func _grip_in_hand(weapon: Weapon) -> Array:
+	if weapon == null or weapon.grip == null:
+		return []
+	var socket := weapon.get_parent() as Node3D
+	if socket == null or not socket.get_parent() is BoneAttachment3D:
+		return []
+	return [socket.transform * (socket.global_transform.affine_inverse() * weapon.grip.global_transform)]
+
+var _raise := 0.0                    ## a two-handed gun is up: aiming, or a shot from the hip a moment ago
+var _hold := 0.0
+var _run := 0.0
+
+## The recoil of a shot, in the arms: two-handed guns jump by themselves, everything else has a clip.
+func shot_from(weapon: Weapon) -> void:
+	if hand_ik != null and hand_ik.ik_mode == "long":
+		hand_ik.kick()
+		shots_played += 1
+	elif weapon != null and weapon.data != null and not weapon.data.is_melee():
+		play_one_shot("shoot")
+
+## NPCs: the support hand comes up when he aims; before that the fingers of the right hand stay closed on the grip.
+func hold_pistol(weapon: Weapon, direction: Vector3) -> void:
+	var grip := _grip_in_hand(weapon)
+	if grip.is_empty():
+		hand_ik.clear_ik()
+	elif _aim > 0.5 and weapon.data.id.begins_with("WPN_Pistol") and not weapon.is_reloading:
+		hand_ik.set_pistol_mode(grip[0], direction, smoothstep(0.5, 0.97, _aim))
+	else:
+		hand_ik.set_carry_mode()
+
+## Two hands on a gun that needs them. False = this gun is held some other way.
+func hold_long_gun(weapon: Weapon, direction: Vector3, up: bool, planar_speed: float, delta: float) -> bool:
+	if hand_ik == null or weapon == null or weapon.data == null or not LongGunHold.knows(weapon.data.id):
+		_hold = 0.0
+		return false
+	var grip := _grip_in_hand(weapon)
+	if grip.is_empty() or (OS.is_debug_build() and OS.get_environment("UW_GUN_SABOTAGE") == "onehand"):
+		return false
+	_raise = move_toward(_raise, 1.0 if up else 0.0, delta * (6.0 if up else 3.0))
+	_hold = move_toward(_hold, 1.0 if weapon.visible else 0.0, delta * 6.0)
+	_run = move_toward(_run, smoothstep(3.0, 4.6, planar_speed), delta * 4.0)
+	var reload := -1.0
+	if weapon.is_reloading and weapon.data.reload_time > 0.0:
+		reload = 1.0 - weapon.reload_left / weapon.data.reload_time
+	hand_ik.set_long_mode(weapon.data.id, grip[0], direction, smoothstep(0.0, 1.0, _raise), _run, reload, smoothstep(0.0, 1.0, _hold))
+	return true
+
 ## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
 func _sync_hand_ik(p: PlayerController) -> void:
 	if hand_ik == null:
@@ -562,6 +629,10 @@ func _sync_hand_ik(p: PlayerController) -> void:
 			var grip_local := socket.transform * (socket.global_transform.affine_inverse() * weapon.grip.global_transform)
 			hand_ik.set_pistol_mode(grip_local, p.camera_rig.get_aim_ray()[1], smoothstep(0.5, 0.97, _aim))
 			return
+	if p.vehicle == null and not p.dying and not carrying and seated_slot == "" and not (one_shot_left > 0.0 and one_shot_name.contains("Car_")) \
+			and p.camera_rig != null and weapon != null:
+		if hold_long_gun(weapon, p.camera_rig.get_aim_ray()[1], p.is_aiming or p.combat_face_time > 0.0, p.get_planar_speed(), get_process_delta_time()):
+			return
 	# Steering wheel: active when seated as driver. Vehicle sockets are authored
 	# below the vehicle model, so walk up until the owning Vehicle is found.
 	if seated_slot == "sit_driver" and _seat != null:
@@ -570,8 +641,12 @@ func _sync_hand_ik(p: PlayerController) -> void:
 			var wheel_pose := vehicle.get_steering_wheel_pose()
 			hand_ik.set_steering_mode(wheel_pose, vehicle.get_steering_rim_axis(), vehicle.steer_angle_deg)
 			return
-	# No IK active.
-	hand_ik.clear_ik()
+	# No IK active: at most the fingers on whatever he carries.
+	if p.vehicle == null and not p.dying and not carrying and seated_slot == "" and weapon != null and weapon.visible \
+			and not weapon.is_reloading and not (one_shot_left > 0.0 and one_shot_name.contains("Car_")):
+		hand_ik.set_carry_mode()
+	else:
+		hand_ik.clear_ik()
 
 
 func update_from_player(p: PlayerController, delta: float) -> void:

@@ -14,28 +14,28 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.2088,
+      -0.1924,
       0.0,
-      -0.17
+      -0.2238
     ],
     "max": [
-      0.2088,
-      0.585,
-      0.2315
+      0.1937,
+      0.4876,
+      0.1715
     ],
     "size": [
-      0.4176,
-      0.585,
-      0.4015
+      0.3861,
+      0.4876,
+      0.3953
     ]
   },
   "triangles": {
-    "lod0": 858,
+    "lod0": 2668,
     "budget": 5000,
     "per_lod_total": {
-      "LOD0": 858,
-      "LOD1": 414,
-      "LOD2": 212
+      "LOD0": 2668,
+      "LOD1": 1320,
+      "LOD2": 659
     }
   },
   "lods": [
@@ -45,19 +45,19 @@
         {
           "name": "SM_Prop_Vest_Heavy_Mesh",
           "level": 0,
-          "triangles": 858
+          "triangles": 2668
         },
         {
           "name": "SM_Prop_Vest_Heavy_Mesh_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 414
+          "triangles": 1320
         },
         {
           "name": "SM_Prop_Vest_Heavy_Mesh_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 212
+          "triangles": 659
         }
       ]
     }
@@ -70,15 +70,14 @@
     ]
   },
   "materials": [
-    "M_Prop_Ballistic",
-    "M_Prop_Canvas",
-    "M_Prop_PlasticOlive",
-    "M_Prop_Prop_Vest_Heavy_Labels"
+    "M_Prop_CorduraOlive",
+    "M_Prop_PlasticBlack",
+    "M_Prop_WebbingOlive"
   ],
   "textures": [
     {
-      "image": "T_Prop_Ballistic_D",
-      "material": "M_Prop_Ballistic",
+      "image": "T_Prop_CorduraOlive_D",
+      "material": "M_Prop_CorduraOlive",
       "size": [
         512,
         512
@@ -87,8 +86,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_Ballistic_ORM",
-      "material": "M_Prop_Ballistic",
+      "image": "T_Prop_CorduraOlive_ORM",
+      "material": "M_Prop_CorduraOlive",
       "size": [
         512,
         512
@@ -97,8 +96,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_Ballistic_N",
-      "material": "M_Prop_Ballistic",
+      "image": "T_Prop_CorduraOlive_N",
+      "material": "M_Prop_CorduraOlive",
       "size": [
         512,
         512
@@ -107,8 +106,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_Canvas_D",
-      "material": "M_Prop_Canvas",
+      "image": "T_Prop_PlasticBlack_D",
+      "material": "M_Prop_PlasticBlack",
       "size": [
         512,
         512
@@ -117,8 +116,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_Canvas_ORM",
-      "material": "M_Prop_Canvas",
+      "image": "T_Prop_PlasticBlack_ORM",
+      "material": "M_Prop_PlasticBlack",
       "size": [
         512,
         512
@@ -127,8 +126,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_Canvas_N",
-      "material": "M_Prop_Canvas",
+      "image": "T_Prop_PlasticBlack_N",
+      "material": "M_Prop_PlasticBlack",
       "size": [
         512,
         512
@@ -137,8 +136,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_PlasticOlive_D",
-      "material": "M_Prop_PlasticOlive",
+      "image": "T_Prop_WebbingOlive_D",
+      "material": "M_Prop_WebbingOlive",
       "size": [
         512,
         512
@@ -147,8 +146,8 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_PlasticOlive_ORM",
-      "material": "M_Prop_PlasticOlive",
+      "image": "T_Prop_WebbingOlive_ORM",
+      "material": "M_Prop_WebbingOlive",
       "size": [
         512,
         512
@@ -157,21 +156,11 @@
       "filepath": ""
     },
     {
-      "image": "T_Prop_PlasticOlive_N",
-      "material": "M_Prop_PlasticOlive",
+      "image": "T_Prop_WebbingOlive_N",
+      "material": "M_Prop_WebbingOlive",
       "size": [
         512,
         512
-      ],
-      "packed": true,
-      "filepath": ""
-    },
-    {
-      "image": "T_Prop_Prop_Vest_Heavy_Labels_D",
-      "material": "M_Prop_Prop_Vest_Heavy_Labels",
-      "size": [
-        512,
-        128
       ],
       "packed": true,
       "filepath": ""
@@ -181,9 +170,9 @@
   "texel_density": {
     "SM_Prop_Vest_Heavy_Mesh": {
       "texture_px": 512,
-      "median_px_per_m": 1727.3,
-      "p10_px_per_m": 512.0,
-      "p90_px_per_m": 2048.0
+      "median_px_per_m": 4918.4,
+      "p10_px_per_m": 2777.9,
+      "p90_px_per_m": 6206.7
     }
   },
   "clipping": [],
@@ -199,5 +188,5 @@
     "UCX_SM_Prop_Vest_Heavy_00-convcolonly",
     "SM_Prop_Vest_Heavy"
   ],
-  "glb_bytes": 749332
+  "glb_bytes": 879004
 }

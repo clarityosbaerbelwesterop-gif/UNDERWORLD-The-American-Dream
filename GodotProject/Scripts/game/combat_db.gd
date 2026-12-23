@@ -167,8 +167,18 @@ static func apply(npc: NPCController, arch_id: String, weapon_id := "") -> bool:
 			npc.ready.connect(attach_armor_visuals.bind(npc, arch_id), CONNECT_ONE_SHOT)
 	return true
 
-## Attaches the archetype's armor props (combat.json armor.<id>.asset) to the NPC skeleton:
-## vests on Chest (bottom at the hips, scaled to the shoulder width), helmets on Head. The props'
+## What an archetype has on: armor id -> prop. "looks" gives the same vest another cloth (POLICE, FBI). {} when concealed.
+static func worn(arch_id: String) -> Dictionary:
+	var out := {}
+	var a := archetype(arch_id)
+	if bool(a.get("armor_concealed", false)):
+		return out
+	for aid: String in a.get("armor", []):
+		out[aid] = String((a.get("looks", {}) as Dictionary).get(aid, armor_def(aid).get("asset", "")))
+	return out
+
+## Attaches the archetype's armor props to the NPC skeleton:
+## vests on Chest, pulled onto the wearer's own torso (ArmorFit, T-CHAR-03), helmets on Head. The props'
 ## pickup collision is stripped - only the hitboxes take shots. Returns the attachments made.
 static func attach_armor_visuals(npc: NPCController, arch_id: String) -> Array:
 	var made: Array = []
@@ -179,11 +189,11 @@ static func attach_armor_visuals(npc: NPCController, arch_id: String) -> Array:
 		return made
 	var hips := skel.find_bone("Hips")
 	var head := skel.find_bone("Head")
-	var lua := skel.find_bone("LeftUpperArm")
-	var rua := skel.find_bone("RightUpperArm")
-	for aid in archetype(arch_id).get("armor", []):
-		var a := armor_def(String(aid))
-		var asset := String(a.get("asset", ""))
+	var body := npc.visual.model_scene.resource_path.get_file().get_basename() if npc.visual.model_scene != null else ""
+	var props := worn(arch_id)
+	for aid: String in props:
+		var a := armor_def(aid)
+		var asset: String = props[aid]
 		var path := "res://Assets/Props/%s/%s.glb" % [asset, asset]
 		if asset == "" or not ResourceLoader.exists(path):
 			continue
@@ -197,18 +207,14 @@ static func attach_armor_visuals(npc: NPCController, arch_id: String) -> Array:
 		att.bone_name = bone_name
 		skel.add_child(att)
 		var m := (load(path) as PackedScene).instantiate() as Node3D
-		for body in m.find_children("*", "CollisionObject3D", true, false):
-			body.get_parent().remove_child(body)
-			body.free()
+		for hull in m.find_children("*", "CollisionObject3D", true, false):
+			hull.get_parent().remove_child(hull)
+			hull.free()
 		var want := Transform3D.IDENTITY                      # in skeleton space, front +Z
 		if is_head:
 			want.origin = skel.get_bone_global_rest(head).origin + Vector3(0, -0.02, 0.0)
 		else:
-			var sc := 1.0
-			if lua >= 0 and rua >= 0:
-				var w := skel.get_bone_global_rest(lua).origin.distance_to(skel.get_bone_global_rest(rua).origin)
-				sc = clampf(w / 0.30, 0.9, 1.3)
-			want = Transform3D(Basis.IDENTITY.scaled(Vector3(sc, 1.0, sc)), skel.get_bone_global_rest(hips).origin + Vector3(0, 0.04, 0.0))
+			want = ArmorFit.dress(m, asset, body, skel)
 		m.transform = skel.get_bone_global_rest(bone).affine_inverse() * want
 		att.add_child(m)
 		made.append(att)

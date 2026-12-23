@@ -150,6 +150,27 @@ def leather(s):
     return grey(0.84 + 0.14 * grain + 0.18 * worn), 0.50 + 0.14 * grain - 0.10 * worn, relief(grain, 1.2)
 
 
+def cordura(s):
+    """Coarse nylon of vests and pouches: a two-over-two basket weave, 64 threads a tile, a heavier thread every eighth."""
+    n = 64
+    y, x = np.mgrid[0:s, 0:s].astype(np.float32) * n / s
+    over = ((np.floor(x / 2) + np.floor(y / 2)) % 2) < 1
+    round_x, round_y = np.sin(np.pi * (x % 1)), np.sin(np.pi * (y % 1))
+    h = np.where(over, round_x * (0.55 + 0.45 * np.sin(np.pi * ((y / 2) % 1))), round_y * (0.55 + 0.45 * np.sin(np.pi * ((x / 2) % 1))))
+    rip = np.maximum((np.floor(x) % 8 == 0), (np.floor(y) % 8 == 0)).astype(np.float32)
+    h = (h + 0.35 * rip * h).astype(np.float32)
+    worn = noise(s, 10, 131)
+    return grey(0.66 + 0.40 * h + 0.24 * (worn - 0.5)), 0.80 + 0.10 * worn - 0.06 * h, relief(h, 1.6)
+
+
+def webbing(s):
+    """Woven strap, ribs across its length."""
+    y, x = np.mgrid[0:s, 0:s].astype(np.float32) / s
+    h = (0.5 + 0.5 * np.sin(2 * np.pi * 48 * y)) * (0.8 + 0.2 * np.sin(2 * np.pi * 96 * x))
+    worn = noise(s, 12, 132)
+    return grey(0.74 + 0.30 * h + 0.2 * (worn - 0.5)), 0.72 + 0.1 * worn, relief(h.astype(np.float32), 1.2)
+
+
 # --- shop fittings (T-OW-19) -------------------------------------------------------------------------
 
 def wall_emulsion(s):
@@ -219,7 +240,7 @@ def mosaic(s):
 
 
 GENERATORS = {"own_mosaic": mosaic, "own_render": render_coat, "own_formwork": formwork, "own_steel": steel, "own_galv": galvanised, "own_paint": painted, "own_corrugated": corrugated, "own_ply": plywood, "own_planks": planks, "own_planks_worn": planks_worn,
-              "own_concrete": cast_concrete, "own_rubber": rubber, "own_leather": leather,
+              "own_concrete": cast_concrete, "own_rubber": rubber, "own_leather": leather, "own_cordura": cordura, "own_webbing": webbing,
               "shop_paint": wall_emulsion, "shop_veneer": veneer, "shop_metal": powder_coat}
 
 # name: same tuple as kit.MATERIALS; the colour is the sRGB albedo one sees (mean of the map)
@@ -239,6 +260,12 @@ OVERRIDES = {
     "wood_worn":      ("gen:own_planks_worn", (0.50, 0.42, 0.33), 1.2, 0.0, 0.0, 1.0),
     "wood_creosote":  ("gen:own_planks_worn", (0.27, 0.22, 0.18), 1.5, 0.0, 0.05, 0.8),
     "rubber":         ("gen:own_rubber", (0.10, 0.10, 0.105), 0.6, 0.0, 0.0, 0.6),
+    "cordura_black":  ("gen:own_cordura", (0.135, 0.135, 0.140), 0.10, 0.0, 0.0, 0.9),   # T-CHAR-03: vests and pouches
+    "cordura_olive":  ("gen:own_cordura", (0.300, 0.305, 0.215), 0.10, 0.0, 0.0, 0.9),
+    "cordura_navy":   ("gen:own_cordura", (0.120, 0.145, 0.205), 0.10, 0.0, 0.0, 0.9),
+    "webbing_black":  ("gen:own_webbing", (0.165, 0.165, 0.170), 0.08, 0.0, 0.0, 0.8),
+    "webbing_olive":  ("gen:own_webbing", (0.350, 0.350, 0.255), 0.08, 0.0, 0.0, 0.8),
+    "webbing_navy":   ("gen:own_webbing", (0.155, 0.180, 0.240), 0.08, 0.0, 0.0, 0.8),
     "leather":        ("gen:own_leather", (0.27, 0.18, 0.12), 0.5, 0.0, 0.0, 0.9),
     "paint_red":      ("gen:own_paint", (0.60, 0.10, 0.07), 1.0, 0.05, 0.0, 0.5),
     "paint_yellow":   ("gen:own_paint", (0.80, 0.60, 0.12), 1.0, 0.05, 0.0, 0.5),

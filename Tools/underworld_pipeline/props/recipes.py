@@ -377,42 +377,7 @@ def workbench(P):
     P.col_box((0, 0, 0.45), (2.0, 0.75, 0.9))
 
 
-# ============================================================ P5 armor (pickup + wearable reference)
-def _vest(P, plate_mat, depth_front, extra):
-    """Front + back panels (neck scoop), cummerbund round the waist, shoulder straps: the arm
-    openings stay open, so it reads as a vest and fits the 53-bone torso (chest ~0.41 m wide)."""
-    rx, ry_f, ry_b = 0.205, depth_front, 0.135
-    a_f0, a_f1 = math.radians(-160), math.radians(-20)       # front panel arc (-Y side)
-    a_b0, a_b1 = math.radians(25), math.radians(155)
-    P.shell_arc(a_f0, a_f1, rx, ry_f, 0.0, 0.44, 0.016, plate_mat, segs=12, top_dip=0.07)
-    P.shell_arc(a_b0, a_b1, rx, ry_b, 0.0, 0.47, 0.016, plate_mat, segs=12, top_dip=0.03)
-    for a0, a1 in ((math.radians(-25), math.radians(30)), (math.radians(150), math.radians(205))):   # cummerbund
-        P.shell_arc(a0, a1, rx + 0.004, ry_b + 0.004, 0.03, 0.22, 0.012, "ballistic", segs=6, ry_front=ry_f + 0.004)
-    for x in (-0.1, 0.1):                                                        # shoulder straps
-        P.tube([(x, -ry_f + 0.02, 0.36), (x, -ry_f * 0.6, 0.52), (x, 0.0, 0.565), (x, ry_b * 0.6, 0.52), (x, ry_b - 0.01, 0.42)], 0.02, "ballistic", segs=6)
-    extra(P)
-    P.col_box((0, 0, 0.29), (0.44, 0.34, 0.58))
-
-
-def vest_light(P):
-    """Concealable soft armor vest (absorb 0.35, 50 points in combat.json)."""
-    _vest(P, "ballistic", 0.15, lambda P: P.label((0, -0.152, 0.33), (0.16, 0.05), "label:VestTag:LEVEL IIIA|d8d8d0|1a1a1a|256x80"))
-
-
-def vest_heavy(P):
-    """Plate carrier with front/back plates, pouches and collar (absorb 0.55, 120 points)."""
-    def extra(P):
-        P.box((0, -0.175, 0.27), (0.27, 0.035, 0.33), "plastic_olive", bevel=0.012)      # front plate bag
-        P.box((0, 0.155, 0.27), (0.27, 0.03, 0.33), "plastic_olive", bevel=0.012)
-        for x in (-0.09, 0.0, 0.09):                                                       # mag pouches
-            P.box((x, -0.205, 0.17), (0.08, 0.04, 0.14), "canvas", bevel=0.008)
-            P.box((x, -0.209, 0.245), (0.082, 0.045, 0.02), "canvas", bevel=0.004)
-        P.box((0.14, -0.195, 0.33), (0.07, 0.04, 0.10), "canvas", bevel=0.008)            # radio pouch
-        P.tube([(-0.15, -0.05, 0.47), (-0.08, -0.16, 0.50), (0.08, -0.16, 0.50), (0.15, -0.05, 0.47)], 0.03, "ballistic", segs=6)
-        P.label((0, -0.193, 0.38), (0.18, 0.05), "label:CarrierTag:LEVEL IV|d8d8d0|2a2f22|256x80")
-    _vest(P, "ballistic", 0.16, extra)
-
-
+# ============================================================ P5 armor (the vests are in armor.py)
 def helmet(P):
     """Ballistic helmet (high cut), rails, NVG shroud, pads, chinstrap. Pickup + head attachment."""
     P.sphere((0, 0, 0.0), 0.125, "plastic_olive", segs=20, rings=10, scale=(1.0, 1.12, 0.92), hemi=True)
@@ -458,7 +423,5 @@ RECIPES = {
     "SM_Prop_Mixtape": (mixtape, "Props"),
     "SM_Prop_Medkit": (medkit, "Props"),
     "SM_Prop_AmmoBox": (ammo_box, "Props"),
-    "SM_Prop_Vest_Light": (vest_light, "Props"),
-    "SM_Prop_Vest_Heavy": (vest_heavy, "Props"),
     "SM_Prop_Helmet_Tactical": (helmet, "Props"),
 }

@@ -106,6 +106,7 @@ func _ready() -> void:
 		if rng_seed != 0:
 			weapon.spread_seed = rng_seed + 1
 			weapon._rng.seed = rng_seed + 1
+		take_in_hand()
 	route = get_node_or_null(route_path) as NPCRoute
 	_route_idx = route_start_index
 	_self_rids.append(get_rid())
@@ -127,6 +128,19 @@ func _find_weapon(n: Node) -> Weapon:
 		if w != null:
 			return w
 	return null
+
+## The gun hangs on the bone of his right hand (T-ANIM-03); the scene's stand-in socket floats in front of the chest.
+func take_in_hand() -> bool:
+	if weapon == null or visual == null or visual.model == null:
+		return false
+	if OS.is_debug_build() and OS.get_environment("UW_GUN_SABOTAGE") == "float":
+		return false
+	var hand := visual.model.find_child("SOCKET_RightHand_Weapon", true, false) as Node3D
+	if hand == null:
+		return false
+	weapon.reparent(hand, false)
+	weapon.transform = Transform3D.IDENTITY
+	return true
 
 # --- public helpers -----------------------------------------------------------
 
@@ -326,7 +340,21 @@ func _update_visual() -> void:
 	visual.set_aiming(fsm.state == "engage" or fsm.state == "take_cover" or fsm.state == "in_cover")
 	visual.set_crouching(false)
 	visual.set_dead(is_dead())
-	visual.update_generic(get_physics_process_delta_time())
+	var fights := visual.aiming and target != null and not is_dead()
+	var at := get_forward()
+	if fights:
+		at = (target_points(target)[0] as Vector3) - get_eye_pos()
+		visual.aim_pitch = atan2(at.y, Vector2(at.x, at.z).length())
+	else:
+		visual.aim_pitch = 0.0
+	var dt := get_physics_process_delta_time()
+	visual.update_generic(dt)
+	if visual.hand_ik == null:
+		return
+	if is_dead() or weapon == null or weapon.data == null or not weapon.visible:
+		visual.hand_ik.clear_ik()
+	elif not visual.hold_long_gun(weapon, at, visual.aiming, speed, dt):
+		visual.hold_pistol(weapon, at)
 
 func _process_events() -> void:
 	var guard := 0
@@ -609,6 +637,8 @@ func _combat_fire(delta: float) -> void:
 			hit_pos, self)
 		shot["ai_target_is_vehicle"] = true
 	shots_fired += 1
+	if visual != null:
+		visual.shot_from(weapon)
 	last_aim_error = err
 	shot["ai_aim_error_deg"] = err
 	shot["ai_aim_point"] = aim_pt

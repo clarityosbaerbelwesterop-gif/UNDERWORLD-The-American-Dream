@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""T-CHAR-03 - measures the dressed torso of everybody who can wear a vest and writes GodotProject/Data/Content/torso.json.
+
+    blender -b --factory-startup --python-exit-code 1 --python Tools/underworld_pipeline/characters/torso_fit.py -- [--check]
+
+The vests (props/armor.py) are drawn on the mean torso `ref`; the game pulls them onto each body with the difference
+(Scripts/game/armor_fit.gd). Units: metres, origin = hips bone, heights scaled so that the shoulder joint is at 0.47.
+  ring[h][a]      distance from the axis (0, axis) to the cloth, a = 0 front, 90 side, 180 back
+  shoulder[x][y]  height of the shoulder, y from front (negative) to back
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "GodotProject/Data/Content/torso.json"
+AXIS = 0.03
+JOINT = 0.47
+ANGLES = list(range(0, 181, 15))
+HEIGHTS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45]
+XS = [0.06, 0.08, 0.10, 0.12, 0.14]
+YS = [-0.12, -0.09, -0.06, -0.03, 0.0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18]
+ARMS_ABOVE = 0.31      # between 50 and 125 degrees the arm is in the way above this: take the ring below
+
+
+def wearers():
+    db = json.loads((ROOT / "GodotProject/Data/Content/combat.json").read_text())
+    armoured = {k for k, a in db["archetypes"].items() if isinstance(a, dict) and a.get("armor") and not a.get("armor_concealed")}
+    out = []
+    for f in db["factions"].values():
+        for role, bodies in (f.get("roster", {}) if isinstance(f, dict) else {}).items():
+            if role in armoured:
+                out += [b for b in bodies if b not in out]
+    return sorted(out)
+
+
+def measure(body):
+    import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / f"Blender/Source/Characters/{body}/{body}.blend"))
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    at = lambda b: arm.matrix_world @ arm.data.bones[b].head_local
+    hips = at("Hips").z
+    k = JOINT / (at("LeftUpperArm").z - hips)
+    verts, polys = [], []
+    for o in bpy.data.objects:
+        if o.type != "MESH" or any(t in o.name for t in ("LOD1", "LOD2", "Hair", "Beard", "Eye", "UCX")):
+            continue
+        skip = {g.index for g in o.vertex_groups if any(t in g.name for t in ("LowerArm", "Hand", "Neck", "Head", "Thumb", "Index", "Middle", "Ring", "Little"))}
+        upper = {g.index for g in o.vertex_groups if "UpperArm" in g.name}
+        base = len(verts)
+        bad = []
+        for v in o.data.vertices:
+            p = o.matrix_world @ v.co
+            verts.append(Vector((p.x, p.y, (p.z - hips) * k)))
+            bad.append(sum(g.weight for g in v.groups if g.group in skip) > 0.5 or sum(g.weight for g in v.groups if g.group in upper) > 0.6)
+        polys += [[base + i for i in f.vertices] for f in o.data.polygons if not any(bad[i] for i in f.vertices)]
+    tree = BVHTree.FromPolygons(verts, polys)
+
+    def radius(z, deg):
+        a, best = math.radians(deg), 0.0
+        for side in (-1, 1):
+            d = Vector((side * math.sin(a), -math.cos(a), 0))
+            hit = tree.ray_cast(Vector((0, AXIS, z)) + d * 0.5, -d)
+            if hit[0] is not None:
+                best = max(best, (hit[0] - Vector((0, AXIS, z))).dot(d))
+        return best
+
+    def height(x, y):
+        best = 0.0
+        for side in (-1, 1):
+            hit = tree.ray_cast(Vector((side * x, y, 1.0)), Vector((0, 0, -1)))
+            if hit[0] is not None:
+                best = max(best, hit[0].z)
+        return best
+    ring = [[radius(z, a) for a in ANGLES] for z in HEIGHTS]
+    for i, z in enumerate(HEIGHTS):
+        for j, a in enumerate(ANGLES):
+            if z > ARMS_ABOVE and 50 < a < 125:
+                ring[i][j] = ring[i - 1][j]
+    # Folds: nobody's vest follows a crease. A value counts at least as much as the mean of its neighbours.
+    for i in range(len(HEIGHTS)):
+        r = ring[i]
+        ring[i] = [max(r[j], (r[max(j - 1, 0)] + r[min(j + 1, len(r) - 1)]) / 2) for j in range(len(r))]
+    shoulder = [[height(x, y) for y in YS] for x in XS]
+    for row in shoulder:                                  # past the edge of the shoulder: go on down at the last slope
+        good = [i for i, v in enumerate(row) if v > 0.33]
+        for i in range(good[0] - 1, -1, -1):
+            row[i] = row[i + 1] - 0.05
+        for i in range(good[-1] + 1, len(row)):
+            row[i] = row[i - 1] - 0.05
+    return {"ring": [[round(v, 4) for v in r] for r in ring], "shoulder": [[round(v, 4) for v in r] for r in shoulder]}
+
+
+def main():
+    bodies = {b: measure(b) for b in wearers()}
+    mean = lambda key: [[round(sum(b[key][i][j] for b in bodies.values()) / len(bodies), 4) for j in range(len(next(iter(bodies.values()))[key][0]))]
+                        for i in range(len(next(iter(bodies.values()))[key]))]
+    data = {"_doc": "Generated by Tools/underworld_pipeline/characters/torso_fit.py from the character sources; never edit by hand.",
+            "axis": AXIS, "joint": JOINT, "angles": ANGLES, "heights": HEIGHTS, "xs": XS, "ys": YS,
+            "ref": {"ring": mean("ring"), "shoulder": mean("shoulder")}, "bodies": bodies}
+    text = json.dumps(data, indent=1) + "\n"
+    if "--check" in sys.argv:
+        old = json.loads(OUT.read_text())
+        worst = max(abs(x - y) for b in bodies for key in ("ring", "shoulder") for r, s in zip(bodies[b][key], old["bodies"][b][key]) for x, y in zip(r, s))
+        print(f"[TORSO] {len(bodies)} bodies, worst difference {worst * 1000:.1f} mm")
+        raise SystemExit(0 if worst < 0.002 and set(old["bodies"]) == set(bodies) else 1)
+    OUT.write_text(text)
+    print(f"[TORSO] {OUT} {list(bodies)}")
+    for b, v in bodies.items():
+        print("  ", b, "z.20", v["ring"][3], "sh.10", v["shoulder"][2])
+
+
+if __name__ == "__main__":
+    main()

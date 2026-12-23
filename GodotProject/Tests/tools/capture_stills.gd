@@ -5,10 +5,10 @@ extends SceneTree
 ##   people: [body or "Jason", x, z, degrees he faces, role]   cars: [model, x, z, degrees, [crew], emergency]
 const STILLS := {
 	"LA": {
-		1: {"hour": 18.55, "eye": [-247.4, 0.75, 96.0], "at": [-251.0, 1.35, 88.0], "fov": 38.0, "focus": 8.0,
+		1: {"hour": 18.55, "eye": [-248.4, 1.0, 93.2], "at": [-250.7, 1.32, 88.0], "fov": 36.0, "focus": 5.5,
 			"people": [["Jason", -250.6, 88.6, -20.0, ""]], "cars": [["VH_Muscle_01", -253.6, 84.5, 160.0, [], false]]},
-		2: {"hour": 19.6, "eye": [-262.0, 0.7, 166.5], "at": [-271.0, 1.1, 171.0], "fov": 40.0, "focus": 9.0,
-			"people": [["SK_NPC_Cop_LA", -268.6, 168.3, 62.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -270.2, 173.6, 75.0, "fbi_tactical"]],
+		2: {"hour": 18.9, "eye": [-262.0, 0.9, 166.2], "at": [-268.0, 1.25, 169.4], "fov": 42.0, "focus": 6.5,
+			"people": [["SK_NPC_Cop_LA", -267.0, 168.0, 108.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -265.6, 170.2, 128.0, "fbi_tactical"]],
 			"cars": [["VH_Police_01", -272.5, 171.0, 70.0, [], true]]},
 		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-316.5, 1.7, 336.0], "fov": 46.0, "focus": 9.5,
 			"people": [["Jason", -309.8, 340.2, 40.0, ""], ["SK_NPC_Sam", -311.6, 338.0, 60.0, ""]], "cars": []},
@@ -50,7 +50,7 @@ func _run() -> void:
 	(w.get_node("Story") as StoryMissions).marker.hide()
 	w.player.health.invulnerable = true
 	WorldMarker.quiet = true
-	for h in root.find_children("*", "WorldHUD", true, false):
+	for h in root.find_children("*", "CanvasLayer", true, false):
 		(h as CanvasLayer).hide()
 	var traffic := w.get_node("Traffic") as TrafficSystem
 	var streamer := w.get_node("WorldStreamer") as WorldStreamer
@@ -93,10 +93,16 @@ func _run() -> void:
 			npc.position = Vector3(p[1], 0.25, p[2])
 			npc.rotation.y = turn
 			stage.add_child(npc)
-			npc.set_physics_process(false)
-			cast.append(npc)
+			cast.append([npc, npc.position, turn])
 		w.player.visual.visible = jason
-		await frames(90)
+		for i in 45:
+			await physics_frame
+			for c: Array in cast:                          # breathing and holding his gun, not walking off
+				c[0].global_position.x = c[1].x
+				c[0].global_position.z = c[1].z
+				c[0].rotation.y = c[2]
+		for c: Array in cast:
+			c[0].process_mode = Node.PROCESS_MODE_DISABLED
 		var cam := Camera3D.new()
 		stage.add_child(cam)
 		cam.fov = s.fov
@@ -118,6 +124,13 @@ func _run() -> void:
 		root.get_texture().get_image().save_png("%s/%s_%d.png" % [out, city, n])
 		RenderingServer.render_loop_enabled = false
 		paused = false
+		var faces := []                                    # where the brush has to be fine: [x, y, half the width], 0..1
+		for who: Node3D in cast.map(func(c: Array) -> Node3D: return c[0]) + ([w.player] if jason else []):
+			var head := DialogueDirector.head_of(who)
+			var at := cam.unproject_position(head) / root.get_visible_rect().size
+			var edge := cam.unproject_position(head + cam.global_basis.x * 0.17) / root.get_visible_rect().size
+			faces.append([at.x, at.y, absf(edge.x - at.x)])
+		FileAccess.open("%s/%s_%d.json" % [out, city, n], FileAccess.WRITE).store_string(JSON.stringify(faces))
 		print("[STILLS] ", city, " ", n)
 		stage.queue_free()
 		w.player.visual.visible = true

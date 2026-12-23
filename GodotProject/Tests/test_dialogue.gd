@@ -37,7 +37,7 @@ func _cast() -> void:
 	for file in DirAccess.get_files_at("res://Data/Missions"):
 		if file.get_extension() != "json":
 			continue
-		for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://Data/Missions/" + file)).missions:
+		for m: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://Data/Missions/" + file)) as Dictionary).get("missions", []):   # film_beats.json has none
 			var speakers := {}
 			var people: Array = m.get("set", []).duplicate()
 			for o: Dictionary in m.get("objectives", []):

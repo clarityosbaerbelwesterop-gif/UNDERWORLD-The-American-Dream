@@ -135,6 +135,23 @@ Highest priority first inside each section. Priority: P0 = blocks others, P1 = s
 | T-SAVE-02 | P0 | Claude Code | Separate the campaign checkpoint for Dead Drop from standalone play and verify the LA return | T-SAVE-01 | IN PROGRESS |
 | T-MIS-05 | P0 | Claude Code | Wings aircraft retry after a runway crash and boarding prompts | T-OW-02 | IN PROGRESS |
 | T-VEG-03 | P1 | Claude Code | Original plane bark and leaf textures with empty-cache proof | T-VEG-02 | IN PROGRESS (agents/claude-code-veg03) |
+| T-CAM-01 | P0 | Claude Code | Core Rework: the camera never ends inside facades, vehicles or people, on foot and in every vehicle (live QA 2026-12-24, P0) | T-GP-01, T-GP-03 | IN PROGRESS (`Handoffs/claude-code/CORE_REWORK.md`) |
+| T-VEH-08 | P0 | Claude Code | Core Rework: cars steer precisely with keys, the browser pad and a real pad, and in reverse (live QA 2026-12-24, P0) | T-GP-03 | IN PROGRESS |
+| T-OW-23 | P0 | Claude Code | Core Rework: traffic keeps its distance, does not push or box the player in, stays off the sidewalk and gets going again (live QA 2026-12-24, P0) | T-OW-11, T-OW-12 | IN PROGRESS |
+| T-MIS-09 | P0 | Claude Code | Core Rework: missions say the next step (carry, load, drive), hints only when they apply, Jason carries a crate with both hands (live QA 2026-12-24, P0) | T-MIS-05 | IN PROGRESS |
+| T-QA-28 | P0 | Claude Code | Core Rework: verify the old open items at the current head (three collider exports, facade material / export CI, LFS, water, story coverage) and fix what is really open | T-QA-27 | IN PROGRESS |
+| T-MIS-10 | P0 | Claude Code | Core Rework: restart, death, checkpoint, change of city, money and progress at all 16 story stations | T-MIS-09 | PLANNED |
+| T-CINE-01 | P1 | Claude Code | Core Rework: no passers-by between the speakers of a conversation, without emptying the street | T-MIS-08 | PLANNED |
+| T-QA-29 | P0 | Claude Code | Core Rework: the whole story from the prologue to the credits by input actions only | T-MIS-10 | PLANNED |
+| T-GP-06 | P0 | Claude Code | Core Rework: movement, animation and combat of the player tuned to the new camera (hip fire pose included) | T-CAM-01 | PLANNED |
+| T-NY-03 | P0 | Claude Code | Core Rework: the Fulton block around the bank at target quality, by day and by night (benchmark cameras `capture_slice.gd`) | T-CAM-01, T-OW-23 | PLANNED |
+| T-MIS-12 | P0 | Claude Code | Core Rework: the bank job staged again in that block and played a lot | T-NY-03, T-GP-06 | PLANNED |
+| T-ART-10 | P0 | Claude Code | Core Rework: quality bar for characters, cars and buildings, every asset judged against it, weak ones replaced | T-NY-03 | PLANNED |
+| T-BUILD-07 | P0 | Claude Code | Play test on a real GPU through Runpod (owner order 2026-12-24, TD-046) | T-BUILD-04 | IN PROGRESS (plugin reviewed at `0758cda3`; waiting for the sign-in to reach the session; nothing started, nothing spent) |
+| T-LOOK-14 | P2 | Claude Code | No mirrored sun behind Brooklyn's clouds (`SunPreset.GLINT`) | T-LOOK-10 | PARTIAL (`test_time_of_day` 13 PASS, negative control 1 FAIL; software renderer only) |
+| T-AI-06 | P1 | Claude Code | Police and FBI answer by wanted level with their own vests and guns (`WantedSystem.who_comes`) | T-CHAR-03 | PARTIAL (`test_combat_db` 91 PASS; no full gate on this state yet) |
+| T-ANIM-03 | P1 | Claude Code | Long guns held with both hands in every state, pistol in one or two (`long_gun_hold.gd`, `hand_ik.gd`) | T-CHAR-02 | PARTIAL (`test_gun_hold` 69, `test_hand_ik` 62; sabotage `float` 48, `onehand` 45 FAIL; Jason's hip fire pose open, moved to T-GP-06) |
+| T-CHAR-03 | P1 | Claude Code | Four vests (light, heavy, police, FBI) fitted to nine bodies; black patches on 25 garments removed | T-CHAR-02 | PARTIAL (27 characters rebuilt, gate export 27 x 0; `test_wardrobe` 9, `test_cloth_fit` + sabotage `bake` / `black`; police vest label not rebuilt after the last size change) |
 
 > **Next work order:** `Docs/Prompts/CLAUDE_CODE_MASTER_PROMPT.md` (§8 = ordered task list to release).
 

@@ -152,6 +152,7 @@ func revive() -> void:
 		return
 	health.reset()
 	collision_layer = 1 << 2               # 3 Characters
+	collision_mask = 1 | 2 | 4 | 8
 	if hitboxes != null:
 		hitboxes.set_enabled(true)
 	# RagdollLite collapse is cleared on revive (T-GP-02b).
@@ -468,6 +469,7 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			_stop()
 			_release_cover()
 			collision_layer = 0
+			collision_mask = 1                 # T-VEH-09: a car does not push the body along in front of it
 			if hitboxes != null:
 				hitboxes.set_enabled(false)
 			# Death collapse is driven by RagdollLite (T-GP-02b) via the died signal.

@@ -23,6 +23,7 @@ signal exit_blocked
 signal door_changed(door: StringName, open: bool)
 signal crashed(impact_speed: float, damage: float)
 signal wrecked
+signal condition_changed(stage: VehicleDamage.Stage)   # T-VEH-09: sound, smoking, failing, burning, dead
 signal shot_at(zone: StringName, source: Node)      # every round that arrives (T-OW-20)
 
 enum State { IDLE, ENTERING, DRIVING, EXITING }
@@ -38,8 +39,10 @@ const PASSENGER_SOCKET := &"SOCKET_Seat_Passenger"
 const ENTER_SOCKETS := {&"SOCKET_Exit_Left": &"SOCKET_Enter_Left", &"SOCKET_Exit_Right": &"SOCKET_Enter_Right"}
 ## Centre of the steering-wheel rim (CR-2, T-ART-04 v1) - driving pose / hand IK target.
 const STEERING_SOCKET := &"SOCKET_SteeringWheel"
-## World | Player | Characters | Vehicles
-const BODY_MASK := 1 | 2 | 4 | 8
+## World | Vehicles. Not Player | Characters (T-VEH-09): GodotPhysics gives a kinematic body infinite mass, and
+## one pressed against the car jumps out of it at up to 100 m/s - that threw 1.4 t across the street. People
+## still collide with the car, because THEIR mask has layer 4; the car just does not feel them.
+const BODY_MASK := 1 | 8
 
 @export var data: VehicleData
 ## Ignore player input and use set_controls() values (tests, AI, cutscenes).
@@ -88,7 +91,9 @@ var _door_open: Dictionary = {}     # name -> 0..1 current
 var _door_target: Dictionary = {}   # name -> 0..1
 var _door_closed: Dictionary = {}   # name -> closed Transform3D
 var _door_sign: Dictionary = {}     # name -> +1/-1 (outward swing)
-var _prev_velocity := Vector3.ZERO
+var damage: VehicleDamage          # T-VEH-09
+var _people: VehiclePeople
+var _stage := VehicleDamage.Stage.SOUND
 var _parked_idle := false
 var _doors_moving := false
 var _stuck_parked := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "wake"
@@ -102,9 +107,9 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = data.center_of_mass
 	collision_layer = 1 << 3  # layer 4 "Vehicles"
-	collision_mask = BODY_MASK
+	collision_mask = BODY_MASK | (2 | 4 if VehicleDamage.sabotage() == "shove" else 0)
 	contact_monitor = true
-	max_contacts_reported = 4
+	max_contacts_reported = 8
 	can_sleep = true
 	health = data.max_health
 	_assemble()
@@ -118,7 +123,8 @@ func _ready() -> void:
 	chase_camera.current = false
 	chase_camera.fov = data.cam_fov + UWSettings.fov_offset()
 	_engine_audio = get_node_or_null("EngineAudio") as AudioStreamPlayer3D
-	_prev_velocity = linear_velocity
+	damage = VehicleDamage.new(self)
+	_people = VehiclePeople.new(self)
 	_snap_camera()
 	CarLights.fit(self)                # T-VEH-07
 
@@ -296,7 +302,9 @@ func _physics_process(delta: float) -> void:
 	_read_controls()
 	_update_state()
 	_apply_drive(delta)
-	_check_crash()
+	damage.step(delta)
+	_people.step(delta)
+	_update_stage()
 	_update_doors(delta)
 	_update_wheel_visuals()
 	_update_steering_wheel()
@@ -313,7 +321,7 @@ func _apply_drive(delta: float) -> void:
 	var brake_v := 0.0
 	var dead := is_wrecked()
 	if throttle > 0.0 and not dead:
-		engine = data.engine_force * throttle * data.power_factor(forward_speed)
+		engine = data.engine_force * throttle * data.power_factor(forward_speed) * damage.power()
 	if brake_input > 0.0:
 		if forward_speed > data.reverse_switch_speed or throttle > 0.0:
 			brake_v = data.brake_force * brake_input
@@ -411,12 +419,7 @@ func apply_hit_damage(amount: float, hit_position: Vector3, source: Node = null)
 	info.source = source
 	info.weapon_id = &"vehicle_hit"
 	if info.amount > 0.0:
-		var was := is_wrecked()
-		health = maxf(health - info.amount, 0.0)
-		CarFire.update(self, source)
-		crashed.emit(0.0, info.amount)
-		if not was and is_wrecked():
-			wrecked.emit()
+		take_damage(info.amount, source)
 	var drv: float = split["driver"]
 	if drv > 0.0 and driver != null and driver.has_method("get") and driver.get("health") is DamageReceiver:
 		var dinfo := DamageInfo.new()
@@ -435,21 +438,39 @@ func get_wheel_visual_centre(wn: StringName) -> Vector3:
 ## Already rolling at this speed: a car that enters a scene in motion did not hit anything to get there.
 func roll_on(velocity: Vector3) -> void:
 	linear_velocity = velocity
-	_prev_velocity = velocity
+	if damage != null:
+		damage.forgive()
 
-func _check_crash() -> void:
-	var dv := (linear_velocity - _prev_velocity).length()
-	_prev_velocity = linear_velocity
-	if dv > data.crash_damage_threshold:
-		var dmg := (dv - data.crash_damage_threshold) * data.crash_damage_per_mps
-		var was := is_wrecked()
-		health = maxf(health - dmg, 0.0)
-		crashed.emit(dv, dmg)
-		if not was and is_wrecked():
-			wrecked.emit()
+## The one way a car loses health (T-VEH-09): a crash (`impact` = closing speed, m/s), a bullet or blast, the fire.
+func take_damage(amount: float, by: Node = null, impact := 0.0) -> void:
+	var was := is_wrecked()
+	health = maxf(health - amount, 0.0)
+	if amount > 0.0:
+		CarFire.update(self, by)
+	crashed.emit(impact, amount)
+	if not was and is_wrecked():
+		wrecked.emit()
+	_update_stage()
+
+## Back to `share` of full health; smoke, fire and soot go (retry, workshop).
+func repair(share := 1.0) -> void:
+	health = data.max_health * clampf(share, 0.0, 1.0)
+	damage.forgive()
+	_update_stage()
+
+func condition() -> VehicleDamage.Stage:
+	return _stage
+
+func _update_stage() -> void:
+	var now := VehicleDamage.stage_of(self)
+	if now != _stage:
+		_stage = now
+		condition_changed.emit(now)
 
 func _update_audio() -> void:
 	engine_pitch = lerpf(data.pitch_idle, data.pitch_max, data.rpm_fraction(forward_speed))
+	if damage.misfires() and VehicleDamage.sabotage() != "silent":
+		engine_pitch = maxf(engine_pitch * 0.72, data.pitch_idle * 0.8)
 	if _engine_audio != null:
 		_engine_audio.pitch_scale = engine_pitch
 

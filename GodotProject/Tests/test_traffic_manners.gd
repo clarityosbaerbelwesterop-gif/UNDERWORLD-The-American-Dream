@@ -215,6 +215,7 @@ func s1() -> void:
 	await seat_player(lane(0.55), 0.0)
 	var home := van.global_position
 	var cars := []
+	var early := []
 	var passed := {}
 	var touch := 0
 	var moved := 0.0
@@ -229,8 +230,10 @@ func s1() -> void:
 			var d := arrive(node(-1), node(0), node(1), 0.5) if from_far else arrive(node(0), node(1), node(2), 0.12, 5.0)
 			if not d.is_empty():
 				cars.append(d["car"])
-		if f in [30, 260, 520, 900]:
-			arrive(node(1), node(0), node(-1), 0.2)
+				if f < 40 * 60:
+					early.append(d["car"])
+		if f in [1, 60, 520, 900]:
+			arrive(node(2), node(1), node(0), 0.5)
 		await physics_frame
 		record()
 		touch += touching(van).size()
@@ -256,8 +259,8 @@ func s1() -> void:
 	check(touch == 0, "nobody touches the player's van in 90 s (%d contact frames)" % touch)
 	check(moved < 0.05, "it is not moved (%.1f cm)" % (moved * 100.0))
 	check(gap >= CAR_GAP and gap < 12.0, "the car behind it leaves room to pull out: first stop %.1f m, never less than %.1f m (>= %.0f)" % [first_gap, gap, CAR_GAP])
-	var early := cars.slice(0, 5)
-	check(early.all(func(c): return passed.has(c)), "the queue goes round it on the free lane: %d of %d cars, all of the first five" % [passed.size(), cars.size()])
+	check(early.size() >= 3 and early.all(func(c): return passed.has(c)),
+		"the queue goes round it on the free lane: %d of %d cars, and all %d that came in the first 40 s" % [passed.size(), cars.size(), early.size()])
 	check(together <= 2, "one after the other (at most %d cars beside it, one may come the other way)" % together)
 	check(worst_up == 0, "no wheel on the sidewalk (at most %d)" % worst_up)
 

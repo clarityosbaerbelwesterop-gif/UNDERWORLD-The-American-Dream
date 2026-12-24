@@ -449,7 +449,13 @@ func drive(delta: float) -> void:
 		keep = 0.3
 	if ahead != null:
 		var lead := maxf(ahead_speed, 0.0)
-		want = minf(want, sqrt(lead * lead + 2.0 * EASY * maxf(0.0, gap - keep)))
+		var room := gap - keep
+		if ahead_speed < -0.3:
+			room -= ahead_speed * ahead_speed / 8.0     # he needs his own way to stop
+			if passing and lat > goal + 1.2:
+				passing = false                          # not out yet and somebody is coming: he stays where he is
+				goal = 0.0
+		want = minf(want, sqrt(lead * lead + 2.0 * EASY * maxf(0.0, room)))
 		if gap < keep:
 			want = minf(want, maxf(0.0, lead - 0.5))
 
@@ -533,8 +539,11 @@ func drive(delta: float) -> void:
 	var turn := atan2(local.x, local.z + 1.4)
 	var far := flat(axle).distance_to(aim)
 	var steer := clampf(atan(2.0 * 2.95 * sin(turn) / maxf(far, 1.0)) / deg_to_rad(car.data.get_max_steer_deg(speed)), -1.0, 1.0)
-	if passing and speed < 3.0 and absf(lat - goal) > 0.8:
-		steer = clampf(steer * 1.8, -1.0, 1.0)      # out from behind him
+	if passing and absf(lat - goal) > 1.0 and not (ahead == null and speed > 4.0):
+		# out from behind him: slowly, on full lock, until the bonnet points past him
+		want = minf(want, 1.8)
+		var swung := flat(car.global_basis.z).angle_to(_tangent(idx)) * signf(lat - goal)
+		steer = signf(lat - goal) if swung < 0.6 else 0.0
 	if absf(turn) > 1.0:
 		steer = signf(turn)
 	if want > 0.5 and absf(turn) > 1.0 and speed < 2.0 and mode != "jam":

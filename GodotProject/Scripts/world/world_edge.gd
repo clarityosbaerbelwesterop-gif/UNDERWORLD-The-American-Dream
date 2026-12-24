@@ -71,7 +71,7 @@ func _bring_home(car: Vehicle) -> void:
 				free = false
 		if free:
 			break
-	car.linear_velocity = Vector3.ZERO
+	car.roll_on(Vector3.ZERO)          # from 40 m/s to nothing is no crash
 	car.angular_velocity = Vector3.ZERO
 	car.global_transform = Transform3D(Basis(Vector3.UP, PI), at + Vector3(0, 0.3, 0))
 	car.sleeping = false

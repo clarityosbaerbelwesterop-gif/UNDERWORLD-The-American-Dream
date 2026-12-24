@@ -7,7 +7,7 @@ extends SceneTree
 ##   * in a story mission: the mission fails and starts again from its checkpoint, on foot, in town
 ##   * the Dead Drop block: the ground is as large as the land one sees
 ## Negative control: UW_EDGE_SABOTAGE=fall (nobody catches him), car (his car stays lost),
-## land (the old, smaller ground under Dead Drop).
+## land (the old, smaller ground under Dead Drop), crash (a retry wrecks the car it puts back).
 const HZ := 60
 const EDGE_Z := 1200.0
 const DEEP := -60.0
@@ -121,8 +121,8 @@ func _city(c: String) -> void:
 	check(lowest > DEEP, "%s: by car over the edge, he is caught (lowest %.0f m)" % [c, lowest])
 	check(back.call() and p.vehicle == null and _in_town(p.global_position) and p.input_enabled,
 		"%s: back at the hospital, on foot, keys work" % c)
-	check(is_instance_valid(car) and _in_town(car.global_position) and car.global_basis.y.y > 0.95,
-		"%s: his car stands in town again (%.0f, %.1f, %.0f)" % [c, car.global_position.x, car.global_position.y, car.global_position.z])
+	check(is_instance_valid(car) and _in_town(car.global_position) and car.global_basis.y.y > 0.95 and car.health > car.data.max_health * 0.95,
+		"%s: his car stands in town again, whole (%.0f, %.1f, %.0f), health %.0f" % [c, car.global_position.x, car.global_position.y, car.global_position.z, car.health])
 	in_car = car.enter(p) if p.global_position.distance_to(car.global_position) < 3.0 else await _seat(car, Vector3(x, 0.0, 300.0))
 	check(in_car, "%s: and it can be driven" % c)
 	if car.driver != null:
@@ -192,5 +192,22 @@ func _dead_drop() -> void:
 	print("[EDGE] Dead Drop, over the edge: ends at %s, lowest %.0f, failed %d" % [str(p.global_position), lowest, failed[0]])
 	check(lowest > DEEP and failed[0] == 1 and not p.is_dead() and p.global_position.y > -0.5,
 		"Dead Drop: over the edge the mission starts again from its checkpoint (lowest %.0f m)" % lowest)
+	# and in the mission's own car, at speed
+	failed[0] = 0
+	var car := man.mission_car
+	var before := car.health
+	car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 0.6, land - 60.0))
+	car.roll_on(Vector3.ZERO)
+	p.global_position = Vector3(2.0, 0.2, land - 60.0)
+	await seconds(1.0)
+	var in_car: bool = car.enter(p) and await until(func(): return car.state == Vehicle.State.DRIVING, 6.0)
+	check(in_car, "Dead Drop: he sits in the sedan near the edge")
+	_keys([&"vehicle_accelerate"], true)
+	await until(func(): return failed[0] > 0, 15.0)
+	_keys([&"vehicle_accelerate"], false)
+	await seconds(6.0)
+	check(failed[0] == 1 and man.state == MissionManager.State.RUNNING and p.vehicle == null and not p.is_dead(),
+		"Dead Drop: the sedan goes over the edge, one failure, one retry (%d, %s)" % [failed[0], man.fail_reason])
+	check(car.global_position.y > -0.5 and car.health >= before * 0.95, "the sedan is back, whole (health %.0f of %.0f)" % [car.health, before])
 	level.queue_free()
 	await seconds(0.3)

@@ -340,3 +340,22 @@ Seen: 1/1 (heading read from the minimap).
 ### OK-4-2 · C8 · 19:29 · Dead Drop has a real checkpoint: after death Jason stands in front of the garage, "Check the garage.", health 100, 12/60, no repeated drive (2/2). evidence/OK-4-2_dead_drop_checkpoint_after_death.jpg
 ### OK-4-3 · C3 · 19:06-19:14 · With steering kept small (heading hold, gas 0.55 to 0.7) the parked sedan drove about 330 m through traffic in the lane; steering is precise enough once rolling. "Drive to the garage" is also accepted on foot.
 ### Correction F-4-2 / F-4-10 (19:36): the last contact before the sedan died was not seen in the pictures (stopped at the kerb behind a palm, a traffic sedan close by), so "after an oncoming-traffic contact" is a guess. In the Dead Drop intro I saw two subtitled lines, not three.
+### F-5-1 · C10 (combat) · major · 19:37-19:44
+What: Dead Drop ambush again lost, 2 more deaths (4 of 4 with player 4). (a) In the open doorway: a gunman across the street (about 25 m) takes Jason from 100 to 58 in about 0.3 s of running time and to nearly 0 within about 0.8 s, before the first own shot. (b) Behind pallets at the back wall: held out about 25 s, one of the five gunmen killed (blood and flinch visible, body falls). About 25 shots fired, 1 kill. The old "MISSION FAILED - Jason died" stands exactly over the gunmen the whole time and hides them.
+Where: Dead Drop single mission, "Survive the ambush."
+How to reproduce: enter garage, turn to the door, lt=1; or go behind the pallets, B, aim
+Seen: 2 tries / 2 deaths. Played in slices with pauses, so slower than a human; the health loss is game time.
+Evidence: evidence/C10_F-5-1_health58_after_0.3s_before_first_shot.jpg evidence/C10_F-5-1_first_shot_red_text_over_gunman_dead.jpg evidence/C10_F-5-1_first_hit_on_gunman_blood_and_flinch_red_text_over_him.jpg (clip, not in repo) 194012_C10_F-5-1_garage_fight.mp4
+### F-5-2 · C1 · major · 19:38
+What: Indoors the camera leaves the building: while turning 180 degrees at the back wall of the garage (beside the open side door) the picture shows for a moment the outside of a house and the street, Jason is gone.
+Where: Dead Drop garage, corner with the black drum. How: behind the pallets, rx=-1 1180
+Seen: 1 of 1. Evidence: evidence/C1_F-5-2_camera_outside_garage_wall_strip.jpg (+2.1 s) (clip, not in repo) 193848_C1_F-5-2_camera_garage.mp4
+### F-5-4 · C1 · major · 19:40-19:43
+What: With his back to the drum/wall the camera sits INSIDE Jason: while aiming one sees the hollow jacket with its torn-looking edge and the shirt as a blue wall; after letting go of aim a wig, two eyes and a ring float in the garage. Not a flash: it stayed for more than 2 s and came back in 4 consecutive steps, during a gunfight.
+Where: Dead Drop garage, back corner. How: back to the drum, lt=1, turn right about 25 degrees; then lt=0
+Seen: 5 of 6 pictures in that direction.
+Evidence: evidence/C1_F-5-4_camera_inside_jason_while_aiming.jpg evidence/C1_F-5-4_floating_hair_and_eyes.jpg evidence/C1_F-5-4_floating_hair_and_eyes_strip.jpg
+### F-5-3 · C9 · minor · 19:40-19:43
+What: Shots/hits show a flat grey disc with pie-shaped segments (like a wheel) for a frame or more, once on Jason's jacket, once under the ceiling, before it turns into smoke. Also a dead gunman's pistol hangs in the air beside the pillar.
+Seen: disc 2 times in about 25 s of fighting. Evidence: evidence/C9_F-5-3_disc_effect_on_jacket_strip.jpg (+1.7 s) evidence/C9_F-5-3_disc_effect_second.jpg (+1.2 s) evidence/C1_F-5-4_camera_inside_jason_while_aiming.jpg (pistol left of the pillar)
+### OK-5-1 · C10 · 19:39 · Reload works (X, about 1.9 s, "RELOADING", 1/60 -> 12/49), Jason holds the pistol up meanwhile; crouch (B) works; aiming stands him up. Pallets and toolbox really stop bullets.

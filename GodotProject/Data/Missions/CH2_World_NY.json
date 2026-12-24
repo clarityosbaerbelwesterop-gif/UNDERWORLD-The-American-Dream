@@ -170,6 +170,7 @@
 					"hostile": true,
 					"group": "stash"
 				},
+				{"type": "car", "name": "Car_Brick", "car": "VH_Sedan_01", "pos": [-164.0, 0.3, 109.5], "rot": 0.0},
 				{
 					"type": "package",
 					"name": "Pickup_Brick",
@@ -323,7 +324,7 @@
 				},
 				{
 					"kind": "DELIVER",
-					"text": "Load the van down the block [{board}] or use another car. Deliver to the Kings.",
+					"text": "Deliver the supplies to the Kings.",
 					"subtitles": [[3.0, "Lieutenant", "We're ready to start. Bring the supplies down to the water."]],
 					"target": "Area_Lab",
 					"package": true,
@@ -430,7 +431,7 @@
 					"rot": -1.5708
 				},
 				{"type": "bank_lobby", "name": "BankLobby", "pos": [188.6716, 0, -106.8]},
-				{"type": "package", "name": "Pickup_Cash", "model": "SM_Prop_Duffel", "pos": [188.67, 2.11, -107.8]},
+				{"type": "package", "name": "Pickup_Cash", "model": "SM_Prop_Duffel", "worn": true, "pos": [188.67, 2.11, -107.8]},
 				{
 					"type": "car",
 					"name": "Car_Getaway",

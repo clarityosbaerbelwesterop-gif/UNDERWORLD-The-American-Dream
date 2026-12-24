@@ -73,6 +73,7 @@ var health: DamageReceiver
 var mission: MissionManager
 var camera: Camera3D
 var _marker_target: Node3D
+var _guided := false
 var _center_timer := 0.0
 var _fail_timer := 0.0
 
@@ -244,7 +245,7 @@ func _bind() -> void:
 		mission.mission_completed.connect(_on_mission_completed)
 		mission.mission_failed.connect(_on_mission_failed)
 		mission.objective_started.connect(_on_objective_started)
-		_on_objective_text(mission.objective_text())
+		_on_objective_text(mission.objective_line())
 
 
 func _resolve(path: NodePath, group: StringName) -> Node:
@@ -294,7 +295,8 @@ func _on_objective_text(text: String) -> void:
 	if sabotage_hud():
 		return	# corrupted: the label keeps whatever it showed first
 	objective_label.text = text
-	_marker_target = null
+	if text == "":
+		_marker_target = null
 
 
 func _on_objective_started(_index: int, obj: ObjectiveData) -> void:
@@ -431,6 +433,12 @@ func _update_crosshair() -> void:
 func _update_marker() -> void:
 	if marker == null:
 		return
+	if mission != null and mission.guide.step != MissionGuide.Step.NONE:
+		_marker_target = mission.guide_target()      # T-MIS-09: the vehicle first, then the goal
+		_guided = true
+	elif _guided and mission != null:
+		_guided = false
+		_marker_target = mission.guide_target()
 	if _marker_target == null or not is_instance_valid(_marker_target) or camera == null:
 		marker.visible = false
 		return

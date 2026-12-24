@@ -145,7 +145,7 @@ Where: Arrival, "Drive to your new place in East Hollow.", junction two blocks b
 How to reproduce: reverse out of the yard with lt=1 2500, release, stand with the tail in the (left) lane, wait
 Seen: 1 / 1
 Evidence: evidence/C4_F-2-2_red_car_pushes_sedan_1.6s_steps.jpg (clip, not in repo) 180421_C3_car_displaced_after_reverse.mp4
-### F-2-3 · C3 · major · 18:06
+### F-2-3 · C3 · minor (NOT PROVEN, see correction below) · 18:06
 What: The handbrake hardly stops the car. After about 3 s at rt=0.7 I let go of the gas and held RB for 1.8 s: the car was still rolling, crossed the rest of the junction and the next crosswalk (about 15-20 m after the end of the handbrake), drifted from the right lane over the middle line to the left kerb and stopped at a palm/pole. Clean stops need foot brake (lt) + handbrake.
 Where: Arrival, junction one block before the safehouse
 How to reproduce: rt=0.7 3300 rt=0 +RB 1800 -RB, then nothing
@@ -156,3 +156,85 @@ What: An oncoming blue sedan stopped beside my standing car (I stood at its righ
 Where: same place
 Seen: 1 / 1
 Evidence: same picture, rows 3-5
+### F-2-5 · C10/C8 · blocker · 18:07
+What: Arrival failed again with "MISSION FAILED - Sedan destroyed", one block before the goal. Last contact: a slow front-corner touch with an oncoming blue sedan on the crosswalk (first second after I started to roll). The car looks undamaged in the last picture, no smoke, no dents, no warning. 3 of 4 cars of this evening were lost this way, Arrival has never been finished. The game puts Jason back to the first step ("Meet Sam at the hangar.") without any fade, message on what to do or time to let go of the pad: the gas trigger still held fires the pistol = 1 star.
+Where: Arrival, East Hollow, last crosswalk before the safehouse
+How to reproduce: drive Sam's car about 10 min in total with small bumps (poles, one push by the red coupe F-2-2)
+Seen: my car 1 / 1; total 3 of 4 (with F-1-13)
+Evidence: evidence/C10_F-2-5_sedan_lost_third_time.jpg (frame 2: text and touching cars) evidence/C10_F-2-5_after_failure_star.jpg (clip, not in repo) 180755_C10_third_loss.mp4
+Code hint: vehicle.gd _check_crash takes 40 HP per m/s above 3 m/s speed change from ANY contact, 1000 HP, never regenerates; mission_manager.gd fails at health <= 0; the HUD shows none of it.
+### F-2-6 · C10 · minor · 18:08
+What: City map with the gamepad: the map is not centred on the city, the left 40 % of the screen is an empty dark green area and the north of the city is cut off. The help column names only mouse and keyboard ("Click Set route, Right click, Wheel, M / Esc") although the game is played with a pad. In the car BACK opened no map (tried once, 18:02).
+Where: Arrival, on foot, BACK
+Seen: 1 / 1
+Evidence: evidence/C10_F-2-6_city_map_offcentre_mouse_hints.jpg
+### F-2-7 · C7 · major · 18:09
+What: In Sam's intro (a) the world label of a side job, "Crows on the Corner / Marco (phone)", hangs in big white letters next to Sam's head in both of his close-ups, with a yellow slab below it; (b) Jason is filmed from behind while he says his only line, his mouth is not visible, and a thick blurred railing pipe runs diagonally across his head; (c) between his shot and the end of the talk the sky changes from midday blue to sunset orange. This time nobody walked between the two.
+Where: Arrival, talk at the hangar
+How to reproduce: walk west along the sidewalk to Sam, send nothing
+Seen: 1 / 1 (third normal run in total for "passer-by": 1 of 4)
+Evidence: evidence/C7_F-2-7_sam_talk_label_and_pipe.jpg, clip C7_sam_talk_label_and_pipe in (clip, not in repo) 
+### F-2-8 · C4 · major · 18:11
+What: Before Jason even reaches Sam's parked car, a red coupe comes from behind, drives into its tail and shoves it diagonally onto the sidewalk; it blocks the way to the driver's door. A grey pickup stops beside them, so both lanes are closed. Five passers-by stand packed on the same kerb corner and do not walk on while I watched (about 25 s).
+Where: Arrival, "Take the car Sam left for you.", junction at Calloway Auto Repair
+How to reproduce: finish the talk, walk to the car within about 20 s
+Seen: 1 / 1 this run (Sam's car stands in the driving lane in every run, F-1-15)
+Evidence: evidence/C4_F-2-8_before.jpg evidence/C4_F-2-8_red_car_pushes_sams_car.jpg
+### Addition F-1-5 (18:10): Y at the passenger door of Sam's car with "[Y] Get in" on screen does nothing: 3 presses / 3.
+### F-2-9 · C5/C7 · major · 18:13
+What: Arrival is finished, but on foot: I got into Sam's car (objective step done), got out again at once and ran about 300 m to East Hollow. "Drive to your new place" was accepted without the car. The end is empty: a small "MISSION PASSED" and $0 -> $500 while Jason runs along a dark brick wall; no door, no key, no line, no picture of the new home. Afterwards the old order "Drive to your new place in East Hollow." stays on the screen (at least 5 s) and the next mission pops up as a red glass cylinder "The Route (story)" exactly on the sidewalk where Jason is standing, with a passer-by inside it.
+Where: Arrival end, sidewalk at the safehouse (-80, 22)
+How to reproduce: Y into Sam's car, Y out, run (L3) east along the harbor street, north at the second junction
+Seen: 1 / 1
+Evidence: evidence/C5_F-2-9_arrival_passed_on_foot.jpg
+### Addition F-1-6 (18:11): sudden night at 19:30 again (3 of 3 evenings). In yards without a lamp the picture is black and Jason cannot be seen: evidence/C9_F-2-9_yard_black_jason_invisible.jpg
+Addition F-2-9 (18:14): the finished objective "Drive to your new place in East Hollow." was still on screen after 40 s and in the pause menu. evidence/C5_F-2-9_old_objective_still_there.jpg
+### OK-2-1 · C8 · 18:14 · After the finished mission: pause menu Save ("Game saved"), Main Menu, Story, slot 01 "Continue - Los Angeles - $500": Jason stands at the same place, $500 and pistol 11/60 kept, next mission marker "The Route (story)" in front of him, old objective text gone. Only the clock differs (21:46 night -> 17:41 evening). evidence/C8_OK_continue_after_arrival.jpg
+### F-2-10 · C5 · major · 18:14
+What: The Route begins with title card, objective "Pick up the stash at the Harbor warehouse." and Sam's line "First run. A crate in front of the old warehouse on the harbor. Nobody touches it but you." From the first second the hint "[Y] Interact" stands permanently top left, although the crate is about 270 m away and Y has nothing to act on. Nothing says that a vehicle is needed or that one's own car stands 10 m away; no route distance. The banner before it reads "Next: The Route - red sign on the map (M)", a keyboard key for a pad player.
+Where: The Route, first objective, sidewalk at the safehouse
+How to reproduce: walk into the red marker, send nothing
+Seen: 1 / 1, hint visible all the time (>30 s)
+Evidence: evidence/C5_F-2-10_interact_hint_270m_away.jpg
+### TOOL WARNING (player 2, 18:18) - picture delay can grow to more than 10 s
+Measured: START at 18:16:30 -> the raw stream (uwlive clip) shows the pause menu at once, but `uwlive look/strip/do` still showed the running game 10 s later. Cause: the 10-fps decoder is starved when other jobs fill the machine (load 23 on 4 cores, decoded_fps 7 instead of 10); its input buffer drains late. frame_age_s stays 0 and does not show it. Statements about "rolls on after letting go", "does not react" and "moves without input" that rest on strip/look pictures may be this delay (check F-1-9, F-1-19 again). Clips are always right.
+### Correction F-2-3 (18:18): judged with the raw clip the car stops about at the end of the 1.8 s handbrake, after roughly 15-20 m from about rt=0.7 x 3.3 s. "Hardly stops" is NOT proven; downgrade to minor/open. F-2-2, F-2-4, F-2-5 rest on raw clips and stay valid. F-2-1 stays valid (clip shows about 20 s without movement).
+### F-2-11 · C4 · minor · 18:20
+What: A grey sedan stood in its lane in front of Vega Liquor & Deli from 18:19:05 to at least 18:20:50 (about 1 min 45 s), a taxi waiting behind it. For about 40 s of that I was in front of it (cars do stop for Jason), but it also did not leave while I was in the shop or at the wall; the other lane was free.
+Where: The Route, street z=0 between the first and second junction west of the safehouse, on foot
+Seen: 1 / 1
+Evidence: evidence/C4_F-2-11_grey_sedan_1819.jpg evidence/C4_F-2-11_grey_sedan_still_standing_1820.jpg
+### F-2-12 · C6 · major · 18:24
+What: Picking up the crate: no pick-up movement, the crate jumps from the ground to Jason. He then stands in the pistol pose: both hands are together in front of his belly holding the pistol, and the crate floats at his left shoulder/upper arm, partly inside his body, touched by no hand. From the front it hangs beside him, from the side it sits on his arm like a backpack. The offset changes with where he looks (crate keeps a world direction, the body turns separately).
+Where: The Route, crate in front of the old warehouse
+How to reproduce: walk to the crate, Y, turn the camera (3 x "rx=1 600")
+Seen: 1 / 1, permanently
+Evidence: evidence/C6_F-2-12_crate_floats_beside_right_shoulder.jpg (walking: crate hovers in free air right of the shoulder) (clip, not in repo) 182544_C6_crate_floats_walking.mp4 evidence/C6_F-2-12_crate_on_shoulder_gun_in_hands.jpg (brightened) evidence/C5_C6_F-2-12_pickup_strip.jpg (clip, not in repo) 182442_C6_pickup_and_turn.mp4
+### F-2-13 · C5 · major · 18:24
+What: At once after the pick-up the objective changes to "Drive the stash to the buyer Downtown." with the hint "[Y] Get in", but there is no usable car within reach. No word that the crate has to go into a car, which car, or that any car will do. Also the crate itself had no marker or glow in the world; it stood half hidden behind passers-by, who crowd round the spot (5 people).
+Where: The Route, second objective
+Seen: 1 / 1
+Evidence: evidence/C5_C6_F-2-12_pickup_strip.jpg
+### OK-2-2 · C9/C10 · 18:20 · Vega Liquor & Deli can be entered straight from the street; lit interior with shelves, cooler, snack bar text, camera stays inside and clean. evidence/OK_shop_vega_liquor_enterable.jpg (Two identical Vega Liquor shops stand wall to wall, C9.)
+Addition F-2-12 (18:26): from behind, walking away from the camera, the crate sits on Jason's BACK: evidence/C6_F-2-12_crate_on_his_back.jpg . So it was seen at the left arm, free in the air at the right shoulder and on the back within 2 minutes.
+### F-2-14 · C3/C5 · major · 18:27
+What: I walked beside a parked sedan and pressed Y once. Jason was instantly inside a red coupe that was just driving past in the other lane (no stop, no door, no driver pulled out visible), 1 star at once. Then, without any input from me, the coupe went on by itself for a whole block (about 60-80 m in 5 s) into the next junction and up to a taxi. The crate is gone from the picture in the same moment: no loading, no crate visible in or on the car, no text "stash loaded"; the objective line stays the same, so the player cannot know whether he still has it.
+Where: The Route, "Drive the stash to the buyer Downtown.", street x=-252 north of the harbor street
+How to reproduce: carry the crate along the middle of the road, traffic passing on the right, Y
+Seen: 1 / 1 (raw clip, not the delayed picture)
+Evidence: evidence/C3_C5_F-2-14_moving_car_taken_rolls_a_block.jpg (clip, not in repo) 182656_F-2-14_moving_car_taken.mp4
+Correction F-2-14 (18:28, daylight): the crate IS on the car: it lies loose on the outside of the sloping rear window, half sunk into the roof edge, not in the boot. In the dark it was not visible. evidence/C5_F-2-14_crate_on_rear_window.jpg
+Addition F-1-6 (18:27): the morning is just as sudden: night at 05:51, full daylight in the next frame at 06:0x (raw clip, 2.5 s steps). evidence/C4_F-2-15_police_taxi_block_sudden_day.jpg
+### F-2-15 · C3/C10/C5 · blocker · 18:30
+What: Soft lock. The red coupe taken from running traffic (F-2-14) does not obey: gas, reverse, steering and "Exit when stopped" (Y) do nothing. Jason sits in it for good, nose at the traffic light pole; only radio and pause react. The Route cannot be continued without leaving to the main menu.
+Where: The Route, "Drive the stash to the buyer Downtown.", junction x=-252 / z=84
+How to reproduce: Y next to a moving traffic car; then rt / lt / Y
+Seen: 4 gas presses (0.7-1.0, 2.5-4.4 s), 4 reverse presses (up to 4 s), 4 x Y: 0 reactions; RIGHT (radio) and START reacted every time, so inputs arrive. One small shove came from a pickup touching the car. 1 car / 1. Not tested whether every stolen traffic car does this.
+Evidence: evidence/C3_F-2-15_softlock_no_gas_no_exit.jpg evidence/C3_F-2-15_softlock_inputs_arrive.jpg evidence/C3_F-2-15_softlock_last_try.jpg (clip, not in repo) 182934_F-2-15_softlock.mp4
+Code (read, not tested): traffic_system.gd _drive() calls car.set_controls(), which sets vehicle.gd control_override = true. When the player takes the car (traffic_system.gd:87-93) nothing sets it back to false (only race_job.gd does). vehicle.gd:272 then keeps using the last AI pedal values and :688 ignores Y while control_override is true. That also explains why the coupe drove on by itself.
+### F-2-16 · C8 · major · 18:31
+What: Left The Route from the pause menu (crate already on the car, objective 2 of 6) and continued slot 01: Jason stands at the same junction, $500 and 11/60 kept, but the mission is gone: no objective text, no crate, no car, star cleared. Only a red dot on the minimap at the edge shows the start marker by the safehouse, about 180-200 m away. The whole way to the crate has to be repeated; a yellow line "Next: The Route - red sign on the map [M]" shows for a few seconds about 5 s after loading, but not that the progress was lost. Same fault as F-1-7, second mission.
+Where: The Route, after the pick-up
+How to reproduce: START, DOWN x3, A, A (Story), A (slot 01)
+Seen: 1 / 1 (with F-1-7: 2 of 2 missions)
+Evidence: evidence/C8_F-2-16_route_gone_after_continue.jpg evidence/C8_F-2-16_route_quit_continue.jpg (clip, not in repo) 183147_C8_route_quit_continue.mp4

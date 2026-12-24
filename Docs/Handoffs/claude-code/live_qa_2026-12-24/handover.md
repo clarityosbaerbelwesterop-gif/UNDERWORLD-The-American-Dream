@@ -1,24 +1,21 @@
-# Handover player 1 -> player 2
-UTC 18:01:11 (24 Dec 2026). Pod stops 20:21:48. Game is PAUSED (pause menu checked with a picture), all inputs released.
-Mission: Arrival (slot 01, Los Angeles). Objective on screen: "Drive to your new place in East Hollow." Money $0, no star, health 100, pistol 12/60, game time 11:26.
-Jason sits in Sam's blue sedan, at rest on the sidewalk, nose towards a brick house, street pole and yellow hydrant left of it. Cyan route: along the street up-left on the minimap, magenta target about two blocks away. It is the nearest anyone got; Arrival is NOT finished.
-
-## First thing to do
-1. A = Resume. Reverse in short pieces with the wheel straight or lx=0.5 (`lt=0.7 2500 lt=0 +RB 1000 -RB`), look after each. Do not touch poles: the car dies easily and Arrival then restarts at Sam (F-1-13, 2 of 3 drives).
-2. Drive the last two blocks, end Arrival ($500), then save from the pause menu.
-3. Test C8 again AFTER Arrival is done: quit to the title, continue, check that the next mission is offered. Then go on with the next mission (C6 The Route has not been seen at all).
-
+# Handover player 2 -> player 3
+UTC 18:33 (24 Dec 2026). Pod stops 20:21:48. Game PAUSED, inputs released.
+Story: Arrival is DONE (saved, $500). The Route was started, crate picked up, then soft lock (F-2-15), quit + continue: mission must be started again at its red marker.
+Jason stands ON FOOT on the street at the junction x=-252 / z=84 (Los Angeles), $500, health 100, pistol 11/60, no star, game time about 18:00, NO objective text.
+## READ FIRST: picture delay
+`look`, `last`, `strip` can lag more than 10 s behind when the machine is loaded (measured; status does not show it). Use the undelayed raw stream instead:
+  /tmp/claude-0/live/see.sh "<sequence>" <seconds back> <cols x rows> [tile width]   -> sends it, prints a clip and a picture sheet (true time)
+  e.g. see.sh "+L3 ly=-1 8000" 9 4x2 480  ; see.sh "" 3 1x1 1100 = current full picture. If it prints "No such file", clip failed (deque error): try again.
+## Way
+World [x,z], x east, z south; streets run at x and z = -252,-168,-84,0,84,168. Start marker of The Route [-77,12] (sidewalk by the safehouse): from here north to z=0, east to x=-84, then 12 m south. Your own blue car may stand again at [-80,24] (facing north). Crate [-297,175] south sidewalk of the harbor street, buyer [245,-64], contact [-175,-222].
 ## Controls learned
-- rx=1 turns 145-170 degrees/s (180 = about 1200 ms). Jason walks about 4 m/s. Picture is 0.5-0.8 s late.
-- Y gets in only at the driver's door (left side of the car), not at the nose. rt on foot FIRES.
-- Straight on: rt=0.8 for 3 s = about one block; end with `rt=0 +RB 1500 -RB`. Never use keep with +RB.
-- 90 degree corner: rt=0.8, lx=0.8-0.9 for about 1500 ms starting after the crosswalk. Reverse starts only after 1.5-3 s.
-- One game minute per real second; night falls at 19:30 game time.
-
+- L3 sprint about 6 m/s, walk 4 m/s; with the crate no sprint. rx=1 590 ms = about 90 degrees. Run on the yellow middle line, not on the sidewalk (palms, poles stop you dead).
+- Y gets in at the doors of a standing car. NEVER press Y next to a car that is driving: you get in but can neither drive nor get out (F-2-15). Take PARKED cars or your own.
+- Car: 90 degree left = rt=0.7 lx=-0.9 1900. Stop with lt=0.8 600 lt=0 +RB 1200 -RB. Sam's car dies silently from bumps.
+- Mission areas accept Jason on foot, except the delivery: the crate must be ON a car you drive (it loads itself when you get in).
 ## C-items
-- C1 confirmed (camera into Jason; not inside a house on foot). C2 confirmed (through cars, into shop and garage).
-- C3 confirmed: slow reverse, long rolling, one forward jump without gas. No swinging seen with digital taps; long analog test missing.
-- C4 confirmed (taxi, junction jam, police cruiser). C5 confirmed (Get in hint without a car). C6 untested.
-- C7 confirmed 2 of 3 kinds: passer-by in the talk 1 of 3 normal runs, Sam missing after a mission failure 1 of 2.
-- C8 confirmed once: mission gone after quit and continue. C9 pictures saved. C10: car destroyed in 2 of 3 drives.
-Findings F-1-1 to F-1-20 in /tmp/claude-0/live/findings.md
+C1 not retested. C2 again (van interior). C3: soft lock F-2-15; F-2-3 withdrawn (picture delay). C4 confirmed (F-2-2, 2-4, 2-8, 2-11). C5 confirmed for the first two steps; buyer still open. C6 confirmed clearly. C7 F-2-7. C8 F-2-16 bad inside a mission, OK between missions. C9 sudden night/morning.
+## Next three things
+1. Start The Route again, take your own parked car at [-80,24] to the crate (drive slowly) and load it: does a normal car accept gas with the crate?
+2. Drive to the buyer [245,-64]; test on foot without the car there (does anything explain what is missing?), then deliver, contact, home.
+3. Repeat F-2-15 once with another moving traffic car (separately, after a save) to see if it is every car; then Dead Drop.

@@ -50,6 +50,34 @@ extends Resource
 ## Wheel turn rate (deg/s) - steering is rate-limited, not instant.
 @export var steer_rate_deg := 140.0
 
+@export_group("Player's hands and feet (T-VEH-08, driver_input.gd; AI cars never read these)")
+## Sideways pull (m/s²) that full deflection asks for at speed: sets the usable lock. Low = lazy.
+@export var steer_grip := 7.8
+## The same while reversing: the tail swings out, so less is easier.
+@export var steer_grip_reverse := 4.0
+## A held key: share of the usable lock per second while manoeuvring (up to 1.5 m/s), in town
+## (5 m/s) and from 20 m/s up. Slow is what makes keys precise: a tap is a small correction.
+@export var key_steer_rate_walk := 2.8
+@export var key_steer_rate := 1.05
+@export var key_steer_rate_fast := 1.4
+## 1 = the wheel winds on evenly, more = the first moment of a press is quicker and the rest slower.
+@export_range(0.1, 1.9) var key_steer_first := 1.3
+## Back to the middle after letting go, and over the middle when the other key comes (1/s).
+@export var key_steer_return := 8.0
+@export var key_steer_counter := 10.0
+## Response of a real stick: 1 = straight line, more = finer around the middle. The usable lock
+## already shrinks with speed, so a straight line is both direct and fine.
+@export var stick_curve := 1.0
+## A gas key at walking pace starts with this much pedal and reaches the floor after key_pedal_time (s).
+@export var key_pedal_start := 0.4
+@export var key_pedal_time := 0.6
+## The car stands this long (s) when the brake is held to a stop before it backs up.
+@export var reverse_pause := 0.35
+## Speed (m/s) a held brake key backs up with at first; longer than 1.5 s builds up to reverse_top_speed.
+@export var reverse_key_speed := 3.0
+## Drag (brake value) with both feet off below 6 m/s, so the car settles instead of rolling away.
+@export var coast_brake := 6.0
+
 @export_group("Suspension / grip (per wheel)")
 @export var wheel_radius := 0.34
 @export var suspension_rest_length := 0.2

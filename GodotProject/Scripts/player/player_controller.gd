@@ -38,7 +38,7 @@ enum MoveState { IDLE, WALK, RUN, SPRINT, CROUCH, AIR }
 @export var crouch_speed := 1.2
 @export var aim_move_speed := 2.0
 ## With a crate in both hands (T-MIS-09): a brisk walk, nobody runs with 0.6 m of wood in front of his belly.
-@export var carry_speed := 2.3
+@export var carry_speed := 2.6
 ## Stick deflection below this is treated as walking (analog walk/run).
 @export_range(0.1, 0.9) var walk_stick_threshold := 0.5
 

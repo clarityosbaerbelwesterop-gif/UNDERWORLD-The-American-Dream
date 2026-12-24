@@ -405,6 +405,7 @@ func test_full_mission() -> void:
 	check(mm.current_index == 6, "objective 5 completed by picking the package up")
 	check(mm.checkpoint_index == 5, "checkpoint after the pickup (step 5)")
 	# Package follows the carrier and blocks sprinting (design: no sprint while carrying)
+	await frames(60)          # T-MIS-09: he lifts it off the bench, it no longer jumps into his hands
 	var d0 := pkg.global_position.distance_to(player.global_position)
 	await frames(10)
 	var d1 := pkg.global_position.distance_to(player.global_position)

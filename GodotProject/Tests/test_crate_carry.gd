@@ -47,6 +47,7 @@ func _run() -> void:
 	await _carry("SM_Prop_PackageCrate")
 	await _carry("SM_Prop_GoldBar")
 	await _bag()
+	await _given_back()
 	await _into_the_car()
 	stage.queue_free()
 	await frames(3)
@@ -140,7 +141,7 @@ func _carry(model: String) -> void:
 	_report(what, "hurrying", await _watch(pkg, box, 90))
 	Input.action_press("sprint")
 	await frames(40)
-	check(p.get_planar_speed() < 2.6, "%s: nobody runs or sprints with it (%.1f m/s)" % [what, p.get_planar_speed()])
+	check(p.get_planar_speed() < 2.8, "%s: nobody runs or sprints with it (%.1f m/s)" % [what, p.get_planar_speed()])
 	Input.action_release("sprint")
 	Input.action_release("move_left")
 	Input.action_press("aim")
@@ -181,6 +182,18 @@ func _bag() -> void:
 	pkg.drop()
 	pkg.queue_free()
 	await frames(5)
+
+## A checkpoint puts the crate into his hands from far away: at once, or it counts as left behind.
+func _given_back() -> void:
+	for model in ["SM_Prop_PackageCrate", "SM_Prop_Duffel"]:
+		var pkg := _package(model)
+		pkg.global_position += Vector3(90, 0, 0)
+		pkg.pick_up(p)
+		check(pkg.global_position.distance_to(p.global_position) < 1.8, "%s: a checkpoint gives it back at once (%.1f m away)" % [model.trim_prefix("SM_Prop_"), pkg.global_position.distance_to(p.global_position)])
+		await frames(3)
+		pkg.drop()
+		pkg.queue_free()
+		await frames(3)
 
 func _into_the_car() -> void:
 	var car := (load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene).instantiate() as Vehicle

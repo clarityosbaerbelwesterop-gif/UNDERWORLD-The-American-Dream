@@ -24,10 +24,14 @@ func _package(model: String) -> CarriedItem:
 	return pkg
 
 func _shot(name: String) -> void:
-	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = true          # everything between two pictures is only simulated
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
 	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
 
 func _run() -> void:
+	RenderingServer.render_loop_enabled = false
 	await frames(2)
 	out = OS.get_environment("UW_CAPTURE_DIR")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -115,8 +119,8 @@ func _into_car(p: PlayerController, id: String) -> void:
 	cam.look_at(Vector3(-1.6, 0.9, 0))
 	await _shot("%s_00" % id)
 	p.try_enter_vehicle()
-	for i in 10:
-		await frames(9)
+	for i in 7:
+		await frames(8)
 		cam.make_current()
 		await process_frame
 		await _shot("%s_%02d" % [id, i + 1])

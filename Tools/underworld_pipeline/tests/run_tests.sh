@@ -50,6 +50,20 @@ for mode in pin nodes stale; do
   rc=$(UW_MARMOR_SABOTAGE=$mode "$marmor_python" -B "$HERE/test_marmor_run.py" > "$T/logs/marmor_run_$mode.log" 2>&1; echo $?)
   expect_rc "build-marmor sabotage $mode is caught" 1 "$rc" "$T/logs/marmor_run_$mode.log"
 done
+# ... and the Blender step behind it (raw car -> vehicle contract), on a stand-in; then our own release gate and Godot.
+marmor_car="$T/marmor/PT_UWP_MarmorCar"
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor" > "$T/logs/marmor_finish.log" 2>&1
+expect_rc "raw car -> vehicle contract (pivots, wheels, sockets, collision, refusals)" 0 $? "$T/logs/marmor_finish.log"
+for mode in pivot levels collision sockets; do
+  UW_MARMOR_FINISH_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor_$mode" > "$T/logs/marmor_finish_$mode.log" 2>&1
+  expect_rc "finish-marmor-vehicle sabotage $mode is caught" 1 $? "$T/logs/marmor_finish_$mode.log"
+done
+rc=$(run_uwp "$T/logs/marmor_gate.log" export "$marmor_car.blend" --category Vehicles --profile gate --no-preview --out "$marmor_car.glb")
+expect_rc "finished stand-in car passes --profile gate" 0 "$rc" "$T/logs/marmor_gate.log"
+if [ "$NO_GODOT" -eq 0 ]; then
+  UW_PROBE_GLB="$marmor_car.glb" "$GODOT" --headless --path "$REPO/GodotProject" --script res://Tests/tools/probe_vehicle_glb.gd > "$T/logs/marmor_probe.log" 2>&1
+  expect_rc "Godot probe: front +Z, left +X, metres, three levels" 0 $? "$T/logs/marmor_probe.log"
+fi
 
 # T-LOOK-07: no exported GLB may ship a flat stand-in albedo on a scanned surface (+ negative control).
 tex_python=""

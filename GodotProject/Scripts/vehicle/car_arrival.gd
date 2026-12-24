@@ -31,6 +31,10 @@ func _ready() -> void:
 		car.set_controls(0.0, 0.0, 0.0, 1.0)
 
 func _physics_process(delta: float) -> void:
+	if car.driver_out:                                 # Jason has it (T-VEH-10)
+		done = true
+		queue_free()
+		return
 	_t += delta
 	if _t < wait:
 		return

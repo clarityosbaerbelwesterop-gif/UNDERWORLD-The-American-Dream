@@ -143,7 +143,7 @@ func _defend(focus: Vector3, delta: float) -> void:
 				_say("A van is coming down the street.")
 		"arrive":
 			_drive.tick(delta)
-			if (_drive.finished() and absf(_van.forward_speed) < 1.5) or _van.is_wrecked():
+			if (_drive.finished() and absf(_van.forward_speed) < 1.5) or _van.is_wrecked() or _van.driver_out:
 				_van.set_controls(0, 1, 0, 1)
 				_unload(int(_job.waves[wave - 1]))
 				_jobs.stage = "fight"
@@ -170,7 +170,7 @@ func _defend(focus: Vector3, delta: float) -> void:
 
 ## The empty van of the crew before must not block the kerb.
 func _drive_off() -> void:
-	if is_instance_valid(_van) and _van != _world.player.vehicle:
+	if is_instance_valid(_van) and _van != _world.player.vehicle and not _van.driver_out:
 		_van.queue_free()
 
 # --- 2: follow the collector ---------------------------------------------------------------------

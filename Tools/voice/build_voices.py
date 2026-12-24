@@ -347,6 +347,9 @@ def build(lines, casting, only, force):
         print("[VOICE] %d/%d %s (%s) %.2f s %.1f LUFS %.1f dBTP  %s" % (n + 1, len(todo), line["id"], why or "forced", e["seconds"],
                                                                       e["lufs"], e["true_peak"], e["phonemes"]), flush=True)
         write_manifest(entries, lines, casting)
+    for line in lines:
+        if line["id"] in entries:
+            entries[line["id"]]["voice"] = line["voice"]
     for ident in set(entries) - ids:
         path = os.path.join(ROOT, entries[ident]["file"])
         if entries[ident]["file"] not in {l["file"] for l in lines}:
@@ -410,6 +413,10 @@ def main():
         return report(lines)
     if args.candidates:
         return candidates(casting)
+    for l in lines:                                  # the manifest names the voice that is heard
+        for pattern, value in casting["lines"].items():
+            if fnmatch.fnmatchcase(l["id"], pattern):
+                l["voice"] = value.get("voice", l["voice"])
     build(lines, casting, args.only, args.force)
     return check(lines, casting) if args.only == "*" else 0
 

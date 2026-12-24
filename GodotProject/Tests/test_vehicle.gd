@@ -405,6 +405,21 @@ func test_brake() -> void:
 	await seconds(0.5)
 	check(absf(car.forward_speed) < 0.5, "car stays stopped with no input (%.2f m/s)" % car.forward_speed)
 
+## T-VEH-08: the usable lock now shrinks with speed for the player, so both turns are driven at walking
+## to town pace, where the wheel really goes round (gas key on and off, never above 6 m/s).
+func steer_at_town_pace(s: float) -> void:
+	for i in int(round(s * HZ)):
+		if car.forward_speed < 5.0:
+			Input.action_press("vehicle_accelerate")
+		elif car.forward_speed > 6.0:
+			Input.action_release("vehicle_accelerate")
+		await frames(1)
+
+## Steering angle of a drawn wheel from its axle, whatever the wheel's spin is at that moment.
+func _axle_yaw(mesh: Node3D) -> float:
+	var axle := (car.global_basis.inverse() * mesh.global_basis).x
+	return atan2(-axle.z, axle.x)
+
 func test_steer() -> void:
 	# Sample AFTER the modifier and before the next physics tick, so the
 	# moving wheel and both arms belong to the same rendered frame.
@@ -414,20 +429,19 @@ func test_steer() -> void:
 	var sample := _sample_driver.bind(sk, joints, stats)
 	sk.skeleton_updated.connect(sample)
 	var yaw0 := car.global_rotation.y
-	Input.action_press("vehicle_accelerate")
 	Input.action_press("move_left")
-	await seconds(0.5)
+	await steer_at_town_pace(0.5)
 	var fl := (car.wheel_meshes[&"Wheel_FL"] as Node3D)
-	var steer_local := (car.global_basis.inverse() * fl.global_basis).get_euler(EULER_ORDER_YXZ).y
-	var rl := (car.global_basis.inverse() * (car.wheel_meshes[&"Wheel_RL"] as Node3D).global_basis).get_euler(EULER_ORDER_YXZ).y
+	var steer_local := _axle_yaw(fl)
+	var rl := _axle_yaw(car.wheel_meshes[&"Wheel_RL"] as Node3D)
 	check(steer_local > deg_to_rad(10.0) and absf(rl) < 0.001, "front wheel meshes steer left (%.1f deg), rear stay straight" % rad_to_deg(steer_local))
-	await seconds(1.5)
+	await steer_at_town_pace(1.5)
 	var dyaw := rad_to_deg(wrapf(car.global_rotation.y - yaw0, -PI, PI))
 	check(dyaw > 20.0, "steer left -> yaw +%.1f deg in 2 s" % dyaw)
 	Input.action_release("move_left")
 	Input.action_press("move_right")
 	var yaw1 := car.global_rotation.y
-	await seconds(2.0)
+	await steer_at_town_pace(2.0)
 	var dyaw2 := rad_to_deg(wrapf(car.global_rotation.y - yaw1, -PI, PI))
 	check(dyaw2 < -20.0, "steer right -> yaw %.1f deg in 2 s" % dyaw2)
 	sk.skeleton_updated.disconnect(sample)

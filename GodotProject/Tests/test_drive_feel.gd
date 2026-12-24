@@ -22,6 +22,7 @@ const KEYS := {"move_left": KEY_A, "move_right": KEY_D, "vehicle_accelerate": KE
 
 var failures := 0
 var player: PlayerController
+var stream: Node             # Tools/build/live/pad.gd, the receiving end of the browser stream
 var car: Vehicle
 var how := "keys"            # keys | browser | analog
 var seen: Array[Dictionary] = []
@@ -59,10 +60,14 @@ func hold(action: String, down: bool) -> void:
 		return
 	pressed[action] = down
 	if how == "browser":
-		if action.begins_with("move"):
-			Pad.axis(JOY_AXIS_LEFT_X, float(pressed.get("move_right", false)) - float(pressed.get("move_left", false)))
-		else:
-			Pad.axis(JOY_AXIS_TRIGGER_RIGHT if action == "vehicle_accelerate" else JOY_AXIS_TRIGGER_LEFT, 1.0 if down else 0.0)
+		# the packet pad.js sends (2 bytes of buttons, 6 signed axes: LX LY RX RY LT RT), read by the
+		# stream's own pad.gd
+		var packet := PackedByteArray()
+		packet.resize(8)
+		packet.encode_s8(2, 127 * (int(pressed.get("move_right", false)) - int(pressed.get("move_left", false))))
+		packet.encode_s8(6, 127 * int(pressed.get("vehicle_brake", false)))
+		packet.encode_s8(7, 127 * int(pressed.get("vehicle_accelerate", false)))
+		stream.apply_pad(packet)
 		return
 	var e := InputEventKey.new()
 	e.physical_keycode = KEYS[action]
@@ -600,6 +605,10 @@ func _run() -> void:
 	cs.position.y = -0.5
 	ground.add_child(cs)
 	root.add_child(ground)
+	var code := GDScript.new()
+	code.source_code = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../Tools/build/live/pad.gd"))
+	code.reload()
+	stream = code.new()          # not in the tree: no socket, only its way of turning packets into input
 	player = (load("res://Scenes/Player/Player.tscn") as PackedScene).instantiate()
 	player.position = Vector3(-30, 0.1, -30)
 	root.add_child(player)
@@ -632,6 +641,7 @@ func _run() -> void:
 	var file := OS.get_environment("UW_DRIVE_LOG")
 	if file != "":
 		FileAccess.open(file, FileAccess.WRITE).store_string(JSON.stringify(log_rows))
+	stream.free()
 	_judge(keys, pad, web, fleet, ped)
 	let_go()
 	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)

@@ -2,8 +2,10 @@
 
 UW_MARMOR_SABOTAGE=pin|nodes|stale removes one guard; the suite must then fail.
 """
+import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -16,7 +18,7 @@ GLB = M.REPO / "Assets/Vehicles/VH_Pickup_01/VH_Pickup_01.glb"
 STUB = """#!/bin/sh
 if [ "$1" = version ]; then echo "{version}"; exit 0; fi
 env > "{log}"; echo "$@" >> "{log}"
-while [ $# -gt 0 ]; do [ "$1" = --out ] && out="$2"; shift; done
+while [ $# -gt 0 ]; do [ "$1" = --out ] && out="$2"; [ "$1" = --render ] && png="$2"; shift; done
 {body}
 """
 MODE = os.environ.get("UW_MARMOR_SABOTAGE", "")
@@ -93,6 +95,40 @@ class Runner(unittest.TestCase):
         self.stub(body=f'head -c 5000 "{GLB}" > "$out"')
         self.fails(M.EXPORT, "not a complete")
         self.assertFalse(self.out.exists())
+
+    def test_tool_that_does_not_run_is_a_usage_error(self):
+        exe = self.dir / "marmor"
+        exe.write_bytes(b"\x7fELF not a program")
+        exe.chmod(0o755)
+        os.environ["UW_MARMOR"] = str(exe)
+        self.fails(M.USAGE, "does not run")
+
+    def test_render_is_replaced_only_together_with_the_mesh(self):
+        png = self.dir / "new/p.png"
+        self.stub(body=f'cp "{GLB}" "$out"; echo new > "$png"')
+        M.run(self.script, self.out, png)
+        self.assertEqual(png.read_text(), "new\n")
+        png.write_text("old")
+        with self.assertRaises(M.MarmorError):
+            M.run(self.script, self.out, png, ["Wheel_XX"])
+        self.assertEqual(png.read_text(), "old")
+        self.stub()
+        with self.assertRaisesRegex(M.MarmorError, "no render"):
+            M.run(self.script, self.out, png)
+
+    def test_equal_node_names_are_added_up(self):
+        doc = {"accessors": [{"count": 6}, {"count": 3}], "nodes": [{"name": "Rim", "mesh": 0}, {"name": "Rim", "mesh": 1}],
+               "meshes": [{"primitives": [{"indices": i, "attributes": {}}]} for i in (0, 1)]}
+        path = self.dir / "d.glb"
+
+        def write(body):
+            body += b" " * (-len(body) % 4)
+            path.write_bytes(b"glTF" + struct.pack("<III", 2, 20 + len(body), len(body)) + b"JSON" + body)
+        write(json.dumps(doc).encode())
+        self.assertEqual(M.read_glb(path), {"Rim": 3})
+        write(b"{broken")
+        with self.assertRaisesRegex(M.MarmorError, "JSON chunk"):
+            M.read_glb(path)
 
 
 if __name__ == "__main__":

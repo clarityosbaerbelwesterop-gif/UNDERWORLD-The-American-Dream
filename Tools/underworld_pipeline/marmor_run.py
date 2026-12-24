@@ -11,6 +11,7 @@ Exit codes follow Tools/uwp: 0 PASS, 1 validation, 2 export, 4 usage (tool missi
 import argparse
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -44,7 +45,10 @@ def find_marmor():
         raise MarmorError(USAGE, f"UW_MARMOR={path} is not an executable file: {how}")
     if exe.is_relative_to(REPO):
         raise MarmorError(USAGE, f"UW_MARMOR={path} lies inside the game repository; the GPL tool stays outside")
-    got = subprocess.run([str(exe), "version"], env=clean_env(), capture_output=True, text=True, timeout=30).stdout.strip()
+    try:
+        got = subprocess.run([str(exe), "version"], env=clean_env(), capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, UnicodeDecodeError, subprocess.TimeoutExpired) as e:
+        raise MarmorError(USAGE, f"UW_MARMOR={path} does not run: {e}") from None
     if got != PIN_VERSION:
         raise MarmorError(USAGE, f"UW_MARMOR reports '{got}', pinned is '{PIN_VERSION}'")
     return exe
@@ -56,13 +60,19 @@ def read_glb(path):
     if len(data) < 20 or data[:4] != b"glTF" or struct.unpack("<I", data[8:12])[0] != len(data):
         raise MarmorError(EXPORT, f"{path} is not a complete .glb")
     size = struct.unpack("<I", data[12:16])[0]
-    doc = json.loads(data[20:20 + size])
+    try:
+        doc = json.loads(data[20:20 + size])
+    except ValueError:
+        raise MarmorError(EXPORT, f"{path} has a broken JSON chunk") from None
     acc = doc.get("accessors", [])
 
     def tris(prim):
         return acc[prim["indices"] if "indices" in prim else prim["attributes"]["POSITION"]]["count"] // 3
-    return {n.get("name", ""): sum(tris(p) for p in doc["meshes"][n["mesh"]]["primitives"]) if "mesh" in n else 0
-            for n in doc.get("nodes", [])}
+    nodes = {}
+    for n in doc.get("nodes", []):  # glTF allows equal names: add up, never overwrite
+        count = sum(tris(p) for p in doc["meshes"][n["mesh"]]["primitives"]) if "mesh" in n else 0
+        nodes[n.get("name", "")] = nodes.get(n.get("name", ""), 0) + count
+    return nodes
 
 
 def run(script, out, render=None, require=(), timeout=900):
@@ -75,10 +85,10 @@ def run(script, out, render=None, require=(), timeout=900):
     out.parent.mkdir(parents=True, exist_ok=True)
     # Build beside the target and move into place, so a failed run never leaves a stale or half file as the result.
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
-        raw = Path(tmp) / "raw.glb"
+        raw, png = Path(tmp) / "raw.glb", Path(tmp) / "render.png"
         cmd = [str(exe), "eval", "--strict", "--no-fs", "--critique", "--scene", "--out", str(raw)]
         if render:
-            cmd += ["--render", str(Path(render).resolve()), "--view", "iso", "--size", "1024"]
+            cmd += ["--render", str(png), "--view", "iso", "--size", "1024"]
         try:
             res = subprocess.run(cmd + [str(script)], env=clean_env(), cwd=tmp, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -86,12 +96,17 @@ def run(script, out, render=None, require=(), timeout=900):
         sys.stdout.write(res.stdout)
         if res.returncode or not raw.is_file():
             raise MarmorError(EXPORT, f"marmor exit {res.returncode}: {res.stderr.strip()[-2000:]}")
+        if render and not png.is_file():
+            raise MarmorError(EXPORT, "marmor wrote no render")
         nodes = read_glb(raw)
         missing = [n for n in require if n not in nodes]
         if missing:
             raise MarmorError(VALIDATION, "nodes missing in the Marmor result: " + ", ".join(missing))
         if not any(nodes.values()):
             raise MarmorError(VALIDATION, "the Marmor result has no triangles")
+        if render:  # only together with the mesh it shows; may lie on another disk
+            Path(render).resolve().parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(png, Path(render).resolve())
         os.replace(raw, out)
     return nodes
 

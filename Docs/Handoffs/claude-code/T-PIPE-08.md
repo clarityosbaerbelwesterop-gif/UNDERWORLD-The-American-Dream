@@ -28,12 +28,13 @@ It fetches the locked crates from crates.io, compiles them, and writes only to t
 (`Tools/underworld_pipeline/marmor_run.py`). It refuses a missing tool, a binary inside this repository and any version other
 than 0.6.0 (exit 4); passes no tokens or proxy settings; rejects failed or truncated output and missing nodes; and replaces the target
 file only after all checks. Tested with a stub in place of the binary: **this proves our step, not Marmor**.
+Marmor's own lint (`--critique`) is printed, but in its source findings do not change the exit code of `eval`: read them, they stop nothing.
 The version text does not prove the commit; the builder has to record the binary's SHA-256.
 
 | Run | Result |
 |---|---|
-| `test_marmor_run.py` | 6 tests pass |
-| `UW_MARMOR_SABOTAGE=pin` / `nodes` / `stale` | 3 / 1 / 2 tests fail |
+| `test_marmor_run.py` | 9 tests pass |
+| `UW_MARMOR_SABOTAGE=pin` / `nodes` / `stale` | 4 / 2 / 3 tests fail |
 
 ## Baseline of the shipped assets (counted from the .glb files)
 | Asset | LOD0 / 1 / 2 triangles | Budget | Images |
@@ -55,6 +56,12 @@ All six cars get their front end from one trim generator and look alike from the
    `UCX_*-convcolonly`, write wheel radius, wheelbase and track, and save the `.blend`. Then `uwp validate` and `uwp export --profile gate`.
 5. Characters: Marmor has skin, remesh and mask/sculpt operations, but nothing here shows that it can match the MakeHuman bodies.
    Proposal until tried: bodies stay MakeHuman; Marmor makes gear (holsters, plates, helmets, badges, hand props).
+
+## Independent review
+Nothing was built or run: no target folder, no cargo registry cache, no Marmor source or binary in this repository. Baseline counts confirmed for the assets in the table.
+Fixed in the runner: a rejected run could overwrite the old render (`--render`); a binary that does not start gave a Python traceback;
+nodes with the same name were counted once. Each has a test that fails on the old runner.
+The task itself stays **not delivered**: there is no model to judge.
 
 ## Open
 Build; trials for car, weapon and character; the Blender step; Godot probe; side-by-side pictures; scores and time per asset.

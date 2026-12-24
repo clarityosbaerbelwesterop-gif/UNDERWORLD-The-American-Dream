@@ -244,3 +244,65 @@ Where: The Route, street in front of the safehouse [-80,24]
 How to reproduce: walk up to the parked dark sedan, wait for the next sedan
 Seen: 1 place, 2 cars in one picture
 Evidence: evidence/C9_F-3-1_same_plate_two_cars.jpg
+### F-3-2 · C3 · minor · 18:43
+What: Right turn at the corner next to the kerb with two passers-by on it: the car turns in about 25 degrees, one wheel lifts on the kerb, then the car is turned back and stands parallel to the kerb again although right was still held. No crash sound or sign of what stopped it (kerb or person, I cannot tell).
+Where: The Route, junction x=-84/z=0, own sedan "UW 8632" taken from the kerb, heading east
+How to reproduce: standing at the right kerb, rt=0.5 900, lx=0.9 1700, lx=0 700
+Seen: 1 of 1
+Evidence: evidence/C3_F-3-2_right_turn_pushed_back_from_kerb.jpg , (clip, not in repo) 184314_see.mp4
+### OK-3-1 · C3/C5 · 18:41 · Getting into the PARKED sedan [-80,24] works at once from the passenger side (sidewalk) with one press of Y, no star, and it obeys gas and brake (unlike moving traffic cars, F-2-15).
+### F-3-3 · C4 · major · 18:47
+What: An oncoming traffic sedan drives nose to nose into my car and keeps pushing: although I held FULL gas (rt=1, about 4 s) my car was moved about 8-10 m backwards. The driver never brakes, backs up or steers round. (Same car had held me at a crawl in the 4 s before.) I was on the wrong side of the road after leaving the parking spot, in a player's eyes a normal situation.
+Where: The Route, street x=-84 south of the safehouse, own sedan
+How to reproduce: stand in the oncoming lane, wait until a car touches the front, hold rt=1
+Seen: 2 sequences / 2 (same traffic car)
+Evidence: evidence/C4_F-3-3_oncoming_car_pushes_mine_back_against_full_gas.jpg , (clip, not in repo) 184648_see.mp4 , 184620_see.mp4
+### F-3-4 · C2 · major · 18:47
+What: Reversing towards the house front puts the camera into the empty building: brick wall, window holes and nothing behind them (horizon and plain ground visible), my own car is not in the picture (about 1 s). Same cause as F-1-12, other building, shows that the houses are hollow shells.
+Where: The Route, brick house next to the safehouse, junction x=-84/z=0, own sedan
+How to reproduce: from the east kerb of x=-84, lt=1 lx=-1 1900
+Seen: 1 of 1 here
+Evidence: evidence/C2_F-3-4_reverse_camera_in_empty_building.jpg (third small picture), (clip, not in repo) 184729_see.mp4
+### F-3-5 · C3 · major · 18:50
+What: Getting away from the parking spot with stick and triggers took 9 minutes and failed in the end: turning at walking speed swings the nose about 60 degrees within one second (lx=0.9 for 0.9 s), the car rolls on after letting go, and after a nudge against something in front the car stands still under gas (rt=0.7, 3.4 s, hardly 1 m) while the picture shows a free sidewalk. The chase camera hides what is directly before the bumper (same as F-2-1). My inputs were blind sequences, a person at the pad reacts faster; the "stands still and nothing explains it" part is independent of that.
+Where: The Route, west sidewalk of x=-84 in front of "The Calloway", own sedan
+How to reproduce: drive along the sidewalk past the yellow hydrant, then rt=0.7 lx=-1 350, lx=0 800, lx=1 280, lx=0 1500
+Seen: 1 of 1 here (F-2-1: 1 more place)
+Addition 18:51: after getting out one sees that the bumper stood at a street lamp pole (185030_see.mp4). 9 minutes include my thinking time and pauses.
+Evidence: evidence/C3_F-3-5_car_stands_still_with_gas_nothing_visible.jpg , (clip, not in repo) 184950_see.mp4
+### F-3-6 · C6 · major · 18:54
+What: Second pick-up of the crate, daylight: the crate again floats at Jason's left upper arm, his arms hang down and do not touch it, and it cuts straight through the arm and chest of the passer-by next to him (no reaction, he says "You lost, friend?"). No pick-up movement. The hint "[Y] Get in" appears without a usable car nearby (F-2-13 again).
+Where: The Route, crate on the harbor sidewalk, "Drive the stash to the buyer Downtown."
+How to reproduce: Y at the crate while a passer-by stands there
+Seen: 1 of 1 (crate at the arm: 2 of 2 pick-ups with player 2)
+Evidence: evidence/C6_F-3-6_crate_through_passerby.jpg , (clip, not in repo) 185405_see.mp4
+### OK-3-2 · C5 · 18:56 · The nearest PARKED car (sedan at [-256,145], about 60 m from the crate) can be entered with the crate from the sidewalk with one press; the crate jumps onto the rear window. Nothing on screen says that. GPS line then points north although the car faces south.
+### F-3-7 (positive half) · C5/C3 · 18:58 · An ordinary PARKED sedan accepts gas and steering with the crate loaded (rt=0.5, about 25 m driven past a waiting queue, crate stays on the rear window). So the soft lock F-2-15 belongs to cars taken out of running traffic, not to the crate.
+Evidence: evidence/C5_F-3-7_loaded_sedan_drives_junction_jam.jpg , (clip, not in repo) 185719_see.mp4
+### F-3-8 · C4 · major · 19:02
+What: Gridlock at the junction next to the stash: a red coupe stands across the east crosswalk, a taxi across the south-bound lane, a blue sedan, a white van and a grey pickup against each other in the middle. From game clock 12:44 to 13:33 (about 49 s of running game time, pauses excluded) nobody left; the red coupe did not move away at all, and my own car had to squeeze past over the sidewalk. This is the direct way from the crate to the buyer, so The Route starts with a blocked street.
+Where: The Route, junction x=-252/z=168, "Drive the stash to the buyer Downtown."
+How to reproduce: pick up the crate, take the parked sedan [-256,145], drive south to the junction (daylight)
+Seen: 1 of 1 at this junction (other jams: F-1-17, F-2-4, F-2-11)
+Evidence: evidence/C4_F-3-8_junction_gridlock_taxi_across.jpg , evidence/C4_F-3-8_junction_gridlock_after_50s.jpg , clips 185653_see.mp4 to 190159_see.mp4
+### F-3-9 · C9/C10 · cosmetic · 18:57
+What: At the same junction 7 to 9 passers-by stand shoulder to shoulder in one straight row at the kerb, in front of Vega Liquor and again on the opposite corner; like a queue or an identity parade. They stood there the whole time I watched (over 1 minute).
+Where: junction x=-252/z=168
+How to reproduce: look at the south-west and north-west corner in daylight
+Seen: 2 corners of 4
+Evidence: evidence/C6_F-3-6_crate_on_back_and_row_of_people.jpg , evidence/C5_F-3-7_loaded_sedan_drives_junction_jam.jpg
+### F-4-1 · C10 · cosmetic · 19:08
+What: A passer-by greets with "Evening." at 13:52 game time in bright sun.
+Where: The Route, z=168, warehouse behind Calloway Auto Repair. Seen: 1/1.
+Evidence: evidence/C10_F-4-1_evening_at_1352.jpg
+### F-4-2 · C3/C5/C10 · blocker · 19:15-19:16
+What: The parked sedan with the crate died silently in the middle of the drive: after an oncoming-traffic contact at 14:55 game time it no longer moves a centimetre, neither gas (rt 0.65, 5 s; rt=1 lx=1, 2 s) nor reverse (lt=1, 2.5 s and 1.5 s). No smoke, no dent, no message, engine hints still on screen; getting out works and then "[Y] Get in" is offered again for the dead car.
+Where: The Route, step 2, z=168, just before the junction near x=84.
+How to reproduce: drive about 330 m through the city with a few kerb/pole/traffic contacts.
+Seen: 1 car, 4 input attempts in 20 s of game time, 0 movement. Source: vehicle.gd _apply_drive sets engine force 0 when is_wrecked(); nothing is shown to the player for a non-mission car (cause inferred from the source, health is not visible).
+Evidence: evidence/C3_F-4-2_parked_car_frozen_forward_and_reverse.jpg, C3_F-4-2_parked_car_frozen.mp4
+### F-4-3 · C5/C6 · blocker · 19:18
+What: Once the crate is on a car it never comes off again. With that car dead (F-4-2) Jason stands directly beside the crate, "[Y] Get in" is shown, Y does nothing for the crate; the objective stays "Drive the stash to the buyer Downtown." The Route cannot be finished any more and does not fail either: silent soft lock, only the main menu is left.
+Where: The Route, step 2, z=168 near x=84, crate on the rear window of the dead sedan.
+Seen: 1/1 (1 press of Y at the tail). Source: CarriedItem.load_into only works from CARRIED, nothing in Scripts ever calls unload(); DELIVER asks for the car that carries the crate, so a second car would not count (not tried on screen).
+Evidence: evidence/C5_F-4-3_crate_cannot_be_taken_off_dead_car.jpg

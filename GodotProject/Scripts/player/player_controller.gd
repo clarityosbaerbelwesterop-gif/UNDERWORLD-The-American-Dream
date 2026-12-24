@@ -677,6 +677,7 @@ func leave_vehicle(_v: Node3D, at: Transform3D) -> void:
 		visual.rotation.y = facing_yaw
 	if camera_rig != null:
 		camera_rig.set_yaw(facing_yaw + PI)
+		camera_rig.snap()      # T-CAM-01: not one picture from where he got in
 		camera_rig.camera.current = true
 	# GodotPhysics applies a kinematic body's new transform at the NEXT physics step and
 	# sweeps it there from the old one (the seat, inside the car) - restoring collision in

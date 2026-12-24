@@ -2,9 +2,13 @@
 #
 #   CameraRig (Node3D, top_level, yaw)  follows the player's head pivot
 #   └─ Pitch (Node3D, pitch)
-#      └─ SpringArm3D (collision, shoulder offset in local X)
+#      └─ SpringArm3D (carries the camera at the solved length, shoulder offset in local X)
 #         └─ Camera3D
 #
+# T-CAM-01: the SpringArm3D no longer looks for walls itself - it started beside the head, so a shoulder at a
+# facade put the start inside the building. _solve() goes from his head up, sideways, then back with a ball the
+# size of the lens (LensGuard), checks that the head sees the lens, and sets the arm to that. Inwards at once,
+# outwards eased. Squeezed short, the lens rises over his head. Whoever stands at the lens fades.
 # Mouse look (captured mouse) and right-stick look ("look_*" actions).
 # The player calls update_rig() once per physics frame after move_and_slide(),
 # so follow + aim raycast are deterministic and in sync with the body.
@@ -39,6 +43,15 @@ signal shoulder_swapped(side: float)
 @export var aim_blend_rate := 12.0
 @export var follow_rate := 20.0
 
+@export_group("Collision (T-CAM-01)")
+## 1/s and m/s: how the lens goes back out after a wall, a post or a car has let it go.
+@export var ease_out_rate := 4.0
+@export var ease_out_speed := 5.0
+## After something pushed the lens in, it stays there this long: no pumping along pilasters and fence posts.
+@export var ease_out_wait := 0.25
+## How far the lens rises when there is no room behind him.
+@export var squeeze_rise := 0.32
+
 @export_group("Aim ray")
 @export var aim_ray_length := 250.0
 ## World | Characters | Vehicles | Hitboxes (layer names in project.godot).
@@ -66,10 +79,19 @@ var _pending_look := Vector2.ZERO
 var _pivot := Vector3.ZERO
 ## Meshes hidden by the B-010 near-plane guard in the previous rig update.
 var _near_hidden_meshes: Array[MeshInstance3D] = []
+var _guard := LensGuard.new()
+## Share of the framing the lens has right now: x = shoulder, y = arm (0 = at his head, 1 = full).
+var _room := Vector2.ONE
+var _rise := 0.0
+var _wait := 0.0
+var _held := 0.0              ## seconds the way back out has been refused although the full place is free
+var _fan := [Vector3.ZERO, 0.0, Vector2.ZERO]    ## last _reach(): rig origin, rise, room
 
 func _ready() -> void:
 	top_level = true
 	UWSettings.apply_to_rig(self)	# T-UI-02: sensitivity, pad speed, invert Y, FOV from settings.cfg
+	if LensGuard.sabotage() != "arm":
+		spring_arm.collision_mask = 0	# _solve() decides, the arm only carries the camera
 	_apply_framing()
 
 func attach(p: PlayerController) -> void:
@@ -78,6 +100,19 @@ func attach(p: PlayerController) -> void:
 	_pivot = p.global_position + Vector3(0.0, pivot_height, 0.0)
 	global_position = _pivot
 	_apply_rotation()
+
+## In its place at once, without easing: he stands somewhere new (out of a car, after a reset) and the
+## very next picture is drawn from here. Look input that piled up meanwhile is dropped.
+func snap() -> void:
+	if player == null:
+		return
+	_pending_look = Vector2.ZERO
+	recoil_offset = Vector2.ZERO
+	_apply_rotation()
+	_pivot = player.global_position + Vector3(0.0, _head_height(), 0.0)
+	global_position = _pivot
+	_apply_framing()
+	_solve(-1.0)
 
 ## Camera yaw only (no pitch): use to map move input to world space.
 func get_planar_basis() -> Basis:
@@ -104,6 +139,7 @@ func set_yaw(rad: float) -> void:
 func add_recoil(kick_deg: Vector2) -> void:
 	recoil_offset += Vector2(-deg_to_rad(kick_deg.x), deg_to_rad(kick_deg.y))
 	_apply_rotation()
+	_solve(0.0)
 
 ## Effective pitch (look + recoil), radians.
 func get_effective_pitch() -> float:
@@ -157,18 +193,96 @@ func update_rig(delta: float) -> void:
 		aim_blend = target_aim
 
 	# Follow the head pivot (smoothed vertically so steps/landings don't jolt).
-	var h := crouch_pivot_height if player.is_crouching else pivot_height
-	h += aim_pivot_raise * aim_blend
-	var target_pivot := player.global_position + Vector3(0.0, h, 0.0)
+	var target_pivot := player.global_position + Vector3(0.0, _head_height(), 0.0)
 	var t := 1.0 - exp(-follow_rate * delta)
 	_pivot = Vector3(target_pivot.x, lerpf(_pivot.y, target_pivot.y, t), target_pivot.z)
 	global_position = _pivot
 	_apply_framing()
+	_solve(delta)
 	_update_aim_ray()
 	_prevent_near_plane_clipping()
+	if camera.current:
+		_guard.people(camera.global_position, [player])
+	else:
+		_guard.release()
+
+func _head_height() -> float:
+	return (crouch_pivot_height if player.is_crouching else pivot_height) + aim_pivot_raise * aim_blend
+
+# --- where the lens may be (T-CAM-01) ------------------------------------------
+
+## Puts the camera where nothing is in or before it. `delta` < 0: at once, 0: only check (recoil turned it).
+func _solve(delta: float) -> void:
+	if player == null or not is_inside_tree() or LensGuard.sabotage() == "arm":
+		return
+	_guard.begin(get_world_3d(), player.get_self_rids())
+	# without rising first: how much room is there? The rise depends on that, never on its own result.
+	_reach(0.0, Vector2.ONE)
+	var room: Vector2 = _fan[2]
+	var side := lerpf(shoulder_offset, aim_shoulder_offset, aim_blend)
+	var arm := lerpf(arm_length, aim_arm_length, aim_blend)
+	var short := Vector2(room.x * side, room.y * arm).length() / Vector2(side, arm).length()
+	var rise := squeeze_rise * (1.0 - smoothstep(0.15, 0.5, short))
+	if rise > 0.001:
+		_reach(rise, Vector2.ONE)
+		room = _fan[2]
+	var had := _room
+	var had_rise := _rise
+	if delta < 0.0:
+		_room = room
+		_rise = rise
+		_wait = 0.0
+		_held = 0.0
+	else:
+		_wait = maxf(0.0, _wait - delta)
+		_rise = lerpf(_rise, rise, 1.0 - exp(-10.0 * delta))
+		if absf(_rise - rise) < 0.002:
+			_rise = rise
+		# refused for long (a post between here and there): larger steps, so that it gets past
+		var ease := (1.0 - exp(-ease_out_rate * delta)) * (1.0 + _held * 6.0) if _wait <= 0.0 else 0.0
+		_room = Vector2(_ease_out(_room.x, room.x, ease, side, delta), _ease_out(_room.y, room.y, ease, arm, delta))
+	if _rise > 0.0 or _room != Vector2.ONE:      # else the first _reach() already was the full framing
+		var wish := _room
+		_reach(_rise, _room)
+		if _fan[2].y < wish.y - 0.001 and wish.y > had.y:
+			# the step out ends in something: rather stand still where it was, if that is still free
+			_held += maxf(delta, 0.0)
+			_reach(had_rise, Vector2(minf(had.x, room.x), minf(had.y, room.y)))
+		else:
+			_held = 0.0
+	_room = _fan[2]
+	_rise = _fan[1]
+	if _room.y < had.y - 0.02:
+		_wait = ease_out_wait
+	global_position = _fan[0]
+	spring_arm.position = Vector3(side * shoulder_side * _room.x, 0.0, 0.0)
+	spring_arm.spring_length = arm * _room.y
+	camera.position = Vector3(0.0, 0.0, spring_arm.spring_length)
+
+func _ease_out(now: float, want: float, share: float, length: float, delta: float) -> float:
+	if want <= now or (want - now < 0.002 and share > 0.0):
+		return want
+	return minf(want, now + minf((want - now) * share, ease_out_speed * delta / maxf(length, 0.1)))
+
+## From his head up to the pivot and the rise, sideways to the shoulder, back along the arm, and the straight
+## line from the head to the lens. Fills _fan with what is free of `want`.
+func _reach(rise: float, want: Vector2) -> void:
+	var body := player.crouch_height if player.is_crouching else player.stand_height
+	var head := player.global_position + Vector3.UP * minf(_head_height(), body - LensGuard.RADIUS - 0.03)
+	var origin := _pivot + Vector3.UP * rise
+	origin = head.lerp(origin, _guard.reach(head, origin))
+	var right := global_basis.x.normalized() * lerpf(shoulder_offset, aim_shoulder_offset, aim_blend) * shoulder_side
+	var back := pitch_node.global_basis.z.normalized() * lerpf(arm_length, aim_arm_length, aim_blend)
+	var room := want
+	room.x *= _guard.reach(origin, origin + right * room.x)
+	var shoulder := origin + right * room.x
+	room.y *= _guard.reach(shoulder, shoulder + back * room.y)
+	var straight := _guard.reach(head, shoulder + back * room.y) if not _guard.clear(head, shoulder + back * room.y) else 1.0
+	_fan = [head.lerp(origin, straight), rise * straight, room * straight]
 
 func _exit_tree() -> void:
 	_restore_near_hidden_meshes()
+	_guard.release()
 
 func _apply_rotation() -> void:
 	rotation = Vector3(0.0, yaw + recoil_offset.x, 0.0)
@@ -176,15 +290,17 @@ func _apply_rotation() -> void:
 		pitch_node.rotation = Vector3(get_effective_pitch(), 0.0, 0.0)
 
 func _apply_framing() -> void:
-	spring_arm.spring_length = lerpf(arm_length, aim_arm_length, aim_blend)
-	spring_arm.position = Vector3(lerpf(shoulder_offset, aim_shoulder_offset, aim_blend) * shoulder_side, 0.0, 0.0)
+	spring_arm.spring_length = lerpf(arm_length, aim_arm_length, aim_blend) * _room.y
+	spring_arm.position = Vector3(lerpf(shoulder_offset, aim_shoulder_offset, aim_blend) * shoulder_side * _room.x, 0.0, 0.0)
 	camera.fov = lerpf(fov, aim_fov, aim_blend)
 
 ## Crosshair ray [origin, direction]: from the camera along its -Z (screen centre),
 ## computed from the arm so it is valid before SpringArm3D's own update.
 func get_aim_ray() -> Array:
 	var arm_xf := spring_arm.global_transform
-	var length := spring_arm.get_hit_length() if spring_arm.get_hit_length() > 0.0 else spring_arm.spring_length
+	var length := spring_arm.spring_length
+	if LensGuard.sabotage() == "arm" and spring_arm.get_hit_length() > 0.0:
+		length = spring_arm.get_hit_length()
 	var origin := arm_xf.origin + arm_xf.basis.z.normalized() * length
 	return [origin, -arm_xf.basis.z.normalized()]
 

@@ -57,6 +57,10 @@ var _braked := false         # this press of the brake began while the car rolle
 var _stood := 0.0
 var _back_time := 0.0
 
+## He steers with a real stick at the moment.
+func on_stick() -> bool:
+	return not _stick.digital
+
 func reset() -> void:
 	steer = 0.0
 	gas = 0.0
@@ -90,7 +94,7 @@ func _hands(delta: float, data: VehicleData, speed: float) -> void:
 		steer = move_toward(steer, 0.0, data.key_steer_counter * cross)
 		left -= cross
 	var v := absf(speed)
-	var rate := lerpf(data.key_steer_rate_walk, data.key_steer_rate, clampf((v - 1.5) / 3.5, 0.0, 1.0))
+	var rate := lerpf(data.key_steer_rate_walk, data.key_steer_rate, clampf((v - 2.0) / 3.0, 0.0, 1.0))
 	rate = lerpf(rate, data.key_steer_rate_fast, clampf((v - 5.0) / 15.0, 0.0, 1.0))
 	rate *= lerpf(data.key_steer_first, 2.0 - data.key_steer_first, smoothstep(0.05, 0.5, absf(steer)))
 	steer = move_toward(steer, signf(raw), rate * left)
@@ -98,7 +102,10 @@ func _hands(delta: float, data: VehicleData, speed: float) -> void:
 func _feet(delta: float, data: VehicleData, speed: float) -> void:
 	var walking := 1.0 - clampf((absf(speed) - 3.0) / 6.0, 0.0, 1.0)
 	_gas_foot = _press(_gas_foot, _right, lerpf(1.0, data.key_pedal_start, walking), data.key_pedal_time, delta)
-	var braking := _press(_brake_foot, _left, lerpf(0.8, 0.5, walking), data.key_pedal_time * 0.7, delta)
+	var firm := lerpf(0.85, 0.6, walking)          # a brake key bites sooner than a gas key pushes
+	if speed < -ROLLING:
+		_gas_foot = maxf(_gas_foot, firm if _right.digital and _right.value > 0.0 else 0.0)
+	var braking := _press(_brake_foot, _left, firm, data.key_pedal_time * 0.5, delta)
 	if _left.value > 0.0 and _brake_foot == 0.0:
 		_braked = speed > ROLLING
 		_stood = 0.0
@@ -145,6 +152,8 @@ static func _press(foot: float, pedal: Channel, start: float, time: float, delta
 
 ## The most the front wheels turn for the player at this speed (degrees): full lock while manoeuvring,
 ## then only as much as the tyres turn into sideways force.
-static func lock_deg(data: VehicleData, wheelbase: float, speed: float) -> float:
+static func lock_deg(data: VehicleData, wheelbase: float, speed: float, stick := false) -> float:
 	var push := data.steer_grip if speed >= 0.0 else data.steer_grip_reverse
+	if stick:
+		push *= data.stick_reach
 	return minf(data.steer_max_deg, rad_to_deg(atan(wheelbase * push / maxf(speed * speed, 0.01))))

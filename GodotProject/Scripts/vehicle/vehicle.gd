@@ -282,8 +282,8 @@ func _wheelbase() -> float:
 	return front.z - rear.z
 
 ## What full deflection gives the player at this speed (degrees at the front wheels).
-func player_lock_deg(speed: float) -> float:
-	return data.get_max_steer_deg(speed) if _hands == null else DriverInput.lock_deg(data, _wheelbase(), speed)
+func player_lock_deg(speed: float, stick: bool) -> float:
+	return data.get_max_steer_deg(speed) if _hands == null else DriverInput.lock_deg(data, _wheelbase(), speed, stick)
 
 func _read_controls(delta: float) -> void:
 	if _by_hand():
@@ -383,7 +383,7 @@ func _apply_drive(delta: float) -> void:
 ## Usable lock now. In a slide the wheels may also turn as far as the car is sideways, or he could
 ## not catch it.
 func _hand_lock_deg() -> float:
-	var lock := player_lock_deg(forward_speed)
+	var lock := player_lock_deg(forward_speed, _hands.on_stick())
 	var side := linear_velocity.dot(global_basis.x)
 	if forward_speed > 4.0 and side * steer_input > 0.0:
 		lock += rad_to_deg(atan2(absf(side), forward_speed))

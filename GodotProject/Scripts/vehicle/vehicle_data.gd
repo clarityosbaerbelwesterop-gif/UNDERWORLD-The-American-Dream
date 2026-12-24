@@ -52,12 +52,12 @@ extends Resource
 
 @export_group("Player's hands and feet (T-VEH-08, driver_input.gd; AI cars never read these)")
 ## Sideways pull (m/s²) that full deflection asks for at speed: sets the usable lock. Low = lazy.
-@export var steer_grip := 7.8
+@export var steer_grip := 8.0
 ## The same while reversing: the tail swings out, so less is easier.
 @export var steer_grip_reverse := 4.0
-## A held key: share of the usable lock per second while manoeuvring (up to 1.5 m/s), in town
+## A held key: share of the usable lock per second while manoeuvring (up to 2 m/s), in town
 ## (5 m/s) and from 20 m/s up. Slow is what makes keys precise: a tap is a small correction.
-@export var key_steer_rate_walk := 2.8
+@export var key_steer_rate_walk := 3.8
 @export var key_steer_rate := 1.05
 @export var key_steer_rate_fast := 1.4
 ## 1 = the wheel winds on evenly, more = the first moment of a press is quicker and the rest slower.
@@ -68,6 +68,8 @@ extends Resource
 ## Response of a real stick: 1 = straight line, more = finer around the middle. The usable lock
 ## already shrinks with speed, so a straight line is both direct and fine.
 @export var stick_curve := 1.0
+## A thumb can hold half a turn, a key cannot: the stick may reach this much further than a key.
+@export var stick_reach := 1.35
 ## A gas key at walking pace starts with this much pedal and reaches the floor after key_pedal_time (s).
 @export var key_pedal_start := 0.4
 @export var key_pedal_time := 0.6

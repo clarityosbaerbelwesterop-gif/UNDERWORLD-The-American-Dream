@@ -171,7 +171,7 @@ func follow(s: Dictionary, back: bool) -> void:
 
 ## What full stick gives at this speed: the driver knows his car.
 func full_lock(speed: float) -> float:
-	return car.player_lock_deg(speed) if car.has_method("player_lock_deg") else car.data.get_max_steer_deg(speed)
+	return car.player_lock_deg(speed, how == "analog")
 
 func _ahead_point(p: Vector2, dist: float) -> Vector2:
 	var best := INF
@@ -542,7 +542,10 @@ func board(id: String) -> void:
 	car = streamer.make_car(id, Transform3D.IDENTITY)
 	streamer.free()
 	root.add_child(car)
-	car.body_entered.connect(func(b: Node) -> void: contacts += 1 if props.has(b) else 0)
+	car.body_entered.connect(func(b: Node) -> void:
+		if props.has(b):
+			contacts += 1
+			print("[DRIVE] touched a parked car at %s, %.2f m/s" % [car.global_position, car.forward_speed]))
 	await frames(30)
 	player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position + car.global_basis.x * 0.4
 	await frames(4)
@@ -613,14 +616,19 @@ func _run() -> void:
 	how = "analog"
 	var pad := await course(whole)
 	let_go()
+	await frames(100)
+	await hands()
+	await frames(100)        # he puts the pad down and takes the keys
 	how = "browser"
 	var web := await course(["lane 10", "corner 90", "reverse 15 m"])
 	let_go()
+	await frames(100)
 	how = "keys"
 	var fleet := {}
 	for id in ["VH_Muscle_01", "VH_Taxi_NY_01", "VH_Police_01", "VH_Pickup_01", "VH_Van_01"]:
 		await board(id)
-		fleet[id] = await course(["lane 10", "corner 90", "parking gap", "reverse 15 m"])
+		var drives := await course(["lane 10", "corner 90", "parking gap", "reverse 15 m"])
+		fleet[id] = {"drives": drives, "temper": await temper()}
 	var file := OS.get_environment("UW_DRIVE_LOG")
 	if file != "":
 		FileAccess.open(file, FileAccess.WRITE).store_string(JSON.stringify(log_rows))
@@ -629,5 +637,109 @@ func _run() -> void:
 	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(0 if failures == 0 else 1)
 
-func _judge(_keys: Dictionary, _pad: Dictionary, _web: Dictionary, _fleet: Dictionary, _ped: Dictionary) -> void:
-	pass
+## How a body pulls away and turns in: seconds to 10 m/s, heading (deg) after 0.8 s of key at 12 m/s.
+func temper() -> Dictionary:
+	await _place(Vector2.ZERO, Vector2(0, 1), 0)
+	hold("vehicle_accelerate", true)
+	var n := 0
+	while car.forward_speed < 10.0 and n < 600:
+		await physics_frame
+		n += 1
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	keys_steer(1)
+	await frames(48)
+	var yaw := rad_to_deg(car.global_rotation.y)
+	let_go()
+	print("[DRIVE] %s: 10 m/s after %.1f s, turns in %.1f deg in 0.8 s, %.0f kg" % [car.data.id, n / HZ, yaw, car.mass])
+	return {"pull": n / HZ, "turn": yaw}
+
+## The hands themselves: tap, hold, let go, the other way; and traffic's path beside them.
+func hands() -> void:
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	keys_steer(1)
+	await frames(TAP)
+	keys_steer(0)
+	await frames(50)
+	var tap := rad_to_deg(car.global_rotation.y)
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	keys_steer(1)
+	await frames(36)
+	var wound := car.steer_angle_deg
+	keys_steer(0)
+	var back := 0
+	while absf(car.steer_angle_deg) > 0.3 and back < 120:
+		await physics_frame
+		back += 1
+	var held := rad_to_deg(car.global_rotation.y)
+	check(tap > 0.1 and tap < 1.5, "12 m/s: a 0.1 s tap is a small correction (%.1f deg, raw path 6)" % tap)
+	check(held > tap * 6.0, "holding the key 0.6 s asks for much more (%.1f deg)" % held)
+	check(back <= 15, "let go, the wheels are straight again after %.2f s" % (back / HZ))
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	keys_steer(1)
+	await frames(40)
+	keys_steer(-1)
+	var over := 0
+	while car.steer_angle_deg > 0.0 and over < 120:
+		await physics_frame
+		over += 1
+	keys_steer(0)
+	check(over <= 12 and wound > 4.0, "the other key brings the wheel over the middle in %.2f s" % (over / HZ))
+	# a stick is not smoothed: half deflection is half the usable lock within the wheel's own speed
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	how = "analog"
+	analog_steer(0.5)
+	await frames(6)
+	check(absf(car.steer_angle_deg - 0.5 * full_lock(car.forward_speed)) < 0.6, "half stick is half the lock after 0.1 s (%.1f of %.1f deg)" % [
+		car.steer_angle_deg, full_lock(car.forward_speed)])
+	let_go()
+	how = "keys"
+	# traffic, racers and story cars: exactly the old response
+	await _place(Vector2.ZERO, Vector2(0, 1), 12)
+	car.set_controls(1.0, 0.0, 1.0)
+	await frames(7)
+	check(absf(car.steer_angle_deg - car.data.steer_rate_deg * 7.0 / HZ) < 2.5 and car.throttle == 1.0,
+		"set_controls() is not shaped (%.1f deg after 7 frames, full gas at once)" % car.steer_angle_deg)
+	await frames(20)
+	check(absf(car.steer_angle_deg - car.data.get_max_steer_deg(car.forward_speed)) < 1.0, "and still reaches the full old lock (%.1f deg)" % car.steer_angle_deg)
+	car.set_controls(0, 0, 0)
+	car.control_override = false
+
+## What a good drive is. A lane here is 3.4 m wide, the sedan 2.1 m: 0.65 m is what he has on each
+## side. The raw input path needed 2.5 m at 10 m/s and turned the wheel over 21 times in 15 s.
+## name: [widest miss (m), rms (m), wheel changes sides]
+const BOUNDS := {
+	"lane 5": [0.45, 0.20, 16], "lane 10": [0.50, 0.25, 8], "lane 20": [0.65, 0.45, 4],
+	"lane change 12": [0.60, 0.25, 11], "bend r50 12": [0.90, 0.45, 10], "corner 90": [1.50, 0.55, 7],
+	"slalom 9": [0.90, 0.40, 20], "slide 14": [2.40, 0.80, 7], "parking gap": [1.75, 0.80, 6],
+	"reverse 15 m": [0.25, 0.18, 2], "reverse corner": [0.50, 0.30, 3], "three-point": [0.20, 0.10, 3]}
+## The pad on the raw input path, measured on the same courses (widest miss): it must not get worse.
+const PAD_BEFORE := {"lane 5": 0.01, "lane 10": 0.04, "lane 20": 0.07, "lane change 12": 0.19, "bend r50 12": 0.22, "corner 90": 0.45,
+	"slalom 9": 0.36, "slide 14": 1.42, "parking gap": 0.57, "reverse 15 m": 0.12, "reverse corner": 0.30, "three-point": 0.0}
+
+func good(who: String, name: String, r: Dictionary, slack := 1.0) -> void:
+	var b: Array = BOUNDS[name]
+	check(r.ok and r.hits == 0 and r.max <= b[0] * slack and r.rms <= b[1] * slack and r.turns <= b[2],
+		"%s, %s: at most %.2f m off (%.2f), rms %.2f (%.2f), %d reversals/legs (%d), %d contacts" % [who, name, r.max, b[0] * slack, r.rms, b[1] * slack,
+			r.turns, b[2], r.hits])
+
+func _judge(keys: Dictionary, pad: Dictionary, web: Dictionary, fleet: Dictionary, ped: Dictionary) -> void:
+	for name: String in keys:
+		good("keys", name, keys[name])
+	for name: String in web:
+		good("browser pad", name, web[name])
+	for name: String in pad:
+		var r: Dictionary = pad[name]
+		check(r.ok and r.hits == 0 and r.max <= PAD_BEFORE[name] + 0.1, "stick, %s: %.2f m off, no worse than before (%.2f)" % [name, r.max, PAD_BEFORE[name]])
+	for id: String in fleet:
+		for name: String in fleet[id].drives:
+			good(id, name, fleet[id].drives[name], 1.1)
+	check(ped.tap < 0.55, "a 0.2 s tap on the gas key creeps (%.2f m/s, raw path 0.86)" % ped.tap)
+	check(ped.stop_t > 0.0 and ped.stop_t < 0.9, "the brake key stops the car from 3 m/s in %.2f s" % ped.stop_t)
+	check(ped.pause >= 0.4 and ped.pause < 1.0, "held on, the car stands before it backs up (%.2f s until it rolls, raw path 0.18)" % ped.pause)
+	check(ped.after4 < 5.0, "and backs up at a pace he can steer (%.1f m/s after 4 s, raw path 6.3)" % ped.after4)
+	check(ped.halt_dist < 2.8, "the gas key stops a car rolling backwards at %.1f m/s in %.1f m (raw path 3.9)" % [-ped.halt_from, ped.halt_dist])
+	var t := func(id: String) -> Dictionary: return fleet[id].temper
+	check(t.call("VH_Muscle_01").pull < t.call("VH_Pickup_01").pull and t.call("VH_Pickup_01").pull < t.call("VH_Van_01").pull,
+		"the muscle car pulls away before the pickup, the pickup before the van")
+	check(t.call("VH_Muscle_01").turn > t.call("VH_Taxi_NY_01").turn and t.call("VH_Taxi_NY_01").turn > t.call("VH_Pickup_01").turn
+		and t.call("VH_Pickup_01").turn > t.call("VH_Van_01").turn, "and turns in quicker than taxi, pickup and van, in that order")

@@ -1,23 +1,19 @@
-# Handover player 3 -> next player
-UTC 19:03 (24 Dec 2026). Pod stops 20:21:48. Game PAUSED (pause menu open), inputs released.
-Story: THE ROUTE IS RUNNING, step 2 of 6: "Drive the stash to the buyer Downtown." DO NOT quit to the menu (progress inside the mission is lost, F-2-16).
-Jason sits in a blue parked-type sedan "UW 8632" WITH THE CRATE LOADED (rear window), at the junction x=-252/z=168, north side, facing about south-east (150 deg). $500, health 100, pistol 11/60, no star, game clock 13:33 (daylight until 19:30).
-The junction is jammed: taxi to the right, red coupe straight ahead on the east crosswalk.
-## BEST TRICK: drive in slices with the pause menu
-  /tmp/claude-0/live/p.sh "START 300 <drive...> rt=0 START 200" 5 3x2
-START resumes, the sequence runs, START pauses again: no rolling and no traffic while you think. p.sh = undelayed picture: large last frame + enlarged minimap + strip.
-Minimap: heading-up, blue line = route, N shows north. One block = 84 m.
-## Next driving step
-Reverse a little (lt=1 lx=1 1500 turns the nose left), pass LEFT of the red coupe over the north sidewalk between the house and the palm, or wait. Then z=168 east to x=252, north to z=-64: buyer [245,-64] (9 m area, slowly, in the car). Contact [-175,-222], home [-80,22].
-If the car is lost: any PARKED car at a kerb works with the crate (Y from the sidewalk). NEVER Y next to moving traffic (F-2-15).
+# Handover player 4 -> next player
+UTC 19:36 (24 Dec 2026). Pod stops 20:21:48. Game PAUSED (pause menu open), inputs released.
+Mode: DEAD DROP as SINGLE MISSION (from the title), not the story. Objective "Check the garage." Jason on foot on the sidewalk opposite the garage door, health 100, pistol 12/60. Checkpoint works: death brings him back exactly here.
+Story slot 01: $500, Los Angeles, next mission The Route (starts at [-77,12]); its progress is gone (death resets to step 1).
+## What happened to The Route
+Drove the crate 330 m to about x=84/z=168, then the sedan was dead without any sign (F-4-2) and the crate cannot be taken off again (F-4-3). One police officer then killed Jason in 1-2 s, mission back at step 1 (F-4-4, F-4-5).
+## Next steps
+1. Dead Drop fight: turn right about 50 deg (rx=1 430 from facing north along the street), sprint 2.6 s = inside the door. Go right behind the pillar/wall and shoot the gunmen when they stop in the door (they come to about 3 m). They kill in 2-3 s: shoot first. Then "Grab the package" [42,6] and deliver to the warehouse [30,78].
+2. Or The Route again (needs about 15 min): run to the Harbor, crate, parked sedan at [-256,145], then
+   python3 /tmp/claude-0/live/drive.py "90:5" 0.6
+   = resumes from the pause menu, holds compass heading 90 (0 N, 90 E, 180 S, 270 W) for 5 s with gas 0.6 by reading the minimap, pauses again. Several legs: "62:1.2,90:3". Then ./p.sh "" 6 3x1 for the picture. One block (84 m) takes about 5 s at 0.7. Never push against anything: contacts kill the car silently (about 1000 points, 40 per m/s of jolt above 3).
+   To get off a kerb/pole: START 200 lt=1 lx=1 2000 turns the nose about 40 deg left.
+3. Then contact [-175,-222], home, story Dead Drop, The Raid.
 ## Controls learned
-- On foot: L3 sprint about 6 m/s, about 4 m/s with crate. rx=1 590 = 90 degrees.
-- Car: from standstill with rt=0.5..0.7 about 1 to 1.5 s nearly nothing. When rolling lx=1 turns about 60 deg/s: corrections of 150-300 ms only. Reverse lt=1 lx=1 2300 = nose about 50 deg left; lx=-1 = nose right.
-- Hold the right-hand lane: an oncoming car pushes you back against full gas (F-3-3).
-- Run on the road middle line on foot, sidewalks are full of poles, palms and bus shelters.
+- Foot: rx=1 590 = 90 deg, sprint 6 m/s. While aiming the turn accelerates (170 ms = 9 deg, 690 ms = about 55 deg).
+- Car: stick below about 0.2 does nothing.
+- p.sh with one frame needs 1x1 and gives a big black sheet; use 3x1.
 ## C-items
-C2 again (F-3-4). C3 F-3-2, F-3-5. C4 F-3-3, F-3-8. C5: parked car takes the crate and drives (F-3-7); buyer on foot still untested. C6 confirmed again (F-3-6). C8 death/arrest untested. C1, C7 not tested in this turn.
-## Next three things
-1. Deliver the crate (above), finish The Route ($1500), save.
-2. Before delivering, if cheap: get out near the buyer and see whether anything explains that the car is needed.
-3. Death or arrest once after the mission: where does Jason wake up, what is lost? Then Dead Drop.
+C3 confirmed (F-4-2, F-4-12), C5/C6 confirmed (F-4-3), C8 story bad (F-4-5), single mission good (OK-4-2), C9 F-4-6, C10 combat/sound (F-4-7 to F-4-10). C1 indoors: only the garage tested, no fault seen. Untested: The Raid, crouch cover, reload, weapon change, hits on enemies, buyer scene.

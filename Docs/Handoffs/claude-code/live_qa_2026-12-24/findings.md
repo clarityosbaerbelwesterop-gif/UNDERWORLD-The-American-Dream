@@ -306,3 +306,37 @@ What: Once the crate is on a car it never comes off again. With that car dead (F
 Where: The Route, step 2, z=168 near x=84, crate on the rear window of the dead sedan.
 Seen: 1/1 (1 press of Y at the tail). Source: CarriedItem.load_into only works from CARRIED, nothing in Scripts ever calls unload(); DELIVER asks for the car that carries the crate, so a second car would not count (not tried on screen).
 Evidence: evidence/C5_F-4-3_crate_cannot_be_taken_off_dead_car.jpg
+### F-4-4 · C8/C10 · major · 19:18
+What: Four pistol shots into the ground: 1 star, after about 9 s one police officer steps out of his car. Jason stands still, has not aimed at anyone, health 100. Within about 1 to 2 s he is dead. No call to surrender, no arrest at one star.
+Evidence: evidence/C8_F-4-5_busted_strip.jpg (frames 1 s apart, 1st row), clip clips/191808_see.mp4
+Seen: 1/1
+### F-4-5 · C8/C5 · major · 19:18
+What: Death during The Route: the "WASTED" sequence and the hospital do not appear. A small "MISSION FAILED - Jason died" at the top, and one second later Jason stands at full health, 11/60, $500 at the mission start near [-77,12], objective back to "Pick up the stash at the Harbor warehouse." The whole drive is lost (first step, 280 m away again). The star of the old life is still shown for about 10 s; the police cannot be seen.
+Seen: 1/1. Evidence: evidence/C8_F-4-5_busted_strip.jpg
+### F-4-6 · C9 · minor · 19:18
+What: The officer's pistol floats in the air about half a metre in front of his hands while he aims, and stays in the air while he stands.
+Seen: 1/1. Evidence: evidence/C9_F-4-4_cop_pistol_floats.jpg
+### F-4-7 · C10 (combat) · major · 19:26-19:31
+What: Dead Drop ambush: standing in the garage Jason goes from 100 to 0 health in about 2.3 s (100, 75, 56, 31, 13, 0; clip) once two gunmen stand at the door. Third second: dead. On screen only the small bar bottom left changes; no red edge, no direction of the hit, no flinch of Jason seen. In the first try the bar fell from 24 to 1 within 0.2 s.
+The gunmen walk straight to the door, stop in the open about 3 m away and fire; for a moment two of them stand inside each other. I fired 8 shots, no hit (aim was off, see F-4-8).
+Seen: 2 tries / 2 deaths. Evidence: evidence/C10_F-4-7_dead_in_3s.mp4, evidence/C10_F-4-7_dead_in_3s_enemies_overlap_failed_text.jpg, evidence/C10_F-4-8_health_40_to_1.mp4
+### F-4-8 · C10 (aiming with the pad) · minor/open · 19:27
+What: While aiming the camera accelerates: rx=1 for 170 ms moves the picture about 100 px (of 900), 690 ms about 650 px. No aim help noticed: with the crosshair about 40 px beside a gunman nothing pulls it over. Measured in slices with pauses, not a fair feel test.
+Seen: 4 aiming moves.
+### F-4-9 · C8/C10 · minor · 19:29-19:34
+What: After the first death in Dead Drop the red text "MISSION FAILED - Jason died" stays in the middle of the screen, directly below the crosshair, during the whole second attempt (more than 12 s of running play, over the gunmen) and never went away while I played.
+Seen: 2 deaths / 2. Evidence: evidence/C10_F-4-9_failed_text_stays.jpg, evidence/C10_F-4-7_dead_in_3s_enemies_overlap_failed_text.jpg
+### F-4-10 · C10 (sound, measured) · major · 19:20-19:26
+What: Dead Drop is silent until the ambush. Start, intro film with three spoken lines (subtitles only) and about 60 s standing in the street: level -90 dBFS (digital zero). Driving and running: about -54 dBFS over 20 s. Only the gunfight has sound (-29 to -34). Los Angeles in the story measured -15 to -27 in the hour before. No music, no street noise.
+Seen: 1 start of the mission. Measured from the raw sound of the stream, nobody listened. Two connection drops (19:24, 19:28) do not explain it, the silence starts at 19:20.
+Evidence: evidence/C10_F-4-10_dead_drop_intro_silent.mp4, raw level list in the player 4 report
+### F-4-11 · C10 · cosmetic · 19:21
+What: Dead Drop shows "[F] Get in" (keyboard key) until the first pad input inside the mission, although the menu was operated with the pad. "[Y] Get in" is also shown at the tail of the car, where Y does nothing (1/1).
+Evidence: evidence/F-4-11_F_key_hint.jpg
+### F-4-12 · C3 · minor · 19:14
+What: In the car a stick value of lx=0.16 held for about 4 s at speed changes nothing (heading stays 80 degrees), 0.3 does steer. Small corrections with a real stick are swallowed.
+Seen: 1/1 (heading read from the minimap).
+### OK-4-1 · C1/C9 · 19:26 · The Dead Drop garage looks good on the real card: lit interior, workbench, shelves, car, bullet dust and holes. The camera stayed inside the room in all pictures (turning 180 degrees next to the car, back to the wall, beside the pillar). evidence/OK-4-1_dead_drop_garage_interior.jpg
+### OK-4-2 · C8 · 19:29 · Dead Drop has a real checkpoint: after death Jason stands in front of the garage, "Check the garage.", health 100, 12/60, no repeated drive (2/2). evidence/OK-4-2_dead_drop_checkpoint_after_death.jpg
+### OK-4-3 · C3 · 19:06-19:14 · With steering kept small (heading hold, gas 0.55 to 0.7) the parked sedan drove about 330 m through traffic in the lane; steering is precise enough once rolling. "Drive to the garage" is also accepted on foot.
+### Correction F-4-2 / F-4-10 (19:36): the last contact before the sedan died was not seen in the pictures (stopped at the kerb behind a palm, a traffic sedan close by), so "after an oncoming-traffic contact" is a guess. In the Dead Drop intro I saw two subtitled lines, not three.

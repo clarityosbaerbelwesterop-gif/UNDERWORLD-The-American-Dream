@@ -90,7 +90,8 @@ func pick_up(by: Node3D) -> bool:
 	picked_up.emit(by)
 	_from = Transform3D(here.basis.orthonormalized(), here.origin)
 	_t = 0.0
-	_way = 0.0 if sabotage("pop") or sabotage("side") else clampf(here.origin.distance_to(by.global_position) * 0.32, 0.35, 0.9)
+	var gap := here.origin.distance_to(by.global_position)
+	_way = 0.0 if gap > 5.0 or sabotage("pop") or sabotage("side") else clampf(gap * 0.32, 0.35, 0.9)     # far away = a checkpoint gives it back
 	_held_at = -10
 	_in_hands = Transform3D(Basis.IDENTITY, carry_offset)
 	_set_carrier_carrying(by, true)
@@ -130,7 +131,7 @@ func load_into(car: Node3D) -> bool:
 	vehicle = car
 	if _way > 0.0:
 		_unstrap()
-		if not sabotage("side"):
+		if not worn and not sabotage("side"):
 			vis.cargo = self                   # the hands go with it until they let go (_process)
 	else:
 		_let_go()
@@ -283,6 +284,7 @@ func _strap_on(vis: CharacterVisual) -> void:
 	_strap.add_child(pull)
 	pull.transform = rest.affine_inverse() * Transform3D(tilt, middle - tilt * size.get_center())
 	pull.remote_path = pull.get_path_to(self)
+	global_transform = sk.global_transform * sk.get_bone_global_pose(bone) * pull.transform
 
 func _unstrap() -> void:
 	if is_instance_valid(_strap):

@@ -15,7 +15,6 @@ const LOOK_AHEAD_CLOSE := 9.0 # right over the car it looks this far down the ro
 const ORBIT_HOLD := 1.2       # seconds without look input before it swings back (only while rolling)
 const ORBIT_RETURN := 2.5     # 1/s
 const ORBIT_ROLL := 3.0       # m/s
-const PITCH_UP := deg_to_rad(12.0)
 const PITCH_DOWN := deg_to_rad(40.0)
 
 var car: Vehicle
@@ -26,6 +25,7 @@ var _guard := LensGuard.new()
 var _pos := Vector3.ZERO      # where the lens would like to be, following softly
 var _mouse := Vector2.ZERO
 var _idle := 0.0
+var _on_foot: CameraRig       # the driver's own camera: his mouse and stick settings
 var _roof := 0.0              # hull in car space
 var _tail := 0.0
 var _height := 2.2
@@ -70,7 +70,8 @@ func _measure() -> void:
 	_height = maxf(car.data.cam_height, _roof * (_distance + ROAD_SEEN) / (ROAD_SEEN - front) + 0.05)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and _on_foot != null and cam.is_current() \
+			and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not _on_foot.require_mouse_capture):
 		_mouse += (event as InputEventMouseMotion).relative
 
 ## Flat unit vector from the lens towards what lies ahead.
@@ -88,6 +89,9 @@ func _target() -> Vector3:
 func snap() -> void:
 	orbit = Vector2.ZERO
 	_mouse = Vector2.ZERO
+	_idle = 0.0
+	_on_foot = (car.driver as PlayerController).camera_rig if car.driver is PlayerController else null
+	set_process_unhandled_input(_on_foot != null)
 	_pos = _target()
 	_place(-1.0)
 
@@ -95,21 +99,42 @@ func update(delta: float) -> void:
 	_look_around(delta)
 	var to := _target()
 	_pos = _pos.lerp(to, 1.0 - exp(-car.data.cam_follow_rate * delta))
-	if LensGuard.sabotage() != "chase":
+	if not LensGuard.sabotaged("chase"):
 		_pos = to + (_pos - to).limit_length(MAX_LAG)
 	var t := clampf(absf(car.forward_speed) / maxf(car.data.top_speed, 0.1), 0.0, 1.0)
 	cam.fov = lerpf(car.data.cam_fov, car.data.cam_fov_at_top_speed, t) + UWSettings.fov_offset()
 	_place(delta)
 
+## Same mouse, stick speed and inversion as on foot. The trailing of the lens turns with it.
 func _look_around(delta: float) -> void:
-	pass
+	var look := Vector2.ZERO
+	if is_instance_valid(_on_foot) and car.driver != null and cam.is_current():
+		look = Input.get_vector("look_left", "look_right", "look_down", "look_up") * _on_foot.stick_look_speed * delta
+		look += Vector2(_mouse.x, -_mouse.y) * _on_foot.mouse_sensitivity
+		if _on_foot.invert_y:
+			look.y = -look.y
+	_mouse = Vector2.ZERO
+	var was := orbit
+	var trail := _pos - _target()
+	if look != Vector2.ZERO:
+		_idle = 0.0
+		var lowest := -asin(clampf((_height - _roof - 0.2) / _distance, 0.0, 1.0))
+		orbit = Vector2(wrapf(orbit.x - look.x, -PI, PI), clampf(orbit.y - look.y, lowest, PITCH_DOWN))
+	else:
+		_idle += delta
+		if _idle > ORBIT_HOLD and absf(car.forward_speed) > ORBIT_ROLL:
+			orbit = orbit.lerp(Vector2.ZERO, 1.0 - exp(-ORBIT_RETURN * delta))
+			if orbit.length() < 0.002:
+				orbit = Vector2.ZERO
+	if orbit != was:
+		_pos = _target() + trail.rotated(Vector3.UP, wrapf(orbit.x - was.x, -PI, PI))
 
 func _place(delta: float) -> void:
 	var v := car.linear_velocity
 	v.y = 0.0
 	var ahead := (v * car.data.cam_look_ahead).limit_length(4.0)
 	var look := car.global_position + Vector3.UP * (car.data.cam_look_height + _height - car.data.cam_height) + ahead
-	if LensGuard.sabotage() == "chase":                     # the camera of the first public build
+	if LensGuard.sabotaged("chase"):                     # the camera of the first public build
 		cam.global_position = _pos
 		cam.look_at(car.global_position + Vector3.UP * car.data.cam_look_height + ahead, Vector3.UP)
 		return
@@ -117,11 +142,12 @@ func _place(delta: float) -> void:
 	var base := car.global_position
 	# up through his own car (nothing else can be in there), then back
 	var tilt := absf(car.global_basis.z.y) * _tail
-	var inside := base + Vector3.UP * maxf(_roof - 0.35, 0.45)
+	var inside := base + car.global_basis.y * maxf(_roof * 0.6, 0.45)      # also when he lies on his side
 	var top := base + Vector3.UP * (_height + RISE + tilt)
-	top = inside.lerp(top, _guard.reach(inside, top))
-	var goal := Vector3(_pos.x, minf(_pos.y, top.y), _pos.z)
-	var eye := base + Vector3.UP * minf(_roof - 0.1, top.y - base.y)
+	var up := _guard.reach(inside, top, true)
+	top = inside.lerp(top, up)
+	var goal := Vector3(_pos.x, _pos.y if up >= 1.0 else minf(_pos.y, top.y), _pos.z)
+	var eye := inside.lerp(top, clampf((_roof * 0.35) / maxf(inside.distance_to(top), 0.1), 0.0, 1.0))      # about his roof
 	var free := _seen(eye, top, goal, _guard.reach(top, goal))
 	if delta < 0.0 or free <= stretch:
 		stretch = free

@@ -3,7 +3,7 @@
 #   reach()   how far a ball the size of the lens gets from a free point towards where the camera wants to be
 #   clear()   can the point he looks from see the lens?
 #   people()  whoever the lens would stand in fades out and comes back; people never push the camera
-# Debug sabotage (UW_CAMERA_SABOTAGE): arm | chase | people bring the old faults back, see Tests/test_camera_clip.gd.
+# Debug sabotage (UW_CAMERA_SABOTAGE): arm | chase | people (old = all three) bring the old faults back, see Tests/test_camera_clip.gd.
 class_name LensGuard
 extends RefCounted
 
@@ -16,21 +16,24 @@ const FADE_GONE := 0.55       # ... and is gone (a body is 0.35 m thick, arms re
 
 var _ball := SphereShape3D.new()
 var _query := PhysicsShapeQueryParameters3D.new()
-var _ray := PhysicsRayQueryParameters3D.new()
+var _thread := PhysicsShapeQueryParameters3D.new()
 var _crowd := PhysicsShapeQueryParameters3D.new()
 var _space: PhysicsDirectSpaceState3D
 var _faded := {}              # body -> {GeometryInstance3D: transparency it had}
 
 static var _mode := OS.get_environment("UW_CAMERA_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
-static func sabotage() -> String:
-	return _mode
+static func sabotaged(what: String) -> bool:
+	return _mode == what or _mode == "old"
 
 func _init(radius := RADIUS) -> void:
 	_ball.radius = radius
 	_query.shape = _ball
 	_query.collision_mask = SOLID
-	_ray.collision_mask = SOLID
+	var thin := SphereShape3D.new()
+	thin.radius = 0.06
+	_thread.shape = thin
+	_thread.collision_mask = SOLID
 	var around := SphereShape3D.new()
 	around.radius = FADE_FROM
 	_crowd.shape = around
@@ -39,30 +42,39 @@ func _init(radius := RADIUS) -> void:
 func begin(world: World3D, skip: Array[RID]) -> void:
 	_space = world.direct_space_state
 	_query.exclude = skip
-	_ray.exclude = skip
+	_thread.exclude = skip
 
-## Share of the way 0..1 the lens may go from `from` to `to`. A start that already touches something counts as 0.
-func reach(from: Vector3, to: Vector3) -> float:
+## Share of the way 0..1 the lens may go from `from` to `to`. The engine ignores what the ball already touches at
+## the start, so the first cast of a chain asks (`wedged`): a car stuck in an awning goes with a thin ball instead.
+func reach(from: Vector3, to: Vector3, wedged := false) -> float:
 	var way := to - from
 	var far := way.length()
 	if far < 0.001:
 		return 1.0
-	_query.transform = Transform3D(Basis.IDENTITY, from)
-	_query.motion = way
-	var safe := _space.cast_motion(_query)[0]
+	var q := _query
+	var short := BACK_OFF
+	q.transform = Transform3D(Basis.IDENTITY, from)
+	if wedged and not _space.intersect_shape(q, 1).is_empty():
+		q = _thread
+		short = RADIUS
+		q.transform = Transform3D(Basis.IDENTITY, from)
+		if not _space.intersect_shape(q, 1).is_empty():
+			return 0.0
+	q.motion = way
+	var safe := _space.cast_motion(q)[0]
 	if safe >= 1.0:
 		return 1.0
-	return clampf(safe - BACK_OFF / far, 0.0, 1.0)
+	return clampf(safe - short / far, 0.0, 1.0)
 
-## Nothing solid on the line between the two points.
+## Nothing solid on the line between the two points, nor within 6 cm of it.
 func clear(from: Vector3, to: Vector3) -> bool:
-	_ray.from = from
-	_ray.to = to
-	return _space.intersect_ray(_ray).is_empty()
+	_thread.transform = Transform3D(Basis.IDENTITY, from)
+	_thread.motion = to - from
+	return _space.cast_motion(_thread)[0] >= 1.0
 
 ## Fade whoever stands at the lens. `skip` = bodies that belong to the picture (a passenger).
 func people(lens: Vector3, skip: Array = []) -> void:
-	if sabotage() == "people":
+	if sabotaged("people"):
 		return
 	var here := {}
 	_crowd.transform.origin = lens

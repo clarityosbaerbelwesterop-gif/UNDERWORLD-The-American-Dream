@@ -48,7 +48,7 @@ signal shoulder_swapped(side: float)
 @export var ease_out_rate := 4.0
 @export var ease_out_speed := 5.0
 ## After something pushed the lens in, it stays there this long: no pumping along pilasters and fence posts.
-@export var ease_out_wait := 0.25
+@export var ease_out_wait := 0.45
 ## How far the lens rises when there is no room behind him.
 @export var squeeze_rise := 0.32
 
@@ -90,7 +90,7 @@ var _fan := [Vector3.ZERO, 0.0, Vector2.ZERO]    ## last _reach(): rig origin, r
 func _ready() -> void:
 	top_level = true
 	UWSettings.apply_to_rig(self)	# T-UI-02: sensitivity, pad speed, invert Y, FOV from settings.cfg
-	if LensGuard.sabotage() != "arm":
+	if not LensGuard.sabotaged("arm"):
 		spring_arm.collision_mask = 0	# _solve() decides, the arm only carries the camera
 	_apply_framing()
 
@@ -213,7 +213,7 @@ func _head_height() -> float:
 
 ## Puts the camera where nothing is in or before it. `delta` < 0: at once, 0: only check (recoil turned it).
 func _solve(delta: float) -> void:
-	if player == null or not is_inside_tree() or LensGuard.sabotage() == "arm":
+	if player == null or not is_inside_tree() or LensGuard.sabotaged("arm"):
 		return
 	_guard.begin(get_world_3d(), player.get_self_rids())
 	# without rising first: how much room is there? The rise depends on that, never on its own result.
@@ -252,7 +252,7 @@ func _solve(delta: float) -> void:
 			_held = 0.0
 	_room = _fan[2]
 	_rise = _fan[1]
-	if _room.y < had.y - 0.02:
+	if room.y < 1.0 and room.y < had.y + 0.05:   # it is still there, or something was
 		_wait = ease_out_wait
 	global_position = _fan[0]
 	spring_arm.position = Vector3(side * shoulder_side * _room.x, 0.0, 0.0)
@@ -270,7 +270,7 @@ func _reach(rise: float, want: Vector2) -> void:
 	var body := player.crouch_height if player.is_crouching else player.stand_height
 	var head := player.global_position + Vector3.UP * minf(_head_height(), body - LensGuard.RADIUS - 0.03)
 	var origin := _pivot + Vector3.UP * rise
-	origin = head.lerp(origin, _guard.reach(head, origin))
+	origin = head.lerp(origin, _guard.reach(head, origin, true))
 	var right := global_basis.x.normalized() * lerpf(shoulder_offset, aim_shoulder_offset, aim_blend) * shoulder_side
 	var back := pitch_node.global_basis.z.normalized() * lerpf(arm_length, aim_arm_length, aim_blend)
 	var room := want
@@ -299,7 +299,7 @@ func _apply_framing() -> void:
 func get_aim_ray() -> Array:
 	var arm_xf := spring_arm.global_transform
 	var length := spring_arm.spring_length
-	if LensGuard.sabotage() == "arm" and spring_arm.get_hit_length() > 0.0:
+	if LensGuard.sabotaged("arm") and spring_arm.get_hit_length() > 0.0:
 		length = spring_arm.get_hit_length()
 	var origin := arm_xf.origin + arm_xf.basis.z.normalized() * length
 	return [origin, -arm_xf.basis.z.normalized()]

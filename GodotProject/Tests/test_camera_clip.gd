@@ -11,8 +11,8 @@ extends SceneTree
 ## Negative controls (debug builds): UW_CAMERA_SABOTAGE=arm   the old arm that starts beside the shoulder and snaps
 ##                                   UW_CAMERA_SABOTAGE=chase the old chase camera without any collision test
 ##                                   UW_CAMERA_SABOTAGE=people nobody at the lens fades
-## LA drives the whole fleet, Brooklyn three cars of three heights; UW_CLIP_FULL=1 drives all in both.
-## Narrow a run while working: UW_CLIP_CITY=LA|NY, UW_CLIP_PART=foot|car|motion|people|orbit
+## LA drives the whole fleet, Brooklyn three cars of three heights; UW_CLIP_ALL=1 drives all in both.
+## Narrow a run while working: UW_CLIP_CITY=LA|NY, UW_CLIP_PART=foot|car|motion|people
 const HZ := 60.0
 const SOLID := 1 | 8                # World | Vehicles
 const PROBE := 0.12                 # near plane corner at 82 deg and 16:9 is 0.10 m away
@@ -107,6 +107,8 @@ func audit(cam: Camera3D, head: Vector3, skip: Array[RID]) -> void:
 	frames_seen += 1
 	(bad.get_or_add(place, {"frames": 0, "inside": 0, "behind": 0, "worst": ""}) as Dictionary).frames += 1
 	var over := touches(lens, PROBE, SOLID, skip)
+	if OS.get_environment("UW_CLIP_VERBOSE") != "" and not over.is_empty():
+		print("[CLIP] ", place, " in ", _what(over[0]), " lens ", lens, " head ", head, " car ", car.global_transform if is_instance_valid(car) else null)
 	if not over.is_empty():
 		_note("inside", "in %s, %.2f m from him, yaw %.0f" % [_what(over[0]), lens.distance_to(head), rad_to_deg(cam.global_rotation.y)])
 	elif lens.distance_to(head) > 0.02:
@@ -391,23 +393,23 @@ func _motion() -> void:
 	Input.action_press("move_right")
 	jump = 0.0
 	last = INF
-	var turns := 0
-	var going_out := false
+	var turns := 0               # times the lens came out by 15 cm or more
+	var low := INF
 	for i in 200:
 		await frames(1)
 		var d: float = rig.camera.global_position.distance_to(head.call())
 		if last < INF:
 			jump = maxf(jump, d - last)
-			if d > last + 0.01 and not going_out:
-				going_out = true
-				turns += 1
-			elif d < last - 0.01:
-				going_out = false
+		if d > low + 0.15:
+			turns += 1
+			low = INF
+		else:
+			low = minf(low, d) if low < INF or d < last else INF
 		last = d
 	Input.action_release("move_right")
 	verdict(place)
 	watch = Callable()
-	check(jump < 0.15 and turns <= 9, "%s posts: the lens eases (largest step out %.3f m a frame, %d times out for 7 posts)" % [w.city, jump, turns])
+	check(jump < 0.15 and turns <= 3, "%s posts: the lens eases (largest step out %.3f m a frame, %d times out and in again for 7 posts)" % [w.city, jump, turns])
 	for q in posts:
 		q.queue_free()
 	# standing still and turned against a wall, the picture stands still
@@ -445,7 +447,7 @@ func _people() -> void:
 	await go(WorldLayout.node_pos(4, 4))
 	rig.set_yaw(0.0)
 	set_pitch(0.0)
-	await frames(60)
+	await frames(150)
 	var full := rig.camera.global_position.distance_to(p.global_position + Vector3.UP * HEAD)
 	var npc := peds.spawn_at(Vector2i(4, 4), 0, Vector3(rig.camera.global_position.x, p.global_position.y, rig.camera.global_position.z))
 	npc.set_physics_process(false)
@@ -525,6 +527,21 @@ func _car_at(at: String, xf: Transform3D, keys: Array, n: int) -> void:
 	release_all()
 	verdict(at)
 
+## The place nearest to the wall (from `at` outwards along n) where the whole body stands free of awnings and steps.
+func _free(way: Basis, at: Vector3, n: Vector3) -> Transform3D:
+	var b := _box(car)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := BoxShape3D.new()
+	s.size = b.size - Vector3(0.0, 0.3, 0.0) + Vector3(0.1, 0.0, 0.1)
+	q.shape = s
+	q.collision_mask = 1
+	for i in 20:
+		var xf := Transform3D(way, at + n * 0.2 * i)
+		q.transform = xf * Transform3D(Basis.IDENTITY, b.get_center() + Vector3(0, 0.3, 0))
+		if space().intersect_shape(q, 1).is_empty():
+			return xf
+	return Transform3D(way, at)
+
 func _box(v: Vehicle) -> AABB:
 	var out := AABB()
 	var first := true
@@ -562,7 +579,9 @@ func _cars() -> void:
 	var back := Basis(Vector3.UP, atan2(-n.x, -n.z))      # nose to the wall
 	var up := Vector3.UP * 0.12
 	await go(wall + n * 4.0)
-	var fleet: Array = FLEET if w.city == "LA" or OS.get_environment("UW_CLIP_FULL") == "1" else ["VH_Taxi_NY_01", "VH_Van_01", "VH_Motorcycle_01"]
+	var fleet: Array = FLEET if w.city == "LA" or OS.get_environment("UW_CLIP_ALL") == "1" else ["VH_Taxi_NY_01", "VH_Van_01", "VH_Motorcycle_01"]
+	if OS.get_environment("UW_CLIP_CARS") != "":
+		fleet = Array(OS.get_environment("UW_CLIP_CARS").split(","))
 	for id: String in fleet:
 		var tag := "%s %s" % [w.city, id.trim_prefix("VH_").trim_suffix("_01")]
 		if not await _drive_new(id, Transform3D(way, wall + n * 5.0 + up)):
@@ -573,12 +592,12 @@ func _cars() -> void:
 		var wide := box.size.x * 0.5
 		var tail := -box.position.z
 		var nose := box.end.z
-		await _car_at(tag + " parked beside the facade and off", Transform3D(way, wall + n * (wide + 0.35) + up), ["vehicle_accelerate"], 90)
-		await _car_at(tag + " turning out of the parking spot", Transform3D(way, wall + n * (wide + 0.5) + up),
+		await _car_at(tag + " parked beside the facade and off", _free(way, wall + n * (wide + 0.35) + up, n), ["vehicle_accelerate"], 90)
+		await _car_at(tag + " turning out of the parking spot", _free(way, wall + n * (wide + 0.5) + up, n),
 			["vehicle_accelerate", "move_right" if (way.x.dot(n)) > 0.0 else "move_left"], 100)
-		await _car_at(tag + " tail at the wall and off", Transform3D(out, wall + n * (tail + 0.4) + up), ["vehicle_accelerate"], 60)
+		await _car_at(tag + " tail at the wall and off", _free(out, wall + n * (tail + 0.4) + up, n), ["vehicle_accelerate"], 60)
 		await _car_at(tag + " backs up to the wall", Transform3D(out, wall + n * (tail + 5.0) + up), ["vehicle_brake"], 170)
-		await _car_at(tag + " nose at the wall and back", Transform3D(back, wall + n * (nose + 0.4) + up), ["vehicle_brake"], 60)
+		await _car_at(tag + " nose at the wall and back", _free(back, wall + n * (nose + 0.4) + up, n), ["vehicle_brake"], 60)
 		# a van right behind him, then he backs into it
 		var mid := wall + n * 8.0
 		var van := streamer.make_car("VH_Van_01", Transform3D(way, mid - way.z * (tail + 3.4) + up))
@@ -604,6 +623,8 @@ func _cars() -> void:
 		var roof := _wall(Vector3(9, 0.3, 14), mid + Vector3.UP * (box.end.y + 0.7 + 0.15 + 0.1))
 		await _car_at(tag + " under a low roof", Transform3D(way, mid + up), ["vehicle_accelerate"], 80)
 		roof.queue_free()
+		if id in ["VH_Sedan_01", "VH_Van_01"]:
+			await _look_around(tag, Transform3D(way, mid + up))
 		# what he sees of the road: the ground 20 m ahead is in the picture and not hidden by his own car
 		await _set_car(Transform3D(way, mid + up))
 		var road := mid + way.z * 20.0
@@ -612,7 +633,7 @@ func _cars() -> void:
 		check(cam.is_position_in_frustum(road) and hit.is_empty(), "%s: he sees the road over the roof (lens %.2f m high, roof %.2f m)" % [
 			tag, cam.global_position.y - car.global_position.y, box.end.y])
 		# getting out beside the wall: not one frame from the wrong place
-		await _set_car(Transform3D(way, wall + n * (wide + 1.3) + up))
+		await _set_car(_free(way, wall + n * (wide + 1.3) + up, n))
 		place = tag + " he gets out at the wall"
 		watch = func() -> void:
 			audit_car()
@@ -626,6 +647,51 @@ func _cars() -> void:
 		verdict(place)
 		await _leave()
 	await _plane(mid_of(wall, n), way)
+
+## Looking around at the wheel: the stick turns the lens round the car, it stays while he stands, and swings back once he drives.
+func _look_around(tag: String, xf: Transform3D) -> void:
+	await _set_car(xf)
+	place = tag + " looks around"
+	watch = audit_car
+	var cam := car.chase_camera
+	var behind := func() -> float:
+		var f := -cam.global_basis.z
+		return rad_to_deg(Vector2(f.x, f.z).angle_to(Vector2(car.global_basis.z.x, car.global_basis.z.z)))
+	Input.action_press("look_right", 1.0)
+	await frames(45)
+	Input.action_release("look_right")
+	var turned: float = behind.call()
+	await frames(150)
+	var stayed: float = behind.call()
+	Input.action_press("look_left", 1.0)       # over to the other side
+	await frames(90)
+	Input.action_release("look_left")
+	Input.action_press("look_down", 1.0)
+	await frames(60)
+	Input.action_release("look_down")
+	var high := cam.global_position.y - car.global_position.y
+	Input.action_press("look_right", 1.0)
+	await frames(125)              # all the way round
+	Input.action_release("look_right")
+	Input.action_press("vehicle_accelerate")
+	await until(func(): return car.forward_speed > 4.0, 6.0)
+	await frames(150)
+	release_all()
+	var back: float = behind.call()
+	watch = Callable()
+	verdict(place)
+	check(absf(turned) > 60.0 and absf(stayed - turned) < 4.0, "%s: the stick turns the lens %.0f deg round the car and it stays there (%.0f)" % [tag, turned, stayed])
+	check(high > 4.0 and absf(back) < 6.0, "%s: up to %.1f m high; driving brings it back behind him (%.1f deg)" % [tag, high, back])
+	rig.require_mouse_capture = false
+	for px: float in [300.0, -300.0]:
+		var from: float = behind.call()
+		var ev := InputEventMouseMotion.new()
+		ev.relative = Vector2(px, 0)
+		root.push_input(ev)
+		await frames(3)
+		turned = rad_to_deg(angle_difference(deg_to_rad(from), deg_to_rad(behind.call())))
+	rig.require_mouse_capture = true
+	check(absf(absf(turned) - rad_to_deg(300 * rig.mouse_sensitivity)) < 6.0, "%s: the mouse turns it too (%.0f deg)" % [tag, turned])
 
 func mid_of(wall: Vector3, n: Vector3) -> Vector3:
 	return wall + n * 9.0
@@ -679,6 +745,9 @@ func _run() -> void:
 		(w.get_node("Pedestrians") as PedestrianSystem).max_peds = 0
 		for npc in (w.get_node("Pedestrians") as PedestrianSystem).alive():
 			(npc as Node).queue_free()
+		for other in ["WorldHUD", "HUD", "Barks", "SideJobs", "Weather", "StreetEncounters", "Pickups", "CityMap", "WorldAudio", "TimeOfDay"]:
+			if w.has_node(other):
+				w.get_node(other).process_mode = Node.PROCESS_MODE_DISABLED      # nothing here looks at them
 		await until(func(): return streamer.settled(), 20.0)
 		if wants("motion"):
 			await _motion()

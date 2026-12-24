@@ -72,12 +72,12 @@ const CAM_OVER := Vector3(0, 3.0, 0)   # over the cabin
 ## T-CAM-01: the same rule as in a car. A hangar wall, a parked car or a low roof brings the lens closer at
 ## once; it eases back out. `delta` < 0: at once.
 func _place_camera(delta: float) -> void:
-	if LensGuard.sabotage() == "chase":
+	if LensGuard.sabotaged("chase"):
 		return
 	_guard.begin(get_world_3d(), [get_rid()])
 	var inside := global_transform * Vector3(0, 1.3, 0)
 	var top := global_transform * CAM_OVER
-	top = inside.lerp(top, _guard.reach(inside, top))
+	top = inside.lerp(top, _guard.reach(inside, top, true))
 	var free := _guard.reach(top, global_transform * CAM_BEHIND)
 	_stretch = free if delta < 0.0 else minf(free, _stretch + (free - _stretch) * (1.0 - exp(-3.0 * delta)) + 0.0005)
 	_cam.global_position = top.lerp(global_transform * CAM_BEHIND, _stretch)

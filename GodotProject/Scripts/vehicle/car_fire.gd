@@ -23,6 +23,7 @@ var _fire: Node3D
 var _age := 0.0
 var _paint := {}                  # mesh -> [visible, override materials] before the fire
 var _dark := false
+var _shown := VehicleDamage.Stage.SOUND
 static var _char: StandardMaterial3D
 
 
@@ -50,6 +51,7 @@ func _show() -> void:
 	if burnt:
 		return
 	var stage := VehicleDamage.stage_of(_car)
+	_shown = stage
 	if _smoke == null:
 		_smoke = _effect("FX_Smoke")
 		_tint(false)
@@ -96,7 +98,7 @@ func _heal() -> void:
 
 func _physics_process(delta: float) -> void:
 	var stage := VehicleDamage.stage_of(_car)
-	if stage == VehicleDamage.Stage.SOUND or (burnt or fuse >= 0.0) and stage != VehicleDamage.Stage.DEAD:
+	if stage < _shown:
 		_heal()
 		if stage != VehicleDamage.Stage.SOUND:
 			CarFire.update.call_deferred(_car, null)
@@ -130,6 +132,7 @@ func _blow_up() -> void:
 	blast.noise_radius = 120.0
 	var at := _car.global_position + Vector3(0, 0.8, 0)
 	_car.sleeping = false
+	_car.damage.forgive()
 	_car.apply_central_impulse(Vector3(randf_range(-0.8, 0.8), 5.2, randf_range(-0.8, 0.8)) * _car.mass)
 	_car.apply_torque_impulse(Vector3(randf_range(-1, 1), randf_range(-0.6, 0.6), randf_range(-1, 1)) * _car.mass * 1.1)
 	CarCrew.clear(_car)

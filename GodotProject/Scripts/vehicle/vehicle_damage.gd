@@ -44,10 +44,9 @@ static func sabotage() -> String:
 func _init(car: Vehicle) -> void:
 	_car = car
 
-## The body was given a new speed or place on purpose: nothing hit it.
+## The body was given a new speed on purpose: nothing hit it. (A new place is noticed by itself.)
 func forgive() -> void:
 	_last_velocity = _car.linear_velocity
-	_last_pos = Vector3.INF
 	_kicked = true
 
 ## Once per physics tick, after the engine has solved the last one.

@@ -80,10 +80,12 @@ var _pivot := Vector3.ZERO
 ## Meshes hidden by the B-010 near-plane guard in the previous rig update.
 var _near_hidden_meshes: Array[MeshInstance3D] = []
 var _guard := LensGuard.new()
-## Share of the framing the lens has right now: x = shoulder, y = arm (0 = at his head, 1 = full).
+## Share of the framing the lens has right now: x = shoulder (negative = the other one), y = arm (0 = at his head).
 var _room := Vector2.ONE
 var _rise := 0.0
 var _wait := 0.0
+var _tight := 0.0             ## seconds without room over his shoulder
+var _lean := 1.0              ## where the lens goes: 1 = over his shoulder, 0 = straight behind, -1 = over the other one
 var _held := 0.0              ## seconds the way back out has been refused although the full place is free
 var _fan := [Vector3.ZERO, 0.0, Vector2.ZERO]    ## last _reach(): rig origin, rise, room
 
@@ -219,12 +221,19 @@ func _solve(delta: float) -> void:
 	# without rising first: how much room is there? The rise depends on that, never on its own result.
 	_reach(0.0, Vector2.ONE)
 	var room: Vector2 = _fan[2]
+	if room.y < (0.7 if _lean == 1.0 else 0.85):
+		_tight += maxf(delta, 0.0)
+		if delta < 0.0 or _tight > SIDE_AFTER:
+			room = _pick_side(room)
+	else:
+		_lean = 1.0
+		_tight = 0.0
 	var side := lerpf(shoulder_offset, aim_shoulder_offset, aim_blend)
 	var arm := lerpf(arm_length, aim_arm_length, aim_blend)
 	var short := Vector2(room.x * side, room.y * arm).length() / Vector2(side, arm).length()
 	var rise := squeeze_rise * (1.0 - smoothstep(0.15, 0.5, short))
 	if rise > 0.001:
-		_reach(rise, Vector2.ONE)
+		_reach(rise, Vector2(_lean, 1.0))
 		room = _fan[2]
 	var had := _room
 	var had_rise := _rise
@@ -240,14 +249,19 @@ func _solve(delta: float) -> void:
 			_rise = rise
 		# refused for long (a post between here and there): larger steps, so that it gets past
 		var ease := (1.0 - exp(-ease_out_rate * delta)) * (1.0 + _held * 6.0) if _wait <= 0.0 else 0.0
-		_room = Vector2(_ease_out(_room.x, room.x, ease, side, delta), _ease_out(_room.y, room.y, ease, arm, delta))
+		var across := room.x - _room.x
+		if signf(room.x) != signf(_room.x) or absf(room.x) < absf(_room.x) or _wait <= 0.0:
+			across = clampf(across * (1.0 - exp(-8.0 * delta)), -4.0 * delta, 4.0 * delta) if absf(across) > 0.005 else across
+		else:
+			across = 0.0
+		_room = Vector2(_room.x + across, _ease_out(_room.y, room.y, ease, arm, delta))
 	if _rise > 0.0 or _room != Vector2.ONE:      # else the first _reach() already was the full framing
 		var wish := _room
 		_reach(_rise, _room)
 		if _fan[2].y < wish.y - 0.001 and wish.y > had.y:
 			# the step out ends in something: rather stand still where it was, if that is still free
 			_held += maxf(delta, 0.0)
-			_reach(had_rise, Vector2(minf(had.x, room.x), minf(had.y, room.y)))
+			_reach(had_rise, had)
 		else:
 			_held = 0.0
 	_room = _fan[2]
@@ -258,6 +272,26 @@ func _solve(delta: float) -> void:
 	spring_arm.position = Vector3(side * shoulder_side * _room.x, 0.0, 0.0)
 	spring_arm.spring_length = arm * _room.y
 	camera.position = Vector3(0.0, 0.0, spring_arm.spring_length)
+
+const SIDE_AFTER := 0.3       # a post he walks past is no reason to change sides
+
+## A wall on the side of his shoulder leaves the arm no room. Over the other shoulder, or straight behind him, there
+## often is: the side with clearly more of it wins, and the one in use keeps a lead so that it does not flip.
+## Not straight behind him while he aims: his head would cover the crosshair.
+func _pick_side(own: Vector2) -> Vector2:
+	var best := own
+	var pick := 1.0
+	var score := own.y + (0.15 if _lean == 1.0 else 0.0)
+	for lean: float in ([0.0, -1.0] if aim_blend < 0.5 else [-1.0]):
+		_reach(0.0, Vector2(lean, 1.0))
+		var room: Vector2 = _fan[2]
+		var s := room.y + (0.15 if _lean == lean else 0.0)
+		if s > score + 0.05:
+			best = room
+			pick = lean
+			score = s
+	_lean = pick
+	return best
 
 func _ease_out(now: float, want: float, share: float, length: float, delta: float) -> float:
 	if want <= now or (want - now < 0.002 and share > 0.0):

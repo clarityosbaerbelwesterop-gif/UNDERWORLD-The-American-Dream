@@ -1,17 +1,27 @@
 extends "res://Tests/test_camera_clip.gd"
 ## T-CAM-01 pictures in Brooklyn: his shoulder at a facade, at a wall behind him, the van parked beside it, a car backed up to a
-## wall, a van and a passer-by right behind. UW_CAPTURE_DIR; UW_CAMERA_SABOTAGE=old for the cameras as they were.
+## wall, a van and a passer-by right behind. UW_CAPTURE_DIR. Every place twice in
+## one run: before_* with the cameras as they were (UW_CAMERA_SABOTAGE=old), after_* as they are.
 var _out := ""
+
+func _mode(old: bool) -> void:
+	LensGuard._mode = "old" if old else ""
+	rig.spring_arm.collision_mask = 9 if old else 0
+	rig.set("_room", Vector2.ONE)
 
 func snap(title: String, cam: Camera3D) -> void:
 	watch = Callable()
-	root.disable_3d = false
-	for i in 4:
-		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_out.path_join(title + ".png"))
-	print("[CLIP] ", title, " lens ", cam.global_position)
-	root.disable_3d = true
+	for old in [true, false]:
+		_mode(old)
+		await frames(75)
+		root.disable_3d = false
+		for i in 3:
+			await process_frame
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(_out.path_join(("before_" if old else "after_") + title + ".png"))
+		print("[CLIP] ", "before " if old else "after ", title, " lens ", cam.global_position, " touches ", touches(cam.global_position, PROBE).map(_what))
+		root.disable_3d = true
 
 func _run() -> void:
 	_out = OS.get_environment("UW_CAPTURE_DIR")
@@ -40,7 +50,7 @@ func _run() -> void:
 	var wall: Vector3 = f.at - n * 0.42
 	await go(f.at)
 	for side in [1.0, -1.0]:
-		var along_wall := n.cross(Vector3.UP) * side
+		var along_wall: Vector3 = n.cross(Vector3.UP) * side
 		rig.set_yaw(yaw_to(along_wall + n * 0.25))
 		set_pitch(-8.0)
 		await frames(60)
@@ -73,10 +83,7 @@ func _run() -> void:
 	await snap("4_van_beside_the_facade", car.chase_camera)
 	await _leave()
 	await _drive_new("VH_Taxi_NY_01", Transform3D(out, wall + n * 9.0 + up))
-	await _set_car(Transform3D(out, wall + n * 7.0 + up))
-	Input.action_press("vehicle_brake")
-	await frames(170)
-	release_all()
+	await _set_car(Transform3D(out, wall + n * (-_box(car).position.z + 0.5) + up))
 	await snap("5_taxi_backed_up_to_the_wall", car.chase_camera)
 	var van := streamer.make_car("VH_Van_01", Transform3D(way, wall + n * 8.0 - way.z * 6.2 + up))
 	w.vehicles_root.add_child(van)

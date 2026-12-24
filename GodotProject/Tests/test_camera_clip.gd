@@ -416,13 +416,23 @@ func _motion() -> void:
 	b = _wall(Vector3(8, 6, 0.3), spot + Vector3(0.62, 3, 0), PI * 0.5)
 	put(spot)
 	rig.set_yaw(0.1)
-	await frames(90)
+	await frames(200)
 	var still := rig.camera.global_position
 	var shake := 0.0
 	for i in 60:
 		await frames(1)
 		shake = maxf(shake, rig.camera.global_position.distance_to(still))
 	check(shake < 0.01, "%s shoulder on the wall, standing: the lens moves %.4f m in a second" % [w.city, shake])
+	# looking along the wall, the shoulder on it: there is a picture, not the back of his head
+	rig.set_yaw(-0.25)
+	await frames(120)
+	var room: float = rig.camera.global_position.distance_to(head.call())
+	check(room > 1.8, "%s shoulder on the wall, looking along it: the lens finds room %.2f m behind him" % [w.city, room])
+	Input.action_press("aim")
+	await frames(60)
+	room = rig.camera.global_position.distance_to(head.call())
+	Input.action_release("aim")
+	check(room > 0.9, "%s and while he aims (%.2f m)" % [w.city, room])
 	# the crosshair ray starts at the lens and runs along the picture's centre
 	var r := rig.get_aim_ray()
 	check((r[0] as Vector3).distance_to(rig.camera.global_position) < 0.02 and (r[1] as Vector3).dot(-rig.camera.global_basis.z) > 0.99999,
@@ -596,7 +606,9 @@ func _cars() -> void:
 		await _car_at(tag + " turning out of the parking spot", _free(way, wall + n * (wide + 0.5) + up, n),
 			["vehicle_accelerate", "move_right" if (way.x.dot(n)) > 0.0 else "move_left"], 100)
 		await _car_at(tag + " tail at the wall and off", _free(out, wall + n * (tail + 0.4) + up, n), ["vehicle_accelerate"], 60)
-		await _car_at(tag + " backs up to the wall", Transform3D(out, wall + n * (tail + 5.0) + up), ["vehicle_brake"], 170)
+		await _car_at(tag + " backs up to the wall", Transform3D(out, wall + n * (tail + 2.6) + up), ["vehicle_brake"], 150)
+		var left := (car.global_position - wall).dot(n) - tail
+		check(left < 1.6, "%s: it got there (%.2f m between tail and wall)" % [tag, left])
 		await _car_at(tag + " nose at the wall and back", _free(back, wall + n * (nose + 0.4) + up, n), ["vehicle_brake"], 60)
 		# a van right behind him, then he backs into it
 		var mid := wall + n * 8.0

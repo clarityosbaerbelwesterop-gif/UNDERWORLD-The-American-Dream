@@ -238,3 +238,9 @@ Where: The Route, after the pick-up
 How to reproduce: START, DOWN x3, A, A (Story), A (slot 01)
 Seen: 1 / 1 (with F-1-7: 2 of 2 missions)
 Evidence: evidence/C8_F-2-16_route_gone_after_continue.jpg evidence/C8_F-2-16_route_quit_continue.jpg (clip, not in repo) 183147_C8_route_quit_continue.mp4
+### F-3-1 · C9 · cosmetic · 18:41
+What: Two sedans side by side carry the identical number plate "UW 8632" (parked one and traffic one); a taxi/pickup/sedan plates "UW 4405" also repeat.
+Where: The Route, street in front of the safehouse [-80,24]
+How to reproduce: walk up to the parked dark sedan, wait for the next sedan
+Seen: 1 place, 2 cars in one picture
+Evidence: evidence/C9_F-3-1_same_plate_two_cars.jpg

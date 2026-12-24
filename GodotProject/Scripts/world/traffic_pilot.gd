@@ -44,12 +44,15 @@ var passing := false
 var gap := INF                        # free metres in front of the bumper, along the line
 var ahead: Object = null              # who ends them
 var ahead_speed := 0.0                # his speed along the line (minus: he is coming)
-var nose := 3.0                       # free metres in front of the bonnet with the wheels as they are
+var nose := INF                       # free metres in front of the bonnet with the wheels as they are
+var nose_who: Object = null
+var nosed := 0.0                      # s he has been standing with his bonnet up against somebody beside the line
 var held: float:                      # s he has been standing behind somebody who does not move
 	get: return d["held"]
 	set(v): d["held"] = v
 var backing := 0.0                    # s left of a reverse
 var back_steer := 0.0
+var back_room := 0.9                  # m he keeps behind him while he does
 var standing := false
 var wedged := 0.0                     # s of gas without getting anywhere
 var idle := 0.0                       # s since he last got on
@@ -71,7 +74,7 @@ func _init(system: TrafficSystem, driver: Dictionary) -> void:
 	sys = system
 	d = driver
 	car = d["car"]
-	_tick = system.drivers.size() % SEE_EVERY         # not all on the same frame
+	_tick = int(car.get_instance_id() >> 4) % SEE_EVERY           # not all on the same frame
 
 ## [front, rear, half width] of a body, from its collision hull.
 static func size_of(v: Vehicle) -> Array:
@@ -210,12 +213,13 @@ func sweep(side: float, reach: float, bodies: Array) -> Array:
 				break
 	return best
 
-## The bonnet itself, not the line: metres his front corners get with the wheels as they are now, 3 at most.
+## The bonnet itself, not the line: metres his front corners get with the wheels as they are now, INF from 3 m on.
 func _nose() -> float:
 	var axle := flat(car.global_transform * Vector3(0, 0, -1.4))
 	var yaw := flat(car.global_basis.z).angle()
 	var bend := -tan(deg_to_rad(car.steer_angle_deg)) / 2.95    # wheels left (+) = angle down in the x-z plane
 	var r := half * 0.5
+	nose_who = null
 	for k in 7:
 		var dir := Vector2.from_angle(yaw)
 		for side in [-r, r]:
@@ -224,10 +228,11 @@ func _nose() -> float:
 				var rel: Vector2 = b[0] - p
 				var near: Vector2 = rel - b[1] * clampf(rel.dot(b[1]), -b[3], b[3]) - b[2] * clampf(rel.dot(b[2]), -b[4], b[4])
 				if near.length_squared() < (r + 0.1) * (r + 0.1):
+					nose_who = b[5]
 					return maxf(0.0, k * 0.5 - 0.25)
 		axle += dir * 0.5
 		yaw += bend * 0.5
-	return 3.0
+	return INF
 
 ## Room behind the car, up to `far` metres.
 func _room_behind(far := 6.0) -> float:
@@ -345,9 +350,10 @@ func _try_pass(to_node: float) -> bool:
 	passing = true
 	return true
 
-func _back_up(secs: float, steer: float) -> bool:
-	if _room_behind() < 1.6:
+func _back_up(secs: float, steer: float, need := 1.6) -> bool:
+	if _room_behind() < need:
 		return false
+	back_room = minf(need, 0.9)
 	backing = secs
 	back_steer = steer
 	return true
@@ -413,6 +419,8 @@ func drive(delta: float) -> void:
 	if claim == a and a != b and WorldLayout.PITCH - to_node > BOX_OUT + rear or claim != a and claim != b:
 		claim = Vector2i(-1, -1)
 
+	if not is_instance_valid(nose_who):
+		nose_who = null
 	# 1. what is on the line
 	_tick += 1
 	gap -= speed * delta
@@ -510,7 +518,7 @@ func drive(delta: float) -> void:
 			_sort_out(delta, to_node)
 		if backing > 0.0:
 			backing -= delta
-			if _tick % SEE_EVERY == 0 and _room_behind(3.0) < 0.9:
+			if _tick % SEE_EVERY == 0 and _room_behind(3.0) < back_room:
 				backing = 0.0
 			_reverse(1.6, back_steer if back_steer != 0.0 else _steer_back())
 			standing = true
@@ -540,6 +548,14 @@ func drive(delta: float) -> void:
 		want = minf(want, sqrt(6.0 * maxf(0.0, nose - 0.6)))
 		if passing and stands and nose < 0.9 and foreign_moved > 2.0:
 			_back_up(1.3, -steer)                    # too tight to swing out: a bit more run-up
+		# two bonnets up against each other beside the line: one of them goes back a little and straightens up
+		nosed = nosed + delta if stands and nose < 0.9 and not passing and nose_who is Vehicle and mode != "jam" else 0.0
+		var after := 2.0
+		if is_instance_valid(nose_who) and nose_who.get_instance_id() < car.get_instance_id():
+			after = 4.5
+		if nosed > after and not (_foreign(nose_who) and foreign_moved < 2.0):
+			nosed = 0.0
+			_back_up(1.5, -steer, 0.6)
 
 	# 6. the pedals
 	if want < 0.5 and (speed < 1.2):

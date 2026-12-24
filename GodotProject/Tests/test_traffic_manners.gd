@@ -7,9 +7,10 @@ extends SceneTree
 ##   S3  the player backs out of a queue and pulls out (real input actions)
 ##   S4  soak: the ordinary dense traffic with the player parked at the kerb
 ##   S5  twelve cars at one crossing
+##   S6  the ordinary traffic again, the van abandoned in the lane right behind a crossing (the buyer's door)
 ## Downtown Los Angeles is the street of Area_Downtown (the buyer); Brooklyn is the street of Jason's room.
 ##   UW_MANNERS=S1,S4   only these scenes      UW_MANNERS_CITY=LA|NY   only this city
-##   UW_MANNERS_SOAK=600   seconds of S4 per city (default 75: the gate; the long run is in the handoff note)
+##   UW_MANNERS_SOAK=600   seconds of S4 and S6 per city (default 75: the gate; the long run is in the handoff note)
 ##   UW_MANNERS_SEED=7     another draw of cars and turns
 ##   UW_MANNERS_LOG=/dir   positions over time as JSON (for the plots)
 ## Negative controls: UW_TRAFFIC_SABOTAGE=tailgate | push | barge | box | jam (see traffic_system.gd).
@@ -296,13 +297,15 @@ func s2() -> void:
 		places[c] = c.global_position
 	var free := -1.0
 	var away := false
+	var parked := false
 	for f in 60 * 75:
 		if not away:
 			steer_player(lane(clampf((van.global_position.z - lane(0.0).z + 9.0) / WorldLayout.PITCH, 0.0, 1.5)), 5.0)
 			away = van.global_position.z > lane(1.0).z - 14.0 or f > 60 * 14
-		elif van.global_position.distance_to(home) < 90.0:
-			hands_off()                    # out of the way: only the street is judged from here on
-			van.global_position = lane(0.1) + Vector3(-55.0, 0.2, -90.0)
+		elif not parked:
+			parked = true                  # at the kerb: only the street is judged from here on
+			hands_off()
+			van.global_transform = Transform3D(Basis.IDENTITY, lane(0.86) + Vector3(-2.0, 0.1, 0))
 			van.linear_velocity = Vector3.ZERO
 		await physics_frame
 		record()
@@ -314,7 +317,8 @@ func s2() -> void:
 	hands_off()
 	save_track()
 	check(touch == 0, "and nobody touched it on the way out")
-	check(free >= 0.0 and free < 60.0, "the street flows again: every waiting car is on its way after %.0f s (< 60)" % free)
+	var gone := places.keys().filter(func(c): return not is_instance_valid(c)).size()
+	check(free >= 0.0 and free < 60.0 and gone <= 1, "the street flows again: every waiting car is on its way after %.0f s (< 60), %d of %d taken off the map" % [free, gone, places.size()])
 
 # --- S3 -------------------------------------------------------------------------------------------
 ## `wall`: a dead car stands right behind the one that waits, so it cannot give way.
@@ -430,10 +434,12 @@ func reason(d: Dictionary, chain := []) -> String:
 				return "exit full" if absf((e["car"] as Vehicle).forward_speed) > 0.5 else reason(e, chain + [c])
 	return ""
 
-func s4(secs: float) -> void:
-	scene = "S4"
+func s4(secs: float, in_lane := false) -> void:
+	scene = "S6" if in_lane else "S4"
 	await clear_street()
-	await seat_player(lane(0.5) + Vector3(-2.0, 0, 0), 0.0)      # at the kerb
+	# at the kerb, or in the lane at the buyer's door, 13 m behind the crossing: the spot where the tester got stuck
+	await seat_player(lane(0.24) if in_lane else lane(0.5) + Vector3(-2.0, 0, 0), 0.0)
+	var home := van.global_position
 	tr.max_cars = 10
 	var cars_env := OS.get_environment("UW_MANNERS_CARS")
 	if cars_env.is_valid_int():
@@ -516,6 +522,8 @@ func s4(secs: float) -> void:
 	check(s["skew"] == 0, "no car stays across its lane for 5 s (%d)" % s["skew"])
 	check(s["stand"] == 0, "nobody stands for 30 s without a red light or a real reason (%d, longest %.0f s)" % [s["stand"], longest])
 	check(s["popped"] == 0, "no car vanishes in view (%d)" % s["popped"])
+	if in_lane:
+		check(van.global_position.distance_to(home) < 0.1, "the van still stands where he left it")
 
 # --- S5 -------------------------------------------------------------------------------------------
 func s5() -> void:
@@ -620,6 +628,9 @@ func _city(id: String) -> void:
 	if on.call("S4"):
 		var t := OS.get_environment("UW_MANNERS_SOAK")
 		await s4(float(t) if t.is_valid_float() else 75.0)
+	if on.call("S6"):
+		var t := OS.get_environment("UW_MANNERS_SOAK")
+		await s4(float(t) if t.is_valid_float() else 75.0, true)
 	hands_off()
 	w.queue_free()
 	await frames(10)

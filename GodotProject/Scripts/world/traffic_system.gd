@@ -43,6 +43,7 @@ var _spawn_cooldown := 0.0
 var red_light_stops := 0              # stats for tests
 var _all: Array = []                  # every Vehicle in the world, once per frame
 var _all_at := -1
+var _wheel := {}                      # instance id of the car -> TrafficPilot, every ambient car
 var _pilots := {}                     # Vehicle -> TrafficPilot, those with somebody alive at the wheel
 ## Story beats that need empty streets (M05: the harbor road is the airstrip): no spawns, and the
 ## ambient cars are removed.
@@ -89,9 +90,13 @@ func _physics_process(delta: float) -> void:
 	# whole traffic system stops driving and spawning
 	drivers = drivers.filter(func(dd): return is_instance_valid(dd["car"]))
 	_pilots.clear()
+	var wheel := {}
 	for d in drivers:
+		var id: int = (d["car"] as Vehicle).get_instance_id()
+		wheel[id] = _wheel[id] if _wheel.has(id) else TrafficPilot.new(self, d)
 		if not CarCrew.is_dead(d["car"]):
-			_pilots[d["car"]] = d["pilot"]
+			_pilots[d["car"]] = wheel[id]
+	_wheel = wheel
 	for d in drivers.duplicate():
 		var car: Vehicle = d["car"]
 		var p := _world.player
@@ -203,7 +208,6 @@ func _spawn_car(a: Vector2i, b: Vector2i, pos: Vector3, fwd: Vector3) -> void:
 	_world.vehicles_root.add_child(car)
 	car.linear_velocity = fwd * cruise_speed * 0.8
 	var d := {"car": car, "a": a, "b": b, "next": _choose_next(a, b), "held": 0.0, "stopped_red": false, "born": clock}
-	d["pilot"] = TrafficPilot.new(self, d)
 	drivers.append(d)
 	_crew(car)
 	car_spawned.emit(car)
@@ -293,7 +297,7 @@ func _drive(d: Dictionary, delta: float) -> void:
 		d["b"] = nxt
 		d["next"] = _choose_next(b, nxt)
 		d["stopped_red"] = false
-	var pilot: TrafficPilot = d["pilot"]
+	var pilot: TrafficPilot = _wheel[car.get_instance_id()]
 	pilot.drive(delta)
 	# hopelessly wedged: taken off the street, but only where nobody sees it go
 	if pilot.idle > 40.0 and car.global_position.distance_to(_world.focus_position()) > 35.0 \

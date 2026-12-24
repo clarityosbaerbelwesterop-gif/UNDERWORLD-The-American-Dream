@@ -54,7 +54,7 @@ done
 marmor_car="$T/marmor/PT_UWP_MarmorCar"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor" > "$T/logs/marmor_finish.log" 2>&1
 expect_rc "raw car -> vehicle contract (pivots, wheels, sockets, collision, refusals)" 0 $? "$T/logs/marmor_finish.log"
-for mode in pivot levels collision sockets; do
+for mode in pivot levels collision sockets materials; do
   UW_MARMOR_FINISH_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor_$mode" > "$T/logs/marmor_finish_$mode.log" 2>&1
   expect_rc "finish-marmor-vehicle sabotage $mode is caught" 1 $? "$T/logs/marmor_finish_$mode.log"
 done

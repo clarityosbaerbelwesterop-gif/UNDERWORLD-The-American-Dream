@@ -11,6 +11,8 @@ Raw file, as Marmor's documentation describes it: a moving part `Wheel_FL` is an
 Spec: {"asset": "VH_X", "parts": {"car": "Body", "trim": "Frame"}, "seat": [x, y, z],
        "collision": [{"center": [x, y, z], "size": [x, y, z]}, ...]}  (Blender axes: front -Y, up +Z, metres)
 `parts` maps raw names onto contract names; several raw names may share one. Everything else must already fit.
+Materials: mat("Paint" | "Glass" | "Headlight" | "Taillight", ...) under exactly these names, because the game repaints cars and
+switches lamps by name. So no bake() and no game_ready() over the whole car: both melt all opaque parts into one material.
 """
 import json
 import os
@@ -27,6 +29,7 @@ REQUIRED = WHEELS + ("Body", "Interior", "Hood", "Bumper_F", "Bumper_R", "Door_F
 PARTS = REQUIRED + ("Trunk", "Cabin",      # a pickup has a bed instead of a trunk
                      "Frame", "Door_RL", "Door_RR", "SteeringWheel")
 LOD = re.compile(r"_LOD(\d+)$")
+MATERIALS = ("Paint", "Glass", "Headlight", "Taillight")     # garage_job.gd, material_pass.gd, car_lights.gd, car_fire.gd
 MARK = "uw_marmor_source"          # on the root of every .blend this step wrote
 
 
@@ -119,6 +122,20 @@ def check(obs):
             lo, _ = _bounds(obs[n])
             if abs(lo.y - obs[n].location.y) > 0.06:
                 errs.append(f"{n}: pivot must sit on the front edge (hinge), it is {abs(lo.y - obs[n].location.y) * 100:.0f} cm away")
+    return errs
+
+
+def check_materials(asset, obs):
+    """What the game finds by material name must be there; the windows must let light through."""
+    mats = {s.material.name: s.material for ob in obs for s in ob.material_slots if s.material}
+    errs = [f"no material '{w}' (the game finds it by name; a baked car has one material for everything)"
+            for w in MATERIALS if f"M_{asset}_{w}" not in mats]
+    glass = mats.get(f"M_{asset}_Glass")
+    if glass and glass.use_nodes:
+        bsdf = next((n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        alpha = bsdf and bsdf.inputs["Alpha"]
+        if alpha and not alpha.is_linked and alpha.default_value > 0.99:
+            errs.append("Glass is opaque, give it an alpha below 1")
     return errs
 
 
@@ -223,6 +240,9 @@ def finish(raw, spec_path, out=None, repo=None):
     if errs:
         raise FinishError("; ".join(errs))
     _names(asset, obs.values())
+    errs = [] if sabotage("materials") else check_materials(asset, obs.values())
+    if errs:
+        raise FinishError("; ".join(errs))
     wheels = [obs[n] for n in WHEELS]
     if not sabotage("collision"):
         _collision(asset, spec["collision"], root, wheels)

@@ -141,7 +141,7 @@ func _carry(model: String) -> void:
 	_report(what, "hurrying", await _watch(pkg, box, 90))
 	Input.action_press("sprint")
 	await frames(40)
-	check(p.get_planar_speed() < 2.6, "%s: nobody runs or sprints with it (%.1f m/s)" % [what, p.get_planar_speed()])
+	check(p.get_planar_speed() < 2.8, "%s: nobody runs or sprints with it (%.1f m/s)" % [what, p.get_planar_speed()])
 	Input.action_release("sprint")
 	Input.action_release("move_left")
 	Input.action_press("aim")

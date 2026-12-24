@@ -300,6 +300,7 @@ func _on_objective_text(text: String) -> void:
 
 
 func _on_objective_started(_index: int, obj: ObjectiveData) -> void:
+	fail_label.text = ""                   # the line of a failed try is over with the next one (T-MIS-10)
 	var p := obj.marker_path if not obj.marker_path.is_empty() else obj.target_path
 	_marker_target = null
 	if not p.is_empty() and mission != null and mission.level != null:

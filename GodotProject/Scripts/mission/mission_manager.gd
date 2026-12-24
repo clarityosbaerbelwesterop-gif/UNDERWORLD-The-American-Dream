@@ -54,6 +54,9 @@ var current_index := -1
 ## Index of the objective to rewind to on fail (-1 = mission start).
 var checkpoint_index := -1
 var fail_reason := ""
+## T-MIS-10: a failed mission waits for the player's answer (FailScreen) instead of starting over by itself.
+## StoryMissions and GameBoot set it; a bare manager in a test still restarts after `fail_delay`.
+var ask_after_fail := false
 var elapsed := 0.0
 var level: Node
 var player: Node3D
@@ -303,6 +306,8 @@ func _persist_checkpoint() -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == State.FAILED:
+		if ask_after_fail:
+			return
 		_fail_timer -= delta
 		if _fail_timer <= 0.0:
 			restart_from_checkpoint()
@@ -762,8 +767,6 @@ func _restore_checkpoint() -> void:
 		player.global_position = _saved["player_pos"]
 		if "velocity" in player:
 			player.set("velocity", Vector3.ZERO)
-		if mission_car != null and _saved.has("pkg_vehicle") and _saved["pkg_vehicle"] == mission_car:
-			player.global_position = _saved["car_pos"]
 	if player_health != null:
 		# Reset once, so the HUD and listeners never see a spurious full heal.
 		var refill := OS.is_debug_build() and OS.get_environment("UW_CAMPAIGN_SABOTAGE") == "refill"
@@ -780,7 +783,7 @@ func _restore_checkpoint() -> void:
 			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])
 			mission_car.linear_velocity = Vector3.ZERO
 			mission_car.angular_velocity = Vector3.ZERO
-		mission_car.health = _saved.get("car_health", mission_car.health)
+		_mend(mission_car)
 	_restore_package()
 	# A failed delivery can roll back to before pickup, across town from the
 	# package. Distance checks must follow the restored attempt, not the failed one.
@@ -793,6 +796,13 @@ func _restore_checkpoint() -> void:
 		seat_ally()
 	package = _find_package()
 	_wire_package()
+
+func _mend(car: Vehicle) -> void:
+	car.health = car.data.max_health         # T-MIS-10: nobody goes on with a car that is about to give up
+	var fire := CarFire.of(car)
+	if fire != null and not fire.burnt:
+		car.remove_child(fire)
+		fire.queue_free()
 
 ## T-SAVE-01 / B-M01-09: put the package back into the state the checkpoint saw. Before this the crate
 ## always went back onto the bench with its Interactable already used - after dying with the

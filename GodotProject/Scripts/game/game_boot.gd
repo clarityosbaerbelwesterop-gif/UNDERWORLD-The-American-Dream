@@ -82,6 +82,8 @@ func _ready() -> void:
 		if save_slot != "" and not mix_slots:
 			save_slot = CampaignSlots.key(profile, CAMPAIGN_SLOT)
 	mission.save_slot = save_slot
+	mission.ask_after_fail = true
+	mission.mission_failed.connect(_ask.bind(campaign))
 	# T-LVL-04: the city around the block. Tests without a picture do not wait for it.
 	var around := LevelSurroundings.around(level)
 	if DisplayServer.get_name() != "headless":
@@ -105,6 +107,28 @@ func _ready() -> void:
 		return
 	MissionOpening.dead_drop(mission)
 
+
+## T-MIS-10: the same failure screen as in the open world.
+func _ask(reason: String, campaign: bool) -> void:
+	InputGate.seal(get_tree())
+	InputGate.stop_car(mission.player as PlayerController)
+	FailScreen.raise(level, reason, mission.restart_from_checkpoint, _give_up.bind(campaign, CampaignSlots.active))
+
+## "Quit mission": back on the street of the story, a few steps beside the marker, Dead Drop still to be done. The
+## single mission goes back to the title and keeps its checkpoint there.
+func _give_up(campaign: bool, profile: int) -> void:
+	if not campaign:
+		LoadingScreen.travel(get_tree(), CampaignSlots.M01_SCENE, "")
+		return
+	var slot := CampaignSlots.key(profile, WorldRoot.SAVE_SLOT)
+	var d := SaveGame.read(slot)
+	if CampaignSlots.valid_world(d, CampaignSlots.LA):
+		for m: Dictionary in StoryMissions.load_chain("LA"):
+			if m.id == mission.mission.id:
+				d.player = SaveGame.vec3_to_json(WorldLayout.v3(m.start) + StoryMissions.LEAVE_AT)
+		if SaveGame.write(slot, d) == OK:
+			SaveGame.delete(save_slot)
+	LoadingScreen.travel(get_tree(), CampaignSlots.LA_SCENE)
 
 func _save_reward(md: MissionData, flag: String, profile: int) -> bool:
 	if CampaignSlots.active != profile or md.id != flag:

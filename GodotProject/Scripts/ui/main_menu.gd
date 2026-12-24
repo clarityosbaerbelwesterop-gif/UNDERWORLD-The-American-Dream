@@ -153,6 +153,8 @@ func _summary(info: Dictionary) -> String:
 	var location := UWSettings.text("city_new_york") if info.city == CampaignSlots.NY else UWSettings.text("city_los_angeles")
 	if info.checkpoint:
 		location = UWSettings.text("slot_dead_drop")
+	elif String(info.get("mission", "")) != "":
+		location += "  ·  " + info.mission                # T-MIS-10: what he is in the middle of
 	return UWSettings.text("slot_continue") % [location, info.cash]
 
 func _on_locale_changed() -> void:

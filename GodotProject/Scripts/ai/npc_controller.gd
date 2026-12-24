@@ -257,7 +257,12 @@ func find_cover() -> CoverPoint:
 
 # --- events -------------------------------------------------------------------
 
+## T-MIS-10: a character the running mission still has to talk to stands where he is, whatever goes off around him.
+var steady := false
+
 func send_event(ev: String) -> void:
+	if steady:
+		return
 	if not _events.has(ev):
 		_events.append(ev)
 

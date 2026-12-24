@@ -138,7 +138,7 @@ func _give_back() -> void:
 	if is_instance_valid(p):
 		p.health.invulnerable = _was_safe
 		if not p.is_dead():
-			p.input_enabled = _was_input
+			p.input_enabled = _was_input or p.vehicle == null     # not "off" because InputGate was still shut (T-MIS-10)
 		var v := p.vehicle
 		var vc := v.get_node_or_null("ChaseCamera") as Camera3D if v != null else null
 		if v != null and "chase_camera" in v and v.chase_camera != null:

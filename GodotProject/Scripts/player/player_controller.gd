@@ -94,7 +94,9 @@ const STEP_OVERLAP := 0.02
 @export var collision_shape_path: NodePath = ^"CollisionShape3D"
 
 ## Disable to freeze player input (cutscenes, vehicle, tests).
-@export var input_enabled := true
+@export var input_enabled := true:
+	get:
+		return input_enabled and not InputGate.closed()     # T-MIS-10: nothing held over a failure acts
 ## Gameplay can block sprint (M01: carrying the package).
 var can_sprint := true
 

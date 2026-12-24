@@ -154,7 +154,8 @@ var _saved_vis := {}
 ## T-OW-09: WASTED / BUSTED title and a full-screen fade (both run on real time, not game time).
 var _title: Label
 var _fade: ColorRect
-func show_title(text: String, col: Color) -> void:
+var _why: Label
+func show_title(text: String, col: Color, why := "") -> void:
 	if _title == null:
 		_title = _label("", 104, col, HORIZONTAL_ALIGNMENT_CENTER)
 		_title.name = "BigTitle"
@@ -166,6 +167,13 @@ func show_title(text: String, col: Color) -> void:
 		_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_title.add_theme_constant_override("outline_size", 14)
 		top_root.add_child(_title)
+		_why = _label("", 34, Color(0.96, 0.92, 0.86), HORIZONTAL_ALIGNMENT_CENTER)      # T-MIS-10: and what happened, in words
+		_why.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_why.offset_left = -900
+		_why.offset_right = 900
+		_why.offset_top = 90
+		_title.add_child(_why)
+	_why.text = why
 	_title.add_theme_color_override("font_color", col)
 	_title.text = text
 	_title.visible = true
@@ -210,7 +218,6 @@ func bind_mission(m: MissionManager) -> void:
 		combat.control_hints.bind_mission(m)
 	m.objective_text_changed.connect(func(t: String): objective_label.text = t)
 	m.subtitle.connect(show_subtitle)
-	m.mission_failed.connect(func(r: String): show_notice("MISSION FAILED - " + r, 3.0))
 	objective_label.text = m.objective_line()
 
 func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:

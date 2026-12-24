@@ -1,5 +1,6 @@
-## M08–M16 use the standard objective, health, inventory and checkpoint machinery.
-## Only the current mission's set may supply its cars, crew, fights and pickups.
+## Every station of the open world, Los Angeles and New York, uses the standard objective, health, inventory and
+## checkpoint machinery. Only the current mission's set may supply its cars, crew, fights and pickups.
+## (T-MIS-10: until then only M08-M16; the name of the file is older than that.)
 extends MissionManager
 
 signal rewinding(index: int)
@@ -8,7 +9,10 @@ const REACH := 2.5
 var wanted: WantedSystem
 var consumed := false
 var commit_result: Callable
-var allow_return: Callable
+## T-MIS-10: the world around the mission (CheckpointWorld), kept and put back by StoryMissions.
+var world_snapshot: Callable
+var world_restore: Callable
+const LOW_HEALTH := 0.4                 # of his maximum; every step is a checkpoint now, none may be a dying man's
 
 static func broken(mode: String) -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_CH2_SABOTAGE") == mode
@@ -102,12 +106,6 @@ func _check_failure_conditions() -> void:
 		elif player.get("vehicle") != car and player.global_position.distance_to(car.global_position) > package_stray_distance:
 			fail("Cargo left behind")
 
-func _physics_process(delta: float) -> void:
-	if state == State.FAILED and Input.is_action_just_pressed("interact") and allow_return.is_valid():
-		if allow_return.call():
-			return
-	super._physics_process(delta)
-
 func finish_credits() -> void:
 	var obj := current_objective()
 	if obj != null and obj.has_meta(&"uw_credits"):
@@ -115,15 +113,18 @@ func finish_credits() -> void:
 
 func _snapshot_initial() -> void:
 	super._snapshot_initial()
-	# The crew can finish the fight after Jason has already entered the car.
-	# Rewind that checkpoint to the exit socket with the bag in his hands,
-	# just like the normal on-foot route; never respawn inside a vehicle.
-	if mission.id == "M09_BankJob" and is_instance_valid(package) and package.is_loaded():
+	# Never respawn inside a vehicle: from the step he picked it up until it is handed over the cargo is in his
+	# hands at a checkpoint, whether it lay in the car or he had put it down.
+	if is_instance_valid(package) and not consumed and _cargo_taken():
 		_saved.pkg_state = CarriedItem.State.CARRIED
 		_saved.pkg_vehicle = null
 		_saved.pkg_parent = player
 	_saved.consumed = consumed
-	_saved.wanted = wanted.stars if wanted != null else 0
+	_saved.wanted = 0                     # T-MIS-10: a checkpoint is no hunt; the step itself sets the stars it needs
+	if player_health != null:
+		_saved.player_health = maxf(player_health.health, player_health.max_health * LOW_HEALTH)
+	if world_snapshot.is_valid():
+		_saved.world = world_snapshot.call()
 	var ride := player.get("vehicle") as Vehicle
 	if ride != null:
 		for socket in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
@@ -131,8 +132,22 @@ func _snapshot_initial() -> void:
 				_saved.player_pos = ride.get_socket(socket).global_position + Vector3.UP * 0.12
 				break
 
+func _cargo_taken() -> bool:
+	for i in range(checkpoint_index + 1):
+		var obj := mission.objectives[i]
+		if obj.kind == ObjectiveData.Kind.INTERACT and obj.target_path == NodePath(String(package.name) + "/Interact"):
+			return true
+	return false
+
+## Money he makes on the way is his, whatever happens to the mission; what he spent comes back with what he bought.
+func earned(amount: int) -> void:
+	if _saved.get("world", {}).has("cash"):
+		_saved.world.cash = int(_saved.world.cash) + amount
+
 func export_checkpoint() -> Dictionary:
 	var data := super.export_checkpoint()
+	if _saved.has("world"):
+		data["world"] = _saved.world.duplicate(true)
 	data["inventory"] = _saved.get("inventory", {}).duplicate(true)
 	data["wanted"] = _saved.wanted
 	data["consumed"] = _saved.consumed
@@ -143,12 +158,14 @@ func _import_checkpoint(data: Dictionary) -> void:
 	_saved.inventory = data.inventory.duplicate(true)
 	_saved.wanted = int(data.wanted)
 	_saved.consumed = data.consumed
+	_saved.world = data.get("world", {}).duplicate(true)
 
 func _restore_checkpoint() -> void:
 	var ride: Node = player.get("vehicle")
 	if is_instance_valid(ride) and ride.has_method("eject_driver"):
 		ride.eject_driver()
 	rewinding.emit(checkpoint_index)
+	_resolve_cast()                      # a wreck was replaced by a whole car (CheckpointWorld)
 	spawn_groups.clear()
 	_prepare_waves()
 	if wanted != null:
@@ -158,6 +175,8 @@ func _restore_checkpoint() -> void:
 	elif package != null and package.is_carried():
 		package.drop()
 	super._restore_checkpoint()
+	if world_restore.is_valid():
+		world_restore.call(_saved.get("world", {}))
 	# Only the current mission's interactions are one-shot. Rewind those used
 	# after the checkpoint (e.g. reading the evidence just before a death).
 	for i in mission.objectives.size():

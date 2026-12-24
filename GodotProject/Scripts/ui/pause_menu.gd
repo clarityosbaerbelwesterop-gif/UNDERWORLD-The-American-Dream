@@ -129,6 +129,8 @@ func show_save_retry(action: Callable) -> void:
 	_show_main()
 
 func toggle() -> void:
+	if FailScreen.up():
+		return                   # T-MIS-10: a failed mission asks its own question first
 	if open and _retry_save.is_valid():
 		if not _retry_save.call():
 			return

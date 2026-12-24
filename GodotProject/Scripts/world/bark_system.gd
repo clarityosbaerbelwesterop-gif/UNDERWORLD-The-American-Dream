@@ -2,7 +2,7 @@
 # a voice: scared lines when they flee, relief when it is over, small talk when the player walks
 # by, officers shouting, and Jason's own dry remarks on wanted levels and jobs. Lines live in
 # Data/World/barks.json (original writing, owner/writer review). The speaker's mouth moves, and what is
-# said within `subtitle_range` is a subtitle (no VO yet, M8). No letters float in the air (T-MIS-08), and
+# said within `subtitle_range` is a subtitle and a voice (VoiceOver.remark, T-AUD-04). No letters float in the air (T-MIS-08), and
 # while a scene is filmed the street keeps quiet.
 class_name BarkSystem
 extends Node
@@ -54,7 +54,7 @@ func _hook_npc(npc: NPCController) -> void:
 		elif from == "flee" and to == "idle" and rng.randf() < 0.35:
 			say(npc, "calm_down"))
 
-## `speaker` says something (2.8 s). Returns the text ("" if none / too many talking / a scene is running).
+## `speaker` says something (2.8 s, or as long as the voice). Returns the text ("" if none / too many talking / a scene is running).
 func say(speaker: Node3D, context: String) -> String:
 	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet:
 		return ""
@@ -65,10 +65,11 @@ func say(speaker: Node3D, context: String) -> String:
 	spoken += 1
 	var near := _world != null and speaker.global_position.distance_to(_world.focus_position()) < subtitle_range
 	var face := FaceTalk.of(speaker) if near else null
+	var clip := VoiceOver.instance.remark(speaker, VoiceOver.voice_of(speaker), text) if near and VoiceOver.instance != null else 0.0
 	if face != null:
-		face.speak(text, 2.4)
+		face.speak(text, 2.4, clip)
 	# bind the instance id, never the node: the speaker may be freed first
-	get_tree().create_timer(2.8).timeout.connect(_said.bind(face.get_instance_id() if face != null else 0))
+	get_tree().create_timer(maxf(2.8, clip + 0.4)).timeout.connect(_said.bind(face.get_instance_id() if face != null else 0))
 	if near:
 		line.emit("", text)
 	return text
@@ -79,11 +80,14 @@ func _said(face: int) -> void:
 	if o != null and is_instance_valid(o):
 		o.leave()
 
-## Jason / named speaker: subtitle only.
+## Jason / named speaker: subtitle, and his voice where he is.
 func say_line(speaker: String, context: String) -> String:
 	var text := pick(speaker + ":" + context)
 	if text != "":
 		spoken += 1
+		if VoiceOver.instance != null and _world != null and _world.player != null:
+			var p := _world.player
+			VoiceOver.instance.remark(p.vehicle if p.vehicle != null else p, speaker, text)
 		line.emit(speaker, text)
 	return text
 

@@ -1,0 +1,83 @@
+{
+	"_doc": "T-AUD-04: who speaks with which voice. DRAFT for the owner, who chooses by ear (Docs/Handoffs/claude-code/voice_casting/CASTING.md). A voice is a mix of the model's own voice vectors ('blend', weights), 'speed' (1 = as trained), 'beat' (seconds between two sentences, 0.3), 'pitch' in semitones (moves pitch and formants together: a bigger or smaller body) and 'fx' (phone). After a change run Tools/voice/build_voices.py: only the lines concerned are spoken again.",
+	"_never": "am_onyx, am_echo, bm_fable, af_alloy, af_nova, af_sky: named after presets of a commercial speech service. Every voice here is a mix of two, so no character has a stock voice.",
+	"voices": {
+		"Jason": {"blend": {"am_michael": 0.65, "am_adam": 0.35}, "speed": 0.93, "pitch": -1.0, "beat": 0.38},
+		"Sam": {"blend": {"am_fenrir": 0.65, "bm_lewis": 0.35}, "speed": 0.88, "pitch": -3.0, "beat": 0.45},
+		"Marco": {"blend": {"am_puck": 0.8, "am_liam": 0.2}, "speed": 0.94, "pitch": 0.5, "beat": 0.25},
+		"Whitlock": {"blend": {"af_kore": 0.5, "af_bella": 0.5}, "speed": 1.0, "pitch": -0.5},
+		"Lieutenant": {"blend": {"am_liam": 0.5, "am_adam": 0.5}, "speed": 0.98, "pitch": -2.0},
+		"Patron": {"blend": {"em_alex": 0.6, "bm_george": 0.4}, "speed": 0.88, "pitch": -3.0},
+		"Partner": {"blend": {"af_heart": 0.8, "af_aoede": 0.2}, "speed": 0.95, "pitch": 0.0},
+		"Dre": {"blend": {"am_liam": 0.6, "am_puck": 0.4}, "speed": 1.05, "pitch": -0.5},
+		"Ozzie": {"blend": {"bm_lewis": 0.5, "am_puck": 0.5}, "speed": 1.06, "pitch": -2.5},
+		"Landlord": {"blend": {"bm_george": 0.5, "bm_lewis": 0.5}, "speed": 0.94, "pitch": -1.0},
+		"Contact": {"blend": {"em_alex": 0.5, "am_michael": 0.5}, "speed": 0.95, "pitch": -2.0},
+		"Buyer": {"blend": {"bm_daniel": 0.5, "am_eric": 0.5}, "speed": 1.0, "pitch": -0.5},
+		"Buyer_NY": {"blend": {"am_liam": 0.5, "bm_lewis": 0.5}, "speed": 1.0, "pitch": -1.0},
+		"Crew_A": {"blend": {"am_adam": 0.5, "am_fenrir": 0.5}, "speed": 1.08, "pitch": 0.0},
+		"Cuervo": {"blend": {"em_santa": 0.5, "am_fenrir": 0.5}, "speed": 1.05, "pitch": -1.5},
+		"Guard": {"blend": {"em_alex": 0.5, "am_adam": 0.5}, "speed": 0.95, "pitch": -4.0},
+		"Tía Rosa": {"blend": {"ef_dora": 0.6, "af_kore": 0.4}, "speed": 0.92, "pitch": -1.5},
+		"Mechanic": {"blend": {"am_adam": 0.5, "bm_george": 0.5}, "speed": 0.98, "pitch": -2.0},
+		"Dealer": {"blend": {"am_eric": 0.5, "am_liam": 0.5}, "speed": 1.0, "pitch": -2.5},
+		"Runner": {"blend": {"am_puck": 0.5, "am_eric": 0.5}, "speed": 1.08, "pitch": 1.0},
+		"Fare": {"blend": {"af_sarah": 0.6, "af_bella": 0.4}, "speed": 1.05, "pitch": 0.5},
+		"street_m": {"blend": {"am_michael": 0.5, "am_puck": 0.5}, "speed": 1.02, "pitch": -0.5},
+		"street_f": {"blend": {"af_heart": 0.5, "af_sarah": 0.5}, "speed": 1.02, "pitch": 0.0},
+		"street_m2": {"blend": {"bm_george": 0.4, "am_fenrir": 0.6}, "speed": 0.95, "pitch": -1.5},
+		"street_f2": {"blend": {"af_aoede": 0.6, "af_kore": 0.4}, "speed": 1.0, "pitch": -0.5}
+	},
+	"street_voices": ["street_m", "street_f"],
+	"street_default": {"m": "street_m", "f": "street_f"},
+	"street_bodies": {},
+	"lines": {
+		"M01_DeadDrop.0.[02]": {"fx": "phone", "why": "Sam calls"},
+		"M02_TheRoute.0.0": {"fx": "phone", "why": "Sam is not there"},
+		"M02_TheRoute.3.0": {"fx": "phone", "why": "Sam is not there"},
+		"M08_Production.1.0": {"fx": "phone", "why": "the lieutenant waits at the water"},
+		"M07_Brooklyn.5.0": {"voice": "Buyer_NY", "why": "another man than the buyer in Los Angeles"},
+		"M04_TheRaid.0.0": {"speed": 1.02, "pitch": 0.5, "beat": 0.16, "why": "shouted"},
+		"M09_BankJob.3.*": {"speed": 1.02, "beat": 0.16, "why": "shouted"}
+	},
+	"say": {
+		"Los Angeles": "[Los](/lˌɔs/) [Angeles](/ˈænʤələs/)",
+		"Bogota": "[Bogota](/bˌOɡətˈɑ/)",
+		"Calloway": "[Calloway](/kˈæləwˌA/)",
+		"Nostrand": "[Nostrand](/nˈOstɹənd/)",
+		"Hermandad": "[Hermandad](/ˌɛɹmɑndˈɑd/)",
+		"Hermandad's": "[Hermandad's](/ˌɛɹmɑndˈɑdz/)",
+		"Cuervos": "[Cuervos](/kwˈɛɹvOs/)",
+		"Marcus": "[Marcus](/mˈɑɹkəs/)",
+		"Whitlock": "[Whitlock](/wˈɪtlˌɑk/)",
+		"Despierta": "[Despierta](/dɛspjˈɛɾtɑ/)",
+		"Mijo": "[Mijo](/mˈihO/)",
+		"mijo": "[mijo](/mˈihO/)",
+		"Delmar": "[Delmar](/dˈɛlmɑɹ/)",
+		"Should've": "[Should've](/ʃˈʊdəv/)",
+		"911": "nine one one",
+		"Eighty-twenty": "Eighty, twenty"
+	},
+	"candidates": {
+		"Jason": {"lines": ["M02_TheRoute.2.1", "M09_BankJob.5.0"], "voices": {
+			"A": {"blend": {"am_michael": 0.65, "am_adam": 0.35}, "speed": 0.93, "pitch": -1.0, "beat": 0.38},
+			"B": {"blend": {"am_fenrir": 0.6, "am_michael": 0.4}, "speed": 0.93, "pitch": -2.0, "beat": 0.38},
+			"C": {"blend": {"am_puck": 0.7, "am_adam": 0.3}, "speed": 0.9, "pitch": 0.0, "beat": 0.38}}},
+		"Sam": {"lines": ["M00_Arrival.1.2", "M15_Finale.2.0"], "voices": {
+			"A": {"blend": {"am_fenrir": 0.65, "bm_lewis": 0.35}, "speed": 0.88, "pitch": -3.0, "beat": 0.45},
+			"B": {"blend": {"bm_lewis": 0.6, "am_adam": 0.4}, "speed": 0.9, "pitch": -2.0, "beat": 0.45},
+			"C": {"blend": {"bm_george": 0.6, "am_michael": 0.4}, "speed": 0.9, "pitch": -3.5, "beat": 0.45}}},
+		"Marco": {"lines": ["M01_DeadDrop.0.1", "rosa_03.sold"], "voices": {
+			"A": {"blend": {"am_puck": 0.8, "am_liam": 0.2}, "speed": 0.94, "pitch": 0.5, "beat": 0.25},
+			"B": {"blend": {"am_liam": 0.6, "am_michael": 0.4}, "speed": 0.97, "pitch": 1.0, "beat": 0.25},
+			"C": {"blend": {"am_eric": 0.5, "em_alex": 0.5}, "speed": 0.95, "pitch": -1.0, "beat": 0.25}}},
+		"Whitlock": {"lines": ["M04_TheRaid.0.0", "M14_Revelation.3.0"], "voices": {
+			"A": {"blend": {"af_kore": 0.5, "af_bella": 0.5}, "speed": 1.0, "pitch": -0.5},
+			"B": {"blend": {"af_sarah": 0.6, "af_heart": 0.4}, "speed": 1.0, "pitch": -1.5},
+			"C": {"blend": {"bf_emma": 0.5, "af_aoede": 0.5}, "speed": 1.02, "pitch": -1.0}}},
+		"Lieutenant": {"lines": ["M08_Production.2.0", "M11_Revenge.6.0"], "voices": {
+			"A": {"blend": {"am_liam": 0.5, "am_adam": 0.5}, "speed": 0.98, "pitch": -2.0},
+			"B": {"blend": {"am_adam": 0.5, "am_puck": 0.5}, "speed": 0.96, "pitch": -3.0},
+			"C": {"blend": {"am_eric": 0.5, "am_fenrir": 0.5}, "speed": 1.0, "pitch": -4.0}}}
+	}
+}

@@ -87,6 +87,8 @@ func _refresh_offers(_mission_id := "") -> void:
 			markers[offer.id].visible = available
 
 func subtitle(speaker: String, text: String) -> void:
+	if VoiceOver.instance != null:
+		VoiceOver.instance.line(speaker, text, self)
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
 	if hud != null:
 		hud.show_subtitle(speaker, text)

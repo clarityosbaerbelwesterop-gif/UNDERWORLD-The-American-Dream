@@ -201,7 +201,11 @@ func test_marker() -> void:
 	await load_level()
 	mission.start()
 	# Objective index 1 = "Get in the car." -> marker = the sedan.
-	await seconds(8.5)
+	# T-AUD-04: the call lasts as long as it is spoken (8 s in the data, about 10 s with voices).
+	for i in 28:
+		if mission.current_index >= 1:
+			break
+		await seconds(0.5)
 	check(mission.current_index == 1, "mission is at objective 1 (%d)" % mission.current_index)
 	await frames(2)
 	var target := hud.get("_marker_target") as Node3D

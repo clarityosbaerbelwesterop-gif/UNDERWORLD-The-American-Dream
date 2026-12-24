@@ -44,6 +44,7 @@ var history: PackedStringArray = []
 var stats := {"played": 0, "culled": 0, "stolen": 0, "missing": 0}
 var music_state := ""
 var radio: CarRadio
+var voice: VoiceOver                   ## T-AUD-04: spoken lines, one at a time, on the VO bus
 var ambience_key := ""
 
 var _sabotage := false
@@ -153,6 +154,8 @@ func _ready() -> void:
 	radio = CarRadio.new()               # T-OW-22
 	add_child(radio)
 	radio.setup(self)
+	voice = VoiceOver.new()
+	voice.setup(self)
 	get_tree().node_added.connect(_on_node_added)
 	_scan(get_tree().root)
 
@@ -436,6 +439,8 @@ func _on_node_added(n: Node) -> void:
 	if (n is Weapon or n is FXEffect or n is Vehicle or n is PlayerController or n is NPCController
 			or n is PlayerWeaponController or n is DamageReceiver or n is MissionManager or n is CarriedItem):
 		n.set_meta(&"uw_audio", true)
+		if n is MissionManager:              # at once: a mission may speak in the frame it is made
+			voice.hook(n as MissionManager)
 		# Deferred: node_added fires while the parent is still setting up its children (no
 		# add_child allowed yet) and before spawn() has placed the node.
 		_register.call_deferred(n)

@@ -725,7 +725,7 @@ func _talk(speaker: String, partner: Node3D) -> void:
 		if talk == null:
 			continue
 		if who[1] and _line[1] != "":
-			talk.speak(_line[1], _line[2])
+			talk.speak(_line[1], _line[2], VoiceOver.seconds(_line[0], _line[1]))
 		elif partner != null:
 			talk.hush()
 		else:

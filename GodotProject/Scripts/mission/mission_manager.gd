@@ -318,7 +318,7 @@ func _advance() -> void:
 		_finish_mission()
 		return
 	var obj := mission.objectives[current_index]
-	_auto_left = obj.auto_seconds
+	_auto_left = _spoken_clock(obj)
 	_collect_spawn_group(current_index, obj)
 	_apply_wave_gate(obj)
 	_play_subtitles(obj)
@@ -875,11 +875,33 @@ func _play_subtitles(obj: ObjectiveData) -> void:
 	if _subtitle_left <= 0.0 and not _subtitle_queue.is_empty():
 		_show_next_subtitle()
 
+## T-AUD-04: a line stands as long as the data says, and never shorter than it is spoken.
+static func line_seconds(line: Dictionary) -> float:
+	return maxf(float(line.get("seconds", 2.5)), VoiceOver.hold(String(line.get("speaker", "")), String(line.get("text", ""))))
+
+## The clock of a timed objective waits for its spoken lines, and for those still open from the one before.
+func _spoken_clock(obj: ObjectiveData) -> float:
+	if obj.auto_seconds <= 0.0:
+		return obj.auto_seconds
+	var written := 0.0
+	var spoken := 0.0
+	var voices := 0.0
+	for line in obj.subtitles:
+		written += float(line.get("seconds", 2.5))
+		spoken += line_seconds(line)
+		voices += VoiceOver.hold(String(line.get("speaker", "")), String(line.get("text", "")))
+	if voices <= 0.0:                    # nobody has a voice: the clock of the data
+		return obj.auto_seconds
+	var open := maxf(_subtitle_left, 0.0)
+	for line in _subtitle_queue:
+		open += line_seconds(line)
+	return maxf(obj.auto_seconds + spoken - written, open + spoken)
+
 func _show_next_subtitle() -> void:
 	if _subtitle_queue.is_empty():
 		return
 	var line: Dictionary = _subtitle_queue.pop_front()
-	_subtitle_left = float(line.get("seconds", 2.5))
+	_subtitle_left = line_seconds(line)
 	subtitle.emit(String(line.get("speaker", "")), String(line.get("text", "")))
 
 ## T-MIS-08: on to the next line of a conversation, or past all of them. The clock of the objective loses the time
@@ -898,7 +920,7 @@ func skip_lines(all := false) -> void:
 	_show_next_subtitle()
 	var rest := _subtitle_left
 	for line in _subtitle_queue:
-		rest += float(line.get("seconds", 2.5))
+		rest += line_seconds(line)
 	_auto_left = maxf(_auto_left, rest)
 
 func _tick_subtitles(delta: float) -> void:

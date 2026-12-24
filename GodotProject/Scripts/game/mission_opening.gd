@@ -86,6 +86,12 @@ func _ready() -> void:
 		if Input.is_action_pressed(action):
 			_still_down[action] = true
 	shots = [{"what": "street", "until": 3.0}, {"what": "friend", "until": 6.0}, {"what": "jason", "until": 8.0}]
+	var lines := manager.current_objective().subtitles if manager.current_objective() != null else []
+	if lines.size() == shots.size():                 # T-AUD-04: a picture stands as long as its line is spoken
+		var at := 0.0
+		for i in shots.size():
+			at += MissionManager.line_seconds(lines[i])
+			shots[i].until = at
 	if friend == null:
 		shots.remove_at(1)
 	# the game starts looking where Jason looks, not into his face
@@ -190,7 +196,7 @@ func _on_line(speaker: String, text: String) -> void:
 	if speaker == "Marco" and friend != null:
 		_speaker = FaceTalk.of(friend)
 		if _speaker != null:
-			_speaker.speak(text, manager._subtitle_left)
+			_speaker.speak(text, manager._subtitle_left, VoiceOver.seconds(speaker, text))
 
 func _process(delta: float) -> void:
 	for action: String in PLAY:

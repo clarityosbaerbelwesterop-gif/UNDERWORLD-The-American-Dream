@@ -359,14 +359,17 @@ func show_subtitle(speaker: String, text: String) -> void:
 	if not UWSettings.subtitles_on():
 		UWSettings.set_subtitle(subtitle_label, "")
 		return
+	var spoken := VoiceOver.hold(speaker, text)          # T-AUD-04: never gone before the last word
 	speaker = speaker.get_slice("_", 0)                  # "Crew_A" is a name for the script, not for the screen
 	UWSettings.set_subtitle(subtitle_label, ("%s: %s" % [speaker, text]) if speaker != "" else text)
-	_sub_t = UWSettings.subtitle_seconds(subtitle_label.text)
+	_sub_t = maxf(UWSettings.subtitle_seconds(subtitle_label.text), spoken) if text != "" else 0.0
 
 ## Somebody on the street says something: only while nobody of the story is speaking.
 func show_remark(speaker: String, text: String) -> void:
 	if _sub_t <= 0.0:
 		show_subtitle(speaker, text)
+		if VoiceOver.instance != null:
+			_sub_t = maxf(_sub_t, VoiceOver.instance.time_left())
 
 func area_name(pos: Vector3) -> String:
 	if pos.z < WorldLayout.MIN_XZ:

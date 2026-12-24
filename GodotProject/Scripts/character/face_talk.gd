@@ -74,7 +74,8 @@ func _ready() -> void:
 func has_face() -> bool:
 	return not _meshes.is_empty()
 
-func speak(text: String, seconds: float) -> void:
+## `spoken` = length of the voice clip (T-AUD-04): the mouth closes with the last word. 0 = estimated from the letters.
+func speak(text: String, seconds: float, spoken := 0.0) -> void:
 	_track.clear()
 	_keys.clear()
 	var units := 0.0
@@ -84,7 +85,7 @@ func speak(text: String, seconds: float) -> void:
 		hush()
 		return
 	# people talk at their own pace: about fifteen letters a second, faster only if the line is short
-	_length = minf(maxf(0.3, seconds * 0.92), units / 13.0)
+	_length = minf(maxf(0.3, seconds * 0.92), units / 13.0) if spoken <= 0.0 else spoken
 	var at := 0.0
 	for sound: Array in sounds(text):
 		at += float(sound[1]) / units * _length

@@ -42,6 +42,15 @@ else
 fi
 expect_rc "facade albedo target/luminance regression" 0 "$rc" "$T/logs/facade_albedo.log"
 
+# T-PIPE-08: the guarded Marmor step (stub binary: the gate never needs the real tool).
+marmor_python="${UWP_PYTHON:-python3}"
+rc=$("$marmor_python" -B "$HERE/test_marmor_run.py" > "$T/logs/marmor_run.log" 2>&1; echo $?)
+expect_rc "uwp build-marmor guards (missing tool, pin, isolation, bad results)" 0 "$rc" "$T/logs/marmor_run.log"
+for mode in pin nodes stale; do
+  rc=$(UW_MARMOR_SABOTAGE=$mode "$marmor_python" -B "$HERE/test_marmor_run.py" > "$T/logs/marmor_run_$mode.log" 2>&1; echo $?)
+  expect_rc "build-marmor sabotage $mode is caught" 1 "$rc" "$T/logs/marmor_run_$mode.log"
+done
+
 # T-LOOK-07: no exported GLB may ship a flat stand-in albedo on a scanned surface (+ negative control).
 tex_python=""
 for candidate in "${UWP_PYTHON:-}" python3 "$blender_python"; do

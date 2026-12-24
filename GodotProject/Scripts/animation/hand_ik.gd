@@ -18,7 +18,7 @@
 class_name HandIK
 extends SkeletonModifier3D
 
-## Current IK mode: "none", "pistol", "steering", "long", "carry" (only the fingers of the right hand).
+## Current IK mode: "none", "pistol", "steering", "long", "carry" (only the fingers of the right hand), "crate" (both hands on a box).
 var ik_mode := "none"
 ## Pistol grip target (global transform of WPN_Pistol_01 SOCKET_Grip).
 var pistol_grip_target := Transform3D.IDENTITY
@@ -90,6 +90,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 			_process_long_ik(sk, _delta)
 		"carry":
 			_close_fingers(sk, "Right", 1.0)
+		"crate":
+			_process_crate_ik(sk)
 		"pistol":
 			_process_pistol_ik(sk)
 		"steering":
@@ -275,11 +277,65 @@ func _process_long_ik(sk: Skeleton3D, delta: float) -> void:
 	_applied_left_valid = true
 	_applied_right_valid = true
 
-## A left hand whose fingers point along `fingers` and whose palm looks along `palm`.
-func _hand_basis(fingers: Vector3, palm: Vector3) -> Basis:
+# --- both hands on a crate (T-MIS-09) ------------------------------------------------
+
+const CRATE_DROP := 0.05              ## its middle under the chest bone
+const CRATE_ROOM := 0.22              ## free space between the chest bone and its near side
+var _crate: CarriedItem
+var _right_palm_axis := Vector3.ZERO
+var _chest_idx := -1
+
+func set_crate_mode(item: CarriedItem) -> void:
+	ik_mode = "crate"
+	_crate = item
+
+## The crate hangs on his chest, not on the ground: it moves with his step. The item itself says where it is while it
+## comes up from the floor or goes into a car, and how firmly the hands are on it. It is put in place here, after the
+## animation, so hands and wood are never a frame apart.
+func _process_crate_ik(sk: Skeleton3D) -> void:
+	if not is_instance_valid(_crate) or _left_upper_arm_idx < 0 or _right_upper_arm_idx < 0 or _left_lower_arm_idx < 0 or _right_lower_arm_idx < 0:
+		_invalidate_applied_poses()
+		return
+	if _chest_idx < 0:
+		_chest_idx = maxi(sk.find_bone("Chest"), 0)
+	if _palm_axis == Vector3.ZERO:
+		_palm_axis = (sk.get_bone_global_rest(_left_hand_idx).basis.inverse() * Vector3.DOWN).normalized()
+	_right_palm_axis = (sk.get_bone_global_rest(_right_hand_idx).basis.inverse() * Vector3.DOWN).normalized()
+	var chest := sk.get_bone_global_pose(_chest_idx).origin
+	var box := _crate.box()
+	var half := box.size * 0.5
+	var middle := Vector3(chest.x * 0.5, chest.y - CRATE_DROP, chest.z + maxf(CRATE_ROOM + half.z, 0.34))
+	var held := sk.global_transform * Transform3D(Basis.IDENTITY, middle)
+	held = Transform3D(held.basis.orthonormalized(), held.origin)
+	held.origin -= held.basis * box.get_center()
+	var at := _crate.pose_for(held)
+	_crate.global_transform = at
+	var w := _crate.grip_weight()
+	var local := sk.global_transform.affine_inverse() * at
+	local.basis = local.basis.orthonormalized()
+	for left: bool in [true, false]:
+		var side := 1.0 if left else -1.0
+		var palm := local.basis * Vector3(-side, 0.10, 0.0)
+		var fingers := local.basis * Vector3(0.0, -0.42, 1.0)
+		var hand := _hand_basis(fingers, palm, _palm_axis if left else _right_palm_axis)
+		var on := local * (box.get_center() + Vector3(side * half.x, -half.y * 0.25, -minf(half.z * 0.15, 0.03)))
+		var goal := Transform3D(hand, on - hand * LongGunHold.PALM - palm.normalized() * LongGunHold.PALM_DEPTH)
+		var upper := _left_upper_arm_idx if left else _right_upper_arm_idx
+		var lower := _left_lower_arm_idx if left else _right_lower_arm_idx
+		var wrist := _left_hand_idx if left else _right_hand_idx
+		var now := sk.get_bone_global_pose(wrist)
+		now.basis = now.basis.orthonormalized()
+		_reach(sk, upper, lower, wrist, now.interpolate_with(goal, w), Vector3(side * 0.45, -0.85, -0.30))
+	_applied_left_world_pose = sk.global_transform * sk.get_bone_global_pose(_left_hand_idx)
+	_applied_right_world_pose = sk.global_transform * sk.get_bone_global_pose(_right_hand_idx)
+	_applied_left_valid = true
+	_applied_right_valid = true
+
+## A hand whose fingers point along `fingers` and whose palm looks along `palm` (the left one, unless `axis` is the other palm's).
+func _hand_basis(fingers: Vector3, palm: Vector3, axis := _palm_axis) -> Basis:
 	palm = palm.normalized()
 	fingers = fingers.slide(palm).normalized()
-	var have := Basis(Vector3.UP.cross(_palm_axis).normalized(), Vector3.UP, _palm_axis.slide(Vector3.UP).normalized())
+	var have := Basis(Vector3.UP.cross(axis).normalized(), Vector3.UP, axis.slide(Vector3.UP).normalized())
 	have.x = have.y.cross(have.z)
 	var want := Basis(fingers.cross(palm), fingers, palm)
 	return want * have.inverse()

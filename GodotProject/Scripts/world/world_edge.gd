@@ -50,11 +50,12 @@ func _catch(p: PlayerController) -> void:
 	hp.invulnerable = guarded
 
 func _lost(car: Vehicle) -> void:
-	if car.is_in_group(&"mission_car"):
-		car.health = 0.0               # MissionManager: "Sedan destroyed", back to the checkpoint
-	elif car.is_in_group(&"player_owned"):
+	# his own car first: a mission may be using it, and one that starts while it falls would fail for ever
+	if car.is_in_group(&"player_owned"):
 		if not sabotage("car"):
 			_bring_home(car)
+	elif car.is_in_group(&"mission_car"):
+		car.health = 0.0               # MissionManager: "Sedan destroyed", back to the checkpoint
 	elif car.passenger == null:
 		car.queue_free()
 

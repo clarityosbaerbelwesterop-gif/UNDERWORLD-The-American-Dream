@@ -211,7 +211,7 @@ func bind_mission(m: MissionManager) -> void:
 	m.objective_text_changed.connect(func(t: String): objective_label.text = t)
 	m.subtitle.connect(show_subtitle)
 	m.mission_failed.connect(func(r: String): show_notice("MISSION FAILED - " + r, 3.0))
-	objective_label.text = m.objective_text()
+	objective_label.text = m.objective_line()
 
 func _label(text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
@@ -462,15 +462,10 @@ func target_blip() -> Variant:
 	return waypoint if waypoint != null else objective_blip()
 
 func objective_blip() -> Variant:
-	if _mission != null and is_instance_valid(_mission) and _mission.state == MissionManager.State.RUNNING:
-		var obj := _mission.current_objective()
-		if obj != null and is_instance_valid(_mission.level):
-			var path := obj.marker_path if not obj.marker_path.is_empty() else obj.target_path
-			if path.is_empty() and obj.has_meta(&"uw_require_in"):
-				path = NodePath(str(obj.get_meta(&"uw_require_in")))
-			var n := _mission.level.get_node_or_null(path) as Node3D if not path.is_empty() else null
-			if n != null and not n.is_queued_for_deletion():
-				return n.global_position
+	if _mission != null and is_instance_valid(_mission):
+		var n := _mission.guide_target()               # T-MIS-09: the vehicle first, then the goal
+		if n != null:
+			return n.global_position
 	return _target if _has_target else null
 
 

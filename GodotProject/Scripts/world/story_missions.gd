@@ -208,6 +208,31 @@ func _refresh_marker() -> void:
 	_world.add_child(marker)
 	_next_in = NEXT_AFTER
 
+## T-MIS-09: the ring of light of the story, on the vehicle or the goal of the thing he has to bring. A ring on a
+## vehicle follows it; the one at the goal is there only while he is on the way with the load.
+const RING_CAR := 2.9
+var _ring: WorldMarker
+var _ring_at: Node3D
+
+func _guide_ring() -> void:
+	var obj := manager.current_objective()
+	var pkg := manager.package
+	var to: Node3D = null
+	if obj != null and obj.requires_package and manager.state == MissionManager.State.RUNNING and is_instance_valid(pkg) and pkg.is_held() \
+			and not MissionGuide.muted():
+		to = manager.guide_target()
+	if to == null or to != _ring_at or not is_instance_valid(_ring):
+		if is_instance_valid(_ring):
+			_ring.queue_free()
+		_ring = null
+		_ring_at = to
+		if to != null:
+			_ring = WorldMarker.make(Color(1.0, 0.24, 0.16), RING_CAR if to is Vehicle else 3.0, 0.9 if to is Vehicle else 1.9)
+			_ring.name = "GuideRing"
+			set_root.add_child(_ring)
+	if _ring != null:
+		_ring.global_position = to.global_position
+
 func _physics_process(_delta: float) -> void:
 	if LoadingScreen.covers():
 		return                                       # nobody talks behind the curtain
@@ -231,6 +256,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if manager == null:
 		return
+	_guide_ring()
 	if credits != null and Input.is_action_just_pressed("interact"):
 		(manager as NYManager).finish_credits()
 		return
@@ -915,6 +941,7 @@ func _build(e: Dictionary) -> void:
 			var pkg := Node3D.new()
 			pkg.name = String(e["name"])
 			pkg.set_script(load("res://Scripts/mission/carried_item.gd"))
+			pkg.set("worn", bool(e.get("worn", false)))
 			pkg.position = pos
 			var dr := Node.new()
 			dr.name = "DamageReceiver"

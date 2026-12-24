@@ -335,6 +335,7 @@ func build_default_tree(ap: AnimationPlayer) -> AnimationTree:
 	cloco2.add_blend_point(_anim("carry_idle", ap), 0.0, -1, "carry_idle")
 	cloco2.add_blend_point(_anim("carry_walk", ap), CLIP_SPEEDS["walk"], -1, "carry_walk")
 	bt.add_node("carry_loco", cloco2, Vector2(0, 500))
+	bt.add_node("carry_pace", AnimationNodeTimeScale.new(), Vector2(500, 500))     # T-MIS-09: faster steps, no sliding feet
 
 	bt.add_node("jump_loop", _anim("jump_loop", ap), Vector2(0, 700))
 	bt.add_node("crouch", AnimationNodeBlend2.new(), Vector2(300, 100))
@@ -364,7 +365,8 @@ func build_default_tree(ap: AnimationPlayer) -> AnimationTree:
 	bt.connect_node("oneshot", 0, "aim")
 	bt.connect_node("oneshot", 1, "oneshot_clip")
 	bt.connect_node("carry", 0, "oneshot")
-	bt.connect_node("carry", 1, "carry_loco")
+	bt.connect_node("carry_pace", 0, "carry_loco")
+	bt.connect_node("carry", 1, "carry_pace")
 	bt.connect_node("air", 0, "carry")
 	bt.connect_node("air", 1, "jump_loop")
 	bt.connect_node("jump", 0, "air")
@@ -572,6 +574,47 @@ func _grip_in_hand(weapon: Weapon) -> Array:
 		return []
 	return [socket.transform * (socket.global_transform.affine_inverse() * weapon.grip.global_transform)]
 
+## T-MIS-09: what he holds in front of him with both hands. CarriedItem puts itself here and takes itself away.
+var cargo: CarriedItem
+
+func hands_full() -> bool:
+	return is_instance_valid(cargo)
+
+## The player already belongs to the vehicle, but the man stands at its door until the crate is in.
+var _stay_left := 0.0
+var _stay_yaw := 0.0
+var _stay_was := Transform3D.IDENTITY
+
+func stay_behind(seconds: float, yaw: float) -> void:
+	if _stay_left > 0.0 or is_seated() or not is_visible_in_tree():
+		return
+	_stay_left = seconds
+	_stay_yaw = yaw
+	_stay_was = transform
+	var here := global_transform
+	top_level = true
+	global_transform = here
+
+func is_staying() -> bool:
+	return _stay_left > 0.0
+
+func end_stay() -> void:
+	if _stay_left <= 0.0:
+		return
+	_stay_left = 0.0
+	top_level = false
+	transform = _stay_was
+	visible = false
+
+func _tick_stay(delta: float) -> void:
+	if _stay_left > delta:
+		_stay_left -= delta
+		global_rotation.y = lerp_angle(global_rotation.y, _stay_yaw, 1.0 - exp(-9.0 * delta))
+		if animation_tree != null:
+			animation_tree.set("parameters/carry_loco/blend_position", 0.0)
+	else:
+		end_stay()
+
 var _raise := 0.0                    ## a two-handed gun is up: aiming, or a shot from the hip a moment ago
 var _hold := 0.0
 var _run := 0.0
@@ -614,6 +657,9 @@ func hold_long_gun(weapon: Weapon, direction: Vector3, up: bool, planar_speed: f
 ## Sync Hand-IK for pistol support hand (when aiming) or steering wheel (when driving).
 func _sync_hand_ik(p: PlayerController) -> void:
 	if hand_ik == null:
+		return
+	if hands_full() and not p.dying:
+		hand_ik.set_crate_mode(cargo)
 		return
 	# Pistol support hand: active when aiming with pistol equipped.
 	var wctrl := p.get_node_or_null("WeaponController") as PlayerWeaponController
@@ -698,6 +744,7 @@ func update_from_player(p: PlayerController, delta: float) -> void:
 	animation_tree.set("parameters/air/blend_amount", _air)
 	animation_tree.set("parameters/carry/blend_amount", _carry)
 	animation_tree.set("parameters/carry_loco/blend_position", speed)
+	animation_tree.set("parameters/carry_pace/scale", maxf(1.0, speed / float(CLIP_SPEEDS["walk"])))
 	if _jump_requested:
 		animation_tree.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	if _was_air and not in_air:
@@ -736,6 +783,7 @@ func set_seated(slot: String, seat: Node3D = null) -> bool:
 		return true
 	if animation_player == null or seat == null:
 		return false
+	end_stay()
 	var clip := _clip(slot, animation_player)
 	if missing_clips.has(slot) or not animation_player.has_animation(clip):
 		return false
@@ -781,7 +829,9 @@ func _pin_to_seat() -> void:
 		global_transform = Transform3D(_seat.global_basis.orthonormalized() * Basis.from_scale(_seat_scale), _seat.global_position)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _stay_left > 0.0:
+		_tick_stay(delta)
 	if seated_slot != "":
 		_pin_to_seat()
 	# Feed the current camera (including recoil) once per rendered frame.

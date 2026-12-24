@@ -4,6 +4,7 @@ extends SceneTree
 ## UW_CH2_SABOTAGE=reach|share|lobby|resume|crew|replay (debug builds).
 const AFTER_SALE := ["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid", "M05_Wings", "M06_NewYork", "M07_Brooklyn"]
 const SLOT := "campaign2_world_ny"
+const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 const STATE := MissionManager.State
 const VALIDATE := preload("res://Scripts/mission/ny_story_checkpoint.gd")
 var w: WorldRoot
@@ -125,6 +126,7 @@ func production() -> bool:
 	check(not VALIDATE.valid(invalid, story.current), "reject malformed coordinates before touching the world")
 	hurt(m.package.health)
 	check(m.state == STATE.FAILED and w.cash == 7500, "destroyed cargo fails before payout")
+	await ANSWER.give(self)
 	if not check(await wait_for(func(): return at(1), 200) and m.package.is_carried() and not m.package.health.is_dead, "retry restores the carried shipment"):
 		return false
 	if OS.get_cmdline_user_args().has("--stop-at-pickup"):
@@ -150,6 +152,7 @@ func delivery() -> bool:
 	check(m.package == null and w.cash == 7500 and story.checkpoint_for_save().consumed, "delivery consumes cargo before dialogue and payment")
 	hurt(w.player.health)
 	check(m.state == STATE.FAILED and story.dialogue_cam == null, "death interrupts the handover camera")
+	await ANSWER.give(self)
 	if not check(await wait_for(func(): return at(2), 200) and m.package == null and w.player.vehicle == null, "retry ejects from a borrowed vehicle and keeps delivery complete"):
 		return false
 	var payouts: Array = []
@@ -167,6 +170,7 @@ func delivery() -> bool:
 	if not check(failed and cleared and w.cash == 7500 and payouts.is_empty() and not w.story_done.has("M08_Production") \
 		and snapshot.cash == 7500 and snapshot.story_checkpoint.consumed, "blocked write keeps the previous delivery checkpoint and no payment"):
 		return false
+	await ANSWER.give(self)
 	if not check(await wait_for(func(): return at(3), 820) and m.package == null, "retry after storage recovery does not require a second shipment"):
 		return false
 	if not check(await wait_for(func(): return story.marker != null, 540), "M08 ends in the same world"):
@@ -198,6 +202,7 @@ func bank() -> bool:
 	if not check(at(3) and m.package.is_carried() and get_nodes_in_group("heist_cops").size() == 5, "taking the cash triggers five responding officers"):
 		return false
 	hurt(w.player.health)
+	await ANSWER.give(self)
 	if not check(await wait_for(func(): return at(3), 220), "retry returns to the alarm with cash"):
 		return false
 	check(get_nodes_in_group("heist_cops").size() == 5 and m.package.is_carried(), "retry has a single police group")
@@ -217,7 +222,7 @@ func bank() -> bool:
 	m.mission_car.health = 0
 	if not check(await wait_for(func(): return m.state == STATE.FAILED), "wrecked getaway car fails M09"):
 		return false
-	await pad_y()
+	await ANSWER.give(self, false)          # T-MIS-10: "Quit mission" on the screen, no longer a hidden Y
 	await frames(20)
 	var saved := SaveGame.read(SLOT)
 	if not check(not story.is_active() and story.marker != null and w.player.input_enabled and w.player.camera_rig.camera.current \

@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused M15 confrontation failure/retry and M16 handoff. Combat outcome is staged.
 ## Requires an isolated empty UW_SAVE_DIR; no changes to shipping difficulty, timing or narrative.
 
+const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -70,17 +71,18 @@ func run() -> void:
 		finish()
 		return
 	manager.fail("QA: interrupt confrontation")
-	var released := playable(world, story, hud)
-	check(released and manager.state == MissionManager.State.FAILED, "failure releases the cinematic camera, bars and input lock immediately")
+	# T-MIS-10: the camera and the bars are gone at once; his hands get the controls back after the answer
+	var released := story.dialogue_cam == null and world.player.camera_rig.camera.current and not hud._bars.any(func(bar: ColorRect): return bar.visible)
+	check(released and manager.state == MissionManager.State.FAILED, "failure releases the cinematic camera and the bars immediately")
 	if not released:
 		finish()
 		return
-	var retried := await wait_for(func(): return manager.state == MissionManager.State.RUNNING and manager.current_index == 1, 200)
-	check(retried and manager.checkpoint_index == 0 and playable(world, story, hud), "normal retry returns to Find Sam without repeating the fight")
+	await ANSWER.give(self)
+	var retried := manager.state == MissionManager.State.RUNNING and manager.current_index == 2 and manager.checkpoint_index == 1
+	check(retried, "retry goes on with the confrontation, without the fight and without looking for Sam again")
 	if not retried:
 		finish()
 		return
-	arrive_at(world, story.set_root.get_node("Area_Sam"))
 	var second_cue := await wait_for(func(): return story.dialogue_cam != null and manager.current_index == 2, 110)
 	check(second_cue, "authored confrontation can play again after retry")
 	if not second_cue:

@@ -138,14 +138,16 @@ func _approach() -> bool:
 			return _check(false, "approach stash via %s" % point)
 	var failed := await _wait(func(): return mm.state == MissionManager.State.FAILED, 20)
 	if not _check(failed and failures == ["Jason died"] and player.is_dead() and mm.current_index == 2
-			and mm.checkpoint_index == -1 and not hits.is_empty(),
+			and mm.checkpoint_index == 1 and not hits.is_empty(),
 			"death before first checkpoint at %s, hits from %s" % [player.global_position, hits]):
 		return false
 	_snap("02_death")
+	await preload("res://Tests/tools/fail_answer.gd").give(get_tree())       # T-MIS-10: a screen, no restart by itself
 	var retry := await _wait(func(): return mm.state == MissionManager.State.RUNNING and _in_control(), 6)
 	_snap("03_retry")
-	return _check(retry and mm.current_index == 0 and hud.objective_label.text == MEET and mm.checkpoint_index == -1
+	# T-MIS-10: every step is a checkpoint. He goes on at the stash, where Dre's talk ended, not at the start.
+	return _check(retry and mm.current_index == 2 and mm.checkpoint_index == 1
 			and completed == [0, 1] and story.manager == mm and story.current.get("id") == "M07_Brooklyn"
-			and player.global_position.distance_to(start_pos) < 0.5 and player.health.health == player.health.max_health
+			and player.health.health == player.health.max_health
 			and world.cash == CASH and Array(world.story_done) == AT_GARAGE and SaveGame.read(NY).get("story") == AT_GARAGE,
-			"automatic retry at %s HP=%s: %s" % [player.global_position, player.health.health, hud.objective_label.text])
+			"retry at %s HP=%s: %s" % [player.global_position, player.health.health, hud.objective_label.text])

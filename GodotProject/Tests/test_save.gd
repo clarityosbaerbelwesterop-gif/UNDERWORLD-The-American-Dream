@@ -371,7 +371,7 @@ func test_invalid_saves_rejected() -> void:
 	other["mission_id"] = "M99_Nothing"
 	check(not mm.resume_from_save(other), "save of another mission rejected")
 	var not_cp := base.duplicate(true)
-	not_cp["checkpoint_index"] = 3
+	not_cp["checkpoint_index"] = 7         # T-MIS-10: 3 is a checkpoint now; the outro is the one step that is none
 	check(not mm.resume_from_save(not_cp), "index of a non-checkpoint objective rejected")
 	var bad_pkg := base.duplicate(true)
 	bad_pkg["package"] = {"state": "EXPLODED"}

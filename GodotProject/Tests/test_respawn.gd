@@ -4,6 +4,7 @@ extends SceneTree
 ## mission keeps its own checkpoint retry (the respawn system stays out of it).
 ## Negative control (manual): UW_RESPAWN_SABOTAGE=1 -> Jason stays dead -> FAIL.
 ## UW_RESPAWN_SABOTAGE=scaled stretches the title by the slow-motion factor.
+const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -109,6 +110,9 @@ func _run() -> void:
 	await _wait_until(func(): return st.is_active() and st.manager != null and st.manager.state == MissionManager.State.RUNNING, 6.0)
 	check(st.is_active(), "Arrival runs")
 	_kill(w)
+	await _wait_until(func(): return FailScreen.up(), 1.0)
+	check(FailScreen.up(), "a death in a story mission asks: retry or quit (T-MIS-10)")
+	await ANSWER.give(self)
 	var retried := await _wait_until(func(): return st.manager != null and st.manager.state == MissionManager.State.RUNNING and not w.player.is_dead(), 6.0)
 	check(retried and rs.last_kind == "busted" and not rs.busy and hud.title_text() == "",
 		"a death in a story mission restarts its checkpoint - no WASTED, no hospital")

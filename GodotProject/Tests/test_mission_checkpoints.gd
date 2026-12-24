@@ -41,7 +41,7 @@ func until(f: Callable, s: float) -> bool:
 	return f.call()
 
 func wants(part: String) -> bool:
-	return only == "" or only == part
+	return only == "" or part in only.split(",")
 
 # --- the world ----------------------------------------------------------------------------------
 func file_of(city: String) -> String:
@@ -73,6 +73,9 @@ func begin(city: String, done: Array, cash := 1000) -> void:
 func to_marker() -> bool:
 	if not await until(func(): return is_instance_valid(st.marker), 8.0):
 		return false
+	var jobs := w.get_node_or_null("SideJobs") as SideJobManager
+	if jobs != null and jobs.is_active():
+		jobs.fail("T-MIS-10 suite: he does not take it")     # M06 ends on the cab garage's own marker (found here, not changed)
 	place(st.marker.global_position)
 	return await until(func(): return st.manager != null and st.manager.state == STATE.RUNNING, 5.0)
 
@@ -240,6 +243,14 @@ func _partner_part() -> void:
 	AIPerception.emit_noise(self, post + Vector3(8, 0, 0), 60.0, w.player, "gunshot")
 	await frames(240)
 	check(sam.global_position.distance_to(post) < 1.0, "a shot beside him: he stays (%s, %.1f m from his place)" % [sam.get_state(), sam.global_position.distance_to(post)])
+	var back := w.player.global_position
+	place(post + Vector3(-110, 0, -4))
+	sam.queue_free()
+	await frames(10)
+	sam = st.set_root.get_node_or_null("Sam")
+	check(st.manager.state == STATE.RUNNING and sam != null and sam.global_position.distance_to(post) < 1.0, "lost while nobody is near: he is put back, no failure")
+	place(back)
+	await until(func(): return w.stands(), 10.0)
 	place((st.set_root.get_node("Area_Sam") as Node3D).global_position + Vector3(1.5, 0, 0))
 	await until(func(): return st.dialogue_cam != null or st.manager.state == STATE.FAILED, 4.0)
 	check(st.dialogue_cam != null and sam.global_position.distance_to(w.player.global_position) < 8.0, "the talk is played with him (%.1f m)" % sam.global_position.distance_to(w.player.global_position))
@@ -399,7 +410,12 @@ func go_wrong(how: String) -> void:
 		"death": hit(w.player.health)
 		"car": st.manager.mission_car.health = 0.0
 		"load": hit(st.manager.package.health)
-		"gone": (node(how.get_slice(":", 1)) as Node).queue_free()
+		"gone":
+			var npc := node(how.get_slice(":", 1)) as NPCController
+			if npc.global_position.distance_to(w.player.global_position) < StoryMissions.UNSEEN:
+				npc.queue_free()
+			else:
+				hit(npc.health)                 # far away only his death counts: who is merely missing is put back unseen
 		"plane": st.manager.mission_aircraft.wrecked.emit()
 
 func rounds() -> Dictionary:
@@ -471,7 +487,9 @@ func situation() -> Dictionary:
 func _station(m: Dictionary, city: String) -> void:
 	var id := String(m.id)
 	if not await to_marker() or st.current.id != id:
-		check(false, "%s starts at its marker (%s)" % [id, str(st.current.get("id", ""))])
+		var jobs := w.get_node_or_null("SideJobs") as SideJobManager
+		check(false, "%s starts at its marker (running: '%s', job: %s, marker: %s, he is at %s, in %s)" % [id, st.current.get("id", ""),
+			jobs != null and jobs.is_active(), st.marker.global_position if is_instance_valid(st.marker) else null, w.player.global_position, w.player.vehicle])
 		return
 	var before := w.cash
 	var reward: int = st.manager.mission.reward_cash
@@ -553,6 +571,151 @@ func _chain(city: String, first: Array) -> void:
 		if st == null or not is_instance_valid(st) or st.marker == null:
 			fresh = true
 
+# --- 5b Dead Drop, the one station with its own level ---------------------------------------------
+const DD := "campaign_m01"
+var game: GameBoot
+var mm: MissionManager
+
+func _enter_level() -> void:
+	await _leave_level()
+	GameBoot.return_scene = CampaignSlots.LA_SCENE
+	GameBoot.return_flag = "M01_DeadDrop"
+	game = (load("res://Scenes/Game_M01.tscn") as PackedScene).instantiate() as GameBoot
+	root.add_child(game)
+	current_scene = game
+	await until(func(): return game.mission != null and game.mission.state == STATE.RUNNING, 10.0)
+	mm = game.mission
+
+func _leave_level() -> void:
+	if is_instance_valid(game):
+		game.queue_free()
+		await frames(5)
+	game = null
+
+func _dd_step(i: int) -> bool:
+	var p := mm.player as PlayerController
+	var car := mm.mission_car
+	var o := mm.current_objective()
+	match i:
+		0, 7: pass                                  # the call and the outro run by themselves
+		1:
+			p.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
+			await frames(3)
+			car.enter(p)
+			await until(func(): return car.state == Vehicle.State.DRIVING, 6.0)
+		2:
+			if p.vehicle == null:
+				await _dd_step(1)
+			put_car(car, (game.level.get_node(o.target_path) as Node3D).global_position)
+		3:
+			if p.vehicle != null:
+				car.linear_velocity = Vector3.ZERO
+				await frames(5)
+				car.request_exit()
+				await until(func(): return p.vehicle == null, 6.0)
+				await frames(5)
+			p.global_position = (game.level.get_node(o.target_path) as Node3D).global_position
+		4:
+			for wave in [&"wave1", &"wave2"]:
+				for n in get_nodes_in_group(wave):
+					if not n.is_dead():
+						hit(n.health)
+				await frames(10)
+		5:
+			p.global_position = mm.package.global_position + Vector3(0, -1.0, 0.9)
+			await frames(5)
+			mm.try_interact(p)
+		6:
+			if p.vehicle == null:
+				await _dd_step(1)
+			if not mm.package.is_loaded():
+				mm.package.load_into(car)
+			put_car(car, (game.level.get_node(o.target_path) as Node3D).global_position)
+	return await until(func(): return mm.current_index != i or mm.state != STATE.RUNNING, 12.0)
+
+func _dd_wrong(i: int, ammo: Dictionary) -> String:
+	var p := mm.player as PlayerController
+	if mm.state != STATE.RUNNING or mm.current_index != i:
+		return "at step %d instead of %d" % [mm.current_index, i]
+	if p.is_dead() or not p.input_enabled or p.health.health < 40.0:
+		return "Jason is not on his feet"
+	if not CheckpointWorld.whole(mm.mission_car):
+		return "the car is damaged (%.0f)" % mm.mission_car.health
+	if (p.get_node("WeaponController") as PlayerWeaponController).to_save() != ammo:
+		return "ammunition differs"
+	if i >= 6 and not mm.package.is_held() or i < 6 and mm.package.is_held():
+		return "package " + str(CarriedItem.State.keys()[mm.package.state])
+	if i == 4 and get_nodes_in_group(&"wave1").any(func(n): return n.is_dead() or not n.is_active()):
+		return "the ambush does not wait for him"
+	if i > 4 and get_nodes_in_group(&"mission_enemies").any(func(n): return not n.is_dead()):
+		return "the ambush is back"
+	return ""
+
+func _dead_drop() -> void:
+	print("[GPTEST] == M01_DeadDrop: every step fails, is saved, loaded")
+	await close()
+	SaveGame.delete(DD)
+	SaveGame.write("world_la", {"kind": "world_la", "cash": 700, "story": ["M00_Arrival", "M02_TheRoute"], "jobs": []})
+	await _enter_level()
+	if not check(mm != null and mm.state == STATE.RUNNING, "the level starts from the campaign"):
+		return
+	var bad: PackedStringArray = []
+	var saves := []
+	var tries := 0
+	var wc := mm.player.get_node("WeaponController") as PlayerWeaponController
+	for i in 7:
+		var ammo := wc.to_save()
+		if i > 0:
+			saves.append([i, SaveGame.read(DD), ammo])
+		var ways := ["death", "car"] + (["package"] if i >= 5 else [])
+		for how: String in ways:
+			wc.weapon.set_ammo(maxi(wc.weapon.ammo - 1, 0), wc.weapon.reserve)
+			match how:
+				"death": hit((mm.player as PlayerController).health)
+				"car": mm.mission_car.health = 0.0
+				"package": hit(mm.package.health)
+			tries += 1
+			await until(func(): return mm.state == STATE.FAILED, 2.0)
+			if not await answer(true, tries % 2 == 0):
+				bad.append("step %d, %s: no answer possible" % [i, how])
+				break
+			await frames(3)
+			var what := _dd_wrong(i, ammo)
+			if what != "":
+				bad.append("step %d, %s: %s" % [i, how, what])
+		if not await _dd_step(i):
+			bad.append("step %d cannot be done after the retry" % i)
+			break
+	check(bad.is_empty(), "M01_DeadDrop: %d failures, each goes on at its step%s" % [tries, "" if bad.is_empty() else "\n      " + "\n      ".join(bad)])
+	await until(func(): return mm.state == STATE.COMPLETED, 12.0)
+	var d := SaveGame.read("world_la")
+	check(mm.state == STATE.COMPLETED and int(d.cash) == 700 + 2500 and d.story.count("M01_DeadDrop") == 1 and not SaveGame.exists(DD),
+		"M01_DeadDrop: passed once, paid once (%d)" % int(d.cash))
+	bad = []
+	for k: Array in saves:
+		await _leave_level()
+		SaveGame.write("world_la", {"kind": "world_la", "cash": 700, "story": ["M00_Arrival", "M02_TheRoute"], "jobs": []})
+		SaveGame.write(DD, k[1])
+		await _enter_level()
+		await frames(5)
+		var what := _dd_wrong(k[0], k[2]) if game.resumed else "started fresh"
+		if what != "":
+			bad.append("step %d: %s" % [k[0], what])
+	check(bad.is_empty(), "M01_DeadDrop: %d saves, each goes on at its step%s" % [saves.size(), "" if bad.is_empty() else "\n      " + "\n      ".join(bad)])
+	# Quit: back in the city beside the marker, nothing paid, the mission still to be done
+	hit((mm.player as PlayerController).health)
+	await until(func(): return FailScreen.up() and FailScreen.current.armed, 8.0)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	var home := await until(func(): return current_scene is WorldRoot and (current_scene as WorldRoot).player != null, 60.0)
+	if check(home, "Quit mission leads back to the city"):
+		w = current_scene
+		st = w.get_node("Story")
+		await frames(120)
+		check(not st.is_active() and w.cash == 700 and st.next_mission().id == "M01_DeadDrop" and is_instance_valid(st.marker) and not SaveGame.exists(DD)
+			and w.player.global_position.distance_to(st.marker.global_position) < 9.0, "beside the marker, nothing paid, Dead Drop still open")
+	game = null
+
 # --- 6 save and load ----------------------------------------------------------------------------
 func _loads() -> void:
 	print("[GPTEST] == every step saved, the game closed, a new world loaded (%d)" % kept.size())
@@ -588,6 +751,7 @@ func _run() -> void:
 	if only == "" or only in ["LA", "NY", "table"] or only.begins_with("M"):
 		if only == "table": only = ""
 		await _chain("LA", [])
+		if wants("M01_DeadDrop") or wants("LA"): await _dead_drop()
 		await close()
 		await _chain("NY", ["M00_Arrival", "M02_TheRoute", "M01_DeadDrop", "M04_TheRaid", "M05_Wings"])
 		await _loads()

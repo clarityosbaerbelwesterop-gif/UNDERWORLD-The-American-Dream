@@ -39,6 +39,7 @@ func dead_then_retry(index: int) -> bool:
 	hurt(w.player.health)
 	if not check(m.state == STATE.FAILED and story.dialogue_cam == null and before == SaveGame.read(SLOT), "death leaves the last world snapshot intact"):
 		return false
+	await ANSWER.give(self)
 	return check(await wait_for(func(): return at(index), 220) and w.cash == money and not w.player.is_dead() \
 		and w.player.health.health == before.story_checkpoint.player.health, "%s retries at objective %d with checkpoint health" % [story.current.id, index])
 

@@ -171,6 +171,7 @@ func _la(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	story.manager.fail("GPS test")
 	await _redraw()
 	check(_empty(hud, mm), "mission failure clears the route immediately")
+	FailScreen.current.queue_free()                # T-MIS-10: this world is not played on
 
 func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	var story := w.get_node("Story") as StoryMissions

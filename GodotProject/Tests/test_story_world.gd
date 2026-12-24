@@ -3,6 +3,7 @@ extends SceneTree
 ## -> The Raid, played through the real MissionManager with the player, cars and the stash crate.
 ## Negative control (manual): UW_STORY_SABOTAGE=1 -> story missions never start -> FAIL.
 ## UW_PLAYTHROUGH_SABOTAGE=1 disables pickup; UW_PAD_SABOTAGE=range allows a remote pickup.
+const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -254,23 +255,20 @@ func _test_retry_before_pickup() -> void:
 	w.player.try_interact()
 	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
 	check(crate.is_carried(), "Jason carries the stash crate")
-	# Roll back to the marker before pickup. The stash is hundreds of metres
-	# away again, but the new attempt must not fail for leaving it behind.
+	# T-MIS-10: the pickup is a checkpoint. He goes on with the crate in his hands, not at the marker hundreds of
+	# metres away; and wherever he ran with it, the new attempt must not fail for leaving it behind.
+	_put(w, w.player.global_position + Vector3(0, 0, -30.0))
 	await seconds(0.1)
 	st.manager.fail("retry before delivery")
+	await ANSWER.give(self)
 	await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 6.0)
 	await seconds(0.25)
-	check(st.manager.state == MissionManager.State.RUNNING and not crate.is_held()
-		and _objective(st).begins_with("Pick up the stash"), "retry remains playable before the distant pickup")
+	check(st.manager.state == MissionManager.State.RUNNING and crate.is_carried()
+		and _objective(st).begins_with("Drive the stash"), "retry goes on after the pickup, the crate in his hands")
 	if st.manager.state != MissionManager.State.RUNNING:
 		w.queue_free()
 		await w.tree_exited
 		return
-	_put(w, crate.global_position + Vector3(0, 0, -1.0))
-	await seconds(0.8)
-	w.player.try_interact()
-	await _wait_until(func(): return _objective(st).begins_with("Drive the stash"), 3.0)
-	check(crate.is_carried(), "Jason can collect the stash again after retry")
 	w.queue_free()
 	await seconds(0.5)
 
@@ -312,9 +310,11 @@ func _test_wings_retry() -> void:
 	wall.queue_free()
 	var failed := await _wait_until(func(): return st.manager.state == MissionManager.State.FAILED, 1.0)
 	check(failed, "the crash fails the mission")
+	await ANSWER.give(self)
 	var retried := await _wait_until(func(): return st.manager.state == MissionManager.State.RUNNING, 5.0)
 	await seconds(0.25)
-	check(retried and st.manager.current_index == 0 and not w.story_done.has("M05_Wings"),
+	# T-MIS-10: he had reached the plane; the flight itself cannot be a checkpoint, so he boards it again
+	check(retried and st.manager.current_index == 1 and not w.story_done.has("M05_Wings"),
 		"retry starts before boarding without awarding Wings")
 	var released := plane.driver == null and w.player.vehicle == null and w.player.input_enabled \
 		and w.player.is_physics_processing() and w.player.camera_rig.camera.current

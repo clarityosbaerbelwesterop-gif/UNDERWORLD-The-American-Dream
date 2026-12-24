@@ -13,7 +13,12 @@ CHAPTERS = {
            "M14_Revelation", "M15_Finale", "M16_Epilogue"),
 }
 FILES = {"LA": "CH1_World_LA.json", "NY": "CH2_World_NY.json"}
-TYPES = {"area", "car", "prop", "plane", "npc", "package"}
+# The game replaces whole NY stations from these files (StoryMissions.NY_PACKS); check what is played.
+PACKS = {
+    "CH2_Missions_M11_M13.json": ("M11_Revenge", "M12_Taken", "M13_GoldDepot"),
+    "CH2_Missions_M14_M16.json": ("M14_Revelation", "M15_Finale", "M16_Epilogue"),
+}
+TYPES = {"area", "car", "prop", "action", "plane", "npc", "package", "bank_lobby"}
 KINDS = {"NONE", "ENTER_AREA", "SURVIVE", "INTERACT", "DELIVER", "REACH"}
 M01_SCENE = "res://Scenes/Game_M01.tscn"
 NY_SCENE = "res://Scenes/World/NY_World.tscn"
@@ -80,7 +85,7 @@ def validate(project, chapters):
                     need(name not in refs, location, f"duplicate set node {name!r}")
                     need(kind in TYPES and xyz(entry.get("pos")), location, f"invalid set node {name!r}")
                     refs[name] = kind
-                    if kind == "package":
+                    if kind in {"package", "action"}:
                         refs[f"{name}/Interact"] = "interactable"
                     if kind == "npc" and entry.get("hostile") is True:
                         groups.add("mission_enemies")
@@ -146,15 +151,26 @@ def validate(project, chapters):
     return issues
 
 
+def load_chapters(project, packs=PACKS):
+    folder = project / "Data/Missions"
+    chapters = {city: json.loads((folder / name).read_text())["missions"] for city, name in FILES.items()}
+    issues = []
+    for name, ids in packs.items():
+        station = {m.get("id"): m for m in json.loads((folder / name).read_text())["missions"]}
+        if tuple(station) != ids:
+            issues.append(f"{name}: expected {ids}, found {tuple(station)}")
+        chapters["NY"] = [station.get(m["id"], m) for m in chapters["NY"]]
+    return chapters, issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1],
                         help="repository root (defaults to this script's parent)")
     args = parser.parse_args()
     project = (args.root / "GodotProject").resolve()
-    chapters = {city: json.loads((project / "Data/Missions" / name).read_text())["missions"]
-                for city, name in FILES.items()}
-    issues = validate(project, chapters)
+    chapters, issues = load_chapters(project)
+    issues += validate(project, chapters)
     if issues:
         print("[LEVEL] FAIL\n" + "\n".join(issues))
         return 1
@@ -167,6 +183,9 @@ def main():
          "no recognized completion condition"),
         ("missing spawned hostile group",
          lambda c: c["NY"][3]["objectives"][3].update(group="missing_group"), "no matching hostile group"),
+        ("broken objective in a replaced station",
+         lambda c: c["NY"][5]["objectives"][2].update(target="Rival_Missing/Interact"), "unresolved target"),
+        ("unknown set piece", lambda c: c["NY"][3]["set"][0].update(type="castle"), "invalid set node"),
         ("wrong handoff", lambda c: c["LA"][4].update(next_scene=M01_SCENE), "invalid Brooklyn handoff"),
         ("broken standalone scene", lambda c: c["LA"][2].update(scene=NY_SCENE), "invalid standalone scene link"),
     ]:

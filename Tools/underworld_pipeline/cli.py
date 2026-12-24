@@ -128,6 +128,12 @@ def build_parser():
     sp_bvs.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bvs.add_argument("--only", default=None, help="comma list of vehicle ids (default: all)")
 
+    sp_mf = sub.add_parser("finish-marmor-vehicle", help="Raw .glb of build-marmor -> VH_*.blend (vehicles/marmor_finish.py, T-PIPE-08)")
+    sp_mf.add_argument("raw")
+    sp_mf.add_argument("--spec", required=True)
+    sp_mf.add_argument("--out", default=None, help="default: Blender/Source/Vehicles/<asset>/<asset>.blend")
+    sp_mf.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+
     sp_bm = sub.add_parser("build-materials", help="Build own material library (materials/build_materials.py, T-LOOK-OWN-TEXTURES P1)")
     sp_bm.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
@@ -418,6 +424,14 @@ def main(argv):
     if args.command == "build-vehicles":
         from underworld_pipeline.vehicles import profiles as VP
         VP.build_vehicles(repo_root=args.repo, only=args.only)
+        return C.EXIT_OK
+    if args.command == "finish-marmor-vehicle":
+        from underworld_pipeline.vehicles import marmor_finish as MF
+        try:
+            MF.finish(args.raw, args.spec, args.out, args.repo)
+        except MF.FinishError as e:
+            print(f"[UWP] finish-marmor-vehicle: {e}", file=sys.stderr)
+            return C.EXIT_VALIDATION
         return C.EXIT_OK
     if args.command == "build-materials":
         from underworld_pipeline.materials import build_materials as BM

@@ -20,6 +20,10 @@ const PRESETS := {
 	"ny_overcast": [55.0, 160.0, Color(0.86, 0.90, 0.98), 0.55, 100.0, 12.0],
 }
 
+## How hard the sun itself is mirrored in glass and chrome. Behind a closed layer of cloud nobody sees its disc:
+## at full strength every windscreen of Brooklyn was a white lamp under a grey sky (T-LOOK-14).
+const GLINT := {"ny_overcast": 0.06, "ny_night": 0.35}
+
 ## Chapter per preset -> Grading LUT (T-LOOK-02).
 const CHAPTER := {"golden_hour": "LA", "midday": "LA", "night": "LA", "ny_night": "NY", "ny_overcast": "NY"}
 
@@ -44,6 +48,7 @@ static func make_sun(preset: String) -> DirectionalLight3D:
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.0
+	sun.light_specular = float(GLINT.get(preset, 1.0))
 	if p.size() > 5:
 		sun.light_angular_distance = float(p[5])     # soft, diffuse shadows (overcast)
 	return sun

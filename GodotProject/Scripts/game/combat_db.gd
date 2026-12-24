@@ -92,7 +92,7 @@ static func profile(arch_id: String, weapon_id := "") -> AIProfile:
 	var weapons: Array = a.get("weapons", [])
 	if not weapons.is_empty():
 		p.weapon = weapon(weapon_id if weapon_id in weapons else String(weapons[0]))
-	# T-AI-03: an automatic is fired as one. More rounds, fast, and wider: most of them are heard, not felt.
+	# T-AI-06: an automatic is fired as one. More rounds, fast, and wider: most of them are heard, not felt.
 	var fire: Dictionary = (data().get("ai_fire", {}) as Dictionary).get(p.weapon.weapon_class, {}) if p.weapon != null else {}
 	if not fire.is_empty():
 		p.burst_shot_interval = float(fire["interval"])
@@ -101,7 +101,7 @@ static func profile(arch_id: String, weapon_id := "") -> AIProfile:
 		p.aim_error_deg += float(fire["spread_deg"])
 	return p
 
-## T-AI-03: what somebody with this body is in the factions' rosters ("" = nobody who fights).
+## T-AI-06: what somebody with this body is in the factions' rosters ("" = nobody who fights).
 static func role_of(body: String) -> String:
 	for f in data().get("factions", {}):
 		var faction = data()["factions"][f]
@@ -112,7 +112,7 @@ static func role_of(body: String) -> String:
 				return String(role)
 	return ""
 
-## T-AI-03: the nth man of a group. The body decides what he is: rosters give him armour, health and a gun, so two men
+## T-AI-06: the nth man of a group. The body decides what he is: rosters give him armour, health and a gun, so two men
 ## with a pistol and one behind a vest and a rifle are three different problems. Call it before he enters the tree.
 ## UW_ROLES_SABOTAGE=clones: everybody is the same man with the same pistol, as before.
 static func cast(npc: NPCController, body: String, n := 0, role := "") -> void:

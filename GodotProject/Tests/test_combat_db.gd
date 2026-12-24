@@ -6,7 +6,7 @@ extends SceneTree
 ##   * armor: covered zone only, penetration, depletion, reset
 ##   * CombatDB.apply() turns a real NPC into an archetype
 ##   * the shipped WPN_Pistol_01.tres agrees with the database (one source of truth)
-##   * T-AI-03: everybody who shoots at Jason in the story has a role, and it can be seen on him
+##   * T-AI-06: everybody who shoots at Jason in the story has a role, and it can be seen on him
 ## Negative controls: UW_COMBAT_SABOTAGE=1 switches armor off -> armor + TTK checks fail;
 ##   UW_ROLES_SABOTAGE=clones -> every enemy is the same man again (3 fails).
 

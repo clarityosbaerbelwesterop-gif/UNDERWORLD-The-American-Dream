@@ -133,6 +133,7 @@ func apply() -> void:
 		_sun.rotation_degrees = Vector3(-elev, az, 0.0)
 		_sun.light_color = col
 		_sun.light_energy = energy
+		_sun.light_specular = lerpf(float(SunPreset.GLINT.get(preset_a, 1.0)), float(SunPreset.GLINT.get(preset_b, 1.0)), blend) * minf(weather_light, 1.0)
 	if _we != null:
 		var want := preset_a if blend < 0.5 else preset_b
 		if want != env_preset:

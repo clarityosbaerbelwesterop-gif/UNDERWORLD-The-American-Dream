@@ -1,5 +1,5 @@
 extends SceneTree
-## T-AI-03 - how hard does an enemy of the story hit? One gunman per kind on open ground, the player stands or runs
+## T-AI-06 - how hard does an enemy of the story hit? One gunman per kind on open ground, the player stands or runs
 ## sideways; health lost per second over 20 s, five seeds. The numbers behind combat.json `story`.
 ##   godot --headless --fixed-fps 60 --path GodotProject --script res://Tests/tools/measure_enemy_fire.gd
 const SECONDS := 20.0

@@ -45,6 +45,12 @@ func _run() -> void:
 	tod.set_hour(12.5)
 	check(tod.env_preset == "midday" and sun.light_energy > 2.0 and -sun.rotation_degrees.x > 55.0,
 		"midday: high sun (%.0f deg, energy %.2f), env %s" % [-sun.rotation_degrees.x, sun.light_energy, tod.env_preset])
+	check(sun.light_specular > 0.9, "a clear sun glints in glass and chrome (%.2f)" % sun.light_specular)
+	WorldLayout.city = "NY"
+	tod.apply()
+	check(sun.light_specular < 0.15, "nobody mirrors a sun that stands behind clouds: Brooklyn's day %.2f" % sun.light_specular)
+	WorldLayout.city = "LA"
+	tod.apply()
 	tod.set_hour(18.4)
 	check(tod.preset_a == "midday" and tod.preset_b == "golden_hour" and -sun.rotation_degrees.x < 30.0,
 		"evening: the sun sinks toward the golden hour (%.0f deg)" % -sun.rotation_degrees.x)

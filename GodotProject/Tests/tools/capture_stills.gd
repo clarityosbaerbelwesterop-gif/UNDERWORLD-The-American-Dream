@@ -5,25 +5,25 @@ extends SceneTree
 ##   people: [body or "Jason", x, z, degrees he faces, role]   cars: [model, x, z, degrees, [crew], emergency]
 const STILLS := {
 	"LA": {
-		1: {"hour": 18.55, "eye": [-248.4, 1.0, 93.2], "at": [-250.7, 1.32, 88.0], "fov": 36.0, "focus": 5.5,
+		1: {"hour": 18.55, "eye": [-248.4, 1.0, 93.2], "at": [-250.9, 1.36, 88.0], "fov": 23.0, "focus": 5.5,
 			"people": [["Jason", -250.6, 88.6, -20.0, ""]], "cars": [["VH_Muscle_01", -253.6, 84.5, 160.0, [], false]]},
-		2: {"hour": 18.9, "eye": [-262.0, 0.9, 166.2], "at": [-268.0, 1.25, 169.4], "fov": 42.0, "focus": 6.5,
+		2: {"hour": 18.9, "eye": [-262.0, 0.9, 166.2], "at": [-268.0, 1.30, 169.6], "fov": 29.0, "focus": 6.5,
 			"people": [["SK_NPC_Cop_LA", -267.0, 168.0, 108.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -265.6, 170.2, 128.0, "fbi_tactical"]],
 			"cars": [["VH_Police_01", -272.5, 171.0, 70.0, [], true]]},
-		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-316.5, 1.7, 336.0], "fov": 46.0, "focus": 9.5,
-			"people": [["Jason", -311.5, 341.3, 88.0, ""], ["SK_NPC_Sam", -311.3, 339.2, 12.0, ""]], "cars": []},
-		4: {"hour": 19.15, "eye": [-90.6, 0.95, -80.2], "at": [-81.0, 1.35, -84.4], "fov": 36.0, "focus": 7.0,
+		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-311.6, 1.38, 340.0], "fov": 25.0, "focus": 5.5,
+			"people": [["Jason", -311.5, 341.3, 88.0, ""], ["SK_NPC_Sam", -311.0, 339.6, 12.0, ""]], "cars": [["VH_Pickup_01", -317.5, 334.6, 250.0, [], false]]},
+		4: {"hour": 19.15, "eye": [-88.2, 0.95, -81.3], "at": [-82.0, 1.36, -83.56], "fov": 29.0, "focus": 7.0,
 			"people": [["SK_NPC_Cuervos_Heavy", -84.4, -83.6, -72.0, "enemy_heavy"], ["SK_NPC_Cuervos_Soldier", -83.2, -81.4, -78.0, "enemy_medium"], ["SK_NPC_Cartel_A", -82.6, -85.9, -66.0, "enemy_light"]],
 			"cars": [["VH_Van_01", -78.6, -83.6, -90.0, [], false]]},
 	},
 	"NY": {
-		1: {"hour": 17.4, "eye": [-76.4, 0.9, -66.0], "at": [-81.0, 1.4, -76.0], "fov": 38.0, "focus": 7.5,
+		1: {"hour": 17.4, "eye": [-76.4, 0.9, -66.0], "at": [-80.3, 1.36, -72.9], "fov": 22.0, "focus": 7.5,
 			"people": [["Jason", -79.6, -72.8, 25.0, ""]], "cars": [["VH_Taxi_NY_01", -86.4, -80.0, 6.0, ["SK_NPC_Civ_Senior_M"], false]]},
-		2: {"hour": 22.5, "eye": [-168.4, 0.9, 107.0], "at": [-164.0, 1.35, 98.0], "fov": 36.0, "focus": 8.0,
+		2: {"hour": 22.5, "eye": [-167.4, 0.95, 104.6], "at": [-165.5, 1.36, 98.9], "fov": 29.0, "focus": 8.0,
 			"people": [["SK_NPC_Hermandad_Heavy", -165.6, 99.8, -25.0, "enemy_heavy"], ["SK_NPC_Hermandad_Soldier", -163.4, 99.0, -30.0, "enemy_medium"], ["SK_NPC_Hermandad_A", -167.4, 98.6, -10.0, "enemy_light"]],
 			"cars": [["VH_Sedan_01", -168.6, 92.0, 0.0, [], false]]},
-		3: {"hour": 17.9, "eye": [203.6, 0.8, -83.4], "at": [196.0, 2.2, -92.0], "fov": 48.0, "focus": 8.0,
-			"people": [["Jason", 199.2, -87.4, 35.0, ""], ["SK_NPC_Kings_A", 197.0, -89.4, 40.0, ""], ["SK_NPC_Kings_B", 200.8, -90.2, 28.0, ""]], "cars": []},
+		3: {"hour": 17.9, "eye": [203.6, 0.8, -83.4], "at": [199.16, 1.55, -87.4], "fov": 31.0, "focus": 8.0,
+			"people": [["Jason", 199.2, -87.4, 35.0, ""], ["SK_NPC_Kings_A", 197.9, -86.6, 62.0, ""], ["SK_NPC_Kings_B", 200.0, -88.9, 26.0, ""]], "cars": []},
 		4: {"hour": 20.6, "eye": [-222.0, 26.0, 60.0], "at": [-120.0, 4.0, -40.0], "fov": 42.0, "focus": 90.0, "people": [], "cars": []},
 	},
 }
@@ -77,7 +77,7 @@ func _run() -> void:
 			var lamps := car.get_node_or_null("Lights") as CarLights
 			if lamps != null:
 				lamps.emergency = c[5]
-				lamps.left_on = true
+				lamps.left_on = s.hour > 18.0 or s.hour < 7.0
 		var cast: Array = []
 		var jason := false
 		for p: Array in s.people:
@@ -93,14 +93,19 @@ func _run() -> void:
 			npc.position = Vector3(p[1], 0.25, p[2])
 			npc.rotation.y = turn
 			stage.add_child(npc)
+			npc.set_physics_process(false)                 # nobody thinks, nobody draws on Jason: they stand for their portrait
+			if npc.weapon != null and p[4] == "":
+				npc.weapon.visible = false
 			cast.append([npc, npc.position, turn])
 		w.player.visual.visible = jason
 		for i in 45:
 			await physics_frame
-			for c: Array in cast:                          # breathing and holding his gun, not walking off
-				c[0].global_position.x = c[1].x
-				c[0].global_position.z = c[1].z
-				c[0].rotation.y = c[2]
+			for c: Array in cast:
+				var npc := c[0] as NPCController
+				npc.visual.set_speed(0.0)
+				npc.visual.update_generic(1.0 / 60.0)
+				if npc.weapon != null and npc.weapon.visible and not npc.visual.hold_long_gun(npc.weapon, npc.get_forward(), false, 0.0, 1.0 / 60.0):
+					npc.visual.hold_pistol(npc.weapon, npc.get_forward())
 		for c: Array in cast:
 			c[0].process_mode = Node.PROCESS_MODE_DISABLED
 		var cam := Camera3D.new()

@@ -1137,7 +1137,7 @@
       "quality_target": "blockout+",
       "source": "Blender/Source/Props/SM_Prop_Vest_Light/SM_Prop_Vest_Light.blend",
       "asset": "Assets/Props/SM_Prop_Vest_Light/SM_Prop_Vest_Light.glb",
-      "gate": "uwp --profile gate PASS 2026-11-23"
+      "gate": "uwp --profile gate PASS 2026-12-23"
     },
     {
       "id": "SM_Prop_Vest_Heavy",
@@ -1148,7 +1148,29 @@
       "quality_target": "blockout+",
       "source": "Blender/Source/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.blend",
       "asset": "Assets/Props/SM_Prop_Vest_Heavy/SM_Prop_Vest_Heavy.glb",
-      "gate": "uwp --profile gate PASS 2026-11-23"
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_Prop_Vest_Police",
+      "type": "armor",
+      "milestone": "P5",
+      "generator": "build-props --only SM_Prop_Vest_Police",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "source": "Blender/Source/Props/SM_Prop_Vest_Police/SM_Prop_Vest_Police.blend",
+      "asset": "Assets/Props/SM_Prop_Vest_Police/SM_Prop_Vest_Police.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
+    },
+    {
+      "id": "SM_Prop_Vest_FBI",
+      "type": "armor",
+      "milestone": "P5",
+      "generator": "build-props --only SM_Prop_Vest_FBI",
+      "status": "WIP",
+      "quality_target": "blockout+",
+      "source": "Blender/Source/Props/SM_Prop_Vest_FBI/SM_Prop_Vest_FBI.blend",
+      "asset": "Assets/Props/SM_Prop_Vest_FBI/SM_Prop_Vest_FBI.glb",
+      "gate": "uwp --profile gate PASS 2026-12-23"
     },
     {
       "id": "SM_Prop_Helmet_Tactical",

@@ -58,7 +58,9 @@ All six cars get their front end from one trim generator and look alike from the
    Proposal until tried: bodies stay MakeHuman; Marmor makes gear (holsters, plates, helmets, badges, hand props).
 
 ## Independent review
-Nothing was built or run: no target folder, no cargo registry cache, no Marmor source or binary in this repository. Baseline counts confirmed for the assets in the table.
+At 18:18 UTC on 2026-12-24 nothing had been built: no target folder, no cargo registry cache; no Marmor source or binary is in this repository.
+At 18:29 UTC another session (neither the implementer's report nor this review) started the documented build. Its result was not used or judged here;
+whoever owns it has to confirm the owner's OK and record the SHA-256. Baseline counts confirmed for the assets in the table.
 Fixed in the runner: a rejected run could overwrite the old render (`--render`); a binary that does not start gave a Python traceback;
 nodes with the same name were counted once. Each has a test that fails on the old runner.
 The task itself stays **not delivered**: there is no model to judge.

@@ -85,8 +85,11 @@ The task itself stays **not delivered**: there is no model to judge.
 ## Who may use the binary (open, needs the owner)
 The build of 18:29 UTC runs in the same Claude session as this task (process parents checked), so it came from the coordinator or a
 sibling agent. Whether the owner approved it is not recorded anywhere we found. The question was sent to the coordinator at 18:31 UTC.
-Until it is answered the binary is not run. After an OK: record its SHA-256, set `UW_MARMOR`, build the pickup first.
+No answer had arrived at 19:24 UTC, so the binary was not run. It was finished at 19:10 UTC (17,110,576 bytes, SHA-256
+`3ee1401697456c1a9bdc724301c760e49776bb6e611f2ef7dd3e227b4625e97b`, `/tmp/claude-0/marmor-target/release/marmor`).
+After an OK: set `UW_MARMOR` to it and build the pickup first.
 
 ## Open
 Marmor smoke example; trials for car, weapon and character; a new vehicle asset in the game; side-by-side pictures; scores and time per asset.
-A finishing step for weapons does not exist (only cars). The full merge gate was not run. Nothing was seen on a real GPU or played by a human.
+A finishing step for weapons does not exist (only cars). The pipeline tests passed up to and including `validate-all` (127 assets) and were then stopped in `export-all` (16 of 127 done, no failure; about one
+asset a minute on the loaded machine). The sections after it and the full merge gate were not run. Nothing was seen on a real GPU or played by a human.

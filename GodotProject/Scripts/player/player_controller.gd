@@ -37,6 +37,8 @@ enum MoveState { IDLE, WALK, RUN, SPRINT, CROUCH, AIR }
 @export var sprint_speed := 6.0
 @export var crouch_speed := 1.2
 @export var aim_move_speed := 2.0
+## With a crate in both hands (T-MIS-09): a brisk walk, nobody runs with 0.6 m of wood in front of his belly.
+@export var carry_speed := 2.3
 ## Stick deflection below this is treated as walking (analog walk/run).
 @export_range(0.1, 0.9) var walk_stick_threshold := 0.5
 
@@ -245,7 +247,7 @@ func _physics_process(delta: float) -> void:
 		if board and not used and try_enter_vehicle():
 			return
 	# T-UI-02: aim and sprint are hold (default) or toggle, per player setting.
-	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle")
+	var wants_aim := input_enabled and _held_or_latched("aim", "aim_toggle") and not (visual != null and visual.hands_full())
 	_set_aiming(wants_aim)
 	if input_enabled and _game_pressed(&"crouch"):
 		_set_crouching(not is_crouching)
@@ -283,6 +285,8 @@ func _physics_process(delta: float) -> void:
 		target_speed = sprint_speed
 	elif (input_enabled and Input.is_action_pressed("walk")) or strength <= walk_stick_threshold:
 		target_speed = walk_speed
+	if visual != null and visual.hands_full():
+		target_speed = minf(target_speed, carry_speed)
 	# Analog: below the walk threshold scale walk speed with stick deflection.
 	var analog := 1.0 if strength > walk_stick_threshold else strength / walk_stick_threshold
 	var target := wish_dir * target_speed * analog
@@ -630,10 +634,11 @@ func try_interact() -> bool:
 static func _sabotage_interact() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_PLAYTHROUGH_SABOTAGE").strip_edges() == "1"
 
-## Enter the nearest vehicle whose door is within its enter distance.
-func try_enter_vehicle() -> bool:
+## The vehicle the enter action would open right now, null without one. Hints and mission lines ask this
+## very test, so what they promise is what the button does (T-MIS-09).
+func enterable_vehicle() -> Node3D:
 	if not can_use_on_foot():
-		return false
+		return null
 	var best: Node3D = null
 	var bd := INF
 	for v in get_tree().get_nodes_in_group("vehicles"):
@@ -642,7 +647,12 @@ func try_enter_vehicle() -> bool:
 			if d < bd:
 				bd = d
 				best = v
-	return best != null and best.enter(self)
+	return best
+
+## Enter the nearest vehicle whose door is within its enter distance.
+func try_enter_vehicle() -> bool:
+	var v := enterable_vehicle()
+	return v != null and v.enter(self)
 
 ## Called by Vehicle.enter(): player is hidden, collision/hitboxes/input off and the
 ## vehicle keeps it on the seat socket.
@@ -660,7 +670,7 @@ func set_in_vehicle(v: Node3D) -> void:
 	collision_layer = 0
 	collision_mask = 0
 	if visual != null:
-		visual.visible = false
+		visual.visible = visual.is_staying()     # T-MIS-09: he is still putting the crate in
 	if hitboxes != null:
 		hitboxes.set_enabled(false)
 
@@ -673,6 +683,7 @@ func leave_vehicle(_v: Node3D, at: Transform3D) -> void:
 	facing_yaw = at.basis.get_euler().y
 	velocity = Vector3.ZERO
 	if visual != null:
+		visual.end_stay()
 		visual.visible = true
 		visual.rotation.y = facing_yaw
 	if camera_rig != null:

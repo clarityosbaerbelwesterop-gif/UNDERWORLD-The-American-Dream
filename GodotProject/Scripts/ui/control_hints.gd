@@ -1,11 +1,54 @@
 ## Demo controls. Read the live InputMap, including swaps and changes made in Pause.
 ## No separate action map; button names use the same SDL layout as Settings.
+## A hint is a promise (T-MIS-09): "Get in" needs a door he can open now, "Interact" the thing within reach,
+## "Get out" a car that stands. Asked with the very tests the actions use, some ten times a second.
+## Negative control (debug builds only): UW_HINT_SABOTAGE=always  shown for the whole objective, near or not (as shipped).
 extends Label
 
 var _pad := false
 var _vehicle: Node3D
 var _objective: ObjectiveData
 var _boarding := false
+var _manager: MissionManager
+var _player: PlayerController
+var _poll := 0
+
+static func _always() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_HINT_SABOTAGE") == "always"
+
+func _process(_delta: float) -> void:
+	_poll -= 1
+	if _poll <= 0:
+		_poll = 6
+		_refresh()
+
+## The vehicle he can get into for this objective, by the same test as the button.
+func _can_board() -> bool:
+	if _objective == null or not (_boarding or _objective.requires_package):
+		return false
+	if _always():
+		return _boarding or _objective.kind == ObjectiveData.Kind.DELIVER
+	var door := _player.enterable_vehicle() if is_instance_valid(_player) else null
+	if door == null or not is_instance_valid(_manager):
+		return false
+	if _objective.has_meta(&"uw_require_in"):
+		return String(door.name) == String(_objective.get_meta(&"uw_require_in"))
+	if _boarding:
+		return door == _manager.level.get_node_or_null(_objective.target_path)
+	var cargo := _manager.package
+	return is_instance_valid(cargo) and (cargo.is_carried() or cargo.is_loaded() and cargo.vehicle == door)
+
+func _can_use() -> bool:
+	return _objective != null and _objective.kind == ObjectiveData.Kind.INTERACT \
+		and (_always() or is_instance_valid(_manager) and _manager.interactable_in_reach() != null)
+
+func _can_leave() -> bool:
+	if _always():
+		return _vehicle is Vehicle
+	if _vehicle is Aircraft:
+		return (_vehicle as Aircraft).on_ground and (_vehicle as Aircraft).speed <= 3.0
+	var car := _vehicle as Vehicle
+	return car != null and car.state == Vehicle.State.DRIVING and absf(car.forward_speed) <= car.data.exit_max_speed
 
 func _ready() -> void:
 	name = "ControlHints"
@@ -41,6 +84,7 @@ func _on_locale_changed() -> void:
 	_refresh()
 
 func bind_player(player: PlayerController) -> void:
+	_player = player
 	player.vehicle_changed.connect(_vehicle_changed)
 	_vehicle_changed(player.vehicle)
 
@@ -61,6 +105,7 @@ func _clear() -> void:
 
 func _started(_index: int, obj: ObjectiveData, manager: MissionManager) -> void:
 	_objective = obj
+	_manager = manager
 	_boarding = obj != null and obj.has_meta(&"uw_require_in")
 	if obj != null and not obj.target_path.is_empty() and is_instance_valid(manager.level):
 		var target := manager.level.get_node_or_null(obj.target_path)
@@ -90,19 +135,23 @@ func _refresh() -> void:
 			rows.append(_row("vehicle_accelerate", "Accelerate", "Gas geben"))
 			rows.append(_row("vehicle_brake", "Brake / reverse", "Bremsen / rückwärts"))
 			rows.append(_row("vehicle_handbrake", "Handbrake", "Handbremse"))
-			rows.append(_row("enter_vehicle", "Exit when stopped", "Im Stand aussteigen"))
 			rows.append(_row("radio_next", "Radio", "Radio"))
 		var steer := ("Rollen" if de else "Roll") if _vehicle is Aircraft else ("Lenken" if de else "Steer")
 		rows.append("[%s / %s]  %s" % [_key("move_left"), _key("move_right"), steer])
-	elif _boarding or (_objective != null and _objective.kind == ObjectiveData.Kind.DELIVER and _objective.requires_package):
+		if _can_leave():
+			rows.append(_row("enter_vehicle", "Get out", "Aussteigen"))
+	elif _can_board():
 		rows.append(_row("enter_vehicle", "Get in", "Einsteigen"))
-	elif _objective != null and _objective.kind == ObjectiveData.Kind.INTERACT:
+	elif _can_use():
 		rows.append(_row("interact", "Interact", "Interagieren"))
-	elif _objective != null and _objective.kind == ObjectiveData.Kind.SURVIVE:
+	elif _objective != null and _objective.kind == ObjectiveData.Kind.SURVIVE and not (is_instance_valid(_player) and _player.visual != null and _player.visual.hands_full()):
 		rows.append(_row("aim", "Aim", "Zielen"))
 		rows.append(_row("fire", "Fire", "Feuern"))
 		rows.append(_row("reload", "Reload", "Nachladen"))
 		rows.append(_row("weapon_next", "Next weapon", "Nächste Waffe"))
-	text = "\n".join(rows)
+	var now := "\n".join(rows)
+	if now == text and visible != rows.is_empty():
+		return
+	text = now
 	visible = not rows.is_empty()
 	reset_size()

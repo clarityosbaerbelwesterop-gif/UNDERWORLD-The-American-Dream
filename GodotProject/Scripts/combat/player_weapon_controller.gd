@@ -71,10 +71,16 @@ func draw() -> void:
 	_rest = 0.0
 	_show_weapon()
 
+## Both hands are on a crate (T-MIS-09): no gun, no trigger. What he had out comes back when they are free.
+func hands_full() -> bool:
+	if OS.is_debug_build() and OS.get_environment("UW_CARRY_SABOTAGE") == "gun":
+		return false
+	return player != null and player.visual != null and player.visual.hands_full()
+
 func _show_weapon() -> void:
 	if weapon != null and player != null:
 		var resting := _rest >= REST_AFTER and not (OS.is_debug_build() and OS.get_environment("UW_HOLSTER_SABOTAGE") == "1")
-		weapon.visible = player.vehicle == null and not (_stowed or resting)
+		weapon.visible = player.vehicle == null and not (_stowed or resting or hands_full())
 
 func _visual() -> CharacterVisual:
 	if player == null:
@@ -117,6 +123,11 @@ func _physics_process(delta: float) -> void:
 		return
 	player.camera_rig.recoil_recovery_rate = weapon.data.recoil_recovery if weapon.data else 8.0
 	if not player.input_enabled:
+		return
+	if hands_full():
+		if weapon.is_reloading:
+			weapon.cancel_reload()
+		_show_weapon()
 		return
 	if player.is_aiming or player.combat_face_time > 0.0 or weapon.is_reloading or switch_left > 0.0:
 		draw()

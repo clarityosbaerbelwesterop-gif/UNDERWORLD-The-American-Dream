@@ -41,6 +41,16 @@ func _run() -> void:
 	var obj := ObjectiveData.new()
 	obj.kind = ObjectiveData.Kind.ENTER_AREA
 	obj.target_path = ^"PlayerCar"
+	# T-MIS-09: a hint shows only while its button does something, so he has to stand at the door.
+	manager.objective_started.emit(0, obj)
+	check(not hints.visible, "the car is out of reach: no 'Get in' (%s)" % hints.text)
+	manager.player = world.player
+	manager.level = world
+	manager.state = MissionManager.State.RUNNING
+	manager.set_physics_process(false)
+	var ride := world.get_node("PlayerCar") as Vehicle
+	world.player.global_position = ride.get_enter_pose(&"SOCKET_Exit_Left").origin
+	check(world.player.enterable_vehicle() == ride, "at the door of the car")
 	manager.objective_started.emit(0, obj)
 	check(hints.is_visible_in_tree() and hints.text.contains("[Y]  Get in"), "vehicle objective uses the actual pad boarding action: " + hints.text)
 	UWSettings.rebind("interact", _pad(JOY_BUTTON_X), self)
@@ -52,14 +62,33 @@ func _run() -> void:
 			check(hints.text.contains("[LT]  Aim") and hints.text.contains("[RT]  Fire") and hints.text.contains("[Y]  Reload")
 				and hints.text.contains("[D-pad right]"), "M01 fight shows the swapped reload button, both triggers and weapon cycle")
 		if step.kind == ObjectiveData.Kind.INTERACT:
+			manager.current_index = i
+			manager.objective_started.emit(i, step)
+			check(not hints.text.contains("Interact"), "nothing within reach: no 'Interact'")
+			var thing := Node3D.new()
+			thing.name = "ProbeThing"
+			var use := Interactable.new()
+			use.name = "Interact"
+			thing.add_child(use)
+			world.add_child(thing)
+			thing.global_position = world.player.global_position
+			step = step.duplicate()
+			step.target_path = ^"ProbeThing/Interact"
+			manager.mission = manager.mission.duplicate()
+			manager.mission.objectives = manager.mission.objectives.duplicate()
+			manager.mission.objectives[i] = step
 			manager.objective_started.emit(i, step)
 			check(hints.text.contains("[X]  Interact"), "M01 package uses the shared action")
 	UWSettings.set_language("de", self)
 	check(hints.text.contains("[X]  Interagieren"), "live German interaction prompt")
 	var car := world.get_node("PlayerCar") as Vehicle
 	world.player.vehicle_changed.emit(car)
+	check(not hints.text.contains("aussteigen") and not hints.text.contains("Aussteigen"), "nobody at the wheel: no hint for getting out")
+	car.state = Vehicle.State.DRIVING
+	hints.call("_refresh")
 	check(hints.text.contains("[RT]  Gas geben") and hints.text.contains("[LT]  Bremsen") and hints.text.contains("[RB]  Handbremse")
-		and hints.text.contains("[X]  Im Stand aussteigen"), "car overrides the objective with German driver controls")
+		and hints.text.contains("[X]  Aussteigen"), "car overrides the objective with German driver controls")
+	car.state = Vehicle.State.IDLE
 	var plane := Aircraft.new()
 	world.player.vehicle_changed.emit(plane)
 	check(hints.text.contains("[L3]  Vollgas") and hints.text.contains("[B]  Gas weg") and hints.text.contains("[Linker Stick runter]  Hochziehen")

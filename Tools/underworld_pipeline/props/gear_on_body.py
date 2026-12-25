@@ -6,7 +6,7 @@
       [--views front,side_r,side_l,back,quarter] [--close] [--res 700x1200] [--samples 32]
 
 The vest is pulled onto the body like Scripts/game/armor_fit.gd does; gear made for one body hangs on its bone unchanged.
-A gear file carries its place as the custom property uw_over_hips_m on its root (height of z = 0 over the hips bone).
+A gear file carries its place as the custom property uw_from_hips_m on its root (way from the hips bone to its origin).
 """
 import argparse
 import json
@@ -165,9 +165,9 @@ def main():
     for g in a.gear:
         bone, path = g.split("=", 1)
         objs = bring(Path(path).resolve())
-        root = next((o for o in objs if "uw_over_hips_m" in o), None)
-        over = root["uw_over_hips_m"] if root else 0.0
-        hang(arm, rest, bone, objs, Matrix.Translation((0, 0, rest["Hips"].translation.z + over)))
+        root = next((o for o in objs if "uw_from_hips_m" in o), None)
+        way = Vector(root["uw_from_hips_m"]) if root else Vector()
+        hang(arm, rest, bone, objs, Matrix.Translation(Vector((0, 0, rest["Hips"].translation.z)) + way))
     if a.alone:
         for o in bpy.data.objects:
             if o.type == "MESH" and (o.name.startswith(a.body) or "Vest" in o.name):

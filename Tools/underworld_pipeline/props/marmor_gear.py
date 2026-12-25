@@ -5,7 +5,8 @@
 
 The .marmor script is the source of the mesh. It is drawn in metres (any unit, Marmor converts) around the hips bone of ONE
 body: x = y = 0 is the bone, z = 0 its height, front -Y. This step joins the many raw nodes to a few named parts, puts the
-origin on the lowest point (props stand on z = 0), keeps the height over the hips in the root property `uw_over_hips_m`,
+origin under the middle of the piece on its lowest point (as every prop), keeps the way from the hips bone to that origin in
+the root property `uw_from_hips_m` (metres, Blender axes),
 adds one convex collision hull, and MEASURES the fit: a belt that cuts into the clothes or stands off is refused.
 Spec: {"asset": "SM_Prop_X", "body": "SK_NPC_Cop_LA", "bone": "Hips",
        "parts": {"Belt": ["belt", "buckle"], ...},       raw names or their beginnings; the longest match wins
@@ -176,10 +177,12 @@ def finish(raw, spec_path, out=None, repo=None):
             raise FinishError(f"{fit['part']} cuts {poke * 1000:.1f} mm into the clothes of {spec['body']}")
         if gap > fit["max_gap_m"] and not sabotage("fit"):
             raise FinishError(f"{fit['part']} stands {gap * 1000:.1f} mm off the clothes of {spec['body']}")
-    low = min(v.co.z for ob in obs.values() for v in ob.data.vertices)
+    pts = [v.co for ob in obs.values() for v in ob.data.vertices]
+    lo, hi = (Vector(f(p[i] for p in pts) for i in range(3)) for f in (min, max))
+    home = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     if not sabotage("origin"):
         for ob in obs.values():
-            ob.data.transform(Matrix.Translation((0, 0, -low)))
+            ob.data.transform(Matrix.Translation(-home))
     root.name = asset                   # only now: the raw nodes held these names
     for name, ob in obs.items():
         ob.name = ob.data.name = f"{asset}_{name}"
@@ -193,7 +196,7 @@ def finish(raw, spec_path, out=None, repo=None):
                 ob.data.materials.pop()
     bpy.context.view_layer.update()
     _hull(asset, obs.values(), root)
-    root["uw_over_hips_m"], root["uw_bone"], root["uw_body"] = round(low, 5), spec.get("bone", "Hips"), spec["body"]
+    root["uw_from_hips_m"], root["uw_bone"], root["uw_body"] = [round(v, 5) for v in home], spec.get("bone", "Hips"), spec["body"]
     root[MARK] = asset + ".marmor"
     bpy.data.orphans_purge(do_recursive=True)
     for img in bpy.data.images:
@@ -202,5 +205,5 @@ def finish(raw, spec_path, out=None, repo=None):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     count = {n: sum(len(p.vertices) - 2 for p in o.data.polygons) for n, o in obs.items()}
-    print(f"[UWP] finish-marmor-gear: {out} tris={sum(count.values())} {count} over_hips={low:.4f}{note}")
+    print(f"[UWP] finish-marmor-gear: {out} tris={sum(count.values())} {count} from_hips={[round(v, 4) for v in home]}{note}")
     return out

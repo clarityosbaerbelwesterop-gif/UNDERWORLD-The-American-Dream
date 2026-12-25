@@ -94,7 +94,11 @@ ok(set(obs) == want, f"only the named parts and one hull are left: {sorted(set(o
 if set(obs) >= want:
     low = min(v.co.z for o in obs.values() if o.type == "MESH" for v in o.data.vertices)
     ok(abs(low) < 1e-5, f"it stands on its origin (lowest point {low:.4f})")
-    ok(abs(obs[GEAR]["uw_over_hips_m"] + 0.11) < 1e-4, f"and knows its height over the hips ({obs[GEAR]['uw_over_hips_m']})")
+    pts = [v.co for o in obs.values() if o.type == "MESH" and not o.name.startswith("UCX") for v in o.data.vertices]
+    mid = [(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in (0, 1)]
+    ok(max(map(abs, mid)) < 1e-4, f"in its own middle ({mid[0]:.4f}, {mid[1]:.4f})")
+    way = list(obs[GEAR]["uw_from_hips_m"])
+    ok(abs(way[2] + 0.11) < 1e-4 and abs(way[0]) > 0.005, f"and knows its way from the hips bone ({[round(v, 3) for v in way]})")
     ok(len(obs[f"{GEAR}_Belt"].data.polygons) == 36 * 8 + 12, "the belt is the full level plus the buckle, no second level in it")
 ok("cuts" in run("small", grow=-0.012), "a belt 12 mm too small is refused")
 ok("off the clothes" in run("large", grow=0.03), "a belt 30 mm too large is refused")

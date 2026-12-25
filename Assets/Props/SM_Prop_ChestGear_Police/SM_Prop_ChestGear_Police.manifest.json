@@ -1,0 +1,180 @@
+{
+  "asset": "SM_Prop_ChestGear_Police",
+  "status": "READY FOR REVIEW",
+  "category": "Props",
+  "budget_key": "Props",
+  "source_blend": "Blender/Source/Props/SM_Prop_ChestGear_Police/SM_Prop_ChestGear_Police.blend",
+  "export_glb": "Assets/Props/SM_Prop_ChestGear_Police/SM_Prop_ChestGear_Police.glb",
+  "preview_png": "Assets/Props/SM_Prop_ChestGear_Police/SM_Prop_ChestGear_Police_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.0432,
+      0.0,
+      -0.034
+    ],
+    "max": [
+      0.0432,
+      0.1784,
+      0.034
+    ],
+    "size": [
+      0.0864,
+      0.1784,
+      0.068
+    ]
+  },
+  "triangles": {
+    "lod0": 2396,
+    "budget": 5000,
+    "per_lod_total": {
+      "LOD0": 2396,
+      "LOD1": 1198,
+      "LOD2": 599
+    }
+  },
+  "lods": [
+    {
+      "object": "SM_Prop_ChestGear_Police_Badge",
+      "levels": [
+        {
+          "name": "SM_Prop_ChestGear_Police_Badge",
+          "level": 0,
+          "triangles": 1168
+        },
+        {
+          "name": "SM_Prop_ChestGear_Police_Badge_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 584
+        },
+        {
+          "name": "SM_Prop_ChestGear_Police_Badge_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 292
+        }
+      ]
+    },
+    {
+      "object": "SM_Prop_ChestGear_Police_ShoulderMic",
+      "levels": [
+        {
+          "name": "SM_Prop_ChestGear_Police_ShoulderMic",
+          "level": 0,
+          "triangles": 1228
+        },
+        {
+          "name": "SM_Prop_ChestGear_Police_ShoulderMic_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 614
+        },
+        {
+          "name": "SM_Prop_ChestGear_Police_ShoulderMic_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 307
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_SM_Prop_ChestGear_Police_00-convcolonly"
+    ]
+  },
+  "materials": [
+    "M_SM_Prop_ChestGear_Police_SMPropChestGearPolice"
+  ],
+  "textures": [
+    {
+      "image": "T_SM_Prop_ChestGear_Police_SMPropChestGearPolice_D",
+      "material": "M_SM_Prop_ChestGear_Police_SMPropChestGearPolice",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_SM_Prop_ChestGear_Police_SMPropChestGearPolice_ORM",
+      "material": "M_SM_Prop_ChestGear_Police_SMPropChestGearPolice",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_SM_Prop_ChestGear_Police_SMPropChestGearPolice_N",
+      "material": "M_SM_Prop_ChestGear_Police_SMPropChestGearPolice",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_SM_Prop_ChestGear_Police_SMPropChestGearPolice_ORM",
+      "material": "M_SM_Prop_ChestGear_Police_SMPropChestGearPolice",
+      "size": [
+        512,
+        512
+      ],
+      "packed": true,
+      "filepath": ""
+    }
+  ],
+  "uv_overlap": {
+    "SM_Prop_ChestGear_Police_Badge": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2976
+    },
+    "SM_Prop_ChestGear_Police_ShoulderMic": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0823
+    }
+  },
+  "texel_density": {
+    "SM_Prop_ChestGear_Police_Badge": {
+      "texture_px": 512,
+      "median_px_per_m": 2574.1,
+      "p10_px_per_m": 1287.1,
+      "p90_px_per_m": 2667.9
+    },
+    "SM_Prop_ChestGear_Police_ShoulderMic": {
+      "texture_px": 512,
+      "median_px_per_m": 1287.0,
+      "p10_px_per_m": 1170.2,
+      "p90_px_per_m": 1353.3
+    }
+  },
+  "clipping": [],
+  "armatures": {},
+  "blendshapes": [],
+  "animations": [],
+  "sockets": {},
+  "silhouette": null,
+  "nodes": [
+    "SM_Prop_ChestGear_Police_Badge_LOD1",
+    "SM_Prop_ChestGear_Police_Badge_LOD2",
+    "SM_Prop_ChestGear_Police_Badge",
+    "SM_Prop_ChestGear_Police_ShoulderMic_LOD1",
+    "SM_Prop_ChestGear_Police_ShoulderMic_LOD2",
+    "SM_Prop_ChestGear_Police_ShoulderMic",
+    "UCX_SM_Prop_ChestGear_Police_00-convcolonly",
+    "SM_Prop_ChestGear_Police"
+  ],
+  "glb_bytes": 1150420
+}

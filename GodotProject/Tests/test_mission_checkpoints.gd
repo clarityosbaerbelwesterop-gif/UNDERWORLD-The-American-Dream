@@ -211,6 +211,13 @@ func _screen_part() -> void:
 	check((s._box.get_node("Title") as Label).text == UWSettings.text("fail_title") and s._reason_label.text == UWSettings.text("fail_sedan_destroyed"),
 		"it says why: '%s'" % s._reason_label.text)
 	check(not hud.visible and not s.retry_button.visible and Engine.time_scale < 0.6, "the picture slows down, the HUD is gone, no button yet")
+	var view := s.get_viewport().get_visible_rect().size
+	var shade := s._root.get_node("Shade") as ColorRect
+	var shade_on_screen := shade.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, shade.size)
+	check(shade_on_screen.size.x >= view.x - 1.0 and shade_on_screen.size.y >= view.y - 1.0 and shade.color.a > 0.2,
+		"the picture behind the words is dimmed over the whole screen (%d x %d of %d x %d)" % [shade_on_screen.size.x, shade_on_screen.size.y, view.x, view.y])
+	check(s._black.size.x >= view.x - 1.0 and s._black.size.y >= view.y - 1.0,
+		"the black that covers the restart is as large as the screen (%d x %d)" % [s._black.size.x, s._black.size.y])
 	await key(KEY_ENTER)
 	await key(KEY_ENTER)
 	check(not s.answered and FailScreen.up(), "a button hammered in the fight answers nothing")

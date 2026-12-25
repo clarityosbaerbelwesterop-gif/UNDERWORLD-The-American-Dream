@@ -171,6 +171,14 @@ func _on_locale_changed() -> void:
 	quit_button.text = UWSettings.text("fail_quit")
 	_hint.text = UWSettings.text("fail_hint_pad" if _pad else "fail_hint_keys")
 
+## Anchors alone keep the size a control has, and a new one has none: the shade and the black were never drawn.
+## Negative control (debug builds): UW_CHECKPOINT_SABOTAGE=bare_screen  anchors only, as shipped before.
+static func _fill(c: Control) -> void:
+	if OS.is_debug_build() and OS.get_environment("UW_CHECKPOINT_SABOTAGE") == "bare_screen":
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		return
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 func _build() -> void:
 	_root = Control.new()
 	_root.name = "Root"
@@ -180,8 +188,9 @@ func _build() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.35)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.name = "Shade"
 	_root.add_child(shade)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill(shade)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 16)
 	_root.add_child(_box)
@@ -216,7 +225,7 @@ func _build() -> void:
 	_black.color = Color(0, 0, 0, 0)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
-	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill(_black)
 	_on_locale_changed()
 	UISounds.wire(self)
 	for l: Node in get_parent().find_children("*", "CanvasLayer", true, false):

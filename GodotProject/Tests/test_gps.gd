@@ -192,6 +192,11 @@ func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	await _redraw()
 	check(mm.is_visible_in_tree() and _matches(hud, mm, garage), "M06: after dialogue the route leads to the cab garage")
 	w.player.global_position = garage
+	# T-MIS-11: the end of M06 no longer starts the shift by itself; he takes it with the interact press.
+	await _until(func(): return not story.is_active())
+	var alone := await _until(func(): return jobs.is_active(), 120)
+	check(not alone, "M06 ends on the shift marker: no shift by itself")
+	w.player.try_interact()
 	var shift := await _until(func(): return jobs.stage == "get_in")
 	check(shift and not story.is_active() and hud.target_blip() == jobs.target, "M06 hands the same HUD to the taxi shift")
 	if not shift:

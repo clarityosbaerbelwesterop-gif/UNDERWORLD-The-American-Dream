@@ -85,7 +85,8 @@ func to_marker() -> bool:
 		return false
 	var jobs := w.get_node_or_null("SideJobs") as SideJobManager
 	if jobs != null and jobs.is_active():
-		jobs.fail("T-MIS-10 suite: he does not take it")     # M06 ends on the cab garage's own marker (found here, not changed)
+		check(false, "no side job started by itself before %s (%s)" % [st.next_mission().get("id", ""), jobs.active.get("id")])     # T-MIS-11
+		jobs.fail("not asked for")
 	place(st.marker.global_position)
 	return await until(func(): return st.manager != null and st.manager.state == STATE.RUNNING, 5.0)
 

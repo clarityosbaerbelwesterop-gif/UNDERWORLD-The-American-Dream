@@ -5,32 +5,41 @@ extends SceneTree
 ##   people: [body or "Jason", x, z, degrees he faces, role]   cars: [model, x, z, degrees, [crew], emergency]
 const STILLS := {
 	"LA": {
-		1: {"hour": 18.55, "eye": [-248.4, 1.0, 93.2], "at": [-250.9, 1.36, 88.0], "fov": 23.0, "focus": 5.5,
-			"people": [["Jason", -250.6, 88.6, -20.0, ""]], "cars": [["VH_Muscle_01", -253.6, 84.5, 160.0, [], false]]},
-		2: {"hour": 18.9, "eye": [-262.0, 0.9, 166.2], "at": [-268.0, 1.30, 169.6], "fov": 29.0, "focus": 6.5,
-			"people": [["SK_NPC_Cop_LA", -267.0, 168.0, 108.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -265.6, 170.2, 128.0, "fbi_tactical"]],
+		1: {"hour": 18.55, "eye": [-248.4, 1.1, 93.2], "at": [-251.55, 1.38, 88.15], "fov": 21.5, "focus": 5.5,
+			"people": [["Jason", -250.6, 88.6, -5.0, ""]], "cars": [["VH_Muscle_01", -253.9, 84.5, 335.0, [], false]]},
+		2: {"hour": 18.9, "eye": [-262.0, 0.9, 166.2], "at": [-268.0, 1.30, 169.6], "fov": 24.0, "focus": 6.5,
+			"people": [["SK_NPC_Cop_LA", -267.2, 167.6, 108.0, "police_patrol"], ["SK_NPC_FBI_Tactical", -266.1, 169.95, 128.0, "fbi_tactical"]],
 			"cars": [["VH_Police_01", -272.5, 171.0, 70.0, [], true]]},
-		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-311.6, 1.38, 340.0], "fov": 25.0, "focus": 5.5,
+		3: {"hour": 6.6, "eye": [-307.0, 1.0, 344.0], "at": [-311.6, 1.36, 340.0], "fov": 21.0, "focus": 5.5,
 			"people": [["Jason", -311.5, 341.3, 88.0, ""], ["SK_NPC_Sam", -311.0, 339.6, 12.0, ""]], "cars": [["VH_Pickup_01", -317.5, 334.6, 250.0, [], false]]},
-		4: {"hour": 19.15, "eye": [-88.2, 0.95, -81.3], "at": [-82.0, 1.36, -83.56], "fov": 29.0, "focus": 7.0,
-			"people": [["SK_NPC_Cuervos_Heavy", -84.4, -83.6, -72.0, "enemy_heavy"], ["SK_NPC_Cuervos_Soldier", -83.2, -81.4, -78.0, "enemy_medium"], ["SK_NPC_Cartel_A", -82.6, -85.9, -66.0, "enemy_light"]],
+		4: {"hour": 19.15, "eye": [-88.2, 0.95, -81.3], "at": [-82.07, 1.30, -83.78], "fov": 26.5, "focus": 7.0,
+			"people": [["SK_NPC_Cuervos_Heavy", -84.4, -83.6, -72.0, "enemy_heavy"], ["SK_NPC_Cuervos_Soldier", -83.2, -81.8, -78.0, "enemy_medium"], ["SK_NPC_Cartel_A", -82.6, -85.9, -66.0, "enemy_light"]],
 			"cars": [["VH_Van_01", -78.6, -83.6, -90.0, [], false]]},
 	},
 	"NY": {
-		1: {"hour": 17.4, "eye": [-76.4, 0.9, -66.0], "at": [-80.3, 1.36, -72.9], "fov": 22.0, "focus": 7.5,
-			"people": [["Jason", -79.6, -72.8, 25.0, ""]], "cars": [["VH_Taxi_NY_01", -86.4, -80.0, 6.0, ["SK_NPC_Civ_Senior_M"], false]]},
-		2: {"hour": 22.5, "eye": [-167.4, 0.95, 104.6], "at": [-165.5, 1.36, 98.9], "fov": 29.0, "focus": 8.0,
-			"people": [["SK_NPC_Hermandad_Heavy", -165.6, 99.8, -25.0, "enemy_heavy"], ["SK_NPC_Hermandad_Soldier", -163.4, 99.0, -30.0, "enemy_medium"], ["SK_NPC_Hermandad_A", -167.4, 98.6, -10.0, "enemy_light"]],
-			"cars": [["VH_Sedan_01", -168.6, 92.0, 0.0, [], false]]},
-		3: {"hour": 17.9, "eye": [203.6, 0.8, -83.4], "at": [199.16, 1.55, -87.4], "fov": 31.0, "focus": 8.0,
-			"people": [["Jason", 199.2, -87.4, 35.0, ""], ["SK_NPC_Kings_A", 197.9, -86.6, 62.0, ""], ["SK_NPC_Kings_B", 200.0, -88.9, 26.0, ""]], "cars": []},
-		4: {"hour": 20.6, "eye": [-222.0, 26.0, 60.0], "at": [-120.0, 4.0, -40.0], "fov": 42.0, "focus": 90.0, "people": [], "cars": []},
+		1: {"hour": 17.9, "eye": [-76.4, 1.1, -66.0], "at": [-80.4, 1.36, -72.4], "fov": 13.5, "focus": 7.5,
+			"people": [["Jason", -79.6, -72.8, -12.0, ""]], "cars": [["VH_Taxi_NY_01", -86.4, -80.0, 325.0, ["SK_NPC_Civ_Senior_M"], false]]},
+		2: {"hour": 19.6, "eye": [-167.4, 1.0, 104.6], "at": [-165.5, 1.32, 98.9], "fov": 19.5, "focus": 8.0,
+			"people": [["SK_NPC_Hermandad_Heavy", -165.6, 99.8, -25.0, "enemy_heavy"], ["SK_NPC_Hermandad_Soldier", -164.2, 99.1, -30.0, "enemy_medium"], ["SK_NPC_Hermandad_A", -166.9, 98.6, 5.0, "enemy_light"]],
+			"cars": [["VH_Sedan_01", -165.8, 90.4, 35.0, [], false]]},
+		3: {"hour": 18.2, "eye": [203.6, 1.0, -83.4], "at": [199.16, 1.40, -87.4], "fov": 21.5, "focus": 8.0,
+			"people": [["Jason", 199.03, -87.2, 35.0, ""], ["SK_NPC_Kings_A", 197.95, -86.65, 80.0, ""], ["SK_NPC_Kings_B", 199.65, -88.6, 8.0, ""]], "cars": []},
+		4: {"hour": 18.4, "eye": [-222.0, 26.0, 60.0], "at": [-120.0, 5.0, -40.0], "fov": 34.0, "focus": 90.0, "people": [], "cars": []},
 	},
 }
 
 func frames(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+## Height of the ground here: people stand on it. A fixed height left them in the air with hanging toes.
+func ground(at: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 2.0, at.z), Vector3(at.x, -2.0, at.z), 1)
+	var hit := root.world_3d.direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		push_error("no ground at %s" % at)
+		return 0.0
+	return hit.position.y
 
 func _initialize() -> void:
 	_run()
@@ -90,7 +99,7 @@ func _run() -> void:
 				continue
 			var npc := (load(StoryMissions.GUNMAN if p[4] != "" else StoryMissions.CIV) as PackedScene).instantiate() as NPCController
 			CombatDB.cast(npc, p[0], 0, p[4])
-			npc.position = Vector3(p[1], 0.25, p[2])
+			npc.position = Vector3(p[1], ground(Vector3(p[1], 0.0, p[2])), p[2])
 			npc.rotation.y = turn
 			stage.add_child(npc)
 			npc.set_physics_process(false)                 # nobody thinks, nobody draws on Jason: they stand for their portrait

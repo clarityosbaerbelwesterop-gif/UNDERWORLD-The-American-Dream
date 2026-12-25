@@ -95,8 +95,10 @@ within 0.35 s after a talk still belongs to the talk.
 | his own car standing, mission failed | 1.19 m backwards, 1.84 m/s | 0.04 m |
 | talk with the Contact reached at 17.2 m/s, gas held | 89.8 m and still driving | stands after 23.8 m (allowed v*v/10 + 1.5 m = 31 m) |
 
-34 checks. `UW_TAKEOVER_SABOTAGE`: `dead_hands` 5 FAIL, `talk_drives` 6 FAIL, `thrown_out` 3 FAIL.
+34 checks; the row "his own car" was measured with `dead_hands`, which restores the shipped code, the other rows on the unfixed scripts. `UW_TAKEOVER_SABOTAGE`: `dead_hands` 5 FAIL, `talk_drives` 6 FAIL, `thrown_out` 3 FAIL.
 
 **Open.** Film moments (`StoryShots`) do not take the car either; the same `hold_for()` would do it, not part of this
 job. Reached at 17 m/s the car stops up to 24 m past the partner, so it is outside the picture and the partner talks to
 an empty spot. No pictures were taken; not played by a human, not on a real GPU.
+`test_garage_jobs` fails in this copy with and without this change (walk blocked at the tools, 4 of 4 and 1 of 1 runs);
+the fault is not from here. 22 other suites of the area pass.

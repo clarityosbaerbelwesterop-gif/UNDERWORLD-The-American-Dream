@@ -52,6 +52,19 @@ Negative controls (debug builds, `UW_CAMERA_SABOTAGE`):
 | `old` | all four | 31 (garage) |
 | `1` (B-010, old mode) | no near-plane guard at all | 8 in `test_camera_b010_independent` |
 
+Suites run again on the final state, all pass: player_controller 175, camera_b010 70, weapon 77, weapon_arsenal 47, gun_hold 69, hand_ik 62,
+vehicle 148, vehicle_fleet 61, enter_exit 36, aircraft 8, bank_camera_return 8, finale_camera_retry 10, dialogue 21, story_shots 33, scene_look 15, hud 43,
+interiors 51, mission_opening 13, la_wings_pad 12, settings 81, car_crew 21. Two of them were red at first while other jobs filled the machine:
+`test_story_shots` counts lamp changes in 2 real seconds (red with 2 to 3 changes under load, green later), `test_car_crew` once
+("runs 2.4 m in 2.5 s", green on the next run). The full gate was not run here.
+
+Pictures (software renderer, `/tmp/claude-0/wtlogs/cam/evidence/`, not in the repo), before and after at the same place in Brooklyn:
+- Shoulder at the facade: before, the lens stood in the wall and Jason was not in the picture; now he stands on the pavement in front of the house.
+- Back to the wall, aiming: with only B-010 two bare forearms with a pistol hung in the air (the jacket was gone); now there is only the street and the crosshair.
+- Taxi backed up to a shop: before, one looked through the shop from the inside; now the lens is over the boot, under the awning. The awning
+  covers the upper half of the picture, and a white glare (a lamp or reflection on the taxi's rear window) sits in the middle: free, but not pretty.
+- Passer-by and van beside the facade: no visible difference in those two places.
+
 One existing check changed: `test_player_controller` "full arm length in open space" now waits 2.5 s instead of 10 frames, because the lens
 is meant to ease back out.
 

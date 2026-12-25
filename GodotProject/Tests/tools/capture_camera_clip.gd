@@ -90,6 +90,10 @@ func _run() -> void:
 	await snap("5_taxi_backed_up_to_the_wall", car.chase_camera)
 	var van := streamer.make_car("VH_Van_01", Transform3D(way, wall + n * 8.0 - way.z * 6.2 + up))
 	w.vehicles_root.add_child(van)
+	for i in 3:                        # with pictures one teleport of a resting car can get lost
+		car.sleeping = false
+		await frames(2)
+		car.global_transform = Transform3D(way, wall + n * 8.0 + up)
 	await _set_car(Transform3D(way, wall + n * 8.0 + up))
 	await snap("6_van_right_behind", car.chase_camera)
 	quit(0)

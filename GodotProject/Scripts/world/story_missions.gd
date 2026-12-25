@@ -598,6 +598,15 @@ func _blend_dialogue_return() -> void:
 		_dialogue_return = null
 		end_dialogue_cam())
 
+## Trace outwards from the actors: a camera inside a facade can miss a ray cast in reverse.
+func _dialogue_clear(eye: Vector3, a: Vector3, b: Vector3) -> bool:
+	var space := _world.get_world_3d().direct_space_state
+	for focus: Vector3 in [a, b, (a + b) * 0.5]:
+		var ray := PhysicsRayQueryParameters3D.create(focus, eye + (eye - focus).normalized() * 0.15, 1)
+		if not space.intersect_ray(ray).is_empty():
+			return false
+	return true
+
 func start_dialogue_cam(npc_name: String) -> void:
 	end_dialogue_cam()
 	var npc := set_root.get_node_or_null(npc_name) as Node3D if set_root != null else null
@@ -624,7 +633,14 @@ func start_dialogue_cam(npc_name: String) -> void:
 	dialogue_cam.name = "DialogueCam"
 	dialogue_cam.fov = 45.0
 	_world.add_child(dialogue_cam)
-	dialogue_cam.global_position = mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
+	var offset := side * (2.4 + span * 0.55)
+	var pivot := mid + Vector3(0, 0.25, 0) - dir * 0.4
+	var eye := pivot + offset
+	var head := Vector3.UP * 1.55
+	if not (OS.is_debug_build() and OS.get_environment("UW_DIALOGUE_SABOTAGE") == "wall"):
+		if not _dialogue_clear(eye, a + head, b + head) and _dialogue_clear(pivot - offset, a + head, b + head):
+			eye = pivot - offset
+	dialogue_cam.global_position = eye
 	dialogue_cam.look_at(mid, Vector3.UP)
 	dialogue_cam.make_current()
 	_saved_input = p.input_enabled

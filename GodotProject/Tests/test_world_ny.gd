@@ -3,6 +3,7 @@ extends SceneTree
 ## the taxi shift side job (canon: Jason drives a cab) and M06 "New York".
 ## Negative control (manual): UW_JOBS_SABOTAGE=1 -> the taxi shift never starts -> FAIL.
 ## Street life (T-BUILD-02, 2026-12-14): UW_TRAFFIC_SABOTAGE=spawn or UW_PEDS_SABOTAGE=1 -> FAIL.
+## UW_DIALOGUE_SABOTAGE=wall leaves the M07 two-shot behind the corner building.
 const HZ := 60.0
 var failures: PackedStringArray = []
 
@@ -49,11 +50,10 @@ func _kill_group(w: WorldRoot, g: StringName) -> int:
 	return n
 
 func _start(w: WorldRoot, story: StoryMissions, id: String) -> bool:
-	await _wait_until(func(): return String(story.next_mission().get("id", "")) == id and story.marker != null, 8.0)
-	if story.marker == null:
+	if not await _wait_until(func(): return String(story.next_mission().get("id", "")) == id and story.marker != null, 8.0):
 		return false
 	_put(w, story.marker.global_position)
-	return await _wait_until(func(): return story.is_active() and story.manager != null and story.manager.state == MissionManager.State.RUNNING, 4.0)
+	return await _wait_until(func(): return story.is_active() and story.current.get("id") == id and story.manager != null and story.manager.state == MissionManager.State.RUNNING, 4.0)
 
 func _obj(story: StoryMissions) -> String:
 	return story.manager.objective_text() if story.manager != null else ""
@@ -84,8 +84,25 @@ func _story_run(w: WorldRoot, story: StoryMissions, cab: Vehicle) -> void:
 	# M07
 	await _exit_car(w)
 	check(await _start(w, story, "M07_Brooklyn"), "M07 Brooklyn starts on the Flatbush corner")
-	_put(w, Vector3(-76.0, 0.0, -73.5))
+	# Last step from the M07 input replay. The original two-shot faced the brick wall.
+	# Match the captured viewport; the headless display defaults to a 64x64 square.
+	var old_size := root.size
+	root.size = Vector2i(1920, 1080)
+	w.player.global_position = Vector3(-78.32752, 0.160943, -73.08897)
+	w.player.velocity = Vector3.ZERO
+	var cut := await _wait_until(func(): return is_instance_valid(story.dialogue_cam), 2.0)
+	check(cut and story.dialogue_cam.current and not w.player.input_enabled, "M07 cuts to Dre and locks movement")
+	if cut:
+		var shot := story.dialogue_cam
+		for actor: Node3D in [w.player, story.set_root.get_node("Dre")]:
+			var face := actor.global_position + Vector3.UP * 1.55
+			var ray := PhysicsRayQueryParameters3D.create(face, shot.global_position, 1)
+			check(shot.is_position_in_frustum(face) and w.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),
+				"%s in frame with a clear view past the corner at %s" % [actor.name, shot.global_position])
 	await _wait_until(func(): return _obj(story).begins_with("Hit the stash"), 14.0)
+	check(story.dialogue_cam == null and w.player.camera_rig.camera.current and w.player.input_enabled,
+		"M07 restores gameplay camera and input after Dre")
+	root.size = old_size
 	check(_obj(story).begins_with("Hit the stash"), "Dre points at the rival stash: '%s'" % _obj(story))
 	var guards := get_nodes_in_group(&"stash")
 	check(guards.size() == 3 and guards.all(func(g): return (g as Node3D).visible and (not (g is MissionEnemy) or (g as MissionEnemy).active)),
@@ -100,12 +117,16 @@ func _story_run(w: WorldRoot, story: StoryMissions, cab: Vehicle) -> void:
 	cab.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), w.player.global_position + Vector3(0, 0.6, -3.5))
 	cab.linear_velocity = Vector3.ZERO
 	await seconds(1.0)
-	cab.enter(w.player)
-	await _wait_until(func(): return brick.is_loaded(), 6.0)
+	var boarded := cab.enter(w.player)
+	check(boarded and await _wait_until(func(): return brick.is_loaded() and brick.vehicle == cab, 6.0), "M07 brick loads into the borrowed cab")
+	if not brick.is_loaded():
+		return
 	_put(w, Vector3(245.0, 0.0, 20.0))
 	await seconds(3.0)
 	var ok := await _wait_until(func(): return w.story_done.has("M07_Brooklyn"), 16.0)
 	check(ok, "M07 passed: stash hit and sold (cash %d)" % w.cash)
+	if not ok:
+		return
 	# M08
 	await seconds(5.0)
 	await _exit_car(w)
@@ -117,13 +138,21 @@ func _story_run(w: WorldRoot, story: StoryMissions, cab: Vehicle) -> void:
 	await _wait_until(func(): return sup.is_carried(), 3.0)
 	check(sup.is_carried(), "Jason carries the supplies (obj '%s', in car %s)" % [_obj(story), str(w.player.vehicle)])
 	_car_beside(w, cab)
-	await seconds(1.0)
-	cab.enter(w.player)
-	await _wait_until(func(): return sup.is_loaded(), 6.0)
-	check(sup.is_loaded(), "the supplies ride in the cab")
+	# Ambient traffic can move the cab away from the pickup. Use its actual
+	# kerb-side entry socket once the wheels have settled, as for the van in pad_use.
+	await _wait_until(func(): return cab.wheels[&"Wheel_FL"].is_in_contact() and absf(cab.linear_velocity.y) < 0.1, 2.0)
+	_put(w, cab.get_enter_pose(&"SOCKET_Exit_Left").origin)
+	boarded = cab.enter(w.player)
+	check(boarded, "M08 boards the cab at its door (%s, state %d)" % [cab.global_position, cab.state])
+	var loaded := boarded and await _wait_until(func(): return sup.is_loaded() and sup.vehicle == cab, 6.0)
+	check(loaded, "the supplies ride in the cab")
+	if not loaded:
+		return
 	_put(w, Vector3(-293.0, 0.0, 170.0))
 	ok = await _wait_until(func(): return w.story_done.has("M08_Production"), 18.0)
 	check(ok, "M08 passed: the Kings cook for Jason, 80/20")
+	if not ok:
+		return
 	# M09
 	await seconds(5.0)
 	await _exit_car(w)

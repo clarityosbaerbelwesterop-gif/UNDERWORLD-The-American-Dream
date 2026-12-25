@@ -1,0 +1,40 @@
+# UNDERWORLD - SM_Prop_ChestGear_Police: badge and shoulder microphone on the police vest (T-PIPE-08, own design).
+# The badge carries NO text and no emblem of a real city or department: name and lettering are the owner's to decide.
+# Millimetres, Z up, front = -Y. Origin = hips bone of SK_NPC_Cop_LA; the vest's front panel ends at z = 390.
+units("mm")
+def silver(p, s=1) = p | mat("nickel", color="#cfd1d4", metallic=1, roughness=0.26) | dirt(0.35, cavities=1, color="#26241f", seed=s)
+def gold(p, s=1) = p | mat("gold", color="#d2a248", metallic=1, roughness=0.3) | dirt(0.3, cavities=1, color="#2a2115", seed=s)
+def poly(p, s=1) = p | mat("polymer", color="#26272a", roughness=0.6) | edge_wear(0.07, width=0.5, reveal="#505257", primer=false, seed=s)
+def plate(pts, y0, y1) = extrude2d(pts, y0, y1) | rot(90, 0, 0)
+def soft(pts, r=6, n=3) = fillet_path(join_paths(pts, [pick(pts, 0)]), r, segs=n)
+# --- badge: his right breast (the vest's own radio pouch takes the left) ----------------------------------------------
+def onchest(p) = p | rot(-4, 0, -15) | move(-58, -112, 349)
+_out = spline([((0,34),"vector"),((14,30),"vector"),((25,33),"vector"),(27,12),(20,-14),((0,-35),"vector"),(-20,-14),(-27,12),((-25,33),"vector"),((-14,30),"vector")], cyclic=true, segs=5)
+_dome = sphere(60, segs=48) | scale(1, 0.12, 1)
+backing = plate(offset_path(_out, 3), 0, 2) | poly(1) | onchest()
+badge = plate(_out, 1.5, 6.5) | bevel("boundary(front)", 1.4, 2) | silver(2) | onchest()
+_ray = plate([(-0.5,9),(0.5,9),(2,25),(-2,25)], 6, 7.1)
+badge_rays = _ray | radial(16, r=0, axis=y) | silver(3) | onchest()
+badge_ring = torus(14.5, 1.1, segs=32) | rot(90,0,0) | move(0,-7,0) | gold(4) | onchest()
+badge_star = plate(star_path(5, 12, 5), 6, 9) | bevel("boundary(front)", 1.6, 1) | gold(5) | onchest()
+badge_bars = plate(soft([(-19,19),(19,19),(20,27),(-20,27)], 1.5, 2), 6, 8.2) | add(plate(soft([(-14,-17),(14,-17),(11.5,-23.5),(-11.5,-23.5)], 1.5, 2), 6, 8.2)) | bevel("boundary(front)", 0.7, 1) | gold(6) | onchest()
+
+# --- shoulder microphone on his right strap; the coiled cord goes down behind the front panel of the vest ------------
+def onstrap(p) = p | rot(-36, 0, 4) | move(-92, -74, 448)
+mic = plate(soft([(-20,34),(20,34),(23,10),(19,-32),(-19,-32),(-23,10)], 6, 3), 4, 24) | bevel(sharp, 3, 2)
+  | cut(box(24, 3, 2, at=[(0,-24.5,22),(0,-24.5,17.5),(0,-24.5,13),(0,-24.5,8.5),(0,-24.5,4)]))
+  | add(plate(soft([(-9,-8),(9,-8),(8,-26),(-8,-26)], 3, 2), 22, 26) | bevel(sharp, 1, 1))
+  | poly(10) | onstrap()
+mic_clip = box(16, 8, 46, at=(0,-2,2)) | bevel(sharp, 1.5, 1) | add(cyl(4, 12, segs=10, at=(4,-14,-36))) | poly(11) | onstrap()
+# A helix round a sagging curve, written out point by point, 8 points per turn.
+cord = tube([(-63 - 25*cos(pi*t/144) - 3.6*cos(pi*t/144)*cos(2*pi*t/8), -106 + 16*t/144 - 14*sin(pi*t/144) + 3.6*sin(2*pi*t/8), 427 - 30*t/144 - 26*sin(pi*t/144) - 3.6*sin(pi*t/144)*cos(2*pi*t/8)) for t in range(144+1)], r=1.2, segs=5) | poly(12)
+
+joint("backing", "badge", "fixed")
+joint("badge_rays", "badge", "fixed")
+joint("badge_ring", "badge", "fixed")
+joint("badge_star", "badge", "fixed")
+joint("badge_bars", "badge", "fixed")
+joint("mic", "badge", "fixed")
+joint("mic_clip", "badge", "fixed")
+joint("cord", "badge", "fixed")
+game_ready(target_tris=2400, texture_size=512, lods=[1.0], collision="none", ao_distance=6, focus=["badge", "badge_star", "badge_rays", "badge_bars", "badge_ring"], focus_scale=2, name="SM_Prop_ChestGear_Police")

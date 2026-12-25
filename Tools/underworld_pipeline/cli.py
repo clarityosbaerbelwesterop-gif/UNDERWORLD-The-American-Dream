@@ -134,6 +134,13 @@ def build_parser():
     sp_mf.add_argument("--out", default=None, help="default: Blender/Source/Vehicles/<asset>/<asset>.blend")
     sp_mf.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
 
+    sp_mg = sub.add_parser("finish-marmor-gear", help="Raw .glb of build-marmor -> worn SM_Prop_*.blend (props/marmor_gear.py, T-PIPE-08)")
+    sp_mg.add_argument("raw", nargs="?")
+    sp_mg.add_argument("--spec")
+    sp_mg.add_argument("--out", default=None, help="default: Blender/Source/Props/<asset>/<asset>.blend")
+    sp_mg.add_argument("--waist", default=None, metavar="BODY", help="only print the waist line of a body (millimetres)")
+    sp_mg.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+
     sp_bm = sub.add_parser("build-materials", help="Build own material library (materials/build_materials.py, T-LOOK-OWN-TEXTURES P1)")
     sp_bm.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
@@ -431,6 +438,21 @@ def main(argv):
             MF.finish(args.raw, args.spec, args.out, args.repo)
         except MF.FinishError as e:
             print(f"[UWP] finish-marmor-vehicle: {e}", file=sys.stderr)
+            return C.EXIT_VALIDATION
+        return C.EXIT_OK
+    if args.command == "finish-marmor-gear":
+        from underworld_pipeline.props import marmor_gear as MG
+        if args.waist:
+            line = MG.waist_line(*MG.body_cloth(args.repo, args.waist, ["Pants"]))
+            print("waist = [" + ",".join(f"({x * 1000:.1f},{y * 1000:.1f})" for x, y in line + line[:1]) + "]")
+            return C.EXIT_OK
+        if not args.raw or not args.spec:
+            print("[UWP] finish-marmor-gear: needs <raw.glb> and --spec", file=sys.stderr)
+            return C.EXIT_USAGE
+        try:
+            MG.finish(args.raw, args.spec, args.out, args.repo)
+        except MG.FinishError as e:
+            print(f"[UWP] finish-marmor-gear: {e}", file=sys.stderr)
             return C.EXIT_VALIDATION
         return C.EXIT_OK
     if args.command == "build-materials":

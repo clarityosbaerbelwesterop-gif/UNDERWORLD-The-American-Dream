@@ -51,6 +51,12 @@ for mode in pin nodes stale; do
   expect_rc "build-marmor sabotage $mode is caught" 1 "$rc" "$T/logs/marmor_run_$mode.log"
 done
 # ... and the Blender step behind it (raw car -> vehicle contract), on a stand-in; then our own release gate and Godot.
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_gear.py" -- "$T/marmor_gear" > "$T/logs/marmor_gear.log" 2>&1
+expect_rc "raw worn gear -> named parts, origin, fit on the officer's waist, refusals" 0 $? "$T/logs/marmor_gear.log"
+for mode in fit origin parts; do
+  UW_MARMOR_GEAR_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_gear.py" -- "$T/marmor_gear_$mode" > "$T/logs/marmor_gear_$mode.log" 2>&1
+  expect_rc "finish-marmor-gear sabotage $mode is caught" 1 $? "$T/logs/marmor_gear_$mode.log"
+done
 marmor_car="$T/marmor/PT_UWP_MarmorCar"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor" > "$T/logs/marmor_finish.log" 2>&1
 expect_rc "raw car -> vehicle contract (pivots, wheels, sockets, collision, refusals)" 0 $? "$T/logs/marmor_finish.log"

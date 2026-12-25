@@ -293,12 +293,30 @@ func hold_still(on: bool) -> void:
 		_held = true
 		_ext = Vector4(0, 1, 0, 1)
 
+const TALK_GRACE := 0.35                ## s after a talk: a press this soon was still meant for the talk (DialogueSkip)
+
+## The game takes the wheel from Jason for as long as somebody holds it: a filmed talk (hold_for), or a failure, a death
+## or an arrest (InputGate, asked here so that it also covers the car a retry puts him into). The car brakes to a stop
+## and stays, whoever drove it before and whatever set_controls() says, and he cannot get out. Each holder only takes
+## back its own hold.
+var _holders := {}
+var _taken := false                     # the answer of this tick
+var _free_for := 1.0                    # seconds since he has the car back
+func hold_for(who: StringName, on: bool) -> void:
+	if on and not CarTakeover.sabotage("talk_drives"):
+		_holders[who] = true
+	else:
+		_holders.erase(who)
+
+func taken_away() -> bool:
+	return not _holders.is_empty() or (driver is PlayerController and InputGate.closed() and not CarTakeover.sabotage("dead_hands"))
+
 func is_wrecked() -> bool:
 	return health <= data.max_health * data.wreck_health_fraction
 
 ## The player is driving himself (not traffic, not a scripted ride).
 func _by_hand() -> bool:
-	return _hands != null and state == State.DRIVING and not control_override
+	return _hands != null and state == State.DRIVING and not control_override and not _taken
 
 func _wheelbase() -> float:
 	var front: Vector3 = wheel_design_pos.get(&"Wheel_FL", Vector3(0, 0, 1.4))
@@ -319,7 +337,10 @@ func _read_controls(delta: float) -> void:
 		return
 	if _hands != null:
 		_hands.reset()
-	if control_override:
+	if _taken:
+		throttle = 0.0; brake_input = 1.0; steer_input = 0.0
+		handbrake_input = 1.0 if absf(forward_speed) < 1.0 else 0.0      # pulled at speed it would throw the tail out
+	elif control_override:
 		throttle = _ext.x; brake_input = _ext.y; steer_input = _ext.z; handbrake_input = _ext.w
 	elif state == State.DRIVING:
 		throttle = Input.get_action_strength("vehicle_accelerate")
@@ -342,6 +363,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_parked_idle = parked
 	forward_speed = linear_velocity.dot(global_basis.z)
+	_taken = taken_away()
+	_free_for = 0.0 if _taken else _free_for + delta
 	_read_controls(delta)
 	_update_state()
 	_apply_drive(delta)
@@ -375,7 +398,7 @@ func _apply_drive(delta: float) -> void:
 			brake_v = data.brake_force * brake_input
 		elif not dead and forward_speed > -data.reverse_top_speed:
 			engine = -data.reverse_force * brake_input
-	if _held or state == State.ENTERING or state == State.EXITING:
+	if _held or _taken or state == State.ENTERING or state == State.EXITING:
 		engine = 0.0                     # it stands before he sits or steps out (T-VEH-10)
 		brake_v = data.brake_force
 	if engine == 0.0 and brake_v == 0.0:
@@ -679,7 +702,7 @@ var _blocked_press := -100000           # physics frame of the last press at two
 ## Starts the exit sequence; false if too fast or both exits are blocked. He is never locked in for good (T-VEH-10):
 ## out of a wreck or a car on its side he climbs at once, out of any other at the second press.
 func request_exit() -> bool:
-	if state != State.DRIVING or driver == null:
+	if state != State.DRIVING or driver == null or taken_away() and not CarTakeover.sabotage("thrown_out"):
 		return false
 	if absf(forward_speed) > data.exit_max_speed:
 		return false
@@ -789,7 +812,7 @@ func _update_state() -> void:
 				close_door(EXIT_DOORS[_exit_socket])
 				_set_state(State.DRIVING)
 		State.DRIVING:
-			if not control_override and _state_time > 0.2 and Input.is_action_just_pressed("enter_vehicle"):
+			if not control_override and _state_time > 0.2 and (_free_for > TALK_GRACE or CarTakeover.sabotage("thrown_out")) and Input.is_action_just_pressed("enter_vehicle"):
 				request_exit()
 		State.EXITING:
 			handbrake_input = 1.0

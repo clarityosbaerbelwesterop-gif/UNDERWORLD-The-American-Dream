@@ -5,6 +5,8 @@
 ##               his steering are gone and set_controls() no longer answers him, neither now nor after Jason has left.
 ##               A car nobody else was driving (his own, a parked one) has no such driver, and a script may still use it.
 ##               Only Vehicle.hold_still() can take the controls for a moment (the grid of a street race).
+##   HELD        While the game has the wheel (a filmed talk, a failure, a death) the car brakes, stays, keeps its doors
+##               shut and listens to nobody: Vehicle.taken_away().
 ##   GETTING IN  The nearest door within reach of a car that stands or rolls at no more than a walking pace. The hint,
 ##               the mission line and the button all ask reach(). A driver he stops this way brakes, gets out on his
 ##               own side (TrafficSystem), and the car stands before Jason sits.
@@ -12,7 +14,7 @@
 ##               car at the second press, he climbs out where there is room.
 ##
 ## Negative controls (debug builds only), UW_TAKEOVER_SABOTAGE: ai_stays, moving, far_car, deaf_door, prisoner; what
-## each breaks stands in Tests/test_car_takeover.gd.
+## each breaks stands in Tests/test_car_takeover.gd. dead_hands, talk_drives, thrown_out: Tests/test_car_held.gd.
 class_name CarTakeover
 extends RefCounted
 

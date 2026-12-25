@@ -13,7 +13,7 @@ extends SceneTree
 ##   S10 a passer-by who cannot get past a bonnet
 ##   S9  a crossing with its way out shut, or a dead car in the middle of it (F-3-8)
 ## Downtown Los Angeles is the street of Area_Downtown (the buyer); Brooklyn is the street of Jason's room.
-##   UW_MANNERS=S1,S4   only these scenes      UW_MANNERS_CITY=LA|NY   only this city
+##   UW_MANNERS=S1,S4   only these scenes      UW_MANNERS_CITY=LA|NY   this city (default: LA here, NY in test_traffic_manners_ny.gd)
 ##   UW_MANNERS_SOAK=600   seconds of S4 and S6 per city (default 75: the gate; the long run is in the handoff note)
 ##   UW_MANNERS_SEED=7     another draw of cars and turns
 ##   UW_MANNERS_LOG=/dir   positions over time as JSON (for the plots)
@@ -893,15 +893,18 @@ func _city(id: String) -> void:
 	w.queue_free()
 	await frames(10)
 
+## The city of this file when none is chosen by hand; test_traffic_manners_ny.gd plays Brooklyn. One city per file:
+## both together come too close to the ten minutes the gate gives a suite.
+func home_city() -> String:
+	return "LA"
+
 func _run() -> void:
 	screen = SubViewport.new()
 	screen.size = Vector2i(1920, 1080)
 	root.add_child(screen)
 	await process_frame
 	var only := OS.get_environment("UW_MANNERS_CITY")
-	for id in ["LA", "NY"]:
-		if only == "" or only == id:
-			await _city(id)
+	await _city(only if only in ["LA", "NY"] else home_city())
 	WorldLayout.set_city("LA")
 	print("[GPTEST] RESULT: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)

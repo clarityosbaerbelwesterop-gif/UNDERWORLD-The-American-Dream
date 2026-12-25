@@ -86,3 +86,36 @@ mehr."; "Something is blocking the car." / "Etwas blockiert den Wagen."
 - A knocked over bin stands again when its cell is streamed in the next time.
 - People who are hit slide aside; there is no stumble animation, and only Jason's driving hurts them.
 - The New York cells were not searched for small solid things.
+
+## Repair round on the merged state, 2026-12-25
+**What the player gets**
+- The customer's pickup in "Second Shift 2/3" no longer blows up 4 s after a scratch. Only a dead car (0 health) has a fuse.
+- He no longer sticks for good at a toolbox, an ammo box, a medkit or a pallet: whatever is lower than a step (0.35 m) he runs over.
+- What a car knocks away stays on this side of a wall when the car crushes it against that wall.
+
+**Causes**
+- `CarFire._show()` lit the fuse for every `is_wrecked()` car; the pickup is that by design (`wreck_health_fraction` 0.24). Now stage DEAD only.
+  The garage job, the collected car, the race start and the breakdown helper mend cars with `Vehicle.repair()`.
+- `PlayerController._try_step_up` looked for the top of an obstacle with one ray 6 cm behind the contact point. At a corner or a board edge
+  the ray went past it, so no step. In the garage job it was the toolbox he is sent to fetch (91, 232). The fault is older than b2eaa57c: there he
+  hit the same box at x 91.48 and slid round it; today he comes 20 cm further west and stood still for 25 s. What moved his line by that much was not traced.
+  Now it looks into the obstacle, beside that point too, and sets the whole body down if something beside it is higher.
+- A lawn chair crushed at 99 km/h against a wall 0.3 m thick lay 10 m behind it. `LooseProps.Thing` watches its own middle.
+
+**The rule for street things** (`test_kit_colliders`): people and bullets are stopped. A car at 95 km/h
+- knocks away, without health lost and with at most 5 % of its speed (keys, newspaper box): lawn chair, trash can, barrel, grill, newspaper box, tyre pile, picnic table, bush
+  (a bush only lets the car through);
+- is stopped dead, -350 of 1000 health: hydrant, parking meter, power pole, street light, traffic light, street sign, sign pole, dumpster, air
+  conditioner, phone booth, bus stop, palm tree, basketball hoop, chain-link fence, wood fence, clothesline, raised bed, shed, container
+  (closed and open), workbench.
+A new piece in `Assets/Environment/LA` that nobody has put into a list makes the suite fail.
+The old check "newspaper box stops the sedan at 95 km/h" is gone on purpose; the wall behind the box stops the sedan now.
+
+**Sabotage** (FAIL count): test_kit_colliders 70 checks: `UW_KITCOL_SABOTAGE=ghost` 39, `=wall` 12, `UW_VEHDMG_SABOTAGE=solid` 17, `=through` 1,
+`UW_STEP_SABOTAGE=corner` 1. test_vehicle_damage 50 checks: `raw` 12, `shove` 6, `silent` 15, `solid` 1, `wreck` 1, `design` 1.
+test_garage_jobs 86 checks: `UW_STEP_SABOTAGE=corner` 1, `UW_VEHDMG_SABOTAGE=design` 1, `UW_GARAGE_SABOTAGE=repair` 1, `=stock` 2.
+
+**Open**
+- A thing that was knocked over is on no layer: people walk through it and bullets pass. It should become solid for people once it lies still.
+- Street signs, parking meters and a clothesline stop a car like a wall. Real ones bend; that needs an owner decision and a bent model.
+- No pictures were taken in this round; headless only, not seen on a real GPU, not played by a human.

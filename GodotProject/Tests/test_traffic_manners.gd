@@ -10,6 +10,7 @@ extends SceneTree
 ##   S6  the ordinary traffic again, the van abandoned in the lane right behind a crossing (the buyer's door)
 ##   S7  a car nose to nose with the player's (live find F-3-3)
 ##   S8  a parked car in the lane behind a crossing (F-2-8)
+##   S10 a passer-by who cannot get past a bonnet
 ##   S9  a crossing with its way out shut, or a dead car in the middle of it (F-3-8)
 ## Downtown Los Angeles is the street of Area_Downtown (the buyer); Brooklyn is the street of Jason's room.
 ##   UW_MANNERS=S1,S4   only these scenes      UW_MANNERS_CITY=LA|NY   only this city
@@ -648,6 +649,43 @@ func s7() -> void:
 	check(van.global_position.z - z > 2.0, "the other one gives way instead (he gets on %.1f m in 5 s)" % (van.global_position.z - z))
 	dead.queue_free()
 
+# --- S10 ------------------------------------------------------------------------------------------
+## Two of eight runs of S1 ended with a passer-by and a driver waiting for each other, and the whole street behind
+## them. Somebody stands right at the bonnet, another car waits behind.
+func s10() -> void:
+	scene = "S10"
+	await clear_street()
+	await seat_player(lane(0.85) + Vector3(-2.0, 0, 0), 0.0)
+	var d := arrive(node(0), node(1), node(2), 0.45, 0.0)
+	var e := arrive(node(0), node(1), node(2), 0.2, 0.0)
+	var c: Vehicle = d["car"]
+	e["car"].global_position = c.global_position - Vector3(0, 0, 8.0)
+	var man := CharacterBody3D.new()
+	man.collision_layer = 4
+	man.collision_mask = 0
+	var body := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.8
+	body.shape = capsule
+	body.position.y = 0.9
+	man.add_child(body)
+	w.add_child(man)
+	man.global_position = c.global_position + Vector3(0, 0, box(c).end.z + 0.8)
+	var touch := 0
+	for f in 12 * 60:
+		await physics_frame
+		record()
+		touch += touching(c).size()
+	var gap := man.global_position.z - 0.3 - c.global_position.z - box(c).end.z
+	check(gap > 1.5 and gap < 6.0, "the driver goes back a little from somebody at his bonnet: %.1f m" % gap)
+	check(touch == 0 and is_instance_valid(e["car"]), "and does not touch the car behind him (%d contact frames)" % touch)
+	var z := c.global_position.z
+	man.queue_free()
+	await frames(6 * 60)
+	check(not is_instance_valid(c) or c.global_position.z > z + 10.0, "when the way is free he drives on")
+	save_track()
+
 # --- S8 -------------------------------------------------------------------------------------------
 ## Live find F-2-8: a car nobody sits in stands in the lane just behind a crossing (Sam's car), and traffic drives
 ## into its tail and shoves it onto the sidewalk. Once in the middle of the lane, once askew and half out of it.
@@ -821,6 +859,8 @@ func _city(id: String) -> void:
 	if on.call("S8"):
 		await s8(false)
 		await s8(true)
+	if on.call("S10"):
+		await s10()
 	if on.call("S9"):
 		await s9(false)
 		await s9(true)

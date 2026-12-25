@@ -371,7 +371,10 @@ func _sort_out(delta: float, to_node: float) -> void:
 	retry = 0.4
 	var other := ahead as Vehicle
 	if other == null:
-		return                                     # people always have time
+		# for people he waits; one who has run up against his bonnet cannot walk on: he goes back a little
+		if ahead is CharacterBody3D and not (ahead is PlayerController) and held > 3.0 and gap < GAP_PERSON - 0.7:
+			_back_up(1.2, 0.0, 1.0)
+		return
 	if _foreign(other):
 		if held > 3.0 and foreign_moved > 3.0:
 			if gap < 4.0 and _back_up(1.2, 0.0):

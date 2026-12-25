@@ -187,7 +187,8 @@ func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	await _redraw()
 	check(hud.letterbox_on() and not mm.is_visible_in_tree() and _empty(hud, mm), "dialogue camera hides the map and clears the old target")
 	var garage: Vector3 = story.set_root.get_node("Area_Garage").global_position
-	await _until(func(): return hud.target_blip() == garage, 480)
+	# The talk lasts as long as its spoken lines since T-AUD-04 (about 14 s here), so wait for its end, not 8 s.
+	await _until(func(): return hud.target_blip() == garage, 1500)
 	await _redraw()
 	check(mm.is_visible_in_tree() and _matches(hud, mm, garage), "M06: after dialogue the route leads to the cab garage")
 	w.player.global_position = garage

@@ -203,13 +203,6 @@ func _restore_package() -> void:
 	if not consumed:
 		super._restore_package()
 
-func fail(reason: String) -> void:
-	if state == State.RUNNING:
-		_subtitle_queue.clear()
-		_subtitle_left = 0.0
-		subtitle.emit("", "")
-	super.fail(reason)
-
 func _finish_mission() -> void:
 	if commit_result.is_valid() and not commit_result.call(mission):
 		fail("Progress could not be saved. Check storage.")

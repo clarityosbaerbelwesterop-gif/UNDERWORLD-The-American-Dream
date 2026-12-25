@@ -21,8 +21,25 @@ func station(id: String) -> bool:
 	var snap := SaveGame.read(SLOT)
 	return check(VALIDATE.valid(snap.get("story_checkpoint"), story.current) and snap.story_checkpoint.checkpoint_index == -1, "valid mission-start save for " + id)
 
+## `cap` ticks, or as long as the mission's own clock of a timed step says (T-AUD-04: it waits for its spoken lines).
+func in_time(test: Callable, cap: int) -> bool:
+	var end := ticks + cap
+	var step := -2
+	while ticks < end:
+		if test.call():
+			return true
+		var m := story.manager
+		if is_instance_valid(m) and m.state == STATE.RUNNING and m.current_index != step:
+			step = m.current_index
+			var clock := m._auto_left
+			if ticks + int(clock * 60.0) + 30 > end:
+				print("[NY] %s step %d: %.2f s by the data, %.2f s with its spoken lines" % [story.current.id, step, m.current_objective().auto_seconds, clock])
+				end = ticks + int(clock * 60.0) + 30
+		await physics_frame
+	return test.call()
+
 func goal(index: int, cap := 120) -> bool:
-	if await wait_for(func(): return at(index), cap):
+	if await in_time(func(): return at(index), cap):
 		return true
 	if story.manager != null:
 		print("[NY] ", story.current.id, " ", story.manager.current_index, " ", story.manager.objective_text(), " ", w.player.global_position)
@@ -73,7 +90,7 @@ func delivered(car_name: String, area: String, index: int) -> bool:
 	return check(await goal(index) and m.package == null, "cargo accepted only at " + area)
 
 func complete(id: String, cash: int, cap := 600) -> bool:
-	if not check(await wait_for(func(): return not story.is_active(), cap), id + " completed"):
+	if not check(await in_time(func(): return not story.is_active(), cap), id + " completed"):
 		print("[NY] ", w.focus_position(), " chase: ", w.get_node("Wanted").stars, " ", w.get_node("Wanted").unseen_time, " state: ", story.manager.state, " ", story.manager.fail_reason, " ", story.manager.current_index)
 		return false
 	var d := SaveGame.read(SLOT)

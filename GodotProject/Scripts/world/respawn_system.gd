@@ -102,6 +102,8 @@ func _run(kind: String) -> void:
 	busy = true
 	last_kind = kind
 	arrest_time = 0.0
+	if VoiceOver.instance != null:
+		VoiceOver.instance.hush()              # whoever was speaking: the title has the word (T-AUD-04)
 	InputGate.seal(get_tree())                # what he holds down now must not act at the hospital door (T-MIS-10)
 	var p := _world.player
 	InputGate.stop_car(p)

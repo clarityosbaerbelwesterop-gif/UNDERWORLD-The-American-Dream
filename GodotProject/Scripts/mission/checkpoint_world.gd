@@ -134,16 +134,19 @@ static func _put(w: WorldRoot, car: Vehicle, at: Array, home: Vector3, home_yaw:
 			car.close_door(socket)
 
 ## Everybody takes his new place in the same step. For the physics Jason crosses the way there at that speed, and a car
-## he "runs into" flew off at 100 m/s (M08 after Continue). It stands like a wall until all of them have arrived.
+## he "runs into" flew off at 100 m/s (M08 after Continue). Until all of them have arrived it touches only the world.
 static func hold(car: Vehicle) -> void:
-	if car.freeze or OS.is_debug_build() and OS.get_environment("UW_CHECKPOINT_SABOTAGE") == "loose_car":
+	if car.collision_layer == 0 or OS.is_debug_build() and OS.get_environment("UW_CHECKPOINT_SABOTAGE") == "loose_car":
 		return
-	car.freeze = true
+	var was := [car.collision_layer, car.collision_mask]
+	car.collision_layer = 0
+	car.collision_mask = was[1] & 1
 	for i in 3:
 		await car.get_tree().physics_frame
 		if not is_instance_valid(car) or not car.is_inside_tree():
 			return
-	car.freeze = false
+	car.collision_layer = was[0]
+	car.collision_mask = was[1]
 
 ## The free place to park nearest to `pos`. Off the streets (a yard, the farm) the car stays where it was, on its wheels.
 static func kerb(w: WorldRoot, pos: Vector3, yaw: float, car: Node3D = null) -> Transform3D:

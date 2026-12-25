@@ -14,27 +14,27 @@
   "front": "Blender -Y -> Godot +Z",
   "aabb_godot": {
     "min": [
-      -0.2349,
+      -0.2313,
       0.0,
-      -0.1526
+      -0.1681
     ],
     "max": [
-      0.2349,
+      0.2313,
       0.2665,
-      0.1526
+      0.1681
     ],
     "size": [
-      0.4698,
+      0.4626,
       0.2665,
-      0.3052
+      0.3362
     ]
   },
   "triangles": {
-    "lod0": 4764,
+    "lod0": 4766,
     "budget": 5000,
     "per_lod_total": {
-      "LOD0": 4764,
-      "LOD1": 2382,
+      "LOD0": 4766,
+      "LOD1": 2383,
       "LOD2": 1186
     }
   },
@@ -45,19 +45,19 @@
         {
           "name": "SM_Prop_DutyBelt_Police_Belt",
           "level": 0,
-          "triangles": 1112
+          "triangles": 1106
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Belt_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 556
+          "triangles": 553
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Belt_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 278
+          "triangles": 275
         }
       ]
     },
@@ -111,19 +111,19 @@
         {
           "name": "SM_Prop_DutyBelt_Police_Holster",
           "level": 0,
-          "triangles": 866
+          "triangles": 870
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Holster_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 433
+          "triangles": 435
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Holster_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 216
+          "triangles": 217
         }
       ]
     },
@@ -155,13 +155,13 @@
         {
           "name": "SM_Prop_DutyBelt_Police_Flashlight",
           "level": 0,
-          "triangles": 322
+          "triangles": 320
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Flashlight_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 161
+          "triangles": 160
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Flashlight_LOD2",
@@ -177,19 +177,19 @@
         {
           "name": "SM_Prop_DutyBelt_Police_MagPouch",
           "level": 0,
-          "triangles": 494
+          "triangles": 490
         },
         {
           "name": "SM_Prop_DutyBelt_Police_MagPouch_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 247
+          "triangles": 245
         },
         {
           "name": "SM_Prop_DutyBelt_Police_MagPouch_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 123
+          "triangles": 122
         }
       ]
     },
@@ -199,19 +199,19 @@
         {
           "name": "SM_Prop_DutyBelt_Police_Pistol",
           "level": 0,
-          "triangles": 502
+          "triangles": 514
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Pistol_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 251
+          "triangles": 257
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Pistol_LOD2",
           "level": 2,
           "ratio": 0.25,
-          "triangles": 125
+          "triangles": 128
         }
       ]
     },
@@ -221,13 +221,13 @@
         {
           "name": "SM_Prop_DutyBelt_Police_Radio",
           "level": 0,
-          "triangles": 470
+          "triangles": 468
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Radio_LOD1",
           "level": 1,
           "ratio": 0.5,
-          "triangles": 235
+          "triangles": 234
         },
         {
           "name": "SM_Prop_DutyBelt_Police_Radio_LOD2",
@@ -293,11 +293,11 @@
   "uv_overlap": {
     "SM_Prop_DutyBelt_Police_Belt": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0927
+      "uv_coverage": 0.0948
     },
     "SM_Prop_DutyBelt_Police_CuffCase": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0306
+      "uv_coverage": 0.0294
     },
     "SM_Prop_DutyBelt_Police_GlovePouch": {
       "overlap_fraction": 0.0,
@@ -309,11 +309,11 @@
     },
     "SM_Prop_DutyBelt_Police_KeyHolder": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0045
+      "uv_coverage": 0.0044
     },
     "SM_Prop_DutyBelt_Police_Flashlight": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0176
+      "uv_coverage": 0.0175
     },
     "SM_Prop_DutyBelt_Police_MagPouch": {
       "overlap_fraction": 0.0,
@@ -321,67 +321,67 @@
     },
     "SM_Prop_DutyBelt_Police_Pistol": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0495
+      "uv_coverage": 0.0497
     },
     "SM_Prop_DutyBelt_Police_Radio": {
       "overlap_fraction": 0.0,
-      "uv_coverage": 0.0611
+      "uv_coverage": 0.064
     }
   },
   "texel_density": {
     "SM_Prop_DutyBelt_Police_Belt": {
       "texture_px": 1024,
-      "median_px_per_m": 830.8,
-      "p10_px_per_m": 743.1,
-      "p90_px_per_m": 1314.7
+      "median_px_per_m": 826.6,
+      "p10_px_per_m": 739.5,
+      "p90_px_per_m": 1306.4
     },
     "SM_Prop_DutyBelt_Police_CuffCase": {
       "texture_px": 1024,
-      "median_px_per_m": 817.3,
-      "p10_px_per_m": 704.4,
-      "p90_px_per_m": 861.4
+      "median_px_per_m": 813.5,
+      "p10_px_per_m": 701.0,
+      "p90_px_per_m": 854.2
     },
     "SM_Prop_DutyBelt_Police_GlovePouch": {
       "texture_px": 1024,
-      "median_px_per_m": 808.1,
-      "p10_px_per_m": 701.5,
-      "p90_px_per_m": 888.0
+      "median_px_per_m": 804.2,
+      "p10_px_per_m": 698.1,
+      "p90_px_per_m": 883.7
     },
     "SM_Prop_DutyBelt_Police_Holster": {
       "texture_px": 1024,
-      "median_px_per_m": 1228.6,
-      "p10_px_per_m": 798.7,
-      "p90_px_per_m": 1352.1
+      "median_px_per_m": 1206.6,
+      "p10_px_per_m": 789.6,
+      "p90_px_per_m": 1336.8
     },
     "SM_Prop_DutyBelt_Police_KeyHolder": {
       "texture_px": 1024,
-      "median_px_per_m": 821.9,
-      "p10_px_per_m": 753.0,
-      "p90_px_per_m": 860.4
+      "median_px_per_m": 817.9,
+      "p10_px_per_m": 749.3,
+      "p90_px_per_m": 856.2
     },
     "SM_Prop_DutyBelt_Police_Flashlight": {
       "texture_px": 1024,
-      "median_px_per_m": 822.0,
-      "p10_px_per_m": 741.4,
-      "p90_px_per_m": 872.3
+      "median_px_per_m": 818.0,
+      "p10_px_per_m": 737.5,
+      "p90_px_per_m": 868.1
     },
     "SM_Prop_DutyBelt_Police_MagPouch": {
       "texture_px": 1024,
-      "median_px_per_m": 810.0,
-      "p10_px_per_m": 703.2,
-      "p90_px_per_m": 853.2
+      "median_px_per_m": 814.3,
+      "p10_px_per_m": 710.5,
+      "p90_px_per_m": 878.9
     },
     "SM_Prop_DutyBelt_Police_Pistol": {
       "texture_px": 1024,
-      "median_px_per_m": 1304.2,
-      "p10_px_per_m": 895.9,
-      "p90_px_per_m": 1328.0
+      "median_px_per_m": 1306.9,
+      "p10_px_per_m": 822.5,
+      "p90_px_per_m": 1355.3
     },
     "SM_Prop_DutyBelt_Police_Radio": {
       "texture_px": 1024,
-      "median_px_per_m": 826.6,
-      "p10_px_per_m": 732.8,
-      "p90_px_per_m": 1323.4
+      "median_px_per_m": 822.6,
+      "p10_px_per_m": 728.1,
+      "p90_px_per_m": 1317.2
     }
   },
   "clipping": [],
@@ -421,5 +421,5 @@
     "UCX_SM_Prop_DutyBelt_Police_00-convcolonly",
     "SM_Prop_DutyBelt_Police"
   ],
-  "glb_bytes": 3603168
+  "glb_bytes": 3588348
 }

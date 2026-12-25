@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-25T01:26:08+00:00",
+  "timestamp": "2026-12-25T01:38:37+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Props/SM_Prop_DutyBelt_Police/SM_Prop_DutyBelt_Police.blend",
@@ -18,19 +18,19 @@
           {
             "name": "SM_Prop_DutyBelt_Police_Belt",
             "level": 0,
-            "triangles": 1112
+            "triangles": 1106
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Belt_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 556
+            "triangles": 553
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Belt_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 278
+            "triangles": 275
           }
         ]
       },
@@ -84,19 +84,19 @@
           {
             "name": "SM_Prop_DutyBelt_Police_Holster",
             "level": 0,
-            "triangles": 866
+            "triangles": 870
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Holster_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 433
+            "triangles": 435
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Holster_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 216
+            "triangles": 217
           }
         ]
       },
@@ -128,13 +128,13 @@
           {
             "name": "SM_Prop_DutyBelt_Police_Flashlight",
             "level": 0,
-            "triangles": 322
+            "triangles": 320
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Flashlight_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 161
+            "triangles": 160
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Flashlight_LOD2",
@@ -150,19 +150,19 @@
           {
             "name": "SM_Prop_DutyBelt_Police_MagPouch",
             "level": 0,
-            "triangles": 494
+            "triangles": 490
           },
           {
             "name": "SM_Prop_DutyBelt_Police_MagPouch_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 247
+            "triangles": 245
           },
           {
             "name": "SM_Prop_DutyBelt_Police_MagPouch_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 123
+            "triangles": 122
           }
         ]
       },
@@ -172,19 +172,19 @@
           {
             "name": "SM_Prop_DutyBelt_Police_Pistol",
             "level": 0,
-            "triangles": 502
+            "triangles": 514
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Pistol_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 251
+            "triangles": 257
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Pistol_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 125
+            "triangles": 128
           }
         ]
       },
@@ -194,13 +194,13 @@
           {
             "name": "SM_Prop_DutyBelt_Police_Radio",
             "level": 0,
-            "triangles": 470
+            "triangles": 468
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Radio_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 235
+            "triangles": 234
           },
           {
             "name": "SM_Prop_DutyBelt_Police_Radio_LOD2",
@@ -221,7 +221,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Props/SM_Prop_DutyBelt_Police/SM_Prop_DutyBelt_Police.glb",
-      "bytes": 3603168
+      "bytes": 3588348
     },
     "preview": "Assets/Props/SM_Prop_DutyBelt_Police/SM_Prop_DutyBelt_Police_preview.png",
     "manifest": "Assets/Props/SM_Prop_DutyBelt_Police/SM_Prop_DutyBelt_Police.manifest.json",
@@ -482,8 +482,8 @@
           },
           "SM_Prop_DutyBelt_Police": {
             "uw_from_hips_m": [
-              -0.00812,
-              0.03363,
+              -0.00449,
+              0.04912,
               -0.09975
             ],
             "uw_bone": "Hips",
@@ -500,7 +500,7 @@
         "joint_names": [],
         "animations": [],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 3603168
+        "bytes": 3588348
       },
       "reimport_objects": [
         "SM_Prop_DutyBelt_Police",
@@ -545,13 +545,13 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_Belt",
-      "message": "1206 open boundary edges (mesh not closed)"
+      "message": "1258 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_CuffCase",
-      "message": "266 open boundary edges (mesh not closed)"
+      "message": "276 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -563,7 +563,7 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_Holster",
-      "message": "878 open boundary edges (mesh not closed)"
+      "message": "910 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -575,19 +575,19 @@
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_Flashlight",
-      "message": "346 open boundary edges (mesh not closed)"
+      "message": "344 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_MagPouch",
-      "message": "504 open boundary edges (mesh not closed)"
+      "message": "516 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
       "code": "OPEN_BOUNDARY",
       "object": "SM_Prop_DutyBelt_Police_Pistol",
-      "message": "646 open boundary edges (mesh not closed)"
+      "message": "550 open boundary edges (mesh not closed)"
     },
     {
       "severity": "info",
@@ -607,7 +607,7 @@
     "warnings": 0,
     "infos": 10
   },
-  "seconds": 8.01,
+  "seconds": 7.84,
   "exit_code": 0,
   "result": "PASS"
 }

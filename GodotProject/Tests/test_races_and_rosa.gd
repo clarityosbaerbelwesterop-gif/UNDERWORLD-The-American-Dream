@@ -183,6 +183,7 @@ func _race() -> void:
 	car.global_transform = probe.transform_at(24.0, 3.0)
 	car.linear_velocity = Vector3.ZERO
 	await until(func(): return jobs.stage == "race", 9.0)
+	check(car.condition() == VehicleDamage.Stage.SOUND and CarFire.of(car) == null, "everybody starts with a sound car")
 	if not check(jobs.stage == "race", "the race can be driven again"):
 		return
 	cash = w.cash

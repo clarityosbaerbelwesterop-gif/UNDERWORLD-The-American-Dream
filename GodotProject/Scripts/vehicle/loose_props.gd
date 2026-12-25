@@ -21,6 +21,25 @@ const KINDS := {
 const WORLD_MASK := 1
 const REACH := 0.15               # m in front of and behind the body
 
+## A car that crushes it against a wall presses it into the wall, and it came out on the other side. As soon as its
+## middle would pass the face it is set back, and from then on the car no longer pushes it.
+class Thing extends RigidBody3D:
+	var middle := Vector3.ZERO
+	var half := 0.1
+	var _last := Vector3.INF
+
+	func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+		var now := state.transform * middle
+		if _last.is_finite() and now != _last and VehicleDamage.sabotage() != "through":
+			var hit := state.get_space_state().intersect_ray(PhysicsRayQueryParameters3D.create(_last, now, WORLD_MASK))
+			if not hit.is_empty():
+				var at := (hit.position as Vector3) + (hit.normal as Vector3) * half
+				state.transform.origin += at - now
+				state.linear_velocity = Vector3.ZERO
+				collision_mask = WORLD_MASK
+				now = at
+		_last = now
+
 static func give_way(car: Vehicle, query: PhysicsShapeQueryParameters3D) -> void:
 	if VehicleDamage.sabotage() == "solid":
 		return
@@ -51,7 +70,7 @@ static func _loosen(item: Node3D, car: Vehicle) -> void:
 		b.queue_free()
 	if float(kind[0]) <= 0.0 or box.size == Vector3.ZERO:
 		return
-	var body := RigidBody3D.new()
+	var body := Thing.new()
 	body.name = "Loose_" + String(item.name)
 	body.mass = kind[0]
 	body.collision_layer = 0
@@ -68,6 +87,8 @@ static func _loosen(item: Node3D, car: Vehicle) -> void:
 	body.global_transform = Transform3D(at.basis.orthonormalized(), at.origin + Vector3(0, 0.02, 0))
 	shape.size *= scale
 	cs.position *= scale
+	body.middle = cs.position
+	body.half = minf(minf(shape.size.x, shape.size.y), shape.size.z) * 0.5
 	item.reparent(body, true)
 	var away := (at.origin - car.global_position) * Vector3(1, 0, 1)
 	body.linear_velocity = car.linear_velocity * 0.8 + away.normalized() * 0.5 + Vector3(0, car.linear_velocity.length() * 0.12, 0)

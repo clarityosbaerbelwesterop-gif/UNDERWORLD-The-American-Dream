@@ -55,7 +55,23 @@ func walk(goal: Vector3, radius := 0.8) -> bool:
 		await physics_frame
 		for action in ["move_right", "move_left", "move_forward", "move_back", "sprint"]:
 			Input.action_release(action)
-	return check(false, "walk blocked at %s to %s, stage=%s" % [w.player.global_position, goal, jobs.stage])
+	return check(false, "walk blocked at %s to %s, stage=%s, health %.0f, input %s, vehicle %s, beside %s"
+		% [w.player.global_position, goal, jobs.stage, w.player.health.health, w.player.input_enabled, w.player.vehicle, _beside()])
+
+## What stands within reach of the player: the answer to "why does he not get on".
+func _beside() -> PackedStringArray:
+	var shape := SphereShape3D.new()
+	shape.radius = 0.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = w.player.global_position + Vector3.UP * 1.1
+	query.collision_mask = 1 | 4 | 8
+	query.exclude = [w.player.get_rid()]
+	var out: PackedStringArray = []
+	for hit in w.player.get_world_3d().direct_space_state.intersect_shape(query, 8):
+		var body := hit["collider"] as Node3D
+		out.append("%s %s" % [body.get_path(), body.global_position])
+	return out
 
 func board(car: Vehicle) -> bool:
 	await tap()

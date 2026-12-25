@@ -64,6 +64,11 @@ func _exercise() -> void:
 	if not await _start("garage_02"):
 		return
 	pickup = jobs._garage._car
+	pickup.take_damage(12.0, null, 3.0)       # somebody scratches it while he fetches the tools
+	await frames(330)
+	if not check(jobs.stage == "tools" and pickup.health > 0.0 and not CarFire.of(pickup).burnt and CarFire.of(pickup).fuse < 0.0,
+		"a scratched customer car does not blow up beside the man who repairs it"):
+		return
 	if not await walk(jobs.target, 1.55):
 		return
 	await tap()
@@ -73,6 +78,8 @@ func _exercise() -> void:
 	await tap()
 	if not check(jobs.stage == "board" and pickup.health == pickup.data.max_health and jobs.active.reward == 900, "full repair restores engine and earns a pending bonus"):
 		return
+	await frames(5)
+	check(CarFire.of(pickup) == null and pickup.condition() == VehicleDamage.Stage.SOUND, "repaired: no smoke, no soot")
 	if not await _deliver(5850):
 		return
 	await open_world(2, SHOP)

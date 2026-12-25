@@ -10,7 +10,7 @@ extends SceneTree
 ##   E  no input = no movement; light street furniture does not stop it; people are hit, not walls
 ## Negative controls: UW_VEHDMG_SABOTAGE=raw (the old speed-difference damage), =shove (people push cars again),
 ## =silent (no smoke, fire or weak engine), =solid (street furniture is built into the ground again),
-## =wreck (a dead car can be entered again).
+## =wreck (a dead car can be entered again), =design (a car broken by design blows up after a scratch).
 const SEDAN := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
 var failures: PackedStringArray = []
 var stage: Node3D
@@ -244,6 +244,26 @@ func _stages() -> void:
 	car.repair(0.5)
 	await frames(3)
 	check(car.condition() == VehicleDamage.Stage.SMOKING and CarFire.of(car) != null and CarFire.of(car)._fire == null, "half repaired: it smokes and does not burn")
+	# broken by design (the workshop's pickup): it does not drive, but a scratch is no fuse
+	await _fresh()
+	car.data = car.data.duplicate() as VehicleData
+	car.data.wreck_health_fraction = 0.24
+	car.repair(0.24)
+	car.take_damage(5.0, null, 3.0)
+	car.apply_hit_damage(20.0, car.global_position + Vector3(0, 0.5, 2.0), null)
+	await frames(420)
+	fire = CarFire.of(car)
+	check(car.is_wrecked() and car.condition() == VehicleDamage.Stage.FAILING and car.health > 200.0 and fire != null and fire.fuse < 0.0 and fire._fire == null and not fire.burnt,
+		"a car broken by design is scratched and shot at: 7 s later it still stands there (%.0f health)" % car.health)
+	car.data.wreck_health_fraction = 0.0
+	car.repair()
+	await frames(5)
+	check(CarFire.of(car) == null and car.condition() == VehicleDamage.Stage.SOUND, "repaired: no smoke, no soot")
+	car.data.wreck_health_fraction = 0.24
+	car.repair(0.24)
+	car.take_damage(car.health, null, 12.0)
+	await frames(260)
+	check(CarFire.of(car) != null and CarFire.of(car).burnt, "shot to pieces it does blow up")
 
 # --- D, E: the real streets ------------------------------------------------------
 

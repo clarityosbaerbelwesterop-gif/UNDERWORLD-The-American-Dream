@@ -371,27 +371,55 @@ func _try_step_up(hv: Vector3, delta: float) -> bool:
 	# snap would pull the body straight back down (one-frame pop).
 	var motion_len := speed * delta
 	var probe := dir * (motion_len + 0.03)
+	var old := OS.is_debug_build() and OS.get_environment("UW_STEP_SABOTAGE") == "corner"
+	# T-VEH-09: sweep just above the floor, or the floor itself can be the only contact it reports.
+	var feet := xf if old else xf.translated(Vector3(0.0, step_min_height, 0.0))
 	var col := KinematicCollision3D.new()
-	if not test_move(xf, probe, col):
+	if not test_move(feet, probe, col, 0.001, false, 1 if old else 6):
 		return false
-	if col.get_normal().angle_to(Vector3.UP) <= floor_max_angle:
-		return false  # walkable slope, not a step
-	var contact := col.get_position() + dir * 0.06
-	var from := Vector3(contact.x, xf.origin.y + step_height + 0.05, contact.z)
-	var to := Vector3(contact.x, xf.origin.y - 0.05, contact.z)
-	var q := PhysicsRayQueryParameters3D.create(from, to, collision_mask, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty() or (hit.normal as Vector3).angle_to(Vector3.UP) > floor_max_angle:
+	# T-VEH-09: the contact often lies exactly on a corner of the thing or on the edge of a board. A ray straight
+	# down past it then missed the top and a toolbox stopped a sprinting man for good. So look into the obstacle
+	# (against its normal), and beside that point.
+	var spots: Array[Vector3] = []
+	for i in col.get_collision_count():
+		var n := col.get_normal(i)
+		if n.angle_to(Vector3.UP) <= floor_max_angle:
+			continue  # walkable slope, not a step
+		var at := col.get_position(i)
+		if old:
+			spots.append(at + dir * 0.06)
+			continue
+		var into := -Vector3(n.x, 0.0, n.z).normalized()
+		var side := into.cross(Vector3.UP) * 0.03
+		spots.append_array([at + into * 0.06, at + into * 0.06 + side, at + into * 0.06 - side])
+	var h := 0.0
+	for at in spots:
+		var from := Vector3(at.x, xf.origin.y + step_height + 0.05, at.z)
+		var to := Vector3(at.x, xf.origin.y - 0.05, at.z)
+		var q := PhysicsRayQueryParameters3D.create(from, to, collision_mask, [get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).angle_to(Vector3.UP) > floor_max_angle:
+			continue
+		var top: float = hit.position.y - xf.origin.y
+		if top <= step_height:
+			h = maxf(h, top)
+	if h <= step_min_height:
 		return false
-	var h: float = hit.position.y - xf.origin.y
-	if h <= step_min_height or h > step_height:
-		return false
-	var lift := Vector3(0.0, h + 0.02, 0.0)
-	if test_move(xf, lift):
+	if test_move(xf, Vector3(0.0, h + 0.02, 0.0)):
 		return false  # no head room
-	if test_move(xf.translated(lift), probe):
-		return false  # still blocked above the step -> wall, not a step
-	var to_riser := col.get_travel().length()
+	if test_move(xf.translated(Vector3(0.0, h + 0.02, 0.0)), probe):
+		if old:
+			return false
+		# Beside the spot something stands higher (the boards of a pallet): put the whole body down on it.
+		var high := xf.translated(Vector3(0.0, step_height + 0.02, 0.0))
+		if test_move(xf, high.origin - xf.origin) or test_move(high, probe):
+			return false  # still blocked above the step -> wall, not a step
+		var down := KinematicCollision3D.new()
+		if not test_move(high.translated(probe), Vector3(0.0, -step_height - 0.02, 0.0), down):
+			return false
+		h = clampf(step_height + 0.02 + down.get_travel().y, h, step_height)
+	var lift := Vector3(0.0, h + 0.02, 0.0)
+	var to_riser := Vector2(col.get_travel().x, col.get_travel().z).length()
 	var extra := maxf(0.0, to_riser + STEP_OVERLAP - motion_len)
 	global_position += lift + dir * extra
 	stepped_up.emit(h)

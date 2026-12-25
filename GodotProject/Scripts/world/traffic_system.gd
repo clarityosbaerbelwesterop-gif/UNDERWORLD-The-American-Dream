@@ -240,9 +240,26 @@ func _everybody_out(car: Vehicle, jacked: bool) -> void:
 
 func _occupied(pos: Vector3, r: float, in_lane := false) -> bool:
 	for c in get_tree().get_nodes_in_group(&"vehicles"):
-		if c is Node3D and (c as Node3D).global_position.distance_to(pos) < r and not (in_lane and c.is_in_group(&"parked_cars")):
+		if c is Node3D and (c as Node3D).global_position.distance_to(pos) < r and not (in_lane and _at_kerb(c)):
 			return true
 	return false
+
+## Parked beside the lanes, not in one (Sam's car stands in the lane: T-OW-23, live find F-2-8).
+static func _at_kerb(c: Node3D) -> bool:
+	if not (c is Vehicle and c.is_in_group(&"parked_cars")):
+		return false
+	for k in 2:
+		var off := TrafficPilot._off(c.global_position.x if k == 0 else c.global_position.z)
+		var side := Vector2(signf(off), 0) if k == 0 else Vector2(0, signf(off))
+		if absf(off) < WorldLayout.ROAD_HALF + 1.0 and absf(off) - reach(c, side) < WorldLayout.LANE_OFFSET + 0.7:
+			return false
+	return true
+
+## Half the length of a car's shadow on the direction `along`.
+static func reach(v: Vehicle, along: Vector2) -> float:
+	var size := TrafficPilot.size_of(v)
+	var f := TrafficPilot.flat(v.global_basis.z).normalized()
+	return absf(f.dot(along)) * (size[0] + size[1]) * 0.5 + absf(f.cross(along)) * size[2]
 
 func _choose_next(a: Vector2i, b: Vector2i) -> Vector2i:
 	var dir := b - a
@@ -304,6 +321,8 @@ func _drive(d: Dictionary, delta: float) -> void:
 			and not StreetView.sees(StreetView.camera_of(self), car.global_position + Vector3(0, 1.0, 0)):
 		car.queue_free()
 
+const BOX_CLEAR := 5.5                # m behind the middle of a crossing where a tail is out of the cross lanes
+
 # --- crossings (T-OW-23) --------------------------------------------------------------------------
 func vehicles() -> Array:
 	if _all_at != Engine.get_physics_frames():
@@ -330,20 +349,34 @@ static func ways_cross(u1: Vector2i, v1: Vector2i, u2: Vector2i, v2: Vector2i) -
 		return false
 	return not (u1 == -u2 and v1 == u1 and v2 == u2)  # oncoming, both straight on
 
-## Room for a car of `length` in the lane b->n behind the crossing, `more` cars before him.
+## Room for a car of `length` in the lane b->n behind the crossing, `more` cars before him. Whatever stands in
+## that lane with any part of its body shuts it, a van across the road too (live find F-3-8); cars on their
+## way to such an end of the road will stand there before him.
 func exit_free(b: Vector2i, n: Vector2i, length: float, more := 0) -> bool:
-	var from := WorldLayout.node_pos(b.x, b.y)
-	var dir := Vector3(n.x - b.x, 0, n.y - b.y)
-	var right := Vector3(-dir.z, 0, dir.x)
-	var need := TrafficPilot.BOX_OUT + length + 1.5 + more * 7.6
+	var from := TrafficPilot.flat(WorldLayout.node_pos(b.x, b.y))
+	var dir := Vector2(n - b)
+	var right := TrafficPilot.right_of(dir)
+	var room := INF
+	var end := INF
+	var rolling: Array[float] = []
 	for v: Vehicle in vehicles():
-		var rel := v.global_position - from
-		if rel.length_squared() > 2500.0 or absf(rel.dot(right) - WorldLayout.LANE_OFFSET) > 1.4:
+		var rel := TrafficPilot.flat(v.global_position) - from
+		if rel.length_squared() > 2500.0 or absf(rel.dot(right) - WorldLayout.LANE_OFFSET) > 0.9 + reach(v, right):
 			continue
 		var along := rel.dot(dir)
-		if along > 3.0 and along - 2.5 < need and v.linear_velocity.dot(dir) < 1.5:
-			return false
-	return true
+		if along <= 3.0:
+			continue
+		if TrafficPilot.flat(v.linear_velocity).dot(dir) >= 1.5:
+			rolling.append(along)
+			continue
+		end = minf(end, along)
+		# behind somebody who drives he may close up; behind an empty car or the player he keeps his distance
+		var need := TrafficPilot.BOX_OUT + 1.5 if driven(v) else BOX_CLEAR + TrafficPilot.GAP_FOREIGN
+		room = minf(room, along - reach(v, dir) - need)
+	for s in rolling:
+		if s < end:
+			more += 1
+	return room >= length + more * 7.6
 
 ## A driver at a green line asks for the crossing. No, while somebody whose way cuts his is in it, while he
 ## could not leave it at the other end, or while something stands in it.
@@ -358,8 +391,8 @@ func may_enter(p: TrafficPilot, to_line := 0.0, over := false) -> bool:
 		if q.claim == b:
 			if ways_cross(u, v, q.into, q.out):
 				return false
-			if q.out == v:
-				more += 1
+			if q.out == v and (TrafficPilot.flat(q.car.global_position) - TrafficPilot.flat(WorldLayout.node_pos(b.x, b.y))).dot(Vector2(v)) <= 3.0:
+				more += 1                            # beyond that exit_free sees him
 		elif q.asked > 8.0 and q.asked > p.asked and q.d["b"] == b and ways_cross(u, v, q.into, q.out):
 			return false                             # he has let enough others go first
 	var length := p.front + p.rear

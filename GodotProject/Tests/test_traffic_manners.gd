@@ -8,6 +8,9 @@ extends SceneTree
 ##   S4  soak: the ordinary dense traffic with the player parked at the kerb
 ##   S5  twelve cars at one crossing
 ##   S6  the ordinary traffic again, the van abandoned in the lane right behind a crossing (the buyer's door)
+##   S7  a car nose to nose with the player's (live find F-3-3)
+##   S8  a parked car in the lane behind a crossing (F-2-8)
+##   S9  a crossing with its way out shut, or a dead car in the middle of it (F-3-8)
 ## Downtown Los Angeles is the street of Area_Downtown (the buyer); Brooklyn is the street of Jason's room.
 ##   UW_MANNERS=S1,S4   only these scenes      UW_MANNERS_CITY=LA|NY   only this city
 ##   UW_MANNERS_SOAK=600   seconds of S4 and S6 per city (default 75: the gate; the long run is in the handoff note)
@@ -145,8 +148,10 @@ func arrive(a: Vector2i, b: Vector2i, next: Vector2i, t: float, speed := 8.0) ->
 	var fwd := Vector3(b.x - a.x, 0, b.y - a.y)
 	var at := WorldLayout.lane_point(a, b, t)
 	for c in get_nodes_in_group(&"vehicles"):
-		if c is Vehicle and not c.is_in_group(&"parked_cars") and c.global_position.distance_to(at) < 9.0:
-			return {}
+		if c is Vehicle and not c.is_in_group(&"parked_cars"):
+			var off: Vector3 = c.global_position - at
+			if absf(off.dot(fwd)) < 9.0 and absf(off.cross(fwd).y) < 2.5:
+				return {}                      # this lane is taken there
 	tr._spawn_car(a, b, at, fwd)
 	var d: Dictionary = tr.drivers[-1]
 	d["next"] = next
@@ -298,6 +303,7 @@ func s2() -> void:
 	var places := {}
 	for c in waiting:
 		places[c] = c.global_position
+	var last := places.duplicate()
 	var free := -1.0
 	var away := false
 	var parked := false
@@ -314,14 +320,18 @@ func s2() -> void:
 		record()
 		if not away:
 			touch += touching(van).size()
+		for c in places:
+			if is_instance_valid(c):
+				last[c] = c.global_position
 		if away and places.keys().all(func(c): return not is_instance_valid(c) or c.global_position.distance_to(places[c]) > 35.0):
 			free = f / 60.0
 			break
 	hands_off()
 	save_track()
 	check(touch == 0, "and nobody touched it on the way out")
-	var gone := places.keys().filter(func(c): return not is_instance_valid(c)).size()
-	check(free >= 0.0 and free < 60.0 and gone <= 1, "the street flows again: every waiting car is on its way after %.0f s (< 60), %d of %d taken off the map" % [free, gone, places.size()])
+	# whoever has left the picture is recycled as always; one that never got away was wedged
+	var gone := places.keys().filter(func(c): return not is_instance_valid(c) and last[c].distance_to(places[c]) < 20.0).size()
+	check(free >= 0.0 and free < 60.0 and gone == 0, "the street flows again: every waiting car is on its way after %.0f s (< 60), %d of %d given up as wedged" % [free, gone, places.size()])
 
 # --- S3 -------------------------------------------------------------------------------------------
 ## `wall`: a dead car stands right behind the one that waits, so it cannot give way.
@@ -583,6 +593,173 @@ func s5() -> void:
 	check(longest < 20.0, "nobody stands at green for more than 20 s (longest %.0f s)" % longest)
 	check(touch == 0, "nobody is touched (%d contact frames)" % touch)
 
+# --- S7 -------------------------------------------------------------------------------------------
+## Live find F-3-3: the player stands in the oncoming lane and a car pushes him back, bonnet against bonnet, while
+## he holds full gas. First the car comes the ordinary way, then it is put right against his bumper.
+func s7() -> void:
+	scene = "S7"
+	await clear_street()
+	await seat_player(lane(0.5, true), 0.0)
+	var home := van.global_position
+	# a sedan, as in the live find: its bumper is 2.46 m from the middle, the old rays started at 2.6 m
+	var d := {}
+	while d.is_empty() or (d["car"] as Vehicle).data.id != "VH_Sedan_01":
+		if not d.is_empty():
+			tr.drivers.erase(d)
+			(d["car"] as Node).queue_free()
+			await frames(2)
+		d = arrive(node(1), node(0), node(-1), 0.2, 6.0)
+	var c: Vehicle = d["car"]
+	var touch := 0
+	for f in 8 * 60:
+		d["held"] = -1000.0                    # he would go round
+		await physics_frame
+		record()
+		touch += touching(van).size()
+	var gap := distance(c, van)
+	check(touch == 0 and gap >= CAR_GAP, "an oncoming car stops %.1f m in front of the player's bonnet (%d contact frames)" % [gap, touch])
+	d["held"] = 0.0
+	var close := func() -> void:
+		c.global_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(van.global_position.x, van.global_position.y, van.global_position.z + box(van).end.z + box(c).end.z + 0.08))
+		c.linear_velocity = Vector3.ZERO
+		c.angular_velocity = Vector3.ZERO
+	close.call()
+	var pushed := 0.0
+	for f in 8 * 60:
+		await physics_frame
+		record()
+		pushed = maxf(pushed, Vector2(van.global_position.x - home.x, van.global_position.z - home.z).length())
+	check(pushed < 0.05, "a car 8 cm from his bumper does not push him (%.1f cm in 8 s)" % (pushed * 100.0))
+	# the other lane taken: nothing for him to do but to give way
+	var dead := prop_car("VH_Pickup_01", van.global_position + Vector3(-2.0 * WorldLayout.LANE_OFFSET, 0, 5.0), 0.0)
+	close.call()
+	var z := van.global_position.z
+	var back := 0.0
+	hands_off()
+	Input.action_press("vehicle_accelerate", 1.0)
+	for f in 5 * 60:
+		await physics_frame
+		record()
+		back = maxf(back, z - van.global_position.z)
+	hands_off()
+	save_track()
+	check(back < 0.1, "on full gas he is never pushed back (%.2f m)" % back)
+	check(van.global_position.z - z > 2.0, "the other one gives way instead (he gets on %.1f m in 5 s)" % (van.global_position.z - z))
+	dead.queue_free()
+
+# --- S8 -------------------------------------------------------------------------------------------
+## Live find F-2-8: a car nobody sits in stands in the lane just behind a crossing (Sam's car), and traffic drives
+## into its tail and shoves it onto the sidewalk. Once in the middle of the lane, once askew and half out of it.
+func s8(askew: bool) -> void:
+	scene = "S8b" if askew else "S8"
+	await clear_street()
+	await seat_player(lane(0.85) + Vector3(-2.0, 0, 0), 0.0)
+	var parked := prop_car("VH_Sedan_01", lane(0.22) + Vector3(-1.4 if askew else 0.0, 0, 0), deg_to_rad(-14.0 if askew else 0.0))
+	parked.add_to_group(&"parked_cars")
+	await frames(60)
+	var home := parked.global_transform
+	var cars := []
+	var touch := 0
+	var moved := 0.0
+	var up := 0
+	var passed := {}
+	for f in 60 * 60:
+		if f % 480 == 1 and cars.size() < 5:
+			var n := cars.size()
+			var from: Vector2i = [node(-1), node(0, 1), node(0, -1), node(-1), node(0, 1)][n]
+			var d := arrive(from, node(0), node(1), 0.55, 9.0)
+			if not d.is_empty():
+				cars.append(d["car"])
+				if askew and n == 0:
+					# the spawner's own worst case: 12 m behind it (middle to middle), already rolling
+					d["car"].global_position = parked.global_position * Vector3(0, 1, 1) + Vector3(lane(0.0).x, 0.1, -12.2)
+					d["a"] = node(0)
+					d["b"] = node(1)
+					d["next"] = node(2)
+					d["car"].linear_velocity = Vector3(0, 0, tr.cruise_speed * 0.8)
+		await physics_frame
+		record()
+		touch += touching(parked).size()
+		moved = maxf(moved, Vector2(parked.global_position.x - home.origin.x, parked.global_position.z - home.origin.z).length())
+		for d in ambient():
+			up = maxi(up, wheels_up(d["car"]))
+			if d["a"] == node(0) and d["b"] == node(1) and d["car"].global_position.z > parked.global_position.z + 6.0:
+				passed[d["car"]] = true
+	save_track()
+	check(touch == 0 and moved < 0.05, "nobody drives into a parked car (%d contact frames, moved %.1f cm)" % [touch, moved * 100.0])
+	check(tr._occupied(lane(0.22), 7.0, true), "and no car is put on the road right behind it")
+	check(cars.size() >= 4 and passed.size() >= cars.size() - 1, "they go round it: %d of %d within a minute" % [passed.size(), cars.size()])
+	check(up == 0, "on the road (at most %d wheels on the sidewalk)" % up)
+
+# --- S9 -------------------------------------------------------------------------------------------
+## Live find F-3-8: five cars locked in a crossing for 49 s. Here the street behind it is shut (S9), or a dead car
+## stands in the middle of it for half a minute (S9b).
+func s9(dead_in_it: bool) -> void:
+	scene = "S9b" if dead_in_it else "S9"
+	await clear_street()
+	var dead: Vehicle = null
+	if dead_in_it:
+		await seat_player(lane(0.85) + Vector3(-2.0, 0, 0), 0.0)
+		dead = prop_car("VH_Taxi_NY_01", WorldLayout.node_pos(road, row), deg_to_rad(35.0))
+	else:
+		await seat_player((lane(0.2) + lane(0.2, true)) * 0.5, deg_to_rad(-62.0))
+	var recycle := tr.recycle_distance
+	tr.recycle_distance = 400.0                # the cars of the scene stay, also where he does not look
+	var mid := WorldLayout.node_pos(road, row)
+	var cars := []
+	var cross := []
+	for k in [[node(-1), node(1), 0.6], [node(-1), node(1), 0.44], [node(-1), node(1), 0.28],
+			[node(0, -1), node(0, 1), 0.6], [node(0, -1), node(0, 1), 0.44], [node(0, 1), node(0, -1), 0.6],
+			[node(0, 1), node(1), 0.44], [node(0, 1), node(0, -1), 0.28], [node(0, -1), node(1), 0.28]]:
+		var d := arrive(k[0], node(0), k[1], k[2], 5.0)
+		if d.is_empty():
+			continue
+		cars.append(d["car"])
+		if k[1] != node(1):
+			cross.append(d["car"])
+	var touch := 0
+	var inside := {}
+	var longest := 0.0
+	var through := {}
+	var clear_at := 30 * 60 if dead_in_it else 0
+	var cross_done := -1.0
+	var done := -1.0
+	for f in 110 * 60:
+		if f == clear_at and dead != null:
+			dead.queue_free()
+			dead = null
+		await physics_frame
+		record()
+		touch += touching(van).size()
+		for d in ambient():
+			var c: Vehicle = d["car"]
+			if not cars.has(c):
+				continue
+			touch += touching(c).size()
+			var rel := c.global_position - mid
+			if maxf(absf(rel.x), absf(rel.z)) < WorldLayout.ROAD_HALF and absf(c.forward_speed) < 0.3:
+				inside[c] = float(inside.get(c, 0.0)) + 1.0 / 60.0
+				if dead == null:
+					longest = maxf(longest, inside[c])
+			elif c.forward_speed > 1.5:
+				inside[c] = 0.0
+			if d["a"] == node(0) and rel.length() > 13.0:
+				through[c] = true
+		if f < clear_at:
+			continue
+		if cross_done < 0.0 and cross.all(func(c): return not is_instance_valid(c) or through.has(c)):
+			cross_done = (f - clear_at) / 60.0
+		if cars.all(func(c): return not is_instance_valid(c) or through.has(c)):
+			done = (f - clear_at) / 60.0
+			break
+	tr.recycle_distance = recycle
+	save_track()
+	check(cars.size() >= 8, "%d cars come to the crossing" % cars.size())
+	check(touch == 0, "nobody is touched (%d contact frames)" % touch)
+	check(longest < 6.0, "nobody stops in the crossing and shuts it for the others (longest %.1f s)" % longest)
+	check(cross_done >= 0.0 and cross_done < 60.0, "the cross traffic keeps flowing: all %d through after %.0f s (< 60)" % [cross.size(), cross_done])
+	check(done >= 0.0 and done < 80.0, "and everybody else gets away as well after %.0f s (< 80; %d of %d)" % [done, through.size(), cars.size()])
+
 # --------------------------------------------------------------------------------------------------
 func _city(id: String) -> void:
 	city = id
@@ -628,6 +805,14 @@ func _city(id: String) -> void:
 		await s3(true)
 	if on.call("S5"):
 		await s5()
+	if on.call("S7"):
+		await s7()
+	if on.call("S8"):
+		await s8(false)
+		await s8(true)
+	if on.call("S9"):
+		await s9(false)
+		await s9(true)
 	if on.call("S4"):
 		var t := OS.get_environment("UW_MANNERS_SOAK")
 		await s4(float(t) if t.is_valid_float() else 75.0)

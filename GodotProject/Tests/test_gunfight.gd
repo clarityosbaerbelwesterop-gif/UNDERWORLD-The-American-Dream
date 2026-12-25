@@ -480,6 +480,7 @@ func test_dropped_gun() -> void:
 			first = false
 		var low: float = box2.position.y - roof
 		check(high > 0.4 and absf(low) < 0.03 and box2.size.y < 0.12, "height %.0f m: it falls out of his hand (%.2f m up) and lies flat, %.3f m above the ground, %.2f m high" % [roof, high, low, box2.size.y])
+		check(g.dropped._model.find_children("*", "CollisionObject3D", true, false).is_empty(), "it is no obstacle: his body and Jason go over it")
 		var was: Transform3D = g.dropped._model.global_transform
 		await frames(30)
 		check(g.dropped._model.global_transform.is_equal_approx(was), "and stays there, still")

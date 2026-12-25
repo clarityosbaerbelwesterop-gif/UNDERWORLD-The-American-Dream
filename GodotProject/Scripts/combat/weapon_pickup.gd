@@ -108,13 +108,14 @@ func _build_model() -> void:
 
 ## On its side on whatever is below the hand (street, kerb, roof), wherever the man himself went down.
 func _let_fall(hand: Vector3) -> void:
-	var off := Vector2(hand.x - global_position.x, hand.z - global_position.z).limit_length(0.12)    # at his feet, never a step away
+	var off := Vector2(hand.x - global_position.x, hand.z - global_position.z).limit_length(0.4)    # beside him, never a step away
 	hand = Vector3(global_position.x + off.x, hand.y, global_position.z + off.y)
 	var q := PhysicsRayQueryParameters3D.create(hand + Vector3.UP * 0.3, hand + Vector3.DOWN * 30.0, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty() or _model.get_child_count() == 0:
 		return
 	_fell_from = hand
+	Weapon.strip_collision(_model)     # the solid hull of the model, on the ground, would push his body and trip Jason
 	var thick := _bounds(_model.get_child(0) as Node3D).size.x
 	_ground = (hit.position as Vector3) + (hit.normal as Vector3) * (thick * 0.5 + 0.005)
 	global_position = hit.position

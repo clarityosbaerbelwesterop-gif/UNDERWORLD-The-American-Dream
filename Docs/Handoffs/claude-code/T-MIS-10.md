@@ -33,10 +33,10 @@
 **Shared files touched (small):** `player_controller.gd` (getter of `input_enabled`), `npc_controller.gd` (`steady`), `respawn_system.gd`, `world_root.gd` (clock in the save), `world_hud.gd`, `hud.gd`, `main_menu.gd`, `pause_menu.gd`, `uw_settings.gd`, `aircraft.gd`, `ragdoll_lite.gd`, `story_shots.gd`.
 
 **Proof**
-- `test_mission_checkpoints` @@FULL@@
-- Negative controls `UW_CHECKPOINT_SABOTAGE`: @@SAB@@
-- Older modes: @@OLD@@
-- Suites green on this state: @@SUITES@@
+- `test_mission_checkpoints` (new): 94 checks, 0 failures, whole suite in one run: 75 steps of 15 stations with 146 failures, Dead Drop with 16 failures, every fail reason each step can have (death, car, load, partner, plane), every step saved and loaded into a new world, Los Angeles to New York with money and progress.
+- Negative controls `UW_CHECKPOINT_SABOTAGE`: `first_step` 2 failures, `no_la_save` 1 (M00 alone), `hot_input` 4, `runaway` 3, `double_pay` 3, `loose_car` 1 (M08 alone).
+- Older modes: `UW_CH2_SABOTAGE` reach 1, share 1, lobby 1, resume 1, crew 1, replay 1, credits 2, captors 1, commit 2; `UW_CAMPAIGN_SABOTAGE=refill` 1. `replay` had stopped biting, because the death at the bank fell into a film moment; the test waits for it now.
+- Suites green on this state: test_mission 126, _mission_opening 13, _dialogue 21, _story_world 51, _la_story_raid 4, _story_ny_checkpoint 50, _story_ny_pause 13, _story_ny_return 102, _story_ny_packs 16, _story_ny_finale 22, _story_shots 33, _save 116, _respawn 19, _delivery_guidance 65, _crate_carry 65, _carry_clips 14, _world_systems 21, _campaign_slots 32, _gps 32, _finale_camera_retry 10, _settings 81, _hud 43, _first_day 8, _aircraft 8, _ragdoll 39, _pad_use 24, _control_hints 19, _playthrough 15. The full gate was not run here.
 - Changed checks, because the behaviour changed: suites answer the screen (`Tests/tools/fail_answer.gd`) and expect the step reached instead of an earlier one (`test_story_ny_return` M15 and M16, `test_finale_camera_retry`, `test_save`: index 7 is the one that is no checkpoint, the delivery writes a checkpoint; `test_campaign_slots`: Los Angeles writes the running mission).
 - Red on the base and green now: `test_la_story_raid`, `test_story_ny_return`, `test_gps`. The suites dealt a death or asked for the map during a film moment of T-MIS-08.
 - Pictures: @@PIC@@

@@ -404,6 +404,7 @@ func reasons() -> Array:
 		out.append("car")
 	if is_instance_valid(m.package) and m.package.is_held():
 		out.append("load")
+		out.append("left")
 	for who: String in st._partners:
 		if st._partners[who].has("post") and not st._partners[who].ally and m.current_index <= st._partners[who].until:
 			out.append("gone:" + who)
@@ -417,6 +418,13 @@ func go_wrong(how: String) -> void:
 		"death": hit(w.player.health)
 		"car": st.manager.mission_car.health = 0.0
 		"load": hit(st.manager.package.health)
+		"left":                                   # he puts it down and is somewhere else
+			await leave()
+			var cargo := st.manager.package
+			if cargo.is_carried():
+				cargo.drop()
+			var way := Vector3(st.manager.package_stray_distance + 30.0, 0, 0)
+			place(w.player.global_position + (way if w.player.global_position.x < 0.0 else -way))
 		"gone":
 			var npc := node(how.get_slice(":", 1)) as NPCController
 			if npc.global_position.distance_to(w.player.global_position) < StoryMissions.UNSEEN:
@@ -543,7 +551,7 @@ func _station(m: Dictionary, city: String) -> void:
 			var wanted := w.get_node("Wanted") as WantedSystem
 			if wanted.stars == 0 and not obj().has_meta(&"uw_wanted_clear"):
 				wanted.set_level(1, "test")
-			go_wrong(how)
+			await go_wrong(how)
 			tries += 1
 			if not await until(func(): return st.manager.state == STATE.FAILED, 2.0):
 				bad.append("step %d, %s: no failure" % [i, how])

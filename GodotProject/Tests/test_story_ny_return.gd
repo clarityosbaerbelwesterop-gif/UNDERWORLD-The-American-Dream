@@ -192,7 +192,7 @@ func epilogue() -> bool:
 		return false
 	check(story.credits != null and story.credits.heading.text == "UNDERWORLD" and finished == 0, "interrupted credits begin again and do not end twice")
 	await frames(270)
-	check(story.credits.heading.text == "ClarityCompassAI", "second credit card advances in game time")
+	check(story.credits.heading.text == TitleIntro.STUDIO, "second credit card advances in game time")
 	await pad_y()
 	if not await complete("M16_Epilogue", 102500):
 		return false

@@ -1,7 +1,7 @@
 # T-UI-06 / T-LOOK-10 / T-PERF-08 – opening, title screen, sky, windows, shared textures · PARTIAL
 
 ## Opening and title (T-UI-06)
-- `TitleIntro`: black, "ClarityCompassAI presents" (**PROPOSED**, owner decides), title over the first city shot, menu. Once per start; any key, button or click skips it and presses nothing else. Holds the black up to 24 s while the city loads.
+- `TitleIntro`: black, "ClarityCompassStudio presents" (name decided by the owner on 2026-12-25; one constant, `TitleIntro.STUDIO`, also used by both credits), title over the first city shot, menu. Once per start; any key, button or click skips it and presses nothing else. Holds the black up to 24 s while the city loads.
 - `TitleWorld`: three real LA cells, dusk light, Jason at the Muscle, four cars driving the lanes (`RoadDriver`), three slow shots. Runs in Forward+ from medium quality on; otherwise (and until it has loaded) the painted skyline stays. Freed when the menu goes.
 - `TitleCredits`: new menu entry. Reads `Data/credits_characters.json` (CC-BY needs the names in the game) plus the engine's own licence texts.
 - Icon and boot picture: `Tools/underworld_pipeline/ui/build_icon.py` → `Assets/UI/`. `project.godot` SHARED-EDIT.

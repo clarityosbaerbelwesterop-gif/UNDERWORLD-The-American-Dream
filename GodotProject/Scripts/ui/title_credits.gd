@@ -54,7 +54,7 @@ static func refresh(panel: Control) -> void:
 	var page := panel.get_node("Scroll/Page") as RichTextLabel
 	page.clear()
 	_head(page, "UNDERWORLD - THE AMERICAN DREAM")
-	_line(page, "ClarityCompassAI")
+	_line(page, TitleIntro.STUDIO)
 	_head(page, UWSettings.text("credits_wardrobe"))
 	var people := authors()
 	for who: String in people:

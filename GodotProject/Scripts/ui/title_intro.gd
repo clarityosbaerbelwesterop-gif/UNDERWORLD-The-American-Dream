@@ -1,10 +1,11 @@
-## T-UI-06 - the opening: black, "ClarityCompassAI presents", the title over the first shot of the city,
+## T-UI-06 - the opening: black, "ClarityCompassStudio presents", the title over the first shot of the city,
 ## then the menu. Once per start of the game, and any key, button or click goes straight to the menu.
 class_name TitleIntro
 extends Control
 
 signal done
 
+const STUDIO := "ClarityCompassStudio"      # the name on the opening card and in the credits (owner, 2026-12-25)
 const CARD := [0.6, 3.6]          # seconds: the studio card comes and goes
 const TITLE := [4.4, 8.2]
 const LENGTH := 9.2
@@ -33,7 +34,7 @@ func _ready() -> void:
 	_black.color = Color.BLACK
 	_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_black)
-	_card = _text("ClarityCompassAI", 40, 6)
+	_card = _text(STUDIO, 40, 6)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var small := _text(UWSettings.text("intro_presents"), 22, 10)
 	small.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -38,6 +38,9 @@ func _menu() -> void:
 	check(menu.credits_box.visible and not menu.items_box.visible, "Credits opens its page")
 	var text := (menu.credits_box.get_node("Scroll/Page") as RichTextLabel).get_parsed_text()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TitleCredits.SOURCE))
+	var film := FileAccess.get_file_as_string("res://Data/Missions/CH2_Missions_M14_M16.json")
+	check(text.contains(TitleIntro.STUDIO) and film.contains("[\"%s\"" % TitleIntro.STUDIO) and not (text + film).contains("ClarityCompassAI"),
+		"the menu credits and the end credits carry the same studio name")
 	var absent := PackedStringArray()
 	for item: Dictionary in data.garments:
 		if not text.contains(item.author) or not text.contains(item.licence) or not text.contains(String(item.title).replace("_", " ")):
@@ -67,6 +70,8 @@ func _intro() -> void:
 	for i in 20:
 		intro._process(0.1)
 	check(intro._card.modulate.a > 0.95 and intro._black.color.a == 1.0 and intro._title.modulate.a == 0.0, "the card stands on black")
+	check(intro._card.text == "ClarityCompassStudio" and intro._card.get_child(0).text == UWSettings.text("intro_presents"),
+		"it reads '%s %s', the name the owner decided" % [intro._card.text, intro._card.get_child(0).text])
 	for i in 60:
 		intro._process(0.1)
 	check(intro._black.color.a == 1.0 and not intro.ended, "it waits on black while the city loads")

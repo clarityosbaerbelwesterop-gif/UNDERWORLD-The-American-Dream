@@ -36,6 +36,7 @@ func dead_then_retry(index: int) -> bool:
 	var m := story.manager
 	var money := w.cash
 	var before := SaveGame.read(SLOT)
+	await wait_for(func(): return not w.player.health.invulnerable, 1200)      # nothing can hurt him during a film moment (T-MIS-08)
 	hurt(w.player.health)
 	if not check(m.state == STATE.FAILED and story.dialogue_cam == null and before == SaveGame.read(SLOT), "death leaves the last world snapshot intact"):
 		return false
@@ -156,7 +157,7 @@ func finale() -> bool:
 		check(boss.health.max_health == CombatDB.archetype("boss").max_health and boss.health.armor_points() > 0, who + " uses the boss profile")
 	if not await fight("finale", 6, 1) or not await load_profile(1) or not await reach("Area_Sam", 2):
 		return false
-	if not await goal(3, 690) or not await dead_then_retry(1) or not await reach("Area_Sam", 2):
+	if not await goal(3, 690) or not await dead_then_retry(3):         # T-MIS-10: at the step he had reached, not at the one before the talk
 		return false
 	return await complete("M15_Finale", 102500, 1050)
 
@@ -170,11 +171,9 @@ func epilogue() -> bool:
 		return false
 	if not check(story.credits != null and story.credits.heading.text == "UNDERWORLD" and finished == 0 and not w.player.input_enabled, "credits begin before completion"):
 		return false
-	if not await dead_then_retry(1):
+	if not await dead_then_retry(3):
 		return false
-	check(story.credits == null and w.player.input_enabled and finished == 0, "interrupted credits give control back without ending twice")
-	if not await reach("Area_Home", 2) or not await goal(3, 850):
-		return false
+	check(story.credits != null and story.credits.heading.text == "UNDERWORLD" and finished == 0, "interrupted credits begin again and do not end twice")
 	await frames(270)
 	check(story.credits.heading.text == "ClarityCompassAI", "second credit card advances in game time")
 	await pad_y()

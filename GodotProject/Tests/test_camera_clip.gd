@@ -840,6 +840,32 @@ func _garage() -> void:
 			watch = Callable()
 			verdict(place)
 			left += int(failures.size() > had)
+	# as in the live play: he walks up to a wall, stays there with his shoulder on it and turns round with the stick
+	for way: Array in [["back wall", Vector3(2.9, 0.2, 0.9), Vector3.RIGHT], ["back wall, corner", Vector3(3.9, 0.2, 1.8), Vector3(0.7, 0, 1)],
+			["door wall", Vector3(0.6, 0.2, 2.2), Vector3.BACK], ["open side door", Vector3(-1.0, 0.2, 2.6), Vector3(-0.35, 0, 1)]]:
+		for shoulder in 2:
+			for turn: String in ["look_left", "look_right"]:
+				place = "M01 garage, he turns round at the %s, %s, %s shoulder" % [way[0], turn, "right" if rig.shoulder_side > 0.0 else "left"]
+				watch = Callable()
+				put(g + way[1])
+				rig.set_yaw(yaw_to(way[2]))
+				set_pitch(-8.0)
+				Input.action_press("move_forward")
+				await frames(75)
+				Input.action_release("move_forward")
+				for aiming in [false, true]:
+					if aiming:
+						Input.action_press("aim")
+						await frames(20)
+					watch = audit_foot
+					Input.action_press(turn, 1.0)
+					await frames(130 if not aiming else 210)
+					Input.action_release(turn)
+					Input.action_release("aim")
+					await frames(20)
+				watch = Callable()
+				verdict(place)
+			rig.swap_shoulder()
 	check(spots >= 8, "M01 garage: %d spots measured, %d of them bad" % [spots, left])
 	print("[CLIP] garage: %d frames with the lens outside, seen through a door (last at %s)" % out)
 	watch = Callable()

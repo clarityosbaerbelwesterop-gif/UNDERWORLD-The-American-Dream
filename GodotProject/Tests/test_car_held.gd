@@ -64,24 +64,27 @@ func planar(car: Vehicle) -> float:
 func allowed(v: float) -> float:
 	return v * v / (2.0 * BRAKES) + SLACK
 
-## The road round him is free, now and for the whole test.
-func _road_free(but: Vehicle) -> void:
+## The road round here is free, now and for the whole test. st.start() and Retry let the traffic drive again, so every place
+## where a car is put down is cleared first: a car set down inside another one is thrown 8 m along the road.
+func _road_free(at: Vector3, but: Vehicle = null) -> void:
+	(w.get_node("Traffic") as TrafficSystem).suspended = true
 	for v in get_nodes_in_group(&"vehicles"):
-		if v is Vehicle and v != but and v.name != &"PlayerCar" and v.global_position.distance_to(but.global_position) < 90.0:
+		if v is Vehicle and v != but and v.name != &"PlayerCar" and v.global_position.distance_to(at) < 250.0:      # nobody who drives on for the next 12 s gets here
 			v.queue_free()
 	for n in get_nodes_in_group(&"pedestrians"):
-		if n is NPCController and n.global_position.distance_to(but.global_position) < 60.0 and not st.is_ancestor_of(n):
+		if n is NPCController and n.global_position.distance_to(at) < 60.0 and not st.is_ancestor_of(n):
 			n.queue_free()
+	await frames(2)
 
 ## A car somebody was driving, at `at`, and Jason at its wheel.
 func stolen(at: Transform3D) -> Vehicle:
 	p.global_position = at.origin + Vector3(3, 0.2, 0)
 	p.velocity = Vector3.ZERO
 	await until(func(): return streamer.settled(), 20.0)
+	await _road_free(at.origin)
 	var car := streamer.make_car("VH_Sedan_01", at)
 	w.vehicles_root.add_child(car)
 	car.set_controls(0.0, 0.0, 0.0)
-	_road_free(car)
 	await frames(30)
 	await _sit(car)
 	check(car.driver_out and p.vehicle == car and car.state == Vehicle.State.DRIVING, "he sits in a car taken from its driver")
@@ -216,6 +219,7 @@ func _back_in(car: Vehicle) -> void:
 	if p.vehicle is Vehicle:
 		(p.vehicle as Vehicle).eject_driver()
 		await frames(5)
+	await _road_free(lane().origin, car)
 	car.global_transform = lane()
 	car.linear_velocity = Vector3.ZERO
 	car.angular_velocity = Vector3.ZERO

@@ -25,7 +25,8 @@ from ..props import weapons as W
 from ..vehicles.marmor_finish import MARK, LOD, FinishError, _bounds, _names, sabotage
 
 REQUIRED = ("Frame", "Barrel", "Magazine", "Slide", "Trigger")
-PARTS = REQUIRED + ("Hammer", "Bolt", "Shell")
+EXTRA = ("Bolt", "Shell")               # not part of the runtime contract: exported as SM_Bolt / SM_Shell (TD-005)
+PARTS = REQUIRED + ("Hammer",) + EXTRA
 BONES = {"Slide": "SlideBone", "Magazine": "MagBone", "Trigger": "TrigBone", "Bolt": "BoltBone", "Shell": "ShellBone"}
 
 
@@ -197,7 +198,7 @@ def finish(raw, spec_path, out=None, repo=None):
         bpy.data.objects.remove(ob, do_unlink=True)
     root.name = asset                   # only now: the raw nodes held these names
     for name, ob in obs.items():
-        ob.name, ob.data.name = name, name
+        ob.name = ob.data.name = name if name not in EXTRA else "SM_" + name
     bpy.context.view_layer.update()
     errs = check(obs, spec)
     if errs:

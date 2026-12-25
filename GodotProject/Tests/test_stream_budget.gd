@@ -10,6 +10,8 @@ var max_changes := 0
 var stages := 0
 var atomic := true
 var unloaded := 0
+var kept_spot := false          # T-OW-23: the owned car still stands on its kerb spot, so its cell brings one car less
+
 
 func check(ok: bool, msg: String) -> void:
 	print("[GPTEST][PASS] " if ok else "[GPTEST][FAIL] ", msg)
@@ -25,7 +27,7 @@ func _published(cell: Vector2i, n: Node3D) -> void:
 	var count := mini(stream.cars_per_cell, n.get_node("Parked").get_child_count())
 	atomic = atomic and stream.loaded.get(cell) == n and not stream.pending.has(cell) \
 		and nav.is_inside_tree() and nav.navigation_mesh != null and nav.navigation_mesh.get_polygon_count() > 0 \
-		and stream.parked[cell].size() == count and n.find_child("UCX_Detail", true, false) != null \
+		and stream.parked[cell].size() == count - (1 if cell == Vector2i(0, 3) and kept_spot else 0) and n.find_child("UCX_Detail", true, false) != null \
 		and n.find_child("WallOccluder", true, false) != null
 	for car: Vehicle in stream.parked[cell]:
 		atomic = atomic and car.is_inside_tree() and car.get_meta(&"uw_cell") == cell and car.collision_shape != null
@@ -68,6 +70,7 @@ func _run() -> void:
 	await _settle()
 	check(stages >= 4 and unloaded >= 4 and max_changes == 1, "at most one new cell phase or unload per process frame (peak %d, staged %d, unloaded %d)" % [max_changes, stages, unloaded])
 	check(is_instance_valid(keep) and keep.is_inside_tree() and not keep.has_meta(&"uw_cell"), "owned vehicle survives staggered unload")
+	kept_spot = true
 	stream.load_radius = 3
 	stream.unload_radius = 3
 	await _settle()

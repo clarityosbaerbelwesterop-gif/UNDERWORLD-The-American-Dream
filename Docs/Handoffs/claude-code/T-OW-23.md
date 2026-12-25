@@ -75,6 +75,27 @@ Green: test_traffic_jam 6, test_street_life 16, test_world_systems 21, test_worl
 **Red: test_gps 31/1** ("dialogue camera hides the map and clears the old target"). It fails the same way on `ae6fdb86` without this work; not touched here.
 test_car_crew failed once on 24.12. ("a car wrecked by driving just stops") while the machine was overloaded and passed twice since. The cause was not found.
 
+## After the merge of 25.12.: scene S9 red in Los Angeles
+**Cause.** Not the traffic: the city data. The world builder rolled the dice for each kerb car on its own and never looked whether one stood there already. Three pairs in Los Angeles were placed in or on each other (0.03 m, 0.5 m and 2.2 m from middle to middle; Brooklyn had none). One pair stands 53 m west of the crossing of the test: a van on top of a sedan. Two bodies stuck in each other never come to rest, so the pair crept about 5 m sideways in the minutes of the earlier scenes, off the kerb and into the lane. S9 then put an arriving car right onto it (13199 contact frames) or shortly before it (23). That is why it took several earlier scenes: it needed their time. A player who stays in that street gets the same pile in the lane. Why the suite was green before the merge was not measured.
+**Fix (game, not test).**
+- `build_world_la.gd`: the later car moves along its kerb in steps of 7.5 m until the place is free. The dice stay the same: a rebuild changes these three positions and nothing else (all 16 cells and the world scene compared without the random ids). Only `Cell_0_1`, `Cell_3_1` and `LA_EastHollow.json` are committed. Still 96 kerb cars.
+- `world_streamer.gd`: a kerb spot stays empty while a car stands on it. Before, a car the player took and left on its spot got a second one inside it as soon as the cell came back.
+
+**Tests.** test_world has two new checks (no two kerb cars inside each other; a car left on its kerb stays alone). On the old data and with `UW_WORLD_SABOTAGE=stack` both are red (30/2), on the new data the mode gives 31/1. test_stream_budget expected the second car in the place of the kept one; it now expects exactly one car less in that cell, and is red with `stack` too.
+**One city per file.** test_traffic_manners plays Los Angeles, test_traffic_manners_ny Brooklyn; `UW_MANNERS_CITY` still chooses by hand.
+
+| Run on the final state | Result |
+|---|---|
+| test_traffic_manners (LA, all scenes) | 65/0, 226 s |
+| test_traffic_manners_ny (all scenes) | 65/0, 200 s |
+| box, S9 | 4 red |
+| push, S1,S7 | 5 red |
+| test_world / with `stack` | 32/0 / 31/1 |
+| test_stream_budget / with `stack` | 12/0 / 11/1 |
+| test_street_encounters, test_street_life, test_traffic_jam, test_world_systems, test_world_ny, test_world_collision | 28, 16, 6, 21, 40, 7, all green |
+
+The two long runs shared the machine with one other suite each.
+
 ## Evidence (not in the repo)
 `/tmp/claude-0/wtlogs/traffic/evidence/`: `sheet.jpg` (top-down plots, left before, right now: S1, S2, S9), `queue.jpg` (three frames of the queue behind the van Downtown, software renderer). The frames show the first car waiting, swinging out and gone. The queue is small in the picture, and a street light far down the road blows out into a white disc with a black core; that is not from this work.
 
@@ -83,6 +104,6 @@ test_car_crew failed once on 24.12. ("a car wrecked by driving just stops") whil
 - Not played by a human and not seen on a real GPU. The cost per frame of the new look-ahead was not measured (each driver looks every 4th physics frame).
 - With the player pressing against it on full gas, the other car is pushed along (contact is his own doing). He gets on 25 m in 5 s.
 - When a street behind a crossing is shut, drivers leave for another street after 5 s; behind a stopped car there may then be fewer cars than expected.
-- The gate run of the new suite plays both cities one after the other and takes long on a busy machine (LA alone about 10 minutes at load 25).
+- test_garage_jobs is red on the merged state (18/1, "walk blocked at (91.3, 0.2, 231.5) to (91.8, 0.2, 264.0), stage=tools"). It fails the same way with the city data and streamer of `1809e6fc`; not caused by the kerb cars and not touched here.
 - Story and job cars (`road_driver.gd`) still use their own driver; not changed.
 - The crowd of passers-by at the kerb (F-2-8, F-3-9) is not part of this.

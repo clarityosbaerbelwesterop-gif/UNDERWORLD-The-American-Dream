@@ -6,7 +6,7 @@
 ##   PedestrianSystem, NPCController, TrafficSystem, TrafficPilot and BarkSystem ask it.
 ## Negative controls (debug builds): UW_STAGE_SABOTAGE = open (no stage) | back (the lens takes whoever it can see) |
 ## loose (a film leaves his car alone) | curtain (talks run behind the black) | mark (nobody is brought to his place) |
-## foot (Arrival ends without the car) | text (the old objective stays). See Tests/test_talk_stage.gd.
+## foot (Arrival ends without the car). See Tests/test_talk_stage.gd.
 class_name TalkStage
 extends RefCounted
 
@@ -191,8 +191,10 @@ func clear_now() -> void:
 # --- cars ------------------------------------------------------------------------------------------
 ## Metres of his line a driver has left before the stage begins, INF = none ahead or he is on it and drives off.
 static func road_left(car: Vehicle, path: PackedVector2Array, from: int, half: float) -> float:
-	if not filming() or current.holds_car(car):
+	if not filming() or current.holds(flat(car.global_position)):
 		return INF
+	if current.holds_car(car):
+		return 0.0                                   # his bonnet is on it: he stops there
 	for j in range(maxi(from, 0), mini(from + 32, path.size() - 1)):
 		var side := TrafficPilot.right_of((path[j + 1] - path[j]).normalized()) * half
 		if current.holds(path[j]) or current.holds(path[j] + side) or current.holds(path[j] - side):

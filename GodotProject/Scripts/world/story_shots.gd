@@ -53,13 +53,6 @@ func _ready() -> void:
 		_car = null
 	if _car != null and not TalkStage.sabotage("loose"):
 		_car.hold_for(&"film", true)
-	var lines := []
-	for s: Dictionary in shots:
-		lines.append([point(s.eye), point(s.at)])
-		lines.append([point(s.get("eye_to", s.eye)), point(s.get("at_to", s.at))])
-	TalkStage.close_film(world, lines)
-	if TalkStage.filming():
-		TalkStage.current.clear_now()
 	for a in MissionOpening.PLAY:
 		_held[a] = InputMap.has_action(a) and Input.is_action_pressed(a)
 	WorldMarker.quiet = true
@@ -97,6 +90,13 @@ func _next() -> void:
 	_a = [_free(point(s.eye), point(s.at)), point(s.at)]
 	var at_to := point(s.get("at_to", s.at))
 	_b = [_free(point(s.get("eye_to", s.eye)), at_to), at_to]
+	TalkStage.open()
+	var lines := [_a, _b]                              # this shot, and those that follow as far as they are known now
+	for k in range(index + 1, shots.size()):
+		lines.append([point(shots[k].eye), point(shots[k].at)])
+	TalkStage.close_film(world, lines)
+	if TalkStage.filming():
+		TalkStage.current.clear_now()                  # a cut: nobody saw where they stood
 	_place()
 
 func _place() -> void:

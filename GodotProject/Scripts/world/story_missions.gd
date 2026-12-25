@@ -687,7 +687,7 @@ func _dark() -> bool:
 
 func _loading() -> bool:
 	var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
-	return streamer != null and not streamer.settled() and not TalkStage.sabotage("curtain")
+	return streamer != null and not streamer.settled() and not streamer.loaded.has(WorldLayout.cell_of(_world.focus_position())) and not TalkStage.sabotage("curtain")
 
 func _keep_the_mark() -> void:
 	if TalkStage.filming():
@@ -1014,6 +1014,7 @@ func start_dialogue_cam(npc_name: String) -> void:
 	DialogueSkip.roll(dialogue_cam, manager, hud)
 
 ## Both in one picture, he sits in his car: the first place of a small set from where the lens sees the two.
+var _last_two := [Vector3.INF, Vector3.INF, Vector3.ZERO]
 func _two_shot(a: Vector3, b: Vector3, skip: Array[RID]) -> Vector3:
 	var flat := _flat(b - a)
 	var dir := flat.normalized() if flat.length() > 0.5 else Vector3.BACK
@@ -1025,6 +1026,8 @@ func _two_shot(a: Vector3, b: Vector3, skip: Array[RID]) -> Vector3:
 		skip.append(car.get_rid())
 	var guard := LensGuard.new()
 	guard.begin(_world.get_world_3d(), skip)
+	if _last_two[0].distance_to(a) < 1.0 and _last_two[1].distance_to(b) < 1.0 and guard.clear(b + Vector3(0, 1.6, 0), _last_two[2]):
+		return _last_two[2]                            # the talk goes on: the lens stays where it is
 	var first := mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
 	for up: float in [0.25, 0.9, 1.8]:
 		for on: float in [1.0, -1.0]:
@@ -1032,6 +1035,7 @@ func _two_shot(a: Vector3, b: Vector3, skip: Array[RID]) -> Vector3:
 				for along: float in [-0.4, 0.3 * span, -0.4 * span]:
 					var eye := mid + side * on * (2.4 + span * 0.55) * near + Vector3(0, up, 0) + dir * along
 					if guard.clear(b + Vector3(0, 1.6, 0), eye) and guard.clear(a + Vector3(0, 1.3, 0), eye):
+						_last_two = [a, b, eye]
 						return eye
 	return first
 
@@ -1138,8 +1142,6 @@ func _on_completed(_md: MissionData, _cash: int) -> void:
 		end_text = "THE END - thank you for playing UNDERWORLD"
 		game_finished.emit()
 	_world.show_notice(end_text, 6.0)
-	if not TalkStage.sabotage("text"):
-		manager.objective_text_changed.emit("")       # what he has done does not stay on the screen
 	TalkStage.open()
 	var traffic := _world.get_node_or_null("Traffic") as TrafficSystem
 	if traffic != null:

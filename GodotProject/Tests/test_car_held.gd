@@ -259,10 +259,12 @@ func _talk() -> void:
 			await _retry()
 			await until(func(): return not InputGate.closed(), 2.0)
 			if is_instance_valid(car):
-				if p.vehicle != car:
-					await _back_in(car)
+				await until(func(): return is_instance_valid(st.dialogue_cam) or not mgr.waiting, 6.0)      # it waits for the picture (T-CINE-01)
 				if is_instance_valid(st.dialogue_cam):      # the checkpoint begins the talk again: he leaves it
 					mgr.skip_lines(true)
+					await frames(3)
+				if p.vehicle != car:
+					await _back_in(car)
 				await _drives(car, "the talk that was cut does not keep the car")
 			return
 		var r := await roll_out(car, func(): return not is_instance_valid(st.dialogue_cam) or planar(car) < 0.05, 6.0)

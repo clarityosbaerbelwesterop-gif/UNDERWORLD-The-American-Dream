@@ -118,6 +118,7 @@ func _process(delta: float) -> void:
 			var n := _next
 			_next = {}
 			_cut(n.shot, n.hero)
+	_watch(delta)
 	# a slow push in, and the hand of whoever holds the camera
 	var gone := minf(_since / 7.0, 1.0)
 	var at := _from.origin.lerp(_from.origin.move_toward(_aim, _push), smoothstep(0.0, 1.0, gone))
@@ -125,6 +126,22 @@ func _process(delta: float) -> void:
 	at += _from.basis.x * 0.006 * sin(t * 1.3) + _from.basis.y * 0.005 * sin(t * 1.9 + 1.0)
 	cam.global_position = at
 	cam.look_at(_aim + _from.basis.x * 0.004 * sin(t * 0.9 + 2.0), Vector3.UP)
+
+## Somebody or something got in front of the face he looks at: another place, at most once a second.
+var _hidden := 0.0
+func _watch(delta: float) -> void:
+	var world := cam.get_world_3d()
+	if world == null or FaceTalk.sabotage("blind") or TalkStage.sabotage("open"):
+		return
+	var free := true
+	for who: Node3D in ([hero, other] if shot == Shot.BOTH else [hero if on_hero else other]):
+		var to := head_of(who)
+		var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, to, MASK, _skip))
+		free = free and (hit.is_empty() or to.distance_to(hit.position) < 0.2)
+	_hidden = 0.0 if free else _hidden + delta
+	if _hidden > 0.1 and _since > 1.0:
+		_hidden = 0.0
+		_cut(shot, on_hero)
 
 func _cut(kind: Shot, hero_is_subject: bool) -> void:
 	shot = kind
@@ -138,6 +155,11 @@ func _cut(kind: Shot, hero_is_subject: bool) -> void:
 		var tries: Array[Dictionary] = [best]
 		for closer: float in [0.72, 0.5]:
 			tries.append(_spot(kind, hero_is_subject, side, closer))
+		if kind == Shot.BOTH:                               # a fence as high as a head: over it
+			for up: float in [0.9, 1.5]:
+				var high := _spot(kind, hero_is_subject, side, 0.85)
+				high.eye += Vector3(0, up, 0)
+				tries.append(high)
 		if TalkStage.sabotage("back"):
 			tries = [_spot(Shot.SHOULDER, not hero_is_subject, side)]
 		else:
@@ -219,13 +241,15 @@ static func clear_way(world: World3D, guard: LensGuard, s: Dictionary, skip: Arr
 	worst = guard.reach(s.subject + out * 0.3, s.eye, true)       # room for the lens itself
 	var targets: Array[Vector3] = [s.subject, s.subject - Vector3(0, 0.25, 0)]
 	if s.kind == Shot.BOTH:
-		targets.append(s.listener)
+		targets.append_array([s.listener, s.listener - Vector3(0, 0.25, 0)])
 	for to in targets:
 		# from the face to the lens, and a hand's width further: the lens may not touch a wall either
 		var way: Vector3 = s.eye - to
 		var end: Vector3 = s.eye + way.normalized() * 0.25
 		for off: Vector3 in [Vector3.ZERO, Vector3.UP.cross(way).normalized() * 0.09, -Vector3.UP.cross(way).normalized() * 0.09]:
 			var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(to + off, end + off, MASK, skip))
+			if hit.is_empty():                             # and the way he is seen: some hulls have one side only
+				hit = world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(end + off, to + off, MASK, skip))
 			if not hit.is_empty():
 				worst = minf(worst, to.distance_to(hit.position) / maxf(way.length() + 0.25, 0.1))
 	return worst

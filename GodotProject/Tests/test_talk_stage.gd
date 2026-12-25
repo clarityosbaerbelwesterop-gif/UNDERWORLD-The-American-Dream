@@ -6,8 +6,9 @@ extends "res://Tests/test_mission_checkpoints.gd"
 ##   films  nobody walks through the picture in front of a low lens; the car he sits in stands and is given back
 ##   curtain no talk and no film behind the black after Retry        parking  where the story leaves its cars
 ##   foot   Arrival cannot be finished without the car; the old objective text goes
-## Negative controls (debug builds): UW_STAGE_SABOTAGE = open | back | loose | curtain | mark | foot | text
+## Negative controls (debug builds): UW_STAGE_SABOTAGE = open | back | loose | curtain | mark | foot
 ## Shorter runs: UW_STAGE_ONLY=talks,films,curtain,parking,foot  UW_STAGE_AT=M00_Arrival,...
+const PAD := preload("res://Tests/tools/demo_pad.gd")
 const NEAR_PED := 1.0             # m from the line lens - face or between the two
 const NEAR_CAR := 2.2             # m, middle of a car
 const SEEN := 1 | 4 | 8           # World | Characters | Vehicles
@@ -54,13 +55,21 @@ func _table() -> void:
 		if steps.is_empty():
 			continue
 		await begin(s[0], s[1])
+		await frames(180)                                     # he has been in this street for a while
 		var first_film: bool = steps[0][0] == 0 and steps[0][1] == "film"
 		if first_film:
 			var car := await _seat_at(WorldLayout.v3(m.start))
 			_plant_film(beats[m.id]["0"].shots[0])
 			await until(func(): return is_instance_valid(st.marker), 8.0)
 			var start := WorldLayout.v3(m.start)
-			car.global_position = Vector3(start.x, start.y + 0.4, start.z - 3.5)
+			var to := start + Vector3(4, 0, 0)               # short of the marker, away from where the first step ends
+			for e: Dictionary in m.set:
+				if e.name == m.objectives[0].get("target", ""):
+					to = WorldLayout.v3(e.pos)
+			PAD.axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)             # his foot is on the gas and stays there
+			await frames(2)
+			var back := ((start - to) * Vector3(1, 0, 1)).normalized()
+			car.global_transform = Transform3D(Basis(Vector3.UP, atan2(back.x, back.z)), start + back * 3.5 + Vector3.UP * 0.4)
 		if not await _start(m, first_film):
 			check(false, "%s does not start" % m.id)
 			continue
@@ -147,13 +156,14 @@ static func _off_line(p: Vector3, a: Vector3, b: Vector3) -> float:
 	return _flat(p).distance_to(Geometry2D.get_closest_point_to_segment(_flat(p), _flat(a), _flat(b)))
 
 func _in_the_way(lines: Array) -> Array:
-	var out := [0, 0]
+	var out := [0, 0, null]
 	for n in get_nodes_in_group(&"pedestrians"):
 		if lines.any(func(l): return _off_line(n.global_position, l[0], l[1]) < NEAR_PED):
 			out[0] += 1
 	for c: Vehicle in (w.get_node("Traffic") as TrafficSystem).active_cars():
 		if c != w.player.vehicle and lines.any(func(l): return _off_line(c.global_position, l[0], l[1]) < NEAR_CAR):
 			out[1] += 1
+			out[2] = [c.global_position, c.global_basis.z, c.linear_velocity.length()]
 	return out
 
 func _talk_row(m: Dictionary, step: int) -> void:
@@ -183,10 +193,11 @@ func _talk_row(m: Dictionary, step: int) -> void:
 			car.linear_velocity = car.global_basis.z * 7.0
 		else:
 			var way := WorldLayout.v3(area.pos) - post if not area.is_empty() else Vector3.ZERO
-			if way.length() < 0.8:
+			var taken := func(n): return n is NPCController and n.name != who and (n as Node3D).global_position.distance_to(post + way.normalized() * 3.0) < 1.2
+			if way.length() < 0.8 or st.set_root.get_children().any(taken):
 				way = WorldLayout.v3(m.start) - post
 			way.y = 0.0
-			place(post + way.normalized() * 6.0)
+			place(post + way.normalized() * maxf(6.0, float(area.get("radius", 3.0)) + 5.0))         # not in the area yet
 			await until(func(): return w.stands(), 10.0)
 			await frames(12)
 			_ped(post + way.normalized() * 1.5 + Vector3(0.1, 0, 0.1))
@@ -252,13 +263,15 @@ func _talk_row(m: Dictionary, step: int) -> void:
 			var hit := w.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(lens, f[1], SEEN, skip))
 			if not hit.is_empty() and (hit.position as Vector3).distance_to(f[1]) > 0.2:
 				free = false
-				what[String((hit.collider as Node).name)] = true
+				what["%s in shot %s of %s" % [(hit.collider as Node).name, st.director.shot if is_instance_valid(st.director) else -1, "Jason" if f[0] == p else who]] = [snapped(lens, Vector3.ONE * 0.01), snapped(f[1], Vector3.ONE * 0.01), snapped(hit.position, Vector3.ONE * 0.01)]
 		blocked += 0 if free else 1
 		var lines := on.map(func(f): return [lens, f[1]])
 		lines.append([mine, his])
 		var inside := _in_the_way(lines)
 		peds = maxi(peds, inside[0])
 		cars = maxi(cars, inside[1])
+		if inside[1] > 0:
+			what["car"] = [inside[2], lens, mine, his]
 		ped_ticks += 1 if inside[0] > 0 else 0
 		if p.vehicle == null and since > 100:                         # the opening shows both, then it cuts
 			var body: Node3D = p.visual if hero else npc
@@ -269,7 +282,7 @@ func _talk_row(m: Dictionary, step: int) -> void:
 			count[1] += 1
 	var at := npc.global_position.distance_to(post) if is_instance_valid(npc) and post != Vector3.INF else INF
 	print("[GPTEST] %-15s %d talk with %-10s %s | waited %.1f s, %.1f m from his mark, %.1f m apart | view blocked %d of %d ticks %s | peds inside %d (%d ticks), cars %d | Jason's face %s, %s's face %s | his car %.1f m/s"
-		% [m.id, step, who, "car" if w.player.vehicle != null else "on foot", waited / 60.0, at, apart, blocked, n, str(what.keys()), peds, ped_ticks, cars, str(face), who, str(other_face), rolling])
+		% [m.id, step, who, "car" if w.player.vehicle != null else "on foot", waited / 60.0, at, apart, blocked, n, str(what), peds, ped_ticks, cars, str(face), who, str(other_face), rolling])
 	check(is_instance_valid(npc) and apart < (13.0 if w.player.vehicle != null else 5.0), "%s %d: both are at the mark (%.1f m apart)" % [m.id, step, apart])
 	check(blocked == 0, "%s %d: nothing between lens and face (%d of %d ticks %s)" % [m.id, step, blocked, n, str(what.keys())])
 	check(peds == 0 and cars == 0, "%s %d: the stage is clear (%d people, %d cars)" % [m.id, step, peds, cars])
@@ -299,24 +312,31 @@ func _film_row(m: Dictionary, step: int, in_car: bool, beat: Dictionary) -> void
 	var cars := 0
 	var rolling := 0.0
 	var film: StoryShots = st.film
+	var from := car.global_position if car != null else Vector3.ZERO
+	var way := 0.0
+	var most := 0.0
 	while n < 60 * 30 and is_instance_valid(film) and not film.is_queued_for_deletion():
 		n += 1
 		await physics_frame
 		if not is_instance_valid(film) or film.is_queued_for_deletion() or not is_instance_valid(film.cam):
 			break
 		if car != null:
-			car.set_controls(1.0, 0.0, 0.0)
 			rolling = maxf(rolling, car.linear_velocity.length() if n > 120 else 0.0)
+			most = maxf(most, car.linear_velocity.length())
+			way = maxf(way, car.global_position.distance_to(from))
 		var lens := film.cam.global_position
 		if lens.y < 4.0:
 			var inside := _in_the_way([[lens, lens - film.cam.global_basis.z * 6.0]])
 			peds = maxi(peds, inside[0])
 			cars = maxi(cars, inside[1])
+	if car != null:
+		PAD.axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+		car.linear_velocity = Vector3.ZERO
 	await frames(2)
-	print("[GPTEST] %-15s %d film %.1f s | peds in front of the lens %d, cars %d | his car %s" % [m.id, step, n / 60.0, peds, cars, "%.1f m/s" % rolling if car != null else "-"])
+	print("[GPTEST] %-15s %d film %.1f s | peds in front of the lens %d, cars %d | his car %s" % [m.id, step, n / 60.0, peds, cars, "%.1f m/s, rolled %.1f m from at most %.1f m/s" % [rolling, way, most] if car != null else "-"])
 	check(peds == 0 and cars == 0, "%s %d: nobody walks or drives in front of the lens (%d, %d)" % [m.id, step, peds, cars])
 	if car != null:
-		check(rolling < 0.5 and not car.taken_away(), "%s %d: his car stands for the film and is his again (%.1f m/s)" % [m.id, step, rolling])
+		check(rolling < 0.5 and way < 6.0 and not car.taken_away(), "%s %d: his car stops for the film and is his again (%.1f m/s, %.1f m)" % [m.id, step, rolling, way])
 
 # --- behind the black ----------------------------------------------------------------------------
 func _curtain() -> void:

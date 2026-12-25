@@ -275,12 +275,6 @@ func _part_wall() -> void:
 		await seconds(1.0)
 		var at := pol.global_position
 		var t := now()
-		if OS.get_environment("UW_TRACE") != "":
-			for i in 28:
-				var pd: PatrolDriver = wanted.cruisers[0]["wheel"]
-				print("[TRACE] %d %.1f (%.1f, %.1f) yaw %.0f v %.1f free %.1f side %.1f back %.1f tries %d idx %d/%d behind %.1f" % [k, i * 0.5, pol.global_position.x - n.x, pol.global_position.z - n.z, rad_to_deg(pol.global_rotation.y), pol.forward_speed, pd.free, pd.side, pd._back, pd._tries, pd.idx, pd.line.size(), pd.room_behind()])
-				await seconds(0.5)
-			continue
 		var free := await until(func(): return is_instance_valid(pol) and pol.global_position.distance_to(at) > 12.0 and pol.forward_speed > 3.0, FREE_IN + 6.0)
 		var took := now() - t
 		check(free and took <= FREE_IN, "patrol car with its nose at wall %d drives on after %.1f s (at most %.0f; %.1f m away)" % [k + 1, took, FREE_IN, pol.global_position.distance_to(at)])
@@ -290,14 +284,14 @@ func _part_wall() -> void:
 ## The chase ends while patrol cars are in a crossing; and he stands at a crossing while they come.
 func _part_box() -> void:
 	var n := WorldLayout.node_pos(5, 3)
-	await place(n + Vector3(8.0, 0.2, 60.0))
+	await place(n + Vector3(8.0, 0.2, 40.0))
 	wanted.set_level(1, "test")
 	var one := patrol(n + Vector3(1.0, 0, 2.0), Vector3(1, 0, 0))
 	var two := patrol(n + Vector3(0.0, 0, 60.0) + Vector3(2, 0, 24.0), Vector3(0.6, 0, -1).normalized())
 	await seconds(0.2)
 	wanted.set_level(0, "test")
 	await seconds(10.0)
-	for pol: Vehicle in [one, two]:
+	for pol in [one, two]:
 		check(is_instance_valid(pol) and not (in_box(pol) and absf(pol.forward_speed) < 1.0), "no chase any more: 10 s later the patrol car does not stand in a crossing (%s, %.1f m/s)" % [str(pol.global_position) if is_instance_valid(pol) else "gone", pol.forward_speed if is_instance_valid(pol) else 0.0])
 	var from := one.global_position if is_instance_valid(one) else Vector3.ZERO
 	var stood := 0.0
@@ -306,7 +300,8 @@ func _part_box() -> void:
 		if [one, two].any(func(c): return is_instance_valid(c) and in_box(c) and absf(c.forward_speed) < 1.0):
 			stood += 1.0 / HZ
 	check(stood < 1.0, "nor in the 8 s after that (%.1f s)" % stood)
-	check(is_instance_valid(one) and one.global_position.distance_to(from) > 5.0 or w.focus_position().distance_to(from) > 80.0, "it patrols on, it does not stand there for ever")
+	var on := await until(func(): return not is_instance_valid(one) or one.global_position.distance_to(from) > 5.0, 16.0)      # a red light is no fault
+	check(on and from != Vector3.ZERO, "it patrols on, it does not stand there for ever")
 	await clean()
 	await place(n + Vector3(8.0, 0.2, 8.0))
 	wanted.set_level(1, "test")
@@ -326,7 +321,7 @@ func _part_flee() -> void:
 	var car := await take_car(a + Vector3(-2.0, 0.0, 34.0), fwd)
 	wanted.set_level(1, "test")
 	var pol := patrol(a + Vector3(-2.0, 0.0, 14.0), fwd)
-	await until(func(): return not officers().is_empty(), 15.0)
+	check(await until(func(): return not officers().is_empty(), 15.0), "the officers get out behind him")
 	Input.action_press("vehicle_accelerate")
 	await seconds(4.0)
 	Input.action_release("vehicle_accelerate")

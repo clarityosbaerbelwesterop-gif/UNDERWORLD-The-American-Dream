@@ -32,6 +32,7 @@ var _stuck := 0.0
 var _back := 0.0
 var _back_steer := 0.0
 var _kerb_for := 0.0
+var _turned := 0.0                    # how far off his line he pointed when he began to back out
 var _go := 0.0                        # s he drives forward before he may turn round again
 var _tries := 0
 var _box_for := 0.0
@@ -232,9 +233,10 @@ func drive(route: Callable, chased: Vehicle, top: float, delta: float) -> void:
 		if not kerb or _kerb_for > 4.0 or absf(v) < 0.1:
 			_back -= delta                             # down from the sidewalk first, slowly as that goes
 		_kerb_for += delta
-		if room_behind() < 0.6:
-			_back = 0.0
-		_reverse(3.0, _back_steer * (0.3 if kerb and v > -1.0 else 1.0))
+		var points := absf(TrafficPilot.flat(car.global_basis.z).angle_to(_dir(idx + 6)))
+		if room_behind() < 0.6 or not kerb and _turned > 1.0 and points < 0.7:
+			_back = 0.0                                # round far enough
+		_reverse(3.0, _back_steer * (0.3 if kerb else 1.0))
 		_go = 1.2
 		return
 
@@ -272,6 +274,7 @@ func drive(route: Callable, chased: Vehicle, top: float, delta: float) -> void:
 		_stuck = 0.0
 		_tries += 1
 		_kerb_for = 0.0
+		_turned = absf(turn)
 		_back = BACK + 0.5 * mini(_tries - 1, 3)
 		_back_steer = -signf(turn) if absf(turn) > 0.35 else (0.6 if _tries % 2 == 0 else -0.6) * float(_tries > 1)
 		_plan = -10.0

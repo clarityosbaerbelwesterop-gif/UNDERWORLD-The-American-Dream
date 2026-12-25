@@ -412,7 +412,8 @@ func route_to(from: Vector3, to: Vector3) -> Array:
 	out.append(WorldLayout.node_pos(a.x, a.y))
 	if a.x != b.x and a.y != b.y:
 		out.append(WorldLayout.node_pos(b.x, a.y))
-	out.append(WorldLayout.node_pos(b.x, b.y))
+	if a != b:                                    # twice the same crossing sent him back to it first
+		out.append(WorldLayout.node_pos(b.x, b.y))
 	out.append(to)
 	# drop the first node if we are already past it towards the second
 	if out.size() > 1:

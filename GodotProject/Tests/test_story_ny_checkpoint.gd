@@ -201,8 +201,9 @@ func bank() -> bool:
 	await tap("interact")
 	if not check(at(3) and m.package.is_carried() and get_nodes_in_group("heist_cops").size() == 5, "taking the cash triggers five responding officers"):
 		return false
+	await wait_for(func(): return not w.player.health.invulnerable, 1200)      # nothing can hurt him during a film moment (T-MIS-08)
 	hurt(w.player.health)
-	await ANSWER.give(self)
+	check(await ANSWER.give(self), "death at the alarm is a failure")
 	if not check(await wait_for(func(): return at(3), 220), "retry returns to the alarm with cash"):
 		return false
 	check(get_nodes_in_group("heist_cops").size() == 5 and m.package.is_carried(), "retry has a single police group")

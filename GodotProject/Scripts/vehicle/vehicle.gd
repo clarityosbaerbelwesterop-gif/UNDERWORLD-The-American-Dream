@@ -267,15 +267,20 @@ func set_controls(p_throttle: float, p_brake: float, p_steer: float, p_handbrake
 	if driver_out:
 		return
 	control_override = true
+	_held = false
 	_ext = Vector4(clampf(p_throttle, 0, 1), clampf(p_brake, 0, 1), clampf(p_steer, -1, 1), clampf(p_handbrake, 0, 1))
 	if _parked_idle and sleeping and (_ext.x > 0.0 or _ext.y > 0.0):
 		sleeping = false
 
-## Holds the car on the brakes, whoever sits in it (the grid of a street race), and gives it back.
+var _held := false                      # see hold_still()
+
+## Holds the car on the brakes, whoever sits in it (the grid of a street race, a cruiser whose officers are out), and
+## gives it back. Unlike set_controls(0, 1, 0) it never turns into reverse once the car stands.
 func hold_still(on: bool) -> void:
 	CarTakeover.release(self)
 	if on:
 		control_override = true
+		_held = true
 		_ext = Vector4(0, 1, 0, 1)
 
 func is_wrecked() -> bool:
@@ -331,6 +336,9 @@ func _apply_drive(delta: float) -> void:
 			brake_v = data.brake_force * brake_input
 		elif not dead and forward_speed > -data.reverse_top_speed:
 			engine = -data.reverse_force * brake_input
+	if _held or state == State.ENTERING or state == State.EXITING:
+		engine = 0.0                     # it stands before he sits or steps out (T-VEH-10)
+		brake_v = data.brake_force
 	if engine == 0.0 and brake_v == 0.0:
 		brake_v = data.idle_brake
 	# Rolling resistance + aero drag on the planar velocity.
@@ -610,8 +618,9 @@ func request_exit() -> bool:
 		return false
 	_way_out = Vector3.INF
 	var side := &""
+	var lies := global_basis.y.y < CarTakeover.UPRIGHT      # its doors point at the ground and the sky
 	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
-		if is_exit_free(sn):
+		if not lies and is_exit_free(sn):
 			side = sn
 			break
 	if side == &"":
@@ -708,7 +717,7 @@ func _seat_driver_visual(on: bool) -> void:
 func _update_state() -> void:
 	match state:
 		State.ENTERING:
-			handbrake_input = 1.0            # it stands before he sits
+			handbrake_input = 1.0
 			if _state_time >= enter_duration():
 				close_door(EXIT_DOORS[_exit_socket])
 				_set_state(State.DRIVING)

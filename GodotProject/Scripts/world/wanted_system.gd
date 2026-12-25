@@ -236,11 +236,11 @@ func _drive_cruiser(d: Dictionary, focus: Vector3, _delta: float) -> void:
 	to.y = 0
 	var dist := to.length()
 	if stars == 0:
-		car.set_controls(0, 1, 0)
+		car.hold_still(true)
 		return
 	var on_foot := p != null and p.vehicle == null
 	if dist < 22.0 and on_foot:
-		car.set_controls(0, 1, 0)
+		car.hold_still(true)
 		if not d["dismounted"] and car.forward_speed < 2.0:
 			d["dismounted"] = true
 			CarCrew.clear(car)

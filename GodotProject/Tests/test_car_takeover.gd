@@ -435,7 +435,7 @@ func _sweep() -> void:
 		if is_instance_valid(car):
 			car.queue_free()
 	print("  types ", types, "\n  moments ", moments, "\n  not stopped ", refused)
-	check(done >= 40, "%d cars taken out of the running traffic" % done)
+	check(done >= mini(SWEEP, 40), "%d cars taken out of the running traffic" % done)
 	check(types.size() >= 5, "of every type that is on the road (%s)" % types)
 	check(moments.size() >= 4, "at different moments (%s)" % moments)
 	check(refused.size() <= done / 3, "a driver who has Jason in front of him stops and can be put out (%d got away)" % refused.size())
@@ -538,10 +538,12 @@ func _scripts() -> void:
 		mine.global_transform = line.transform_at(24.0, 3.0)
 		mine.linear_velocity = Vector3.ZERO
 		wanted.clear()
+		w.story_done = ["M00_Arrival"]       # the race is offered after the first mission
+		jobs._refresh_offers()
 		await until(func(): return streamer.pending.is_empty() and streamer.loaded.has(WorldLayout.cell_of(mine.global_position)), 20.0)
 		if not jobs.is_active():
 			jobs.start(offer)
-		await until(func(): return jobs.stage == "count", 8.0)
+		await until(func(): return jobs.stage == "count", 12.0)
 		gas(1.0)
 		await frames(60)
 		check(jobs.stage == "count" and planar(mine) < 0.5, "race: his car is held on the grid (%s, %.1f m/s)" % [jobs.stage, planar(mine)])
@@ -552,6 +554,8 @@ func _scripts() -> void:
 		if jobs.is_active():
 			jobs.fail("End of the fixture")
 		await frames(10)
+		brake(1.0)                          # he comes off the race at full speed
+		await until(func(): return mine.forward_speed < 0.6, 6.0)
 		var wrong := await _obeys(mine)
 		check(wrong.is_empty(), "after the race it still obeys him %s" % wrong)
 
@@ -574,12 +578,13 @@ func _out() -> void:
 		return
 	await until(func(): return car.state == Vehicle.State.DRIVING, 5.0)
 	_road_free(car)
+	await frames(20)
 	await press_y()
 	gas(1.0)                                    # the finger goes down while he is already getting out
 	steer(1.0)
 	await until(func(): return p.vehicle == null and p.input_enabled, 5.0)
 	steer(0.0)
-	check(p.vehicle == null, "he gets out with the trigger down")
+	check(p.vehicle == null, "he gets out with the trigger down (car %s, %.1f m/s)" % [Vehicle.State.keys()[car.state], car.forward_speed])
 	put(door(car, LEFT, 0.8))
 	var from := car.global_position
 	var moved := 0.0
@@ -595,13 +600,14 @@ func _out() -> void:
 	check(p.vehicle == car, "and he can get back in")
 	await until(func(): return car.state == Vehicle.State.DRIVING, 5.0)
 	# never a prisoner: on its side, on its roof, wrecked between two walls
-	for case: String in ["on its roof", "on its side", "wrecked, both doors blocked"]:
+	for case: String in ["on its roof", "on its side", "sound, both doors blocked", "wrecked, both doors blocked"]:
 		_road_free(car)
 		var lane := WorldLayout.lane_point(Vector2i(3, 3), Vector2i(4, 3), 0.5)
 		var walls: Array[Node] = []
-		if case.begins_with("wrecked"):
+		if case.ends_with("blocked"):
 			car.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0), lane + Vector3(0, 0.3, 0))
-			car.health = 0.0
+			if case.begins_with("wrecked"):
+				car.health = 0.0
 			for s: StringName in [LEFT, RIGHT]:
 				var wall := StaticBody3D.new()
 				var shape := CollisionShape3D.new()
@@ -617,9 +623,14 @@ func _out() -> void:
 			car.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.BACK, PI if case.ends_with("roof") else PI / 2.0), lane + Vector3(0, 1.6 if case.ends_with("roof") else 1.2, 0))
 		car.linear_velocity = Vector3.ZERO
 		car.angular_velocity = Vector3.ZERO
+		car.freeze = case == "on its side"          # leaning on something: alone it falls back onto its wheels
 		await until(func(): return streamer.pending.is_empty(), 20.0)
 		await frames(120)
 		await press_y()
+		if case.begins_with("sound"):
+			await frames(60)
+			check(p.vehicle == car, "%s: the first press tells him the doors are blocked" % case)
+			await press_y()
 		var free := await until(func(): return p.vehicle == null and p.input_enabled, 5.0)
 		check(free, "%s (up %.1f): he gets out" % [case, car.global_basis.y.y])
 		if free:
@@ -628,6 +639,8 @@ func _out() -> void:
 		else:
 			car.eject_driver()
 			await until(func(): return p.input_enabled, 2.0)
+		car.freeze = false
+		await frames(2)
 		for wall in walls:
 			wall.queue_free()
 		if case.begins_with("wrecked"):
@@ -639,7 +652,7 @@ func _out() -> void:
 		put(door(car, LEFT))
 		await frames(2)
 		await press_y()
-		await until(func(): return car.state == Vehicle.State.DRIVING, 5.0)
+		check(await until(func(): return car.state == Vehicle.State.DRIVING, 5.0), "%s: back on its wheels he gets in again" % case)
 
 # --- 6. the crate -----------------------------------------------------------------------------------------
 

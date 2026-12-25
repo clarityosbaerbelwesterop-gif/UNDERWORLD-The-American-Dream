@@ -57,6 +57,7 @@ static func take(car: Vehicle) -> void:
 ## Nobody's hands or feet are on anything.
 static func release(car: Vehicle) -> void:
 	car.control_override = false
+	car._held = false
 	car._ext = Vector4.ZERO
 	car.throttle = 0.0
 	car.brake_input = 0.0

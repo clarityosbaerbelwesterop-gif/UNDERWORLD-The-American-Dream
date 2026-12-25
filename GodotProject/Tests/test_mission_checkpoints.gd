@@ -778,10 +778,14 @@ func _loads() -> void:
 		if not bad.has(id):
 			bad[id] = [PackedStringArray(), 0]
 		bad[id][1] += 1
+		var first := st.manager.current_index if st.manager != null else -1
 		await until(func(): return w.stands(), 10.0)
 		var was: Dictionary = k.was
+		# M13 step 3 lasts 0.65 s by itself: it may be over before he stands. Where he came back to is what counts.
+		var auto := float(k.station.objectives[k.step].get("auto", 0.0))
+		var due: int = k.step + 1 if first == k.step and auto > 0.0 and auto < 1.0 and st.manager.current_index == k.step + 1 else k.step
 		was.hour = float(k.file.hour)
-		var what := wrong(k.step, was) if st.is_active() and st.current.id == id else "no running mission"
+		var what := wrong(due, was) if st.is_active() and st.current.id == id else "no running mission"
 		if what == "" and String(CampaignSlots.inspect(1).get("mission", "")) != k.station.title:
 			what = "the slot does not name the mission"
 		if what != "":

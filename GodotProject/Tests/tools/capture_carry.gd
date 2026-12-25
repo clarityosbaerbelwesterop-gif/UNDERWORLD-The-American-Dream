@@ -24,14 +24,14 @@ func _package(model: String) -> CarriedItem:
 	return pkg
 
 func _shot(name: String) -> void:
-	RenderingServer.render_loop_enabled = true          # everything between two pictures is only simulated
+	root.disable_3d = false          # everything between two pictures is only simulated
 	for i in 2:
 		await RenderingServer.frame_post_draw
-	RenderingServer.render_loop_enabled = false
 	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
+	root.disable_3d = true
 
 func _run() -> void:
-	RenderingServer.render_loop_enabled = false
+	root.disable_3d = true
 	await frames(2)
 	out = OS.get_environment("UW_CAPTURE_DIR")
 	DirAccess.make_dir_recursive_absolute(out)
@@ -99,12 +99,9 @@ func _run() -> void:
 	quit()
 
 func _into_car(p: PlayerController, id: String) -> void:
-	var car := (load("res://Scenes/Vehicles/VH_Sedan_01.tscn") as PackedScene).instantiate() as Vehicle
-	if id != "VH_Sedan_01":
-		var d := car.data.duplicate() as VehicleData
-		d.id = id
-		d.model_scene = load("res://Assets/Vehicles/%s/%s.glb" % [id, id])
-		car.data = d
+	var fleet := WorldStreamer.new()
+	var car := fleet.make_car(id, Transform3D.IDENTITY)
+	fleet.free()
 	stage.add_child(car)
 	car.global_position = Vector3(-2.4, 0.4, 0)
 	var pkg := _package("SM_Prop_PackageCrate")

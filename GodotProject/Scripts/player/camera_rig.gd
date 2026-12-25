@@ -75,6 +75,9 @@ var aim_collider: Object = null
 ## recovering to zero at recoil_recovery_rate (1/s, set from WeaponData by the weapon controller).
 var recoil_offset := Vector2.ZERO
 var recoil_recovery_rate := 8.0
+## T-GP-06: gamepad aim help, and the short knock of the view when he is hit (both in the settings).
+var aim_help := AimHelp.new()
+var hit_kick := true
 var _pending_look := Vector2.ZERO
 var _pivot := Vector3.ZERO
 ## Meshes hidden by the B-010 near-plane guard in the previous rig update.
@@ -160,6 +163,23 @@ func swap_shoulder() -> void:
 func is_aiming() -> bool:
 	return player != null and player.is_aiming
 
+const HIT_KICK := 1.3        ## degrees at a full hit; the recoil's own recovery takes it back
+const HIT_KICK_MAX := 1.8
+
+## A hit knocks the view up and away from where it came. `way` is the direction the shot flew.
+func knock(way: Vector3, strength: float) -> void:
+	if not hit_kick or FairFire.sabotage("nofeedback"):
+		return
+	var side := clampf(way.normalized().dot(global_basis.x.normalized()), -1.0, 1.0)
+	var was := recoil_offset
+	add_recoil(Vector2(side, 0.5) * HIT_KICK * strength)
+	if recoil_offset.length() > maxf(deg_to_rad(HIT_KICK_MAX), was.length()):
+		recoil_offset = recoil_offset.limit_length(maxf(deg_to_rad(HIT_KICK_MAX), was.length()))
+		_apply_rotation()
+
+func _input(event: InputEvent) -> void:
+	aim_help.heard(event)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if require_mouse_capture and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -184,7 +204,10 @@ func update_rig(delta: float) -> void:
 			stick.y = -stick.y
 		if Input.is_action_just_pressed("shoulder_swap"):
 			swap_shoulder()
+		stick = aim_help.stick(self, stick)
 	var look := (_pending_look + stick * stick_look_speed * delta) * sens
+	if player.input_enabled:
+		look += aim_help.pull(self, delta)
 	_pending_look = Vector2.ZERO
 	if look != Vector2.ZERO:
 		apply_look(look)

@@ -580,6 +580,12 @@ func _hook_player(p: PlayerController) -> void:
 	p.landed.connect(func(speed: float) -> void:
 		var heavy := speed >= float(_char_b().get("land_heavy_mps", 7.0))
 		play_at(String(_char_b().get("land_heavy" if heavy else "land", "SFX_FOL_Land")), p.global_position))
+	# T-GP-06: his own hit is heard in the head, not somewhere in the street
+	var hp := p.get_node_or_null("Health") as DamageReceiver
+	if hp != null:
+		hp.damaged.connect(func(info: DamageInfo) -> void:
+			if info.source != null and not FairFire.sabotage("nofeedback"):
+				play_2d(String(_char_b().get("player_hit", "SFX_IMP_Flesh")), lerpf(-6.0, 0.0, clampf(info.amount / 30.0, 0.0, 1.0)), 0.8))
 	radio.bind(p)
 	if ambience_key.is_empty():
 		start_ambience.call_deferred("")

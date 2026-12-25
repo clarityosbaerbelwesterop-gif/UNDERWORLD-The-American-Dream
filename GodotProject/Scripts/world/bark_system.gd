@@ -69,7 +69,7 @@ func _hook_npc(npc: NPCController) -> void:
 
 ## `speaker` says something (2.8 s, or as long as the voice). Returns the text ("" if none / too many talking / a scene is running).
 func say(speaker: Node3D, context: String) -> String:
-	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet:
+	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet or _over():
 		return ""
 	var text := pick(context)
 	if text == "":
@@ -87,6 +87,13 @@ func say(speaker: Node3D, context: String) -> String:
 		line.emit("", text)
 	return text
 
+## WASTED or BUSTED: a dead man has no remark on the failed job, and nobody else talks under the title (T-AUD-04).
+func _over() -> bool:
+	if _world == null or _world.player == null or VoiceOver.sabotage("stay"):
+		return false
+	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
+	return _world.player.is_dead() or (respawn != null and respawn.busy)
+
 func _said(face: int) -> void:
 	_talking = maxi(0, _talking - 1)
 	var o := instance_from_id(face) as FaceTalk if face != 0 else null
@@ -95,6 +102,8 @@ func _said(face: int) -> void:
 
 ## Jason / named speaker: subtitle, and his voice where he is.
 func say_line(speaker: String, context: String) -> String:
+	if _over():
+		return ""
 	var text := pick(speaker + ":" + context)
 	if text != "":
 		spoken += 1

@@ -48,6 +48,8 @@ func _ready() -> void:
 	_build()
 	add_to_group(UWSettings.GROUP)
 	_on_settings_applied()
+	if VoiceOver.instance != null:
+		VoiceOver.instance.silenced.connect(show_subtitle.bind("", ""))
 	await get_tree().process_frame
 	_world = WorldRoot.of(self)
 	if _world == null:

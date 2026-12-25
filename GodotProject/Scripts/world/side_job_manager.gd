@@ -482,6 +482,8 @@ func fail(reason: String) -> void:
 		return
 	_settling = true
 	var j := active
+	if VoiceOver.instance != null:
+		VoiceOver.instance.release(get_instance_id())
 	_world.show_notice(("RACE OVER - " if j.type == "race" else "JOB FAILED - ") + reason, 4.0)
 	job_failed.emit(j, reason)
 	_end(j, 20.0)

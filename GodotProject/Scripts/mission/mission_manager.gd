@@ -193,7 +193,17 @@ func fail(reason: String) -> void:
 	state = State.FAILED
 	fail_reason = reason
 	_fail_timer = fail_delay
+	_clear_talk()
 	mission_failed.emit(reason)
+
+## T-AUD-04: nothing of a try is said in the next one. Open lines, clocks and the subtitle on screen go together.
+func _clear_talk() -> void:
+	if VoiceOver.sabotage("leftover"):
+		return
+	_subtitle_queue.clear()
+	_subtitle_left = 0.0
+	_auto_left = 0.0
+	subtitle.emit("", "")
 
 ## Restart from the last checkpoint (or the mission start).
 func restart_from_checkpoint() -> void:
@@ -206,7 +216,7 @@ func restart_from_checkpoint() -> void:
 	_area_grace = 3
 	current_index = idx
 	_hold = 0.0
-	_auto_left = 0.0
+	_clear_talk()
 	_advance()
 
 # --- save / load (T-SAVE-01) ----------------------------------------------------

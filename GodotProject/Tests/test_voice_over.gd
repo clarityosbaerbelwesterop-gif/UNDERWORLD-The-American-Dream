@@ -6,7 +6,9 @@ extends SceneTree
 ##   * skipping a line starts the next voice, leaving the scene (real keys, LA world) is silent at once
 ##   * remarks on the street are 3D, stay with the speaker and never talk into a line of the story
 ##   * without a file the dialogue runs exactly on the clock of the data
-## Negative controls: UW_VO_SABOTAGE = mute | overlap | deaf | short | lost
+##   * voice and subtitle end with their reason: owner gone, job failed, WASTED, scene change, title; and a retry
+##     speaks the talk once, on its own clock
+## Negative controls: UW_VO_SABOTAGE = mute | overlap | deaf | short | lost | stay | leftover
 const HZ := 60
 const SLOWEST := 4.0                   ## letters a second: below = silence inside, above = cut off
 const FASTEST := 24.0
@@ -140,7 +142,7 @@ func _mix() -> void:
 
 # --- a mission speaks --------------------------------------------------------------
 
-func _mission(objectives: Array) -> MissionManager:
+func _mission(objectives: Array, m: MissionManager = null) -> MissionManager:
 	var level := Node3D.new()
 	root.add_child(level)
 	var data := MissionData.new()
@@ -155,7 +157,8 @@ func _mission(objectives: Array) -> MissionManager:
 		obj.subtitles = lines
 		list.append(obj)
 	data.objectives = list
-	var m := MissionManager.new()
+	if m == null:
+		m = MissionManager.new()
 	m.mission = data
 	m.save_slot = ""
 	level.add_child(m)
@@ -247,6 +250,48 @@ func _failed_and_gone() -> void:
 	spoke = vo.speaking()
 	m.get_parent().free()
 	check(spoke and not vo.speaking(), "a mission that is taken away takes its voice along")
+	var owner := Node.new()
+	root.add_child(owner)
+	vo.line("Sam", LONG[0][2], owner)
+	spoke = vo.speaking()
+	owner.free()
+	check(spoke and not vo.speaking(), "so does everybody else who speaks and leaves the tree")
+	vo.stop(true)
+	for ny: bool in [false, true]:
+		await _retry(ny)
+
+## The failed try leaves nothing behind: after Retry the talk runs once, as long as the first time.
+func _retry(ny: bool) -> void:
+	var who := "New York" if ny else "Dead Drop"
+	var m := _mission([[7.0, TALK], END], (load("res://Scripts/mission/ny_story_manager.gd") as GDScript).new() if ny else null)
+	var jason := Node3D.new()              # the New York manager keeps his place and his ride
+	jason.add_to_group(MissionManager.PLAYER_GROUP)
+	m.get_parent().add_child(jason)
+	var said := []
+	m.subtitle.connect(func(_s: String, t: String) -> void: said.append(t))
+	m.ask_after_fail = true
+	m.start()
+	var clock := m._auto_left
+	await ticks(20)
+	m.fail("test")
+	check(said.back() == "" and m._subtitle_queue.is_empty() and m._subtitle_left <= 0.0 and m._auto_left <= 0.0, "%s: the failure takes subtitle, open lines and clock away" % who)
+	for again: String in ["Retry", "a restart in the middle of the talk"]:
+		await ticks(30)
+		said.clear()
+		m.restart_from_checkpoint()
+		var restarted := m._auto_left
+		var n := 0
+		while m.current_index == 0 and n < 60 * HZ:
+			if again == "Retry" and n == 40:
+				break
+			n += 1
+			await physics_frame
+		var lines := said.filter(func(t): return t != "")
+		var all: Array = [TALK[0][2]] if again == "Retry" else [TALK[0][2], TALK[1][2]]
+		check(absf(restarted - clock) < 0.01 and lines == all, "%s, %s: the talk from its start, %.2f s like the first time (%.2f) %s" % [who, again, restarted, clock, str(lines.map(func(t): return t.left(14)))])
+		if again != "Retry":
+			check(absf(float(n) / HZ - clock) < 0.1, "%s: and the step ends on that clock (%.2f s)" % [who, float(n) / HZ])
+	m.get_parent().free()
 
 func _silent_lines() -> void:
 	print("[GPTEST] == a line nobody has spoken yet")
@@ -300,6 +345,7 @@ func _scene() -> void:
 	root.add_child(w)
 	await ticks(10)
 	var st := w.get_node("Story") as StoryMissions
+	await _over(w)
 	w.player.global_position = st.marker.global_position + Vector3(0, 0.3, 0)
 	for i in 400:
 		await physics_frame
@@ -347,6 +393,59 @@ func _scene() -> void:
 		WorldMarker.quiet = false
 		barks.say(sam, "greet")
 		check(vo.now.begins_with("bark.greet.") and vo.now.ends_with("street_m"), "a man on the street speaks with a man's voice (%s)" % vo.now)
+	print("[GPTEST] == the world goes")
 	vo.stop(true)
+	barks.say_line("Jason", "rain")
+	var spoke := vo.speaking()
 	w.queue_free()
 	await ticks(3)
+	check(spoke and not vo.speaking(), "a remark on the street does not outlive the world")
+	vo.stop(true)
+	vo.line("Sam", LONG[0][2])
+	spoke = vo.speaking()
+	check(LoadingScreen.travel(self, CampaignSlots.M01_SCENE, "") == OK and spoke and not vo.speaking(), "the way to the title or to another scene is silent from its first frame")
+	await ticks(5)
+	vo.stop(true)
+
+const ROSA := "They want half the register, every Friday. I told them no. Today is Friday."
+
+## A side job that fails, and Jason's death, in the running city.
+func _over(w: WorldRoot) -> void:
+	print("[GPTEST] == a job that fails, and WASTED")
+	var jobs := w.get_node("SideJobs") as SideJobManager
+	var hud := w.get_node("WorldHUD") as WorldHUD
+	var respawn := w.get_node("Respawn") as RespawnSystem
+	var errand := {"id": "vo_errand", "title": "Errand", "cooldown": 0.0}
+	check(jobs.accept_encounter(errand, 60.0, w.player.global_position + Vector3(40, 0, 0), "Go."), "an errand is running")
+	jobs.subtitle("Tía Rosa", ROSA)
+	var spoke := vo.now == "rosa_01.line" and hud.subtitle_label.text.contains(ROSA)
+	jobs.fail("test")
+	check(spoke and vo.now != "rosa_01.line" and not hud.subtitle_label.text.contains(ROSA), "a failed job stops talking, on screen too (%s, %s)" % [vo.now, hud.subtitle_label.text])
+	vo.stop(true)
+	hud.show_subtitle("", "")
+	jobs.cooldown.clear()
+	check(jobs.accept_encounter(errand, 60.0, w.player.global_position + Vector3(40, 0, 0), "Go."), "the errand again")
+	jobs.subtitle("Tía Rosa", ROSA)
+	await ticks(20)
+	spoke = vo.speaking()
+	var hit := DamageInfo.new()
+	hit.amount = 9999.0
+	hit.base_damage = 9999.0
+	w.player.health.apply_damage(hit)
+	for i in 10:
+		await physics_frame
+		if respawn.busy:
+			break
+	await physics_frame
+	var loud := 0
+	var written := 0
+	var n := 0
+	while respawn.busy and n < 20 * HZ:
+		n += 1
+		loud += int(vo.speaking())
+		written += int(hud.subtitle_label.text != "")
+		await physics_frame
+	check(spoke and n > HZ and loud == 0 and written == 0 and not jobs.is_active(), "WASTED: nobody talks over it and no line stands under it (%d ticks, %d spoken, %d written)" % [n, loud, written])
+	check(not w.player.is_dead() and not respawn.busy, "and he is back on his feet")
+	vo.stop(true)
+	jobs.cooldown.clear()

@@ -54,8 +54,14 @@ static func city_of(scene: String) -> String:
 static func covers() -> bool:
 	return is_instance_valid(current) and not current.lifted and sabotage() != "open"
 
+## The old scene has nothing more to say, spoken or written (T-AUD-04).
+static func _hush() -> void:
+	if VoiceOver.instance != null:
+		VoiceOver.instance.hush()
+
 static func travel(tree: SceneTree, to: String, town := "?") -> Error:
 	if DisplayServer.get_name() == "headless" and not forced:
+		_hush()
 		return tree.change_scene_to_file(to)
 	if not ResourceLoader.exists(to):
 		return ERR_FILE_NOT_FOUND
@@ -72,6 +78,7 @@ static func cover(tree: SceneTree, town: String) -> bool:
 	return true
 
 static func _raise(tree: SceneTree, to: String, town: String) -> void:
+	_hush()
 	var s := LoadingScreen.new()
 	s.path = to
 	s.city = town

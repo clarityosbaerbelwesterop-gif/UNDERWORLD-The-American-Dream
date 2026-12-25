@@ -4,9 +4,12 @@
 ## spoken again, never wrong. A line without a clip behaves exactly as before: subtitle, reading time, nothing waits.
 ## Child of the AudioDirector. The clock runs headless too and stands still while the game is paused, like the sound.
 ## Negative control: UW_VO_SABOTAGE = mute (nothing is requested) | overlap (the line before is not stopped) |
-## deaf (skipping does not stop the voice) | short (the subtitle does not wait for the clip) | lost (no file is found).
+## deaf (skipping does not stop the voice) | short (the subtitle does not wait for the clip) | lost (no file is found) |
+## stay (the voice does not end with its reason) | leftover (MissionManager keeps the lines of a failed try).
 class_name VoiceOver
 extends Node
+
+signal silenced                         ## the reason of the line is gone: its subtitle goes too (WorldHUD)
 
 const TABLE := "res://Data/Content/voice.json"
 const PAD := 0.35                      ## seconds a subtitle stays after the last word
@@ -23,7 +26,7 @@ var requested: PackedStringArray = []  ## the last lines that got a voice (tests
 var overlaps := 0
 var _voices: Array[Dictionary] = []    ## {id, player, left, who}; one, unless sabotaged
 var _hush := 0.0                       ## seconds a subtitle still stands: no remarks
-var _speaker_of := 0                   ## who opened the line (a mission that goes takes its voice along)
+var _speaker_of := 0                   ## who has the word (instance id; 0 = nobody): whoever leaves the tree takes his voice along
 
 static func sabotage(mode: String) -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_VO_SABOTAGE") == mode
@@ -103,16 +106,13 @@ func hook(m: MissionManager) -> void:
 		else:
 			line(speaker, text, m))
 	m.mission_failed.connect(func(_r: String) -> void: stop())
-	m.tree_exiting.connect(func() -> void:
-		if _speaker_of == m.get_instance_id():
-			stop())
 
 ## A line of the story or of a job. Whoever was speaking stops. Returns the length of the clip, 0 without one.
 func line(speaker: String, text: String, from: Node = null) -> float:
 	if not sabotage("overlap"):
 		stop(true)
 	_hush = UWSettings.subtitle_seconds("%s: %s" % [speaker.get_slice("_", 0), text])
-	_speaker_of = from.get_instance_id() if from != null else 0
+	_belongs_to(from)
 	var e := clip(speaker, text)
 	var player := AudioStreamPlayer.new()
 	if not _start(e, player, null):
@@ -134,7 +134,7 @@ func remark(who: Node3D, speaker: String, text: String) -> float:
 		return 0.0
 	story = false
 	_hush = maxf(UWSettings.subtitle_seconds(text), float(e.seconds) + PAD)      # as long as its subtitle
-	_speaker_of = 0
+	_belongs_to(WorldRoot.of(who))         # a passer-by may stream out while he talks, his city may not
 	return e.seconds
 
 func _start(e: Dictionary, player: Node, who: Node3D) -> bool:
@@ -159,6 +159,23 @@ func _start(e: Dictionary, player: Node, who: Node3D) -> bool:
 		player.call(&"play")
 	return true
 
+func _belongs_to(from: Node) -> void:
+	_speaker_of = from.get_instance_id() if from != null else 0
+	if from != null and not from.tree_exiting.is_connected(release):
+		from.tree_exiting.connect(release.bind(from.get_instance_id()))
+
+## The reason of a line is over (job failed, owner gone): his voice and his subtitle end, nobody else's.
+func release(id: int) -> void:
+	if id != 0 and _speaker_of == id:
+		hush()
+
+## Whoever speaks: this moment belongs to something else now (WASTED, BUSTED, a scene change).
+func hush() -> void:
+	if sabotage("stay"):
+		return
+	stop()
+	silenced.emit()
+
 ## Silence, at once. The word is free again when the subtitle is gone too.
 func stop(for_next := false) -> void:
 	if sabotage("deaf") and not for_next:
@@ -170,6 +187,7 @@ func stop(for_next := false) -> void:
 	_voices.clear()
 	now = ""
 	_hush = 0.0
+	_speaker_of = 0
 
 func _physics_process(delta: float) -> void:
 	_hush = maxf(0.0, _hush - delta)
@@ -186,3 +204,5 @@ func _physics_process(delta: float) -> void:
 			_voices.remove_at(i)
 	if _voices.is_empty():
 		now = ""
+		if _hush <= 0.0:
+			_speaker_of = 0

@@ -73,3 +73,25 @@ Red, and not from this task:
 - The model's card asks for credit for two CC BY data sets (Koniwa, SIWIS). It stands in `ASSET_LICENSES.md`, not yet on the credits page of the game.
 - The card also names speech of commercial services in the training data; see the note in the licence row.
 - The radio has no spoken lines. The game's texts stay English only, also with German menus.
+
+## Follow-up 2026-12-25: voice and subtitle end with their reason
+- **What the player gets:** a side job line no longer talks on over WASTED, BUSTED, the loading screen or the title. A failed job, death, arrest, the way
+  to the title, every scene change and an owner who leaves the tree stop the voice, and its subtitle goes with it. While WASTED or BUSTED is up nobody on the
+  street speaks, and Jason no longer comments a failed job after his own death. After Retry the talk starts from its first line, once.
+- **Cause 1:** only a MissionManager silenced `VoiceOver`, which lives in the AudioDirector and outlives the world. Now `VoiceOver` knows who has the word:
+  `release(id)` (his reason is over; also on `tree_exiting`) and `hush()` (whoever speaks); both emit `silenced`, the world HUD clears its line.
+  Callers: `SideJobManager.fail`, `RespawnSystem._run`, `LoadingScreen` (all scene changes go through it).
+- **Cause 2:** only the New York manager cleared the queue on failure. `MissionManager._clear_talk()` now does it for both, in `fail()` and `restart_from_checkpoint()`.
+  Measured on a talk of 8.94 s: the step took 16.55 s after a retry and 23.82 s after a second restart; now 8.94 s each time.
+- **`test_story_ny_return`:** the test was wrong, not the game. It moves Jason to the next area at once, so the line of the area before is still open:
+  M10 step 2 has 7.00 s in the data and 12.02 s with its spoken lines, and the test gave up after 8.33 s. It now waits for the mission's clock plus half a second.
+  Every check is unchanged.
+- **Tests:** `test_voice_over` 60 checks (44 before): 12 failed before the fix (the harness for the New York manager was completed afterwards). New modes `UW_VO_SABOTAGE`:
+
+| mode | what it does | FAIL |
+|---|---|---|
+| mute / overlap / deaf / short / lost | as above | 26 / 3 / 9 / 1 / 35 |
+| stay | the voice does not end with its reason | 6 |
+| leftover | the manager keeps the lines of a failed try | 8 |
+
+- **Open:** measured without a sound card, not heard by a human, not played on a real GPU. The arrest (BUSTED) uses the same code as WASTED; only WASTED has its own voice check.

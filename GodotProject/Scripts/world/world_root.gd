@@ -11,6 +11,8 @@ const GARAGE_STEPS := ["garage_01", "garage_02", "garage_03"]
 @export var save_slot := SAVE_SLOT
 var profile := 1
 var _save_blocked := false
+var _fresh_campaign := false
+var _startup_data: Dictionary = {}
 ## T-OW-04: "LA" or "NY" - selects the WorldLayout city (paths, zones, data).
 @export var city := "LA"
 var cash := 0
@@ -37,6 +39,18 @@ func _enter_tree() -> void:
 	# children (streamer, traffic, ...) run _ready before this node: everything they reach for
 	# through WorldRoot must exist from _enter_tree on
 	player = get_node_or_null("Player") as PlayerController
+	# Restore the validated position before child _ready callbacks. In particular, the
+	# WorldStreamer builds its first ring and PlayerController attaches its camera there.
+	_fresh_campaign = profile == 1 and save_slot == SAVE_SLOT and SaveGame.consume_new_game()
+	if _fresh_campaign:
+		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
+	_startup_data = SaveGame.read(save_slot) if save_slot != "" and not _fresh_campaign else {}
+	if not _fresh_campaign and SaveGame.exists(save_slot) \
+		and not CampaignSlots.valid_world(_startup_data, "world_" + city.to_lower()):
+		_save_blocked = true
+	elif not _startup_data.is_empty() and player != null and _startup_data.has("player") \
+		and not (OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE") == "resume"):
+		player.position = SaveGame.vec3_from_json(_startup_data["player"], player.position) + Vector3(0, 0.3, 0)
 	if vehicles_root == null:
 		vehicles_root = Node3D.new()
 		vehicles_root.name = "Vehicles"
@@ -67,14 +81,10 @@ func _ready() -> void:
 	if car != null:
 		car.add_to_group(&"player_owned")
 	# Brooklyn is a separate slot; new campaign startup must not reset it.
-	var fresh_campaign := profile == 1 and save_slot == SAVE_SLOT and SaveGame.consume_new_game()
-	if fresh_campaign:
-		SaveGame.delete(GameBoot.CAMPAIGN_SLOT)
-	var d := SaveGame.read(save_slot) if save_slot != "" and not fresh_campaign else {}
-	if not fresh_campaign and SaveGame.exists(save_slot) and not CampaignSlots.valid_world(d, "world_" + city.to_lower()):
-		_save_blocked = true
+	if _save_blocked:
 		show_notice.call_deferred("Save unreadable. Saving disabled to protect your progress.", 6.0)
 		return
+	var d := _startup_data
 	if not d.is_empty():
 		cash = int(d.get("cash", 0))
 		completed_jobs = PackedStringArray(d.get("jobs", []))
@@ -86,8 +96,6 @@ func _ready() -> void:
 		var wc := player.get_node_or_null("WeaponController") if player != null else null
 		if wc != null and wc.has_method("from_save") and d.get("weapons") is Dictionary:
 			wc.from_save(d["weapons"])
-		if player != null and d.has("player"):
-			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
 
 func add_cash(amount: int, reason: String) -> void:
 	cash = maxi(0, cash + amount)

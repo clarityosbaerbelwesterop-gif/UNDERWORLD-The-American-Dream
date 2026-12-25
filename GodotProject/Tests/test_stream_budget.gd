@@ -1,5 +1,6 @@
 extends SceneTree
 ## Real LA cell transitions. UW_STREAM_SABOTAGE=burst performs every step at once.
+## UW_STREAM_SABOTAGE=resume restores the position after child nodes are ready.
 ## Check units of work per frame instead of timings that depend on the host.
 
 var failures := 0
@@ -52,7 +53,46 @@ func _settle() -> void:
 	check(stream._settled and stream.pending.is_empty() and stream.wanted_cells().all(func(c): return stream.loaded.has(c)),
 		"all requested cells arrive; no work left in flight at %s" % stream._center)
 
+func _resume(scene: String, profile: int, kind: String, pos: Vector3) -> void:
+	CampaignSlots.active = profile
+	var slot := CampaignSlots.key(profile, kind)
+	var data := {"kind": kind, "player": SaveGame.vec3_to_json(pos), "cash": 117,
+		"weapons": {"current": "WPN_Revolver_01", "owned": {"WPN_Revolver_01": {"ammo": 3, "reserve": 17}}}}
+	check(SaveGame.write(slot, data) == OK, "%s scratch profile %d saved" % [kind, profile])
+	var w := (load(scene) as PackedScene).instantiate() as WorldRoot
+	var st := w.get_node("WorldStreamer") as WorldStreamer
+	var initial: Array[Vector2i] = []
+	st.cell_loaded.connect(func(c, _n): initial.append(c))
+	root.add_child(w)
+	# Observe the first synchronous state, before a single step of streaming or interpolation.
+	var spawn := pos + Vector3.UP * 0.3
+	var wanted := st.wanted_cells()
+	var missing := wanted.filter(func(c): return not initial.has(c))
+	var extra := initial.filter(func(c): return not wanted.has(c))
+	check(w.profile == profile and w.save_slot == slot and w.player.global_position.is_equal_approx(spawn)
+		and w.cash == 117, "%s restores the selected profile at %s" % [kind, w.player.global_position])
+	check(wanted.size() == 6 and missing.is_empty() and extra.is_empty() and initial.size() == wanted.size()
+		and st.loaded.size() == wanted.size() and st.pending.is_empty(),
+		"%s spawn ring: %d cells at %s, missing %s, extra %s" % [kind, initial.size(), WorldLayout.cell_of(spawn), missing, extra])
+	var rig := w.player.camera_rig
+	var pivot := spawn + Vector3.UP * rig.pivot_height
+	check(rig.global_position.is_equal_approx(pivot) and rig._pivot.is_equal_approx(pivot),
+		"%s camera starts at the saved street, pivot %s" % [kind, rig.global_position])
+	var inv := w._weapons_save()
+	check(inv.get("current") == "WPN_Revolver_01" and inv.owned[inv.current].ammo == 3 and inv.owned[inv.current].reserve == 17,
+		"%s weapon controller restores saved rounds after assembly" % kind)
+	await process_frame
+	await process_frame
+	check(st._settled and st.pending.is_empty() and initial.size() == wanted.size(), "%s no corrective loads on first gameplay frame" % kind)
+	w.free()
+	await process_frame
+
 func _run() -> void:
+	if not OS.is_debug_build() or OS.get_environment("UW_SAVE_DIR").strip_edges().is_empty() \
+		or CampaignSlots.inspect(3).state != "empty" or CampaignSlots.inspect(2).state != "empty":
+		push_error("Streaming test requires empty scratch profiles")
+		quit(2)
+		return
 	world = (load(PerfBench.WORLD_SCENE) as PackedScene).instantiate() as WorldRoot
 	world.save_slot = ""
 	root.add_child(world)
@@ -101,5 +141,9 @@ func _run() -> void:
 	world.free()
 	await process_frame
 	check(held and not is_instance_valid(prepared), "returning to the menu frees off-tree preparation")
+	await _resume(CampaignSlots.LA_SCENE, 3, CampaignSlots.LA, Vector3(-75.81, 0.0, -169.53))
+	await _resume(CampaignSlots.NY_SCENE, 2, CampaignSlots.NY, Vector3(76.17, 0.16, 182.86))
+	CampaignSlots.active = 1
+	WorldLayout.set_city("LA")
 	print("[GPTEST] RESULT: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

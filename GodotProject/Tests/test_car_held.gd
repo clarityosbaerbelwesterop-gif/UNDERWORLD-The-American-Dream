@@ -1,8 +1,8 @@
 extends SceneTree
 ## T-VEH-10 - the car stands still when the game takes the wheel from the player.
 ##   1. wasted:  shot at the wheel of a stolen car at speed, gas and steering held; the car brakes and stays
-##   2. failed:  mission failed in a stolen car at speed and in his own standing one (it must not back away); nothing he
-##               still holds after "Retry" acts, then the car is his again
+##   2. own:     mission failed in his own standing car: it must not back away; after "Retry" it is his again
+##      failed:  the same in a stolen car at speed; nothing he still holds after "Retry" acts, then the car is his again
 ##   3. talk:    he drives up to the Contact of The Route at speed with the gas held; the car stops and stays, the skip
 ##               button (Y, also "get out") skips and does not throw him out, afterwards gas and door are his again
 ##   4. cut:     the mission fails in the middle of the talk; the car stays held by the failure, not by the talk
@@ -127,7 +127,7 @@ func _run() -> void:
 	streamer = w.get_node("WorldStreamer")
 	await until(func(): return streamer.settled(), 60.0)
 	(w.get_node("Traffic") as TrafficSystem).suspended = true
-	for part: String in ["wasted", "failed", "talk", "halfway"]:
+	for part: String in ["wasted", "own", "failed", "talk", "halfway"]:
 		print("[GPTEST] == ", part)
 		await call("_" + part)
 		hands_off()
@@ -164,11 +164,34 @@ func _kill() -> void:
 	i.base_damage = 9999.0
 	hp.apply_damage(i)
 
-func _failed() -> void:
+func _own() -> void:
 	st.start(st.missions.filter(func(m: Dictionary) -> bool: return m.id == "M02_TheRoute")[0])
 	await until(func(): return p.input_enabled, 20.0)
-	st.manager.debug_set_objective(5)
-	await frames(5)
+	var own := w.vehicles_root.get_node_or_null("PlayerCar") as Vehicle
+	if own == null:
+		own = streamer.make_car("VH_Sedan_01", lane())
+		w.vehicles_root.add_child(own)
+	own.global_transform = lane()
+	own.linear_velocity = Vector3.ZERO
+	p.global_position = lane().origin + Vector3(3, 0.2, 0)
+	await until(func(): return streamer.settled(), 20.0)
+	await frames(60)
+	await _sit(own)
+	check(p.vehicle == own and not own.driver_out, "he sits in his own car")
+	st.manager.fail("Jason died")
+	var r := await roll_out(own, func(): return paused, 8.0)
+	check(p.vehicle == own and r.ticks > 30 and r.back < 0.1 and r.way < 0.2, "mission failed in his own standing car: it does not back away (%.2f m back): %s" % [r.back, said(r)])
+	await _retry()
+	hands_off()
+	await until(func(): return not InputGate.closed(), 2.0)
+	if p.vehicle != own:
+		await _back_in(own)
+	await _drives(own, "after Retry his own car is his again")
+	own.eject_driver()
+	await frames(10)
+	own.global_transform = Transform3D(Basis.IDENTITY, Vector3(-86.0, 0.4, -276.0))      # off this street, the next parts start here
+
+func _failed() -> void:
 	var car := await stolen(lane())
 	gas(1.0)
 	steer(0.1)
@@ -187,29 +210,6 @@ func _failed() -> void:
 	await _drives(car, "after Retry the stolen car is his again")
 	car.eject_driver()
 	car.queue_free()
-	await frames(10)
-
-	var own := w.vehicles_root.get_node_or_null("PlayerCar") as Vehicle
-	if own == null:
-		own = streamer.make_car("VH_Sedan_01", lane())
-		w.vehicles_root.add_child(own)
-	own.global_transform = lane()
-	own.linear_velocity = Vector3.ZERO
-	p.global_position = lane().origin + Vector3(3, 0.2, 0)
-	await until(func(): return streamer.settled(), 20.0)
-	await frames(60)
-	await _sit(own)
-	check(p.vehicle == own and not own.driver_out, "he sits in his own car")
-	st.manager.fail("Jason died")
-	r = await roll_out(own, func(): return paused, 8.0)
-	check(p.vehicle == own and r.ticks > 30 and r.back < 0.1 and r.way < 0.2, "mission failed in his own standing car: it does not back away (%.2f m back): %s" % [r.back, said(r)])
-	await _retry()
-	hands_off()
-	await until(func(): return not InputGate.closed(), 2.0)
-	if p.vehicle != own:
-		await _back_in(own)
-	await _drives(own, "after Retry his own car is his again")
-	own.eject_driver()
 	await frames(10)
 
 func _back_in(car: Vehicle) -> void:
@@ -261,6 +261,8 @@ func _talk() -> void:
 			if is_instance_valid(car):
 				if p.vehicle != car:
 					await _back_in(car)
+				if is_instance_valid(st.dialogue_cam):      # the checkpoint begins the talk again: he leaves it
+					mgr.skip_lines(true)
 				await _drives(car, "the talk that was cut does not keep the car")
 			return
 		var r := await roll_out(car, func(): return not is_instance_valid(st.dialogue_cam) or planar(car) < 0.05, 6.0)
@@ -292,6 +294,13 @@ func _halfway() -> void:
 	st.manager.debug_set_objective(5)
 	await frames(5)
 	var car := await stolen(Transform3D(Basis.IDENTITY, Vector3(-170.0, 0.4, -226.0)))
+	st.start_dialogue_cam("Contact")
+	await frames(60)
+	st.end_dialogue_cam()
+	await frames(4)
+	await tap(JOY_BUTTON_Y)
+	check(p.vehicle == car and car.state == Vehicle.State.DRIVING, "a press 4 ticks after the talk was still meant for the talk: he stays in")
+	await frames(30)
 	await tap(JOY_BUTTON_Y)
 	check(car.state == Vehicle.State.EXITING, "he is getting out")
 	st.start_dialogue_cam("Contact")

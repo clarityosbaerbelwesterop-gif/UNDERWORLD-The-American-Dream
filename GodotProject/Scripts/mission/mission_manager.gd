@@ -783,6 +783,7 @@ func _restore_checkpoint() -> void:
 			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])
 			mission_car.roll_on(Vector3.ZERO)
 			mission_car.angular_velocity = Vector3.ZERO
+			CheckpointWorld.hold(mission_car)
 		_mend(mission_car)
 	_restore_package()
 	# A failed delivery can roll back to before pickup, across town from the

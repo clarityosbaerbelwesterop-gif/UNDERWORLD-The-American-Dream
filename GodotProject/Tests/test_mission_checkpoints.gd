@@ -6,7 +6,7 @@ extends SceneTree
 ##   1  input after a failure, a death and an arrest          4  storage error: one reward, not two
 ##   2  the failure screen with keyboard and gamepad          5  table: every step of every station: fail, retry
 ##   3  the people of a mission stay for their talk           6  table: every step saved, loaded into a new world
-## Negative controls (debug builds): UW_CHECKPOINT_SABOTAGE = first_step | no_la_save | hot_input | runaway | double_pay
+## Negative controls (debug builds): UW_CHECKPOINT_SABOTAGE = first_step | no_la_save | hot_input | runaway | double_pay | loose_car
 ## Shorter runs while working: UW_CP_ONLY=input|screen|partner|pay|M04_TheRaid|...
 const STATE := MissionManager.State
 const VALID := preload("res://Scripts/mission/ny_story_checkpoint.gd")
@@ -425,6 +425,20 @@ func go_wrong(how: String) -> void:
 				hit(npc.health)                 # far away only his death counts: who is merely missing is put back unseen
 		"plane": st.manager.mission_aircraft.wrecked.emit()
 
+## What stands where this car stands (only for the message of a red check).
+func beside(car: Vehicle) -> String:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.0, 1.0, 6.5)
+	q.shape = box
+	q.transform = Transform3D(car.global_basis, car.global_position + Vector3.UP * 1.2)
+	q.collision_mask = 1 | 2 | 4 | 8
+	q.exclude = [car.get_rid()]
+	var out: PackedStringArray = []
+	for r in car.get_world_3d().direct_space_state.intersect_shape(q, 8):
+		out.append("%s at %s" % [r.collider.get_path().get_concatenated_names().right(60), (r.collider as Node3D).global_position])
+	return ", ".join(out)
+
 func rounds() -> Dictionary:
 	return (w.player.get_node("WeaponController") as PlayerWeaponController).to_save()
 
@@ -460,7 +474,7 @@ func wrong(i: int, was: Dictionary) -> String:
 	for n in st.set_root.get_children():
 		if n is Vehicle and not String(n.name).begins_with("Film"):
 			if not CheckpointWorld.whole(n):
-				return "%s is damaged (%.0f, at %s, %.1f m/s, up %.2f)" % [n.name, n.health, n.global_position, n.linear_velocity.length(), n.global_basis.y.y]
+				return "%s is damaged (%.0f, at %s, %.1f m/s, up %.2f; beside it: %s)" % [n.name, n.health, n.global_position, n.linear_velocity.length(), n.global_basis.y.y, beside(n)]
 			if in_traffic(n) and not bool(st.current.get("no_traffic", false)):
 				return "%s stands in the traffic at %s" % [n.name, n.global_position]
 	if was.rode != "":

@@ -123,6 +123,7 @@ func _run() -> void:
 				world.player.global_position = story.marker.global_position + Vector3.UP * 0.2
 			await _frames(6)
 			check(current_scene == world and story.current.get("id") == "M02_TheRoute" and world.cash == 532, "enter The Route directly in the same world")
+			original = _hash("world_la")                 # T-MIS-10: the running mission is saved in Los Angeles as well
 	var broken := FileAccess.open(SaveGame.path("campaign3_world_ny"), FileAccess.WRITE)
 	broken.store_string("{truncated")
 	broken.close()

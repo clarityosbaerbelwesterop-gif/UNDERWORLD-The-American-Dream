@@ -3,7 +3,8 @@
 # collision layer 0). A new weapon is added with its magazine + reserve; an owned gun gets
 # `rounds` more reserve; an owned melee weapon is left lying (nothing to add).
 # World pickups come back after `respawn_secs`; drops from dead enemies vanish after `lifetime`.
-# The model is the real weapon glb from CombatDB, spinning slowly at hip height.
+# The model is the real weapon glb from CombatDB, spinning slowly at hip height. What a dead man had in his hand falls
+# out of it and lies on the ground (T-GP-06).
 class_name WeaponPickup
 extends Area3D
 
@@ -33,13 +34,16 @@ var _respawn_left := 0.0
 var _life_left := 0.0
 var _t := 0.0
 var _model: Node3D
+var _fell_from := Vector3.INF     ## his hand; INF = a world pickup, which hovers
+var _ground := Vector3.ZERO       ## where the gun comes to rest
+var _fall_time := 0.0
 
 ## Negative control (debug builds only): pickups give nothing and never come back.
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_PICKUP_SABOTAGE") == "1"
 
 ## A drop at `pos` (e.g. where an enemy died) with what it had left.
-static func drop(parent: Node, pos: Vector3, id: String, rnds: int, life := 30.0) -> WeaponPickup:
+static func drop(parent: Node, pos: Vector3, id: String, rnds: int, life := 30.0, hand := Vector3.INF) -> WeaponPickup:
 	if parent == null or CombatDB.weapon(id) == null:
 		return null
 	var p := WeaponPickup.new()
@@ -50,6 +54,8 @@ static func drop(parent: Node, pos: Vector3, id: String, rnds: int, life := 30.0
 	p.lifetime = life
 	parent.add_child(p)
 	p.global_position = pos
+	if hand != Vector3.INF:
+		p._let_fall(hand)
 	return p
 
 func _ready() -> void:
@@ -100,18 +106,37 @@ func _build_model() -> void:
 	l.distance_fade_length = VIEW_RANGE * 0.4
 	add_child(l)
 
-## Centre of the weapon's mesh bounds, so it spins around its middle, not its grip.
-func _mesh_center(m: Node3D) -> Vector3:
+## On its side on whatever is below the hand (street, kerb, roof), wherever the man himself went down.
+func _let_fall(hand: Vector3) -> void:
+	var off := Vector2(hand.x - global_position.x, hand.z - global_position.z).limit_length(0.4)    # beside him, never a step away
+	hand = Vector3(global_position.x + off.x, hand.y, global_position.z + off.y)
+	var q := PhysicsRayQueryParameters3D.create(hand + Vector3.UP * 0.3, hand + Vector3.DOWN * 30.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or _model.get_child_count() == 0:
+		return
+	_fell_from = hand
+	Weapon.strip_collision(_model)     # the solid hull of the model, on the ground, would push his body and trip Jason
+	var thick := _bounds(_model.get_child(0) as Node3D).size.x
+	_ground = (hit.position as Vector3) + (hit.normal as Vector3) * (thick * 0.5 + 0.005)
+	global_position = hit.position
+	_model.basis = Basis(Quaternion(Vector3.UP, hit.normal)) * Basis(Vector3.UP, randf() * TAU) * Basis(Vector3.BACK, PI * 0.5)
+	_model.global_position = hand
+	_fall_time = sqrt(2.0 * maxf(hand.y - _ground.y, 0.01) / 9.8)
+	(get_node("Glow") as Node3D).position.y = 0.25
+
+func _bounds(m: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
 	for n in m.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		var b: AABB = mi.transform * mi.mesh.get_aabb()
-		box = b if first else box.merge(b)
-		first = false
-	return box.get_center() if not first else Vector3.ZERO
+		if mi.mesh != null:
+			box = mi.transform * mi.mesh.get_aabb() if first else box.merge(mi.transform * mi.mesh.get_aabb())
+			first = false
+	return box
+
+## Centre of the weapon's mesh bounds, so it spins around its middle, not its grip.
+func _mesh_center(m: Node3D) -> Vector3:
+	return _bounds(m).get_center()
 
 func _set_available(on: bool) -> void:
 	available = on
@@ -121,7 +146,10 @@ func _set_available(on: bool) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if available:
-		if _model != null:
+		if _fell_from != Vector3.INF:
+			var f := minf(_t / _fall_time, 1.0)
+			_model.global_position = Vector3(_ground.x, lerpf(_fell_from.y, _ground.y, f * f), _ground.z)
+		elif _model != null:
 			_model.rotation.y = fmod(_t * SPIN, TAU)
 			_model.position.y = HOVER + sin(_t * 2.2) * BOB
 		if lifetime > 0.0:

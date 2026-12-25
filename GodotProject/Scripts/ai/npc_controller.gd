@@ -71,6 +71,11 @@ var _refresh_tick := 0
 var _route_next := Vector3.INF
 var _shot_timer := 0.0
 var _burst_left := 0
+## T-GP-06: rounds of this burst are meant to miss the player (FairFire).
+var firing_past := false
+var _announced := false        ## he has fired his first burst at the player since he last lost him
+var _burst_begins := true
+var _past_side := 1.0
 var _reaction_left := 0.0
 var _phase_left := 0.0
 var _peek_had_los := false
@@ -308,7 +313,8 @@ func _drop_weapon() -> void:
 	if dropped != null or weapon == null or weapon.data == null or not drops_weapon:
 		return
 	var rounds := 0 if weapon.data.is_melee() else weapon.data.magazine_size
-	dropped = WeaponPickup.drop(get_parent(), global_position + Vector3(0, 0.02, 0), weapon.data.id, rounds, DROP_LIFE)
+	dropped = WeaponPickup.drop(get_parent(), global_position + Vector3(0, 0.02, 0), weapon.data.id, rounds, DROP_LIFE,
+		Vector3.INF if FairFire.sabotage("hang") else weapon.global_position)
 	if dropped != null:
 		weapon.visible = false
 
@@ -427,6 +433,7 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 	_face_point = null
 	match s:
 		"idle":
+			_announced = false
 			_set_crouch(false)
 			is_cowering = false
 			awareness = 0.0
@@ -446,6 +453,7 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			_set_crouch(false)
 			_reaction_left = profile.reaction_time
 			_burst_left = _rng.randi_range(profile.burst_min, profile.burst_max)
+			_burst_begins = true
 			_shot_timer = 0.0
 			_cover_retry = 0.0
 			if ev == "cover_compromised" and cover != null:
@@ -463,6 +471,7 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			_peeks_without_los = 0
 			_start_phase("hide")
 		"search":
+			_announced = false
 			_set_crouch(false)
 			_release_cover()
 			_move_to(last_known_pos, profile.run_speed)
@@ -604,6 +613,7 @@ func _start_phase(ph: String) -> void:
 		_peek_had_los = false
 		_reaction_left = profile.reaction_time
 		_burst_left = _rng.randi_range(profile.burst_min, profile.burst_max)
+		_burst_begins = true
 		_shot_timer = 0.0
 
 ## Aim error (deg) for one shot. Overridden by AllyCompanion to add the ally penalty.
@@ -632,6 +642,22 @@ func _combat_fire(delta: float) -> void:
 	if target is CharacterBody3D:
 		tv = (target as CharacterBody3D).velocity
 	var err := aim_error_deg_for(eye.distance_to(aim_pt), Vector2(tv.x, tv.z).length())
+	if FairFire.holds_for(self, target):
+		var far := eye.distance_to(aim_pt)
+		if _burst_begins:
+			var takes := _burst_left * maxf(profile.burst_shot_interval, weapon.data.get_fire_interval())
+			var opens := not _announced and far > FairFire.ANNOUNCE_FROM and not FairFire.sabotage("nowarn")
+			firing_past = opens or not FairFire.take_turn(self, takes)
+			_past_side = 1.0 if _rng.randf() < 0.5 else -1.0
+			_announced = true
+		err += FairFire.extra_error(profile, far, Vector2(tv.x, tv.z).length(), visible_time)
+		if firing_past:
+			err = 0.3
+			aim_pt = FairFire.past(eye, aim_pt, weapon.get_spread_deg({}), _past_side)
+			dir = (aim_pt - eye).normalized()
+	else:
+		firing_past = false
+	_burst_begins = false
 	var shot := weapon.trigger(true, true, eye, AIPerception.apply_cone(dir, err, _rng), {}, self, _self_rids)
 	if shot.is_empty():
 		return
@@ -652,6 +678,7 @@ func _combat_fire(delta: float) -> void:
 	shot_fired.emit(shot)
 	_burst_left -= 1
 	if _burst_left <= 0:
+		_burst_begins = true
 		_burst_left = _rng.randi_range(profile.burst_min, profile.burst_max)
 		_shot_timer = _rng.randf_range(profile.burst_pause_min, profile.burst_pause_max)
 	else:

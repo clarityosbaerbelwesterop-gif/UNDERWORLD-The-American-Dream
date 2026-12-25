@@ -167,6 +167,7 @@ func _ready() -> void:
 	hitboxes = get_node_or_null("Visual/Hitboxes") as HumanoidHitboxes
 	if health != null:
 		health.died.connect(_on_died)
+		health.damaged.connect(_on_damaged)
 	if camera_rig != null:
 		camera_rig.attach(self)
 	# T-GP-04: the hitboxes follow the ANIMATED bones instead of fixed rest offsets.
@@ -633,6 +634,11 @@ func revive() -> void:
 	var ragdoll := get_node_or_null("RagdollLite") as RagdollLite
 	if ragdoll != null:
 		ragdoll.reset()
+
+## T-GP-06: he feels it. Not in a car: the camera there is another one.
+func _on_damaged(info: DamageInfo) -> void:
+	if vehicle == null and camera_rig != null and info.source != null and not health.is_dead:
+		camera_rig.knock(info.direction, clampf(info.amount / 30.0, 0.25, 1.0))
 
 func _on_died(_info: DamageInfo) -> void:
 	input_enabled = false

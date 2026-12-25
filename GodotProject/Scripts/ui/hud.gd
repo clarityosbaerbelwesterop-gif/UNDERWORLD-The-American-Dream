@@ -30,6 +30,7 @@ const C_BAD := Color(0.80, 0.24, 0.20)
 @export var camera_path: NodePath
 
 var root_control: Control
+var hit_feedback: HitFeedback     ## T-GP-06: where a hit came from, and the low-health border
 var health_bar: ProgressBar
 var health_label: Label
 var ammo_label: Label
@@ -104,6 +105,10 @@ func _build() -> void:
 	HudLayout.fit(root_control)
 	if not get_viewport().size_changed.is_connected(_on_view_resized):
 		get_viewport().size_changed.connect(_on_view_resized)
+
+	hit_feedback = HitFeedback.new()
+	hit_feedback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_control.add_child(hit_feedback)
 
 	# Health (bottom-left, docked under the world HUD's minimap - HudLayout)
 	var hp_box := VBoxContainer.new()
@@ -231,6 +236,8 @@ func _bind() -> void:
 				wc.connect("weapon_switched", func(_d): _on_ammo_changed(weapon.ammo, weapon.reserve))
 	if health != null:
 		health.health_changed.connect(_on_health_changed)
+		if player != null:
+			hit_feedback.bind(player, health)
 		_on_health_changed(health.health, health.max_health)
 	if weapon != null:
 		weapon.ammo_changed.connect(_on_ammo_changed)

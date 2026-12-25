@@ -14,6 +14,7 @@ signal health_changed(health: float, max_health: float)
 var health := 100.0
 var is_dead := false
 var last_hit: DamageInfo
+var _taken: Array = []   ## what gunmen took from him in the last second (FairFire)
 
 func _ready() -> void:
 	health = max_health
@@ -24,7 +25,11 @@ func apply_damage(info: DamageInfo) -> void:
 	info.receiver = self
 	if scale_npc_damage and info.source is NPCController:
 		info.amount *= Difficulty.ai_damage_scale()
+		if (info.source as NPCController).firing_past and FairFire.is_gunfire(info):
+			info.amount *= FairFire.GRAZE
 	_absorb_with_armor(info)
+	if scale_npc_damage:
+		info.amount = FairFire.limit(_taken, info, max_health)   # T-GP-06
 	if not invulnerable:
 		health = maxf(health - info.amount, 0.0)
 	last_hit = info
@@ -97,4 +102,5 @@ func reset(saved_health := 0.0) -> void:
 		p["points"] = float(p["max_points"])
 	health = minf(saved_health, max_health) if saved_health > 0.0 else max_health
 	is_dead = false
+	_taken.clear()
 	health_changed.emit(health, max_health)

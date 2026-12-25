@@ -304,19 +304,27 @@ def chips_4x4(n, seed=53):
     u, v = grid(n)
     out = []
     for i in range(16):
-        k = rng.integers(5, 9)
-        ang = np.sort(rng.uniform(0, math.tau, k))
-        rad = rng.uniform(0.45, 0.85, k)
-        th = np.arctan2(v, u)
-        r = np.sqrt(u * u + v * v)
-        # polygon radius at each angle (linear between vertices)
-        a2 = np.concatenate([ang, ang[:1] + math.tau])
-        r2 = np.concatenate([rad, rad[:1]])
-        rr = np.interp(np.mod(th - ang[0], math.tau) + ang[0], a2, r2)
-        inside = smoothstep(1.0, 0.94, r / rr)
-        facet = np.sign(np.sin(th * k * 0.5 + i)) * 0.08
-        nz = fbm(P, u * 4 + i, v * 4, i * 0.5, 3) * 0.25
-        shade = np.clip(0.72 + facet + nz - 0.25 * v - 0.12 * u, 0.25, 1.0)
+        # A broken piece: straight edges, and two or three fracture planes across it that never meet in the middle
+        # (sectors round the centre looked like a grey wheel when a chip flew past the lens, live QA F-5-3).
+        k = rng.integers(5, 8)
+        ang = np.sort((np.arange(k) + rng.uniform(-0.32, 0.32, k)) * math.tau / k)
+        stretch = rng.uniform(0.55, 0.9)
+        rad = rng.uniform(0.655, 0.965, k)
+        px, py = np.cos(ang) * rad, np.sin(ang) * rad * stretch
+        dist = np.full_like(u, np.inf)      # distance to the nearest edge, positive inside
+        for a in range(k):
+            b = (a + 1) % k
+            ex, ey = px[b] - px[a], py[b] - py[a]
+            dist = np.minimum(dist, (ex * (v - py[a]) - ey * (u - px[a])) / math.hypot(ex, ey))
+        nz = fbm(P, u * 4 + i, v * 4, i * 0.5, 3)
+        inside = smoothstep(0.0, 0.04, dist + nz * 0.05)
+        shade = 0.7 + nz * 0.35 - 0.2 * v - 0.1 * u
+        for _ in range(rng.integers(2, 4)):
+            t = rng.uniform(0, math.tau)
+            off = rng.choice([-1, 1]) * rng.uniform(0.18, 0.4)
+            side = u * math.cos(t) + v * math.sin(t) - off + nz * 0.12
+            shade = shade + smoothstep(-0.02, 0.02, side) * rng.choice([-0.2, 0.14])
+        shade = np.clip(shade - 0.25 * smoothstep(0.1, 0.0, dist), 0.2, 1.0)
         out.append(np.dstack([shade, shade, shade, edge_fade(inside, n, 2)]))
     return atlas(out, 4)
 

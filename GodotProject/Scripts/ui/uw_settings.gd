@@ -19,7 +19,7 @@ const PANELS := "uw_settings_panels"
 const LANGUAGES := ["en", "de"]
 const DEFAULTS := {
 	"master": 100.0, "music": 80.0, "effects": 100.0, "ambience": 85.0, "voice": 100.0,
-	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "fov": 70.0, "quality": 2, "render_scale": 100,
+	"mouse_sens": 1.0, "pad_sens": 4.0, "invert_y": false, "aim_help": 1, "hit_kick": true, "fov": 70.0, "quality": 2, "render_scale": 100,
 	"language": "en",
 	"frame_times": false,
 	"aim_toggle": false, "sprint_toggle": false,
@@ -61,6 +61,7 @@ const TEXT_EN := {
 	"frame_unavailable": "Frame times unavailable",
 	"audio_master": "Master (%)", "audio_music": "Music (%)", "audio_effects": "Effects (%)", "audio_ambience": "Ambience (%)", "audio_voice": "Voice (%)",
 	"mouse_sensitivity": "Mouse sensitivity", "pad_sensitivity": "Pad look sensitivity (1-10)", "invert_y": "Invert look Y",
+	"aim_help": "Aim help (controller only)", "aim_help_off": "Off", "aim_help_standard": "Standard", "hit_kick": "Camera moves when you are hit",
 	"aim_toggle": "Aim: toggle instead of hold", "sprint_toggle": "Sprint: toggle instead of hold",
 	"language": "Language", "language_english": "English", "language_german": "Deutsch",
 	"binding_action": "Action", "binding_keyboard": "Keyboard / mouse", "binding_pad": "Controller",
@@ -123,6 +124,7 @@ const TEXT_DE := {
 	"frame_unavailable": "Bildzeiten nicht verfügbar",
 	"audio_master": "Gesamtlautstärke (%)", "audio_music": "Musik (%)", "audio_effects": "Effekte (%)", "audio_ambience": "Umgebung (%)", "audio_voice": "Stimmen (%)",
 	"mouse_sensitivity": "Mausempfindlichkeit", "pad_sensitivity": "Kameraempfindlichkeit (Controller, 1–10)", "invert_y": "Kamerasteuerung Y umkehren",
+	"aim_help": "Zielhilfe (nur Controller)", "aim_help_off": "Aus", "aim_help_standard": "Standard", "hit_kick": "Kamera bewegt sich, wenn du getroffen wirst",
 	"aim_toggle": "Zielen: umschalten statt halten", "sprint_toggle": "Sprint: umschalten statt halten",
 	"language": "Sprache", "language_english": "English", "language_german": "Deutsch",
 	"binding_action": "Aktion", "binding_keyboard": "Tastatur / Maus", "binding_pad": "Controller",
@@ -328,6 +330,8 @@ static func apply_to_rig(rig: CameraRig) -> void:
 	rig.mouse_sensitivity = 0.0025 * float(values["mouse_sens"])
 	rig.stick_look_speed = 0.75 * float(values["pad_sens"])
 	rig.invert_y = bool(values["invert_y"])
+	rig.aim_help.on = int(values["aim_help"]) > 0
+	rig.hit_kick = bool(values["hit_kick"])
 	rig.fov = float(values["fov"])
 	rig.aim_fov = maxf(float(values["fov"]) - 15.0, 35.0)
 
@@ -595,6 +599,8 @@ static func build_panel(on_back: Callable = Callable()) -> VBoxContainer:
 	_slider(v, "mouse_sensitivity", "mouse_sens", 0.2, 3.0, 0.05, apply_now)
 	_slider(v, "pad_sensitivity", "pad_sens", 1.0, 10.0, 1.0, apply_now)
 	_check(v, "invert_y", "invert_y", apply_now)
+	_option(v, "aim_help", "aim_help", {0: "aim_help_off", 1: "aim_help_standard"}, apply_now)
+	_check(v, "hit_kick", "hit_kick", apply_now)
 	_section(v, "section_controls")
 	_check(v, "aim_toggle", "aim_toggle", apply_now)
 	_check(v, "sprint_toggle", "sprint_toggle", apply_now)

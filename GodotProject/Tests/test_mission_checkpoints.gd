@@ -394,7 +394,8 @@ func reach(i: int) -> bool:
 		else:
 			await leave()
 			place((to as Node3D).global_position + Vector3(0.6, 0, 0.6))
-	return await until(moved, maxf(o.auto_seconds + 3.0, 8.0))
+	# A step with a clock lasts as long as its spoken lines since T-AUD-04: wait for the clock of the mission, not of the data.
+	return await until(moved, maxf(maxf(o.auto_seconds, m._auto_left) + 3.0, 8.0))
 
 ## Every way this step can go wrong.
 func reasons() -> Array:
@@ -663,7 +664,8 @@ func _dd_step(i: int) -> bool:
 			if not mm.package.is_loaded():
 				mm.package.load_into(car)
 			put_car(car, (game.level.get_node(o.target_path) as Node3D).global_position)
-	return await until(func(): return mm.current_index != i or mm.state != STATE.RUNNING, 12.0)
+	# The call and the outro last as long as their spoken lines since T-AUD-04: wait for the clock of the mission.
+	return await until(func(): return mm.current_index != i or mm.state != STATE.RUNNING, maxf(mm._auto_left + 3.0, 12.0))
 
 func _dd_wrong(i: int, ammo: Dictionary) -> String:
 	var p := mm.player as PlayerController
@@ -723,7 +725,7 @@ func _dead_drop() -> void:
 			break
 	var delivered := SaveGame.read(DD)                # quit after the delivery, before the reward
 	check(bad.is_empty(), "M01_DeadDrop: %d failures, each goes on at its step%s" % [tries, "" if bad.is_empty() else "\n      " + "\n      ".join(bad)])
-	await until(func(): return mm.state == STATE.COMPLETED, 12.0)
+	await until(func(): return mm.state == STATE.COMPLETED, maxf(mm._auto_left + 3.0, 12.0))
 	var d := SaveGame.read("world_la")
 	check(mm.state == STATE.COMPLETED and int(d.cash) == 700 + 2500 and d.story.count("M01_DeadDrop") == 1 and not SaveGame.exists(DD),
 		"M01_DeadDrop: passed once, paid once (%d)" % int(d.cash))
@@ -743,7 +745,7 @@ func _dead_drop() -> void:
 	SaveGame.write(DD, delivered)
 	await _enter_level()
 	var at := mm.current_index
-	await until(func(): return mm.state == STATE.COMPLETED, 12.0)
+	await until(func(): return mm.state == STATE.COMPLETED, maxf(mm._auto_left + 3.0, 12.0))
 	d = SaveGame.read("world_la")
 	check(at == 7 and mm.state == STATE.COMPLETED and int(d.cash) == 3200 and d.story.count("M01_DeadDrop") == 1, "M01_DeadDrop: quit between delivery and reward: it ends and pays once (step %d, %d)" % [at, int(d.cash)])
 	await _leave_level()

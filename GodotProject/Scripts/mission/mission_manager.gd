@@ -803,7 +803,7 @@ func _restore_checkpoint() -> void:
 	_wire_package()
 
 func _mend(car: Vehicle) -> void:
-	car.health = car.data.max_health         # T-MIS-10: nobody goes on with a car that is about to give up
+	car.repair()                             # T-MIS-10: nobody goes on with a car that is about to give up; T-VEH-09: smoke, fire and soot go too
 	var fire := CarFire.of(car)
 	if fire != null and not fire.burnt:
 		car.remove_child(fire)

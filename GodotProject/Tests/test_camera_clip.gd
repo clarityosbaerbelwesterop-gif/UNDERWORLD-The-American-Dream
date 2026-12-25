@@ -657,29 +657,17 @@ func _cars() -> void:
 	var back := Basis(Vector3.UP, atan2(-n.x, -n.z))      # nose to the wall
 	var up := Vector3.UP * 0.12
 	await go(wall + n * 4.0)
-	# where he gets in: 12 m of street with nothing parked or growing on it
-	var start := wall + n * 5.0
-	var room := PhysicsShapeQueryParameters3D.new()
-	var clear := BoxShape3D.new()
-	clear.size = Vector3(4.8, 1.6, 12.0)
-	room.shape = clear
-	room.collision_mask = SOLID
-	for i in 60:
-		var at := wall + n * (4.0 + 1.0 * (i % 6)) + way.z * 3.0 * (i / 12.0) * (1.0 if i % 2 == 0 else -1.0)
-		room.transform = Transform3D(way, at + Vector3.UP * 1.3)
-		if space().intersect_shape(room, 1).is_empty():
-			start = at
-			break
 	var fleet: Array = ["VH_Sedan_01", "VH_Pickup_01", "VH_Muscle_01", "VH_Police_01"] if w.city == "LA" else ["VH_Taxi_NY_01", "VH_Van_01", "VH_Motorcycle_01"]
 	if OS.get_environment("UW_CLIP_ALL") == "1":
 		fleet = FLEET
 	if OS.get_environment("UW_CLIP_CARS") != "":
 		fleet = Array(OS.get_environment("UW_CLIP_CARS").split(","))
-	# an empty crossing for what needs a free road: looking around, the view over the roof
+	# an empty crossing for what needs a free road: getting in, looking around, the view over the roof
 	var crossing := Transform3D(Basis.IDENTITY, WorldLayout.node_pos(4, 4) + up * 2.0)
 	for id: String in fleet:
 		var tag := "%s %s" % [w.city, id.trim_prefix("VH_").trim_suffix("_01")]
-		if not await _drive_new(id, Transform3D(way, start + up)):
+		await go(crossing.origin + Vector3(3, 0, 0))
+		if not await _drive_new(id, crossing):
 			check(false, "%s: he gets in" % tag)
 			await _leave()
 			continue
@@ -687,6 +675,8 @@ func _cars() -> void:
 		var wide := box.size.x * 0.5
 		var tail := -box.position.z
 		var nose := box.end.z
+		await _set_car(Transform3D(way, wall + n * 8.0 + up))
+		await until(func(): return streamer.settled(), 20.0)
 		await _car_at(tag + " parked beside the facade and off", _free(way, wall + n * (wide + 0.35) + up, n), ["vehicle_accelerate"], 90)
 		await _car_at(tag + " turning out of the parking spot", _free(way, wall + n * (wide + 0.5) + up, n),
 			["vehicle_accelerate", "move_right" if (way.x.dot(n)) > 0.0 else "move_left"], 100)

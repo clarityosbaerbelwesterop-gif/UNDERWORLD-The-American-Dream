@@ -733,6 +733,8 @@ func _update_vehicles(delta: float) -> void:
 			skid = clampf((lateral - 2.0) / 5.0, 0.0, 1.0)
 			if veh.handbrake_input > 0.5:
 				skid = maxf(skid, clampf(speed / 12.0, 0.0, 1.0))
+		if veh.damage != null and veh.damage.held:  # T-VEH-09: wheels spin against the pole
+			skid = 0.35
 		_drive_loop(rec.get("skid"), skid, 0.9 + 0.2 * clampf(speed / 30.0, 0.0, 1.0))
 		_drive_loop(rec.get("roll"), clampf(speed / 25.0, 0.0, 1.0), 0.7 + 0.6 * clampf(speed / 35.0, 0.0, 1.0))
 		rec["quiet"] = parked and on == 0.0

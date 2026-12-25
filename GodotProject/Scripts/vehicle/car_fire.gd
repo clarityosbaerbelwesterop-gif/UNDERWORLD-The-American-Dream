@@ -1,12 +1,13 @@
-# UNDERWORLD - what bullets and blasts do to a car (T-OW-20): below half its health the bonnet smokes, below a
-# quarter it burns, and a car that was shot to pieces blows up a few seconds later and stays behind as a black
-# shell. A car wrecked by driving into things just stops, as before: the player gets out alive.
+# UNDERWORLD - the damage of a car that can be seen and heard (T-OW-20, T-VEH-09). Crashes and bullets take the
+# same road (VehicleDamage.Stage): light smoke from the bonnet, then dark smoke and a rough engine, then the
+# engine burns. The fire eats the rest of the car's health in BURN_TIME seconds; at zero the engine is dead and
+# FUSE seconds later it blows up and stays behind as a black shell. Whoever repairs the car (or a retry that puts
+# its health back) takes smoke, fire and soot away.
 class_name CarFire
 extends Node3D
 
 const NODE := &"CarFire"
-const SMOKE_AT := 0.5
-const FIRE_AT := 0.25
+const BURN_TIME := 12.0           # s from the first flame to a dead car
 const FUSE := 4.0                 # s from "wrecked" to the blast: long enough to get out and run
 const BLAST_DAMAGE := 260.0
 const BLAST_RADIUS := 7.0
@@ -20,6 +21,9 @@ var _by: Node
 var _smoke: Node3D
 var _fire: Node3D
 var _age := 0.0
+var _paint := {}                  # mesh -> [visible, override materials] before the fire
+var _dark := false
+var _shown := VehicleDamage.Stage.SOUND
 static var _char: StandardMaterial3D
 
 
@@ -27,9 +31,9 @@ static func of(car: Node) -> CarFire:
 	return car.get_node_or_null(NodePath(NODE)) as CarFire
 
 
-## Called by Vehicle after every round / blast.
+## Called by Vehicle whenever it lost health.
 static func update(car: Vehicle, by: Node) -> void:
-	if not car.is_inside_tree() or car.health > car.data.max_health * SMOKE_AT:
+	if not car.is_inside_tree() or VehicleDamage.stage_of(car) == VehicleDamage.Stage.SOUND or VehicleDamage.sabotage() == "silent":
 		return
 	var f := of(car)
 	if f == null:
@@ -38,16 +42,22 @@ static func update(car: Vehicle, by: Node) -> void:
 		f._car = car
 		car.add_child(f)
 		f.position = Vector3(0.0, 0.95, 1.45)          # under the bonnet
-	f._by = by
+	if by != null or not is_instance_valid(f._by):
+		f._by = by
 	f._show()
 
 
 func _show() -> void:
 	if burnt:
 		return
+	var stage := VehicleDamage.stage_of(_car)
+	_shown = stage
 	if _smoke == null:
 		_smoke = _effect("FX_Smoke")
-	if _fire == null and _car.health <= _car.data.max_health * FIRE_AT:
+		_tint(false)
+	if stage >= VehicleDamage.Stage.FAILING and not _dark:
+		_tint(true)
+	if _fire == null and stage >= VehicleDamage.Stage.BURNING:
 		_fire = _effect("FX_Fire")
 	if fuse < 0.0 and _car.is_wrecked():
 		fuse = FUSE
@@ -58,11 +68,41 @@ func _effect(id: String) -> Node3D:
 	var fx := FXEffect.spawn(id, self, global_transform)
 	if fx != null:
 		fx.top_level = false
-		fx.transform = Transform3D.IDENTITY
+		fx.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)   # the effects rise along +Z
 	return fx
+
+## Light grey wisps first, then thick dark smoke: the same effect, tinted for this car only.
+func _tint(dark: bool) -> void:
+	_dark = dark
+	if _smoke == null:
+		return
+	for p: GPUParticles3D in _smoke.find_children("*", "GPUParticles3D", true, false):
+		var m := p.process_material as ParticleProcessMaterial
+		if m == null:
+			continue
+		m = m.duplicate() as ParticleProcessMaterial
+		m.color = Color(0.3, 0.3, 0.3, 1.7) if dark else Color(2.1, 2.1, 2.1, 0.6)
+		p.process_material = m
+		p.amount_ratio = 1.0 if dark else 0.5
+
+## The car has its health back: nothing smokes, burns or is black any more.
+func _heal() -> void:
+	for m: MeshInstance3D in _paint:
+		if is_instance_valid(m):
+			m.visible = _paint[m][0]
+			for i in m.get_surface_override_material_count():
+				m.set_surface_override_material(i, _paint[m][1][i])
+	queue_free()
+	name = "CarFireOut"
 
 
 func _physics_process(delta: float) -> void:
+	var stage := VehicleDamage.stage_of(_car)
+	if stage < _shown:
+		_heal()
+		if stage != VehicleDamage.Stage.SOUND:
+			CarFire.update.call_deferred(_car, null)
+		return
 	if burnt:
 		_age += delta
 		if _age > SHELL_TIME and _fire != null:
@@ -74,6 +114,8 @@ func _physics_process(delta: float) -> void:
 			_car.queue_free()
 		return
 	if fuse < 0.0:
+		if stage == VehicleDamage.Stage.BURNING:
+			_car.take_damage(_car.data.max_health * VehicleDamage.BURNING_AT / BURN_TIME * delta, _by if is_instance_valid(_by) else null)
 		return
 	fuse -= delta
 	if fuse <= 0.0:
@@ -90,6 +132,7 @@ func _blow_up() -> void:
 	blast.noise_radius = 120.0
 	var at := _car.global_position + Vector3(0, 0.8, 0)
 	_car.sleeping = false
+	_car.damage.forgive()
 	_car.apply_central_impulse(Vector3(randf_range(-0.8, 0.8), 5.2, randf_range(-0.8, 0.8)) * _car.mass)
 	_car.apply_torque_impulse(Vector3(randf_range(-1, 1), randf_range(-0.6, 0.6), randf_range(-1, 1)) * _car.mass * 1.1)
 	CarCrew.clear(_car)
@@ -102,6 +145,7 @@ func _blow_up() -> void:
 	for m: MeshInstance3D in _car.find_children("*", "MeshInstance3D", true, false):
 		if is_ancestor_of(m) or m.mesh == null:
 			continue
+		_paint[m] = [m.visible, range(m.get_surface_override_material_count()).map(m.get_surface_override_material)]
 		var glass := true
 		for i in m.mesh.get_surface_count():
 			var was := m.get_active_material(i)

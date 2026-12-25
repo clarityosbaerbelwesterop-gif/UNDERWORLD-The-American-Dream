@@ -89,7 +89,17 @@ func bind_player(player: PlayerController) -> void:
 	_vehicle_changed(player.vehicle)
 
 func _vehicle_changed(current: Node3D) -> void:
+	var before := _vehicle as Vehicle if is_instance_valid(_vehicle) else null
+	if before != null and before.condition_changed.is_connected(_car_changed):
+		before.condition_changed.disconnect(_car_changed)
+		before.held_changed.disconnect(_car_changed)
 	_vehicle = current
+	if current is Vehicle:                    # T-VEH-09: a burning, dead or blocked car says so
+		(current as Vehicle).condition_changed.connect(_car_changed)
+		(current as Vehicle).held_changed.connect(_car_changed)
+	_refresh()
+
+func _car_changed(_what: Variant) -> void:
 	_refresh()
 
 func bind_mission(manager: MissionManager) -> void:
@@ -125,7 +135,13 @@ func _row(action: String, en: String, de: String) -> String:
 func _refresh() -> void:
 	var rows: PackedStringArray = []
 	var de := UWSettings.language() == "de"
-	if is_instance_valid(_vehicle):
+	var car := _vehicle as Vehicle if is_instance_valid(_vehicle) else null
+	var note := VehicleDamage.note(car, de)
+	if note != "":
+		rows.append(note)
+	if note != "" and car.is_wrecked():       # no driving controls for a car that does not drive
+		rows.append(_row("enter_vehicle", "Get out", "Aussteigen"))
+	elif is_instance_valid(_vehicle):
 		if _vehicle is Aircraft:
 			rows.append(_row("sprint", "Full throttle", "Vollgas"))
 			rows.append(_row("crouch", "Cut throttle", "Gas weg"))

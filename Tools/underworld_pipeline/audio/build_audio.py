@@ -208,7 +208,7 @@ BINDINGS = {
                         "VH_Pickup_01": "Truck", "VH_Van_01": "Truck", "VH_Motorcycle_01": "Moto", "VH_Plane_Small_01": "Prop",
                         "_default": "Sedan"},
         "siren": {"VH_Police_01": "SFX_VEH_Siren_Wail"},
-        "crash_heavy_mps": 9.0, "crash_light_mps": 3.0,
+        "crash_heavy_mps": 9.0, "crash_light_mps": 1.5,
         # RPM each engine layer was rendered at -> playback pitch = current rpm / layer rpm
         "layer_rpm": dict({k: {l: float(r) for l, r in e["rpm"].items()} for k, e in V.ENGINES.items()},
                           Prop={l: float(r) for l, r in V.PROP_RPM.items()}),

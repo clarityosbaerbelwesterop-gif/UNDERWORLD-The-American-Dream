@@ -96,10 +96,10 @@ extends Resource
 
 @export_group("Damage")
 @export var max_health := 1000.0
-## Impacts below this speed change (m/s) do no damage.
-@export var crash_damage_threshold := 3.0
-## Vehicle damage per m/s of impact speed change above the threshold.
-@export var crash_damage_per_mps := 40.0
+## T-VEH-09: contacts below this closing speed (m/s along the contact normal, 7 = 25 km/h) cost nothing.
+@export var crash_damage_threshold := 7.0
+## Health per m/s of closing speed above it (one crash never costs more than VehicleDamage.MAX_SHARE).
+@export var crash_damage_per_mps := 25.0
 ## Engine dies (no drive force) at this health fraction or below.
 @export_range(0.0, 1.0) var wreck_health_fraction := 0.0
 ## T-AI-03 / TD-015 R3: share of a hit that arrives through the DRIVER-SIDE WINDOW which is

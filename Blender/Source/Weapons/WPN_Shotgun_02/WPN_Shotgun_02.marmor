@@ -1,0 +1,139 @@
+# WPN_Shotgun_02: 12-gauge pump-action shotgun, original design (T-PIPE-08 trial). Millimetres.
+# Axes: muzzle -Y, up +Z, the gun's right side is -X. Origin = middle of the wrist, where the right hand closes.
+units("mm")
+B = 52
+TB = 22.5
+RACK = 78
+
+# ---- helpers
+def ss(c, e) = c / (abs(c) + 0.000001) * pow(abs(c) + 0.000001, e)
+def ybox(x0, x1, y0, y1, z0, z1) = box(x1 - x0, y1 - y0, z1 - z0) | move((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+def yrev(p, n) = revolve(p, segs=n) | rot(90, 0, 0)
+def yext(p, y0, y1) = extrude2d(p, 0 - y1, 0 - y0) | rot(90, 0, 0)
+def xext(p, x0, x1) = extrude2d(p, x0, x1) | rot(90, 0, 90)
+
+# ---- stock: top line and belly line (y, z, half width / comb narrowing), one section between every pair of points
+_top = spline([(-29,65,17.2),(-10,60,17.4),(12,47.5,17.0),(36,38.5,16.6),(64,35.5,17.2),(92,36.5,18.4),(116,35.5,19.2),(200,29,20),(282,21.5,20.4)], segs=3)
+_bot = spline([(-29,9,0.0),(-14,5,0.02),(1,-7,0.04),(14,-26,0.06),(27,-43,0.08),(50,-49,0.12),(74,-40,0.16),(200,-73,0.2),(282,-107,0.16)], segs=3)
+def tp(z, k) = pick(pick(_top, floor(z/10+0.5)), k)
+def bt(z, k) = pick(pick(_bot, floor(z/10+0.5)), k)
+def sx(x, y, z) = 0 - x * tp(z,2) * (1 - bt(z,2) * y)
+def sy(y, z) = (tp(z,0)+bt(z,0))/2 + (tp(z,0)-bt(z,0))/2*y
+def sz(y, z) = (tp(z,1)+bt(z,1))/2 + (tp(z,1)-bt(z,1))/2*y
+_ring = [(ss(cos(2*pi*i/20),0.8), ss(sin(2*pi*i/20),0.8)) for i in range(20)]
+stock = loft([(i*10, _ring) for i in range(25)]) | set_position("(sx(x,y,z), sy(y,z), sz(y,z))")
+
+# ---- recoil pad: same section as the end of the stock, spacer line, vent slots
+def bx(i) = pick(pick(_ring, i), 0)
+def by(i) = pick(pick(_ring, i), 1)
+def butt(y, g) = [(0 - bx(i)*(20.4+g)*(1-0.16*by(i)), -42.75 + (64.25+g)*by(i)) for i in range(20)]
+_pad = loft([(0, butt(0,0.8)), (3, butt(0,0.8)), (3.01, butt(0,-0.4)), (4.6, butt(0,-0.4)), (4.61, butt(0,1)), (17, butt(0,1)), (20.5, butt(0,-2.2))])
+pad = _pad | rot(90,0,0) | scale(1,-1,1) | move(0,281.5,0)
+  | cut(box(60,5,13), at=[(0,293.5,-84),(0,293.5,-63.5),(0,293.5,-43),(0,293.5,-22.5),(0,293.5,-2)])
+
+# ---- receiver: rounded top, sloped rear, hollow action, ejection port right, loading port below
+_sec = [(18,14),(18,56),(17.3,61.5),(15,67),(10.5,71.3),(4.5,73.6),(-4.5,73.6),(-10.5,71.3),(-15,67),(-17.3,61.5),(-18,56),(-18,14),(-14.5,9.5),(14.5,9.5)]
+_side = [(-238,9),(-29,9),(-29,66.5),(-66,74.5),(-238,74.5)]
+_cav = ybox(-13.6, 13.6, -192, -34, 36.5, 66.5)
+_load = extrude2d(rect_path(23.4, 88, r=6, segs=3), 0, 37) | move(0, -160, 0)
+_port = xext(rect_path(76, 21, r=5, segs=3) | move(-150, 53), -30, 0)
+_relief = xext(rect_path(84, 27, r=7, segs=3) | move(-150, 53), -30, -16.9)
+receiver = yext(_sec, -238, -29) | intersect(xext(_side, -30, 30)) | bevel("sharp and (y<-237 or y>-30)", 1.4, 2)
+  | cut(_relief) | cut(_cav) | cut(_port) | cut(_load)
+  | cut(ybox(16.9, 30, -229, -52, 26.5, 31)) | cut(ybox(-30, -16.9, -229, -52, 26.5, 31))
+collar = yrev([(12,236),(16.2,236),(16.2,241),(15.4,242.4),(12,242.4)], 24) | move(0,0,B)
+def pin(y, z, r) = cyl(r, 37.6, segs=12, axis=x) | move(0, y, z) | bevel(all, 0.5)
+pins = pin(-48, 19, 3.2) | join(pin(-103, 19, 3.2))
+
+# ---- trigger group
+guard = ybox(-10.5, 10.5, -114, -30, 2.2, 10) | bevel("bottom_rim", 1.4, 2)
+_gp = spline([(0,-107,5.5),(0,-105.5,-9),(0,-96,-20),(0,-74,-23.5),(0,-50,-20.5),(0,-38.5,-10),(0,-31,5.5)], segs=3)
+bow = sweep([(-1.3,-5.2),(1.0,-5.2),(1.8,-3.8),(1.8,3.8),(1.0,5.2),(-1.3,5.2)], _gp)
+trigger = xext([(-71,7),(-61,7),(-59.8,0),(-60.8,-6),(-64,-12),(-69,-16.5),(-71,-15.5),(-68.2,-10.5),(-67,-5),(-68,1)], -3.5, 3.5) | bevel("sharp and (x>3 or x<-3)", 1.1, 2)
+safety = cyl(3.4, 24.6, segs=14, axis=x) | move(0,-93,6.2) | bevel(all, 0.6)
+release = ybox(9.5, 14, -121, -109, 2, 8) | bevel("sharp", 1, 1)
+
+# ---- bolt, seen through the port; shell waiting on the carrier, seen from below
+bolt = yrev([(0,190),(8.6,190),(8.6,187),(11.8,187),(12.6,185.5),(12.6,150),(11.6,149),(11.6,145),(12.6,144),(12.6,104),(0,104)], 20) | move(0,0,B)
+extractor = ybox(-14.4, -11, -187, -158, 50.4, 55.6) | bevel("sharp and x<-14", 0.7)
+hull = yrev([(0,190),(8.5,190),(10.1,188),(10.1,133),(0,133)], 16) | move(0,0,TB)
+brass = yrev([(0,140),(10.35,140),(10.35,126.8),(11.2,126.4),(11.2,124.6),(10.6,124),(3,124),(2.6,124.6),(0,124.6)], 16) | move(0,0,TB)
+
+# ---- barrel: chamber step, taper, crown, real bore; chamber mouth open to the port
+barrel = yrev([(0,224),(10.4,222),(10.4,191),(13.3,191),(13.3,246),(14.0,247),(12.9,300),(11.6,440),(11.5,699.6),(10.7,702),(10,702.6),(9.25,701),(9.25,640),(0,638)], 24) | move(0,0,B)
+rib = ybox(-4, 4, -692, -243, 66.8, 70) | bevel("sharp and z>69", 0.7)
+posts = ybox(-1.7, 1.7, -268, -255, 61, 67.5) | array(10, (0,-46.5,0))
+bead = sphere(2.1, segs=8) | move(0,-687,71.4)
+
+# ---- magazine tube, cap, barrel band, sling loops
+tubep = yrev([(0,236),(12.7,236),(12.7,652),(0,652)], 24) | move(0,0,TB)
+_cap = yrev([(0,646),(13.6,646),(15,647.4),(15,666),(12.8,670),(6.5,671),(6,669.6),(0,669.6)], 24) | move(0,0,TB)
+_flute = yrev([(0,649.5),(2,649.5),(2,663.5),(0,663.5)], 6) | move(15.9,0,0) | radial(12, axis=y) | move(0,0,TB)
+cap = _cap | cut(_flute)
+_bl = join_paths(arc_path(15.6, 0, 180, 10) | move(0, B), arc_path(15.6, 180, 360, 10) | move(0, TB))
+band = yext(_bl, -632, -616) | cut(ybox(-20, -13.2, -640, -600, 34, 40)) | cut(ybox(13.2, 20, -640, -600, 34, 40)) | bevel("sharp and (y<-631 or y>-617)", 1, 1)
+bandscrew = cyl(3.4, 30.5, segs=12, axis=x) | move(0,-624,37) | bevel(all, 0.5)
+def loop(y, z) = torus(9.5, 2.0, segs=16, rings=6) | scale(1.25,1,1) | rot(90,0,0) | move(0,y,z)
+swivel_f = yrev([(0,619),(4.2,619),(4.2,629),(0,629)],10) | move(0,0,TB-17) | add(loop(-624, TB-28))
+swivel_r = cyl(4.5, 10, segs=10) | move(0,222,-86.5) | add(loop(222, -98))
+
+# ---- fore-end: ringed walnut around the tube, channel for the barrel, ferrule, action bars
+_fs = join_paths([(-318,0.84),(-320.5,0.95),(-326,1)], [(-342.6 - 21*floor(i/3) - 3.4*(i - 3*floor(i/3)), pick([1,0.915,1], i - 3*floor(i/3))) for i in range(21)], [(-485,1),(-496,0.93),(-501,0.84)])
+def fy(z) = pick(pick(_fs, floor(z/10+0.5)), 0)
+def fr(z) = pick(pick(_fs, floor(z/10+0.5)), 1)
+_fr = [(ss(cos(2*pi*i/20),0.85), ss(sin(2*pi*i/20),0.85)) for i in range(20)]
+fore = loft([(i*10, _fr) for i in range(27)]) | set_position("(x*22.6*fr(z), fy(z), 25 + y*23.4*fr(z))")
+  | cut(cyl(14.6, 260, segs=24, axis=y) | move(0,-410,B))
+ferrule = yrev([(12,499),(16.4,499),(16.4,504.5),(15.2,506),(12,506)], 24) | move(0,0,TB)
+bars = ybox(12.7, 15.7, -330, -214, 25, 33) | join(ybox(-15.7, -12.7, -330, -214, 25, 33))
+
+# ---- finishes. Wear is set in millimetres: the presets take it as a share of the part, far too wide on a 0.5 m barrel.
+def steel(p, s) = p | mat("blued", color="#3b3e45", metallic=0.95, roughness=0.36)
+  | paint("#30333b", mask="noise", scale=38, amount=0.5, opacity=0.6, roughness=0.44, seed=s)
+  | paint("#46474a", mask="noise", scale=7, amount=0.35, opacity=0.35, roughness=0.3, seed=s+50)
+  | scratches(3, length=16, width=0.14, seed=s)
+  | dirt(0.22, bottom=0.1, seed=s)
+def worn(p, sel, s, a=0.3) = p | edge_wear(a, width=0.55, primer=false, faces=sel, seed=s)
+def bright(p, s) = p | smart_mat("brushed_aluminium", color="#9fa1a4", wear=0, dirt=0.2, scratches=0.15, scale=60, seed=s)
+def walnut(p, s) = p | rot(90,0,0) | smart_mat("weathered_wood", color="#472d1a", wear=0, rust=0, dirt=0.12, scratches=0.03, dust=0, scale=95, roughness=0.5, seed=s) | rot(-90,0,0)
+receiver = worn(worn(steel(receiver, 1), "tag:bevel or tag:bevel_corner", 1), "in_box((-19,-195,38),(-15,-105,68))", 31, 0.2)
+  | text_decal("12 GA  2-3/4 IN", face="left", position=(-48,4), size=4, font="plain", color="#8b8d90", height=-0.15)
+collar = steel(collar, 2)
+barrel = worn(steel(barrel, 3), "y<-699", 3)
+rib = worn(steel(rib, 4), "tag:bevel", 4)
+posts = steel(posts, 4)
+band = worn(steel(band, 5), "tag:bevel", 5)
+tubep = steel(tubep, 6)
+cap = worn(steel(cap, 7), "y<-663", 7, 0.1)
+guard = steel(guard, 8)
+bow = worn(steel(bow, 9), "all", 9, 0.12)
+ferrule = worn(steel(ferrule, 10), "y<-503", 10)
+bars = steel(bars, 11)
+swivel_f = steel(swivel_f, 12)
+swivel_r = steel(swivel_r, 13)
+release = steel(release, 14)
+trigger = worn(steel(trigger, 15), "tag:bevel", 15)
+safety = steel(safety, 16) | paint("#8c1a14", faces="x>12", roughness=0.6, metallic=0)
+pins = bright(pins, 17)
+bandscrew = bright(bandscrew, 18)
+bolt = bright(bolt, 19)
+extractor = steel(extractor, 20)
+bead = bead | smart_mat("worn_brass", color="#d9a441", wear=0, dirt=0)
+brass = brass | smart_mat("worn_brass", wear=0, dirt=0.2, scale=60)
+hull = hull | smart_mat("hard_plastic", color="#9a1a13", wear=0.05, scale=60)
+pad = pad | smart_mat("rubber", wear=0.05, dust=0.1, scale=80)
+def checker(p, x) = p | paint("#2b1810", pattern="grid", scale=2.6, angle=45, width=0.34, height=-0.3, roughness=0.7, mapping="box", stroke=[(x,3,24),(x,14,6),(x,24,-14),(x,33,-32)], radius=12.5, falloff=0.04)
+stock = checker(checker(walnut(stock, 21), 17), -17)
+fore = walnut(fore, 22) | edge_wear(0.25, width=0.9, reveal="#6f4a2e", primer=false)
+
+# ---- moving parts: names, pivots, travel (mm / degrees)
+joint("fore", "receiver", "prismatic", axis="y", limits=(0,RACK), pivot=(0,-410,TB))
+joint("ferrule", "fore", "fixed")
+joint("bars", "fore", "fixed")
+joint("bolt", "receiver", "prismatic", axis="y", limits=(0,RACK), pivot=(0,-150,B))
+joint("extractor", "bolt", "fixed")
+joint("trigger", "receiver", "revolute", axis="x", limits=(-14,0), pivot=(0,-66,12))
+joint("brass", "receiver", "prismatic", axis="y", limits=(-75,0), pivot=(0,-157,TB))
+joint("hull", "brass", "fixed")
+
+bake(resolution=2048)

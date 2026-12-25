@@ -141,6 +141,12 @@ def build_parser():
     sp_mg.add_argument("--waist", default=None, metavar="BODY", help="only print the waist line of a body (millimetres)")
     sp_mg.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
 
+    sp_mw = sub.add_parser("finish-marmor-weapon", help="Raw .glb of build-marmor -> WPN_*.blend (weapons/marmor_finish.py, T-PIPE-08)")
+    sp_mw.add_argument("raw")
+    sp_mw.add_argument("--spec", required=True)
+    sp_mw.add_argument("--out", default=None, help="default: Blender/Source/Weapons/<asset>/<asset>.blend")
+    sp_mw.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
+
     sp_bm = sub.add_parser("build-materials", help="Build own material library (materials/build_materials.py, T-LOOK-OWN-TEXTURES P1)")
     sp_bm.add_argument("--repo", default=os.path.abspath(os.path.join(HERE, "..", "..")))
     sp_bm.add_argument("--only", default=None, help="comma list of material ids (default: all)")
@@ -453,6 +459,14 @@ def main(argv):
             MG.finish(args.raw, args.spec, args.out, args.repo)
         except MG.FinishError as e:
             print(f"[UWP] finish-marmor-gear: {e}", file=sys.stderr)
+            return C.EXIT_VALIDATION
+        return C.EXIT_OK
+    if args.command == "finish-marmor-weapon":
+        from underworld_pipeline.weapons import marmor_finish as MW
+        try:
+            MW.finish(args.raw, args.spec, args.out, args.repo)
+        except MW.FinishError as e:
+            print(f"[UWP] finish-marmor-weapon: {e}", file=sys.stderr)
             return C.EXIT_VALIDATION
         return C.EXIT_OK
     if args.command == "build-materials":

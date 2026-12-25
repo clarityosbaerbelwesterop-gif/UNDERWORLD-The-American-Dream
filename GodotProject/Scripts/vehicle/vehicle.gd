@@ -49,6 +49,9 @@ const DriverInput := preload("res://Scripts/vehicle/driver_input.gd")
 @export var data: VehicleData
 ## Ignore player input and use set_controls() values (tests, AI, cutscenes).
 @export var control_override := false
+## T-VEH-10: Jason took this car from somebody who was driving it (traffic, police, a script). That driver is out for
+## good: set_controls() does nothing any more. The rules are in car_takeover.gd.
+var driver_out := false
 
 var state: State = State.IDLE
 var driver: Node3D = null
@@ -271,10 +274,24 @@ func get_socket(socket_name: StringName) -> Node3D:
 
 ## Drive without the input map (tests / AI). Enables control_override.
 func set_controls(p_throttle: float, p_brake: float, p_steer: float, p_handbrake := 0.0) -> void:
+	if driver_out:
+		return
 	control_override = true
+	_held = false
 	_ext = Vector4(clampf(p_throttle, 0, 1), clampf(p_brake, 0, 1), clampf(p_steer, -1, 1), clampf(p_handbrake, 0, 1))
 	if _parked_idle and sleeping and (_ext.x > 0.0 or _ext.y > 0.0):
 		sleeping = false
+
+var _held := false                      # see hold_still()
+
+## Holds the car on the brakes, whoever sits in it (the grid of a street race, a cruiser whose officers are out), and
+## gives it back. Unlike set_controls(0, 1, 0) it never turns into reverse once the car stands.
+func hold_still(on: bool) -> void:
+	CarTakeover.release(self)
+	if on:
+		control_override = true
+		_held = true
+		_ext = Vector4(0, 1, 0, 1)
 
 func is_wrecked() -> bool:
 	return health <= data.max_health * data.wreck_health_fraction
@@ -358,6 +375,9 @@ func _apply_drive(delta: float) -> void:
 			brake_v = data.brake_force * brake_input
 		elif not dead and forward_speed > -data.reverse_top_speed:
 			engine = -data.reverse_force * brake_input
+	if _held or state == State.ENTERING or state == State.EXITING:
+		engine = 0.0                     # it stands before he sits or steps out (T-VEH-10)
+		brake_v = data.brake_force
 	if engine == 0.0 and brake_v == 0.0:
 		brake_v = data.coast_brake if by_hand and _hands.coasting and absf(forward_speed) < 6.0 else data.idle_brake
 	# Rolling resistance + aero drag on the planar velocity.
@@ -561,16 +581,11 @@ func _enter_probe(exit_socket: StringName) -> Node3D:
 	var s := get_socket(enter_sn) if enter_sn != &"" else null
 	return s if s != null else get_socket(exit_socket)
 
-## Distance from p to the nearest enter/exit socket, or INF if this car can't be entered now.
+## Metres from p to the nearest door he can get in at now, INF without one. The one test for hint and button (T-VEH-10).
 func get_enter_distance(p: Node3D) -> float:
-	if driver != null or state != State.IDLE or is_wrecked() and VehicleDamage.sabotage() != "wreck":
+	if is_wrecked() and VehicleDamage.sabotage() != "wreck":
 		return INF                            # T-VEH-09: a dead car is not offered
-	var best := INF
-	for sn in EXIT_DOORS:
-		var s := _enter_probe(sn)
-		if s != null:
-			best = minf(best, s.global_position.distance_to(p.global_position))
-	return best if best <= data.enter_distance else INF
+	return CarTakeover.reach(self, p)
 
 ## CR-1 (T-ART-04 v1): global start pose of the enter clip on this side - position of
 ## SOCKET_Enter_* (ground, in front of the door handle), +Z horizontal facing the door,
@@ -616,7 +631,10 @@ func enter(p: Node3D) -> bool:
 	if get_enter_distance(p) == INF:
 		return false
 	var side := _nearest_side(p.global_position)
+	if side == &"SOCKET_Exit_Right" and CarTakeover.sabotage("deaf_door"):
+		return false
 	enter_pose = get_enter_pose(side)
+	CarTakeover.take(self)
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
@@ -655,22 +673,36 @@ func _attach_passenger() -> void:
 	if seat != null and passenger != null and is_instance_valid(passenger):
 		passenger.global_transform = seat.global_transform
 
-## Starts the exit sequence; false if too fast or both exits are blocked.
+var _way_out := Vector3.INF             # where he climbs out when both doors are blocked
+var _blocked_press := -100000           # physics frame of the last press at two blocked doors
+
+## Starts the exit sequence; false if too fast or both exits are blocked. He is never locked in for good (T-VEH-10):
+## out of a wreck or a car on its side he climbs at once, out of any other at the second press.
 func request_exit() -> bool:
 	if state != State.DRIVING or driver == null:
 		return false
 	if absf(forward_speed) > data.exit_max_speed:
 		return false
+	_way_out = Vector3.INF
 	var side := &""
+	var lies := global_basis.y.y < CarTakeover.UPRIGHT      # its doors point at the ground and the sky
 	for sn in [&"SOCKET_Exit_Left", &"SOCKET_Exit_Right"]:
-		if is_exit_free(sn):
+		if not lies and is_exit_free(sn):
 			side = sn
 			break
 	if side == &"":
-		exit_blocked.emit()
-		return false
+		var now := Engine.get_physics_frames()
+		var again := now - _blocked_press < CarTakeover.PRESS_AGAIN * Engine.physics_ticks_per_second
+		_blocked_press = now
+		if again or CarTakeover.helpless(self):
+			_way_out = CarTakeover.way_out(self)
+		if not _way_out.is_finite():
+			exit_blocked.emit()
+			return false
+		side = &"SOCKET_Exit_Left"
 	_exit_socket = side
-	open_door(EXIT_DOORS[side])
+	if not _way_out.is_finite():
+		open_door(EXIT_DOORS[side])
 	_set_state(State.EXITING)
 	return true
 
@@ -752,6 +784,7 @@ func _seat_driver_visual(on: bool) -> void:
 func _update_state() -> void:
 	match state:
 		State.ENTERING:
+			handbrake_input = 1.0
 			if _state_time >= enter_duration():
 				close_door(EXIT_DOORS[_exit_socket])
 				_set_state(State.DRIVING)
@@ -759,6 +792,7 @@ func _update_state() -> void:
 			if not control_override and _state_time > 0.2 and Input.is_action_just_pressed("enter_vehicle"):
 				request_exit()
 		State.EXITING:
+			handbrake_input = 1.0
 			if _state_time >= exit_duration():
 				_finish_exit()
 
@@ -767,16 +801,19 @@ func _update_state() -> void:
 func eject_driver() -> void:
 	if driver == null:
 		return
+	_way_out = Vector3.INF
 	if _exit_socket == &"" or not EXIT_DOORS.has(_exit_socket):
 		_exit_socket = &"SOCKET_Exit_Left"
 	_finish_exit()
 
 func _finish_exit() -> void:
 	var p := driver
-	var pos := _exit_position(get_socket(_exit_socket))
+	var pos := _way_out if _way_out.is_finite() else _exit_position(get_socket(_exit_socket))
+	_way_out = Vector3.INF
 	close_door(EXIT_DOORS[_exit_socket])
 	_seat_driver_visual(false)  # eject_driver() comes straight from DRIVING
 	driver = null
+	CarTakeover.release(self)
 	_set_state(State.IDLE)
 	chase_camera.current = false
 	var yaw := global_rotation.y

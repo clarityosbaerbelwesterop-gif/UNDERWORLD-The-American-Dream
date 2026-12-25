@@ -115,7 +115,7 @@ func _on_the_map(s: float) -> bool:
 	return _streamer == null or _streamer.loaded.has(WorldLayout.cell_of(point(s)))
 
 func tick(delta: float) -> void:
-	if not is_instance_valid(car) or car.is_wrecked():
+	if not is_instance_valid(car) or car.is_wrecked() or car.driver_out:
 		return
 	var ground := _on_the_map(travelled)
 	if car.freeze:

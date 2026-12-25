@@ -47,7 +47,7 @@ func begin(jobs: SideJobManager) -> void:
 	_line.setup(null, null, nodes, 0.0)
 	gates = _line.node_at.slice(1)
 	jobs.stage = "grid"
-	_car.set_controls(0, 1, 0, 1)
+	_car.hold_still(true)
 	_wait = 0.45
 	_fade(1.0, 0.35)
 	_aim()
@@ -179,14 +179,14 @@ func tick(focus: Vector3, delta: float) -> void:
 				_jobs.stage = "count"
 				_wait = 1.0
 		"count":
-			_car.set_controls(0, 1, 0, 1)
+			_car.hold_still(true)
 			_wait -= delta
 			if _wait <= 0.0:
 				_wait = 1.0
 				_count -= 1
 				_world.show_notice(str(_count) if _count > 0 else "GO!", 0.9)
 				if _count == 0:
-					_car.control_override = false
+					_car.hold_still(false)
 					_jobs.stage = "race"
 		"race":
 			_race(focus, delta)
@@ -255,5 +255,5 @@ func end() -> void:
 	if traffic != null:
 		traffic.suspended = false
 	if is_instance_valid(_car) and _car.driver == _world.player:
-		_car.control_override = false
+		_car.hold_still(false)
 	_fade(0.0, 0.3)

@@ -197,7 +197,8 @@ func _run() -> void:
 	var words := card.find_children("*", "Label", true, false).map(func(l): return (l as Label).text) if card != null else []
 	check(words.has("NEW YORK") and not words.has("LOS ANGELES"), "the card of the mission names the right city %s" % [words])
 	_put(w, Vector3(-77.0, 0.0, 18.0))
-	await _wait_until(func(): return story.manager != null and story.manager.objective_text().begins_with("Find work"), 12.0)
+	# T-AUD-04: with voices the three lines of the room take 14.3 s, 10.5 s in the data
+	await _wait_until(func(): return story.manager != null and story.manager.objective_text().begins_with("Find work"), 18.0)
 	check(story.manager != null and story.manager.objective_text().begins_with("Find work"), "room paid, next: find work at the cab garage")
 	_put(w, Vector3(76.0, 0.0, 188.0))
 	var ok := await _wait_until(func(): return w.story_done.has("M06_NewYork"), 8.0)

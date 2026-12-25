@@ -280,8 +280,8 @@ func _wheel_radius(id: String, model: PackedScene) -> float:
 	_radii[id] = r
 	return r
 
-## A real, enterable Vehicle with the sedan's tuning and another catalogue body (as in the fleet
-## test). Returns null if the model is missing.
+## A real, enterable Vehicle: any catalogue body with its own data sheet (Data/Vehicles/<id>.tres).
+## Returns null if the model is missing.
 func make_car(id: String, xf: Transform3D) -> Vehicle:
 	var model := _model(id)
 	if model == null:
@@ -293,7 +293,9 @@ func make_car(id: String, xf: Transform3D) -> Vehicle:
 	if OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE") == "fleet":
 		_car_scene = null
 	if id != "VH_Sedan_01":
-		var d := car.data.duplicate() as VehicleData
+		# T-VEH-08: every body has its own weight and temper; without a sheet it drives like the sedan
+		var sheet := "res://Data/Vehicles/%s.tres" % id
+		var d := ((load(sheet) if ResourceLoader.exists(sheet) else car.data) as VehicleData).duplicate() as VehicleData
 		d.id = id
 		d.model_scene = model
 		var wr := _wheel_radius(id, model)

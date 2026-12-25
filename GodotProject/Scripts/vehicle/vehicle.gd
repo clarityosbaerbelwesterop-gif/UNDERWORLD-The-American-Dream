@@ -40,6 +40,7 @@ const ENTER_SOCKETS := {&"SOCKET_Exit_Left": &"SOCKET_Enter_Left", &"SOCKET_Exit
 const STEERING_SOCKET := &"SOCKET_SteeringWheel"
 ## World | Player | Characters | Vehicles
 const BODY_MASK := 1 | 2 | 4 | 8
+const DriverInput := preload("res://Scripts/vehicle/driver_input.gd")
 
 @export var data: VehicleData
 ## Ignore player input and use set_controls() values (tests, AI, cutscenes).
@@ -76,6 +77,8 @@ var engine_pitch := 1.0
 var assembly_errors: PackedStringArray = []
 
 var _ext := Vector4.ZERO   # throttle, brake, steer, handbrake from set_controls()
+## T-VEH-08: the player's hands and feet; null under UW_DRIVE_SABOTAGE=raw (debug builds only).
+var _hands: DriverInput = null if OS.is_debug_build() and OS.get_environment("UW_DRIVE_SABOTAGE") == "raw" else DriverInput.new()
 var _state_time := 0.0
 
 var _exit_socket: StringName = &""
@@ -269,7 +272,29 @@ func set_controls(p_throttle: float, p_brake: float, p_steer: float, p_handbrake
 func is_wrecked() -> bool:
 	return health <= data.max_health * data.wreck_health_fraction
 
-func _read_controls() -> void:
+## The player is driving himself (not traffic, not a scripted ride).
+func _by_hand() -> bool:
+	return _hands != null and state == State.DRIVING and not control_override
+
+func _wheelbase() -> float:
+	var front: Vector3 = wheel_design_pos.get(&"Wheel_FL", Vector3(0, 0, 1.4))
+	var rear: Vector3 = wheel_design_pos.get(&"Wheel_RL", Vector3(0, 0, -1.4))
+	return front.z - rear.z
+
+## What full deflection gives the player at this speed (degrees at the front wheels).
+func player_lock_deg(speed: float, stick: bool) -> float:
+	return data.get_max_steer_deg(speed) if _hands == null else DriverInput.lock_deg(data, _wheelbase(), speed, stick)
+
+func _read_controls(delta: float) -> void:
+	if _by_hand():
+		_hands.update(delta, data, forward_speed)
+		throttle = _hands.gas
+		brake_input = maxf(_hands.brake, _hands.back)
+		steer_input = _hands.steer
+		handbrake_input = Input.get_action_strength("vehicle_handbrake")
+		return
+	if _hands != null:
+		_hands.reset()
 	if control_override:
 		throttle = _ext.x; brake_input = _ext.y; steer_input = _ext.z; handbrake_input = _ext.w
 	elif state == State.DRIVING:
@@ -293,7 +318,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_parked_idle = parked
 	forward_speed = linear_velocity.dot(global_basis.z)
-	_read_controls()
+	_read_controls(delta)
 	_update_state()
 	_apply_drive(delta)
 	_check_crash()
@@ -314,13 +339,18 @@ func _apply_drive(delta: float) -> void:
 	var dead := is_wrecked()
 	if throttle > 0.0 and not dead:
 		engine = data.engine_force * throttle * data.power_factor(forward_speed)
-	if brake_input > 0.0:
+	var by_hand := _by_hand()
+	if by_hand:
+		brake_v = data.brake_force * _hands.brake
+		if _hands.back > 0.0 and not dead:
+			engine = -data.reverse_force * _hands.back
+	elif brake_input > 0.0:
 		if forward_speed > data.reverse_switch_speed or throttle > 0.0:
 			brake_v = data.brake_force * brake_input
 		elif not dead and forward_speed > -data.reverse_top_speed:
 			engine = -data.reverse_force * brake_input
 	if engine == 0.0 and brake_v == 0.0:
-		brake_v = data.idle_brake
+		brake_v = data.coast_brake if by_hand and _hands.coasting and absf(forward_speed) < 6.0 else data.idle_brake
 	# Rolling resistance + aero drag on the planar velocity.
 	var v := linear_velocity
 	v.y = 0.0
@@ -329,6 +359,8 @@ func _apply_drive(delta: float) -> void:
 		apply_central_force(-v / spd * (data.rolling_resistance + data.air_drag * spd * spd))
 	# Steering: speed-dependent limit, rate-limited.
 	var target := steer_input * data.get_max_steer_deg(forward_speed)
+	if by_hand:
+		target = steer_input * _hand_lock_deg()
 	steer_angle_deg = move_toward(steer_angle_deg, target, data.steer_rate_deg * delta)
 	steering = deg_to_rad(steer_angle_deg)
 	var n_traction := 0
@@ -347,6 +379,15 @@ func _apply_drive(delta: float) -> void:
 		elif rear:
 			w.wheel_friction_slip = data.friction_slip_rear
 		w.brake = b
+
+## Usable lock now. In a slide the wheels may also turn as far as the car is sideways, or he could
+## not catch it.
+func _hand_lock_deg() -> float:
+	var lock := player_lock_deg(forward_speed, _hands.on_stick())
+	var side := linear_velocity.dot(global_basis.x)
+	if forward_speed > 4.0 and side * steer_input > 0.0:
+		lock += rad_to_deg(atan2(absf(side), forward_speed))
+	return minf(lock, data.steer_max_deg)
 
 ## Asset wheel pose = physics wheel spin/steer basis, centre one radius above the ground
 ## contact along the suspension axis (VehicleWheel3D's own node position is drawn ~1.5/k m

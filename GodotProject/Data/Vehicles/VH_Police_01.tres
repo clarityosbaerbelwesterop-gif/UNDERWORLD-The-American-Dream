@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/vehicle/vehicle_data.gd" id="1_vd"]
+[ext_resource type="PackedScene" path="res://Assets/Vehicles/VH_Police_01/VH_Police_01.glb" id="2_model"]
+
+; VH_Police_01 (T-VEH-08) - the sedan with equipment on board and stiffer reactions; pulls like the sedan.
+; [DEFAULT] game-feel values measured in GodotProject/Tests/test_drive_feel.gd. Brakes scale with the
+; mass, so every car stops like the sedan and the AI's braking distances stay true.
+; wheel_radius is read from the body by WorldStreamer.make_car().
+[resource]
+script = ExtResource("1_vd")
+id = "VH_Police_01"
+display_name = "Police"
+model_scene = ExtResource("2_model")
+center_of_mass = Vector3(0, 0.3, -0.1)
+roll_influence = 0.5
+mass = 1600.0
+engine_force = 7170.0
+brake_force = 33.0
+steer_grip = 8.4
+key_steer_rate = 1.08
+key_steer_rate_fast = 1.42

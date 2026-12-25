@@ -26,6 +26,20 @@ func _line_hits(player: PlayerController, to: Vector3) -> Object:
 	var q := PhysicsRayQueryParameters3D.create(from, to + (to - from) * 0.1, 1 | 4 | 8, player.get_self_rids())
 	return player.get_world_3d().direct_space_state.intersect_ray(q).get("collider")
 
+## A free place for him, `far` metres from `car`.
+func _clear_spot(car: Vehicle, far: float) -> Vector3:
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.9, 1.4, 0.9)
+	for i in 24:
+		var at := car.global_position + Vector3(0, 0, far).rotated(Vector3.UP, TAU * i / 24.0)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 1.1, 0))
+		q.collision_mask = 1 | 4 | 8
+		if car.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			return at + Vector3(0, 0.2, 0)
+	return car.global_position + Vector3(0, 0.2, far)
+
 ## A place for a car `far` metres away with nothing on it or in front of it.
 func _open_ground(player: PlayerController, far: float) -> Vector3:
 	var box := BoxShape3D.new()
@@ -147,7 +161,14 @@ func _run() -> void:
 	check(fire != null and fire._fire != null and fire.fuse < 0.0, "below a quarter it burns, no blast yet")
 	target.apply_hit_damage(full, target.global_position + Vector3(0, 0.3, 1.5), player)
 	check(fire != null and fire.fuse > 3.0, "shot to pieces: there are seconds to get away (%.1f)" % (fire.fuse if fire else -1.0))
-	player.global_position += Vector3(0, 0, -14)
+	# 14 m from the car itself. (Before: 14 m north of where he stood, which was 5 m from a car that stood north of him.)
+	player.global_position = _clear_spot(target, 14.0)
+	player.velocity = Vector3.ZERO
+	var by_blast := [0.0]
+	(player.get_node("Health") as DamageReceiver).damaged.connect(func(info: DamageInfo) -> void:
+		if info.weapon_id == "car_blast":
+			by_blast[0] += info.amount)
+	var gap := player.global_position.distance_to(target.global_position)
 	var rest := target.global_position.y
 	var top := rest
 	for i in 420:                                   # the fuse is a few seconds long and never the same
@@ -158,7 +179,7 @@ func _run() -> void:
 		await physics_frame
 		top = maxf(top, target.global_position.y)
 	check(fire != null and fire.burnt and top > rest + 0.15, "it blows up and jumps (%.2f m)" % (top - rest))
-	check((player.get_node("Health") as DamageReceiver).health == (player.get_node("Health") as DamageReceiver).max_health, "14 m away is far enough")
+	check(absf(gap - 14.0) < 0.6 and by_blast[0] == 0.0 and not player.is_dead(), "%.1f m away is far enough (%.0f damage from the blast)" % [gap, by_blast[0]])
 
 	# the police come in pairs, and get out
 	for d: Dictionary in wanted.cruisers:

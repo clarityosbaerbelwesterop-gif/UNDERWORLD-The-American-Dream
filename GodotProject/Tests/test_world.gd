@@ -3,6 +3,7 @@ extends SceneTree
 ## Negative controls (manual, see Docs/Reports/BERICHT_T-OW-01.md):
 ##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
 ##   UW_WORLD_SABOTAGE=fleet    -> base scene released between spawns    -> FAIL (car cache)
+##   UW_WORLD_SABOTAGE=stack    -> a kerb car is put onto one that already stands there -> FAIL (left car)
 ##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
 ##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
 ##   UW_PEDS_SABOTAGE=cold      -> pedestrian assets load during movement instead of world setup
@@ -43,6 +44,15 @@ func _run() -> void:
 	check(zones.size() == 4, "all four districts are built: %s" % str(zones))
 	check((d.get("side_jobs", []) as Array).size() >= 3 and (d.get("parking", []) as Array).size() >= 60,
 		"side jobs (%d) and kerb parking (%d) recorded" % [(d.get("side_jobs", []) as Array).size(), (d.get("parking", []) as Array).size()])
+	var kerb: Array = d.get("parking", [])
+	var stacked := PackedStringArray()
+	for i in kerb.size():
+		for j in i:
+			var a := Vector2(kerb[i]["pos"][0], kerb[i]["pos"][2])
+			var b := Vector2(kerb[j]["pos"][0], kerb[j]["pos"][2])
+			if a.distance_to(b) < 6.5:
+				stacked.append("%s / %s" % [a, b])
+	check(stacked.is_empty(), "no two kerb cars are placed inside each other (%d pairs%s)" % [stacked.size(), "" if stacked.is_empty() else ": " + ", ".join(stacked)])
 	check(WorldLayout.signal_green(1.0, true) and not WorldLayout.signal_green(1.0, false) and WorldLayout.signal_green(16.0, false),
 		"four-way signal: N-S green first, E-W green after amber")
 	for direction in WorldLayout.DIRS:
@@ -82,6 +92,9 @@ func _run() -> void:
 	check(st.loaded.size() >= 9 and st.loaded.has(spawn_cell), "spawn: %d cells streamed in around cell %s" % [st.loaded.size(), str(spawn_cell)])
 	check(w.player.global_position.y > -0.3 and w.player.global_position.y < 1.5 and w.player.is_on_floor(),
 		"player stands on the street at spawn (y %.2f)" % w.player.global_position.y)
+	# T-OW-23: the player took a kerb car of cell 0,3 and left it right there; the cell goes and comes back
+	var left: Vehicle = (st.parked.get(Vector2i(0, 3), []) as Array).front()
+	left.add_to_group(&"player_owned")
 	_teleport(w, WorldLayout.cell_center(Vector2i(3, 0)) + Vector3(0, 0, 0))
 	await seconds(6.0)
 	check(st.loaded.has(Vector2i(3, 0)) and not st.loaded.has(Vector2i(0, 3)),
@@ -93,6 +106,8 @@ func _run() -> void:
 	# --- C. traffic -----------------------------------------------------------------------------
 	_teleport(w, WorldLayout.v3(d["anchors"]["spawn"]))
 	await seconds(6.0)
+	var there := get_nodes_in_group(&"parked_cars").filter(func(c): return c.global_position.distance_to(left.global_position) < 5.0)
+	check(st.loaded.has(Vector2i(0, 3)) and there == [left], "a car left on its kerb gets no second one on top when the cell comes back (%d there)" % there.size())
 	var tr := w.get_node("Traffic") as TrafficSystem
 	var speeds := []
 	var lateral := []

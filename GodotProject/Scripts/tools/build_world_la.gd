@@ -17,6 +17,7 @@ var SHARED := "res://Scenes/World/LA/Shared/"
 var WORLD_SCENE := "res://Scenes/World/LA_World.tscn"
 const SEED := 20261130
 const L := preload("res://Scripts/world/world_layout.gd")
+const PARK_GAP := 7.5            # m from middle to middle of two cars at the same kerb
 
 const ZONE_BUILDINGS := {
 	"east_hollow": ["SM_LA_Bldg_ShopStucco", "SM_LA_Bldg_LiquorStore", "SM_LA_Bldg_Apartment4F", "SM_LA_Bldg_Apartment4F",
@@ -841,6 +842,12 @@ func _parking(bx: int, bz: int, zone: String, parked: Node3D) -> void:
 				pos = Vector3(r.position.x - L.SIDEWALK - 1.0, 0.05, r.position.y + t); rot = PI
 			3:
 				pos = Vector3(r.end.x + L.SIDEWALK + 1.0, 0.05, r.position.y + t); rot = 0.0
+		# T-OW-23: two draws may hit the same kerb (three pairs in Los Angeles stood in and on top of each other).
+		# The later one moves up along its kerb, towards the middle of the block; the dice stay as they are.
+		var along := Vector3(1, 0, 0) if side < 2 else Vector3(0, 0, 1)
+		var step := PARK_GAP if t < 33.0 else -PARK_GAP
+		while _kerb_taken(pos):
+			pos += along * step
 		var car_id: String = PARK_CARS[rng.randi() % PARK_CARS.size()]
 		if CITY == "NY":
 			car_id = ["VH_Taxi_NY_01", "VH_Taxi_NY_01", "VH_Sedan_01", "VH_Van_01", "VH_Pickup_01"][rng.randi() % 5]
@@ -853,6 +860,12 @@ func _parking(bx: int, bz: int, zone: String, parked: Node3D) -> void:
 		holder.position = pos
 		holder.rotation.y = rot
 		parked.add_child(holder)
+
+
+## Another kerb car already stands within a car length and a bit of this place.
+func _kerb_taken(pos: Vector3) -> bool:
+	return data["parking"].any(func(s: Dictionary) -> bool:
+		return Vector2(pos.x - float(s["pos"][0]), pos.z - float(s["pos"][2])).length() < PARK_GAP - 0.01)
 
 
 func _save_cell(cell: Node3D, c: Vector2i) -> void:

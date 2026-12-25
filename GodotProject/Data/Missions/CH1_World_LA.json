@@ -4,6 +4,11 @@
 		{
 			"id": "M00_Arrival",
 			"title": "Arrival",
+			"return_offset": [
+				6,
+				0.2,
+				0
+			],
 			"reward": 500,
 			"logline": "Jason lands from Colombia. Sam receives him at a private hangar and hands him a car.",
 			"start": [
@@ -39,7 +44,7 @@
 					"name": "Car_Sam",
 					"car": "VH_Sedan_01",
 					"pos": [
-						-242.0,
+						-235.0,
 						0.3,
 						172.0
 					],
@@ -265,6 +270,11 @@
 			"id": "M04_TheRaid",
 			"score": "tension",
 			"title": "The Raid",
+			"return_offset": [
+				6,
+				0.2,
+				0
+			],
 			"reward": 0,
 			"logline": "The FBI storms the warehouse. Jason fights his way out and escapes badly wounded.",
 			"start": [
@@ -339,7 +349,7 @@
 					"name": "Car_Escape",
 					"car": "VH_Muscle_01",
 					"pos": [
-						-250.0,
+						-235.0,
 						0.3,
 						172.0
 					],
@@ -436,12 +446,14 @@
 				{
 					"kind": "NONE",
 					"text": "Steal the plane. ({board} to board)",
-					"require_in": "Plane"
+					"require_in": "Plane",
+					"no_checkpoint": "he sits in the plane when this is done; on foot the next step cannot be started"
 				},
 				{
 					"kind": "NONE",
 					"text": "Take off - full throttle ({throttle}), pull up ({pull_up}) past 30 m/s.",
-					"require_alt": 40.0
+					"require_alt": 40.0,
+					"no_checkpoint": "he is in the air when this is done; there is no place to stand"
 				},
 				{
 					"kind": "NONE",

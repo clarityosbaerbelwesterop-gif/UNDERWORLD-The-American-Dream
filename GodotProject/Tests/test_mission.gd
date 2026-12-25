@@ -536,7 +536,8 @@ func test_mission_data_matches_design() -> void:
 	for o in data.objectives:
 		if o.checkpoint:
 			checkpoints += 1
-	check(checkpoints == 2, "two checkpoints (start area + after pickup), got %d" % checkpoints)
+	# T-MIS-10: every step reached is a checkpoint, all but the outro (before: 2, garage arrival and pickup)
+	check(checkpoints == data.objectives.size() - 1, "every step but the last is a checkpoint, got %d" % checkpoints)
 	check(data.objectives[0].subtitles.size() == 3, "intro phone call has 3 subtitle lines")
 	check(data.objectives[6].kind == ObjectiveData.Kind.DELIVER and data.objectives[6].requires_package,
 		"delivery requires the package")

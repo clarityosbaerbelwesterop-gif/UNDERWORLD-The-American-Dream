@@ -147,7 +147,7 @@ func altitude() -> float:
 func _inputs() -> Vector3:
 	if control_override:
 		return _ext
-	if driver == null:
+	if driver == null or InputGate.closed():
 		return Vector3(0.0, 0.0, 0.0)
 	var t := throttle
 	if Input.is_action_pressed("sprint"):

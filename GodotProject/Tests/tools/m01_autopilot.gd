@@ -73,7 +73,8 @@ func setup(p_level: Node) -> void:
 				note("dbg impact %s at %s" % [(col as Node).name if col is Node else str(col), pos]))
 	mm.mission_failed.connect(func(reason: String) -> void:
 		deaths += 1
-		note("mission FAILED (%s) - the game restarts at the last checkpoint" % reason))
+		note("mission FAILED (%s) - Retry from checkpoint" % reason)
+		preload("res://Tests/tools/fail_answer.gd").give(get_tree()))
 
 func note(msg: String) -> void:
 	var line := "[AUTOPILOT] t=%6.1f s  %s" % [t, msg]

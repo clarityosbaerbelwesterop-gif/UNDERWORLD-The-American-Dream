@@ -371,7 +371,7 @@ func test_invalid_saves_rejected() -> void:
 	other["mission_id"] = "M99_Nothing"
 	check(not mm.resume_from_save(other), "save of another mission rejected")
 	var not_cp := base.duplicate(true)
-	not_cp["checkpoint_index"] = 3
+	not_cp["checkpoint_index"] = 7         # T-MIS-10: 3 is a checkpoint now; the outro is the one step that is none
 	check(not mm.resume_from_save(not_cp), "index of a non-checkpoint objective rejected")
 	var bad_pkg := base.duplicate(true)
 	bad_pkg["package"] = {"state": "EXPLODED"}
@@ -520,6 +520,8 @@ func test_campaign_reward() -> void:
 	check(DirAccess.make_dir_absolute(lock) == OK, "block the actual atomic write with a directory in place of the temp file")
 	# The real pickup fixture was earned earlier in this suite. Skip the return drive here.
 	m.debug_complete_current()
+	check(m.checkpoint_index == 6 and _hash(CP) != checkpoint and int(SaveGame.read(CP).get("checkpoint_index", -1)) == 6, "T-MIS-10: the delivery made is a checkpoint of its own")
+	checkpoint = _hash(CP)
 	m.debug_complete_current()
 	await process_frame
 	check(paused and menu.open and m.state == MissionManager.State.AWAITING_SAVE and payments.is_empty() and hud.passed_cash == 0,

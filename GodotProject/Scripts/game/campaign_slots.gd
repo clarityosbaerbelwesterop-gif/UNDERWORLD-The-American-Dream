@@ -119,7 +119,16 @@ static func inspect(profile: int) -> Dictionary:
 			return {"state": "invalid"}
 		checkpoint = true
 	return {"state": "ready", "city": NY if brooklyn else LA, "cash": int(data.get("cash", 0)),
-		"checkpoint": checkpoint, "story": flags}
+		"checkpoint": checkpoint, "story": flags, "mission": _running(data, "NY" if brooklyn else "LA")}
+
+## T-MIS-10: title of the story mission this save stops in the middle of ("" = none).
+static func _running(data: Dictionary, city: String) -> String:
+	var saved: Variant = data.get("story_checkpoint")
+	if saved is Dictionary:
+		for m: Dictionary in StoryMissions.load_chain(city):
+			if m.id == saved.get("mission_id") and not data.get("story", []).has(m.id):
+				return String(m.title)
+	return ""
 
 ## The LA save may have reached disk just before interruption of the chapter change.
 ## Never transfer LA coordinates, or replace a pre-existing Brooklyn save.

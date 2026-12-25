@@ -3,6 +3,7 @@ extends SceneTree
 ## Only the prior missions and approach position are fixtures. UW_STORY_SABOTAGE=1 blocks entry.
 ## UW_CAMPAIGN_SABOTAGE=refill revives a wounded Jason at full health.
 
+const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 func _initialize() -> void:
 	_run()
 
@@ -48,6 +49,7 @@ func _run() -> void:
 	if ok:
 		var updates: Array[float] = []
 		hp.health_changed.connect(func(value: float, _max: float): updates.append(value))
+		await ANSWER.give(self)                    # T-MIS-10: the screen asks, nothing restarts by itself
 		for i in 300:
 			await physics_frame
 			if mm.state == MissionManager.State.RUNNING:

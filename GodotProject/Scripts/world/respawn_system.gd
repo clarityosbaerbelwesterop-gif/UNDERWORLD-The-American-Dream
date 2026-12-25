@@ -102,7 +102,9 @@ func _run(kind: String) -> void:
 	busy = true
 	last_kind = kind
 	arrest_time = 0.0
+	InputGate.seal(get_tree())                # what he holds down now must not act at the hospital door (T-MIS-10)
 	var p := _world.player
+	InputGate.stop_car(p)
 	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
 	var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 	if kind == "busted":
@@ -115,7 +117,7 @@ func _run(kind: String) -> void:
 		wasted.emit()
 	if hud != null:
 		hud.show_title("WASTED" if kind == "wasted" else "BUSTED",
-			Color(0.78, 0.12, 0.10) if kind == "wasted" else Color(0.92, 0.92, 0.95))
+			Color(0.78, 0.12, 0.10) if kind == "wasted" else Color(0.92, 0.92, 0.95), UWSettings.text(kind + "_why"))
 	_drain_colour(true)
 	Engine.time_scale = SLOWMO
 	# A wall clock can run ahead of the death clip during stalls or behind it at fixed FPS.
@@ -158,8 +160,14 @@ func _run(kind: String) -> void:
 		hud.hide_title()
 		hud.fade_to(0.0, fade_seconds)
 		hud.show_notice(("Hospital bill: $%d" if kind == "wasted" else "Bail: $%d") % fee, 3.0)
+	InputGate.release()
 	busy = false
 	respawned.emit(kind, at, fee)
+
+func _exit_tree() -> void:
+	if busy:                                  # the world is left in the middle of it
+		Engine.time_scale = 1.0
+		InputGate.release()
 
 ## The picture drains of colour while the title is up (Environment adjustments; LUT kept).
 func _drain_colour(on: bool) -> void:

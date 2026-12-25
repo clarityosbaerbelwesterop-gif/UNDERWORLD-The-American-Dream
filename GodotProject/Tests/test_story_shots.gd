@@ -165,6 +165,7 @@ func _raid(w: WorldRoot, p: PlayerController, hud: WorldHUD, st: StoryMissions) 
 	st.manager.fail("test")
 	await frames(3)
 	check(not is_instance_valid(st.film), "a failed mission has no film running")
+	FailScreen.current.queue_free()                # T-MIS-10: nobody answers here, the set is taken down by hand
 	st.manager = null
 	st.set_root.queue_free()
 	st.set_root = null

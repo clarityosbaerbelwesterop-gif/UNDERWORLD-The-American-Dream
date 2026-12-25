@@ -101,6 +101,10 @@ func _ready() -> void:
 		var wc := player.get_node_or_null("WeaponController") if player != null else null
 		if wc != null and wc.has_method("from_save") and d.get("weapons") is Dictionary:
 			wc.from_save(d["weapons"])
+		# T-MIS-10: the clock goes on where it stood when he saved
+		var tod := get_node_or_null("TimeOfDay") as TimeOfDay
+		if tod != null and d.get("hour") is float and is_finite(d.hour):
+			tod.set_hour(d.hour)
 		if player != null and d.has("player"):
 			player.global_position = SaveGame.vec3_from_json(d["player"], player.global_position) + Vector3(0, 0.3, 0)
 
@@ -199,6 +203,9 @@ func _world_data() -> Dictionary:
 	var data := {"kind": "world_" + city.to_lower(), "cash": cash, "jobs": Array(completed_jobs), "story": Array(story_done),
 		"player": SaveGame.vec3_to_json(focus_position()), "weapons": _weapons_save(),
 		"job_runs": job_runs.duplicate(), "job_cooldowns": job_cooldowns.duplicate(), "trade": trade.duplicate()}
+	var tod := get_node_or_null("TimeOfDay") as TimeOfDay
+	if tod != null:
+		data.hour = tod.hour
 	var story := get_node_or_null("Story")
 	var omit := OS.is_debug_build() and OS.get_environment("UW_ACTIVITY_SABOTAGE") == "checkpoint"
 	if not omit and story != null and story.has_method("checkpoint_for_save"):

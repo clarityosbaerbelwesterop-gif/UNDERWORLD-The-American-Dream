@@ -239,7 +239,7 @@ func _the_route() -> void:
 		await frames(5)
 		other.health = 0.0
 		await frames(5)
-		check(st.manager.state == MissionManager.State.FAILED, "the car with the crate is a wreck: the mission ends and restarts (%s)" % MissionManager.State.keys()[st.manager.state])
+		check(st.manager.state == MissionManager.State.FAILED, "the car with the crate is a wreck: the mission ends and asks what now (%s)" % MissionManager.State.keys()[st.manager.state])
 	await _close()
 
 func _brooklyn() -> void:

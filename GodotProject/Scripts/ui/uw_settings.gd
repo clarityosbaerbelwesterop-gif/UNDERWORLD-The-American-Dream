@@ -31,6 +31,16 @@ const BUS_GROUPS := {"master": ["Master"], "music": ["Music"], "effects": ["SFX"
 	"ambience": ["Ambience"], "voice": ["VO"]}
 ## UI strings for the currently scoped menu/options pass. Gameplay story text is not covered here.
 const TEXT_EN := {
+	"fail_title": "MISSION FAILED", "fail_retry": "Retry from checkpoint", "fail_quit": "Quit mission",
+	"fail_hint_keys": "[Arrow keys] Select   •   [Enter] Confirm", "fail_hint_pad": "[D-pad] Select   •   [A] Confirm",
+	"fail_jason_died": "You died.", "fail_sedan_destroyed": "The car you need is wrecked.", "fail_mission_vehicle_wrecked": "The car you need is wrecked.",
+	"fail_package_destroyed": "The load was destroyed.", "fail_package_left_behind": "You left the load behind.", "fail_cargo_left_behind": "You left the load behind.",
+	"fail_cargo_vehicle_lost": "The car with the load is wrecked.", "fail_take_the_cash_in_the_getaway_car": "The cash has to leave in the getaway car.",
+	"fail_plane_destroyed": "The plane is wrecked.", "fail_progress_could_not_be_saved_check_storage": "Your progress could not be saved. Check your storage.",
+	"fail_gone": "%s is gone.", "who_buyer": "The buyer", "who_contact": "The contact", "who_landlord": "The landlord", "who_lieutenant": "The lieutenant",
+	"who_crew_a": "Your crew", "who_patron": "The boss", "who_partner": "Your partner",
+	"mission_left": "Mission left. Go back to its red sign to try again.",
+	"wasted_why": "You died. The hospital patches you up.", "busted_why": "You were arrested. Bail gets you out.",
 	"menu_story": "Story", "menu_dead_drop": "Dead Drop  ·  Single mission", "menu_settings": "Settings", "menu_quit": "Quit",
 	"menu_credits": "Credits", "intro_presents": "PRESENTS", "credits_wardrobe": "Clothes and hair of the characters", "credits_changed": "All of it recoloured, simplified and refitted for this game.",
 	"credits_music": "Orchestra recordings in the score", "credits_free": "Made with", "credits_libraries": "Libraries inside the engine",
@@ -82,6 +92,16 @@ const TEXT_EN := {
 	"mouse_button": "Mouse %d", "bind_pad": "Press button (Start cancels)", "bind_key": "Press key (Esc cancels)",
 }
 const TEXT_DE := {
+	"fail_title": "MISSION GESCHEITERT", "fail_retry": "Ab Kontrollpunkt weiter", "fail_quit": "Mission abbrechen",
+	"fail_hint_keys": "[Pfeiltasten] Auswählen   •   [Eingabe] Bestätigen", "fail_hint_pad": "[Steuerkreuz] Auswählen   •   [A] Bestätigen",
+	"fail_jason_died": "Du bist gestorben.", "fail_sedan_destroyed": "Das Auto, das du brauchst, ist Schrott.", "fail_mission_vehicle_wrecked": "Das Auto, das du brauchst, ist Schrott.",
+	"fail_package_destroyed": "Die Ladung wurde zerstört.", "fail_package_left_behind": "Du hast die Ladung zurückgelassen.", "fail_cargo_left_behind": "Du hast die Ladung zurückgelassen.",
+	"fail_cargo_vehicle_lost": "Das Auto mit der Ladung ist Schrott.", "fail_take_the_cash_in_the_getaway_car": "Das Geld muss im Fluchtwagen weg.",
+	"fail_plane_destroyed": "Das Flugzeug ist Schrott.", "fail_progress_could_not_be_saved_check_storage": "Dein Fortschritt konnte nicht gespeichert werden. Prüfe den Speicher.",
+	"fail_gone": "%s ist weg.", "who_buyer": "Der Käufer", "who_contact": "Der Kontaktmann", "who_landlord": "Der Vermieter", "who_lieutenant": "Der Leutnant",
+	"who_crew_a": "Deine Crew", "who_patron": "Der Boss", "who_partner": "Deine Partnerin",
+	"mission_left": "Mission abgebrochen. Geh zum roten Zeichen zurück, um es noch einmal zu versuchen.",
+	"wasted_why": "Du bist gestorben. Das Krankenhaus flickt dich zusammen.", "busted_why": "Du wurdest verhaftet. Die Kaution holt dich raus.",
 	"menu_story": "Geschichte", "menu_dead_drop": "Dead Drop  ·  Einzeleinsatz", "menu_settings": "Einstellungen", "menu_quit": "Beenden",
 	"menu_credits": "Mitwirkende", "intro_presents": "PRÄSENTIERT", "credits_wardrobe": "Kleidung und Haare der Figuren", "credits_changed": "Alles für dieses Spiel umgefärbt, vereinfacht und angepasst.",
 	"credits_music": "Orchesteraufnahmen in der Filmmusik", "credits_free": "Entstanden mit", "credits_libraries": "Bibliotheken in der Engine",

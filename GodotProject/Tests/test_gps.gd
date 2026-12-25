@@ -171,6 +171,7 @@ func _la(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	story.manager.fail("GPS test")
 	await _redraw()
 	check(_empty(hud, mm), "mission failure clears the route immediately")
+	FailScreen.current.queue_free()                # T-MIS-10: this world is not played on
 
 func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	var story := w.get_node("Story") as StoryMissions
@@ -182,7 +183,7 @@ func _brooklyn(w: WorldRoot, hud: WorldHUD, mm: M) -> void:
 	if not started:
 		return
 	w.player.global_position = story.set_root.get_node("Area_Room").global_position
-	await _until(func(): return hud.letterbox_on())
+	await _until(func(): return story.dialogue_cam != null and hud.letterbox_on(), 900)     # the talk, not the opening film (T-MIS-08)
 	await _redraw()
 	check(hud.letterbox_on() and not mm.is_visible_in_tree() and _empty(hud, mm), "dialogue camera hides the map and clears the old target")
 	var garage: Vector3 = story.set_root.get_node("Area_Garage").global_position

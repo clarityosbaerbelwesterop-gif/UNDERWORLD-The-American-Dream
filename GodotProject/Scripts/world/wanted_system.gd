@@ -274,9 +274,15 @@ func _order() -> void:
 			_world.show_notice(UWSettings.text("police_order"), 4.0)
 			return
 
+## m/s of whatever he drives (a plane is no rigid body), -1 without one.
+static func speed_of(v: Node3D) -> float:
+	if v is RigidBody3D:
+		return (v as RigidBody3D).linear_velocity.length()
+	return -1.0 if v == null else (v as CharacterBody3D).velocity.length() if v is CharacterBody3D else 0.0
+
 func _watch_flight(delta: float) -> void:
 	var p := _world.player
-	var v := (p.vehicle as RigidBody3D).linear_velocity.length() if p.vehicle is RigidBody3D else -1.0
+	var v := speed_of(p.vehicle)
 	_slow_for = _slow_for + delta if v >= 0.0 and v < 1.5 else 0.0
 	var near := func(n: Node3D) -> bool: return n.global_position.distance_to(p.vehicle.global_position) < FLED_REACH
 	if v > 5.0 and stars == 1 and _faced and (officers().any(near) or cruisers.any(func(d): return near.call(d["car"]))):

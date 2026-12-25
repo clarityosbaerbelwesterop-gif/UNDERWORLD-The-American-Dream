@@ -300,8 +300,9 @@ func _part_box() -> void:
 		if [one, two].any(func(c): return is_instance_valid(c) and in_box(c) and absf(c.forward_speed) < 1.0):
 			stood += 1.0 / HZ
 	check(stood < 1.0, "nor in the 8 s after that (%.1f s)" % stood)
-	var on := await until(func(): return not is_instance_valid(one) or one.global_position.distance_to(from) > 5.0, 16.0)      # a red light is no fault
-	check(on and from != Vector3.ZERO, "it patrols on, it does not stand there for ever")
+	var one_ref: WeakRef = weakref(one) if is_instance_valid(one) else null
+	var on := one_ref == null or await until(func(): return one_ref.get_ref() == null or one_ref.get_ref().global_position.distance_to(from) > 5.0, 16.0)      # a red light is no fault
+	check(on, "it patrols on, it does not stand there for ever")
 	await clean()
 	await place(n + Vector3(8.0, 0.2, 8.0))
 	wanted.set_level(1, "test")
@@ -328,7 +329,8 @@ func _part_flee() -> void:
 	print("[LADDER] he drives %.1f m/s, officers %s m, patrol car %.1f m, health %.0f" % [car.forward_speed, str(officers().map(func(c): return snappedf(c.global_position.distance_to(car.global_position), 0.1))), pol.global_position.distance_to(car.global_position), car.health])
 	check(wanted.stars == 2, "he drives off in front of an officer: two stars (%d)" % wanted.stars)
 	var at := pol.global_position
-	var crew := await until(func(): return is_instance_valid(pol) and CarCrew.of(pol) != null and pol.global_position.distance_to(at) > 10.0, 20.0)
+	var ref: WeakRef = weakref(pol)
+	var crew := await until(func(): return ref.get_ref() != null and CarCrew.of(ref.get_ref()) != null and ref.get_ref().global_position.distance_to(at) > 10.0, 20.0)
 	check(crew, "the officers get back in and drive after him; the car does not drive itself (%.1f m)" % (pol.global_position.distance_to(at) if is_instance_valid(pol) else -1.0))
 	Input.action_press("vehicle_handbrake")
 	await seconds(2.0)

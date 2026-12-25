@@ -131,7 +131,7 @@ func _physics_process(delta: float) -> void:
 	if story != null and (story.manager == null or story.manager.state != MissionManager.State.RUNNING) or WorldMarker.quiet:
 		arrest_time = 0.0                     # nobody is arrested in the middle of a filmed talk
 		return
-	var speed := p.get_planar_speed() if p.vehicle == null else (p.vehicle as RigidBody3D).linear_velocity.length()
+	var speed := p.get_planar_speed() if p.vehicle == null else WantedSystem.speed_of(p.vehicle)
 	var gives_up := arrest and speed <= ARREST_MAX_SPEED and not (mode == "no_car" and p.vehicle != null)
 	arrest_time = arrest_time + delta if gives_up and _in_reach(wanted) else maxf(arrest_time - delta * 2.0, 0.0)
 	if arrest_time < ARREST_TIME:

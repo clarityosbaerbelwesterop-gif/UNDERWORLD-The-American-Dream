@@ -90,5 +90,11 @@ Silhouette 4, proportions 4, construction 4, materials 3, texture sharpness 3, m
 - Wiring would need: `combat.json` entry with id `WPN_Shotgun_02` (the clips are named after the id) or a switch of `asset`/`scene` plus renamed clips;
   a row in `LongGunHold.GUNS` (measured: fore (0, 0.022, 0.41), near 0.32, butt 0.302, stock -0.043 to be tuned); audio binding; pickups; catalog row.
 
+- In the engine picture the left hand stops short of the fore-end with BOTH guns (the hold, not the model); and because the trial gun borrows the
+  row of 01 (`butt` 0.380), its stock ends about 8 cm in front of the shoulder. Both need the row above and a look at the hold.
+- `uwp catalog check` (part of `run_tests.sh`) FAILS while the asset has no catalog row: "uncatalogued asset on disk". The coordinator owns
+  `Config/Content/catalog.json` and has to add the row at the merge (same for the two duty gear props).
+
 ## Pictures (`marmor_trial/shotgun/`)
 Blender Cycles: `candidate_4_angles`, `shipped_4_angles`, `side_by_side_whole`, `side_by_side_close`, `candidate_moving_parts`.
+Godot Forward+, software renderer (lavapipe, no graphics card): `in_engine_shipped_left_trial_right`.

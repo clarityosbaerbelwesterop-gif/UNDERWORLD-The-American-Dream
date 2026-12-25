@@ -235,12 +235,13 @@ func _old_spawn_spot(focus: Vector3) -> Dictionary:
 
 const STAND_REACH := 9.5       # m between the middles: he stops this close to a standing car, a car length free
 const BACK_OFF := 7.0          # m: closer than this he backs away again
-const FLED_AFTER := 2.0        # s of driving off in front of them: two stars
-const FLED_REACH := 35.0       # m
+const FLED_AFTER := 1.5        # s of driving off in front of them: two stars
+const FLED_REACH := 40.0       # m
 const REBOARD := 9.0           # s they have to walk back to their car
 var _abandoned: Array = []     # cars whose officers are dead
 var _fled := 0.0
 var _ordered := false
+var _faced := false            # officers have got out for him in this chase
 var _slow_for := 0.0           # s his car has been standing
 
 func officers() -> Array:
@@ -261,6 +262,7 @@ func recall() -> void:
 func _order() -> void:
 	if stars == 0:
 		_ordered = false
+		_faced = false
 	if _ordered or stars == 0 or WorldMarker.quiet:
 		return
 	for c: NPCController in officers():
@@ -277,7 +279,7 @@ func _watch_flight(delta: float) -> void:
 	var v := (p.vehicle as RigidBody3D).linear_velocity.length() if p.vehicle is RigidBody3D else -1.0
 	_slow_for = _slow_for + delta if v >= 0.0 and v < 1.5 else 0.0
 	var near := func(n: Node3D) -> bool: return n.global_position.distance_to(p.vehicle.global_position) < FLED_REACH
-	if v > 6.0 and stars == 1 and officers().any(near):
+	if v > 5.0 and stars == 1 and _faced and (officers().any(near) or cruisers.any(func(d): return near.call(d["car"]))):
 		_fled += delta
 		if _fled > FLED_AFTER:
 			report("fled_by_car")
@@ -287,6 +289,7 @@ func _watch_flight(delta: float) -> void:
 func _officers_out(d: Dictionary) -> void:
 	var car: Vehicle = d["car"]
 	d["dismounted"] = true
+	_faced = true
 	d["crew"] = []
 	CarCrew.clear(car)
 	for side in [-1.0, 1.0]:
@@ -468,6 +471,12 @@ func _spawn_cop(pos: Vector3) -> NPCController:
 	cops.append(cop)
 	cop.died.connect(report.bind("cop_killed"))
 	cop.health.damaged.connect(_on_cop_hurt)
+	var focus := _world.focus_position()                 # he was called to this man, he does not look for a noise
+	cop.last_noise_pos = focus
+	cop.last_known_pos = focus
+	cop.has_last_known = true
+	cop.awareness = 1.0
+	cop.rotation.y = atan2(focus.x - pos.x, focus.z - pos.z)
 	cop.send_event("heard_gunshot")
 	return cop
 

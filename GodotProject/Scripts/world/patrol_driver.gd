@@ -31,6 +31,7 @@ var _plan := 0.0
 var _stuck := 0.0
 var _back := 0.0
 var _back_steer := 0.0
+var _kerb_for := 0.0
 var _go := 0.0                        # s he drives forward before he may turn round again
 var _tries := 0
 var _box_for := 0.0
@@ -64,6 +65,11 @@ func _lay(wps: Array) -> void:
 	idx = 0
 	arrived = false
 	var pts: Array[Vector2] = [TrafficPilot.flat(car.global_position)]
+	var off := on_street(car.global_position) - car.global_position
+	if off.length() > 1.0 and not wps.is_empty():                  # from a sidewalk or a yard: onto the street first
+		var road := car.global_position + off
+		var ahead := ((wps[0] as Vector3) - road).slide(Vector3.UP)
+		pts.append(TrafficPilot.flat(road + ahead.normalized() * minf(9.0, ahead.length() * 0.5)))
 	for w: Vector3 in wps:
 		if pts[-1].distance_to(TrafficPilot.flat(w)) > 1.0:
 			pts.append(TrafficPilot.flat(w))
@@ -147,7 +153,7 @@ func _reverse(speed: float, steer: float) -> void:
 	if v > 0.8:
 		car.set_controls(0.001, 1.0, steer, 1.0)
 	else:
-		car.set_controls(0.0, clampf((v + speed) * 0.7, 0.0, 0.9) if v > -speed else 0.0, steer)
+		car.set_controls(0.0, clampf((v + speed) * 0.9, 0.0, 1.0) if v > -speed else 0.0, steer)
 
 func _roll(want: float, steer: float) -> void:
 	var v := car.forward_speed
@@ -222,10 +228,13 @@ func drive(route: Callable, chased: Vehicle, top: float, delta: float) -> void:
 	var v := car.forward_speed
 
 	if _back > 0.0 and not wedge:
-		_back -= delta
+		var kerb := TrafficPilot._on_kerb(here) or TrafficPilot._on_kerb(TrafficPilot.flat(car.global_transform * Vector3(0, 0, 1.4)))
+		if not kerb or _kerb_for > 4.0 or absf(v) < 0.1:
+			_back -= delta                             # down from the sidewalk first, slowly as that goes
+		_kerb_for += delta
 		if room_behind() < 0.6:
 			_back = 0.0
-		_reverse(3.0, _back_steer)
+		_reverse(3.0, _back_steer * (0.3 if kerb and v > -1.0 else 1.0))
 		_go = 1.2
 		return
 
@@ -262,9 +271,10 @@ func drive(route: Callable, chased: Vehicle, top: float, delta: float) -> void:
 	if not wedge and (_stuck > WEDGED or absf(turn) > 1.2 and v < 2.5 and _go <= 0.0) and room_behind() > 0.9:
 		_stuck = 0.0
 		_tries += 1
+		_kerb_for = 0.0
 		_back = BACK + 0.5 * mini(_tries - 1, 3)
 		_back_steer = -signf(turn) if absf(turn) > 0.35 else (0.6 if _tries % 2 == 0 else -0.6) * float(_tries > 1)
-		_plan = 0.0
+		_plan = -10.0
 		return
 	if _stuck > WEDGED:
 		want = 3.0                                    # nothing behind him either: turn on the spot as far as it goes

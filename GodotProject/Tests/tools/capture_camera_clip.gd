@@ -11,6 +11,9 @@ func _mode(old: bool) -> void:
 
 func snap(title: String, cam: Camera3D) -> void:
 	watch = Callable()
+	var only := OS.get_environment("UW_CLIP_SHOTS")       # e.g. "2,5,6": the numbers the titles start with
+	if only != "" and not title.get_slice("_", 0) in only.split(","):
+		return
 	for old in [true, false]:
 		_mode(old)
 		await frames(75)

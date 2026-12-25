@@ -74,6 +74,8 @@ func _enter_tree() -> void:
 		var city_map := CityMap.new()
 		city_map.name = "CityMap"
 		add_child(city_map)
+	# T-QA-28: nobody falls off the end of the land for ever
+	WorldEdge.watch(self)
 
 func _ready() -> void:
 	var car := get_node_or_null("PlayerCar")

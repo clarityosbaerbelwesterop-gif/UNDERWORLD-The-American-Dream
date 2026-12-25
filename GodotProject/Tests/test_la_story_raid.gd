@@ -28,6 +28,11 @@ func _run() -> void:
 			break
 	Input.action_release("move_forward")
 	var hp := w.player.get_node("Health") as DamageReceiver
+	# T-MIS-08: the raid opens with a film, and nobody can hurt Jason in it. The fight starts when it ends.
+	for i in 1800:
+		await physics_frame
+		if st.film == null and not hp.invulnerable:
+			break
 	var initial := hp.health
 	var mm := st.manager
 	var ok: bool = mm != null and st.current.get("id") == "M04_TheRaid" and not hp.invulnerable \

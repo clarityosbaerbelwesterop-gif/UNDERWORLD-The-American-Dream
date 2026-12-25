@@ -29,6 +29,7 @@ static func around(level: Node3D) -> LevelSurroundings:
 	var s := LevelSurroundings.new()
 	s.name = "Surroundings"
 	level.add_child(s)
+	WorldEdge.watch(level)
 	return s
 
 static func path_of(i: int) -> String:
@@ -135,7 +136,9 @@ func _land() -> void:
 	body.collision_mask = 0
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = Vector3(900, 2, 900)
+	# T-QA-28: as large as the land one sees; it was 900 m, and he sank through the picture of the rest
+	var solid := Vector2(900, 900) if WorldEdge.sabotage("land") else plane.size
+	(shape.shape as BoxShape3D).size = Vector3(solid.x, 2, solid.y)
 	shape.position.y = -1.06
 	body.add_child(shape)
 	add_child(body)

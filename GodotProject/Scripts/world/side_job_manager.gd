@@ -4,7 +4,9 @@
 #   courier - reach the pickup, then the drop-off before the timer runs out
 #   bounty  - a Los Cuervos crew (gunman brain) at the target; take all of them down
 #   repo    - a specific parked car: get in, bring it to the yard with >= min_health
-# Start: walk / drive into the yellow marker. Fail: timer, player death, wrecked repo car.
+# Start: walk / drive into the yellow marker. If he was beside it already when it could not start (a mission or a
+# job ended there, the cool-down ran out), it waits for the interact press or until he has left and comes back.
+# While a job runs, an interact press on the story marker drops the job and starts the mission (T-MIS-11). Fail: timer, player death, wrecked repo car.
 # Reward: cash on the WorldRoot (saved), repeatable after a cool-down.
 class_name SideJobManager
 extends Node
@@ -18,6 +20,8 @@ const GUNMAN := "res://Scenes/NPC/PT_NPC_Gunman.tscn"
 const NEIGHBORHOOD := "res://Data/World/neighborhood_jobs.json"
 const BANK_JOB := preload("res://Scripts/world/bank_job.gd")
 const OFFER_REACH := 2.2
+const STORY_HINT := 12.0       # metres: while a job runs, the prompt of the story marker shows from here
+const LEFT_AT := 9.0          # metres from a marker he was beside: from here on he has left it
 const DEALER_JOB := preload("res://Scripts/world/dealer_job.gd")
 const GARAGE_JOB := preload("res://Scripts/world/garage_job.gd")
 const RACE_JOB := preload("res://Scripts/world/race_job.gd")
@@ -37,6 +41,7 @@ var time_left := 0.0
 var target := Vector3.ZERO
 var markers: Dictionary = {}      # id -> Node3D
 var cooldown: Dictionary = {}     # id -> seconds
+var _waits: Dictionary = {}       # id -> true: starts by itself only after he has left it
 var _spawned: Array = []
 var _world: WorldRoot
 var _run_number := 0
@@ -44,6 +49,10 @@ var _settling := false
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_JOBS_SABOTAGE").strip_edges() == "1"
+
+## Negative controls of T-MIS-11 (debug builds): UW_JOBS_SABOTAGE = self_start | blocks_story
+static func broken(mode: String) -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_JOBS_SABOTAGE") == mode
 
 func _ready() -> void:
 	_world = WorldRoot.of(self)
@@ -106,9 +115,9 @@ func _can_interact() -> bool:
 func _closest_offer(radius: float) -> Dictionary:
 	var best := radius * radius
 	var result := {}
-	for j in _offers:
-		if not j.manual:
-			continue
+	for j in jobs:
+		if not j.get("manual", false) and (not _waits.has(j.id) or j.type == "race"):
+			continue                                      # starts by itself, or needs him in a car
 		var marker := markers.get(j.id) as Node3D
 		if marker != null and marker.visible:
 			var d := marker.global_position.distance_squared_to(_world.player.global_position)
@@ -119,7 +128,38 @@ func _closest_offer(radius: float) -> Dictionary:
 
 ## A nearby interaction can be in a different direction from the escape GPS.
 func nearby_hint() -> Dictionary:
-	if _offers.is_empty() or not _can_interact():
+	var own := _job_hint()
+	if own.is_empty() or _world.focus_position().distance_to(own.at) > float(own.reach):
+		var story := _story_hint()
+		if not story.is_empty():
+			return story
+	return own
+
+## The story marker while a job runs: never by itself, always with a press.
+func _story_hint() -> Dictionary:
+	var p := _world.player
+	if not is_active() or p == null or p.is_dead() or (p.vehicle == null and not p.input_enabled) or broken("blocks_story") \
+			or _story == null or _story.is_active() or not is_instance_valid(_story.marker):
+		return {}
+	var at := _story.marker.global_position
+	if at.distance_to(_world.focus_position()) > STORY_HINT:
+		return {}
+	var on_foot := p.vehicle == null
+	return {"at": at, "text": "%s\n%s" % [_story.next_mission().title, UWSettings.text("story_over_job" if on_foot else "story_get_out")],
+		"reach": OFFER_REACH if on_foot else 0.0, "height": 2.55}
+
+func _start_story(from: Vector3) -> bool:
+	if _world._save_blocked or _settling:
+		return false
+	var hint := _story_hint()
+	if hint.is_empty() or from.distance_to(hint.at) > float(hint.reach):
+		return false
+	_end(active, 20.0)                    # his own choice: the job is dropped, not lost
+	_story.start(_story.next_mission())
+	return true
+
+func _job_hint() -> Dictionary:
+	if not _can_interact():
 		return {}
 	if _bank != null:
 		return _bank.bag_hint()
@@ -144,13 +184,7 @@ func try_interact(by: Node3D) -> bool:
 	if by != _world.player or not _can_interact():
 		return false
 	if is_active():
-		if _garage != null:
-			return _garage.interact(by.global_position)
-		if _dealer != null:
-			return _dealer.interact(by.global_position)
-		if _rosa != null:
-			return _rosa.interact(by.global_position)
-		return _bank != null and _bank.interact(by.global_position)
+		return _use_in_job(by.global_position) or _start_story(by.global_position)
 	var offer := _closest_offer(OFFER_REACH)
 	if offer.is_empty():
 		return false
@@ -159,6 +193,15 @@ func try_interact(by: Node3D) -> bool:
 		return true
 	start(offer)
 	return is_active()
+
+func _use_in_job(from: Vector3) -> bool:
+	if _garage != null:
+		return _garage.interact(from)
+	if _dealer != null:
+		return _dealer.interact(from)
+	if _rosa != null:
+		return _rosa.interact(from)
+	return _bank != null and _bank.interact(from)
 
 func _make_marker(j: Dictionary) -> void:
 	var quiet_offer: bool = j.get("manual", false)          # a find: only a glow at its feet
@@ -203,7 +246,9 @@ func _physics_process(delta: float) -> void:
 		_refresh_offers()
 	var focus := _world.focus_position()
 	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
-	if _world.player.is_dead() or (respawn != null and respawn.busy):
+	var down := _world.player.is_dead() or (respawn != null and respawn.busy)
+	_watch_markers(focus, down or is_active() or (_story != null and _story.is_active()) or LoadingScreen.covers())
+	if down:
 		if is_active():
 			fail("You died." if _world.player.is_dead() else "Busted.")
 		return
@@ -215,10 +260,9 @@ func _physics_process(delta: float) -> void:
 			if j.get("manual", false):
 				continue
 			var m: Node3D = markers.get(j["id"])
-			if m == null or not m.visible:
+			if m == null or not m.visible or _waits.has(j.id):
 				continue
-			var r := 4.5 if _world.player.vehicle != null else 2.2
-			if Vector2(focus.x - m.global_position.x, focus.z - m.global_position.z).length() < r:
+			if _near(focus, m.global_position, _ring()):
 				if j.type == "race" and not _on_the_grid():
 					continue
 				start(j)
@@ -243,6 +287,22 @@ func _physics_process(delta: float) -> void:
 			_tick_repo(focus)
 		"taxi":
 			_tick_taxi(focus, delta)
+
+func _ring() -> float:
+	return 4.5 if _world.player.vehicle != null else 2.2
+
+## He is beside a marker while nothing may start there, or in the ring of one that is not on offer yet: what ends or
+## comes back under his feet is not his choice, so that job waits. He has left it at LEFT_AT.
+func _watch_markers(focus: Vector3, held_up: bool) -> void:
+	for j in jobs:
+		var m: Node3D = markers.get(j.id)
+		if j.get("manual", false) or m == null or broken("self_start"):
+			continue
+		var d := Vector2(focus.x - m.global_position.x, focus.z - m.global_position.z).length()
+		if d > LEFT_AT:
+			_waits.erase(j.id)
+		elif held_up or (not m.visible and d < _ring()):
+			_waits[j.id] = true
 
 ## A race starts for a driver who stops on the marker, never for one who only passes.
 func _on_the_grid() -> bool:

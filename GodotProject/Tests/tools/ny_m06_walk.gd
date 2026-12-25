@@ -39,7 +39,7 @@ func _continue_m06() -> bool:
 			and story.dialogue_cam.current and hud.letterbox_on() and not player.input_enabled,
 			"landlord camera and input lock at %s, cash $%d" % [player.global_position, world.cash]):
 		return false
-	var back := await _wait(func(): return mm.current_index == 2 and story.dialogue_cam == null, 8)
+	var back := await _wait(func(): return mm.current_index == 2 and story.dialogue_cam == null, 25)      # T-AUD-04: it lasts as long as its spoken lines, 14.3 s
 	if not _check(back and completed == [0, 1] and player.input_enabled and player.camera_rig.camera.current and not hud.letterbox_on()
 			and hud.objective_label.text == "Find work: Ozzie's cab garage by the waterfront.",
 			"camera and controls returned, garage objective, cash $%d" % world.cash):
@@ -53,9 +53,17 @@ func _continue_m06() -> bool:
 		return false
 	var saved := SaveGame.read(NY)
 	print("[M06] garage=", player.global_position, " HP=", hp.health, " cash=", world.cash, " saved=", saved.get("cash"), " story=", world.story_done)
-	return _check(completed == [0, 1, 2] and not hp.invulnerable and not hp.is_dead and Array(world.story_done) == AFTER + ["M06_NewYork"]
+	if not _check(completed == [0, 1, 2] and not hp.invulnerable and not hp.is_dead and Array(world.story_done) == AFTER + ["M06_NewYork"]
 			and saved.get("story") == Array(world.story_done) and saved.get("cash") == world.cash,
-			"M06 completed at the garage and persisted on profile 2")
+			"M06 completed at the garage and persisted on profile 2"):
+		return false
+	# T-MIS-11: he walks on into the ring of the cab garage and stands there. Nothing starts without him.
+	if not await _walk(Vector2(goal.x, goal.z)):
+		return false
+	var jobs := world.get_node("SideJobs") as SideJobManager
+	await _wait(func(): return jobs.is_active(), 8)
+	return _check(not jobs.is_active() and not story.is_active() and is_instance_valid(story.marker) and story.marker.is_visible_in_tree()
+			and story.marker.name == &"StoryMarker_M07_Brooklyn", "no shift by itself (job '%s'), the marker of M07 is there" % jobs.active.get("id", ""))
 
 func _walk(goal: Vector2, stop := Callable()) -> bool:
 	var origin := player.global_position

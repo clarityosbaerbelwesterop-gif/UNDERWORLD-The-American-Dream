@@ -210,6 +210,7 @@ func update_rig(delta: float) -> void:
 	_update_aim_ray()
 	_prevent_near_plane_clipping()
 	if camera.current:
+		_guard.begin(get_world_3d(), player.get_self_rids())
 		_guard.people(camera.global_position, [player])
 	else:
 		_guard.release()

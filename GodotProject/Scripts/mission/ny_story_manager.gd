@@ -44,9 +44,33 @@ func _group_dead(group: StringName) -> bool:
 				return false
 	return found
 
+## "in_car" of an objective: it counts only in that car of the mission (T-CINE-01). Without it the player reads the
+## step that told him to take the car, and the marker leads there.
+func _car_missing(obj: ObjectiveData) -> bool:
+	if obj == null or not obj.has_meta(&"uw_in_car") or TalkStage.sabotage("foot"):
+		return false
+	var ride: Node = player.get("vehicle")
+	return ride == null or ride != _node(NodePath(String(obj.get_meta(&"uw_in_car"))))
+
+func objective_line() -> String:
+	var obj := current_objective()
+	if state == State.RUNNING and _car_missing(obj):
+		for o in mission.objectives:
+			if String(o.target_path) == String(obj.get_meta(&"uw_in_car")):
+				return o.text
+	return super.objective_line()
+
+func guide_target() -> Node3D:
+	var obj := current_objective()
+	if state == State.RUNNING and _car_missing(obj):
+		return _node(NodePath(String(obj.get_meta(&"uw_in_car")))) as Node3D
+	return super.guide_target()
+
 func _area_occupied(obj: ObjectiveData) -> bool:
 	var ride: Node3D = player.get("vehicle")
 	if obj.has_meta(&"uw_on_foot") and ride != null:
+		return false
+	if _car_missing(obj):
 		return false
 	if obj.requires_package:
 		if not is_instance_valid(package) or not package.is_loaded() or not is_instance_valid(ride) or package.vehicle != ride:

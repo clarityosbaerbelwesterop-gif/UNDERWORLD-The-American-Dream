@@ -25,6 +25,7 @@ var _b := [Vector3.ZERO, Vector3.ZERO]
 var _held := {}
 var _was_safe := false
 var _was_input := true
+var _car: Vehicle
 
 static func roll(w: WorldRoot, set_root: Node3D, list: Array) -> StoryShots:
 	var s := StoryShots.new()
@@ -45,6 +46,20 @@ func _ready() -> void:
 	_was_input = p.input_enabled
 	p.health.invulnerable = true
 	p.input_enabled = false
+	# the car he sits in waits until the film is over (T-CINE-01)
+	_car = p.vehicle as Vehicle
+	if _car != null and _car.state == Vehicle.State.EXITING:
+		_car.eject_driver()
+		_car = null
+	if _car != null and not TalkStage.sabotage("loose"):
+		_car.hold_for(&"film", true)
+	var lines := []
+	for s: Dictionary in shots:
+		lines.append([point(s.eye), point(s.at)])
+		lines.append([point(s.get("eye_to", s.eye)), point(s.get("at_to", s.at))])
+	TalkStage.close_film(world, lines)
+	if TalkStage.filming():
+		TalkStage.current.clear_now()
 	for a in MissionOpening.PLAY:
 		_held[a] = InputMap.has_action(a) and Input.is_action_pressed(a)
 	WorldMarker.quiet = true
@@ -134,6 +149,9 @@ func _give_back() -> void:
 		return
 	_given = true
 	WorldMarker.quiet = false
+	TalkStage.open()
+	if is_instance_valid(_car):
+		_car.hold_for(&"film", false)
 	var p := world.player if is_instance_valid(world) else null
 	if is_instance_valid(p):
 		p.health.invulnerable = _was_safe

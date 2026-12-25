@@ -9,7 +9,7 @@ extends Node
 
 enum Shot { BOTH, SHOULDER, CLOSE }
 const OPENING := 1.5                   # seconds on both people before the first cut
-const MASK := 1                        # World
+const MASK := 1 | 4 | 8                # World, people, cars: nobody and nothing in front of a face
 const SCREEN_LEAD := 0.13              # the speaker sits off centre, looking into the picture
 
 var cam: Camera3D
@@ -29,6 +29,8 @@ var _from := Transform3D.IDENTITY
 var _push := 0.0
 var _aim := Vector3.ZERO
 var _sway := 0.0
+var _skip: Array[RID] = []              # the two themselves
+var _guard := LensGuard.new()
 
 static func roll(camera: Camera3D, a: Node3D, b: Node3D, line_count: int) -> DialogueDirector:
 	var d := DialogueDirector.new()
@@ -42,13 +44,41 @@ static func roll(camera: Camera3D, a: Node3D, b: Node3D, line_count: int) -> Dia
 
 func _ready() -> void:
 	_sway = randf() * 10.0
-	side = 1.0 if _clear(_spot(Shot.BOTH, false, 1.0)) >= _clear(_spot(Shot.BOTH, false, -1.0)) else -1.0
+	_skip = bodies([hero, other])
+	side = pick_side(cam.get_world_3d(), _guard, head_of(hero), head_of(other), _skip)
 	_cut(Shot.BOTH, false)
 	cuts = 0
 	for pair: Array in [[hero, other], [other, hero]]:
 		var talk := FaceTalk.of(pair[0])
 		if talk != null:
 			talk.look_target = head_of(pair[1])
+
+static func bodies(who: Array) -> Array[RID]:
+	var out: Array[RID] = []
+	for n in who:
+		if is_instance_valid(n) and n.has_method("get_self_rids"):
+			out.append_array(n.get_self_rids())
+	return out
+
+## The side of the two the lens stays on: where it sees them, and off the carriageway if both do.
+static func pick_side(world: World3D, guard: LensGuard, a: Vector3, b: Vector3, skip: Array[RID]) -> float:
+	var worth := []
+	for s: float in [1.0, -1.0]:
+		var total := 0.0
+		for kind: Array in [[Shot.BOTH, false], [Shot.SHOULDER, false], [Shot.SHOULDER, true], [Shot.CLOSE, false], [Shot.CLOSE, true]]:
+			var p := spot(a, b, kind[0], kind[1], s)
+			total += clear_way(world, guard, p, skip) * (3.0 if kind[0] == Shot.BOTH else 1.0)
+			if kind[0] == Shot.BOTH and (absf(TrafficPilot._off(p.eye.x)) < WorldLayout.ROAD_HALF or absf(TrafficPilot._off(p.eye.z)) < WorldLayout.ROAD_HALF):
+				total -= 0.5
+		worth.append(total)
+	return 1.0 if worth[0] >= worth[1] else -1.0
+
+## Where the lens may stand in this talk (for TalkStage).
+static func places(a: Vector3, b: Vector3, on: float) -> Array:
+	var out := []
+	for kind: Array in [[Shot.BOTH, false], [Shot.SHOULDER, false], [Shot.SHOULDER, true], [Shot.CLOSE, false], [Shot.CLOSE, true]]:
+		out.append(spot(a, b, kind[0], kind[1], on).eye)
+	return out
 
 func _exit_tree() -> void:
 	for who in [hero, other]:
@@ -103,15 +133,19 @@ func _cut(kind: Shot, hero_is_subject: bool) -> void:
 	_since = 0.0
 	var best := _spot(kind, hero_is_subject, side)
 	if not FaceTalk.sabotage("blind"):
-		# the wanted place first, then nearer, then the other side of the same person, then the close-up
+		# the wanted place first, then nearer, then close-ups of the same person from other angles, last from the other
+		# side of the two. Never somebody else: whoever speaks shows his face (T-CINE-01).
 		var tries: Array[Dictionary] = [best]
 		for closer: float in [0.72, 0.5]:
 			tries.append(_spot(kind, hero_is_subject, side, closer))
-		tries.append(_spot(kind, hero_is_subject, -side))
-		if kind != Shot.CLOSE:
+		if TalkStage.sabotage("back"):
+			tries = [_spot(Shot.SHOULDER, not hero_is_subject, side)]
+		else:
 			for s: float in [side, -side]:
-				tries.append(_spot(Shot.CLOSE, hero_is_subject, s))
-				tries.append(_spot(Shot.CLOSE, not hero_is_subject, s))
+				for turn: float in [0.0, 25.0, 45.0, -15.0]:
+					tries.append(_spot(Shot.CLOSE, hero_is_subject, s, 1.0, turn))
+					tries.append(_spot(Shot.CLOSE, hero_is_subject, s, 0.6, turn))
+			tries.append(_spot(kind, hero_is_subject, -side))
 		var most := -1.0
 		for option in tries:
 			var score := _clear(option)
@@ -127,9 +161,13 @@ func _cut(kind: Shot, hero_is_subject: bool) -> void:
 	cam.global_transform = _from
 	_focus(best)
 
-func _spot(kind: Shot, hero_is_subject: bool, on: float, near := 1.0) -> Dictionary:
-	var a := head_of(other if hero_is_subject else hero)
-	var b := head_of(hero if hero_is_subject else other)       # the subject
+func _spot(kind: Shot, hero_is_subject: bool, on: float, near := 1.0, turn := 0.0) -> Dictionary:
+	return spot(head_of(hero), head_of(other), kind, hero_is_subject, on, near, turn)
+
+## `turn` = degrees the lens of a close-up goes further round to the side of the face.
+static func spot(hero_at: Vector3, other_at: Vector3, kind: Shot, hero_is_subject: bool, on: float, near := 1.0, turn := 0.0) -> Dictionary:
+	var a := other_at if hero_is_subject else hero_at
+	var b := hero_at if hero_is_subject else other_at          # the subject
 	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
 	var dir := flat.normalized() if flat.length() > 0.3 else Vector3.BACK
 	# the camera stays on the same side of the line between the two, whoever is the subject
@@ -156,6 +194,10 @@ func _spot(kind: Shot, hero_is_subject: bool, on: float, near := 1.0) -> Diction
 			aim = b - Vector3(0, 0.10, 0)
 		Shot.CLOSE:
 			eye = b - dir * minf(1.45, span * 0.8) * near + right * 0.52 + Vector3(0, 0.0, 0)
+			if turn != 0.0:
+				var off := eye - b
+				var way := signf(off.cross(right).y)
+				eye = b + off.rotated(Vector3.UP, deg_to_rad(turn) * way)
 			aim = b - Vector3(0, 0.035, 0)
 			tall = 0.50
 	var far := eye.distance_to(aim)
@@ -166,10 +208,15 @@ func _spot(kind: Shot, hero_is_subject: bool, on: float, near := 1.0) -> Diction
 
 ## 1 = nothing between lens and faces, less = part of the way is free
 func _clear(s: Dictionary) -> float:
-	var world := cam.get_world_3d()
+	return clear_way(cam.get_world_3d(), _guard, s, _skip)
+
+static func clear_way(world: World3D, guard: LensGuard, s: Dictionary, skip: Array[RID]) -> float:
 	if world == null:
 		return 1.0
 	var worst := 1.0
+	guard.begin(world, skip)
+	var out: Vector3 = (s.eye - s.subject).normalized()
+	worst = guard.reach(s.subject + out * 0.3, s.eye, true)       # room for the lens itself
 	var targets: Array[Vector3] = [s.subject, s.subject - Vector3(0, 0.25, 0)]
 	if s.kind == Shot.BOTH:
 		targets.append(s.listener)
@@ -178,7 +225,7 @@ func _clear(s: Dictionary) -> float:
 		var way: Vector3 = s.eye - to
 		var end: Vector3 = s.eye + way.normalized() * 0.25
 		for off: Vector3 in [Vector3.ZERO, Vector3.UP.cross(way).normalized() * 0.09, -Vector3.UP.cross(way).normalized() * 0.09]:
-			var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(to + off, end + off, MASK))
+			var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(to + off, end + off, MASK, skip))
 			if not hit.is_empty():
 				worst = minf(worst, to.distance_to(hit.position) / maxf(way.length() + 0.25, 0.1))
 	return worst

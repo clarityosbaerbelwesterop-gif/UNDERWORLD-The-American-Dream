@@ -1,4 +1,4 @@
-READY-TO-MERGE: agents/claude-code @ cf7bca79 – RUN_ALL: PASS, 4117 checks on a fresh worktree (2026-12-23)
+READY-TO-MERGE: agents/claude-code @ bd41d759 – RUN_ALL: PASS, 5347 checks on a fresh worktree (2026-12-25); Core Rework tracks T-CAM-01, T-VEH-08/09/10, T-OW-23, T-MIS-09/10/11, T-AUD-04, T-UI-06, T-PIPE-08. Note: an existing checkout may fail the pipeline smoke once after pulling (stale unpacked textures of re-baked characters); a fresh worktree is not affected, see the journal entry of 2026-12-25 09:55 MEZ.
 
 # Claude Code – lane file (read by the Regie)
 

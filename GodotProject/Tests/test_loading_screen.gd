@@ -2,8 +2,10 @@ extends SceneTree
 ## T-UI-06 - the curtain between two places.
 ##   1. every line names a real key and exists in both languages; every city has pictures
 ##   2. a new campaign: the story waits behind the curtain, the city stands when it rises, then Arrival runs
+##   4. picture, black and shade fill the window and the bar grows (they had no size: only the words were drawn)
 ##   3. an unknown scene is refused and leaves nobody in the dark
-## Negative controls: UW_LOADING_SABOTAGE=early (the city is not there yet), =open (the story talks behind it).
+## Negative controls: UW_LOADING_SABOTAGE=early (the city is not there yet), =open (the story talks behind it),
+## =bare (the picture has no size, the bar stands still).
 var failures: PackedStringArray = []
 
 func check(cond: bool, msg: String) -> void:
@@ -39,11 +41,21 @@ func _run() -> void:
 	LoadingScreen.forced = true
 	check(LoadingScreen.travel(self, "res://Scenes/World/Nowhere.tscn") == ERR_FILE_NOT_FOUND and not LoadingScreen.covers(), "a place that does not exist is refused")
 	check(CampaignSlots.launch(self, 2) == OK and LoadingScreen.covers(), "a new campaign goes through the curtain")
+	await process_frame
+	var window := root.get_visible_rect()
+	var small: PackedStringArray = []
+	for c: Control in [LoadingScreen.current._curtain, LoadingScreen.current._still] + LoadingScreen.current._curtain.get_children():
+		if not c.get_global_rect().grow(0.5).encloses(window):
+			small.append("%s %s" % [c.get_class(), c.get_global_rect()])
+	check(small.is_empty() and LoadingScreen.current._still.texture != null, "a picture covers the whole window %s" % [small])
 	var early := false
+	var bar := 0.0
 	var world_at := 0
 	var began := Time.get_ticks_msec()
 	while is_instance_valid(LoadingScreen.current) and not LoadingScreen.current.lifted and Time.get_ticks_msec() - began < 60000:
 		await process_frame
+		if is_instance_valid(LoadingScreen.current):
+			bar = maxf(bar, LoadingScreen.current._bar.size.x / maxf(LoadingScreen.current._bar_back.size.x, 1.0))
 		var w := current_scene as WorldRoot
 		if w != null:
 			world_at += 1
@@ -56,6 +68,7 @@ func _run() -> void:
 		quit(1)
 		return
 	check(world.stands(), "the streets around him stand and he has ground under his feet when the curtain rises (%d pictures)" % world_at)
+	check(bar > 0.3 and bar < 1.01, "the bar grows while he waits (%.2f of its length)" % bar)
 	check(not early, "the story waited for the player")
 	var story := world.get_node("Story") as StoryMissions
 	for i in 300:

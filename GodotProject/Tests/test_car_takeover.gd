@@ -166,8 +166,23 @@ func _way(car: Vehicle, dir: float) -> float:
 	q.collision_mask = 1
 	return car.get_world_3d().direct_space_state.cast_motion(q)[0] * 24.0
 
+## What a failed driving test ran into.
+func _where(car: Vehicle) -> String:
+	var hit := PackedStringArray()
+	for b in car.get_colliding_bodies():
+		hit.append(String(b.name) + " of " + String(b.get_parent().name))
+	return " [%.1f m/s at %s, nose %s, up %.2f, health %.0f, touches %s, %.0f m of way]" % [car.forward_speed, car.global_position.snapped(Vector3.ONE * 0.1), car.global_basis.z.snapped(Vector3.ONE * 0.01), car.global_basis.y.y, car.health, hit, _way(car, 1.0)]
+
 ## The whole promise for a car he has just taken. Returns what is wrong, empty = it is his.
+## The traffic is running when he takes the car and until it has shown whether it stays put; then the road is cleared,
+## because a car that turns into his way or a cruiser that rams him says nothing about pedals and wheel.
 func _obeys(car: Vehicle, coast := false) -> PackedStringArray:
+	var was := traffic.suspended
+	var wrong := await _drive_test(car, coast)
+	traffic.suspended = was
+	return wrong
+
+func _drive_test(car: Vehicle, coast: bool) -> PackedStringArray:
 	var wrong := PackedStringArray()
 	hands_off()
 	if not await until(func(): return car.state == Vehicle.State.DRIVING, 5.0):
@@ -176,6 +191,8 @@ func _obeys(car: Vehicle, coast := false) -> PackedStringArray:
 	await frames(45)
 	if planar(car) > 0.8 or car.throttle > 0.0 or car.brake_input > 0.0 or absf(car.steer_input) > 0.0:
 		wrong.append("drives on by itself (%.1f m/s, %.1f m, gas %.2f brake %.2f steer %.2f)" % [planar(car), car.global_position.distance_to(from), car.throttle, car.brake_input, car.steer_input])
+	traffic.suspended = true
+	wanted.clear()
 	_road_free(car)
 	await frames(2)
 	if _way(car, 1.0) < 16.0:                      # nose at a wall or a pole: back onto the road first
@@ -203,13 +220,14 @@ func _obeys(car: Vehicle, coast := false) -> PackedStringArray:
 		gas(1.0)
 		await frames(75)
 	# steering
+	var before := _where(car)
 	var yaw := car.global_rotation.y
 	steer(1.0)
 	gas(0.5)
 	await frames(45)
 	var turned := rad_to_deg(wrapf(car.global_rotation.y - yaw, -PI, PI))
 	if turned < 5.0:
-		wrong.append("steering left: %.1f degrees" % turned)
+		wrong.append("steering left: %.1f degrees" % turned + before + " ->" + _where(car))
 	hands_off()
 	# brake
 	var fast := planar(car)
@@ -221,7 +239,7 @@ func _obeys(car: Vehicle, coast := false) -> PackedStringArray:
 	# out
 	await press_y()
 	if not await until(func(): return p.vehicle == null and p.input_enabled, 5.0):
-		wrong.append("getting out: nothing happens (%.1f m/s)" % planar(car))
+		wrong.append("getting out: nothing happens (%.1f m/s)" % planar(car) + _where(car))
 		return wrong
 	from = car.global_position
 	await frames(60)

@@ -7,7 +7,7 @@ extends SceneTree
 ## light ones away (GIVES), loses at most 5 % of its speed and no health; the anchored or heavy ones (HOLDS) stop
 ## it dead. What it knocks away does not go through a wall. Nothing up to step height holds a man for good.
 ## Negative control: UW_KITCOL_SABOTAGE=ghost (the pieces lose their collision), wall (a box 1 m wider),
-## UW_VEHDMG_SABOTAGE=solid (nothing gives way), UW_STEP_SABOTAGE=corner (he stops at the corner of a toolbox).
+## UW_VEHDMG_SABOTAGE=solid (nothing gives way), =through (what is crushed against a wall comes out behind it), UW_STEP_SABOTAGE=corner (he stops at the corner of a toolbox).
 const HZ := 60
 const DIR := "res://Assets/Environment/LA/"
 const BIG := "res://Assets/Props/"
@@ -128,7 +128,9 @@ func _run() -> void:
 		await ticks(5)
 		car.queue_free()
 	await _box_on_foot()
-	await _box_by_car()
+	await _box_by_car("SM_LA_NewspaperBox", 95.0)
+	await _box_by_car("SM_LA_TrashCan", 95.0)
+	await _box_by_car("SM_LA_LawnChair", 95.0)
 	await _classes()
 	await _small_things()
 	print("[GPTEST] RESULT: %s" % ("PASS" if failures.is_empty() else "FAIL (%d)" % failures.size()))
@@ -158,19 +160,19 @@ func _sedan(at: Vector3) -> Vehicle:
 	car.set_controls(0, 0, 0)
 	return car
 
-## With the keys, from a standstill 110 m away, a wall 18 m behind the box.
-func _box_by_car() -> void:
-	var box := _piece("SM_LA_NewspaperBox", Vector3(130, 0, 0))
+## With the keys, from a standstill 175 m away, a wall 18 m behind the box.
+func _box_by_car(id: String, kmh: float) -> void:
+	var box := _piece(id, Vector3(130, 0, 0))
 	var wall := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	cs.shape = BoxShape3D.new()
-	(cs.shape as BoxShape3D).size = Vector3(30, 8, 1)
-	cs.position = Vector3(0, 4, 0.5)
+	(cs.shape as BoxShape3D).size = Vector3(30, 8, 0.3)
+	cs.position = Vector3(0, 4, 0.15)
 	wall.add_child(cs)
 	wall.position = Vector3(130, 0, 18)
 	root.add_child(wall)
-	var car := _sedan(Vector3(130, 0.6, -110))
-	p.global_position = Vector3(132, 0.1, -110)
+	var car := _sedan(Vector3(130, 0.6, -175))
+	p.global_position = Vector3(132, 0.1, -175)
 	await ticks(HZ)
 	car.enter(p)
 	for i in 6 * HZ:
@@ -183,7 +185,7 @@ func _box_by_car() -> void:
 	var far := -1000.0
 	var thrown := -1000.0
 	Input.action_press(&"vehicle_accelerate")
-	for i in 18 * HZ:
+	for i in 22 * HZ:
 		await physics_frame
 		var z := car.global_position.z
 		if z < -3.0:
@@ -195,14 +197,19 @@ func _box_by_car() -> void:
 		if is_instance_valid(box):
 			thrown = maxf(thrown, box.global_position.z)
 	Input.action_release(&"vehicle_accelerate")
-	check(before * 3.6 > 94.0 and after > before * 0.95 and whole == car.data.max_health,
-		"at %.0f km/h the sedan knocks the newspaper box away: %.0f km/h behind it, no damage" % [before * 3.6, after * 3.6])
-	check(is_instance_valid(box) and thrown > 5.0 and thrown < 18.0 and box.global_position.y > -0.3, "the box flies ahead of it and stays before the wall (z %.1f)" % thrown)
+	check(before * 3.6 > kmh and after > before * 0.95 and whole == car.data.max_health,
+		"at %.0f km/h the sedan knocks %s away: %.0f km/h behind it, no damage" % [before * 3.6, id, after * 3.6])
+	var middle := box.global_transform * Vector3(0, 0.4, 0) if is_instance_valid(box) else Vector3.INF
+	check(thrown > 5.0 and middle.z > 5.0 and middle.z < 18.0 and middle.y > 0.0 and middle.y < 3.0,
+		"%s flies ahead of it and does not go through the wall 0.3 m thick (it lies at %s, furthest z %.1f)" % [id, middle, thrown])
 	check(far > 10.0 and far < 17.0, "and the wall stops the sedan (z %.1f)" % far)
 	car.eject_driver()
 	await ticks(5)
 	car.queue_free()
 	wall.queue_free()
+	if is_instance_valid(box):
+		box.get_parent().queue_free() if box.get_parent() is RigidBody3D else box.queue_free()
+	await ticks(3)
 
 ## Every class once at 95 km/h, and no class nobody has decided about.
 func _classes() -> void:

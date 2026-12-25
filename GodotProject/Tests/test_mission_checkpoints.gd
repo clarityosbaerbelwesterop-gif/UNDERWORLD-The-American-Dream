@@ -238,7 +238,7 @@ func _screen_part() -> void:
 	check(absf(p.z - 168.0) > 5.0 and Vector2(p.x + 212, p.z - 175).length() > 3.0, "he stands beside the marker, not in the road and not on it (%s)" % p)
 	UWSettings.values["language"] = "de"
 	UWSettings.apply_locale(self)
-	for why in ["Jason died", "Sedan destroyed", "Mission vehicle wrecked", "Package destroyed", "Package left behind", "Cargo left behind", "Cargo vehicle lost",
+	for why in ["Jason died", "Sedan destroyed", "Mission vehicle wrecked", "Package destroyed", "Package left behind", "Cargo left behind", "Cargo vehicle lost", "Car rolled over", "Cargo car rolled over",
 			"Take the cash in the getaway car", "Plane destroyed", "Progress could not be saved. Check storage.", "gone:Sam", "gone:Buyer"]:
 		if FailScreen.plain(why) == why or FailScreen.plain(why).begins_with("gone"):
 			check(false, "no plain words for '%s'" % why)

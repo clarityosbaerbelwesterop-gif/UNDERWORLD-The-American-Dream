@@ -4,14 +4,24 @@
 Whether Marmor makes a better car than the game ships is **not answered** by this trial.
 
 ## Why it stopped
-The first call of the Marmor binary was refused by the session's automatic permission check ("Undermining Oversight"):
-
+The Marmor binary was refused by the session's automatic permission check (reason given: "Undermining Oversight") in two separate sessions of work.
+First engineer, 2026-12-24:
 ```bash
 cd /tmp/claude-0/wt/mcar; M=/tmp/claude-0/marmor-target/release/marmor; sha256sum $M; $M --help; $M spec | head -c 60000 > <scratch>/spec.txt; wc <scratch>/spec.txt
 ```
-It would have hashed the binary and printed its help and language reference. The task text says the owner agreed to running the binary; the
-check still refused, so it was not tried again in any form. To go on, the owner has to allow it in this session's permission settings.
-No `.marmor` script was written: one that was never evaluated or looked at would be a guess, not a model.
+Second engineer, 2026-12-25, only the checksum and the language reference:
+```bash
+cd /tmp/claude-0/wt/mcar && sha256sum /tmp/claude-0/marmor-target/release/marmor && /tmp/claude-0/marmor-target/release/marmor spec
+```
+The task text reports that the owner said yes in the chat and that two other modellers ran the binary. The check in this working thread refused all the
+same, so nothing was tried in another form after either refusal. To go on, the owner has to add a permission rule for the binary to her settings, or
+the coordinator, where it is allowed, does the modelling there.
+No `.marmor` script was written: one that was never evaluated or looked at would be a guess, not a model. No car was built in Blender instead either:
+it would not answer the question about Marmor.
+
+## What the acceptance list still lacks
+In this order: the `.marmor` script; ten look-and-fix rounds; `finish-marmor-vehicle` on a real Marmor file; `uwp validate`; `uwp export --profile gate`;
+the Godot probe; candidate pictures and side-by-sides; a judgement of the tool. All of it needs the binary.
 
 ## What exists
 1. **A gap in our own step, found by reading and closed.** The game finds car parts by material name: `Paint` (repaint, clear coat), `Headlight` and
@@ -65,6 +75,7 @@ Five worst weaknesses, from the pictures in `marmor_trial/pickup/` (Blender Cycl
 The good side: size, wheelbase and the view into the cab (seats, steering wheel) are usable.
 
 ## For the next attempt (from Marmor's documentation and source, not tried)
+- `SKILL.md` recommends `game_ready()` for vehicles; for our cars that is the wrong route, see the first point below.
 - Export the plain scene (`--scene`) with a `joint()` per moving part. No `game_ready()` or `bake()` over the whole car, see above; our export makes the lower levels.
 - Give every pane its own part. A door with glass joined into it counts as opaque for Marmor's baking.
 - Door glass mapped to `Door_FL` needs the same `pivot=` as the door, otherwise the step refuses it ("different pivots").

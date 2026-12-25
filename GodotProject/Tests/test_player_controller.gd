@@ -365,7 +365,7 @@ func test_spring_arm_collision() -> void:
 	check(hit < 1.5, "spring arm shortened by wall behind (hit length %.2f m of %.2f)" % [hit, rig.spring_arm.spring_length])
 	check(rig.camera.global_position.z > -30.0, "camera stays in front of the wall (z=%.2f)" % rig.camera.global_position.z)
 	rig.set_yaw(0.0)
-	await frames(10)
+	await seconds(2.5)  # T-CAM-01: the lens waits and eases back out instead of snapping
 	check(approx(rig.spring_arm.get_hit_length(), rig.arm_length, 0.01), "full arm length in open space (%.2f)" % rig.spring_arm.get_hit_length())
 	await despawn(scene)
 

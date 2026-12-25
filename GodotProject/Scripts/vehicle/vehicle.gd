@@ -95,7 +95,7 @@ var _prev_velocity := Vector3.ZERO
 var _parked_idle := false
 var _doors_moving := false
 var _stuck_parked := OS.is_debug_build() and OS.get_environment("UW_PARK_SABOTAGE") == "wake"
-var _cam_pos := Vector3.ZERO
+var _chase: ChaseRig
 var _engine_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
@@ -768,33 +768,12 @@ func _attach_driver() -> void:
 	if seat != null:
 		driver.global_position = seat.global_position
 
-# --- chase camera ------------------------------------------------------------
-
-func _cam_target() -> Vector3:
-	var fwd := global_basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
-	return global_position - fwd * data.cam_distance + Vector3.UP * data.cam_height
+# --- chase camera (T-CAM-01: Scripts/vehicle/chase_rig.gd) -------------------
 
 func _snap_camera() -> void:
-	if chase_camera == null:
-		return
-	_cam_pos = _cam_target()
-	_place_camera()
+	if _chase == null:
+		_chase = ChaseRig.fit(self, chase_camera)
+	_chase.snap()
 
 func _update_camera(delta: float) -> void:
-	_cam_pos = _cam_pos.lerp(_cam_target(), 1.0 - exp(-data.cam_follow_rate * delta))
-	var t := clampf(absf(forward_speed) / maxf(data.top_speed, 0.1), 0.0, 1.0)
-	chase_camera.fov = lerpf(data.cam_fov, data.cam_fov_at_top_speed, t) + UWSettings.fov_offset()
-	_place_camera()
-
-func _place_camera() -> void:
-	var v := linear_velocity
-	v.y = 0.0
-	var ahead := v * data.cam_look_ahead
-	if ahead.length() > 4.0:
-		ahead = ahead.normalized() * 4.0
-	var look := global_position + Vector3.UP * data.cam_look_height + ahead
-	chase_camera.global_position = _cam_pos
-	if _cam_pos.distance_to(look) > 0.1:
-		chase_camera.look_at(look, Vector3.UP)
+	_chase.update(delta)

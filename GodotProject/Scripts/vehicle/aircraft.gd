@@ -35,6 +35,8 @@ var is_wrecked := false
 var sockets := {}
 var _ext := Vector3.ZERO               # throttle target, pitch stick, roll stick (set_controls)
 var _cam: Camera3D
+var _guard := LensGuard.new()          # T-CAM-01
+var _stretch := 1.0
 var _prop: Node3D
 
 func _ready() -> void:
@@ -57,12 +59,28 @@ func _ready() -> void:
 	add_child(cs)
 	_cam = Camera3D.new()
 	_cam.name = "ChaseCamera"
-	_cam.position = Vector3(0, 3.4, -11.5)
+	_cam.position = CAM_BEHIND
 	_cam.rotation = Vector3(-0.12, PI, 0)
 	_cam.far = 4000.0
 	add_child(_cam)
 	yaw = rotation.y
 	floor_snap_length = 0.3
+
+const CAM_BEHIND := Vector3(0, 3.4, -11.5)
+const CAM_OVER := Vector3(0, 3.0, 0)   # over the cabin
+
+## T-CAM-01: the same rule as in a car. A hangar wall, a parked car or a low roof brings the lens closer at
+## once; it eases back out. `delta` < 0: at once.
+func _place_camera(delta: float) -> void:
+	if LensGuard.sabotaged("chase"):
+		return
+	_guard.begin(get_world_3d(), [get_rid()])
+	var inside := global_transform * Vector3(0, 1.3, 0)
+	var top := global_transform * CAM_OVER
+	top = inside.lerp(top, _guard.reach(inside, top, true))
+	var free := _guard.reach(top, global_transform * CAM_BEHIND)
+	_stretch = free if delta < 0.0 else minf(free, _stretch + (free - _stretch) * (1.0 - exp(-3.0 * delta)) + 0.0005)
+	_cam.global_position = top.lerp(global_transform * CAM_BEHIND, _stretch)
 
 func get_socket(n: StringName) -> Node3D:
 	return sockets.get(n)
@@ -83,6 +101,7 @@ func enter(p: Node3D) -> bool:
 	driver = p
 	if p.has_method("set_in_vehicle"):
 		p.set_in_vehicle(self)
+	_place_camera(-1.0)
 	_cam.current = true
 	throttle = 0.0
 	entered.emit(p)
@@ -192,6 +211,7 @@ func _physics_process(delta: float) -> void:
 		var seat := get_socket(&"SOCKET_Seat_Driver")
 		if seat != null:
 			driver.global_position = seat.global_position
+		_place_camera(delta)
 
 func _wreck() -> void:
 	is_wrecked = true

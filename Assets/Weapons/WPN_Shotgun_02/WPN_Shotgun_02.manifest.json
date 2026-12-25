@@ -1,0 +1,445 @@
+{
+  "asset": "WPN_Shotgun_02",
+  "status": "READY FOR REVIEW",
+  "category": "Weapons",
+  "budget_key": "Weapons",
+  "source_blend": "Blender/Source/Weapons/WPN_Shotgun_02/WPN_Shotgun_02.blend",
+  "export_glb": "Assets/Weapons/WPN_Shotgun_02/WPN_Shotgun_02.glb",
+  "preview_png": "Assets/Weapons/WPN_Shotgun_02/WPN_Shotgun_02_preview.png",
+  "previews": null,
+  "tool": "underworld_pipeline 1.0.0",
+  "blender_version": "5.2.4 LTS",
+  "units": "metres (1 BU = 1 m = 1 Godot unit)",
+  "up_axis": "Blender +Z -> glTF/Godot +Y",
+  "front": "Blender -Y -> Godot +Z",
+  "aabb_godot": {
+    "min": [
+      -0.0226,
+      -0.1095,
+      -0.302
+    ],
+    "max": [
+      0.0226,
+      0.0736,
+      0.7026
+    ],
+    "size": [
+      0.0452,
+      0.1831,
+      1.0046
+    ]
+  },
+  "triangles": {
+    "lod0": 7282,
+    "budget": 8000,
+    "per_lod_total": {
+      "LOD0": 7282,
+      "LOD1": 3640,
+      "LOD2": 1816
+    }
+  },
+  "lods": [
+    {
+      "object": "Barrel",
+      "levels": [
+        {
+          "name": "Barrel",
+          "level": 0,
+          "triangles": 956
+        },
+        {
+          "name": "Barrel_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 478
+        },
+        {
+          "name": "Barrel_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 238
+        }
+      ]
+    },
+    {
+      "object": "Magazine",
+      "levels": [
+        {
+          "name": "Magazine",
+          "level": 0,
+          "triangles": 1160
+        },
+        {
+          "name": "Magazine_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 580
+        },
+        {
+          "name": "Magazine_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 290
+        }
+      ]
+    },
+    {
+      "object": "Frame",
+      "levels": [
+        {
+          "name": "Frame",
+          "level": 0,
+          "triangles": 2972
+        },
+        {
+          "name": "Frame_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 1486
+        },
+        {
+          "name": "Frame_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 742
+        }
+      ]
+    },
+    {
+      "object": "SM_Bolt",
+      "levels": [
+        {
+          "name": "SM_Bolt",
+          "level": 0,
+          "triangles": 380
+        },
+        {
+          "name": "SM_Bolt_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 190
+        },
+        {
+          "name": "SM_Bolt_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 94
+        }
+      ]
+    },
+    {
+      "object": "SM_Shell",
+      "levels": [
+        {
+          "name": "SM_Shell",
+          "level": 0,
+          "triangles": 320
+        },
+        {
+          "name": "SM_Shell_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 160
+        },
+        {
+          "name": "SM_Shell_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 80
+        }
+      ]
+    },
+    {
+      "object": "Slide",
+      "levels": [
+        {
+          "name": "Slide",
+          "level": 0,
+          "triangles": 1378
+        },
+        {
+          "name": "Slide_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 688
+        },
+        {
+          "name": "Slide_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 344
+        }
+      ]
+    },
+    {
+      "object": "Trigger",
+      "levels": [
+        {
+          "name": "Trigger",
+          "level": 0,
+          "triangles": 116
+        },
+        {
+          "name": "Trigger_LOD1",
+          "level": 1,
+          "ratio": 0.5,
+          "triangles": 58
+        },
+        {
+          "name": "Trigger_LOD2",
+          "level": 2,
+          "ratio": 0.25,
+          "triangles": 28
+        }
+      ]
+    }
+  ],
+  "collision": {
+    "mode": "authored",
+    "generated": [],
+    "existing": [
+      "UCX_WPN_Shotgun_02_00-convcolonly"
+    ]
+  },
+  "materials": [
+    "M_WPN_Shotgun_02_Atlas"
+  ],
+  "textures": [
+    {
+      "image": "T_WPN_Shotgun_02_Atlas_D",
+      "material": "M_WPN_Shotgun_02_Atlas",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true,
+      "filepath": "//T_WPN_Shotgun_02_Atlas_D.jpg"
+    },
+    {
+      "image": "T_WPN_Shotgun_02_Atlas_ORM",
+      "material": "M_WPN_Shotgun_02_Atlas",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true,
+      "filepath": "//T_WPN_Shotgun_02_Atlas_ORM.jpg"
+    },
+    {
+      "image": "T_WPN_Shotgun_02_Atlas_N",
+      "material": "M_WPN_Shotgun_02_Atlas",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true,
+      "filepath": ""
+    },
+    {
+      "image": "T_WPN_Shotgun_02_Atlas_ORM",
+      "material": "M_WPN_Shotgun_02_Atlas",
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true,
+      "filepath": "//T_WPN_Shotgun_02_Atlas_ORM.jpg"
+    }
+  ],
+  "uv_overlap": {
+    "Barrel": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0809
+    },
+    "Magazine": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0609
+    },
+    "Frame": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.2227
+    },
+    "SM_Bolt": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0088
+    },
+    "SM_Shell": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0073
+    },
+    "Slide": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0498
+    },
+    "Trigger": {
+      "overlap_fraction": 0.0,
+      "uv_coverage": 0.0012
+    }
+  },
+  "texel_density": {
+    "Barrel": {
+      "texture_px": 2048,
+      "median_px_per_m": 2423.0,
+      "p10_px_per_m": 2158.1,
+      "p90_px_per_m": 2561.9
+    },
+    "Magazine": {
+      "texture_px": 2048,
+      "median_px_per_m": 2423.0,
+      "p10_px_per_m": 2077.9,
+      "p90_px_per_m": 2532.5
+    },
+    "Frame": {
+      "texture_px": 2048,
+      "median_px_per_m": 2423.0,
+      "p10_px_per_m": 2181.2,
+      "p90_px_per_m": 2542.9
+    },
+    "SM_Bolt": {
+      "texture_px": 2048,
+      "median_px_per_m": 2423.0,
+      "p10_px_per_m": 2227.4,
+      "p90_px_per_m": 2513.3
+    },
+    "SM_Shell": {
+      "texture_px": 2048,
+      "median_px_per_m": 2423.1,
+      "p10_px_per_m": 2129.3,
+      "p90_px_per_m": 2529.7
+    },
+    "Slide": {
+      "texture_px": 2048,
+      "median_px_per_m": 2405.6,
+      "p10_px_per_m": 2140.4,
+      "p90_px_per_m": 2571.6
+    },
+    "Trigger": {
+      "texture_px": 2048,
+      "median_px_per_m": 2375.1,
+      "p10_px_per_m": 2271.7,
+      "p90_px_per_m": 2489.3
+    }
+  },
+  "clipping": [],
+  "armatures": {
+    "WeaponRig": {
+      "bones": [
+        "WpnRoot",
+        "BoltBone",
+        "MagBone",
+        "ShellBone",
+        "SlideBone",
+        "TrigBone"
+      ],
+      "deform_bones": 6
+    }
+  },
+  "blendshapes": [],
+  "animations": [
+    {
+      "name": "A_WPN_Shotgun_02_Empty",
+      "frame_start": 0.0,
+      "frame_end": 2.0,
+      "fps": 30.0,
+      "duration_s": 0.0667,
+      "frames": 2,
+      "loop": false,
+      "speed_mps": null,
+      "slots": [
+        "OBWeaponRig"
+      ]
+    },
+    {
+      "name": "A_WPN_Shotgun_02_Fire",
+      "frame_start": 0.0,
+      "frame_end": 16.0,
+      "fps": 30.0,
+      "duration_s": 0.5333,
+      "frames": 16,
+      "loop": false,
+      "speed_mps": null,
+      "slots": [
+        "OBWeaponRig"
+      ]
+    },
+    {
+      "name": "A_WPN_Shotgun_02_Reload",
+      "frame_start": 0.0,
+      "frame_end": 96.0,
+      "fps": 30.0,
+      "duration_s": 3.2,
+      "frames": 96,
+      "loop": false,
+      "speed_mps": null,
+      "slots": [
+        "OBWeaponRig"
+      ]
+    }
+  ],
+  "sockets": {
+    "SOCKET_Grip": {
+      "parent": "WPN_Shotgun_02",
+      "parent_bone": null,
+      "position_godot": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    "SOCKET_Muzzle": {
+      "parent": "WPN_Shotgun_02",
+      "parent_bone": null,
+      "position_godot": [
+        0.0,
+        0.052,
+        0.7046
+      ]
+    },
+    "SOCKET_Eject": {
+      "parent": "WPN_Shotgun_02",
+      "parent_bone": null,
+      "position_godot": [
+        -0.02,
+        0.053,
+        0.15
+      ]
+    }
+  },
+  "silhouette": null,
+  "nodes": [
+    "Barrel_LOD1",
+    "Barrel_LOD2",
+    "Barrel",
+    "Frame_LOD1",
+    "Frame_LOD2",
+    "Frame",
+    "SOCKET_Eject",
+    "SOCKET_Grip",
+    "SOCKET_Muzzle",
+    "UCX_WPN_Shotgun_02_00-convcolonly",
+    "SM_Bolt_LOD1",
+    "SM_Bolt_LOD2",
+    "SM_Bolt",
+    "BoltBone",
+    "Magazine_LOD1",
+    "Magazine_LOD2",
+    "Magazine",
+    "MagBone",
+    "SM_Shell_LOD1",
+    "SM_Shell_LOD2",
+    "SM_Shell",
+    "ShellBone",
+    "Slide_LOD1",
+    "Slide_LOD2",
+    "Slide",
+    "SlideBone",
+    "Trigger_LOD1",
+    "Trigger_LOD2",
+    "Trigger",
+    "TrigBone",
+    "WpnRoot",
+    "WeaponRig",
+    "WPN_Shotgun_02"
+  ],
+  "glb_bytes": 3903292
+}

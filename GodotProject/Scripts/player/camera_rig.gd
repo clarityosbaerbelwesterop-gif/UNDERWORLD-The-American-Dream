@@ -79,6 +79,8 @@ var _pending_look := Vector2.ZERO
 var _pivot := Vector3.ZERO
 ## Meshes hidden by the B-010 near-plane guard in the previous rig update.
 var _near_hidden_meshes: Array[MeshInstance3D] = []
+## The rest of him while the lens is in him: only his shadow stays (mesh -> cast_shadow it had).
+var _shadow_only := {}
 var _guard := LensGuard.new()
 ## Share of the framing the lens has right now: x = shoulder (negative = the other one), y = arm (0 = at his head).
 var _room := Vector2.ONE
@@ -99,6 +101,10 @@ func _ready() -> void:
 func attach(p: PlayerController) -> void:
 	player = p
 	spring_arm.add_excluded_object(p.get_rid())
+	p.vehicle_changed.connect(func(v: Node3D) -> void:
+		if v != null:            # this camera rests while he drives: nobody stays hidden or faded
+			_restore_near_hidden_meshes()
+			_guard.release())
 	_pivot = p.global_position + Vector3(0.0, pivot_height, 0.0)
 	global_position = _pivot
 	_apply_rotation()
@@ -357,15 +363,25 @@ func _update_aim_ray() -> void:
 		aim_normal = hit.normal
 		aim_collider = hit.collider
 
+const GUARD_WITHIN := 0.95      # metres from his axis; the lens at full aim framing stands 1.0 to 1.4 m away
+
 ## B-010: a wall can shorten the spring arm until Jason crosses the near plane.
-## Hide only the meshes straddling that plane instead of rendering clipped body parts.
+## Meshes straddling that plane are hidden instead of rendering clipped body parts. T-CAM-01: one hidden piece
+## leaves a hollow jacket, loose hair or eyes, so then all of him goes (his shadow stays), until the lens is clear.
 ## Their previous visible state is restored on the next update, so normal framing,
 ## dialogue cameras and vehicle cameras are unaffected.
 func _prevent_near_plane_clipping() -> void:
+	# a little more room before he comes back than before he goes: no flicker on the edge
+	var margin := camera.near + (0.05 if not _near_hidden_meshes.is_empty() else 0.0)
 	_restore_near_hidden_meshes()
 	if not camera.current or player == null or player.visual == null:
 		return
 	if OS.is_debug_build() and OS.get_environment("UW_CAMERA_SABOTAGE") == "1":
+		return
+	# at arm's length nothing of him can reach the near plane; the boxes below are far bigger than he is
+	var off := camera.global_position - player.global_position
+	off.y -= clampf(off.y, 0.0, player.stand_height)
+	if off.length() > GUARD_WITHIN and not LensGuard.sabotaged("body"):
 		return
 	var meshes: Array[MeshInstance3D] = []
 	_collect_visible_meshes(player.visual, meshes)
@@ -374,15 +390,25 @@ func _prevent_near_plane_clipping() -> void:
 		var world_box := mesh.global_transform * mesh.get_aabb()
 		var depths := _aabb_depth_range(inverse, world_box)
 		# depth.x <= depth.y; a box entirely behind the camera cannot be clipped.
-		if depths.y > 0.0 and depths.x < camera.near:
+		if depths.y > 0.0 and depths.x < margin:
 			mesh.visible = false
 			_near_hidden_meshes.append(mesh)
+	if _near_hidden_meshes.is_empty() or LensGuard.sabotaged("body"):
+		return
+	for mesh in meshes:
+		if mesh.visible:
+			_shadow_only[mesh] = mesh.cast_shadow
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 func _restore_near_hidden_meshes() -> void:
 	for mesh in _near_hidden_meshes:
 		if is_instance_valid(mesh):
 			mesh.visible = true
 	_near_hidden_meshes.clear()
+	for mesh in _shadow_only:
+		if is_instance_valid(mesh):
+			mesh.cast_shadow = _shadow_only[mesh]
+	_shadow_only.clear()
 
 func _collect_visible_meshes(node: Node, result: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D and (node as MeshInstance3D).is_visible_in_tree():

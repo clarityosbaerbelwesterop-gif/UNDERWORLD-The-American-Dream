@@ -11,8 +11,9 @@ extends SceneTree
 ## Negative controls (debug builds): UW_CAMERA_SABOTAGE=arm   the old arm that starts beside the shoulder and snaps
 ##                                   UW_CAMERA_SABOTAGE=chase the old chase camera without any collision test
 ##                                   UW_CAMERA_SABOTAGE=people nobody at the lens fades
+##                                   UW_CAMERA_SABOTAGE=body   only the pieces of Jason at the near plane go: a hollow jacket
 ## LA drives the whole fleet, Brooklyn three cars of three heights; UW_CLIP_ALL=1 drives all in both.
-## Narrow a run while working: UW_CLIP_CITY=LA|NY, UW_CLIP_PART=foot|car|motion|people
+## Narrow a run while working: UW_CLIP_CITY=LA|NY|M01, UW_CLIP_PART=foot|car|motion|people
 const HZ := 60.0
 const SOLID := 1 | 8                # World | Vehicles
 const PROBE := 0.12                 # near plane corner at 82 deg and 16:9 is 0.10 m away
@@ -32,6 +33,7 @@ var place := ""
 var frames_seen := 0
 var bad := {}                       # place -> {"inside", "behind", "frames", "worst"}
 var watch := Callable()             # one audit per frame while it is set
+var gone := 0                       # frames without Jason in the picture
 var total := Vector3i.ZERO          # frames, inside, behind
 var car: Vehicle
 
@@ -67,7 +69,7 @@ func wants(part: String) -> bool:
 # --- the rules ----------------------------------------------------------------
 
 func space() -> PhysicsDirectSpaceState3D:
-	return w.get_world_3d().direct_space_state
+	return root.get_world_3d().direct_space_state
 
 func ray(from: Vector3, to: Vector3, mask := SOLID, skip: Array[RID] = []) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, to, mask, skip)
@@ -95,7 +97,7 @@ func _what(hit: Dictionary) -> String:
 	return String(n.scene_file_path.get_file().get_basename() if n.scene_file_path != "" and n != w else String(c.name))
 
 func _note(kind: String, text: String) -> void:
-	var e: Dictionary = bad.get_or_add(place, {"frames": 0, "inside": 0, "behind": 0, "worst": ""})
+	var e: Dictionary = bad.get_or_add(place, {"frames": 0, "inside": 0, "behind": 0, "half": 0, "worst": ""})
 	e[kind] += 1
 	if e.worst == "":
 		e.worst = text
@@ -105,7 +107,7 @@ func audit(cam: Camera3D, head: Vector3, skip: Array[RID]) -> void:
 		return
 	var lens := cam.global_position
 	frames_seen += 1
-	(bad.get_or_add(place, {"frames": 0, "inside": 0, "behind": 0, "worst": ""}) as Dictionary).frames += 1
+	(bad.get_or_add(place, {"frames": 0, "inside": 0, "behind": 0, "half": 0, "worst": ""}) as Dictionary).frames += 1
 	var over := touches(lens, PROBE, SOLID, skip)
 	if OS.get_environment("UW_CLIP_VERBOSE") != "" and not over.is_empty():
 		print("[CLIP] ", place, " in ", _what(over[0]), " lens ", lens, " head ", head, " car ", car.global_transform if is_instance_valid(car) else null)
@@ -122,6 +124,32 @@ func audit_foot() -> void:
 	if p.vehicle == null:
 		var h := HEAD if not p.is_crouching else 1.05
 		audit(rig.camera, p.global_position + Vector3.UP * h, [p.get_rid()])
+		if rig.camera.is_current():
+			var half := _half_of_him()
+			if half != "":
+				_note("half", half)
+
+## Jason is either whole in the picture or not in it at all: a piece less, or the lens in his flesh, shows him from the
+## inside. "" = fine.
+func _half_of_him() -> String:
+	var shown := 0
+	var all := 0
+	for n in p.visual.find_children("SK_Jason*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		all += 1
+		shown += int(mi.is_visible_in_tree() and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	if shown == 0:
+		gone += 1
+		return ""
+	if shown < all:
+		return "%d of %d pieces of him in the picture" % [shown, all]
+	var sk := p.visual.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for i in sk.get_bone_count():
+		var bone := sk.get_bone_name(i).to_lower()
+		var thick := 0.2 if bone.contains("spine") or bone.contains("head") or bone.contains("neck") or bone.contains("chest") or bone.contains("hips") else 0.12
+		if (sk.global_transform * sk.get_bone_global_pose(i).origin).distance_to(rig.camera.global_position) < thick:
+			return "the lens is in his %s" % bone
+	return ""
 
 func audit_car() -> void:
 	if is_instance_valid(car) and p.vehicle == car:
@@ -148,7 +176,8 @@ func verdict(at: String) -> void:
 		check(false, "%s: nothing was measured" % at)
 		return
 	total += Vector3i(e.frames, e.inside, e.behind)
-	check(e.inside == 0 and e.behind == 0, "%s: %d of %d frames inside, %d behind%s" % [at, e.inside, e.frames, e.behind,
+	check(e.inside == 0 and e.behind == 0 and e.half == 0, "%s: %d of %d frames inside, %d behind%s%s" % [at, e.inside, e.frames, e.behind,
+		"" if e.half == 0 else ", %d show him in pieces" % e.half,
 		"" if e.worst == "" else " (first: %s)" % e.worst])
 
 # --- places --------------------------------------------------------------------
@@ -362,6 +391,15 @@ func _motion() -> void:
 	var head := func() -> Vector3: return p.global_position + Vector3.UP * HEAD
 	var full: float = rig.camera.global_position.distance_to(head.call())
 	check(full > 3.0, "%s open street: the camera stands %.2f m behind him" % [w.city, full])
+	gone = 0
+	place = "%s open street, all round" % w.city
+	await sweep()
+	watch = Callable()
+	verdict(place)
+	check(gone == 0, "%s open street: he is in the picture all the time (%d frames without him)" % [w.city, gone])
+	rig.set_yaw(0.0)
+	set_pitch(-12.0)
+	await frames(150)
 	place = "%s a wall drops in behind him" % w.city
 	var b := _wall(Vector3(8, 6, 0.3), spot + Vector3(0, 3, 1.5))
 	await frames(1)               # the body enters the space
@@ -433,6 +471,25 @@ func _motion() -> void:
 	room = rig.camera.global_position.distance_to(head.call())
 	Input.action_release("aim")
 	check(room > 0.9, "%s and while he aims (%.2f m)" % [w.city, room])
+	await frames(30)
+	# F-5-4: his back to the wall, aiming, letting go, turning 25 degrees each way
+	b.global_transform = Transform3D(Basis.IDENTITY, spot + Vector3(0, 3, 0.6))
+	put(spot)
+	place = "%s his back to the wall, aiming" % w.city
+	await frames(2)
+	watch = audit_foot
+	for deg: float in [0.0, 25.0, -25.0]:
+		for shoulder in 2:
+			for up: float in [-12.0, 20.0, -35.0]:
+				rig.set_yaw(deg_to_rad(deg))
+				set_pitch(up)
+				Input.action_press("aim")
+				await frames(35)
+				Input.action_release("aim")
+				await frames(35)
+			rig.swap_shoulder()
+	watch = Callable()
+	verdict(place)
 	# the crosshair ray starts at the lens and runs along the picture's centre
 	var r := rig.get_aim_ray()
 	check((r[0] as Vector3).distance_to(rig.camera.global_position) < 0.02 and (r[1] as Vector3).dot(-rig.camera.global_basis.z) > 0.99999,
@@ -738,10 +795,64 @@ func _plane(at: Vector3, way: Basis) -> void:
 	if made:
 		plane.queue_free()
 
+# --- the garage of Dead Drop (live finds F-5-2, F-5-4) ----------------------------
+
+func _garage() -> void:
+	var level := (load("res://Scenes/Levels/LA_CallowayAve.tscn") as PackedScene).instantiate()
+	root.add_child(level)
+	await frames(30)
+	p = level.get_node("Player") as PlayerController
+	rig = p.camera_rig
+	(p.get_node("Health") as DamageReceiver).invulnerable = true
+	for n in get_nodes_in_group(&"npc") + get_nodes_in_group(&"enemies"):
+		(n as Node).queue_free()
+	var g := (level.find_child("Bldg_GarageM01", true, false) as Node3D).global_position
+	var inner := AABB(g + Vector3(-4.7, -0.5, -3.8), Vector3(9.4, 6.0, 7.6))
+	# every spot of the floor where he fits, 1.2 m apart and 0.4 m off the walls; the flank door is in the +Z wall
+	var spots := 0
+	var left := 0
+	var out := [0, ""]
+	for x: float in [-3.0, -2.0, -0.8, 0.6, 2.0, 3.3, 4.35]:
+		for z: float in [-3.4, -1.2, 1.0, 2.6, 3.4]:
+			var at := g + Vector3(x, 0.2, z)
+			var q := PhysicsShapeQueryParameters3D.new()
+			var s := CylinderShape3D.new()
+			s.radius = 0.36
+			s.height = 1.6
+			q.shape = s
+			q.transform.origin = at + Vector3.UP * 0.95
+			q.collision_mask = SOLID
+			if not space().intersect_shape(q, 1).is_empty():
+				continue
+			spots += 1
+			place = "M01 garage %.1f / %.1f" % [x, z]
+			watch = Callable()
+			put(at)
+			await frames(15)
+			# the outside only shows through an open door: the straight line from his head to the lens leaves by one
+			watch = func() -> void:
+				audit_foot()
+				if inner.has_point(p.global_position + Vector3.UP) and not inner.has_point(rig.camera.global_position):
+					out[0] += 1
+					out[1] = place
+			var had := failures.size()
+			await sweep()
+			watch = Callable()
+			verdict(place)
+			left += int(failures.size() > had)
+	check(spots >= 8, "M01 garage: %d spots measured, %d of them bad" % [spots, left])
+	print("[CLIP] garage: %d frames with the lens outside, seen through a door (last at %s)" % out)
+	watch = Callable()
+	release_all()
+	level.queue_free()
+	await frames(5)
+
 # --- run --------------------------------------------------------------------------
 
 func _run() -> void:
 	print("[GPTEST] == the camera stays out of walls, cars and people (T-CAM-01), sabotage '%s'" % OS.get_environment("UW_CAMERA_SABOTAGE"))
+	if OS.get_environment("UW_CLIP_CITY") in ["", "M01"] and wants("foot"):
+		await _garage()
 	for city: String in ["LA", "NY"]:
 		if OS.get_environment("UW_CLIP_CITY") not in ["", city]:
 			continue
@@ -774,7 +885,7 @@ func _run() -> void:
 		w.queue_free()
 		await frames(5)
 	print("[CLIP] TOTAL frames %d, inside %d, behind %d, places %d, places failed %d" % [total.x, total.y, total.z, bad.size(),
-		bad.values().filter(func(e): return e.inside + e.behind > 0).size()])
+		bad.values().filter(func(e): return e.inside + e.behind + e.half > 0).size()])
 	if failures.is_empty():
 		print("[GPTEST] RESULT: PASS")
 		quit(0)

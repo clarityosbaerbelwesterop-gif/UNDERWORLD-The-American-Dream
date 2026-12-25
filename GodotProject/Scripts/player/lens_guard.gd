@@ -3,7 +3,7 @@
 #   reach()   how far a ball the size of the lens gets from a free point towards where the camera wants to be
 #   clear()   can the point he looks from see the lens?
 #   people()  whoever the lens would stand in fades out and comes back; people never push the camera
-# Debug sabotage (UW_CAMERA_SABOTAGE): arm | chase | people (old = all three) bring the old faults back, see Tests/test_camera_clip.gd.
+# Debug sabotage (UW_CAMERA_SABOTAGE): arm | chase | people | body (old = all four) bring the old faults back, see Tests/test_camera_clip.gd.
 class_name LensGuard
 extends RefCounted
 

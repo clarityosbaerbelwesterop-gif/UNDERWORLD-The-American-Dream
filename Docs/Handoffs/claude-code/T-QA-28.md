@@ -33,7 +33,7 @@
 - Measured before the fix, keys only, 20 s: leaving the yards on foot and by car, solid ground (fine). Over the land's edge at z = 1200: 669 m deep on foot, 648 m in the car, alive, no way out. Same during The Route.
 - Dead Drop was worse: 2800 m of land drawn, only the inner 900 m solid. He sank through the picture 450 m from the block. Now as large as the picture.
 - `Scripts/world/world_edge.gd` catches at 12 m depth. A lost mission car fails the mission ("Sedan destroyed"); any other car is removed.
-- `UW_EDGE_SABOTAGE`: @@SAB@@
+- `UW_EDGE_SABOTAGE`: `fall` 15 FAIL, `car` 5 FAIL, `land` 1 FAIL (logs of 24.12., each run ended FAIL); the test on the code before the fix: 16 FAIL
 - PROPOSED: a real sea or river with a shore, or a road block before the edge; today the land simply ends.
 
 ## 5 Story coverage – work list for the next round
@@ -63,4 +63,4 @@ How: **input** = only keys / pad from a prepared save; **mixed** = pad for doors
 
 ## Not verified
 Real GPU, human play, a full Linux export (the orchestrator does it at the end), the full gate.
-Pictures: @@PICS@@
+Pictures: none – the picture tool `Tests/tools/capture_world_edge.gd` is written, its pictures were not taken before the engineer was cut off by the usage limit

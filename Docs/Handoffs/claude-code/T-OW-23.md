@@ -1,6 +1,6 @@
 # T-OW-23 - traffic keeps its distance, gives room, and does not lock a crossing
 
-Branch `wt-traffic`, base `ae6fdb86`. Status: work in progress until the last section says otherwise. Not judged on a real GPU, not played by a human.
+Branch `wt-traffic`, base `ae6fdb86`. Status: finished on the task's own tests, not independently reviewed. Not judged on a real GPU, not played by a human.
 
 ## What the player gets
 - A car that comes up behind the player's car stops about 5 m short of it (bumper to bumper) and does not creep closer.
@@ -26,4 +26,58 @@ The first version of `exit_free` in this branch looked at the middle of a car on
 Real worlds, real cars; the player really sits in the van and drives it with input actions.
 S1 van in the lane 90 s, S2 van across both lanes, S3/S3b backing out of a queue (with and without room behind), S4 traffic with the player at the kerb, S5 twelve cars at a crossing, S6 van in the lane right behind a crossing, S7 nose to nose, S8/S8b empty car in the lane, S9 exit shut, S9b dead car in the crossing.
 
-@@NUMBERS@@
+Final state, gate length (75 s soaks), LA and NY, all scenes: no contact with the player's van, van moved at most 0.2 cm, first and smallest gap 5.0 m in S1, all cars past it one by one; S2 nearest car 4.4 m, street flowing 9 s after the van leaves; S3 the car behind backs up 2.1 m, 0 m into the gap; S5 twelve cars through in 31 s; S7 pushed 0 cm; S9 exit shut: all nine away after 54 s, nobody standing in the crossing.
+In those two full runs only S8 "they go round it" was red (2 and 3 of 5): the others had taken another street because somebody was already waiting there. That is wanted, so the new check now asks that all five get on and at least two go round. S8 with the corrected check is green in both cities.
+
+### Ten simulated minutes, up to 10 cars (`UW_MANNERS_SOAK=600`)
+| | contacts | on the sidewalk > 2 s | across the lane > 5 s | standing > 30 s without a reason | longest | km driven |
+|---|---|---|---|---|---|---|
+| LA before, player at the kerb (S4) | 45 | 5 | 4 | 2 | 280 s | 28.2 |
+| LA now, S4 | 0 | 0 | 0 | 0 | 6 s | 30.0 |
+| NY before, S4 | 33 | 4 | 2 | 0 | 4 s | 31.5 |
+| NY now, S4 | 0 | 0 | 0 | 0 | 4 s | 32.5 |
+| LA now, van in the lane behind a crossing (S6) | 0 | 0 | 0 | 0 | 28 s | 23.2 |
+@@S6NY@@
+
+### Red on the code before (`ae6fdb86`, same test file, LA)
+| Scene | Before |
+|---|---|
+| S1 | first stop 3.8 m, then creeping up to 1.0 m; 1 of 4 cars gets past in 90 s |
+| S2 | nearest car 0.8 m, contact while the van drives out |
+| S3 | drives 5.2 m into the gap he opens |
+| S7 | sedan 8 cm from his bumper pushes him 44 m in 8 s; on full gas he is still pushed back 8.2 m |
+| S8b | car appears 12 m behind the parked car and hits it (24 contact frames, 15 cm) |
+| S9 | crossing locked, a car stands in it 54 s, 3 of 9 get away in 110 s |
+| S5 | clears, but 772 contact frames |
+
+S8 (parked car straight in the lane) was never rammed before either; only the askew one after a close spawn was. The exact course of F-2-8 (it was not filmed) is therefore a reconstruction. S9b was run on the old code only in a first version of the scene that proved nothing; it is judged by the negative control `box`.
+
+### Negative controls (`UW_TRAFFIC_SABOTAGE`, debug builds only)
+| mode | brings back | suite (scenes) | FAIL |
+|---|---|---|---|
+| tailgate | bumper to bumper | test_traffic_manners S1,S3 | 10 |
+| push | the player's car stops counting after 3 s | S1,S7 | 6 |
+| barge | no room, into his gap | S3 | 3 |
+| box | into the crossing in any case | S9 | 4 |
+| kerb | past on the right over the sidewalk | S1 | 3 |
+| jam | nobody sorts anything out | S1,S9 | 5 |
+| jam | | test_traffic_jam | 3 |
+| uniform / approach / popin | old modes | test_street_life | 4 / 4 / 1 |
+| lights | old mode | test_world | 1 |
+| spawn | old mode | test_world_ny | 1 |
+
+### Other suites on the final code
+Green: test_traffic_jam 6, test_street_life 16, test_world_systems 21, test_world 30, test_stream_budget 12, test_ped_repath 6, test_car_crew 21, test_street_encounters 28, test_vehicle 148, test_vehicle_fleet 61, test_races_and_rosa 44, test_garage_jobs 84, test_bank_escape 33, test_story_world 52, test_world_ny 40, test_story_shots 33, test_perf_bench 48.
+**Red: test_gps 31/1** ("dialogue camera hides the map and clears the old target"). It fails the same way on `ae6fdb86` without this work; not touched here.
+test_car_crew failed once on 24.12. ("a car wrecked by driving just stops") while the machine was overloaded and passed twice since. The cause was not found.
+
+## Evidence (not in the repo)
+`/tmp/claude-0/wtlogs/traffic/evidence/`: `sheet.jpg` (top-down plots, left before, right now: S1, S2, S9), `queue.jpg` (three frames of the queue behind the van Downtown, software renderer). The frames show the first car waiting, swinging out and gone. The queue is small in the picture, and a street light far down the road blows out into a white disc with a black core; that is not from this work.
+
+## Open
+- Not played by a human and not seen on a real GPU. The cost per frame of the new look-ahead was not measured (each driver looks every 4th physics frame).
+- With the player pressing against it on full gas, the other car is pushed along (contact is his own doing). He gets on 25 m in 5 s.
+- When a street behind a crossing is shut, drivers leave for another street after 5 s; behind a stopped car there may then be fewer cars than expected.
+- The gate run of the new suite plays both cities one after the other and takes long on a busy machine (LA alone about 10 minutes at load 25).
+- Story and job cars (`road_driver.gd`) still use their own driver; not changed.
+- The crowd of passers-by at the kerb (F-2-8, F-3-9) is not part of this.

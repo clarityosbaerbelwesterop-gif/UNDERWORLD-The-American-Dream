@@ -1,6 +1,6 @@
 ## T-MIS-10: after a failure, a death or an arrest nothing he still holds down may act in the game that comes back.
 ## Shut from the moment it happens; when play returns, it opens as soon as every button, trigger and the walking
-## stick he held at that moment was let go once. PlayerController.input_enabled and Aircraft ask closed().
+## stick he held at that moment was let go once. PlayerController.input_enabled, Vehicle and Aircraft ask closed().
 ## Negative control (debug builds): UW_CHECKPOINT_SABOTAGE=hot_input  the gate never shuts (as shipped before).
 class_name InputGate
 extends Node
@@ -8,7 +8,6 @@ extends Node
 static var _gate: InputGate
 var _sealed := true
 var _held := {}
-var _car: Vehicle
 
 static func closed() -> bool:
 	return is_instance_valid(_gate) and not _gate.is_queued_for_deletion() \
@@ -29,20 +28,21 @@ static func release() -> void:
 	if not is_instance_valid(_gate):
 		return
 	_gate._sealed = false
-	if is_instance_valid(_gate._car):
-		_gate._car.control_override = false
 	for a in InputMap.get_actions():
 		if not String(a).begins_with("look_") and (not String(a).begins_with("ui_") or a == &"ui_accept") and Input.is_action_pressed(a):
 			_gate._held[a] = true
 	if _gate._held.is_empty():
 		_gate._open()
 
-## Whoever sat at the wheel no longer drives; the car brakes and rolls out. It takes keys again after release().
+## A script that was driving for him lets go as well. That the car brakes, stays and does not listen to him while the
+## gate is shut is the car's own rule: Vehicle.taken_away().
 static func stop_car(player: PlayerController) -> void:
 	var car := player.vehicle as Vehicle if player != null else null
 	if car != null and closed():
-		car.set_controls(0.0, 0.7, 0.0)
-		_gate._car = car
+		if CarTakeover.sabotage("dead_hands"):       # as shipped: nothing on a stolen car, reverse gear on his own
+			car.set_controls(0.0, 0.7, 0.0)
+		else:
+			CarTakeover.release(car)
 
 func _physics_process(_delta: float) -> void:
 	if _sealed:

@@ -814,6 +814,7 @@ func start_dialogue_cam(npc_name: String) -> void:
 	var p := _world.player
 	if npc == null or p == null:
 		return
+	_hold_car(p)
 	var a := _world.focus_position()
 	var b := npc.global_position
 	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
@@ -853,6 +854,27 @@ func start_dialogue_cam(npc_name: String) -> void:
 		hud.set_letterbox(true)
 	DialogueSkip.roll(dialogue_cam, manager, hud)
 
+## He came by car: it brakes and waits for as long as the talk is filmed, and he stays in it. Half out of the door
+## already, he stands beside it from the first picture on.
+var _talk_car: Vehicle
+func _hold_car(p: PlayerController) -> void:
+	var car := p.vehicle as Vehicle
+	if car == null:
+		return
+	if car.state == Vehicle.State.EXITING and not CarTakeover.sabotage("talk_drives"):
+		car.eject_driver()
+		_quiet_after_exit()
+		return
+	_talk_car = car
+	car.hold_for(&"talk", true)
+
+## PlayerController.leave_vehicle() gives the keys back two ticks after he is out; not while the talk goes on.
+func _quiet_after_exit() -> void:
+	for i in 3:
+		await get_tree().physics_frame
+	if is_instance_valid(dialogue_cam) and _dialogue_return == null and _world.player.vehicle == null:
+		_world.player.input_enabled = false
+
 func _lines_now() -> int:
 	var o := manager.current_objective() if manager != null else null
 	return o.subtitles.size() if o != null else 1
@@ -888,6 +910,9 @@ func _stow(on: bool) -> void:
 
 func end_dialogue_cam() -> void:
 	director = null
+	if is_instance_valid(_talk_car):
+		_talk_car.hold_for(&"talk", false)
+	_talk_car = null
 	WorldMarker.quiet = false
 	if AudioDirector.instance != null:
 		AudioDirector.instance.talk_music(false)

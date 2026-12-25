@@ -350,6 +350,8 @@ func _update_visual() -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	visual.set_speed(speed)
 	visual.set_aiming(fsm.state == "engage" or fsm.state == "take_cover" or fsm.state == "in_cover")
+	if arrest_mode or stand_down:
+		visual.set_aiming(arrest_mode and not stand_down and target != null and _flat_dist(target.global_position) < 15.0)
 	visual.set_crouching(false)
 	visual.set_dead(is_dead())
 	var fights := visual.aiming and target != null and not is_dead()
@@ -491,6 +493,9 @@ func _enter_state(s: String, _from: String, ev: String) -> void:
 			died.emit()
 
 func _tick_state(delta: float) -> void:
+	if (arrest_mode or stand_down) and fsm.state != "flee":
+		_tick_orders(delta)
+		return
 	match fsm.state:
 		"idle":
 			_tick_route(delta)
@@ -542,21 +547,64 @@ func _nearest_route_index() -> int:
 			best = i
 	return best
 
-## T-OW-09: police at 1-2 stars walk up and arrest an unarmed-looking suspect instead of shooting
+## T-OW-09, T-OW-25: police at 1-2 stars walk up and arrest a suspect who is no threat instead of shooting
 ## (RespawnSystem sets this every physics frame; Busted needs an officer within arm's reach).
-var arrest_mode := false
+var arrest_mode := false:
+	set(v):
+		if v and not arrest_mode:
+			_release_cover()
+			_set_crouch(false)
+		arrest_mode = v
+## T-OW-25: the case is closed, or his partner is leaving: gun down, back to `post` (INF = he stays where he is).
+var stand_down := false
+var post := Vector3.INF
+var _held_up := 0.0            # s he has been walking against something
+var _sidestep := 0.0
+
+## Where an officer stands to arrest somebody: beside him, or at the nearer door of his car.
+func _arrest_spot() -> Vector3:
+	if not (target is Vehicle):
+		return target.global_position
+	var best: Vector3 = target.global_position
+	var near := INF
+	for side: StringName in Vehicle.EXIT_DOORS:
+		var door := (target as Vehicle).get_socket(side)
+		if door != null and _flat_dist(door.global_position) < near:
+			near = _flat_dist(door.global_position)
+			best = door.global_position
+	return best
+
+func _tick_orders(delta: float) -> void:
+	var goal := post if stand_down else (_arrest_spot() if target != null else Vector3.INF)
+	_face_point = null
+	if not goal.is_finite():
+		_stop()
+		return
+	var d := _flat_dist(goal)
+	if not stand_down and d < 15.0:
+		_face_point = target.global_position
+	if d <= (0.7 if stand_down or target is Vehicle else 1.4):
+		_stop()
+		_held_up = 0.0
+		return
+	# a car or a pole between them: a step to the side
+	_sidestep -= delta
+	if _sidestep > 0.0:
+		return
+	_held_up = _held_up + delta if Vector2(velocity.x, velocity.z).length() < 0.5 else 0.0
+	if _held_up > 0.5:
+		_held_up = 0.0
+		_sidestep = 0.7
+		var way := goal - global_position
+		way.y = 0.0
+		_move_to(global_position + way.normalized().rotated(Vector3.UP, 1.9 if _rng.randf() < 0.5 else -1.9) * 3.0, profile.run_speed)
+		return
+	_move_to(goal, profile.run_speed if d > 4.0 or stand_down else profile.walk_speed * 1.4)
 
 func _tick_engage(delta: float) -> void:
 	if target == null:
 		return
 	_face_point = target.global_position if target_visible else last_known_pos
-	if arrest_mode:
-		var d0 := _flat_dist(target.global_position)
-		if d0 > 1.4:
-			_move_to(target.global_position, profile.run_speed if d0 > 6.0 else profile.walk_speed * 1.4)
-		else:
-			_stop()
-		return
 	if profile.use_cover:
 		_cover_retry -= delta
 		if _cover_retry <= 0.0:
@@ -623,7 +671,7 @@ func aim_error_deg_for(distance: float, target_speed: float) -> float:
 
 ## Bursts at the target with AI aim error on top of the weapon's hip spread.
 func _combat_fire(delta: float) -> void:
-	if weapon == null or weapon.data == null or target == null:
+	if weapon == null or weapon.data == null or target == null or arrest_mode or stand_down:
 		return
 	if _reaction_left > 0.0:
 		_reaction_left -= delta

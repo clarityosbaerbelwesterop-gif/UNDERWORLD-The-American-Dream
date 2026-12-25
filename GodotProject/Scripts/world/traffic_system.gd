@@ -103,6 +103,8 @@ func _physics_process(delta: float) -> void:
 		var hijacked := p != null and p.vehicle == car
 		if hijacked or car.is_wrecked():
 			drivers.erase(d)          # the player took it / it is wrecked: no longer ambient
+			if car.is_in_group(&"police_cars"):
+				continue              # WantedSystem sees to the officers (T-OW-25)
 			_everybody_out(car, hijacked)
 			if not hijacked:
 				car.set_controls(0, 1, 0)
@@ -235,6 +237,28 @@ func _everybody_out(car: Vehicle, jacked: bool) -> void:
 		var wanted := _world.get_node_or_null("Wanted") as WantedSystem
 		if wanted != null:
 			wanted.report("car_jacked")
+
+## A patrol car without a call drives like everybody else (T-OW-25): on the street it stands on, the way it points.
+func adopt(car: Vehicle) -> bool:
+	if suspended or _streamer == null or not _cell_loaded(car.global_position) or drivers.any(func(d): return d["car"] == car):
+		return false
+	var pos := TrafficPilot.flat(car.global_position)
+	var f := TrafficPilot.flat(car.global_basis.z)
+	var way := Vector2i(int(signf(f.x)), 0) if absf(f.x) > absf(f.y) else Vector2i(0, int(signf(f.y)))
+	if absf(TrafficPilot._off(pos.y if way.x != 0 else pos.x)) > WorldLayout.INTERSECTION_HALF:
+		way = Vector2i(0, 1 if f.y >= 0.0 else -1) if way.x != 0 else Vector2i(1 if f.x >= 0.0 else -1, 0)      # across the street
+	var n := Vector2i(((pos - Vector2.ONE * WorldLayout.ORIGIN) / WorldLayout.PITCH).round())
+	for turned in 2:
+		var dist := (pos - TrafficPilot.flat(WorldLayout.node_pos(n.x, n.y))).dot(Vector2(way))
+		var a := n if dist > -TrafficPilot.LINE - 1.0 else n - way
+		if WorldLayout.valid_node(a.x, a.y) and WorldLayout.valid_node(a.x + way.x, a.y + way.y):
+			drivers.append({"car": car, "a": a, "b": a + way, "next": _choose_next(a, a + way), "held": 0.0, "stopped_red": false, "born": clock})
+			return true
+		way = -way
+	return false
+
+func release(car: Vehicle) -> void:
+	drivers = drivers.filter(func(d): return d["car"] != car)
 
 func _occupied(pos: Vector3, r: float, in_lane := false) -> bool:
 	for c in get_tree().get_nodes_in_group(&"vehicles"):

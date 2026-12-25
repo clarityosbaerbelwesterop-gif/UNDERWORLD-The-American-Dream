@@ -416,7 +416,7 @@ func drive(delta: float) -> void:
 	var u := Vector2(b - a)
 	var to_node := (flat(WorldLayout.node_pos(b.x, b.y)) - pos).dot(u)
 	var to_line := to_node - LINE - front
-	if claim == a and a != b and WorldLayout.PITCH - to_node > BOX_OUT + rear or claim != a and claim != b:
+	if claim == a and a != b and WorldLayout.PITCH - to_node > TrafficSystem.BOX_CLEAR + rear or claim != a and claim != b:
 		claim = Vector2i(-1, -1)
 
 	if not is_instance_valid(nose_who):

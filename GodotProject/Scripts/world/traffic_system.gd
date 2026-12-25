@@ -165,10 +165,8 @@ func _try_spawn(focus: Vector3) -> void:
 			continue
 		var pos := WorldLayout.lane_point(a, b, rng.randf_range(0.25, 0.75))
 		var dist := pos.distance_to(focus)
-		if dist > spawn_max or not _cell_loaded(pos) or _occupied(pos, 12.0):
+		if dist > spawn_max or not _cell_loaded(pos) or not _spot_free(pos, WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)):
 			continue
-		if _occupied(pos + (WorldLayout.node_pos(b.x, b.y) - WorldLayout.node_pos(a.x, a.y)).normalized() * 15.0, 7.0, true):
-			continue                                 # he arrives rolling: not onto the back of a queue
 		var seen := StreetView.sees(cam, pos + Vector3(0, 1.0, 0))
 		if dist < (seen_spawn_min if seen and mode != "popin" else hidden_spawn_min):
 			continue
@@ -243,6 +241,10 @@ func _occupied(pos: Vector3, r: float, in_lane := false) -> bool:
 		if c is Node3D and (c as Node3D).global_position.distance_to(pos) < r and not (in_lane and _at_kerb(c)):
 			return true
 	return false
+
+## He arrives rolling: not onto the back of a queue or of a car left in the lane.
+func _spot_free(pos: Vector3, way: Vector3) -> bool:
+	return not _occupied(pos, 12.0) and not _occupied(pos + way.normalized() * 15.0, 7.0, true)
 
 ## Parked beside the lanes, not in one (Sam's car stands in the lane: T-OW-23, live find F-2-8).
 static func _at_kerb(c: Node3D) -> bool:
@@ -321,7 +323,7 @@ func _drive(d: Dictionary, delta: float) -> void:
 			and not StreetView.sees(StreetView.camera_of(self), car.global_position + Vector3(0, 1.0, 0)):
 		car.queue_free()
 
-const BOX_CLEAR := 5.5                # m behind the middle of a crossing where a tail is out of the cross lanes
+const BOX_CLEAR := 4.5                # m behind the middle of a crossing where a tail is out of the cross lanes
 
 # --- crossings (T-OW-23) --------------------------------------------------------------------------
 func vehicles() -> Array:

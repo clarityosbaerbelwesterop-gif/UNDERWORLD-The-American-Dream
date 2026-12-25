@@ -55,6 +55,11 @@ coasts for more than 8 s. That is roll-out, T-VEH-08.)
 
 Picture tool: `Tests/tools/capture_vehicle_damage.gd` (`UW_SHOTS=light,dark,fire,shell,props`).
 
+Pictures (software renderer lavapipe, plain floor, `Tests/tools/capture_damage_stages.gd`): light grey wisps, thick dark smoke, flames with light on
+the ground and the black burning shell are clearly different from behind the car. The version in the Los Angeles street with the HUD could
+not be rendered: the machine ran out of memory twice. So the warning line, the light smoke against a bright street and the knocked over bins have
+not been seen in a picture.
+
 Neighbours, each once on the final code, all 0 fail (checks): test_vehicle 148, vehicle_kerb 10, vehicle_fleet 61, vehicle_greenhouse 37, car_crew 21,
 car_radio 14, ai 109, world_systems 21, traffic_jam 6, respawn 18, story_world 52, mission 126, aircraft 8, control_hints 15, audio 50,
 street_encounters 28, garage_jobs 84, enter_exit 36, pad_use 24, bank_escape 33, races_and_rosa 44, hud_scale 53. The full gate was not run here.

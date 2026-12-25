@@ -55,7 +55,7 @@ Jeder Fund ist **live reproduziert** (auf der echten Grafikkarte gesehen, mit Bi
 | F-4-2 | Blocker | Das Auto mit der Kiste bleibt mitten in der Fahrt lautlos liegen: kein Rauch, keine Beule, keine Meldung | vermutet (Zustand des Autos im Bild nicht sichtbar) | T-VEH-09 |
 | F-4-3 | Blocker | Die Kiste kommt nie wieder vom Auto herunter: The Route ist dann weder zu schaffen noch scheitert sie | im Code belegt | T-MIS-09 beendet die Sackgasse; Kiste abladen: zweite Welle |
 | F-1-1 | schwer | Kamera fällt an einer Wand in Jasons Kopf; Jason verschwindet, bis zu 45 % des Bilds sind schwarz | im Code belegt | T-CAM-01 |
-| F-1-3 | schwer | In Sams Auftakt läuft ein Passant zwischen Sam und Jason durch und bleibt in Sams Nahaufnahme stehen | im Code belegt | zweite Welle (T-CINE-01) |
+| F-1-3 | schwer | In Sams Auftakt läuft ein Passant zwischen Sam und Jason durch und bleibt in Sams Nahaufnahme stehen | im Code belegt | T-CINE-01: behoben und zusammengeführt (`29c9efe8`), Vorher/Nachher-Bild mit Software-Renderer; echte Grafikkarte offen |
 | F-1-4 | schwer | Der Spruch eines Passanten ersetzt in der Zwischenszene Sams Untertitel | im Code belegt | zweite Welle (T-CINE-01); am aktuellen Stand großteils behoben |
 | F-1-6 | schwer | Um 19:30 Uhr Spielzeit wird es in einer halben Sekunde tiefe Nacht, ohne Dämmerung (3 von 3 Abenden) | im Code belegt | zweite Welle (T-LOOK-15) |
 | F-1-7 | schwer | Beenden und Fortsetzen mitten in Arrival: Mission weg, kein Ziel, Sam weg, Uhr zurückgestellt | im Code belegt | T-MIS-10 |
@@ -65,13 +65,13 @@ Jeder Fund ist **live reproduziert** (auf der echten Grafikkarte gesehen, mit Bi
 | F-1-12 | schwer | Beim Zurücksetzen steht die Kamera in einem Laden und schaut von innen durch die Schaufenster | im Code belegt | T-CAM-01 |
 | F-1-13 | schwer | „MISSION FAILED – Sedan destroyed“ aus dem Nichts nach kleinen Remplern, ohne Rauch, Beule oder Warnung | teils belegt (Schaden je Stoß belegt, das Wegschleudern vermutet) | T-VEH-09, T-MIS-10 |
 | F-1-14 | schwer | Zu Fuß: ein vorbeifahrendes Auto fährt durch die Kamera, das Innere des Fahrers füllt das Bild | im Code belegt | T-CAM-01 |
-| F-1-16 | schwer | Nach dem zweiten Fehlschlag ist Sam weg; das Gespräch läuft trotzdem, gezeigt wird Jasons Hinterkopf | vermutet | T-MIS-10, zweite Welle (T-CINE-01) |
+| F-1-16 | schwer | Nach dem zweiten Fehlschlag ist Sam weg; das Gespräch läuft trotzdem, gezeigt wird Jasons Hinterkopf | vermutet | T-CINE-01: behoben und zusammengeführt (`29c9efe8`), nur ohne Bild geprüft |
 | F-1-18 | schwer | Ein Streifenwagen drückt gegen Jasons Auto; 4 Sekunden Gas und Rückwärtsgang helfen nicht, kein Polizist steigt aus | im Code belegt | T-OW-25: behoben und zusammengeführt (`20437a9e`): 0 m statt 19 m geschoben, Polizist steigt nach 1 s aus |
 | F-1-19 | schwer | Das Auto fährt ohne Eingabe eine Wagenlänge vorwärts auf den Gehweg | vermutet | T-VEH-09 |
 | F-2-2 | schwer | Ein Auto im Gegenverkehr fährt in Jasons stehendes Auto und schiebt es weiter | vermutet | T-OW-23 |
-| F-2-7 | schwer | In Sams Nahaufnahmen hängt das Schild eines Nebenjobs neben seinem Kopf; Jason wird von hinten gezeigt, ein Geländerrohr quer über dem Kopf; der Himmel springt mitten im Gespräch | teils belegt | zweite Welle (T-CINE-01, T-LOOK-15); Schild am aktuellen Stand behoben |
+| F-2-7 | schwer | In Sams Nahaufnahmen hängt das Schild eines Nebenjobs neben seinem Kopf; Jason wird von hinten gezeigt, ein Geländerrohr quer über dem Kopf; der Himmel springt mitten im Gespräch | teils belegt | T-CINE-01: Kamera, Bühne und Gesicht behoben (`29c9efe8`); der Himmelssprung im Gespräch bleibt offen |
 | F-2-8 | schwer | Ein Auto rammt Sams geparktes Auto von hinten auf den Gehweg, bevor Jason es erreicht; fünf Passanten drängen sich an einer Ecke | vermutet | T-OW-23 |
-| F-2-9 | schwer | Arrival lässt sich zu Fuß beenden; das Ende ist leer (kein Bild, kein Satz), der alte Zieltext bleibt stehen | im Code belegt | zweite Welle (Missionsziele) |
+| F-2-9 | schwer | Arrival lässt sich zu Fuß beenden; das Ende ist leer (kein Bild, kein Satz), der alte Zieltext bleibt stehen | im Code belegt | T-CINE-01: endet nur noch mit Sams Auto, zu Fuß zeigt das Ziel auf das Auto, Zieltext am Ende gelöscht (`29c9efe8`), nur ohne Bild geprüft; ein eigenes Schlussbild oder ein Satz fehlt noch (Geschichte, Entscheidung der Eigentümerin) |
 | F-2-10 | schwer | The Route zeigt dauerhaft „[Y] Interact“, obwohl die Kiste 270 m entfernt ist; nichts sagt, dass ein Fahrzeug nötig ist | im Code belegt | T-MIS-09 |
 | F-2-12 | schwer | Kiste aufheben: keine Bewegung, die Kiste springt zu Jason und schwebt an seiner Schulter, er steht in der Pistolenhaltung | im Code belegt | T-MIS-09 |
 | F-2-13 | schwer | „Drive the stash…“ und „[Y] Get in“ ohne nutzbares Auto in Reichweite; die Kiste hat keine Markierung | im Code belegt | T-MIS-09 |
@@ -92,7 +92,7 @@ Jeder Fund ist **live reproduziert** (auf der echten Grafikkarte gesehen, mit Bi
 | F-1-2 | leicht | Sprüche von Passanten stehen doppelt im Bild: als riesige Schrift in der Straße und als Untertitel | im Code belegt | am aktuellen Stand großteils behoben, im gespielten Stand nicht |
 | F-1-5 | leicht | „[Y] Get in“ steht dauerhaft im Bild, obwohl kein Auto erreichbar ist; an der Beifahrertür tut Y nichts (3 von 3) | im Code belegt | T-MIS-09, T-VEH-10 |
 | F-1-10 | leicht | Kamera steht hinter einem Müllcontainer, das eigene Auto ist verdeckt | im Code belegt | T-CAM-01 |
-| F-1-15 | leicht | Das Auto, das Sam „dagelassen“ hat, steht auf dem Zebrastreifen einer Kreuzung halb in der Fahrspur | im Code belegt | zweite Welle (T-CINE-01) |
+| F-1-15 | leicht | Das Auto, das Sam „dagelassen“ hat, steht auf dem Zebrastreifen einer Kreuzung halb in der Fahrspur | im Code belegt | T-CINE-01: behoben und zusammengeführt (`29c9efe8`): 6 falsch stehende Missionsautos vorher, 0 nachher |
 | F-1-17 | leicht | Stau hinter Sams Auto, ein Streifenwagen steht quer in der Kreuzung | vermutet | T-OW-25: Streifenwagen-Hälfte behoben (`20437a9e`); der Stau hinter Sams Auto gehört zu T-CINE-01 |
 | F-1-20 | leicht | Gleiche Fassaden und Schilder wenige Blocks auseinander; nachts kein Scheinwerferkegel; die Steuerungsliste im Auto verschwindet nie | im Code belegt | zweite Welle (T-LOOK-15, T-UI-07); Fassaden gehören zu Stufe 3 |
 | F-2-1 | leicht | Im Hof neben dem gelben Haus bewegt sich Sams Auto trotz Vollgas keinen Zentimeter | vermutet (vermutlich niedrige Palette) | T-VEH-08, T-VEH-09 |

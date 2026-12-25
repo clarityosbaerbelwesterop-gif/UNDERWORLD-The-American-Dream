@@ -4,6 +4,7 @@
   python3 Tools/voice/build_voices.py --check            every line has its audio and nothing is stale (no model needed)
   python3 Tools/voice/build_voices.py --list             the lines, their speakers and files
   python3 Tools/voice/build_voices.py --report           loudness, shortest and longest clips, pauses (no model needed)
+  python3 Tools/voice/build_voices.py --table            the same per line, written to voice_casting/LINES.md
   $VOICE_PY Tools/voice/build_voices.py                  speak what is missing or changed
   $VOICE_PY Tools/voice/build_voices.py --only 'M12*'    only these lines
   $VOICE_PY Tools/voice/build_voices.py --candidates     the casting samples for the owner (MP3)
@@ -395,9 +396,28 @@ def report(lines):
             print("  quiet %s: pause %.2f s, head %.2f s: %s" % (ident, e["pause"], e["head"], e["text"]))
 
 
+def table(lines):
+    """Every line with what was measured on its encoded file."""
+    entries = read_manifest()
+    out = ["# T-AUD-04: every line and its measurements", "",
+           "Written by `Tools/voice/build_voices.py --table` from `GodotProject/Data/Content/voice.json`; do not edit.",
+           "Measured on the encoded file (ffmpeg ebur128), not heard. Pause = longest quiet stretch inside the clip.", "",
+           "| Line | Voice | Length s | LUFS | True peak dBTP | Letters/s | Pause s | Text |", "|---|---|---|---|---|---|---|---|"]
+    for line in lines:
+        e = entries.get(line["id"])
+        if e is None:
+            out.append("| %s | %s | - | - | - | - | - | %s |" % (line["id"], line["voice"], line["text"]))
+        else:
+            out.append("| %s | %s | %.2f | %.1f | %.1f | %.1f | %.2f | %s |" % (
+                line["id"], e["voice"], e["seconds"], e["lufs"], e["true_peak"], len(e["text"]) / e["seconds"], e["pause"], e["text"]))
+    with open(os.path.join(SAMPLES, "LINES.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for flag in ("--check", "--list", "--report", "--force", "--candidates"):
+    for flag in ("--check", "--list", "--report", "--table", "--force", "--candidates"):
         ap.add_argument(flag, action="store_true")
     ap.add_argument("--only", default="*", help="id pattern, e.g. 'M12*' or 'bark.Jason*'")
     args = ap.parse_args()
@@ -411,6 +431,8 @@ def main():
         return check(lines, casting)
     if args.report:
         return report(lines)
+    if args.table:
+        return table(lines)
     if args.candidates:
         return candidates(casting)
     for l in lines:                                  # the manifest names the voice that is heard

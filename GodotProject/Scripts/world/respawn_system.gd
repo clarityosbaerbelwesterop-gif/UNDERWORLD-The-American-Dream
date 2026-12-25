@@ -5,6 +5,7 @@
 #           fade to black -> he walks out of the hospital, healed; hospital bill, wanted level cleared.
 #   BUSTED: 1-2 stars, slow (< 2.5 m/s, on foot or in a car) and an officer within 2.2 m (at the car: of its doors)
 #           for 1.6 s -> hands up, same sequence -> he leaves the police station; bail, wanted level cleared.
+#           While he gets into a car the clock does not run: it starts at the wheel.
 # The ladder (T-OW-25): at 1-2 stars officers order and arrest. They fire only at a threat: he shot in the last 5 s,
 # hurt an officer, aims at one, or runs with a gun in his hand. From 3 stars on they fire at sight.
 # A side job in progress fails (SideJobManager fails it on death itself; busted fails it here).
@@ -132,7 +133,10 @@ func _physics_process(delta: float) -> void:
 		arrest_time = 0.0                     # nobody is arrested in the middle of a filmed talk
 		return
 	var speed := p.get_planar_speed() if p.vehicle == null else WantedSystem.speed_of(p.vehicle)
-	var gives_up := arrest and speed <= ARREST_MAX_SPEED and not (mode == "no_car" and p.vehicle != null)
+	# Getting in takes longer than an arrest and he cannot steer meanwhile: the clock starts at the wheel, so that he can
+	# still drive off (their own car, taken from under their noses, was over before he had the pedals).
+	var boards := p.vehicle is Vehicle and (p.vehicle as Vehicle).state == Vehicle.State.ENTERING and mode != "grab"
+	var gives_up := arrest and speed <= ARREST_MAX_SPEED and not boards and not (mode == "no_car" and p.vehicle != null)
 	arrest_time = arrest_time + delta if gives_up and _in_reach(wanted) else maxf(arrest_time - delta * 2.0, 0.0)
 	if arrest_time < ARREST_TIME:
 		return

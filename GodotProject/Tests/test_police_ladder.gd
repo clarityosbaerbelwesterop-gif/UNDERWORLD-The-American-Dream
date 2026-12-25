@@ -7,7 +7,8 @@ extends SceneTree
 ##   passive  they never fire at one or two stars                 no_car    no arrest in a standing car
 ##   push     patrol cars drive on into a standing car            wedge     no way back from a wall
 ##   box      patrol cars stop where they are, crossing or not
-## UW_LADDER=foot,story,car,threat,wall,box,flee runs only those parts (development).
+##   grab     the arrest runs while he is still getting into a car
+## UW_LADDER=foot,story,car,board,threat,wall,box,flee runs only those parts (development).
 const HZ := 60.0
 const ANSWER := preload("res://Tests/tools/fail_answer.gd")
 # What the player is promised (seconds, metres).
@@ -143,7 +144,7 @@ func _run() -> void:
 	rs.busted.connect(func(): busted += 1)
 	w.cash = 1000
 	var only := OS.get_environment("UW_LADDER")
-	for part in ["foot", "threat", "car", "wall", "box", "flee", "story"]:
+	for part in ["foot", "threat", "car", "board", "wall", "box", "flee", "story"]:
 		if only == "" or part in only.split(","):
 			print("[LADDER] -- ", part)
 			await clean()
@@ -259,6 +260,47 @@ func _part_car() -> void:
 	check(busted == 1 and shots == 0, "they arrest him in the car, without a shot (%d shots)" % shots)
 	await until(func(): return not rs.busy, 12.0)
 	check(w.player.vehicle == null and wanted.stars == 0, "and he leaves the police station on foot")
+
+## An officer stands at the door while he gets in (also the way it is when he takes their own car). Until he has the
+## pedals he can do nothing, so nothing may be decided: gas at once and he is away; if he stays, they have him.
+func _part_board() -> void:
+	await place(home)
+	var a := WorldLayout.node_pos(5, 3)
+	for flees: bool in [true, false]:
+		var case := "gas at once" if flees else "he stays"
+		var car := w.get_node("PlayerCar") as Vehicle
+		car.repair(1.0)
+		car.global_transform = Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), a + Vector3(2.0, 0.3, 60.0))
+		car.roll_on(Vector3.ZERO)
+		await seconds(1.0)
+		wanted._spawn_cool = 9999.0
+		w.player.global_position = car.get_socket(&"SOCKET_Exit_Left").global_position
+		wanted.set_level(1, "test")
+		var cop := wanted._spawn_cop(car.global_transform * Vector3(1.9, 0.3, 1.6))
+		busted = 0
+		car.enter(w.player)
+		var beside := false
+		while car.state == Vehicle.State.ENTERING:
+			beside = beside or rs._in_reach(wanted)
+			await step()
+		check(beside and busted == 0 and w.player.vehicle == car and car.state == Vehicle.State.DRIVING,
+			"%s: an officer at the door does not end it while he gets in (beside him %s, busted %d, %.2f s on the clock)" % [case, beside, busted, rs.arrest_time])
+		var t := now()
+		if flees:
+			Input.action_press("vehicle_accelerate")
+			await until(func(): return busted > 0 or car.forward_speed > 6.0, 5.0)
+			Input.action_release("vehicle_accelerate")
+			check(busted == 0 and car.forward_speed > 6.0, "%s: he drives off (%.1f m/s after %.1f s, busted %d)" % [case, car.forward_speed, now() - t, busted])
+		else:
+			await until(func(): return busted > 0, ARREST_IN)
+			check(busted == 1 and now() - t >= RespawnSystem.ARREST_TIME - 0.1, "%s: they arrest him at the wheel (%.1f s after he had the pedals)" % [case, now() - t])
+			await until(func(): return not rs.busy, 12.0)
+		if is_instance_valid(cop):
+			cop.queue_free()
+		await leave_car()
+		car.global_position = a + Vector3(2.0, 0.3, 34.0)       # where the part before left it, out of the next one's way
+		car.roll_on(Vector3.ZERO)
+		await clean()
 
 ## A patrol car hangs with its nose on a house wall after a turn; the chase goes on somewhere else.
 func _part_wall() -> void:

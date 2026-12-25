@@ -45,7 +45,7 @@ static func sabotage() -> bool:
 
 ## UW_WANTED_SABOTAGE (debug builds only): "1" = crimes are not reported, "spawn" = the old
 ## cruiser spawn (first random spot, turned at the player). T-OW-25 (test_police_ladder): "shoot", "no_story",
-## "passive", "no_car", "push", "wedge", "box".
+## "passive", "no_car", "push", "wedge", "box", "grab".
 static func sabotage_mode() -> String:
 	return OS.get_environment("UW_WANTED_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 

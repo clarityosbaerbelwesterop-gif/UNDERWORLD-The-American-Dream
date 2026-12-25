@@ -257,6 +257,8 @@ func _stop_it(car: Vehicle, side: StringName) -> bool:
 				return false
 		put(door(car, side))
 		await frames(1)
+		if is_instance_valid(car) and car.is_wrecked():   # rammed while he waited for it: no engine left to obey him
+			return false
 		if is_instance_valid(car) and p.enterable_vehicle() == car and planar(car) < 2.0:
 			return true
 	return false

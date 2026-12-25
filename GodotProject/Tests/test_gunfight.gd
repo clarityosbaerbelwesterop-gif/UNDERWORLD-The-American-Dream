@@ -3,7 +3,7 @@
 #   2 a hit is readable: direction edge, kick, sound, low-health state, and all of it ends
 #   3 aim help for the gamepad only
 # Numbers only: UW_GUNFIGHT_MEASURE=1 stops after part 1 and checks nothing.
-# Negative controls (debug builds): UW_GUNFIGHT_SABOTAGE=nowarn|nocap|nomove|crowd|nofeedback|noend|noassist|nocurve|disc|hang
+# Negative controls (debug builds): UW_GUNFIGHT_SABOTAGE=nowarn|nocap|nomove|crowd|nofeedback|noend|noassist|nocurve|hang
 extends SceneTree
 
 const LEVEL := "res://Scenes/Levels/LA_CallowayAve.tscn"
@@ -45,11 +45,13 @@ func _run() -> void:
 	body.add_child(cs)
 	world.add_child(body)
 	_read_crew()
-	await test_ambush()
+	if OS.get_environment("UW_GUNFIGHT_PART") != "2":
+		await test_ambush()
 	if OS.get_environment("UW_GUNFIGHT_MEASURE") != "1":
 		await test_rules()
 		await test_feedback()
 		await test_aim_help()
+		await test_dropped_gun()
 	print("[GPTEST] RESULT: %s (%d)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -285,10 +287,11 @@ func test_feedback() -> void:
 	p.health.reset()
 	var fb: HitFeedback = hud.hit_feedback
 	var on := Vector2(1920, 1080)
-	var audio := root.get_node_or_null("AudioDirector")
+	var audio: AudioDirector = root.get_node_or_null("Audio") as AudioDirector
+	check(audio != null, "the audio director listens")
 	for row in [["ahead", 0.0, Vector2(0, -1)], ["right", 90.0, Vector2(1, 0)], ["behind", 180.0, Vector2(0, 1)], ["left", -90.0, Vector2(-1, 0)]]:
 		var from := p.global_position + rig.get_flat_forward().rotated(Vector3.UP, -deg_to_rad(row[1])) * 12.0
-		var heard: int = int(audio.play_counts.get("SFX_IMP_Flesh", 0)) if audio != null else -1
+		var heard: int = audio.history.count("SFX_IMP_Flesh") if audio != null else -1
 		_hit(p, from, 25.0, by)
 		await process_frame
 		var ok := fb.marks.size() == 1
@@ -301,7 +304,7 @@ func test_feedback() -> void:
 		check(ok and place.normalized().dot(row[2]) > 0.98 and nearest > HitFeedback.FREE, "shot from %s: one edge there, %.0f %% of the way out, middle clear" % [row[0], place.length() * 100.0])
 		check(rig.recoil_offset.length() > deg_to_rad(0.3), "shot from %s: the view is knocked %.2f degrees" % [row[0], rad_to_deg(rig.recoil_offset.length())])
 		if audio != null:
-			check(int(audio.play_counts.get("SFX_IMP_Flesh", 0)) == heard + 1, "shot from %s: he hears it once" % row[0])
+			check(audio.history.count("SFX_IMP_Flesh") == heard + 1, "shot from %s: he hears it once" % row[0])
 		await frames(int(HitFeedback.LIFE * 60.0) + 6)
 		check(fb.marks.is_empty() and rig.recoil_offset.length() < deg_to_rad(0.02), "after %.1f s nothing of it is left" % HitFeedback.LIFE)
 	# the edge stays on the shooter while the view turns
@@ -380,7 +383,7 @@ func sweep(d: float, push: float) -> Dictionary:
 func test_aim_help() -> void:
 	print("[GPTEST] == aim help for the gamepad")
 	for d: float in [15.0, 30.0]:
-		for push: float in [0.6, 1.0]:
+		for push: float in [0.4, 0.7]:
 			UWSettings.values = UWSettings.DEFAULTS.duplicate(true)
 			var with: Dictionary = await sweep(d, push)
 			UWSettings.values["aim_help"] = 0
@@ -404,10 +407,20 @@ func test_aim_help() -> void:
 	var g := _gunman(Vector3(0, 0.02, -15), 3)
 	g.set_physics_process(false)
 	g.visible = true
+	Input.action_press("aim")
+	await frames(60)
+	var to := g.global_position + Vector3.UP * 1.2 - (rig.get_aim_ray()[0] as Vector3)
+	rig.pitch = asin(to.normalized().y)
+	rig.set_yaw(atan2(-to.x, -to.z))
+	var slowed: float = rig.aim_help.stick(rig, Vector2(1, 0)).x
+	rig.set_yaw(rig.yaw + deg_to_rad(8.0))
+	check(is_equal_approx(slowed, AimHelp.SLOW) and is_equal_approx(rig.aim_help.stick(rig, Vector2(1, 0)).x, 1.0), "on him the stick turns at %.2f of its rate, 8 degrees beside him at 1" % slowed)
+	Input.action_release("aim")
+	await frames(60)
 	for mode in ["pad", "mouse", "off"]:
 		rig.aim_help.on = mode != "off"
-		rig.set_yaw(deg_to_rad(-1.0))
 		rig.pitch = 0.0
+		rig.set_yaw(deg_to_rad(-1.0))
 		await frames(30)
 		rig.aim_help.pad = mode != "mouse"
 		var was := rig.yaw
@@ -433,3 +446,47 @@ func test_aim_help() -> void:
 	p.queue_free()
 	g.queue_free()
 	await frames(2)
+
+# --- 5: a dead man's gun ------------------------------------------------------------------
+
+func test_dropped_gun() -> void:
+	print("[GPTEST] == a dead man's gun")
+	for roof: float in [0.0, 4.0]:
+		if roof > 0.0:
+			var b := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(6, roof, 6)
+			cs.shape = box
+			b.add_child(cs)
+			b.position = Vector3(30, roof * 0.5, 0)
+			world.add_child(b)
+		var g := _gunman(Vector3(30.0 if roof > 0.0 else 1.0, roof + 0.02, 0), 3)
+		g.activate()
+		await frames(20)
+		var i := DamageInfo.new()
+		i.amount = 500.0
+		i.source = world
+		g.health.apply_damage(i)
+		check(g.dropped != null, "he drops it")
+		await frames(4)
+		var high: float = g.dropped._model.global_position.y - roof
+		await frames(56)
+		var box2 := AABB()
+		var first := true
+		for m: MeshInstance3D in g.dropped._model.find_children("*", "MeshInstance3D", true, false):
+			box2 = m.global_transform * m.get_aabb() if first else box2.merge(m.global_transform * m.get_aabb())
+			first = false
+		var low: float = box2.position.y - roof
+		check(high > 0.4 and absf(low) < 0.03 and box2.size.y < 0.12, "height %.0f m: it falls out of his hand (%.2f m up) and lies flat, %.3f m above the ground, %.2f m high" % [roof, high, low, box2.size.y])
+		var was: Transform3D = g.dropped._model.global_transform
+		await frames(30)
+		check(g.dropped._model.global_transform.is_equal_approx(was), "and stays there, still")
+		var p := _player()
+		p.global_position = g.dropped.global_position + Vector3(0.3, 0.05, 0)
+		var pick := g.dropped
+		await frames(10)
+		check(not is_instance_valid(pick), "he can still pick it up by walking over it")
+		p.queue_free()
+		g.queue_free()
+		await frames(2)

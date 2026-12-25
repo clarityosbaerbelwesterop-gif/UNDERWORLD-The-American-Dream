@@ -313,7 +313,8 @@ func _drop_weapon() -> void:
 	if dropped != null or weapon == null or weapon.data == null or not drops_weapon:
 		return
 	var rounds := 0 if weapon.data.is_melee() else weapon.data.magazine_size
-	dropped = WeaponPickup.drop(get_parent(), global_position + Vector3(0, 0.02, 0), weapon.data.id, rounds, DROP_LIFE)
+	dropped = WeaponPickup.drop(get_parent(), global_position + Vector3(0, 0.02, 0), weapon.data.id, rounds, DROP_LIFE,
+		Vector3.INF if FairFire.sabotage("hang") else weapon.global_position)
 	if dropped != null:
 		weapon.visible = false
 

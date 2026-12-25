@@ -70,6 +70,9 @@ func try_interact(by: Node3D) -> bool:
 	_complete_current()
 	return true
 
+func _reach() -> float:
+	return REACH
+
 func consume_cargo() -> void:
 	consumed = true
 	if is_instance_valid(package):

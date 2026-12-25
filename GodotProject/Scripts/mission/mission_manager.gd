@@ -85,6 +85,8 @@ var _subtitle_queue: Array[Dictionary] = []
 var _subtitle_left := 0.0
 var _fail_timer := 0.0
 var _saved := {}
+var guide := MissionGuide.new(self)      # T-MIS-09: the step within an objective that needs a vehicle
+var _line := ""
 var _rng := RandomNumberGenerator.new()
 ## UW_SAVE_SABOTAGE (debug builds only, TD-020): 1 = checkpoints are never written to disk,
 ## 2 = restoring a checkpoint ignores the saved package state (the pre-T-SAVE-01 behaviour:
@@ -145,6 +147,31 @@ func objective_text() -> String:
 	if mission == null or current_index < 0 or current_index >= mission.objectives.size():
 		return ""
 	return mission.objectives[current_index].text
+
+## T-MIS-09: what the HUD shows. The step he is at while he brings something, else the objective itself.
+func objective_line() -> String:
+	var now := guide.line() if state == State.RUNNING else ""
+	return now if now != "" else objective_text()
+
+## The node the marker, the ring and the map lead to right now.
+func guide_target() -> Node3D:
+	var obj := current_objective()
+	if obj == null or state != State.RUNNING or not is_instance_valid(level):
+		return null
+	if guide.step != MissionGuide.Step.NONE:
+		return guide.car if is_instance_valid(guide.car) else null
+	var path := obj.marker_path if not obj.marker_path.is_empty() else obj.target_path
+	if path.is_empty() and obj.has_meta(&"uw_require_in"):
+		path = NodePath(str(obj.get_meta(&"uw_require_in")))
+	var n := level.get_node_or_null(path) as Node3D if not path.is_empty() else null
+	return n if n != null and not n.is_queued_for_deletion() else null
+
+func _tick_guide(force := false) -> void:
+	guide.update()
+	var now := objective_line()
+	if force or now != _line:
+		_line = now
+		objective_text_changed.emit(now)
 
 func current_objective() -> ObjectiveData:
 	if mission == null or current_index < 0 or current_index >= mission.objectives.size():
@@ -308,6 +335,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _requirement_pollable(obj) and _requirement_met(obj):
 		_complete_current()
+	if state == State.RUNNING:
+		_tick_guide()
 
 # --- objective machinery ------------------------------------------------------
 
@@ -322,7 +351,7 @@ func _advance() -> void:
 	_collect_spawn_group(current_index, obj)
 	_apply_wave_gate(obj)
 	_play_subtitles(obj)
-	objective_text_changed.emit(obj.text)
+	_tick_guide(true)
 	objective_started.emit(current_index, obj)
 	if obj.auto_seconds > 0.0 and obj.auto_seconds <= 0.0:
 		_complete_current()
@@ -596,6 +625,19 @@ func try_interact(by: Node3D) -> bool:
 		return true
 	return _try_nearest_interactable(by)
 
+## What the interact action would use for the objective right now, null without it. The hint asks this (T-MIS-09).
+func interactable_in_reach() -> Interactable:
+	var obj := current_objective()
+	if state != State.RUNNING or obj == null or obj.kind != ObjectiveData.Kind.INTERACT or not is_instance_valid(player):
+		return null
+	if player is PlayerController and not (player as PlayerController).can_use_on_foot():
+		return null
+	var it := _node(obj.target_path) as Interactable
+	return it if it != null and it.can_interact(player) and it.global_position.distance_to(player.global_position) <= _reach() else null
+
+func _reach() -> float:
+	return INTERACT_REACH
+
 func _try_nearest_interactable(by: Node3D) -> bool:
 	var best: Interactable = null
 	var best_d := INF
@@ -660,6 +702,10 @@ func _check_failure_conditions() -> void:
 	if mission_car != null and mission_car.health <= 0.0:
 		fail("Sedan destroyed")
 		return
+	# T-MIS-09: any car may carry it. One that is gone or a wreck used to leave the mission without an end.
+	if is_instance_valid(package) and package.is_loaded() and package.vehicle != mission_car:
+		if not is_instance_valid(package.vehicle) or (package.vehicle is Vehicle and (package.vehicle as Vehicle).is_wrecked()):
+			fail("Cargo vehicle lost")
 
 # --- checkpoints --------------------------------------------------------------
 

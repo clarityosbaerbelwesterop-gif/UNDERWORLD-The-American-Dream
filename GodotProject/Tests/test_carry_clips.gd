@@ -53,15 +53,15 @@ func _run_all() -> void:
 
 	# Test 1: carry_idle clip exists and plays.
 	print("[CARRY] Test 1: carry_idle clip")
-	_test_carry_idle(p, vis)
+	await _test_carry_idle(p, vis)
 
 	# Test 2: carry_walk clip exists and blends correctly.
 	print("[CARRY] Test 2: carry_walk clip")
-	_test_carry_walk(p, vis)
+	await _test_carry_walk(p, vis)
 
 	# Test 3: carry blend replaces locomotion.
 	print("[CARRY] Test 3: carry blend overrides locomotion")
-	_test_carry_blend_override(p, vis)
+	await _test_carry_blend_override(p, vis)
 
 	scene.queue_free()
 	await frames(2)

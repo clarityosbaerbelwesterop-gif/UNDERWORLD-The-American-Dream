@@ -1,10 +1,10 @@
 ## Optional --uw-bench-profile. Keep samples in memory; no file I/O on the measured route.
 extends RefCounted
 
-const DEFINITION := "One row per measured process_frame interval. Distance is the camera position at its start. Wall windows: process_frame to frame_pre_draw, frame_pre_draw to frame_post_draw, first physics_frame to next process_frame (includes any additional physics steps). -1 = unavailable. Windows omit gaps and are not pure CPU times. Viewport CPU/GPU times may lag and overlap; never add them to wall times. Attach cost includes parked cars. Navigation: revision at the first physics tick, distinct pedestrians reporting path_changed in the interval."
+const DEFINITION := "One row per measured process_frame interval. Distance is the camera position at its start. Wall windows: process_frame to frame_pre_draw, frame_pre_draw to frame_post_draw, first physics_frame to next process_frame (includes any additional physics steps). -1 = unavailable. Windows omit gaps and are not pure CPU times. Viewport CPU/GPU times may lag and overlap; never add them to wall times. attach_us excludes separately queued parked cars; parked_spawn_us is the one vehicle instantiated in this process frame, 0 when none. Navigation: revision at the first physics tick, distinct pedestrians reporting path_changed in the interval."
 const COLUMNS := ["m", "wall_us", "physics_steps", "process_to_draw_us", "draw_wall_us", "physics_window_us",
 	"viewport_cpu_ms", "viewport_gpu_ms", "visible_calls", "shadow_calls", "canvas_calls", "visible_primitives", "shadow_primitives",
-	"traffic", "pedestrians", "loaded_cells", "attached", "detached", "attach_us", "pipeline_draw_compiles", "prepare_us",
+	"traffic", "pedestrians", "loaded_cells", "attached", "detached", "attach_us", "parked_spawn_count", "parked_spawn_us", "parked_queue", "pipeline_draw_compiles", "prepare_us",
 	"nav_iteration_at_tick_start", "ped_paths_changed"]
 
 var _rows: Array = []
@@ -85,6 +85,7 @@ func record(prev: int, now: int, distance: float, steps: int, passes: Vector3i, 
 		_view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 		_view.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
 		cars, peds, _stream.loaded.size(), _attached, _detached, _attach_us,
+		_stream.last_parked_spawn_count, _stream.last_parked_spawn_us, _stream._park_queue.size(),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - _compiles,
 		_stream.last_prepare_us, _nav_iteration, _repathed.size()])
 	reset_frame()

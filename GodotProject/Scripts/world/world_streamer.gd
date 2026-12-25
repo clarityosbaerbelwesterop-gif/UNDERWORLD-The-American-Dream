@@ -8,6 +8,7 @@ extends Node3D
 
 signal cell_loaded(cell: Vector2i, node: Node3D)
 signal cell_unloaded(cell: Vector2i)
+signal parked_car_spawned(cell: Vector2i, car: Vehicle)
 
 @export var load_radius := 1
 @export var unload_radius := 2
@@ -16,8 +17,11 @@ signal cell_unloaded(cell: Vector2i)
 var loaded: Dictionary = {}     # Vector2i -> Node3D
 var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
+var _park_queue: Array[Dictionary] = []
 var last_attach_us := 0         # synchronous main-thread cost, published with cell_loaded
 var last_prepare_us := 0        # one off-tree step in this frame (instantiate or prepare)
+var last_parked_spawn_us := 0   # one parked vehicle built during this process frame
+var last_parked_spawn_count := 0
 var _staged: Node3D
 var _prepared := false
 var _settled := false
@@ -39,6 +43,9 @@ var _previous_culling := false
 
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE").strip_edges() == "stream"
+
+static func _burst_parking_sabotage() -> bool:
+	return OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE").strip_edges() == "park_burst"
 
 ## Every kit / prop scene a cell instances, held for the world's lifetime. Two cells loading the
 ## same .glb on loader threads at once failed with "Parse Error: Failed" (test_world_ny); with
@@ -66,13 +73,11 @@ func _ready() -> void:
 	_on_settings_applied()
 	_world = WorldRoot.of(self)
 	_warm_cache()
-	# the spawn cell (and its ring) synchronously, so nobody falls through the first frame
+	# Keep the spawn ring synchronous so nobody falls through the first frame. Parked cars
+	# are queued and added after publication, one per process frame.
 	var c := WorldLayout.cell_of(_focus())
-	for dz in range(-load_radius, load_radius + 1):
-		for dx in range(-load_radius, load_radius + 1):
-			var cc := c + Vector2i(dx, dz)
-			if _valid(cc):
-				_attach(cc, load(WorldLayout.cell_path(cc)) as PackedScene)
+	for cc in _ring(c):
+		_attach(cc, load(WorldLayout.cell_path(cc)) as PackedScene)
 
 func _exit_tree() -> void:
 	if _staged != null:
@@ -82,6 +87,7 @@ func _exit_tree() -> void:
 		for path in pending.values():
 			ResourceLoader.load_threaded_get(path)
 	pending.clear()
+	_park_queue.clear()
 	_settled = false
 	get_viewport().use_occlusion_culling = _previous_culling
 
@@ -112,6 +118,8 @@ func _ring(c: Vector2i) -> Array[Vector2i]:
 
 func _process(_delta: float) -> void:
 	last_prepare_us = 0
+	last_parked_spawn_us = 0
+	last_parked_spawn_count = 0
 	if sabotage():
 		return
 	var c := WorldLayout.cell_of(_focus())
@@ -121,7 +129,7 @@ func _process(_delta: float) -> void:
 		_radii_at_center = radii
 		_wanted = _ring(c)
 		_settled = false
-	elif _settled:
+	elif _settled and _park_queue.is_empty():
 		return # avoid probing nine scene files on every frame of the same street
 	var complete := true
 	if pending.is_empty():
@@ -142,6 +150,11 @@ func _process(_delta: float) -> void:
 			_detach(cc)
 			if not _burst:
 				return
+	if not _park_queue.is_empty() and not _burst:
+		if not loaded.has(c):
+			return # a parked neighbour must not delay the player's new centre cell
+		_spawn_next_parked(c)
+		return # one vehicle instantiation per frame, outside cell attachment
 	_settled = complete
 
 ## One expensive operation per frame. Nothing is exposed to traffic, navigation or
@@ -212,7 +225,7 @@ func _publish(c: Vector2i, n: Node3D, started: int) -> void:
 			lamps.append(prop)
 	streetlights[c] = lamps
 	loaded[c] = n
-	_spawn_parked(c, n)
+	_enqueue_parked(c, n)
 	last_attach_us = Time.get_ticks_usec() - started
 	cell_loaded.emit(c, n)
 
@@ -241,6 +254,7 @@ func _detach(c: Vector2i) -> void:
 		else:
 			v.queue_free()
 	parked.erase(c)
+	_park_queue = _park_queue.filter(func(item): return item.cell != c)
 	n.queue_free()
 	cell_unloaded.emit(c)
 
@@ -302,22 +316,44 @@ func make_car(id: String, xf: Transform3D) -> Vehicle:
 		cam.current = false
 	return car
 
-func _spawn_parked(c: Vector2i, cell: Node3D) -> void:
-	var list: Array = []
+func _enqueue_parked(c: Vector2i, cell: Node3D) -> void:
+	parked[c] = []
 	var spots := cell.get_node_or_null("Parked")
 	if spots == null or _world == null:
-		parked[c] = list
 		return
 	var n := 0
 	for s in spots.get_children():
 		if n >= cars_per_cell:
 			break
-		var car := make_car(String(s.get_meta(&"uw_car", "VH_Sedan_01")), (s as Node3D).global_transform)
-		if car == null:
-			continue
-		car.set_meta(&"uw_cell", c)
-		car.add_to_group(&"parked_cars")
-		_world.vehicles_root.add_child(car)
-		list.append(car)
+		_park_queue.append({"cell": c, "id": String(s.get_meta(&"uw_car", "VH_Sedan_01")),
+			"transform": (s as Node3D).global_transform})
 		n += 1
-	parked[c] = list
+	if _burst or _burst_parking_sabotage():
+		while _park_queue.any(func(item): return item.cell == c):
+			_spawn_next_parked(c, true)
+
+func _spawn_next_parked(preferred_cell := Vector2i(-1, -1), strict := false) -> void:
+	var index := 0
+	if preferred_cell != Vector2i(-1, -1):
+		index = _park_queue.find_custom(func(item): return item.cell == preferred_cell)
+		if index < 0 and strict:
+			return
+	if index < 0:
+		index = _park_queue.find_custom(func(item): return _wanted.has(item.cell))
+	if index < 0 and not _park_queue.is_empty():
+		index = 0
+	var item: Dictionary = _park_queue.pop_at(index)
+	var c: Vector2i = item.cell
+	if not loaded.has(c) or _world == null:
+		return
+	var started := Time.get_ticks_usec()
+	var car := make_car(item.id, item.transform)
+	if car == null:
+		return
+	car.set_meta(&"uw_cell", c)
+	car.add_to_group(&"parked_cars")
+	_world.vehicles_root.add_child(car)
+	(parked[c] as Array).append(car)
+	last_parked_spawn_us = Time.get_ticks_usec() - started
+	last_parked_spawn_count = 1
+	parked_car_spawned.emit(c, car)

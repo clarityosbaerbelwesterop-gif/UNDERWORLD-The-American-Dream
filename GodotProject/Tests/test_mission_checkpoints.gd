@@ -132,11 +132,11 @@ func answer(retry := true, with_pad := true) -> bool:
 func _input_part() -> void:
 	print("[GPTEST] == nothing he still holds acts after a failure, a death, an arrest")
 	await begin("LA", ["M00_Arrival", "M02_TheRoute", "M01_DeadDrop"])
+	var wc := w.player.get_node("WeaponController") as PlayerWeaponController
+	wc.give("WPN_SMG_01", 120)                      # an automatic: it fires as long as the trigger is held
+	wc.select("WPN_SMG_01")
 	await to_marker()
 	st.end_shots()
-	var wc := w.player.get_node("WeaponController") as PlayerWeaponController
-	wc.give("WPN_SMG_01", 120)
-	wc.select("WPN_SMG_01")
 	await frames(90)
 	for n in get_nodes_in_group(&"raid"):
 		(n as MissionEnemy).deactivate()
@@ -241,12 +241,12 @@ func _partner_part() -> void:
 	print("[GPTEST] == Sam stays for his talk")
 	await begin("LA", [])
 	await to_marker()
-	await frames(20)
+	await frames(180)                                  # the ways are there: he could run
 	var sam := st.set_root.get_node("Sam") as NPCController
 	var post := sam.global_position
 	AIPerception.emit_noise(self, post + Vector3(8, 0, 0), 60.0, w.player, "gunshot")
 	await frames(240)
-	check(sam.global_position.distance_to(post) < 1.0, "a shot beside him: he stays (%s, %.1f m from his place)" % [sam.get_state(), sam.global_position.distance_to(post)])
+	check(sam.get_state() == "idle" and sam.global_position.distance_to(post) < 1.0, "a shot beside him: he stays (%s, %.1f m from his place)" % [sam.get_state(), sam.global_position.distance_to(post)])
 	var back := w.player.global_position
 	place(post + Vector3(-110, 0, -4))
 	sam.queue_free()
@@ -257,7 +257,10 @@ func _partner_part() -> void:
 	await until(func(): return w.stands(), 10.0)
 	place((st.set_root.get_node("Area_Sam") as Node3D).global_position + Vector3(1.5, 0, 0))
 	await until(func(): return st.dialogue_cam != null or st.manager.state == STATE.FAILED, 4.0)
-	check(st.dialogue_cam != null and sam.global_position.distance_to(w.player.global_position) < 8.0, "the talk is played with him (%.1f m)" % sam.global_position.distance_to(w.player.global_position))
+	var off := sam.global_position.distance_to(w.player.global_position) if is_instance_valid(sam) else INF
+	check(st.dialogue_cam != null and off < 8.0, "the talk is played with him (camera %s, he is %.1f m away)" % [st.dialogue_cam != null, off])
+	if not is_instance_valid(sam):
+		return
 	hit(sam.health)
 	await frames(4)
 	check(st.manager.state == STATE.FAILED and st.dialogue_cam == null, "without him there is no talk, the mission fails (%s)" % STATE.keys()[st.manager.state])
@@ -523,6 +526,9 @@ func _station(m: Dictionary, city: String) -> void:
 			var wc := w.player.get_node("WeaponController") as PlayerWeaponController
 			if wc.weapon != null and wc.weapon.ammo > 0 and not wc.weapon.data.is_melee():
 				wc.weapon.set_ammo(wc.weapon.ammo - 1, wc.weapon.reserve)
+			var wanted := w.get_node("Wanted") as WantedSystem
+			if wanted.stars == 0 and not obj().has_meta(&"uw_wanted_clear"):
+				wanted.set_level(1, "test")
 			go_wrong(how)
 			tries += 1
 			if not await until(func(): return st.manager.state == STATE.FAILED, 2.0):

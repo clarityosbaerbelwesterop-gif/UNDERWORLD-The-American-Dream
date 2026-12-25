@@ -38,7 +38,7 @@ the Godot probe; candidate pictures and side-by-sides; a judgement of the tool. 
 | `UW_MARMOR_FINISH_SABOTAGE=pivot` / `levels` / `collision` / `sockets` / `materials` | 1 / 1 / 1 / 1 / 2 checks fail |
 
 The stand-in car itself had to change: it had a single material, so it was one of the cars that must be refused.
-Full `Tools/underworld_pipeline/tests/run_tests.sh`: not finished by the first engineer (cut off)
+Full `Tools/underworld_pipeline/tests/run_tests.sh` on 2026-12-25: UWP TESTS: PASS, 142 checks passed, 0 failed, all five finish-marmor-vehicle sabotage modes caught.
 
 ## Reference: a full-size work truck, 1990s to early 2000s
 Written from general knowledge of the class. There was no photo board; the numbers are typical values to model against, not measurements.

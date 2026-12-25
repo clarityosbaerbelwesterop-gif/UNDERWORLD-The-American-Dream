@@ -1,8 +1,8 @@
 # UNDERWORLD - open-world cell streaming (T-OW-01, M4 P0). Keeps the cells around the player
 # loaded (Chebyshev radius `load_radius`), loads new ones with ResourceLoader's threaded requests
-# and stages construction off-tree, unloads cells beyond `unload_radius`. Parked cars of a
-# cell are spawned as real Vehicles when the cell comes in and removed with it (unless the player
-# uses or stands near one).
+# and stages construction off-tree, unloads cells beyond `unload_radius`. Build one parked
+# vehicle per free frame in the active ring. A retained cell keeps its pending spots until
+# it comes back into range; unloading drops them and preserves cars in use.
 class_name WorldStreamer
 extends Node3D
 
@@ -17,7 +17,7 @@ signal parked_car_spawned(cell: Vector2i, car: Vehicle)
 var loaded: Dictionary = {}     # Vector2i -> Node3D
 var pending: Dictionary = {}    # Vector2i -> path
 var parked: Dictionary = {}     # Vector2i -> Array[Vehicle]
-var _park_queue: Array[Dictionary] = []
+var _park_queue: Dictionary = {} # Vector2i -> remaining parking markers, in reverse spawn order
 var last_attach_us := 0         # synchronous main-thread cost, published with cell_loaded
 var last_prepare_us := 0        # one off-tree step in this frame (instantiate or prepare)
 var last_parked_spawn_us := 0   # one parked vehicle built during this process frame
@@ -29,6 +29,8 @@ var _center := Vector2i(-1, -1)
 var _radii_at_center := Vector2i(-1, -1)
 var _wanted: Array[Vector2i] = []
 var _burst := false
+var _park_burst := false
+var _park_far := false
 var _wet_cells := {}
 var _wetness := 0.0
 var streetlights := {}          # Vector2i -> Array[Node3D], same order as Props
@@ -44,8 +46,12 @@ var _previous_culling := false
 static func sabotage() -> bool:
 	return OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE").strip_edges() == "stream"
 
-static func _burst_parking_sabotage() -> bool:
-	return OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE").strip_edges() == "park_burst"
+## Optional profiler only. Includes spots retained outside the current ring.
+func parking_backlog() -> int:
+	var count := 0
+	for spots: Array in _park_queue.values():
+		count += spots.size()
+	return count
 
 ## Every kit / prop scene a cell instances, held for the world's lifetime. Two cells loading the
 ## same .glb on loader threads at once failed with "Parse Error: Failed" (test_world_ny); with
@@ -66,7 +72,10 @@ func _on_settings_applied() -> void:
 	windows.set_quality(UWSettings._quality())
 
 func _ready() -> void:
-	_burst = OS.is_debug_build() and OS.get_environment("UW_STREAM_SABOTAGE") == "burst"
+	var mode := OS.get_environment("UW_STREAM_SABOTAGE") if OS.is_debug_build() else ""
+	_burst = mode == "burst"
+	_park_burst = _burst or mode == "park_burst"
+	_park_far = mode == "park_far"
 	_previous_culling = get_viewport().use_occlusion_culling
 	get_viewport().use_occlusion_culling = true
 	add_to_group(UWSettings.GROUP)
@@ -129,7 +138,7 @@ func _process(_delta: float) -> void:
 		_radii_at_center = radii
 		_wanted = _ring(c)
 		_settled = false
-	elif _settled and _park_queue.is_empty():
+	elif _settled:
 		return # avoid probing nine scene files on every frame of the same street
 	var complete := true
 	if pending.is_empty():
@@ -150,11 +159,17 @@ func _process(_delta: float) -> void:
 			_detach(cc)
 			if not _burst:
 				return
-	if not _park_queue.is_empty() and not _burst:
+	if not _park_queue.is_empty():
 		if not loaded.has(c):
 			return # a parked neighbour must not delay the player's new centre cell
-		_spawn_next_parked(c)
-		return # one vehicle instantiation per frame, outside cell attachment
+		# _ring orders the centre first. Avoid scanning deferred work once settled.
+		for cc in _wanted:
+			if _park_queue.has(cc):
+				_spawn_next_parked(cc)
+				return
+		if _park_far:
+			_spawn_next_parked(_park_queue.keys()[0])
+			return
 	_settled = complete
 
 ## One expensive operation per frame. Nothing is exposed to traffic, navigation or
@@ -254,7 +269,7 @@ func _detach(c: Vector2i) -> void:
 		else:
 			v.queue_free()
 	parked.erase(c)
-	_park_queue = _park_queue.filter(func(item): return item.cell != c)
+	_park_queue.erase(c)
 	n.queue_free()
 	cell_unloaded.emit(c)
 
@@ -319,41 +334,31 @@ func make_car(id: String, xf: Transform3D) -> Vehicle:
 func _enqueue_parked(c: Vector2i, cell: Node3D) -> void:
 	parked[c] = []
 	var spots := cell.get_node_or_null("Parked")
-	if spots == null or _world == null:
+	if spots == null or _world == null or cars_per_cell <= 0:
 		return
-	var n := 0
-	for s in spots.get_children():
-		if n >= cars_per_cell:
-			break
-		_park_queue.append({"cell": c, "id": String(s.get_meta(&"uw_car", "VH_Sedan_01")),
-			"transform": (s as Node3D).global_transform})
-		n += 1
-	if _burst or _burst_parking_sabotage():
-		while _park_queue.any(func(item): return item.cell == c):
-			_spawn_next_parked(c, true)
+	var markers := spots.get_children().slice(0, cars_per_cell)
+	if markers.is_empty():
+		return
+	markers.reverse()
+	_park_queue[c] = markers
+	_settled = false
+	if _park_burst:
+		while _park_queue.has(c):
+			_spawn_next_parked(c)
 
-func _spawn_next_parked(preferred_cell := Vector2i(-1, -1), strict := false) -> void:
-	var index := 0
-	if preferred_cell != Vector2i(-1, -1):
-		index = _park_queue.find_custom(func(item): return item.cell == preferred_cell)
-		if index < 0 and strict:
-			return
-	if index < 0:
-		index = _park_queue.find_custom(func(item): return _wanted.has(item.cell))
-	if index < 0 and not _park_queue.is_empty():
-		index = 0
-	var item: Dictionary = _park_queue.pop_at(index)
-	var c: Vector2i = item.cell
-	if not loaded.has(c) or _world == null:
-		return
+func _spawn_next_parked(c: Vector2i) -> void:
 	var started := Time.get_ticks_usec()
-	var car := make_car(item.id, item.transform)
+	var markers: Array = _park_queue[c]
+	var spot := markers.pop_back() as Node3D
+	if markers.is_empty():
+		_park_queue.erase(c)
+	var car := make_car(String(spot.get_meta(&"uw_car", "VH_Sedan_01")), spot.global_transform)
 	if car == null:
 		return
 	car.set_meta(&"uw_cell", c)
 	car.add_to_group(&"parked_cars")
 	_world.vehicles_root.add_child(car)
 	(parked[c] as Array).append(car)
-	last_parked_spawn_us = Time.get_ticks_usec() - started
-	last_parked_spawn_count = 1
+	last_parked_spawn_us += Time.get_ticks_usec() - started
+	last_parked_spawn_count += 1
 	parked_car_spawned.emit(c, car)

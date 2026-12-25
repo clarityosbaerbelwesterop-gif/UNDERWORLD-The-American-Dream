@@ -339,9 +339,14 @@ func _try_pass(to_node: float) -> bool:
 			continue
 		var rel := flat(v.global_position) - here
 		var along := rel.dot(dir)
-		if absf(rel.dot(right_of(dir)) + WorldLayout.LANE_OFFSET * 2.0) > 2.2:
-			continue
+		var across := rel.dot(right_of(dir))
 		var way := flat(v.linear_velocity).dot(dir)
+		if absf(across) < 1.4 and along > gap and along < length + front + 3.0 and way < 1.5 and sys.driven(v):
+			return false                       # a queue stands behind him: no place to come back to
+		if absf(across + WorldLayout.LANE_OFFSET * 2.0) > 2.2:
+			continue
+		if absf(along) < front + rear + 2.5 and absf(across + WorldLayout.LANE_OFFSET * 2.0) < 1.5:
+			return false                       # somebody stands right beside him: no room to swing out
 		if way < -0.4 and along > -4.0 and along < length - way * secs + 6.0:
 			return false                       # somebody is coming
 		if way > 1.5 and along <= 2.0 and along > -way * 3.0 - 8.0:

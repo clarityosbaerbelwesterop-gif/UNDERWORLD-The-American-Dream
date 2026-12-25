@@ -1,8 +1,8 @@
 # UNDERWORLD – Gesamtplan
 
-Arbeitsstand 21.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Der frühere M01-Meilenstein deckt nur Station 3 ab.
+Arbeitsstand 25.12.2026. Grundlage sind GAME_DESIGN §1–7, die Missionsentwürfe, PRODUCTION_PLAN P1–P10, TASK_BOARD, BLOCKERS, die Team- und Vorgängerjournale sowie die Git-Sichtung. Der frühere M01-Meilenstein deckt nur Station 3 ab.
 
-**Aktuell seit 21.12., 13:56 MEZ: ausschließlich solo.** Die früheren Arbeitsverteilungen sind historisch. Der private Spieltest und die RTX-Messungen sind in [r62-demo.md](astra/r62-demo.md) dokumentiert. Weiter lokal an Ladeverhalten, Bildzeiten, Kamera und Brooklyn arbeiten. Kein neuer Pod und keine Aufladung beauftragt.
+**Aktuell seit 21.12., 13:56 MEZ: ausschließlich solo.** Die früheren Arbeitsverteilungen sind historisch. Der private Spieltest und die RTX-Messungen sind in [r62-demo.md](astra/r62-demo.md) dokumentiert. Seit 25.12. sind die M07-Dialogkamera und die Wiederherstellung der gespeicherten Startposition lokal gezielt geprüft. SSH war um 20:27 MEZ nicht erreichbar, der Link gab HTTP 404 zurück; daher keine neue RTX-Messung. Kein neuer Pod und keine Aufladung beauftragt. Vor weiteren Gameplay-Änderungen frischen Gesamtlauf für `a8d2d9d1` abschließen.
 
 Seit 18:10 MEZ ab `01a2ad9e`: drei Arbeitsbäume mit `#max`. `r61-story` betreut M08–M16, `r61-perf` Leistung und Bedienung, `r61-world` optionale Aufträge, Fahrzeuge und PBR. Haupt-Astra koordiniert Eingabetests M01–M07, Spielstände, GPU, Sicherung und Integration. Nach Prüfung je Paket `git merge --no-ff` und Folgeauftrag an dieselbe Sitzung.
 

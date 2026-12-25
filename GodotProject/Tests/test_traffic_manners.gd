@@ -666,6 +666,7 @@ func s8(askew: bool) -> void:
 	var moved := 0.0
 	var up := 0
 	var passed := {}
+	var on := {}                      # past it, or down another street because somebody was waiting there already
 	for f in 75 * 60:
 		if f % 480 == 1 and cars.size() < 5:
 			var n := cars.size()
@@ -692,10 +693,13 @@ func s8(askew: bool) -> void:
 			up = maxi(up, wheels_up(d["car"]))
 			if d["a"] == node(0) and d["b"] == node(1) and d["car"].global_position.z > parked.global_position.z + 6.0:
 				passed[d["car"]] = true
+			if d["a"] == node(0) and d["car"].global_position.distance_to(WorldLayout.node_pos(road, row)) > 27.0:
+				on[d["car"]] = true
 	tr.recycle_distance = recycle
 	save_track()
 	check(touch == 0 and moved < 0.05, "nobody drives into a parked car (%d contact frames, moved %.1f cm)" % [touch, moved * 100.0])
-	check(cars.size() >= 4 and passed.size() >= cars.size() - 1, "they go round it: %d of %d in 75 s" % [passed.size(), cars.size()])
+	check(cars.size() >= 4 and on.size() == cars.size() and passed.size() >= 2,
+		"they get on: %d of %d in 75 s, %d of them round it, the others by another street" % [on.size(), cars.size(), passed.size()])
 	check(up == 0, "on the road (at most %d wheels on the sidewalk)" % up)
 
 # --- S9 -------------------------------------------------------------------------------------------

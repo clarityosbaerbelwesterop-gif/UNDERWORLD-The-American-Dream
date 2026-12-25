@@ -7,7 +7,9 @@ extends SceneTree
 ##   2  the failure screen with keyboard and gamepad          5  table: every step of every station: fail, retry
 ##   3  the people of a mission stay for their talk           6  table: every step saved, loaded into a new world
 ## Negative controls (debug builds): UW_CHECKPOINT_SABOTAGE = first_step | no_la_save | hot_input | runaway | double_pay | loose_car
-## Shorter runs while working: UW_CP_ONLY=input|screen|partner|pay|M04_TheRaid|...
+## Shorter runs while working: UW_CP_ONLY=input|screen|partner|pay|M04_TheRaid|...   (several with commas; all = everything in one run)
+## The gate ends a suite after 600 s and the whole table takes about 450 s on a free machine, so the gate runs it in two
+## files: this one does parts 1 to 4 and Los Angeles with Dead Drop, test_mission_checkpoints_ny.gd does Brooklyn.
 const STATE := MissionManager.State
 const VALID := preload("res://Scripts/mission/ny_story_checkpoint.gd")
 const LA := "res://Scenes/World/LA_World.tscn"
@@ -26,7 +28,15 @@ func check(ok: bool, message: String) -> bool:
 	failures += 0 if ok else 1
 	return ok
 
+## What this file does when nobody chose a part (the Brooklyn file answers "NY").
+func gate_part() -> String:
+	return "input,screen,partner,pay,LA"
+
 func _initialize() -> void:
+	if only == "":
+		only = gate_part()
+	elif only == "all":
+		only = ""
 	_run()
 
 func frames(n: int) -> void:
@@ -804,7 +814,7 @@ func _run() -> void:
 	if wants("screen"): await _screen_part()
 	if wants("partner"): await _partner_part()
 	if wants("pay"): await _pay_part()
-	if only == "" or only in ["LA", "NY", "table"] or only.begins_with("M"):
+	if only == "" or only == "table" or only.begins_with("M") or wants("LA") or wants("NY"):
 		if only == "table": only = ""
 		await _chain("LA", [])
 		if wants("M01_DeadDrop") or wants("LA"): await _dead_drop()

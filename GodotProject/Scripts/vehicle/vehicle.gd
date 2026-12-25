@@ -403,6 +403,10 @@ func _apply_drive(delta: float) -> void:
 		brake_v = data.brake_force
 	if engine == 0.0 and brake_v == 0.0:
 		brake_v = data.coast_brake if by_hand and _hands.coasting and absf(forward_speed) < 6.0 else data.idle_brake
+	# A body the physics server has put to rest gets no wheel forces at all: full gas and not a centimetre. Whether that was
+	# live finding F-2-1 is not proven; it can no longer happen.
+	if engine != 0.0 and sleeping and not _stuck_parked:
+		sleeping = false
 	# Rolling resistance + aero drag on the planar velocity.
 	var v := linear_velocity
 	v.y = 0.0

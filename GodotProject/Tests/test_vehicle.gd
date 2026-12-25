@@ -261,6 +261,20 @@ func test_parked_wake() -> void:
 	await frames(3)
 	check(not parked._parked_idle and parked.throttle == 1.0 and parked.steer_angle_deg > 0.0,
 		"external control resumes drive and steering immediately after sleep")
+	# A body at rest in the physics server gets no wheel forces: full gas and not a centimetre (seen like that in live finding
+	# F-2-1, cause not proven there). Put to rest by hand here: in play the springs nearly always wake it first.
+	parked.set_controls(0.0, 0.0, 0.0, 1.0)
+	for i in 600:
+		await physics_frame
+		if parked.sleeping:
+			break
+	PhysicsServer3D.body_set_state(parked.get_rid(), PhysicsServer3D.BODY_STATE_SLEEPING, true)
+	await frames(5)
+	var at_rest: bool = PhysicsServer3D.body_get_state(parked.get_rid(), PhysicsServer3D.BODY_STATE_SLEEPING)
+	parked.set_controls(1.0, 0.0, 0.0)
+	await seconds(1.5)
+	check(at_rest, "the physics server has put the car to rest")
+	check(parked.forward_speed > 3.0, "a car at rest drives off when gas is pressed (%.2f m/s after 1.5 s)" % parked.forward_speed)
 	parked.queue_free()
 	await frames(2)
 

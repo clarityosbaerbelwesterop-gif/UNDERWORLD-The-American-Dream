@@ -36,6 +36,8 @@ Headless only. No human has played it, no real GPU, no pictures.
 
 The unfixed run did not kill him in the story part (the shots missed or hit things). With `UW_WANTED_SABOTAGE=shoot` he dies.
 Negative controls `UW_WANTED_SABOTAGE` -> FAIL: shoot 4, no_story 2, passive 2, no_car 2, push 4, wedge 3, box 4.
+Added after the full test on 20d07d4e went red in `test_car_takeover` (`473316f2`): the arrest clock ran while he was still getting into a car, so he was caught with one leg in the door.
+It now starts at the wheel. Negative control `grab`: red. The mode `box` is the crossing that a patrol car blocks after a chase.
 Old ones still fail: `1` 3, `spawn` 2, `UW_RESPAWN_SABOTAGE=1` 13. `test_bank_escape` passes on both legs without a change.
 
 ## Open

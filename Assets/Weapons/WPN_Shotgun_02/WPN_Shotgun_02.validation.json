@@ -2,7 +2,7 @@
   "tool": "underworld_pipeline",
   "version": "1.0.0",
   "blender": "5.2.4 LTS",
-  "timestamp": "2026-12-25T02:01:10+00:00",
+  "timestamp": "2026-12-25T02:06:03+00:00",
   "command": "export",
   "profile": "gate",
   "input": "Blender/Source/Weapons/WPN_Shotgun_02/WPN_Shotgun_02.blend",
@@ -62,19 +62,19 @@
           {
             "name": "Frame",
             "level": 0,
-            "triangles": 2900
+            "triangles": 2972
           },
           {
             "name": "Frame_LOD1",
             "level": 1,
             "ratio": 0.5,
-            "triangles": 1450
+            "triangles": 1486
           },
           {
             "name": "Frame_LOD2",
             "level": 2,
             "ratio": 0.25,
-            "triangles": 724
+            "triangles": 742
           }
         ]
       },
@@ -177,7 +177,7 @@
     "foot_slide": null,
     "export": {
       "glb": "Assets/Weapons/WPN_Shotgun_02/WPN_Shotgun_02.glb",
-      "bytes": 11933100
+      "bytes": 3903292
     },
     "preview": "Assets/Weapons/WPN_Shotgun_02/WPN_Shotgun_02_preview.png",
     "manifest": "Assets/Weapons/WPN_Shotgun_02/WPN_Shotgun_02.manifest.json",
@@ -423,7 +423,7 @@
             ]
           },
           "WPN_Shotgun_02": {
-            "uw_marmor_source": "raw.glb"
+            "uw_marmor_source": "raw6.glb"
           }
         },
         "meshes": 22,
@@ -451,7 +451,7 @@
           "A_WPN_Shotgun_02_Reload"
         ],
         "asset_generator": "Khronos glTF Blender I/O v5.2.41",
-        "bytes": 11933100
+        "bytes": 3903292
       },
       "reimport_objects": [
         "Barrel",
@@ -507,7 +507,7 @@
     "warnings": 0,
     "infos": 1
   },
-  "seconds": 2.94,
+  "seconds": 2.44,
   "exit_code": 0,
   "result": "PASS"
 }

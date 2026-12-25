@@ -15,6 +15,7 @@ The muzzle socket is measured on the barrel. Every raw mesh must be named in "pa
 import json
 import os
 import re
+import tempfile
 from types import SimpleNamespace
 
 import bmesh
@@ -165,6 +166,22 @@ def _collision(asset, boxes, root):
     ob.parent = root
 
 
+def _pack(img):
+    """Colour and ORM as JPEG like the shipped weapons (a quarter of the size); the normal map stays PNG."""
+    if not img.name.endswith(("_D", "_ORM")):
+        if not img.packed_file:
+            img.pack()
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, img.name + ".jpg")
+        img.file_format = "JPEG"
+        img.save(filepath=path, quality=92)
+        with open(path, "rb") as f:
+            data = f.read()
+        img.pack(data=data, data_len=len(data))
+        img.filepath_raw = "//" + img.name + ".jpg"
+
+
 def finish(raw, spec_path, out=None, repo=None):
     with open(spec_path, encoding="utf-8") as f:
         spec = json.load(f)
@@ -215,8 +232,8 @@ def finish(raw, spec_path, out=None, repo=None):
     root[MARK] = os.path.basename(raw)
     bpy.data.orphans_purge(do_recursive=True)
     for img in bpy.data.images:
-        if img.source == "FILE" and not img.packed_file:
-            img.pack()
+        if img.source == "FILE":
+            _pack(img)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     tris = sum(len(p.vertices) - 2 for o in obs.values() for p in o.data.polygons)

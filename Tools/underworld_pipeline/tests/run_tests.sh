@@ -57,6 +57,13 @@ for mode in fit origin parts; do
   UW_MARMOR_GEAR_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_gear.py" -- "$T/marmor_gear_$mode" > "$T/logs/marmor_gear_$mode.log" 2>&1
   expect_rc "finish-marmor-gear sabotage $mode is caught" 1 $? "$T/logs/marmor_gear_$mode.log"
 done
+# ... and the Blender step for weapons (raw gun -> weapon contract), on a stand-in.
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_weapon.py" -- "$T/marmor_weapon" > "$T/logs/marmor_weapon.log" 2>&1
+expect_rc "raw gun -> weapon contract (pivots, weld, sockets, clips, collision, refusals)" 0 $? "$T/logs/marmor_weapon.log"
+for mode in pivot weld collision sockets; do
+  UW_MARMOR_FINISH_SABOTAGE=$mode "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_weapon.py" -- "$T/marmor_weapon_$mode" > "$T/logs/marmor_weapon_$mode.log" 2>&1
+  expect_rc "finish-marmor-weapon sabotage $mode is caught" 1 $? "$T/logs/marmor_weapon_$mode.log"
+done
 # ... and the Blender step behind it (raw car -> vehicle contract), on a stand-in; then our own release gate and Godot.
 marmor_car="$T/marmor/PT_UWP_MarmorCar"
 "$BLENDER" -b --factory-startup --python-exit-code 1 --python "$HERE/test_marmor_finish.py" -- "$T/marmor" > "$T/logs/marmor_finish.log" 2>&1

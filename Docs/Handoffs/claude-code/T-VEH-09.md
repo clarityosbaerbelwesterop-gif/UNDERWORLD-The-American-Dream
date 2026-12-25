@@ -55,7 +55,9 @@ coasts for more than 8 s. That is roll-out, T-VEH-08.)
 
 Picture tool: `Tests/tools/capture_vehicle_damage.gd` (`UW_SHOTS=light,dark,fire,shell,props`).
 
-@@REG@@
+Neighbours, each once on the final code, all 0 fail (checks): test_vehicle 148, vehicle_kerb 10, vehicle_fleet 61, vehicle_greenhouse 37, car_crew 21,
+car_radio 14, ai 109, world_systems 21, traffic_jam 6, respawn 18, story_world 52, mission 126, aircraft 8, control_hints 15, audio 50,
+street_encounters 28, garage_jobs 84, enter_exit 36, pad_use 24, bank_escape 33, races_and_rosa 44, hud_scale 53. The full gate was not run here.
 
 ## For other owners
 - **T-MIS-10**: the checkpoint writes `mission_car.health` back. If it was saved burning (below 25 %) the retry starts in a burning car: use

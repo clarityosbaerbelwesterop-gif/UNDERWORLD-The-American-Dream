@@ -63,6 +63,7 @@ Pictures (software renderer, `/tmp/claude-0/wtlogs/cam/evidence/`, not in the re
 - Back to the wall, aiming: with only B-010 two bare forearms with a pistol hung in the air (the jacket was gone); now there is only the street and the crosshair.
 - Taxi backed up to a shop: before, one looked through the shop from the inside; now the lens is over the boot, under the awning. The awning
   covers the upper half of the picture, and a white glare (a lamp or reflection on the taxi's rear window) sits in the middle: free, but not pretty.
+- A van right behind the taxi: before, one sat in the van's cab behind its steering wheel; now one sees the taxi and the street.
 - Passer-by and van beside the facade: no visible difference in those two places.
 
 One existing check changed: `test_player_controller` "full arm length in open space" now waits 2.5 s instead of 10 frames, because the lens

@@ -66,7 +66,7 @@ Jeder Fund ist **live reproduziert** (auf der echten Grafikkarte gesehen, mit Bi
 | F-1-13 | schwer | „MISSION FAILED – Sedan destroyed“ aus dem Nichts nach kleinen Remplern, ohne Rauch, Beule oder Warnung | teils belegt (Schaden je Stoß belegt, das Wegschleudern vermutet) | T-VEH-09, T-MIS-10 |
 | F-1-14 | schwer | Zu Fuß: ein vorbeifahrendes Auto fährt durch die Kamera, das Innere des Fahrers füllt das Bild | im Code belegt | T-CAM-01 |
 | F-1-16 | schwer | Nach dem zweiten Fehlschlag ist Sam weg; das Gespräch läuft trotzdem, gezeigt wird Jasons Hinterkopf | vermutet | T-MIS-10, zweite Welle (T-CINE-01) |
-| F-1-18 | schwer | Ein Streifenwagen drückt gegen Jasons Auto; 4 Sekunden Gas und Rückwärtsgang helfen nicht, kein Polizist steigt aus | im Code belegt | zweite Welle (T-OW-24 Streifenwagen) |
+| F-1-18 | schwer | Ein Streifenwagen drückt gegen Jasons Auto; 4 Sekunden Gas und Rückwärtsgang helfen nicht, kein Polizist steigt aus | im Code belegt | T-OW-25: behoben und zusammengeführt (`20437a9e`): 0 m statt 19 m geschoben, Polizist steigt nach 1 s aus |
 | F-1-19 | schwer | Das Auto fährt ohne Eingabe eine Wagenlänge vorwärts auf den Gehweg | vermutet | T-VEH-09 |
 | F-2-2 | schwer | Ein Auto im Gegenverkehr fährt in Jasons stehendes Auto und schiebt es weiter | vermutet | T-OW-23 |
 | F-2-7 | schwer | In Sams Nahaufnahmen hängt das Schild eines Nebenjobs neben seinem Kopf; Jason wird von hinten gezeigt, ein Geländerrohr quer über dem Kopf; der Himmel springt mitten im Gespräch | teils belegt | zweite Welle (T-CINE-01, T-LOOK-15); Schild am aktuellen Stand behoben |
@@ -82,28 +82,28 @@ Jeder Fund ist **live reproduziert** (auf der echten Grafikkarte gesehen, mit Bi
 | F-3-5 | schwer | Ausparken dauert 9 Minuten und scheitert: das Auto steht unter Gas an einem Laternenmast; bei Schritttempo schwenkt die Nase 60° in einer Sekunde | teils belegt | T-VEH-08; Rückmeldung bei Kontakt: zweite Welle |
 | F-3-6 | schwer | Die Kiste schwebt wieder an Jasons Oberarm und schneidet durch Arm und Körper | im Code belegt | T-MIS-09 |
 | F-3-8 | schwer | Die Kreuzung neben der Kiste ist rund 49 Sekunden lang verkeilt; Jason muss über den Gehweg | im Code belegt (Fahrer fahren in die Kreuzung, ohne Ausfahrt und Querverkehr zu prüfen) | T-OW-23 |
-| F-4-4 | schwer | Vier Schüsse in den Boden: ein Stern, ein Polizist steigt aus und erschießt den stillstehenden Jason in 1–2 Sekunden | im Code belegt (Festnahme ist abgeschaltet, solange eine Story-Mission läuft) | zweite Welle (Polizei) |
+| F-4-4 | schwer | Vier Schüsse in den Boden: ein Stern, ein Polizist steigt aus und erschießt den stillstehenden Jason in 1–2 Sekunden | im Code belegt (Festnahme ist abgeschaltet, solange eine Story-Mission läuft) | T-OW-25: behoben und zusammengeführt (`20437a9e`): erst Festnahme, Schüsse nur bei Bedrohung; nur ohne Bild geprüft |
 | F-4-5 | schwer | Tod in The Route: kein „WASTED“, kein Krankenhaus; Jason steht wieder am ersten Schritt, die ganze Fahrt ist verloren | im Code belegt | T-MIS-10 |
-| F-4-7 | schwer | Hinterhalt in Dead Drop: Jason fällt in 2,3 Sekunden von 100 auf 0, ohne roten Rand, Trefferrichtung oder Zucken | im Code belegt | zweite Welle (Kampf) |
+| F-4-7 | schwer | Hinterhalt in Dead Drop: Jason fällt in 2,3 Sekunden von 100 auf 0, ohne roten Rand, Trefferrichtung oder Zucken | im Code belegt | T-GP-06: behoben und zusammengeführt (`8501a23a`), nur ohne Bild geprüft; echte Grafikkarte offen |
 | F-4-10 | schwer | Dead Drop ist bis zum Hinterhalt stumm: keine Musik, kein Straßengeräusch (gemessen: digitale Null) | vermutet (gemessen, nicht gehört) | zweite Welle (Ton) |
-| F-5-1 | schwer | Hinterhalt erneut verloren: ein Gegner über die Straße bringt Jason in 0,3 Sekunden von 100 auf 58; 25 Schüsse, 1 Treffer | vermutet (gleiche Ursache wie F-4-7; Runde 5 wurde nicht mehr analysiert) | zweite Welle (Kampf) |
+| F-5-1 | schwer | Hinterhalt erneut verloren: ein Gegner über die Straße bringt Jason in 0,3 Sekunden von 100 auf 58; 25 Schüsse, 1 Treffer | vermutet (gleiche Ursache wie F-4-7; Runde 5 wurde nicht mehr analysiert) | T-GP-06: behoben und zusammengeführt (`8501a23a`), nur ohne Bild geprüft |
 | F-5-2 | schwer | In der Garage verlässt die Kamera beim Drehen das Gebäude; man sieht kurz die Straße, Jason ist weg | vermutet (Runde 5 wurde nicht mehr analysiert) | T-CAM-01 |
 | F-5-4 | schwer | Mit dem Rücken zur Wand sitzt die Kamera beim Zielen in Jason: hohle Jacke, lose Haare und Augen im Bild, über 2 Sekunden lang | vermutet (gleiche Klasse wie F-1-1; Runde 5 wurde nicht mehr analysiert) | T-CAM-01 |
 | F-1-2 | leicht | Sprüche von Passanten stehen doppelt im Bild: als riesige Schrift in der Straße und als Untertitel | im Code belegt | am aktuellen Stand großteils behoben, im gespielten Stand nicht |
 | F-1-5 | leicht | „[Y] Get in“ steht dauerhaft im Bild, obwohl kein Auto erreichbar ist; an der Beifahrertür tut Y nichts (3 von 3) | im Code belegt | T-MIS-09, T-VEH-10 |
 | F-1-10 | leicht | Kamera steht hinter einem Müllcontainer, das eigene Auto ist verdeckt | im Code belegt | T-CAM-01 |
 | F-1-15 | leicht | Das Auto, das Sam „dagelassen“ hat, steht auf dem Zebrastreifen einer Kreuzung halb in der Fahrspur | im Code belegt | zweite Welle (T-CINE-01) |
-| F-1-17 | leicht | Stau hinter Sams Auto, ein Streifenwagen steht quer in der Kreuzung | vermutet | zweite Welle (T-OW-24 Streifenwagen) |
+| F-1-17 | leicht | Stau hinter Sams Auto, ein Streifenwagen steht quer in der Kreuzung | vermutet | T-OW-25: Streifenwagen-Hälfte behoben (`20437a9e`); der Stau hinter Sams Auto gehört zu T-CINE-01 |
 | F-1-20 | leicht | Gleiche Fassaden und Schilder wenige Blocks auseinander; nachts kein Scheinwerferkegel; die Steuerungsliste im Auto verschwindet nie | im Code belegt | zweite Welle (T-LOOK-15, T-UI-07); Fassaden gehören zu Stufe 3 |
 | F-2-1 | leicht | Im Hof neben dem gelben Haus bewegt sich Sams Auto trotz Vollgas keinen Zentimeter | vermutet (vermutlich niedrige Palette) | T-VEH-08, T-VEH-09 |
 | F-2-6 | leicht | Stadtkarte mit dem Gamepad: nicht auf die Stadt zentriert, links 40 % leer, der Norden abgeschnitten | im Code belegt | zweite Welle (T-UI-07) |
 | F-2-11 | leicht | Ein Auto steht 1 Minute 45 Sekunden in seiner Spur, ein Taxi wartet dahinter | – (Beleg unklar) | T-OW-23 |
 | F-3-2 | leicht | Rechtsabbiegen an der Ecke: das Auto wird zurückgedreht und steht | vermutet (Passant oder Bordstein) | T-VEH-09 |
 | F-4-6 | leicht | Die Pistole des Polizisten schwebt einen halben Meter vor seinen Händen | im Code belegt (Gegenprobe auf echter Grafikkarte offen) | am aktuellen Stand behoben, im gespielten Stand nicht |
-| F-4-8 | leicht | Zielen mit dem Gamepad: gleichmäßige Drehung ohne Kurve, keine Zielhilfe | vermutet (die gemeldete Beschleunigung hat die Analyse widerlegt) | zweite Welle (Kampf) |
+| F-4-8 | leicht | Zielen mit dem Gamepad: gleichmäßige Drehung ohne Kurve, keine Zielhilfe | vermutet (die gemeldete Beschleunigung hat die Analyse widerlegt) | T-GP-06: Zielhilfe und Kurve für das Gamepad zusammengeführt (`8501a23a`); niemand hat es mit echtem Gamepad gespielt |
 | F-4-9 | leicht | „MISSION FAILED – Jason died“ bleibt im nächsten Versuch mitten im Bild stehen, genau über den Gegnern | im Code belegt | T-MIS-10 |
 | F-4-12 | leicht | Kleine Lenkbewegungen (unter 0,2 am Stick) werden verschluckt | im Code belegt | T-VEH-08 |
-| F-5-3 | leicht | Bei Treffern erscheint kurz eine flache graue Scheibe; die Pistole eines toten Gegners hängt in der Luft | vermutet | zweite Welle (Effekte) |
+| F-5-3 | leicht | Bei Treffern erscheint kurz eine flache graue Scheibe; die Pistole eines toten Gegners hängt in der Luft | vermutet | T-GP-06: Scheibe (Splitter-Textur neu) und hängende Pistole behoben (`8501a23a`); Splitter noch in keinem Spielbild gesehen |
 | F-3-1 | kosmetisch | Zwei Autos nebeneinander tragen dasselbe Kennzeichen | im Code belegt | zweite Welle (Kennzeichen) |
 | F-3-9 | kosmetisch | 7 bis 9 Passanten stehen Schulter an Schulter in einer Reihe am Bordstein | vermutet (Palme in der Lauflinie, kein Ausweichen) | zweite Welle (Passanten) |
 | F-4-1 | kosmetisch | Ein Passant grüßt mit „Evening.“ um 13:52 Uhr in praller Sonne | im Code belegt | zweite Welle (Sprüche nach Tageszeit) |

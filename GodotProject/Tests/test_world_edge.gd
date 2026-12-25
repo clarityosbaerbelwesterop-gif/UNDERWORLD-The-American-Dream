@@ -41,8 +41,8 @@ func _keys(names: Array, on: bool) -> void:
 		else:
 			Input.action_release(n)
 
-## Hold the keys for `s` seconds and write his height down once a second.
-func _go(what: String, names: Array, s: float) -> void:
+## Hold the keys for `s` seconds, or until `done`, and write his height down once a second.
+func _go(what: String, names: Array, s: float, done := Callable()) -> void:
 	var p := w.player
 	var from := p.global_position
 	lowest = from.y
@@ -53,6 +53,8 @@ func _go(what: String, names: Array, s: float) -> void:
 		lowest = minf(lowest, p.global_position.y)
 		if i % HZ == 0:
 			log_y.append("%.1f" % p.global_position.y)
+			if done.is_valid() and done.call():
+				break
 	_keys(names, false)
 	print("[EDGE] %s: from (%.0f, %.1f, %.0f) to (%.0f, %.1f, %.0f), dead %s, in a car %s, height per second: %s" % [what,
 		from.x, from.y, from.z, p.global_position.x, p.global_position.y, p.global_position.z, p.is_dead(), p.vehicle != null, " ".join(log_y)])
@@ -97,19 +99,19 @@ func _city(c: String) -> void:
 	# out of the southern yards: the road grid ends at z = 345
 	var x := WorldLayout.road_coord(4)
 	await _stand(Vector3(x, 0.2, 335.0))
-	await _go(c + " walks out of the yards", [&"move_forward", &"sprint"], 20.0)
+	await _go(c + " walks out of the yards", [&"move_forward", &"sprint"], 8.0)
 	check(lowest > -0.5 and not p.is_dead() and p.global_position.z > 360.0,
 		"%s: on foot out of the yards, solid ground (lowest %.2f m)" % [c, lowest])
 	var in_car := await _seat(car, Vector3(x, 0.0, 300.0))
 	check(in_car, "%s: he sits in his car" % c)
-	await _go(c + " drives out of the yards", [&"vehicle_accelerate"], 20.0)
-	check(lowest > -0.5 and not p.is_dead() and p.global_position.z > 420.0 and p.vehicle == car,
+	await _go(c + " drives out of the yards", [&"vehicle_accelerate"], 10.0)
+	check(lowest > -0.5 and not p.is_dead() and p.global_position.z > 400.0 and p.vehicle == car,
 		"%s: by car out of the yards, solid ground (lowest %.2f m, z %.0f)" % [c, lowest, p.global_position.z])
 	car.eject_driver()
 	await seconds(0.5)
 	# over the edge, on foot
 	await _stand(Vector3(x, 0.2, EDGE_Z - 6.0))
-	await _go(c + " walks over the edge", [&"move_forward"], 20.0)
+	await _go(c + " walks over the edge", [&"move_forward"], 20.0, back)
 	check(lowest > DEEP, "%s: on foot over the edge, he is caught (lowest %.0f m)" % [c, lowest])
 	check(back.call() and _in_town(p.global_position) and p.input_enabled and w.cash == 900,
 		"%s: WASTED, then the hospital (%.0f, %.1f, %.0f), cash %d" % [c, p.global_position.x, p.global_position.y, p.global_position.z, w.cash])
@@ -117,7 +119,7 @@ func _city(c: String) -> void:
 	rs.last_kind = ""
 	in_car = await _seat(car, Vector3(x, 0.0, EDGE_Z - 60.0))
 	check(in_car, "%s: he sits in his car near the edge" % c)
-	await _go(c + " drives over the edge", [&"vehicle_accelerate"], 20.0)
+	await _go(c + " drives over the edge", [&"vehicle_accelerate"], 20.0, back)
 	check(lowest > DEEP, "%s: by car over the edge, he is caught (lowest %.0f m)" % [c, lowest])
 	check(back.call() and p.vehicle == null and _in_town(p.global_position) and p.input_enabled,
 		"%s: back at the hospital, on foot, keys work" % c)

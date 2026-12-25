@@ -133,6 +133,9 @@ def _muzzle(barrel):
 def _actions(reload_s, travel, obs):
     """The pump clips of the shipped shotgun; the bolt follows the pump, shells go from the hand into the tube."""
     acts = W._std_actions(reload_s, travel, (0.0, 0.0, 0.0), pump_after=True)
+    pump = acts["Fire"][1]["SlideBone"]             # hold the end of the stroke: Godot's import drops a one-frame peak
+    f, end_of_stroke = max(pump, key=lambda k: abs(k[1][1]))
+    pump.insert(pump.index((f, end_of_stroke)) + 1, (f + 1, end_of_stroke))
     for _end, keys in acts.values():
         keys["BoltBone"] = keys["SlideBone"]
     end, keys = acts["Reload"]

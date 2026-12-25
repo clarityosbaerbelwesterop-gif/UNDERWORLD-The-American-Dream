@@ -265,7 +265,7 @@ func _help_driver() -> bool:
 		var previous := int(_world.job_runs.get(id, 0))
 		_jobs.complete()
 		if int(_world.job_runs.get(id, 0)) > previous:
-			car.health = car.data.max_health
+			car.repair()
 	return true
 
 func _on_cell_unloaded(cell: Vector2i) -> void:

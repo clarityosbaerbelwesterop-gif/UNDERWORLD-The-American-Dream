@@ -8,7 +8,7 @@ extends Node3D
 
 const NODE := &"CarFire"
 const BURN_TIME := 12.0           # s from the first flame to a dead car
-const FUSE := 4.0                 # s from "wrecked" to the blast: long enough to get out and run
+const FUSE := 4.0                 # s from a dead engine to the blast: long enough to get out and run
 const BLAST_DAMAGE := 260.0
 const BLAST_RADIUS := 7.0
 const SHELL_TIME := 45.0          # s the shell burns out before it may go
@@ -59,7 +59,8 @@ func _show() -> void:
 		_tint(true)
 	if _fire == null and stage >= VehicleDamage.Stage.BURNING:
 		_fire = _effect("FX_Fire")
-	if fuse < 0.0 and _car.is_wrecked():
+	# Only a dead engine blows up. A car that is broken by design (the workshop's pickup) just stands there.
+	if fuse < 0.0 and (stage == VehicleDamage.Stage.DEAD or (_car.is_wrecked() and VehicleDamage.sabotage() == "design")):
 		fuse = FUSE
 
 

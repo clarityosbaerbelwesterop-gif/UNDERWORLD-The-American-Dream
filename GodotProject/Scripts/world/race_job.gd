@@ -65,7 +65,7 @@ func _line_up() -> void:
 	_car.global_transform = _line.transform_at(slot.x, slot.y)
 	_car.linear_velocity = Vector3.ZERO
 	_car.angular_velocity = Vector3.ZERO
-	_car.health = _car.data.max_health      # everybody starts with a sound car
+	_car.repair()                           # everybody starts with a sound car
 	var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
 	if streamer == null or _sabotage("norivals"):
 		return

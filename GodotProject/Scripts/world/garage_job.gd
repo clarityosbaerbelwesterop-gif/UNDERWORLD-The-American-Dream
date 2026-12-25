@@ -81,7 +81,7 @@ static func collect(world: WorldRoot, job: Dictionary) -> void:
 			world.show_notice("That car is in use.")
 			return
 		if old.global_position.distance_to(WorldLayout.v3(job.car_pos)) < 8.0:
-			old.health = old.data.max_health
+			old.repair()
 			world.show_notice("Your car is ready in the bay.")
 			return
 	var car := _make(world, job)
@@ -113,8 +113,8 @@ func begin(jobs: SideJobManager) -> bool:
 	_jobs._world.add_child(_indicator)
 	_jobs._spawned.append(_indicator)
 	if _job.has("tools"):
-		_car.health = _car.data.max_health * 0.24
 		_car.data.wreck_health_fraction = 0.24 # no power until repaired
+		_car.repair(0.24)
 		_car.entered.connect(_on_boarded)
 		_tools = (load(TOOLBOX) as PackedScene).instantiate() as Node3D
 		_tools.position = WorldLayout.v3(_job.tools)
@@ -184,7 +184,7 @@ func interact(at: Vector3) -> bool:
 			_tools.queue_free()
 		if not _sabotage("repair"):
 			_car.data.wreck_health_fraction = 0.0
-			_car.health = _car.data.max_health * (1.0 if full else 0.6)
+			_car.repair(1.0 if full else 0.6)
 		_board()
 		return true
 	if _jobs.stage == "handover" and _parked() and _car.health >= _car.data.max_health * _job.min_health:

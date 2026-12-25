@@ -65,6 +65,8 @@
 - A checkpoint can be reached while the car lies there (it slides into the garage on its roof). Retry then set it back as it lay; now it stands on its wheels at that place. The same for his own car with the load in it.
 - `test_mission_rollover` (new, 20 checks): on the old code 2 red and the rest not reached. `UW_CHECKPOINT_SABOTAGE`: `lying` 2, `lying_back` 2.
 
+- `UW_EDGE_SABOTAGE=crash` had lost its bite (0 red): since T-VEH-09 a jump in speed costs a car nothing, only a contact does. The mode now wrecks the car it puts back; 3 red again.
+
 **Texts, DRAFT for the owner:** `fail_car_rolled_over` "The car you need has rolled over." / "Das Auto, das du brauchst, hat sich überschlagen."; `fail_cargo_car_rolled_over` "The car with the load has rolled over." / "Das Auto mit der Ladung hat sich überschlagen."
 
 **Open**

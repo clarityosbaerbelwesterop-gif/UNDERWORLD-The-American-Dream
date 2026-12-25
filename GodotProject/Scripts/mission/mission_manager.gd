@@ -810,13 +810,12 @@ func _restore_checkpoint() -> void:
 		if _saved.has("car_pos"):
 			mission_car.global_transform = _on_wheels(Transform3D(_saved["car_basis"], _saved["car_pos"]))
 			# T-QA-28: put back, not stopped by a wall. A fast car took crash damage here and the retry failed at once.
-			if WorldEdge.sabotage("crash"):
-				mission_car.linear_velocity = Vector3.ZERO
-			else:
-				mission_car.roll_on(Vector3.ZERO)
+			mission_car.roll_on(Vector3.ZERO)
 			mission_car.angular_velocity = Vector3.ZERO
 			CheckpointWorld.hold(mission_car)
 		_mend(mission_car)
+		if WorldEdge.sabotage("crash"):      # a speed jump alone costs nothing since T-VEH-09: the control wrecks it outright
+			mission_car.take_damage(mission_car.data.max_health)
 	if is_instance_valid(_tipped) and _tipped != mission_car and _tipped.global_basis.y.y < CarTakeover.UPRIGHT:
 		_tipped.global_transform = _on_wheels(_tipped.global_transform)
 		_tipped.roll_on(Vector3.ZERO)

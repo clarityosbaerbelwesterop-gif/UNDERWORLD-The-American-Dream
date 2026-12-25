@@ -29,6 +29,10 @@ func _run() -> void:
 			break
 	Input.action_release("move_forward")
 	var hp := w.player.get_node("Health") as DamageReceiver
+	for i in 1200:                                 # nothing can hurt him during the opening film; it ends by itself
+		if not hp.invulnerable:
+			break
+		await physics_frame
 	var initial := hp.health
 	var mm := st.manager
 	var ok: bool = mm != null and st.current.get("id") == "M04_TheRaid" and not hp.invulnerable \

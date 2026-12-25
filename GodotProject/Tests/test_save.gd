@@ -520,6 +520,8 @@ func test_campaign_reward() -> void:
 	check(DirAccess.make_dir_absolute(lock) == OK, "block the actual atomic write with a directory in place of the temp file")
 	# The real pickup fixture was earned earlier in this suite. Skip the return drive here.
 	m.debug_complete_current()
+	check(m.checkpoint_index == 6 and _hash(CP) != checkpoint and int(SaveGame.read(CP).get("checkpoint_index", -1)) == 6, "T-MIS-10: the delivery made is a checkpoint of its own")
+	checkpoint = _hash(CP)
 	m.debug_complete_current()
 	await process_frame
 	check(paused and menu.open and m.state == MissionManager.State.AWAITING_SAVE and payments.is_empty() and hud.passed_cash == 0,

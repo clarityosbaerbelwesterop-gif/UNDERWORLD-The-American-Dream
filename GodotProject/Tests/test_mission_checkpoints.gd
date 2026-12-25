@@ -699,6 +699,7 @@ func _dead_drop() -> void:
 		if not await _dd_step(i):
 			bad.append("step %d cannot be done after the retry" % i)
 			break
+	var delivered := SaveGame.read(DD)                # quit after the delivery, before the reward
 	check(bad.is_empty(), "M01_DeadDrop: %d failures, each goes on at its step%s" % [tries, "" if bad.is_empty() else "\n      " + "\n      ".join(bad)])
 	await until(func(): return mm.state == STATE.COMPLETED, 12.0)
 	var d := SaveGame.read("world_la")
@@ -715,6 +716,19 @@ func _dead_drop() -> void:
 		if what != "":
 			bad.append("step %d: %s" % [k[0], what])
 	check(bad.is_empty(), "M01_DeadDrop: %d saves, each goes on at its step%s" % [saves.size(), "" if bad.is_empty() else "\n      " + "\n      ".join(bad)])
+	await _leave_level()
+	SaveGame.write("world_la", {"kind": "world_la", "cash": 700, "story": ["M00_Arrival", "M02_TheRoute"], "jobs": []})
+	SaveGame.write(DD, delivered)
+	await _enter_level()
+	var at := mm.current_index
+	await until(func(): return mm.state == STATE.COMPLETED, 12.0)
+	d = SaveGame.read("world_la")
+	check(at == 7 and mm.state == STATE.COMPLETED and int(d.cash) == 3200 and d.story.count("M01_DeadDrop") == 1, "M01_DeadDrop: quit between delivery and reward: it ends and pays once (step %d, %d)" % [at, int(d.cash)])
+	await _leave_level()
+	SaveGame.write("world_la", {"kind": "world_la", "cash": 700, "story": ["M00_Arrival", "M02_TheRoute"], "jobs": []})
+	SaveGame.write(DD, saves[-1][1])
+	await _enter_level()
+	await frames(5)
 	# Quit: back in the city beside the marker, nothing paid, the mission still to be done
 	hit((mm.player as PlayerController).health)
 	await until(func(): return FailScreen.up() and FailScreen.current.armed, 8.0)

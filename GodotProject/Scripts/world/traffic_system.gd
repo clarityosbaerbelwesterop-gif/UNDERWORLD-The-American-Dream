@@ -114,7 +114,7 @@ static func approach_axis(view: Vector3) -> Vector2i:
 
 ## Traffic braking must hold a stopped car without sending it into reverse. Vehicle treats
 ## brake as reverse below reverse_switch_speed, so use the handbrake at the zero-speed floor.
-static func control_for_speed(speed: float, want: float, reverse_switch_speed := 1.0) -> Vector3:
+static func control_for_speed(speed: float, want: float, reverse_switch_speed := 1.0, reverse_at_stop := false) -> Vector3:
 	var throttle := 0.0
 	var brake := 0.0
 	var handbrake := 0.0
@@ -123,8 +123,8 @@ static func control_for_speed(speed: float, want: float, reverse_switch_speed :=
 	elif speed > want + 0.8:
 		brake = clampf((speed - want) * 0.25, 0.1, 1.0)
 	if want < 0.3 and speed < reverse_switch_speed:
-		brake = 0.0
-		handbrake = 1.0
+		brake = 1.0 if reverse_at_stop else 0.0
+		handbrake = 0.0 if reverse_at_stop else 1.0
 	return Vector3(throttle, brake, handbrake)
 
 func _try_spawn(focus: Vector3) -> void:
@@ -288,10 +288,8 @@ func _drive(d: Dictionary, delta: float) -> void:
 	var local := car.global_transform.affine_inverse() * target
 	var steer := clampf(atan2(local.x, maxf(local.z, 0.1)) / 0.55, -1.0, 1.0)
 	var speed := car.forward_speed
-	var controls := control_for_speed(speed, want, car.data.reverse_switch_speed)
-	if OS.is_debug_build() and sabotage() == "reverse" and want < 0.3 and speed < car.data.reverse_switch_speed:
-		controls.z = 0.0
-		controls.y = 1.0
+	var controls := control_for_speed(speed, want, car.data.reverse_switch_speed,
+		OS.is_debug_build() and sabotage() == "reverse")
 	car.set_controls(controls.x, controls.y, steer, controls.z)
 	# stuck recovery (wedged after a crash): despawn if not visible-ish
 	if speed < 0.3 and want > 3.0:

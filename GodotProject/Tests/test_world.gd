@@ -98,6 +98,7 @@ func _run() -> void:
 	var speeds := []
 	var lateral := []
 	var peak := 0
+	var reversed_at_red := false
 	for i in 40:
 		await seconds(1.0)
 		peak = maxi(peak, tr.drivers.size())
@@ -106,6 +107,8 @@ func _run() -> void:
 				continue
 			var car: Vehicle = dd["car"]
 			speeds.append(car.forward_speed)
+			if bool(dd.get("stopped_red", false)) and car.forward_speed < -0.5:
+				reversed_at_red = true
 			var a: Vector2i = dd["a"]
 			var b: Vector2i = dd["b"]
 			var pa := WorldLayout.lane_point(a, b, 0.0)
@@ -124,11 +127,9 @@ func _run() -> void:
 	var p90: float = lateral[int(lateral.size() * 0.9)] if not lateral.is_empty() else 99.0
 	check(med_lat < 1.2 and p90 < 2.5, "cars keep their lane mid-block (median %.2f m, p90 %.2f m off the lane centre, %d samples)" % [med_lat, p90, lateral.size()])
 	check(tr.red_light_stops >= 1, "cars stop at red signals (%d stops)" % tr.red_light_stops)
-	var hold := TrafficSystem.control_for_speed(0.25, 0.0, 1.0)
-	var old_reverse := TrafficSystem.control_for_speed(0.25, 0.0, 1.0)
-	if TrafficSystem.sabotage() == "reverse":
-		old_reverse = Vector3(0.0, 1.0, 0.0)
-	check(hold.x == 0.0 and hold.y == 0.0 and hold.z == 1.0 and old_reverse.y == 0.0,
+	check(not reversed_at_red, "traffic holds its lane at red instead of reversing")
+	var hold := TrafficSystem.control_for_speed(0.25, 0.0, 1.0, TrafficSystem.sabotage() == "reverse")
+	check(hold.x == 0.0 and hold.y == 0.0 and hold.z == 1.0,
 		"stopped traffic holds with handbrake instead of reverse (throttle %.1f, brake %.1f, handbrake %.1f)" % [hold.x, hold.y, hold.z])
 	# T-OW-10: a car freed from outside must leave the list; before the fix the typed assignment
 	# aborted TrafficSystem._physics_process every frame and traffic stopped for good

@@ -52,8 +52,12 @@ func _escape(south: bool) -> void:
 	check(wanted.stars > 0 and w.cash == before and hud.target_blip() == jobs.target, "chase camera retains the active route; no payout at the curb")
 	var route := [Vector3(193, 0, -85.3), Vector3(82, 0, -85.4), Vector3(6, 0, -86), Vector3(2, 0, -101), Vector3(3.2, 0, -144)]
 	if south:
-		route = [Vector3(257, 0, 86.3), Vector3(165, 0, 86.3), Vector3(88, 0, 85.4), Vector3(82, 0, 100), Vector3(87, 0, 226)]
-	var speeds := [12, 31, 8, 6, 14]
+		# He shakes them off first, as a player has to: west along the avenue at full speed, round the block, and to
+		# the drop from the other side. Straight there at 14 m/s a cruiser that does its job stays in his mirror, and
+		# this check only passed as long as all three hung on house walls.
+		route = [Vector3(257, 0, 86.3), Vector3(165, 0, 86.3), Vector3(-90, 0, 85.4), Vector3(-164, 0, 85.4), Vector3(-170, 0, 100),
+			Vector3(-170, 0, 190), Vector3(-170, 0, 248), Vector3(-152, 0, 254), Vector3(20, 0, 254), Vector3(80, 0, 254), Vector3(86, 0, 238), Vector3(87, 0, 226)]
+	var speeds := [12, 31, 8, 6, 14] if not south else [12, 31, 31, 8, 6, 25, 8, 6, 25, 8, 6, 8]
 	for i in route.size():
 		if not await drive(car, route[i], speeds[i], i == route.size() - 1):
 			return

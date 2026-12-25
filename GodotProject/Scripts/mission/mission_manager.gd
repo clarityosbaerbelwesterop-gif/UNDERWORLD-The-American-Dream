@@ -721,6 +721,34 @@ func _check_failure_conditions() -> void:
 	if is_instance_valid(package) and package.is_loaded() and package.vehicle != mission_car:
 		if not is_instance_valid(package.vehicle) or (package.vehicle is Vehicle and (package.vehicle as Vehicle).is_wrecked()):
 			fail("Cargo vehicle lost")
+			return
+	_check_rolled_over()
+
+const ROLLED_OVER := 4.0                 # s on its roof or side before the try ends
+var _lying := 0.0
+var _tipped: Variant                     # the car that ended the try, set back on its wheels with the retry
+
+## T-MIS-10: nobody gets into a car on its roof or side again (CarTakeover). With Jason outside the try ends. A step
+## that runs by itself (a talk, the outro) needs no car, there the clock waits.
+func _check_rolled_over() -> void:
+	var cargo_car: Variant = package.vehicle if is_instance_valid(package) and package.is_loaded() else null
+	var why := ""
+	if _left_lying(mission_car):
+		why = "Car rolled over"
+	elif _left_lying(cargo_car):
+		why = "Cargo car rolled over"
+	if why == "" or OS.is_debug_build() and OS.get_environment("UW_CHECKPOINT_SABOTAGE") == "lying":
+		_lying = 0.0
+		return
+	if current_objective() != null and current_objective().auto_seconds <= 0.0:
+		_lying += get_physics_process_delta_time()
+	if _lying >= ROLLED_OVER:
+		_lying = 0.0
+		_tipped = mission_car if why == "Car rolled over" else cargo_car
+		fail(why)
+
+func _left_lying(car: Variant) -> bool:                  # Variant: it may be freed by now
+	return is_instance_valid(car) and car is Vehicle and car.global_basis.y.y < CarTakeover.UPRIGHT and is_instance_valid(player) and player.get("vehicle") != car
 
 # --- checkpoints --------------------------------------------------------------
 
@@ -790,15 +818,21 @@ func _restore_checkpoint() -> void:
 			inventory.from_save(_saved["inventory"])
 	if mission_car != null:
 		if _saved.has("car_pos"):
-			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])
+			mission_car.global_transform = _on_wheels(Transform3D(_saved["car_basis"], _saved["car_pos"]))
 			# T-QA-28: put back, not stopped by a wall. A fast car took crash damage here and the retry failed at once.
-			if WorldEdge.sabotage("crash"):
-				mission_car.linear_velocity = Vector3.ZERO
-			else:
-				mission_car.roll_on(Vector3.ZERO)
+			mission_car.roll_on(Vector3.ZERO)
 			mission_car.angular_velocity = Vector3.ZERO
 			CheckpointWorld.hold(mission_car)
 		_mend(mission_car)
+		if WorldEdge.sabotage("crash"):      # a speed jump alone costs nothing since T-VEH-09: the control wrecks it outright
+			mission_car.take_damage(mission_car.data.max_health)
+	if is_instance_valid(_tipped) and _tipped != mission_car and _tipped.global_basis.y.y < CarTakeover.UPRIGHT:
+		_tipped.global_transform = _on_wheels(_tipped.global_transform)
+		_tipped.roll_on(Vector3.ZERO)
+		_tipped.angular_velocity = Vector3.ZERO
+		CheckpointWorld.hold(_tipped)
+		_mend(_tipped)
+	_tipped = null
 	_restore_package()
 	# A failed delivery can roll back to before pickup, across town from the
 	# package. Distance checks must follow the restored attempt, not the failed one.
@@ -811,6 +845,14 @@ func _restore_checkpoint() -> void:
 		seat_ally()
 	package = _find_package()
 	_wire_package()
+
+## The step may have been reached while the car lay on its roof. It comes back on its wheels, there.
+func _on_wheels(at: Transform3D) -> Transform3D:
+	if at.basis.y.y > 0.8 or OS.is_debug_build() and OS.get_environment("UW_CHECKPOINT_SABOTAGE") == "lying_back":
+		return at
+	var down := PhysicsRayQueryParameters3D.create(at.origin + Vector3.UP * 0.5, at.origin + Vector3.DOWN * 4.0, 1)
+	var ground := player.get_world_3d().direct_space_state.intersect_ray(down)
+	return Transform3D(Basis(Vector3.UP, atan2(at.basis.z.x, at.basis.z.z)), ground.get("position", at.origin) + Vector3.UP * 0.15)
 
 func _mend(car: Vehicle) -> void:
 	car.repair()                             # T-MIS-10: nobody goes on with a car that is about to give up; T-VEH-09: smoke, fire and soot go too

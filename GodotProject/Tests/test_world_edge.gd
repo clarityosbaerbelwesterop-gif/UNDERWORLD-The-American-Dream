@@ -4,7 +4,8 @@ extends SceneTree
 ## out of both cities with the keys a player presses, then over the last edge.
 ##   * leaving the yards: solid ground, nothing happens to him
 ##   * over the edge: WASTED like any other death, back at the hospital; his own car stands at home again
-##   * in a story mission: the mission fails and starts again from its checkpoint, on foot, in town
+##   * in a story mission: the mission fails, asks, and starts again from its checkpoint, on foot, in town
+##   * at the hospital door the keys he still holds do nothing; let go and pressed again, he walks (T-MIS-10)
 ##   * the Dead Drop block: the ground is as large as the land one sees
 ## Negative control: UW_EDGE_SABOTAGE=fall (nobody catches him), car (his car stays lost),
 ## land (the old, smaller ground under Dead Drop), crash (a retry wrecks the car it puts back).
@@ -74,6 +75,26 @@ func _seat(car: Vehicle, at: Vector3) -> bool:
 	await seconds(1.0)
 	return car.enter(w.player) and await until(func(): return car.state == Vehicle.State.DRIVING, 6.0)
 
+## T-MIS-10: behind the black nothing he still holds acts. He comes out at the hospital door with the keys down and
+## stands there; hands off, pressed again, and he walks.
+func _keys_work(names: Array) -> bool:
+	var p := w.player
+	var door := RespawnSystem.hospital_pos()
+	_keys(names, true)                             # in the same frame _go let go of them: for the game they stay down
+	await seconds(0.5)
+	var held := Vector2(p.global_position.x - door.x, p.global_position.z - door.z).length()
+	_keys(names, false)
+	for i in 3:
+		await physics_frame
+	var free := p.input_enabled
+	var from := p.global_position
+	_keys([&"move_forward"], true)
+	await seconds(1.0)
+	_keys([&"move_forward"], false)
+	var walked := p.global_position.distance_to(from)
+	print("[EDGE] at the door with the keys held: %.2f m from it; let go: input %s, then he walks %.2f m" % [held, free, walked])
+	return held < 0.6 and free and walked > 1.0
+
 func _in_town(pos: Vector3) -> bool:
 	return WorldLayout.in_district(pos) and pos.y > -0.5 and pos.y < 3.0
 
@@ -113,7 +134,7 @@ func _city(c: String) -> void:
 	await _stand(Vector3(x, 0.2, EDGE_Z - 6.0))
 	await _go(c + " walks over the edge", [&"move_forward"], 20.0, back)
 	check(lowest > DEEP, "%s: on foot over the edge, he is caught (lowest %.0f m)" % [c, lowest])
-	check(back.call() and _in_town(p.global_position) and p.input_enabled and w.cash == 900,
+	check(await _keys_work([&"move_forward"]) and back.call() and _in_town(p.global_position) and p.input_enabled and w.cash == 900,
 		"%s: WASTED, then the hospital (%.0f, %.1f, %.0f), cash %d" % [c, p.global_position.x, p.global_position.y, p.global_position.z, w.cash])
 	# over the edge in his own car
 	rs.last_kind = ""
@@ -121,7 +142,7 @@ func _city(c: String) -> void:
 	check(in_car, "%s: he sits in his car near the edge" % c)
 	await _go(c + " drives over the edge", [&"vehicle_accelerate"], 20.0, back)
 	check(lowest > DEEP, "%s: by car over the edge, he is caught (lowest %.0f m)" % [c, lowest])
-	check(back.call() and p.vehicle == null and _in_town(p.global_position) and p.input_enabled,
+	check(await _keys_work([&"vehicle_accelerate"]) and back.call() and p.vehicle == null and _in_town(p.global_position) and p.input_enabled,
 		"%s: back at the hospital, on foot, keys work" % c)
 	check(is_instance_valid(car) and _in_town(car.global_position) and car.global_basis.y.y > 0.95 and car.health > car.data.max_health * 0.95,
 		"%s: his car stands in town again, whole (%.0f, %.1f, %.0f), health %.0f" % [c, car.global_position.x, car.global_position.y, car.global_position.z, car.health])
@@ -156,8 +177,20 @@ func _mission(x: float) -> void:
 	var failed := [0]
 	st.manager.mission_failed.connect(func(_r): failed[0] += 1)
 	await _go("The Route, over the edge", [&"vehicle_accelerate"], 24.0)
-	check(failed[0] == 1, "The Route fails once (%d)" % failed[0])
-	check(st.manager != null and st.manager.state == MissionManager.State.RUNNING and not p.is_dead() and p.vehicle == null and _in_town(p.global_position),
+	check(failed[0] == 1 and FailScreen.up() and st.manager.state == MissionManager.State.FAILED, "The Route fails once (%d) and asks him" % failed[0])
+	# T-MIS-10: nothing starts again by itself, he answers "Retry" with the key a player presses
+	await until(func(): return FailScreen.up() and FailScreen.current.armed, 8.0)
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = KEY_ENTER
+		e.keycode = KEY_ENTER
+		e.pressed = down
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		await process_frame
+		await physics_frame
+	await until(func(): return not FailScreen.up() and not InputGate.closed(), 25.0)
+	check(st.manager != null and st.manager.state == MissionManager.State.RUNNING and failed[0] == 1 and not p.is_dead() and p.vehicle == null and _in_town(p.global_position),
 		"The Route starts again from its checkpoint, on foot, in town (%.0f, %.1f, %.0f)" % [p.global_position.x, p.global_position.y, p.global_position.z])
 
 func _dead_drop() -> void:

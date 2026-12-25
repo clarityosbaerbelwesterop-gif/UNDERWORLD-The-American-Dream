@@ -357,8 +357,14 @@ func test_full_mission() -> void:
 	check(mm.state == MissionManager.State.RUNNING, "state RUNNING")
 	check(mm.current_index == 0, "objective 0 = intro phone call")
 	check(mm.objective_text() == "", "intro beat has no HUD objective text")
-	# Intro is a timed dialogue beat -> completes by itself (8 s)
-	await seconds(8.5)
+	# Intro is a timed dialogue beat -> completes by itself: 8 s in the data, longer only by what the
+	# voices of its three lines need (T-AUD-04: about 10 s); never before the data says so.
+	await seconds(7.5)
+	check(mm.current_index == 0, "the call is not cut short")
+	for i in 10:
+		if mm.current_index >= 1:
+			break
+		await seconds(0.5)
 	check(mm.current_index == 1, "intro auto-completed -> objective 1 'Get in the car.'")
 	check(mm.objective_text() == "Get in the car.", "objective text for step 1")
 	# Step 1: actually enter the car. Vehicle.enter() is asynchronous by design: it opens the

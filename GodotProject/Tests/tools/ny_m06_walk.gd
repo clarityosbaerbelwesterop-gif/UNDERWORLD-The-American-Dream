@@ -68,6 +68,9 @@ func _continue_m06() -> bool:
 func _walk(goal: Vector2, stop := Callable()) -> bool:
 	var origin := player.global_position
 	var limit := int((origin.distance_to(Vector3(goal.x, origin.y, goal.y)) / 3.5 + 4.0) * 60)
+	var way := Vector3(goal.x - origin.x, 0, goal.y - origin.z).normalized()
+	var aside := Vector3.ZERO
+	var dodge := 0
 	for i in limit:
 		if stop.is_valid() and stop.call():
 			return true
@@ -77,7 +80,16 @@ func _walk(goal: Vector2, stop := Callable()) -> bool:
 				print("[M06] reached ", player.global_position)
 				return true
 			break
-		var stick := player.camera_rig.get_planar_basis().inverse() * offset.normalized()
+		# He walks in the road: round a car that waits there, as a player would. Walls and props still stop him.
+		for k in player.get_slide_collision_count():
+			var car := player.get_slide_collision(k).get_collider() as Vehicle
+			if car != null and dodge == 0:
+				var off := (origin - car.global_position).slide(way) * Vector3(1, 0, 1)
+				aside = off.normalized() if off.length() > 0.1 else way.cross(Vector3.UP)
+				dodge = 45
+				print("[M06] round a car at ", car.global_position)
+		dodge = maxi(dodge - 1, 0)
+		var stick := player.camera_rig.get_planar_basis().inverse() * (aside if dodge > 0 else offset.normalized())
 		Input.action_press("move_right" if stick.x > 0.0 else "move_left", absf(stick.x))
 		Input.action_press("move_back" if stick.z > 0.0 else "move_forward", absf(stick.z))
 		if offset.length() > 5.0:

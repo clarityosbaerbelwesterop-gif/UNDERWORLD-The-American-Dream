@@ -40,11 +40,14 @@ Whitlock 420 / 211. (Six of the 29 were films my first test version could not st
 Sam's car (F-1-15) was moved from x -242 to -235 before this task (T-OW-23); it is legal: kerb, 14.6 m from the junction centre.
 
 ## Sabotage (`UW_STAGE_SABOTAGE`)
-open, back, loose, curtain, mark, foot: each makes test_talk_stage fail. Numbers in the task result.
+open, back, loose, curtain, mark, foot: each makes test_talk_stage fail. Failed checks: open 4, back 1, loose 4, curtain 2, mark 1, foot 3.
 
 ## Changed tests (rule changed on purpose)
 - `test_mission_checkpoints`: a talk is looked for once the black has lifted (up to 6 s), Arrival is finished in Sam's car.
 - `test_car_held`: the cut talk is left first, then he gets back in and drives.
+- `Tests/tools/ny_m06_walk.gd`: the walker went straight down the road and pushed against a car waiting at the junction. With talks
+  starting 1-2 s later this happened in 4 of 9 runs of `test_ny_m06_restart` (0 of 3 on fb266776). He now steps round a car, only a
+  car; walls and props still stop him and the checks are the same. 8 of 8 runs pass, he met a car in 5.
 
 ## Open
 - No human played it and no real GPU showed it. A pipe or sign without collision is still invisible to the lens test.

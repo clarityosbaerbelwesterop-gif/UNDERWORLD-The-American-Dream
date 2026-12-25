@@ -308,6 +308,19 @@ func make_car(id: String, xf: Transform3D) -> Vehicle:
 		cam.current = false
 	return car
 
+## T-OW-23: a car already stands on this kerb spot (the player left the one he took there, and the cell comes back).
+## A second one would be put inside it; the two climb onto each other and creep into the lane.
+func _spot_taken(spot: Transform3D) -> bool:
+	if OS.is_debug_build() and OS.get_environment("UW_WORLD_SABOTAGE") == "stack":
+		return false
+	var to_spot := spot.affine_inverse()
+	for v in get_tree().get_nodes_in_group(&"vehicles"):
+		if v is Vehicle and not v.is_queued_for_deletion():
+			var rel: Vector3 = to_spot * (v as Vehicle).global_position
+			if absf(rel.z) < 5.5 and absf(rel.x) < 1.7 and absf(rel.y) < 3.0:
+				return true
+	return false
+
 func _spawn_parked(c: Vector2i, cell: Node3D) -> void:
 	var list: Array = []
 	var spots := cell.get_node_or_null("Parked")
@@ -318,6 +331,8 @@ func _spawn_parked(c: Vector2i, cell: Node3D) -> void:
 	for s in spots.get_children():
 		if n >= cars_per_cell:
 			break
+		if _spot_taken((s as Node3D).global_transform):
+			continue
 		var car := make_car(String(s.get_meta(&"uw_car", "VH_Sedan_01")), (s as Node3D).global_transform)
 		if car == null:
 			continue

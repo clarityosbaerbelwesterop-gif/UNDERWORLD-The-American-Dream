@@ -11,6 +11,8 @@ extends "res://Tests/test_mission_checkpoints.gd"
 const PAD := preload("res://Tests/tools/demo_pad.gd")
 const NEAR_PED := 1.0             # m from the line lens - face or between the two
 const NEAR_CAR := 2.2             # m, middle of a car
+const BRAKES := 5.0             # as in test_car_held: how a held car brakes, and the room for it
+const SLACK := 1.5
 const SEEN := 1 | 4 | 8           # World | Characters | Vehicles
 const PARTS := "talks,films,curtain,parking,foot"
 
@@ -336,7 +338,7 @@ func _film_row(m: Dictionary, step: int, in_car: bool, beat: Dictionary) -> void
 	print("[GPTEST] %-15s %d film %.1f s | peds in front of the lens %d, cars %d | his car %s" % [m.id, step, n / 60.0, peds, cars, "%.1f m/s, rolled %.1f m from at most %.1f m/s" % [rolling, way, most] if car != null else "-"])
 	check(peds == 0 and cars == 0, "%s %d: nobody walks or drives in front of the lens (%d, %d)" % [m.id, step, peds, cars])
 	if car != null:
-		check(rolling < 0.5 and way < 6.0 and not car.taken_away(), "%s %d: his car stops for the film and is his again (%.1f m/s, %.1f m)" % [m.id, step, rolling, way])
+		check(rolling < 0.5 and way < most * most / (2.0 * BRAKES) + SLACK and most < 8.6 and not car.taken_away(), "%s %d: his car stops for the film and is his again (%.1f m/s, %.1f m)" % [m.id, step, rolling, way])
 
 # --- behind the black ----------------------------------------------------------------------------
 func _curtain() -> void:

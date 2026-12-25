@@ -4,6 +4,7 @@ extends SceneTree
 ##   UW_WORLD_SABOTAGE=stream   -> the streamer stops loading           -> FAIL (cells)
 ##   UW_WORLD_SABOTAGE=fleet    -> base scene released between spawns    -> FAIL (car cache)
 ##   UW_TRAFFIC_SABOTAGE=lights -> cars ignore red signals              -> FAIL (red-light stops)
+##   UW_TRAFFIC_SABOTAGE=reverse -> red-light braking reverses a car     -> FAIL (stop control)
 ##   UW_PEDS_SABOTAGE=1         -> no pedestrians spawn                 -> FAIL (pedestrians)
 ##   UW_PEDS_SABOTAGE=cold      -> pedestrian assets load during movement instead of world setup
 const HZ := 60.0
@@ -123,6 +124,12 @@ func _run() -> void:
 	var p90: float = lateral[int(lateral.size() * 0.9)] if not lateral.is_empty() else 99.0
 	check(med_lat < 1.2 and p90 < 2.5, "cars keep their lane mid-block (median %.2f m, p90 %.2f m off the lane centre, %d samples)" % [med_lat, p90, lateral.size()])
 	check(tr.red_light_stops >= 1, "cars stop at red signals (%d stops)" % tr.red_light_stops)
+	var hold := TrafficSystem.control_for_speed(0.25, 0.0, 1.0)
+	var old_reverse := TrafficSystem.control_for_speed(0.25, 0.0, 1.0)
+	if TrafficSystem.sabotage() == "reverse":
+		old_reverse = Vector3(0.0, 1.0, 0.0)
+	check(hold.x == 0.0 and hold.y == 0.0 and hold.z == 1.0 and old_reverse.y == 0.0,
+		"stopped traffic holds with handbrake instead of reverse (throttle %.1f, brake %.1f, handbrake %.1f)" % [hold.x, hold.y, hold.z])
 	# T-OW-10: a car freed from outside must leave the list; before the fix the typed assignment
 	# aborted TrafficSystem._physics_process every frame and traffic stopped for good
 	var victim: Node = null

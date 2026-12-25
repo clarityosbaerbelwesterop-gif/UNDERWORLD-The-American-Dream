@@ -53,7 +53,8 @@ var suspended := false:
 ## =spawn (no ambient car ever spawns; test_world_ny proves the streets are not empty),
 ## =uniform (the pre-T-OW-11 even spread around Jason; test_street_life sees too few cars in view),
 ## =approach (omit the approaching lanes from the shortlist),
-## =popin (cars may appear close in plain view; test_street_life catches the pop-in).
+## =popin (cars may appear close in plain view; test_street_life catches the pop-in),
+## =reverse (traffic applies the old brake-as-reverse command at a red light).
 static func sabotage() -> String:
 	return OS.get_environment("UW_TRAFFIC_SABOTAGE").strip_edges() if OS.is_debug_build() else ""
 
@@ -110,6 +111,21 @@ static func approach_axis(view: Vector3) -> Vector2i:
 	if sabotage() == "approach" or maxf(absf(flat.x), absf(flat.y)) < 0.9:
 		return Vector2i.ZERO  # no street axis when looking vertically or diagonally
 	return Vector2i(roundi(flat.x), roundi(flat.y))
+
+## Traffic braking must hold a stopped car without sending it into reverse. Vehicle treats
+## brake as reverse below reverse_switch_speed, so use the handbrake at the zero-speed floor.
+static func control_for_speed(speed: float, want: float, reverse_switch_speed := 1.0) -> Vector3:
+	var throttle := 0.0
+	var brake := 0.0
+	var handbrake := 0.0
+	if speed < want - 0.5:
+		throttle = clampf((want - speed) * 0.35, 0.15, 0.9)
+	elif speed > want + 0.8:
+		brake = clampf((speed - want) * 0.25, 0.1, 1.0)
+	if want < 0.3 and speed < reverse_switch_speed:
+		brake = 0.0
+		handbrake = 1.0
+	return Vector3(throttle, brake, handbrake)
 
 func _try_spawn(focus: Vector3) -> void:
 	var mode := sabotage()
@@ -272,15 +288,11 @@ func _drive(d: Dictionary, delta: float) -> void:
 	var local := car.global_transform.affine_inverse() * target
 	var steer := clampf(atan2(local.x, maxf(local.z, 0.1)) / 0.55, -1.0, 1.0)
 	var speed := car.forward_speed
-	var throttle := 0.0
-	var brake := 0.0
-	if speed < want - 0.5:
-		throttle = clampf((want - speed) * 0.35, 0.15, 0.9)
-	elif speed > want + 0.8:
-		brake = clampf((speed - want) * 0.25, 0.1, 1.0)
-	if want < 0.3 and speed < 1.0:
-		brake = 1.0
-	car.set_controls(throttle, brake, steer)
+	var controls := control_for_speed(speed, want, car.data.reverse_switch_speed)
+	if OS.is_debug_build() and sabotage() == "reverse" and want < 0.3 and speed < car.data.reverse_switch_speed:
+		controls.z = 0.0
+		controls.y = 1.0
+	car.set_controls(controls.x, controls.y, steer, controls.z)
 	# stuck recovery (wedged after a crash): despawn if not visible-ish
 	if speed < 0.3 and want > 3.0:
 		d["stuck"] = float(d["stuck"]) + delta

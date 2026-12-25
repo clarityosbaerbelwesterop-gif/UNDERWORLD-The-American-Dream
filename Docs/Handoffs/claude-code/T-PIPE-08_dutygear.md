@@ -11,7 +11,7 @@ not played by a human.
 | `SM_Prop_ChestGear_Police` (bone Chest) | Badge, ShoulderMic (with coiled cord) | 2,396 / 1,198 / 599 | 512 px |
 
 For size: the shipped police vest has 2,240 / 1,042 / 510. The badge is a prop of its own because it hangs on another bone than the belt.
-Sources: `Blender/Source/Props/<asset>/<asset>.marmor` (157 and 39 lines) with `<asset>.gear.json` beside it. The raw .glb is not committed.
+Sources: `Blender/Source/Props/<asset>/<asset>.marmor` (155 and 40 lines) with `<asset>.gear.json` beside it. The raw .glb is not committed.
 
 **PROPOSED for the owner:** the badge carries no text, no city and no department, only a star in a ring and two empty bars. Name, lettering
 and number on it are hers to decide. Nothing else carries text or a brand.
@@ -57,10 +57,12 @@ in more than 3 mm or stands off more than 12 mm), sets the origin and stores the
 ## Pictures: `marmor_trial/dutygear/`
 01 candidate from four angles, 02 the shipped officer from the same angles, 03 and 04 side by side, 05 the belt close, 06 badge and microphone,
 07 the belt alone (Marmor's own renderer). 01 to 06 are Blender Cycles renders of the officer in his idle pose, not the game.
+08 and 09 are Godot 4.7.2, Forward+, software renderer lavapipe (no graphics card), the game's midday light: left as shipped, right with the gear, hung on by the capture tool.
+There the badge, keys, snaps and the outline at the hip read well; the belt itself nearly drowns in the shade, black on almost black trousers.
 
 ## Own judgement
 Clearly better than what ships, because there is nothing there today. As a model on its own: silhouette and proportions 4 of 5, form 3 to 4, materials 3, fit 4 standing and 2 to 3 moving.
-Weak: from two metres on, all of it is one dark mass; the four-sided keys and snaps show their triangles close up; the badge looks printed rather than struck; the leather has little life.
+Weak: from a few metres on, and in the engine in the shade already close up, belt and pouches are one dark mass on dark trousers; the four-sided keys and snaps show their triangles close up; the badge looks printed rather than struck; the leather has little life.
 The gear is rigid. **In walk, run and crouch the trousers push through the magazine and glove pouches and the key strap** (up to about 125 crossing faces per piece), and in the sprint the
 right hand brushes the holster. The vests have the same limit.
 
@@ -68,7 +70,7 @@ right hand brushes the holster. The vests have the same limit.
 **Good:** hard gear with real numbers: an outline, a thickness, a bevel, a cut, and it is a holster. A cord as a formula, 18 turns, in one line. Smart materials with edge wear and a bake of
 16,770 to 4,770 triangles with 99 % matching outline, in about a minute. One text file per asset; the same script gives the same parts. Its own checks name parts that cross.
 **Bad:** it knows no body: the waist line had to be measured in Blender and pasted in, and every pouch placed with a small helper program. Its reduction turns small screws into spikes unless they are baked.
-The checks report about 30 intended contacts (stud in lid) as faults, so a real one is easy to miss. Colours look darker and flatter in its preview than in Blender. Text height is not a design: every form still had to be thought out by hand.
+The checks print 39 warnings, most of them intended contacts (a stud in its lid), so a real one is easy to miss. Colours look darker and flatter in its preview than in Blender. Text height is not a design: every form still had to be thought out by hand.
 
 **Of a character, Marmor can:** hard things worn on one bone (holster, radio, badge, buckle, flashlight). **It can, with help:** straps that bend round one body, as a drawn outline (the belt); it is right for this
 man only and stays stiff. **It cannot, or was not a sensible way here:** cloth that folds, pouches of soft fabric, skinning to bones, faces, hands, hair. The bodies stay MakeHuman. This side was not tried, only judged from its commands.

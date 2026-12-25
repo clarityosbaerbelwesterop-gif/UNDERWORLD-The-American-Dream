@@ -68,3 +68,35 @@ at the same check. Whether the standing cruiser makes it more frequent is not kn
   would need a text from the owner.
 - Tests put Jason in front of a car and at its door; the buttons are real pad and keyboard events, his walk there is not.
 - Only Los Angeles was swept, not Brooklyn.
+
+---
+
+# Follow-up 2026-12-25: the car stands when the game takes the wheel
+
+**What the player gets.** After WASTED, BUSTED or MISSION FAILED, and for as long as a talk is filmed, his car brakes to
+a stop and stays. A dead man no longer accelerates, his own standing car no longer backs away, and a car no longer drives
+on unseen under a conversation. The pad's skip button (Y) goes on to the next line and does not open the door. When the
+talk ends or is cut, or when he has answered "Retry" and let go of what he held, the car is his again.
+
+**Cause.** `InputGate.stop_car()` used `set_controls()`: a no-op on every car taken from a driver, reverse gear below
+1 m/s on his own. The dialogue camera only switched `PlayerController.input_enabled` off, which `Vehicle` never reads.
+
+**Rule now.** One question, `Vehicle.taken_away()`: is the gate shut for the player in this car, or does somebody hold it
+(`Vehicle.hold_for(who, on)`, used by the dialogue camera)? Then full brake, no engine, no steering, no getting out,
+whatever `set_controls()` says. Holders are kept by name, so a failure in the middle of a talk keeps the car although the
+talk lets go of it. Not `hold_still()`: that is a single switch that the race grid and the police also use.
+A talk that begins while he is getting out finishes that at once: he stands beside the car. A press of the door button
+within 0.35 s after a talk still belongs to the talk.
+
+| `test_car_held` | before | now |
+|---|---|---|
+| wasted at 6.1 m/s, gas held | 16.4 m, 12.0 m/s and rising | 1.7 m, stands |
+| mission failed at 9.1 m/s, gas held | 14.2 m, 13.1 m/s and rising | 3.7 m, stands |
+| his own car standing, mission failed | 1.19 m backwards, 1.84 m/s | 0.04 m |
+| talk with the Contact reached at 17.2 m/s, gas held | 89.8 m and still driving | stands after 23.8 m (allowed v*v/10 + 1.5 m = 31 m) |
+
+34 checks. `UW_TAKEOVER_SABOTAGE`: `dead_hands` 5 FAIL, `talk_drives` 6 FAIL, `thrown_out` 3 FAIL.
+
+**Open.** Film moments (`StoryShots`) do not take the car either; the same `hold_for()` would do it, not part of this
+job. Reached at 17 m/s the car stops up to 24 m past the partner, so it is outside the picture and the partner talks to
+an empty spot. No pictures were taken; not played by a human, not on a real GPU.

@@ -22,7 +22,7 @@ The model is a build tool outside the repository (`/tmp/claude-0/voice-venv`, `/
 are in the header of the generator and in the licence row).
 - Changed a text or a voice: `$VOICE_PY Tools/voice/build_voices.py` speaks only what is missing or stale, then import, then commit the ogg files and `voice.json`.
 - `--check` needs no model. Tried with one changed word: `M00_Arrival.1.1: the text changed`, exit 1.
-- Compared by licence: Piper (code MIT, but every voice has its own licence and several are trained on data that cannot be used here),
+- Compared by licence: Piper (code MIT, but every voice has its own licence: "ryan" is CC BY-NC-SA, "lessac" has a research licence, "joe" is CC0 and would be one voice only),
   Chatterbox (MIT, but its distinct voices come from reference recordings of people, which we do not have and do not want). Kokoro was taken.
 
 ## Cast
@@ -33,10 +33,12 @@ samples of others. `voice_casting/LINES.md`: length, loudness, peak, pace and pa
 - Loudness -19.2 to -18.8 LUFS on every file (target -19), highest true peak -1.4 dBTP (limit -1).
 - Shortest: "Hey." 0.57 and 0.58 s, "Evening." 0.70 s. Longest: "Here it's just hot. ..." 8.11 s, "One man drives around ..." 6.77 s, "First run. ..." 6.63 s.
 - Slowest 6.8 letters/s ("Hey."), fastest 23.7 ("It's in the drawer, just don't shoot!"). Longest pause inside a clip 0.75 s, at the start 0.03 s.
-- A speech recogniser (whisper-base.en, a measuring tool, not shipped) wrote down the story and job clips. ASR_RESULT
+- A speech recogniser (whisper-base.en, a measuring tool, not shipped) wrote down the story and job clips. It got 30 of
+  966 words wrong (3.1 %), mostly names and words that sound alike, and no clip came out empty or cut off. The remarks were not checked this way.
 
 ## Lines to listen to first
 - "How was Bogota?" is written down as "Bo-Guitar"; "La Hermandad's boys" as "Lyarmondad's boys"; "My people cook, your people sell" can sound like "people's cell".
+- Also misread by the recogniser: "Despierta" (Patron), "Cuervos", "My windows! Mijo" (Tía Rosa), "your routes" (as "roots"), "Rosa? She'll get over it" (as "Rosas, you'll").
 - "FBI! Nobody moves!", "They're down!" and "Burn it all!" should be shouted; the model cannot shout.
 - Jason, Sam and Marco have almost the same measured pitch (see CASTING.md).
 
@@ -53,7 +55,12 @@ samples of others. `voice_casting/LINES.md`: length, loudness, peak, pace and pa
 Existing checks changed, because a call now lasts as long as it is spoken: `test_hud`, `test_mission`, `test_story_world` (patience 14 to 20 s) and
 `test_world_ny` (12 to 18 s) wait longer for the end of a conversation. No threshold on behaviour was weakened.
 
-Green on the final code: SUITES
+Green on the final code: test_voice_over 44, test_story_world 52, test_story_ny_packs 16, test_story_ny_finale 22, test_story_ny_checkpoint 49, test_story_shots 33,
+test_la_wings_resume 12, test_finale_camera_retry 10, test_bank_jobs 39, test_bank_escape 33, test_bank_camera_return 8, test_mission 127, test_playthrough 15,
+test_first_day 8, test_mission_opening 13, test_dialogue 21, test_hud 43, test_hud_scale 53, test_save 115, test_campaign_slots 32, test_control_hints 15,
+test_boot 10, test_world_ny 40, test_world_systems 21, test_street_encounters 28, test_races_and_rosa 44, test_garage_jobs 84, test_dealer_jobs 196,
+test_respawn 18, test_pad_use 24, test_audio 50, test_settings 81. Most ran with the 73 story clips and only part of the remarks; test_voice_over, test_world_ny,
+test_audio, test_settings, test_street_encounters and test_world_systems ran again with all 209. The full gate was not run here.
 
 Red, and not from this task:
 - `test_score` (2): "shaken off: the mission's cue is back", "a gunfight without police plays the fight". The same two fail on the untouched base commit.

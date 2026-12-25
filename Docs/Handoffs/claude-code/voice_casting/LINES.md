@@ -97,120 +97,120 @@ Measured on the encoded file (ffmpeg ebur128), not heard. Pause = longest quiet 
 | dealer_01.line | Dealer | 4.82 | -18.9 | -3.8 | 16.0 | 0.33 | My runner left a bag by the bus stop. Keep the bills. I need the book inside. |
 | dealer_01.found | Jason | 5.15 | -18.9 | -2.2 | 14.0 | 0.65 | Same initials on every page. Someone's charging both sides of the block. |
 | dealer_01.finish | Dealer | 4.04 | -18.9 | -4.8 | 18.3 | 0.39 | That's my runner's handwriting. He went down to the pier to make it right. |
-| dealer_02.line | Dealer | - | - | - | - | - | He called from the water. He said he could hear the ferry. Then the line went dead. |
-| dealer_02.finish | Runner | - | - | - | - | - | They wanted the book. I told them it went in the river. Don't make me a liar. |
-| dealer_03.line | Dealer | - | - | - | - | - | One buyer pays more. The other kept the lights on here all winter. Your call. |
-| dealer_03.finish | Dealer | - | - | - | - | - | No more middleman. Both crews left their keys in the book. See what you can hold. |
-| dealer_job.0 | Runner | - | - | - | - | - | Over here! Get them away from me! |
-| bark.scared.0.street_m | street_m | - | - | - | - | - | Oh God - run! |
-| bark.scared.0.street_f | street_f | - | - | - | - | - | Oh God - run! |
-| bark.scared.1.street_m | street_m | - | - | - | - | - | Somebody call 911! |
-| bark.scared.1.street_f | street_f | - | - | - | - | - | Somebody call 911! |
-| bark.scared.2.street_m | street_m | - | - | - | - | - | Not today, not today... |
-| bark.scared.2.street_f | street_f | - | - | - | - | - | Not today, not today... |
-| bark.scared.3.street_m | street_m | - | - | - | - | - | Get down! Get down! |
-| bark.scared.3.street_f | street_f | - | - | - | - | - | Get down! Get down! |
-| bark.scared.4.street_m | street_m | - | - | - | - | - | I got kids, man! |
-| bark.scared.4.street_f | street_f | - | - | - | - | - | I got kids, man! |
-| bark.scared.5.street_m | street_m | - | - | - | - | - | This city, I swear... |
-| bark.scared.5.street_f | street_f | - | - | - | - | - | This city, I swear... |
-| bark.cower.0.street_m | street_m | - | - | - | - | - | Please, I didn't see anything. |
-| bark.cower.0.street_f | street_f | - | - | - | - | - | Please, I didn't see anything. |
-| bark.cower.1.street_m | street_m | - | - | - | - | - | Take whatever you want. |
-| bark.cower.1.street_f | street_f | - | - | - | - | - | Take whatever you want. |
-| bark.cower.2.street_m | street_m | - | - | - | - | - | Don't shoot, please. |
-| bark.cower.2.street_f | street_f | - | - | - | - | - | Don't shoot, please. |
-| bark.calm_down.0.street_m | street_m | - | - | - | - | - | ...is it over? |
-| bark.calm_down.0.street_f | street_f | - | - | - | - | - | ...is it over? |
-| bark.calm_down.1.street_m | street_m | - | - | - | - | - | I'm moving to Phoenix. |
-| bark.calm_down.1.street_f | street_f | - | - | - | - | - | I'm moving to Phoenix. |
-| bark.calm_down.2.street_m | street_m | - | - | - | - | - | My hands won't stop shaking. |
-| bark.calm_down.2.street_f | street_f | - | - | - | - | - | My hands won't stop shaking. |
-| bark.chatter.0.street_m | street_m | - | - | - | - | - | Rent went up again. Again. |
-| bark.chatter.0.street_f | street_f | - | - | - | - | - | Rent went up again. Again. |
-| bark.chatter.1.street_m | street_m | - | - | - | - | - | She said the audition went great. They always say that. |
-| bark.chatter.1.street_f | street_f | - | - | - | - | - | She said the audition went great. They always say that. |
-| bark.chatter.2.street_m | street_m | - | - | - | - | - | You see the Cuervos tag on Delmar? Bold. |
-| bark.chatter.2.street_f | street_f | - | - | - | - | - | You see the Cuervos tag on Delmar? Bold. |
-| bark.chatter.3.street_m | street_m | - | - | - | - | - | I'm telling you, the taco truck on Fourth is the real deal. |
-| bark.chatter.3.street_f | street_f | - | - | - | - | - | I'm telling you, the taco truck on Fourth is the real deal. |
-| bark.chatter.4.street_m | street_m | - | - | - | - | - | Two hours on the freeway for a twenty-minute drive. |
-| bark.chatter.4.street_f | street_f | - | - | - | - | - | Two hours on the freeway for a twenty-minute drive. |
-| bark.chatter.5.street_m | street_m | - | - | - | - | - | My cousin knows a guy who knows a guy. That's LA. |
-| bark.chatter.5.street_f | street_f | - | - | - | - | - | My cousin knows a guy who knows a guy. That's LA. |
-| bark.chatter.6.street_m | street_m | - | - | - | - | - | Heat's breaking tonight, they said. |
-| bark.chatter.6.street_f | street_f | - | - | - | - | - | Heat's breaking tonight, they said. |
-| bark.chatter.7.street_m | street_m | - | - | - | - | - | Don't look at him, just keep walking. |
-| bark.chatter.7.street_f | street_f | - | - | - | - | - | Don't look at him, just keep walking. |
-| bark.greet.0.street_m | street_m | - | - | - | - | - | Evening. |
-| bark.greet.0.street_f | street_f | - | - | - | - | - | Evening. |
-| bark.greet.1.street_m | street_m | - | - | - | - | - | Hey. |
-| bark.greet.1.street_f | street_f | - | - | - | - | - | Hey. |
-| bark.greet.2.street_m | street_m | - | - | - | - | - | Nice night for it. |
-| bark.greet.2.street_f | street_f | - | - | - | - | - | Nice night for it. |
-| bark.greet.3.street_m | street_m | - | - | - | - | - | You lost, friend? |
-| bark.greet.3.street_f | street_f | - | - | - | - | - | You lost, friend? |
-| bark.bumped.0.street_m | street_m | - | - | - | - | - | Hey! Watch it! |
-| bark.bumped.0.street_f | street_f | - | - | - | - | - | Hey! Watch it! |
-| bark.bumped.1.street_m | street_m | - | - | - | - | - | Really, man? |
-| bark.bumped.1.street_f | street_f | - | - | - | - | - | Really, man? |
-| bark.bumped.2.street_m | street_m | - | - | - | - | - | Eyes up, pal. |
-| bark.bumped.2.street_f | street_f | - | - | - | - | - | Eyes up, pal. |
-| bark.honk.0.street_m | street_m | - | - | - | - | - | Move it! |
-| bark.honk.0.street_f | street_f | - | - | - | - | - | Move it! |
-| bark.honk.1.street_m | street_m | - | - | - | - | - | Green means go, genius! |
-| bark.honk.1.street_f | street_f | - | - | - | - | - | Green means go, genius! |
-| bark.honk.2.street_m | street_m | - | - | - | - | - | Get out of the road! |
-| bark.honk.2.street_f | street_f | - | - | - | - | - | Get out of the road! |
-| bark.cop_spot.0.street_m | street_m | - | - | - | - | - | Police! Hands where I can see them! |
-| bark.cop_spot.0.street_f | street_f | - | - | - | - | - | Police! Hands where I can see them! |
-| bark.cop_spot.1.street_m | street_m | - | - | - | - | - | Suspect on foot, moving east! |
-| bark.cop_spot.1.street_f | street_f | - | - | - | - | - | Suspect on foot, moving east! |
-| bark.cop_spot.2.street_m | street_m | - | - | - | - | - | Drop it! Drop it now! |
-| bark.cop_spot.2.street_f | street_f | - | - | - | - | - | Drop it! Drop it now! |
-| bark.Jason.wanted.0 | Jason | - | - | - | - | - | Great. Now the whole department wants a word. |
-| bark.Jason.wanted.1 | Jason | - | - | - | - | - | Should've walked away. |
-| bark.Jason.wanted.2 | Jason | - | - | - | - | - | Time to disappear. |
-| bark.Jason.evaded.0 | Jason | - | - | - | - | - | Lost them. |
-| bark.Jason.evaded.1 | Jason | - | - | - | - | - | Quiet again. For now. |
-| bark.Jason.job_start.0 | Jason | - | - | - | - | - | Let's make some money. |
-| bark.Jason.job_start.1 | Jason | - | - | - | - | - | Easy money. Never is. |
-| bark.Jason.job_start.2 | Jason | - | - | - | - | - | Alright. Clock's running. |
-| bark.Jason.job_start.3 | Jason | - | - | - | - | - | Meter's running. |
-| bark.Jason.job_done.0 | Jason | - | - | - | - | - | Pleasure doing business. |
-| bark.Jason.job_done.1 | Jason | - | - | - | - | - | Another day in paradise. |
-| bark.Jason.job_failed.0 | Jason | - | - | - | - | - | That went sideways. |
-| bark.Jason.job_failed.1 | Jason | - | - | - | - | - | Not my day. |
-| bark.Fare.fare_in.0 | Fare | - | - | - | - | - | Atlantic and Fourth, and step on it. |
-| bark.Fare.fare_in.1 | Fare | - | - | - | - | - | Just drive. I'll tell you when. |
-| bark.Fare.fare_in.2 | Fare | - | - | - | - | - | You new? You drive like you're new. |
-| bark.Fare.fare_in.3 | Fare | - | - | - | - | - | Take the bridge - no, don't take the bridge. |
-| bark.Jason.rain.0 | Jason | - | - | - | - | - | Rain. Of course. |
-| bark.Jason.rain.1 | Jason | - | - | - | - | - | Good night for staying inside. Pity. |
-| bark.Jason.rain.2 | Jason | - | - | - | - | - | Wet streets, nervous drivers. |
-| bark.clerk_greet.0.street_m | street_m | - | - | - | - | - | Evening. Cold drinks are in the back. |
-| bark.clerk_greet.0.street_f | street_f | - | - | - | - | - | Evening. Cold drinks are in the back. |
-| bark.clerk_greet.1.street_m | street_m | - | - | - | - | - | You break it, you buy it. |
-| bark.clerk_greet.1.street_f | street_f | - | - | - | - | - | You break it, you buy it. |
-| bark.clerk_greet.2.street_m | street_m | - | - | - | - | - | Be right with you. |
-| bark.clerk_greet.2.street_f | street_f | - | - | - | - | - | Be right with you. |
-| bark.clerk_greet.3.street_m | street_m | - | - | - | - | - | Cash only tonight. Machine's down again. |
-| bark.clerk_greet.3.street_f | street_f | - | - | - | - | - | Cash only tonight. Machine's down again. |
-| bark.clerk_thanks.0.street_m | street_m | - | - | - | - | - | Keep the change. Oh. There isn't any. |
-| bark.clerk_thanks.0.street_f | street_f | - | - | - | - | - | Keep the change. Oh. There isn't any. |
-| bark.clerk_thanks.1.street_m | street_m | - | - | - | - | - | Come back alive. |
-| bark.clerk_thanks.1.street_f | street_f | - | - | - | - | - | Come back alive. |
-| bark.clerk_thanks.2.street_m | street_m | - | - | - | - | - | Take care out there. |
-| bark.clerk_thanks.2.street_f | street_f | - | - | - | - | - | Take care out there. |
-| bark.cook_serves.0.street_m | street_m | - | - | - | - | - | Plenty for everybody. Take one. |
-| bark.cook_serves.0.street_f | street_f | - | - | - | - | - | Plenty for everybody. Take one. |
-| bark.cook_serves.1.street_m | street_m | - | - | - | - | - | Careful, they are hot. |
-| bark.cook_serves.1.street_f | street_f | - | - | - | - | - | Careful, they are hot. |
-| bark.cook_serves.2.street_m | street_m | - | - | - | - | - | Neighbors eat for free back here. |
-| bark.cook_serves.2.street_f | street_f | - | - | - | - | - | Neighbors eat for free back here. |
-| bark.clerk_robbed.0.street_m | street_m | - | - | - | - | - | Okay! Okay! Take it, take it all! |
-| bark.clerk_robbed.0.street_f | street_f | - | - | - | - | - | Okay! Okay! Take it, take it all! |
-| bark.clerk_robbed.1.street_m | street_m | - | - | - | - | - | Third time this month... |
-| bark.clerk_robbed.1.street_f | street_f | - | - | - | - | - | Third time this month... |
-| bark.clerk_robbed.2.street_m | street_m | - | - | - | - | - | It's in the drawer, just don't shoot! |
-| bark.clerk_robbed.2.street_f | street_f | - | - | - | - | - | It's in the drawer, just don't shoot! |
+| dealer_02.line | Dealer | 4.62 | -18.9 | -5.1 | 17.9 | 0.37 | He called from the water. He said he could hear the ferry. Then the line went dead. |
+| dealer_02.finish | Runner | 3.85 | -19.0 | -2.6 | 20.0 | 0.32 | They wanted the book. I told them it went in the river. Don't make me a liar. |
+| dealer_03.line | Dealer | 4.33 | -19.0 | -4.6 | 17.8 | 0.30 | One buyer pays more. The other kept the lights on here all winter. Your call. |
+| dealer_03.finish | Dealer | 4.63 | -19.0 | -5.2 | 17.5 | 0.37 | No more middleman. Both crews left their keys in the book. See what you can hold. |
+| dealer_job.0 | Runner | 1.90 | -19.0 | -2.1 | 17.4 | 0.29 | Over here! Get them away from me! |
+| bark.scared.0.street_m | street_m | 1.24 | -19.0 | -2.1 | 10.5 | 0.24 | Oh God - run! |
+| bark.scared.0.street_f | street_f | 1.26 | -19.0 | -2.0 | 10.3 | 0.25 | Oh God - run! |
+| bark.scared.1.street_m | street_m | 1.54 | -19.0 | -3.0 | 11.7 | 0.03 | Somebody call 911! |
+| bark.scared.1.street_f | street_f | 1.59 | -19.0 | -3.4 | 11.3 | 0.03 | Somebody call 911! |
+| bark.scared.2.street_m | street_m | 1.34 | -18.9 | -3.3 | 17.1 | 0.03 | Not today, not today... |
+| bark.scared.2.street_f | street_f | 1.45 | -18.9 | -1.4 | 15.9 | 0.03 | Not today, not today... |
+| bark.scared.3.street_m | street_m | 1.40 | -19.0 | -3.4 | 13.6 | 0.26 | Get down! Get down! |
+| bark.scared.3.street_f | street_f | 1.54 | -19.0 | -2.1 | 12.3 | 0.29 | Get down! Get down! |
+| bark.scared.4.street_m | street_m | 1.08 | -19.0 | -2.1 | 14.8 | 0.04 | I got kids, man! |
+| bark.scared.4.street_f | street_f | 1.17 | -19.1 | -1.8 | 13.7 | 0.04 | I got kids, man! |
+| bark.scared.5.street_m | street_m | 1.19 | -18.9 | -4.4 | 17.6 | 0.00 | This city, I swear... |
+| bark.scared.5.street_f | street_f | 1.21 | -18.9 | -2.0 | 17.4 | 0.00 | This city, I swear... |
+| bark.cower.0.street_m | street_m | 1.52 | -18.9 | -2.1 | 19.7 | 0.00 | Please, I didn't see anything. |
+| bark.cower.0.street_f | street_f | 1.59 | -19.0 | -2.0 | 18.9 | 0.05 | Please, I didn't see anything. |
+| bark.cower.1.street_m | street_m | 1.20 | -19.0 | -4.2 | 19.2 | 0.02 | Take whatever you want. |
+| bark.cower.1.street_f | street_f | 1.32 | -18.9 | -3.9 | 17.4 | 0.04 | Take whatever you want. |
+| bark.cower.2.street_m | street_m | 1.10 | -18.9 | -3.7 | 18.2 | 0.05 | Don't shoot, please. |
+| bark.cower.2.street_f | street_f | 1.16 | -18.9 | -2.8 | 17.3 | 0.04 | Don't shoot, please. |
+| bark.calm_down.0.street_m | street_m | 0.82 | -18.8 | -5.0 | 17.0 | 0.00 | ...is it over? |
+| bark.calm_down.0.street_f | street_f | 0.85 | -18.9 | -2.0 | 16.4 | 0.00 | ...is it over? |
+| bark.calm_down.1.street_m | street_m | 1.31 | -19.0 | -3.9 | 16.7 | 0.03 | I'm moving to Phoenix. |
+| bark.calm_down.1.street_f | street_f | 1.30 | -19.0 | -1.8 | 16.9 | 0.05 | I'm moving to Phoenix. |
+| bark.calm_down.2.street_m | street_m | 1.54 | -18.9 | -4.8 | 18.2 | 0.03 | My hands won't stop shaking. |
+| bark.calm_down.2.street_f | street_f | 1.60 | -18.9 | -4.1 | 17.4 | 0.03 | My hands won't stop shaking. |
+| bark.chatter.0.street_m | street_m | 1.85 | -19.0 | -2.7 | 14.0 | 0.34 | Rent went up again. Again. |
+| bark.chatter.0.street_f | street_f | 1.89 | -19.0 | -2.0 | 13.8 | 0.35 | Rent went up again. Again. |
+| bark.chatter.1.street_m | street_m | 3.14 | -18.9 | -3.8 | 17.5 | 0.49 | She said the audition went great. They always say that. |
+| bark.chatter.1.street_f | street_f | 3.15 | -18.9 | -2.0 | 17.4 | 0.51 | She said the audition went great. They always say that. |
+| bark.chatter.2.street_m | street_m | 2.67 | -18.9 | -3.1 | 15.0 | 0.40 | You see the Cuervos tag on Delmar? Bold. |
+| bark.chatter.2.street_f | street_f | 2.64 | -18.9 | -3.8 | 15.2 | 0.45 | You see the Cuervos tag on Delmar? Bold. |
+| bark.chatter.3.street_m | street_m | 3.16 | -19.0 | -2.1 | 18.7 | 0.04 | I'm telling you, the taco truck on Fourth is the real deal. |
+| bark.chatter.3.street_f | street_f | 3.19 | -18.9 | -2.0 | 18.5 | 0.26 | I'm telling you, the taco truck on Fourth is the real deal. |
+| bark.chatter.4.street_m | street_m | 2.53 | -19.0 | -2.2 | 20.2 | 0.02 | Two hours on the freeway for a twenty-minute drive. |
+| bark.chatter.4.street_f | street_f | 2.52 | -19.0 | -2.1 | 20.2 | 0.02 | Two hours on the freeway for a twenty-minute drive. |
+| bark.chatter.5.street_m | street_m | 3.06 | -18.9 | -3.0 | 16.0 | 0.45 | My cousin knows a guy who knows a guy. That's LA. |
+| bark.chatter.5.street_f | street_f | 3.08 | -18.9 | -4.4 | 15.9 | 0.51 | My cousin knows a guy who knows a guy. That's LA. |
+| bark.chatter.6.street_m | street_m | 1.55 | -18.9 | -3.1 | 22.6 | 0.06 | Heat's breaking tonight, they said. |
+| bark.chatter.6.street_f | street_f | 1.61 | -18.9 | -3.9 | 21.7 | 0.05 | Heat's breaking tonight, they said. |
+| bark.chatter.7.street_m | street_m | 1.74 | -19.1 | -2.3 | 21.3 | 0.04 | Don't look at him, just keep walking. |
+| bark.chatter.7.street_f | street_f | 1.80 | -19.0 | -4.1 | 20.6 | 0.07 | Don't look at him, just keep walking. |
+| bark.greet.0.street_m | street_m | 0.70 | -19.2 | -3.7 | 11.4 | 0.00 | Evening. |
+| bark.greet.0.street_f | street_f | 0.70 | -19.0 | -4.2 | 11.4 | 0.00 | Evening. |
+| bark.greet.1.street_m | street_m | 0.58 | -19.0 | -2.0 | 6.8 | 0.00 | Hey. |
+| bark.greet.1.street_f | street_f | 0.57 | -19.0 | -6.6 | 7.0 | 0.00 | Hey. |
+| bark.greet.2.street_m | street_m | 1.06 | -18.9 | -3.2 | 17.0 | 0.04 | Nice night for it. |
+| bark.greet.2.street_f | street_f | 1.12 | -18.8 | -3.6 | 16.0 | 0.03 | Nice night for it. |
+| bark.greet.3.street_m | street_m | 1.01 | -18.9 | -3.7 | 16.8 | 0.00 | You lost, friend? |
+| bark.greet.3.street_f | street_f | 1.11 | -18.9 | -3.8 | 15.3 | 0.01 | You lost, friend? |
+| bark.bumped.0.street_m | street_m | 1.15 | -19.0 | -3.4 | 12.2 | 0.21 | Hey! Watch it! |
+| bark.bumped.0.street_f | street_f | 1.20 | -18.9 | -5.3 | 11.7 | 0.21 | Hey! Watch it! |
+| bark.bumped.1.street_m | street_m | 0.85 | -19.0 | -3.1 | 14.1 | 0.00 | Really, man? |
+| bark.bumped.1.street_f | street_f | 0.91 | -18.9 | -5.4 | 13.3 | 0.00 | Really, man? |
+| bark.bumped.2.street_m | street_m | 0.98 | -18.9 | -3.4 | 13.3 | 0.08 | Eyes up, pal. |
+| bark.bumped.2.street_f | street_f | 1.01 | -19.0 | -2.0 | 12.8 | 0.06 | Eyes up, pal. |
+| bark.honk.0.street_m | street_m | 0.72 | -18.9 | -3.8 | 11.1 | 0.04 | Move it! |
+| bark.honk.0.street_f | street_f | 0.73 | -19.1 | -2.8 | 10.9 | 0.02 | Move it! |
+| bark.honk.1.street_m | street_m | 1.35 | -18.9 | -4.1 | 17.0 | 0.03 | Green means go, genius! |
+| bark.honk.1.street_f | street_f | 1.36 | -18.9 | -4.5 | 16.9 | 0.02 | Green means go, genius! |
+| bark.honk.2.street_m | street_m | 1.01 | -19.0 | -4.9 | 19.8 | 0.00 | Get out of the road! |
+| bark.honk.2.street_f | street_f | 1.06 | -18.9 | -3.4 | 18.8 | 0.00 | Get out of the road! |
+| bark.cop_spot.0.street_m | street_m | 1.97 | -19.0 | -3.9 | 17.8 | 0.24 | Police! Hands where I can see them! |
+| bark.cop_spot.0.street_f | street_f | 2.07 | -18.9 | -3.2 | 16.9 | 0.31 | Police! Hands where I can see them! |
+| bark.cop_spot.1.street_m | street_m | 1.73 | -19.0 | -1.8 | 16.8 | 0.04 | Suspect on foot, moving east! |
+| bark.cop_spot.1.street_f | street_f | 1.90 | -18.9 | -3.2 | 15.3 | 0.12 | Suspect on foot, moving east! |
+| bark.cop_spot.2.street_m | street_m | 1.54 | -19.0 | -3.2 | 13.6 | 0.26 | Drop it! Drop it now! |
+| bark.cop_spot.2.street_f | street_f | 1.63 | -18.9 | -3.4 | 12.9 | 0.29 | Drop it! Drop it now! |
+| bark.Jason.wanted.0 | Jason | 3.01 | -18.9 | -2.8 | 15.0 | 0.46 | Great. Now the whole department wants a word. |
+| bark.Jason.wanted.1 | Jason | 1.32 | -18.9 | -4.1 | 16.6 | 0.06 | Should've walked away. |
+| bark.Jason.wanted.2 | Jason | 1.33 | -18.9 | -2.9 | 13.5 | 0.03 | Time to disappear. |
+| bark.Jason.evaded.0 | Jason | 0.91 | -19.0 | -2.6 | 11.0 | 0.02 | Lost them. |
+| bark.Jason.evaded.1 | Jason | 1.77 | -18.9 | -2.4 | 11.9 | 0.28 | Quiet again. For now. |
+| bark.Jason.job_start.0 | Jason | 1.39 | -18.9 | -2.8 | 15.9 | 0.01 | Let's make some money. |
+| bark.Jason.job_start.1 | Jason | 2.06 | -18.9 | -4.1 | 10.2 | 0.45 | Easy money. Never is. |
+| bark.Jason.job_start.2 | Jason | 1.85 | -18.8 | -2.1 | 13.5 | 0.37 | Alright. Clock's running. |
+| bark.Jason.job_start.3 | Jason | 1.12 | -19.0 | -4.1 | 14.3 | 0.01 | Meter's running. |
+| bark.Jason.job_done.0 | Jason | 1.46 | -18.9 | -4.1 | 16.5 | 0.00 | Pleasure doing business. |
+| bark.Jason.job_done.1 | Jason | 1.76 | -18.9 | -3.7 | 13.6 | 0.03 | Another day in paradise. |
+| bark.Jason.job_failed.0 | Jason | 1.39 | -18.9 | -3.2 | 13.7 | 0.00 | That went sideways. |
+| bark.Jason.job_failed.1 | Jason | 1.10 | -19.0 | -3.7 | 10.0 | 0.00 | Not my day. |
+| bark.Fare.fare_in.0 | Fare | 1.91 | -18.9 | -1.9 | 18.8 | 0.10 | Atlantic and Fourth, and step on it. |
+| bark.Fare.fare_in.1 | Fare | 1.91 | -19.0 | -2.1 | 16.3 | 0.35 | Just drive. I'll tell you when. |
+| bark.Fare.fare_in.2 | Fare | 1.83 | -18.9 | -3.0 | 19.1 | 0.37 | You new? You drive like you're new. |
+| bark.Fare.fare_in.3 | Fare | 2.25 | -18.9 | -2.3 | 19.6 | 0.24 | Take the bridge - no, don't take the bridge. |
+| bark.Jason.rain.0 | Jason | 1.56 | -18.9 | -2.3 | 10.2 | 0.31 | Rain. Of course. |
+| bark.Jason.rain.1 | Jason | 2.62 | -18.9 | -3.2 | 13.7 | 0.44 | Good night for staying inside. Pity. |
+| bark.Jason.rain.2 | Jason | 1.94 | -18.9 | -2.4 | 15.0 | 0.05 | Wet streets, nervous drivers. |
+| bark.clerk_greet.0.street_m | street_m | 2.12 | -18.9 | -3.7 | 17.5 | 0.32 | Evening. Cold drinks are in the back. |
+| bark.clerk_greet.0.street_f | street_f | 2.19 | -18.9 | -3.8 | 16.9 | 0.35 | Evening. Cold drinks are in the back. |
+| bark.clerk_greet.1.street_m | street_m | 1.25 | -19.0 | -3.5 | 19.9 | 0.03 | You break it, you buy it. |
+| bark.clerk_greet.1.street_f | street_f | 1.35 | -19.0 | -2.7 | 18.5 | 0.04 | You break it, you buy it. |
+| bark.clerk_greet.2.street_m | street_m | 0.92 | -19.0 | -2.4 | 19.6 | 0.00 | Be right with you. |
+| bark.clerk_greet.2.street_f | street_f | 0.99 | -18.9 | -3.8 | 18.1 | 0.01 | Be right with you. |
+| bark.clerk_greet.3.street_m | street_m | 2.52 | -18.9 | -3.0 | 15.9 | 0.40 | Cash only tonight. Machine's down again. |
+| bark.clerk_greet.3.street_f | street_f | 2.73 | -18.9 | -3.4 | 14.6 | 0.45 | Cash only tonight. Machine's down again. |
+| bark.clerk_thanks.0.street_m | street_m | 2.47 | -18.9 | -2.6 | 15.0 | 0.31 | Keep the change. Oh. There isn't any. |
+| bark.clerk_thanks.0.street_f | street_f | 2.56 | -19.0 | -1.8 | 14.5 | 0.38 | Keep the change. Oh. There isn't any. |
+| bark.clerk_thanks.1.street_m | street_m | 1.01 | -19.1 | -3.9 | 15.8 | 0.03 | Come back alive. |
+| bark.clerk_thanks.1.street_f | street_f | 1.08 | -19.0 | -4.1 | 14.8 | 0.03 | Come back alive. |
+| bark.clerk_thanks.2.street_m | street_m | 1.10 | -19.0 | -4.0 | 18.2 | 0.04 | Take care out there. |
+| bark.clerk_thanks.2.street_f | street_f | 1.12 | -18.9 | -2.5 | 17.8 | 0.06 | Take care out there. |
+| bark.cook_serves.0.street_m | street_m | 2.06 | -19.0 | -2.8 | 15.0 | 0.33 | Plenty for everybody. Take one. |
+| bark.cook_serves.0.street_f | street_f | 2.13 | -19.0 | -2.1 | 14.6 | 0.36 | Plenty for everybody. Take one. |
+| bark.cook_serves.1.street_m | street_m | 1.21 | -19.0 | -5.1 | 18.3 | 0.06 | Careful, they are hot. |
+| bark.cook_serves.1.street_f | street_f | 1.23 | -18.9 | -5.1 | 17.9 | 0.04 | Careful, they are hot. |
+| bark.cook_serves.2.street_m | street_m | 1.63 | -18.9 | -3.1 | 20.2 | 0.03 | Neighbors eat for free back here. |
+| bark.cook_serves.2.street_f | street_f | 1.68 | -18.9 | -2.4 | 19.6 | 0.03 | Neighbors eat for free back here. |
+| bark.clerk_robbed.0.street_m | street_m | 2.24 | -18.9 | -2.5 | 14.7 | 0.29 | Okay! Okay! Take it, take it all! |
+| bark.clerk_robbed.0.street_f | street_f | 2.52 | -19.0 | -2.3 | 13.1 | 0.32 | Okay! Okay! Take it, take it all! |
+| bark.clerk_robbed.1.street_m | street_m | 1.24 | -19.0 | -3.8 | 19.4 | 0.01 | Third time this month... |
+| bark.clerk_robbed.1.street_f | street_f | 1.26 | -18.9 | -4.0 | 19.0 | 0.00 | Third time this month... |
+| bark.clerk_robbed.2.street_m | street_m | 1.56 | -18.9 | -4.5 | 23.7 | 0.06 | It's in the drawer, just don't shoot! |
+| bark.clerk_robbed.2.street_f | street_f | 1.64 | -18.9 | -3.0 | 22.6 | 0.05 | It's in the drawer, just don't shoot! |

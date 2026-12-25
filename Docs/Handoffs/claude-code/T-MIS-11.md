@@ -22,9 +22,9 @@ themselves and all 16 stations of both cities. The talk of M06 is skipped there;
 
 | Run | PASS | FAIL |
 |---|---|---|
-| old code (test of that moment, 42 checks) | 13 | 29 |
+| old `side_job_manager.gd` | 9 | 35 |
 | fixed | 44 | 0 |
-| `UW_JOBS_SABOTAGE=self_start` | 29 | 15 |
+| `UW_JOBS_SABOTAGE=self_start` | 30 | 14 |
 | `UW_JOBS_SABOTAGE=blocks_story` | 23 | 21 |
 | `UW_JOBS_SABOTAGE=1` (old mode: no job starts) | 10 | 30 |
 

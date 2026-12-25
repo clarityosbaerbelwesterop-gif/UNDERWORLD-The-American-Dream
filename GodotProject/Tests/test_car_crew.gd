@@ -4,8 +4,8 @@ extends SceneTree
 ##   2. taking such a car puts him on the street, alive and running, and earns a star
 ##   3. a round through his window kills him and the car rolls out
 ##   4. the player's pistol damages a car: smoke, fire, a blast after the fuse, a black shell
-##   5. a car wrecked by a crash does not blow up
-## Negative controls: UW_CREW_SABOTAGE=empty (1-3 fail), =bulletproof (4 fails).
+##   5. a car wrecked by a crash takes the same road (T-VEH-09): dead engine, fuse, blast
+## Negative controls: UW_CREW_SABOTAGE=empty (1-3 fail), =bulletproof (4 fails); UW_VEHDMG_SABOTAGE=silent (4 and 5 fail).
 var failures: PackedStringArray = []
 
 func check(cond: bool, msg: String) -> void:
@@ -178,13 +178,22 @@ func _run() -> void:
 		check(CarCrew.of(cruiser) == null and wanted.cops.size() >= 2, "and get out when they are there (%d)" % wanted.cops.size())
 	wanted.clear()
 
-	# 5. crash wreck
-	var crash := streamer.make_car("VH_Sedan_01", Transform3D(Basis.IDENTITY, player.global_position + Vector3(6, 0.3, 0)))
+	# 5. crash wreck. Since T-VEH-09 crashes and bullets take the same road (test_vehicle_damage, part C); the old
+	#    check here ("just stops") set the health by hand and passed only while nothing touched that car.
+	(player.get_node("Health") as DamageReceiver).invulnerable = true
+	var crash := streamer.make_car("VH_Sedan_01", Transform3D(Basis.IDENTITY, _open_ground(player, 9.0)))
 	world.vehicles_root.add_child(crash)
-	await frames(20)
-	crash.health = 0.0
-	await frames(300)
-	check(CarFire.of(crash) == null, "a car wrecked by driving just stops")
+	await frames(40)
+	check(CarFire.of(crash) == null and crash.condition() == VehicleDamage.Stage.SOUND, "a sound car that only stands there does not smoke")
+	crash.take_damage(crash.health + 1.0, null, 20.0)          # the crash that kills the engine
+	var end := CarFire.of(crash)
+	check(end != null and end.fuse > 3.0 and not end.burnt and crash.is_wrecked(),
+		"a car wrecked by a crash has a dead engine and seconds to get away (%.1f)" % (end.fuse if end else -1.0))
+	for i in 420:
+		await physics_frame
+		if end == null or end.burnt:
+			break
+	check(end != null and end.burnt, "and it blows up like a shot one")
 	print("[GPTEST] RESULT: %s" % ("PASS" if failures.is_empty() else "FAIL (%d)" % failures.size()))
 	await AudioDirector.quit_game(self, 0 if failures.is_empty() else 1)
 

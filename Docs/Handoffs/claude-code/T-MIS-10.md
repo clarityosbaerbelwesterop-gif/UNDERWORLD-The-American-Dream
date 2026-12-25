@@ -47,7 +47,7 @@
 - One fail reason is not in the table: "The cash has to leave in the getaway car" (M09, cash put into another car). It takes the same way as the others.
 - Travel in the table test is by placing him; the run with nothing but inputs is T-QA-29.
 - No arrest during a story mission (F-4-4), and the car's damage model is T-VEH-09.
-- M06 ends on the marker of the cab garage: the side job starts by itself and hides the marker of M07 until it is over. Found by the table test, not changed.
+- M06 ends on the marker of the cab garage: the side job starts by itself and hides the marker of M07 until it is over. Found by the table test, not changed. **Solved 2026-12-25 by T-MIS-11** (`Docs/Handoffs/claude-code/T-MIS-11.md`).
 - `test_mission_checkpoints` takes about 18 minutes on this loaded machine; the coordinator should look at the time limit of a suite in the gate.
 
 ## After the merge (2026-12-25): death, world edge, bank escape, a mission car on its roof

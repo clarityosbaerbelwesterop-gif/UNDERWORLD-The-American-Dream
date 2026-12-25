@@ -2,6 +2,7 @@ extends SceneTree
 ## T-UI-06 - the pictures of the loading screen, taken in the game itself: people, cars and a lens with depth of field.
 ## UW_CITY=LA|NY UW_STILLS=1,3 (empty = all) UW_CAPTURE_DIR=...; Forward Plus, not headless. The painted finish is
 ## Tools/underworld_pipeline/ui/loading_stills.py.
+## NY 2 is not shipped (2026-12-25): far headlamps shine through the rifle and the eyes glare. Look before painting it.
 ##   people: [body or "Jason", x, z, degrees he faces, role]   cars: [model, x, z, degrees, [crew], emergency]
 const STILLS := {
 	"LA": {

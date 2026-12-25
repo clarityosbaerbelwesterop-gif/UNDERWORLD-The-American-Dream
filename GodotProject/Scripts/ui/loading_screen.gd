@@ -7,7 +7,7 @@
 ##   if LoadingScreen.cover(tree, "LA"): await LoadingScreen.current.dark      # same scene, new content
 ##
 ## Tests without a picture change the scene directly, as before, unless they set `forced`.
-## Negative control (debug builds): UW_LOADING_SABOTAGE=early (up at once) | open (the story does not wait).
+## Negative control (debug builds): UW_LOADING_SABOTAGE=early (up at once) | open (the story does not wait) | bare (no picture).
 class_name LoadingScreen
 extends CanvasLayer
 
@@ -99,17 +99,17 @@ func _build() -> void:
 	_curtain = Control.new()
 	_curtain.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_curtain)
-	_curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill(_curtain)
 	var black := ColorRect.new()
 	black.color = Color.BLACK
 	_curtain.add_child(black)
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill(black)
 	_still = TextureRect.new()
 	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_still.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_still.texture = _picture()
 	_curtain.add_child(_still)
+	_fill(_still)
 	var shade := TextureRect.new()                # dark foot: the words are readable in front of any picture
 	var ramp := GradientTexture2D.new()
 	ramp.fill_from = Vector2(0, 0.45)
@@ -119,7 +119,7 @@ func _build() -> void:
 	shade.texture = ramp
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_curtain.add_child(shade)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill(shade)
 	var root := Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_curtain.add_child(root)
@@ -154,9 +154,18 @@ func _build() -> void:
 	_bar = ColorRect.new()
 	_bar.color = Color("ffb477")
 	_bar_back.add_child(_bar)
-	_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bar.anchor_right = 0.0
+	_fill(_bar)
+	_grow(0.0)
 	_curtain.modulate.a = 0.0
+
+## Anchors alone keep the size a control has, and a new one has none: picture, black and bar were never drawn.
+static func _fill(c: Control) -> void:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if sabotage() == "bare":
+		c.size = Vector2.ZERO
+
+func _grow(to: float) -> void:
+	_bar.set_anchor(SIDE_RIGHT, to, sabotage() != "bare")
 
 func _picture() -> Texture2D:
 	var there: Array[String] = []
@@ -167,7 +176,7 @@ func _picture() -> Texture2D:
 	return load(there[_turn % there.size()]) as Texture2D if not there.is_empty() else null
 
 func _process(delta: float) -> void:
-	_bar.anchor_right = move_toward(_bar.anchor_right, progress, delta * 0.8)
+	_grow(move_toward(_bar.anchor_right, progress, delta * 0.8))
 	_still.pivot_offset = _still.size * 0.5
 	_still.scale = Vector2.ONE * (1.0 + 0.0045 * float(Time.get_ticks_msec() - _born) / 1000.0)
 
@@ -187,7 +196,7 @@ func _run() -> void:
 	while _waited() < PATIENCE and sabotage() != "early":
 		await tree.process_frame
 		still = still + 1 if stands(tree.current_scene) else 0
-		progress = maxf(progress, 0.8 + 0.2 * float(still) / CALM)
+		progress = maxf(progress, 0.8 + 0.2 * minf(float(still) / CALM, 1.0))   # a fast machine waits for SHORTEST with a full bar
 		if still >= CALM and _waited() >= SHORTEST:
 			break
 	progress = 1.0

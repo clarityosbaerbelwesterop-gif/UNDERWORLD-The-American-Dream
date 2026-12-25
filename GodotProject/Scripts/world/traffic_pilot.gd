@@ -565,8 +565,8 @@ func drive(delta: float) -> void:
 		want = minf(want, sqrt(6.0 * maxf(0.0, nose - 0.6)))
 		if passing and stands and nose < 0.9 and foreign_moved > 2.0:
 			_back_up(1.3, -steer)                    # too tight to swing out: a bit more run-up
-		# two bonnets up against each other beside the line: one of them goes back a little and straightens up
-		nosed = nosed + delta if stands and nose < 0.9 and not passing and nose_who is Vehicle and mode != "jam" else 0.0
+		# two bonnets (or a bonnet and a passer-by who cannot get on) up against each other beside the line: one of them goes back a little and straightens up
+		nosed = nosed + delta if stands and nose < 0.9 and not passing and nose_who != null and not (nose_who is PlayerController) and mode != "jam" else 0.0
 		var after := 2.0
 		if is_instance_valid(nose_who) and nose_who.get_instance_id() < car.get_instance_id():
 			after = 4.5

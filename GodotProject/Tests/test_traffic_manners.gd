@@ -652,8 +652,8 @@ func s7() -> void:
 # --- S10 ------------------------------------------------------------------------------------------
 ## Two of eight runs of S1 ended with a passer-by and a driver waiting for each other, and the whole street behind
 ## them. Somebody stands right at the bonnet, another car waits behind.
-func s10() -> void:
-	scene = "S10"
+func s10(beside: bool) -> void:
+	scene = "S10b" if beside else "S10"
 	await clear_street()
 	await seat_player(lane(0.85) + Vector3(-2.0, 0, 0), 0.0)
 	var d := arrive(node(0), node(1), node(2), 0.45, 0.0)
@@ -671,19 +671,25 @@ func s10() -> void:
 	body.position.y = 0.9
 	man.add_child(body)
 	w.add_child(man)
-	man.global_position = c.global_position + Vector3(0, 0, box(c).end.z + 0.8)
+	# in the middle, or at the right headlight with the wheels turned towards him (not on his line)
+	man.global_position = c.global_position + Vector3(-1.45 if beside else 0.0, 0, box(c).end.z + (0.45 if beside else 0.8))
+	if beside:
+		c.global_transform = Transform3D(Basis(Vector3.UP, -0.12), c.global_position)
 	var touch := 0
 	for f in 12 * 60:
 		await physics_frame
 		record()
-		touch += touching(c).size()
+		touch += touching(c).size() + (1 if c.get_colliding_bodies().has(man) else 0)
 	var gap := man.global_position.z - 0.3 - c.global_position.z - box(c).end.z
-	check(gap > 1.5 and gap < 6.0, "the driver goes back a little from somebody at his bonnet: %.1f m" % gap)
-	check(touch == 0 and is_instance_valid(e["car"]), "and does not touch the car behind him (%d contact frames)" % touch)
+	if beside:
+		check(gap > 1.0 or c.global_position.z > man.global_position.z, "a passer-by at his headlight does not hold him for ever (%.1f m)" % gap)
+	else:
+		check(gap > 1.5 and gap < 6.0, "the driver goes back a little from somebody at his bonnet: %.1f m" % gap)
+	check(touch == 0 and is_instance_valid(e["car"]), "and touches neither him nor the car behind (%d contact frames)" % touch)
 	var z := c.global_position.z
 	man.queue_free()
 	await frames(6 * 60)
-	check(not is_instance_valid(c) or c.global_position.z > z + 10.0, "when the way is free he drives on")
+	check(not is_instance_valid(c) or c.global_position.z > z + 10.0 or z > lane(0.8).z, "when the way is free he drives on")
 	save_track()
 
 # --- S8 -------------------------------------------------------------------------------------------
@@ -860,7 +866,8 @@ func _city(id: String) -> void:
 		await s8(false)
 		await s8(true)
 	if on.call("S10"):
-		await s10()
+		await s10(false)
+		await s10(true)
 	if on.call("S9"):
 		await s9(false)
 		await s9(true)

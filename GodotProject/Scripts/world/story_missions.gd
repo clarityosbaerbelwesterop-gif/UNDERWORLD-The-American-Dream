@@ -277,6 +277,7 @@ func _physics_process(_delta: float) -> void:
 	_watch_partners()
 	if manager.state != MissionManager.State.RUNNING:
 		return
+	_keep_the_mark()
 	var obj := manager.current_objective()
 	if obj != null and manager.state == MissionManager.State.RUNNING and float(obj.get_meta(&"uw_started", 0.0)) > 0.0:
 		var v := _world.player.vehicle
@@ -376,7 +377,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 		for line in o.get("subtitles", []):
 			subs.append({"seconds": float(line[0]), "speaker": String(line[1]), "text": String(line[2])})
 		od.subtitles = subs
-		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on", "on_foot", "credits"]:
+		for k in ["wanted", "consume_package", "spawn", "kill", "notice", "teleport", "player_health", "fx", "cam_on", "on_foot", "in_car", "credits"]:
 			if o.has(k):
 				od.set_meta(StringName("uw_" + k), o[k])
 		var beat: Dictionary = beats.get(str(objs.size()), {})
@@ -409,6 +410,7 @@ func start(m: Dictionary, saved := {}) -> bool:
 	var nm := manager as NYManager
 	nm.wanted = _world.get_node_or_null("Wanted") as WantedSystem
 	nm.rewinding.connect(_rewind_set)
+	nm.line_gate = func(o: ObjectiveData) -> bool: return o.has_meta(&"uw_cam_on") or o.has_meta(&"uw_shots") and not o.has_meta(&"uw_near") and _dark()
 	nm.commit_result = _commit_station
 	nm.world_snapshot = func() -> Dictionary: return CheckpointWorld.snapshot(self, _last_car if is_instance_valid(_last_car) else null)
 	nm.world_restore = func(data: Dictionary) -> void: CheckpointWorld.restore(self, data, not _resuming)
@@ -655,11 +657,165 @@ func _was_killed(who: String, index: int) -> bool:
 	return false
 
 func _open_dialogue(obj: ObjectiveData) -> void:
-	if manager != null and manager.state == MissionManager.State.RUNNING and manager.current_objective() == obj:
-		_watch_partners()                          # a talk never plays without the other one
-		if manager.state != MissionManager.State.RUNNING:
-			return
-		start_dialogue_cam(String(obj.get_meta(&"uw_cam_on")))
+	if not _still(obj):
+		return
+	_watch_partners()                              # a talk never plays without the other one
+	if not _still(obj):
+		return
+	var who := String(obj.get_meta(&"uw_cam_on"))
+	if not await _stage_set(obj, who):
+		return
+	_take_marks(who)
+	start_dialogue_cam(who)
+	manager.say_now()
+
+func _still(obj: ObjectiveData) -> bool:
+	return manager != null and manager.state == MissionManager.State.RUNNING and manager.current_objective() == obj
+
+# --- a clear stage before the first line (T-CINE-01) ----------------------------------------------
+const NEAR_MARK := 30.0                   # m; he is on his way to somebody: passers-by leave the mark
+const STAGE_WAIT := 4.0                   # s at most for those who still walk off
+const LOAD_WAIT := 6.0                    # s at most for the streets after a jump to another place
+const TALK_FAR := 4.5                     # m between two who talk on foot
+
+## The picture is black: Retry, a loading curtain, WASTED or BUSTED.
+func _dark() -> bool:
+	if TalkStage.sabotage("curtain"):
+		return false
+	var respawn := _world.get_node_or_null("Respawn") as RespawnSystem
+	return LoadingScreen.covers() or FailScreen.up() or respawn != null and respawn.busy
+
+func _loading() -> bool:
+	var streamer := _world.get_node_or_null("WorldStreamer") as WorldStreamer
+	return streamer != null and not streamer.settled() and not streamer.loaded.has(WorldLayout.cell_of(_world.focus_position())) and not TalkStage.sabotage("curtain")
+
+func _keep_the_mark() -> void:
+	if TalkStage.filming():
+		return
+	var next := manager.current_index + 1
+	var who: Node3D = null
+	if next < manager.mission.objectives.size() and not manager.mission.objectives[next].has_meta(&"uw_teleport"):
+		who = set_root.get_node_or_null(String(manager.mission.objectives[next].get_meta(&"uw_cam_on", "-"))) as Node3D
+	if who != null and who.global_position.distance_to(_world.focus_position()) < NEAR_MARK:
+		TalkStage.keep_free(_world, who.global_position)
+	elif TalkStage.on():
+		TalkStage.open()
+
+## Waits until the picture is there, the streets are loaded and nobody walks between the two. False = the step is over.
+func _stage_set(obj: ObjectiveData, who: String) -> bool:
+	while _dark():
+		_close_stage(who)
+		if TalkStage.on():
+			TalkStage.current.clear_now()          # nobody sees it
+		await get_tree().physics_frame
+		if not _still(obj):
+			return false
+	_close_stage(who)
+	if not _loading() and not (TalkStage.on() and TalkStage.current.busy()):
+		return true
+	var p := _world.player
+	var had_keys := p.input_enabled
+	var car := p.vehicle as Vehicle
+	if car != null:
+		car.hold_for(&"stage", true)
+	var hud := _world.get_node_or_null("WorldHUD") as WorldHUD
+	if hud != null:
+		hud.set_letterbox(true)
+	var t := 0.0
+	while t < LOAD_WAIT and _loading() or t < STAGE_WAIT and TalkStage.on() and TalkStage.current.busy():
+		p.input_enabled = false
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		if not _still(obj):
+			break
+	if is_instance_valid(car):
+		car.hold_for(&"stage", false)
+	if not p.is_dead():
+		p.input_enabled = had_keys or p.vehicle == null
+	if not _still(obj):
+		TalkStage.open()
+		if hud != null:
+			hud.set_letterbox(false)
+		return false
+	if TalkStage.on():
+		TalkStage.current.clear_now()              # the few who found no way out in time, in the frame of the cut
+	return true
+
+func _close_stage(who: String) -> void:
+	var npc := set_root.get_node_or_null(who) as Node3D
+	if npc == null:
+		return
+	var up := Vector3(0, 1.62, 0)
+	var marks := _marks(npc)
+	var a: Vector3 = marks[0] + up
+	var b: Vector3 = marks[1] + up
+	var skip := DialogueDirector.bodies([_world.player, npc])
+	var on := DialogueDirector.pick_side(_world.get_world_3d(), LensGuard.new(), a, b, skip)
+	var lenses := DialogueDirector.places(a, b, on)
+	if _world.player.vehicle != null:
+		lenses = [_two_shot(marks[0], marks[1], skip)]
+	TalkStage.close_talk(_world, a, b, lenses)
+
+## Where the two stand for the talk: [Jason, the other one]. The other one at his place of the data, a companion where
+## he is; Jason where he is as long as that is a distance to talk over with nothing in between.
+func _marks(npc: Node3D) -> Array:
+	var p := _world.player
+	var jason := _world.focus_position()
+	var his := npc.global_position
+	if TalkStage.sabotage("mark"):
+		return [jason, his]
+	var plan: Dictionary = _partners.get(String(npc.name), {})
+	if plan.has("post") and not plan.ally and _flat(his - plan.post).length() > 0.7:
+		his = plan.post
+	if p.vehicle != null:
+		return [jason, his]
+	var way := _flat(jason - his)
+	if plan.get("ally", false):
+		return [jason, his if _can_talk(jason, his, npc) else _beside(jason, _flat(his - jason), npc)]
+	return [jason if _can_talk(jason, his, npc) else _beside(his, way, npc), his]
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+func _can_talk(a: Vector3, b: Vector3, npc: Node3D) -> bool:
+	var far := _flat(a - b).length()
+	return far > 0.9 and far < TALK_FAR and _free_line(a, b, npc)
+
+func _free_line(a: Vector3, b: Vector3, npc: Node3D) -> bool:
+	var up := Vector3(0, 1.4, 0)
+	return _world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a + up, b + up, 1 | 8,
+		DialogueDirector.bodies([_world.player, npc]))).is_empty()
+
+## A free place to stand 2.2 m from `at`, as near as possible to the side he comes from.
+func _beside(at: Vector3, way: Vector3, npc: Node3D) -> Vector3:
+	var dir := way.normalized() if way.length() > 0.2 else Vector3.BACK
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	q.collision_mask = 1 | 8
+	q.exclude = DialogueDirector.bodies([_world.player, npc])
+	for turn: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 130.0, -130.0, 180.0]:
+		var to := at + dir.rotated(Vector3.UP, deg_to_rad(turn)) * CheckpointWorld.TALK
+		q.transform = Transform3D(Basis.IDENTITY, to + Vector3(0, 1.1, 0))
+		if _free_line(to, at, npc) and _world.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			return to
+	return at + dir * CheckpointWorld.TALK
+
+## At the cut: whoever is not at his place is there when the first picture comes.
+func _take_marks(who: String) -> void:
+	var npc := set_root.get_node_or_null(who) as NPCController
+	if npc == null:
+		return
+	var marks := _marks(npc)
+	var p := _world.player
+	if _flat(npc.global_position - marks[1]).length() > 0.05:
+		npc.global_position = marks[1] + Vector3(0, 0.05, 0)
+		npc.velocity = Vector3.ZERO
+	if p.vehicle == null and _flat(p.global_position - marks[0]).length() > 0.05:
+		p.global_position = marks[0] + Vector3(0, 0.1, 0)
+		p.velocity = Vector3.ZERO
 
 ## T-MIS-08: film moments, {mission: {number of the objective: {"shots": [...], "hour": 19.5, "spawn": [...]}}}.
 const BEATS := "res://Data/Missions/film_beats.json"
@@ -674,6 +830,11 @@ func _open_shots(obj: ObjectiveData) -> void:
 	if manager == null or manager.state != MissionManager.State.RUNNING or manager.current_objective() != obj:
 		return
 	end_shots()
+	while _dark():                               # nobody sees a film behind the black (T-CINE-01)
+		await get_tree().physics_frame
+		if not _still(obj):
+			return
+	manager.say_now()
 	if manager.current_index in _filmed:         # a second try at the fight does not wait for the film again
 		return
 	_filmed.append(manager.current_index)
@@ -821,9 +982,7 @@ func start_dialogue_cam(npc_name: String) -> void:
 	if flat.length() < 0.5:
 		flat = Vector3(0, 0, 1)
 	var dir := flat.normalized()
-	var side := dir.cross(Vector3.UP).normalized()
 	var mid := (a + b) * 0.5 + Vector3(0, 1.55, 0)
-	var span := clampf(flat.length(), 1.5, 12.0)
 	# The two face each other for the shot: Jason snaps on the cut, the speaker turns to him.
 	if p.vehicle == null:
 		p.facing_yaw = atan2(dir.x, dir.z)
@@ -835,7 +994,7 @@ func start_dialogue_cam(npc_name: String) -> void:
 	dialogue_cam.name = "DialogueCam"
 	dialogue_cam.fov = 45.0
 	_world.add_child(dialogue_cam)
-	dialogue_cam.global_position = mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
+	dialogue_cam.global_position = _two_shot(a, b, DialogueDirector.bodies([p, npc]))
 	dialogue_cam.look_at(mid, Vector3.UP)
 	if p.vehicle == null:
 		director = DialogueDirector.roll(dialogue_cam, p, npc, _lines_now())
@@ -853,6 +1012,32 @@ func start_dialogue_cam(npc_name: String) -> void:
 	if hud != null:
 		hud.set_letterbox(true)
 	DialogueSkip.roll(dialogue_cam, manager, hud)
+
+## Both in one picture, he sits in his car: the first place of a small set from where the lens sees the two.
+var _last_two := [Vector3.INF, Vector3.INF, Vector3.ZERO]
+func _two_shot(a: Vector3, b: Vector3, skip: Array[RID]) -> Vector3:
+	var flat := _flat(b - a)
+	var dir := flat.normalized() if flat.length() > 0.5 else Vector3.BACK
+	var side := dir.cross(Vector3.UP).normalized()
+	var mid := (a + b) * 0.5 + Vector3(0, 1.55, 0)
+	var span := clampf(flat.length(), 1.5, 12.0)
+	var car := _world.player.vehicle as Vehicle
+	if car != null:
+		skip.append(car.get_rid())
+	var guard := LensGuard.new()
+	guard.begin(_world.get_world_3d(), skip)
+	if _last_two[0].distance_to(a) < 1.0 and _last_two[1].distance_to(b) < 1.0 and guard.clear(b + Vector3(0, 1.6, 0), _last_two[2]):
+		return _last_two[2]                            # the talk goes on: the lens stays where it is
+	var first := mid + side * (2.4 + span * 0.55) + Vector3(0, 0.25, 0) - dir * 0.4
+	for up: float in [0.25, 0.9, 1.8]:
+		for on: float in [1.0, -1.0]:
+			for near: float in [1.0, 0.75]:
+				for along: float in [-0.4, 0.3 * span, -0.4 * span]:
+					var eye := mid + side * on * (2.4 + span * 0.55) * near + Vector3(0, up, 0) + dir * along
+					if guard.clear(b + Vector3(0, 1.6, 0), eye) and guard.clear(a + Vector3(0, 1.3, 0), eye):
+						_last_two = [a, b, eye]
+						return eye
+	return first
 
 ## He came by car: it brakes and waits for as long as the talk is filmed, and he stays in it. Half out of the door
 ## already, he stands beside it from the first picture on.
@@ -914,6 +1099,8 @@ func end_dialogue_cam() -> void:
 		_talk_car.hold_for(&"talk", false)
 	_talk_car = null
 	WorldMarker.quiet = false
+	if is_instance_valid(dialogue_cam):
+		TalkStage.open()
 	if AudioDirector.instance != null:
 		AudioDirector.instance.talk_music(false)
 	if _dialogue_return != null:
@@ -955,6 +1142,7 @@ func _on_completed(_md: MissionData, _cash: int) -> void:
 		end_text = "THE END - thank you for playing UNDERWORLD"
 		game_finished.emit()
 	_world.show_notice(end_text, 6.0)
+	TalkStage.open()
 	var traffic := _world.get_node_or_null("Traffic") as TrafficSystem
 	if traffic != null:
 		traffic.suspended = false

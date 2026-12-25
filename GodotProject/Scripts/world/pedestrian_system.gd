@@ -130,6 +130,8 @@ func _body(id: String) -> PackedScene:
 	return _bodies[id]
 
 func _occupied(p: Vector3) -> bool:
+	if TalkStage.off_limits(p):
+		return true
 	for npc in peds:
 		if is_instance_valid(npc):
 			var delta := (npc as Node3D).global_position - p

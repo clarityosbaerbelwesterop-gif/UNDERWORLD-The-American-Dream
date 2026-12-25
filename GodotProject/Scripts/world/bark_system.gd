@@ -69,7 +69,7 @@ func _hook_npc(npc: NPCController) -> void:
 
 ## `speaker` says something (2.8 s, or as long as the voice). Returns the text ("" if none / too many talking / a scene is running).
 func say(speaker: Node3D, context: String) -> String:
-	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet or _over():
+	if speaker == null or not is_instance_valid(speaker) or _talking >= 3 or WorldMarker.quiet or TalkStage.filming() or _over():
 		return ""
 	var text := pick(context)
 	if text == "":
@@ -102,7 +102,7 @@ func _said(face: int) -> void:
 
 ## Jason / named speaker: subtitle, and his voice where he is.
 func say_line(speaker: String, context: String) -> String:
-	if _over():
+	if _over() or TalkStage.filming():
 		return ""
 	var text := pick(speaker + ":" + context)
 	if text != "":

@@ -85,6 +85,10 @@ var _hold := 0.0
 var _area_grace := 0
 var _auto_left := 0.0
 var _subtitle_queue: Array[Dictionary] = []
+## T-CINE-01: a filmed talk is not spoken before its picture is there. `line_gate(objective)` = true holds the lines and
+## the clock of the step until say_now().
+var line_gate: Callable
+var waiting := false
 var _subtitle_left := 0.0
 var _fail_timer := 0.0
 var _saved := {}
@@ -191,6 +195,7 @@ func fail(reason: String) -> void:
 	if state != State.RUNNING:
 		return
 	state = State.FAILED
+	waiting = false
 	fail_reason = reason
 	_fail_timer = fail_delay
 	_clear_talk()
@@ -335,6 +340,8 @@ func _physics_process(delta: float) -> void:
 	var obj := current_objective()
 	if obj == null:
 		return
+	if waiting:
+		return
 	if obj.auto_seconds > 0.0:
 		_auto_left -= delta
 		if _auto_left <= 0.0:
@@ -365,7 +372,9 @@ func _advance() -> void:
 	_auto_left = _spoken_clock(obj)
 	_collect_spawn_group(current_index, obj)
 	_apply_wave_gate(obj)
-	_play_subtitles(obj)
+	waiting = line_gate.is_valid() and line_gate.call(obj)
+	if not waiting:
+		_play_subtitles(obj)
 	_tick_guide(true)
 	objective_started.emit(current_index, obj)
 	if obj.auto_seconds > 0.0 and obj.auto_seconds <= 0.0:
@@ -980,6 +989,13 @@ func _node(path: NodePath) -> Node:
 		return null
 	return level.get_node_or_null(path)
 
+func say_now() -> void:
+	if not waiting:
+		return
+	waiting = false
+	if state == State.RUNNING and current_objective() != null:
+		_play_subtitles(current_objective())
+
 func _play_subtitles(obj: ObjectiveData) -> void:
 	if obj.subtitles.is_empty():
 		return
@@ -1021,7 +1037,7 @@ func _show_next_subtitle() -> void:
 ## that was not spoken; after the last line the conversation is over. Only objectives with a clock can be cut short.
 func skip_lines(all := false) -> void:
 	var obj := current_objective()
-	if state != State.RUNNING or obj == null or obj.auto_seconds <= 0.0:
+	if state != State.RUNNING or waiting or obj == null or obj.auto_seconds <= 0.0:
 		return
 	if all or _subtitle_queue.is_empty():
 		_subtitle_queue.clear()

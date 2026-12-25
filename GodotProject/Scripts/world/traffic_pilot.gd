@@ -467,6 +467,11 @@ func drive(delta: float) -> void:
 		if gap < keep:
 			want = minf(want, maxf(0.0, lead - 0.5))
 
+	# a talk is filmed ahead: he waits in front of it (T-CINE-01)
+	var stage := TalkStage.road_left(car, path, idx, half)
+	if stage < INF:
+		want = minf(want, sqrt(2.0 * EASY * maxf(0.0, stage - at - front - 1.0)))
+
 	# 2. the crossing
 	var red := false
 	var green := mode == "lights" or WorldLayout.signal_green(sys.clock, a.x == b.x)

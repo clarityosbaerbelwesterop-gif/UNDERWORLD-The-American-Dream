@@ -339,7 +339,7 @@ func _physics_process(delta: float) -> void:
 	_process_events()
 	_tick_state(delta)
 	_process_events()
-	_apply_motion(delta, _desired_velocity())
+	_apply_motion(delta, TalkStage.steer(self, _desired_velocity()))
 	_update_visual()
 
 ## Drive the locomotion clip of the SK_NPC model from the actual planar speed and the FSM

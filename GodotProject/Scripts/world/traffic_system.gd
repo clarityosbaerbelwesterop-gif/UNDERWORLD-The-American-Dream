@@ -268,7 +268,7 @@ func _occupied(pos: Vector3, r: float, in_lane := false) -> bool:
 
 ## He arrives rolling: not onto the back of a queue or of a car left in the lane.
 func _spot_free(pos: Vector3, way: Vector3) -> bool:
-	return not _occupied(pos, 12.0) and not _occupied(pos + way.normalized() * 15.0, 7.0, true)
+	return not (TalkStage.filming() and TalkStage.off_limits(pos, 4.0)) and not _occupied(pos, 12.0) and not _occupied(pos + way.normalized() * 15.0, 7.0, true)
 
 ## Parked beside the lanes, not in one (Sam's car stands in the lane: T-OW-23, live find F-2-8).
 static func _at_kerb(c: Node3D) -> bool:

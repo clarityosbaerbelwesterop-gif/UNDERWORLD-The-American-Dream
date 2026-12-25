@@ -87,6 +87,11 @@ func to_marker() -> bool:
 	if jobs != null and jobs.is_active():
 		check(false, "no side job started by itself before %s (%s)" % [st.next_mission().get("id", ""), jobs.active.get("id")])     # T-MIS-11
 		jobs.fail("not asked for")
+	var ride := w.player.vehicle as Vehicle
+	if ride != null:                                     # to the kerb first: another car may stand at his door
+		put_car(ride, CheckpointWorld.kerb(w, ride.global_position + Vector3(0, 0, 20), ride.global_rotation.y, ride).origin)
+		await frames(20)
+	await leave()                                        # Arrival ends in Sam's car since T-CINE-01
 	place(st.marker.global_position)
 	return await until(func(): return st.manager != null and st.manager.state == STATE.RUNNING, 5.0)
 
@@ -285,6 +290,7 @@ func _partner_part() -> void:
 	check(FailScreen.up() and FailScreen.current._reason_label.text == "Sam is gone.", "and says so")
 	await answer()
 	sam = st.set_root.get_node_or_null("Sam")
+	await talk_there()
 	check(st.manager.current_index == 1 and sam != null and not sam.is_dead() and sam.global_position.distance_to(post) < 1.0, "the checkpoint brings him back to his place")
 	check(st.dialogue_cam != null and w.player.global_position.distance_to(post) < 5.0, "and the talk is played with both of them")
 	await reach(1)
@@ -355,6 +361,12 @@ func a_car() -> Vehicle:
 			return n
 	return w.get_node("PlayerCar")
 
+## A talk begins when the black has lifted and its stage is clear, not behind it (T-CINE-01).
+func talk_there() -> void:
+	var m := st.manager
+	if m != null and m.current_objective() != null and m.current_objective().has_meta(&"uw_cam_on"):
+		await until(func(): return st.dialogue_cam != null or st.manager != m or m.state != STATE.RUNNING, 6.0)
+
 ## Do what step `i` asks for. True when the mission has moved on.
 func reach(i: int) -> bool:
 	var m := st.manager
@@ -376,6 +388,7 @@ func reach(i: int) -> bool:
 	elif o.has_meta(&"uw_require_beyond_x"):
 		(w.player.vehicle as Aircraft).global_position.x = float(o.get_meta(&"uw_require_beyond_x")) + 20.0
 	elif o.auto_seconds > 0.0:
+		await talk_there()
 		await frames(20)
 		if st.credits != null:
 			await frames(10)
@@ -403,6 +416,12 @@ func reach(i: int) -> bool:
 		if to is Vehicle:
 			await leave()
 			await board(to)
+		elif o.has_meta(&"uw_in_car"):                 # it counts only in that car (T-CINE-01)
+			var car := node(o.get_meta(&"uw_in_car")) as Vehicle
+			if w.player.vehicle != car:
+				await leave()
+				await board(car)
+			put_car(car, (to as Node3D).global_position)
 		elif o.requires_package:
 			if w.player.vehicle == null:
 				await board(a_car())
@@ -579,6 +598,7 @@ func _station(m: Dictionary, city: String) -> void:
 				bad.append("step %d, %s: no answer possible" % [i, how])
 				break
 			n += 1
+			await talk_there()
 			await frames(3)
 			var what := wrong(last, was)
 			if what != "":
@@ -805,6 +825,7 @@ func _loads() -> void:
 		var auto := float(k.station.objectives[k.step].get("auto", 0.0))
 		var due: int = k.step + 1 if first == k.step and auto > 0.0 and auto < 1.0 and st.manager.current_index == k.step + 1 else k.step
 		was.hour = float(k.file.hour)
+		await talk_there()
 		var what := wrong(due, was) if st.is_active() and st.current.id == id else "no running mission"
 		if what == "" and String(CampaignSlots.inspect(1).get("mission", "")) != k.station.title:
 			what = "the slot does not name the mission"

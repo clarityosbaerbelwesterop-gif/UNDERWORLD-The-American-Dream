@@ -117,6 +117,10 @@ func pad(button: JoyButton) -> void:
 func answer(retry := true, with_pad := true) -> bool:
 	if not await until(func(): return FailScreen.up() and FailScreen.current.armed, 8.0):
 		return false
+	if is_instance_valid(st) and is_instance_valid(st.set_root):            # it fails at full speed: the stop is no crash
+		for n in st.set_root.get_children():
+			if n is Vehicle and not n.is_wrecked():
+				(n as Vehicle).roll_on(Vector3(0, 0, 25))
 	if not retry:
 		if with_pad: await pad(JOY_BUTTON_DPAD_DOWN)
 		else: await key(KEY_DOWN)
@@ -453,13 +457,13 @@ func wrong(i: int, was: Dictionary) -> String:
 	for n in st.set_root.get_children():
 		if n is Vehicle and not String(n.name).begins_with("Film"):
 			if not CheckpointWorld.whole(n):
-				return "%s is damaged (%.0f)" % [n.name, n.health]
+				return "%s is damaged (%.0f, at %s, %.1f m/s, up %.2f)" % [n.name, n.health, n.global_position, n.linear_velocity.length(), n.global_basis.y.y]
 			if in_traffic(n) and not bool(st.current.get("no_traffic", false)):
 				return "%s stands in the traffic at %s" % [n.name, n.global_position]
 	if was.rode != "":
 		var near := INF
 		for v in get_nodes_in_group(&"vehicles"):
-			if v is Vehicle and String(v.data.id) == was.rode and CheckpointWorld.whole(v) and not in_traffic(v):
+			if v is Vehicle and String(v.data.id) == was.rode and CheckpointWorld.whole(v) and (not in_traffic(v) or bool(st.current.get("no_traffic", false))):
 				near = minf(near, v.global_position.distance_to(p.global_position))
 		if near > 40.0:
 			return "the car he came in (%s) is %.0f m away" % [was.rode, near]
@@ -639,6 +643,9 @@ func _dd_wrong(i: int, ammo: Dictionary) -> String:
 		return "at step %d instead of %d" % [mm.current_index, i]
 	if p.is_dead() or not p.input_enabled or p.health.health < 40.0:
 		return "Jason is not on his feet"
+	for h in game.find_children("*", "CanvasLayer", true, false):
+		if h is HUD and h.fail_label.text != "":
+			return "'%s' still stands in the picture" % h.fail_label.text
 	if not CheckpointWorld.whole(mm.mission_car):
 		return "the car is damaged (%.0f)" % mm.mission_car.health
 	if (p.get_node("WeaponController") as PlayerWeaponController).to_save() != ammo:
@@ -722,6 +729,7 @@ func _loads() -> void:
 	var bad := {}
 	for k: Dictionary in kept:
 		await close()
+		SaveGame.delete(file_of("LA" if k.city == "NY" else "NY"))      # the slot has one city
 		SaveGame.write(file_of(k.city), k.file)
 		await open(k.city)
 		var id := String(k.station.id)

@@ -125,7 +125,7 @@ static func _put(w: WorldRoot, car: Vehicle, at: Array, home: Vector3, home_yaw:
 	if home == Vector3.INF or Vector2(pos.x - home.x, pos.z - home.z).length() > UNMOVED:
 		spot = kerb(w, pos, at[3], car)
 	car.global_transform = spot
-	car.linear_velocity = Vector3.ZERO
+	car.roll_on(Vector3.ZERO)               # the stop is no crash: Vehicle measures one by the jump in speed
 	car.angular_velocity = Vector3.ZERO
 	car.control_override = false
 	for socket in [&"Door_FL", &"Door_FR"]:

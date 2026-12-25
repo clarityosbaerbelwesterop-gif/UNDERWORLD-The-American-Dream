@@ -98,7 +98,7 @@ class RagdollPoseModifier extends SkeletonModifier3D:
 			var animated := sk.get_bone_pose(idx)
 			var target: Transform3D = entry["pose"]
 			var blended := Transform3D(
-				Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+				animated.basis.orthonormalized().slerp(target.basis.orthonormalized(), w),
 				animated.origin.lerp(target.origin, w)
 			)
 			sk.set_bone_pose(idx, blended)
@@ -573,7 +573,7 @@ func __apply_modifier_targets() -> void:
 			var animated := _skeleton.get_bone_pose(idx)
 			var target: Transform3D = entry.get("pose", animated)
 			var blended := Transform3D(
-				Basis(animated.basis.slerp(target.basis, w).orthonormalized()),
+				animated.basis.orthonormalized().slerp(target.basis.orthonormalized(), w),
 				animated.origin.lerp(target.origin, w)
 			)
 			_skeleton.set_bone_pose(idx, blended)

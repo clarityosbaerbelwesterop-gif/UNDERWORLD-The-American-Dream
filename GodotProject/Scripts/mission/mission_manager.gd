@@ -781,7 +781,7 @@ func _restore_checkpoint() -> void:
 	if mission_car != null:
 		if _saved.has("car_pos"):
 			mission_car.global_transform = Transform3D(_saved["car_basis"], _saved["car_pos"])
-			mission_car.linear_velocity = Vector3.ZERO
+			mission_car.roll_on(Vector3.ZERO)
 			mission_car.angular_velocity = Vector3.ZERO
 		_mend(mission_car)
 	_restore_package()

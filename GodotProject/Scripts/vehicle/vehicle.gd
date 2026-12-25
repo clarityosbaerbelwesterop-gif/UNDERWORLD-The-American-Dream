@@ -24,6 +24,7 @@ signal door_changed(door: StringName, open: bool)
 signal crashed(impact_speed: float, damage: float)
 signal wrecked
 signal condition_changed(stage: VehicleDamage.Stage)   # T-VEH-09: sound, smoking, failing, burning, dead
+signal held_changed(held: bool)       # T-VEH-09: under gas against something that does not give way
 signal shot_at(zone: StringName, source: Node)      # every round that arrives (T-OW-20)
 
 enum State { IDLE, ENTERING, DRIVING, EXITING }
@@ -469,6 +470,8 @@ func _update_stage() -> void:
 
 func _update_audio() -> void:
 	engine_pitch = lerpf(data.pitch_idle, data.pitch_max, data.rpm_fraction(forward_speed))
+	if damage.held:                           # it strains against the pole, it does not idle there
+		engine_pitch = lerpf(data.pitch_idle, data.pitch_max, 0.45 * maxf(throttle, brake_input))
 	if damage.misfires() and VehicleDamage.sabotage() != "silent":
 		engine_pitch = maxf(engine_pitch * 0.72, data.pitch_idle * 0.8)
 	if _engine_audio != null:
@@ -519,8 +522,8 @@ func _enter_probe(exit_socket: StringName) -> Node3D:
 
 ## Distance from p to the nearest enter/exit socket, or INF if this car can't be entered now.
 func get_enter_distance(p: Node3D) -> float:
-	if driver != null or state != State.IDLE:
-		return INF
+	if driver != null or state != State.IDLE or is_wrecked() and VehicleDamage.sabotage() != "wreck":
+		return INF                            # T-VEH-09: a dead car is not offered
 	var best := INF
 	for sn in EXIT_DOORS:
 		var s := _enter_probe(sn)

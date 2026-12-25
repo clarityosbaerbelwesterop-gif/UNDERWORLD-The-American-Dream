@@ -23,12 +23,16 @@ const SETTLE := 0.4               # s after a teleport in which contacts are not
 const LIMP_POWER := 0.6           # engine force left in stage FAILING
 const LIMP_PERIOD := 1.3          # s between two misfires ...
 const LIMP_CUT := 0.16            # ... each this long
+const HELD_AFTER := 0.8           # s under gas without moving against something solid
+const HELD_SPEED := 0.4           # m/s
 ## A speed jump no contact explains (m/s in one tick). Counted, never corrected: the tests want zero.
 const JOLT := 4.0
 
 var last_impact := 0.0            # m/s, hardest contact of the running / last crash
 var last_cost := 0.0              # health the running / last crash has cost
 var jolts := 0
+var held := false                 # Jason gives gas (or reverses) and something solid does not let the car go
+var _held_time := 0.0
 var _car: Vehicle
 var _peak := 0.0
 var _gap := 99.0
@@ -60,6 +64,7 @@ func step(delta: float) -> void:
 	_last_pos = pos
 	_last_velocity = v
 	_engine_time += delta
+	_feel_held(delta)
 	if sabotage() == "raw":
 		_raw(dv)
 		return
@@ -85,6 +90,21 @@ func step(delta: float) -> void:
 	last_cost += more
 	if more > 0.0 or hit > heard + 2.0:
 		_car.take_damage(more, null, hit)
+
+## Live finding F-3-5: the car stood under full gas at a lamp pole, idling, and nothing said why.
+func _feel_held(delta: float) -> void:
+	var push := _car.throttle - _car.brake_input
+	var now := false
+	if absf(push) > 0.4 and _car.driver is PlayerController and _car.linear_velocity.length() < HELD_SPEED \
+			and not _car.is_wrecked() and sabotage() != "silent":
+		var way := _car.global_basis.z * signf(push)
+		var st := PhysicsServer3D.body_get_direct_state(_car.get_rid())
+		for i in st.get_contact_count() if st != null else 0:
+			now = now or st.get_contact_local_normal(i).dot(way) < -0.5
+	_held_time = _held_time + delta if now else 0.0
+	if held != (_held_time >= HELD_AFTER):
+		held = not held
+		_car.held_changed.emit(held)
 
 ## Health a contact at this closing speed costs a car (before what the same crash has cost already).
 static func cost(data: VehicleData, closing: float) -> float:
@@ -128,6 +148,18 @@ static func stage_of(car: Vehicle) -> Stage:
 	if f <= FAILING_AT:
 		return Stage.FAILING
 	return Stage.SMOKING if f <= SMOKING_AT else Stage.SOUND
+
+## The line above the driving controls, "" = nothing to say. Only what the driver has to act on.
+static func note(car: Vehicle, german: bool) -> String:
+	if car == null or car.damage == null or sabotage() == "silent":
+		return ""
+	if car.is_wrecked():
+		return "Motor tot: Der Wagen fährt nicht mehr." if german else "Engine dead: this car is finished."
+	if stage_of(car) == Stage.BURNING:
+		return "Motor brennt: raus aus dem Wagen!" if german else "Engine on fire: get out!"
+	if car.damage.held:
+		return "Etwas blockiert den Wagen." if german else "Something is blocking the car."
+	return ""
 
 ## Share of the engine force that is left (1 = sound). A rough engine misses a beat now and then.
 func power() -> float:

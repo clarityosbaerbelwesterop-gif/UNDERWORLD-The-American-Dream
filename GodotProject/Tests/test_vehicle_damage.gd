@@ -6,9 +6,11 @@ extends SceneTree
 ##   B  a clumsy city drive leaves the car whole; teleports, restores and drops cost nothing
 ##   C  the stages: light smoke, dark smoke and a weak rough engine, fire, blast; crashes and bullets alike; repair
 ##   D  people pressed against the car, a pole at its nose, Jason in the way: nothing throws it
+##      the dead car is not offered and its driver is told; a car held by a pole strains and says so (F-4-2, F-3-5)
 ##   E  no input = no movement; light street furniture does not stop it; people are hit, not walls
 ## Negative controls: UW_VEHDMG_SABOTAGE=raw (the old speed-difference damage), =shove (people push cars again),
-## =silent (no smoke, fire or weak engine), =solid (street furniture is built into the ground again).
+## =silent (no smoke, fire or weak engine), =solid (street furniture is built into the ground again),
+## =wreck (a dead car can be entered again).
 const SEDAN := "res://Scenes/Vehicles/VH_Sedan_01.tscn"
 var failures: PackedStringArray = []
 var stage: Node3D
@@ -335,6 +337,41 @@ func _streets() -> void:
 	check(worst < 1.5 and spin < 1.2, "nose at a pole, people at the side, reverse: nothing throws the car (hardest jump %.2f m/s, spin %.2f)" % [worst, spin])
 	check(lost == 0.0, "and it is not damaged (%.0f)" % lost)
 
+	# D4 F-3-5: under gas against the pole
+	var hints := (world.get_node("HUD") as HUD).control_hints
+	var front := -out
+	var stand := pole.global_position - front * 4.5
+	stand.y = 0.3
+	await _with_jason(Transform3D(Basis.looking_at(-front, Vector3.UP), stand))
+	var idle := car.engine_pitch
+	check(not hints.text.contains("blocking") and not car.damage.held, "nothing is blocked yet")
+	Input.action_press("vehicle_accelerate")
+	await frames(240)
+	check(car.linear_velocity.length() < 0.4 and car.damage.held and hints.text.contains("blocking") and car.engine_pitch > idle * 1.2,
+		"full gas at the pole: the engine strains (%.2f, idle %.2f) and the hint says why" % [car.engine_pitch, idle])
+	check(car.health == car.data.max_health, "and it costs nothing (%.0f)" % car.health)
+	Input.action_release("vehicle_accelerate")
+	Input.action_press("vehicle_brake")
+	await frames(90)
+	check(not car.damage.held and not hints.text.contains("blocking") and car.forward_speed < -0.5, "reverse gets it off the pole and the hint goes")
+	Input.action_release("vehicle_brake")
+	await frames(120)
+	# D5 F-4-2: it dies with Jason in it
+	car.take_damage(car.health - car.data.max_health * 0.2, null, 12.0)
+	check(hints.text.contains("on fire") and hints.text.contains("Accelerate"), "on fire: the driver is told to get out, and it still drives")
+	car.take_damage(car.health, null, 12.0)
+	check(hints.text.contains("Engine dead") and hints.text.contains("Get out") and not hints.text.contains("Accelerate"), "dead: it says so, no driving controls (%s)" % hints.text.replace("\n", " / "))
+	car.request_exit()
+	var wait := 0
+	while car.driver != null and wait < 200:
+		await physics_frame
+		wait += 1
+	check(car.driver == null and world.player.global_position.distance_to(car.global_position) < 3.5 and car.get_enter_distance(world.player) == INF
+		and not world.player.try_enter_vehicle() and world.player.vehicle == null, "he gets out; the dead car is not offered again")
+	car.repair()
+	check(car.get_enter_distance(world.player) < 3.0, "repaired it is")
+	await frames(3)
+
 	# D2 Jason on foot between two cars
 	var spot := pole.global_position + out * 8.0 + along * 9.0
 	spot.y = 0.3
@@ -412,7 +449,12 @@ func _streets() -> void:
 		await frames(20)
 		car.roll_on(car.global_basis.z * v)
 		top_dv = 0.0
+		from = car.global_position
+		if v < 5.0:
+			Input.action_press("vehicle_accelerate", 0.25)     # he must be reached, not nearly
 		await watch(int(60 * 14.0 / v))
+		Input.action_release("vehicle_accelerate")
+		check(car.global_position.distance_to(from) > 12.0, "the car went on past him (%.1f m)" % car.global_position.distance_to(from))
 		var local := car.global_transform.affine_inverse() * who.global_position
 		check(top_dv < 1.0 and car.health == car.data.max_health, "a person does not stop the car at %.0f km/h (%.2f m/s)" % [v * 3.6, top_dv])
 		if v < 5.0:

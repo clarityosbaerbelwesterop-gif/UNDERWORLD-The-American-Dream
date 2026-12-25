@@ -1,4 +1,12 @@
-# Handoff T-PIPE-08 – Marmor as the modelling tool (PARTIAL: Marmor itself not approved, no model)
+# Handoff T-PIPE-08 – Marmor as the modelling tool (PARTIAL: two trial candidates through the pipeline, none in the game, no car)
+
+## State 2026-12-25 (coordinator)
+- **Approval, recorded here because the text below says it was recorded nowhere:** on 2026-12-24 the coordinator asked the owner in the chat whether Marmor may be built in this container from the pinned source (`d79e7573`, `cargo build --release --locked -p marmor-cli`) and the finished program then be run for trial models. Her answer: "Ja". Covered: the CLI built from that source and its use for trial models. Not covered: `marmor-server`, the MCP server, the npm package, the prebuilt wasm, installers, the `.blend` export from inside Marmor.
+- Binary: `/tmp/claude-0/marmor-target/release/marmor`, 17,110,576 bytes, SHA-256 `3ee1401697456c1a9bdc724301c760e49776bb6e611f2ef7dd3e227b4625e97b` (outside the repository, gone with the machine; rebuild from the pinned commit).
+- **The only entry is `UW_MARMOR=<binary> Tools/uwp build-marmor <script> --out <raw.glb>`** (runs with `--no-fs`). A direct call of the binary by an agent (`marmor spec`, `--help`) was refused twice by the session's automatic permission check and was not retried in any form. The language reference is read from the clone `/home/user/andreadev3d/marmor`, not asked from the binary.
+- Trials: `WPN_Shotgun_02` (`T-PIPE-08_shotgun.md`) and the police duty gear (`T-PIPE-08_dutygear.md`) went through build, finishing step, `uwp validate`, `uwp export --profile gate` and a Godot probe. Neither is wired into the game. **No pickup exists** (`T-PIPE-08_pickup.md`): its agent made the refused direct call first and stopped, as instructed.
+- Independent review 2026-12-25 (pictures in `marmor_trial/review/`, Blender Cycles and Godot on the software renderer): shotgun **better, not ready** (silhouette 4, form 3.5, materials 3, technique 4, read in engine 3; shipped gun 2 / 1.5 / 1.5 / 3 / 2). Duty gear **better, not ready** (4 / 3.5 / 3 / 3 / 2.5): rigid pouches cut the trousers when he moves, black on black in the shade. Verdict on the tool: good for hard-surface weapons and hard gear on one bone; materials (wood, leather, wear) are its weak side; cars unanswered. Below the project bar of 4/5 in every category, so nothing is called finished.
+- Catalogue rows added (`Config/Content/catalog.json`, 149 entries, check PASS), registry and licence rows added.
 
 **Working copy:** `wt-marmor`, base `12a09be4`. **What the player gets: nothing yet.** No Marmor model exists.
 

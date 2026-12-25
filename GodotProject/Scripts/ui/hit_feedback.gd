@@ -64,20 +64,21 @@ func bearing(from: Vector3) -> float:
 	var to := from - player.global_position
 	return wrapf(rad_to_deg(atan2(ahead.z, ahead.x) - atan2(to.z, to.x)) * -1.0, -180.0, 180.0)
 
-## The crescent of a mark on a canvas of this size.
+## The crescent of a mark on a canvas of this size: its middle on an ellipse near the edge, its tip towards the shooter.
 func shape(m: Dictionary, on: Vector2) -> PackedVector2Array:
-	var deg := bearing(m["from"])
-	var half := lerpf(9.0, 20.0, m["strength"])
-	var thick := lerpf(0.035, 0.1, m["strength"])
+	var a := deg_to_rad(bearing(m["from"]))
+	var out := Vector2(sin(a), -cos(a))
+	var across := Vector2(-out.y, out.x)
+	var middle := on * 0.5 + out * on * 0.5 * 0.82
+	var wide := lerpf(90.0, 190.0, m["strength"])
+	var thick := lerpf(14.0, 34.0, m["strength"])
 	var inner := PackedVector2Array()
 	var outer := PackedVector2Array()
-	for i in 17:
-		var u := i / 8.0 - 1.0
-		var a := deg_to_rad(deg + u * half)
-		var way := Vector2(sin(a), -cos(a)) * on * 0.5
-		var tip := maxf(0.0, 1.0 - absf(u) * 5.0) * 0.045
-		inner.append(on * 0.5 + way * 0.8)
-		outer.append(on * 0.5 + way * (0.8 + thick * (1.0 - u * u) + 0.004 + tip))
+	for i in 21:
+		var u := i / 10.0 - 1.0
+		var at := middle + across * u * wide - out * u * u * wide * 0.3
+		inner.append(at)
+		outer.append(at + out * (thick * (1.0 - u * u) + 2.0 + maxf(0.0, 1.0 - absf(u) * 5.0) * 26.0))
 	outer.reverse()
 	return inner + outer
 

@@ -52,6 +52,7 @@ func _run() -> void:
 		await test_feedback()
 		await test_aim_help()
 		await test_dropped_gun()
+		test_debris()
 	print("[GPTEST] RESULT: %s (%d)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -299,7 +300,7 @@ func test_feedback() -> void:
 		var nearest := INF
 		if ok:
 			for c in fb.shape(fb.marks[0], on):
-				place += (c - on * 0.5) / (on * 0.5) / 34.0
+				place += (c - on * 0.5) / (on * 0.5) / 42.0
 				nearest = minf(nearest, ((c - on * 0.5) / (on * 0.5)).length())
 		check(ok and place.normalized().dot(row[2]) > 0.98 and nearest > HitFeedback.FREE, "shot from %s: one edge there, %.0f %% of the way out, middle clear" % [row[0], place.length() * 100.0])
 		check(rig.recoil_offset.length() > deg_to_rad(0.3), "shot from %s: the view is knocked %.2f degrees" % [row[0], rad_to_deg(rig.recoil_offset.length())])
@@ -490,3 +491,34 @@ func test_dropped_gun() -> void:
 		p.queue_free()
 		g.queue_free()
 		await frames(2)
+
+# --- 5b: the grey disc ----------------------------------------------------------------------
+
+## A chip drawn as sectors round its middle has the same light and dark along the whole radius: a wheel.
+func test_debris() -> void:
+	print("[GPTEST] == flying debris")
+	var img := Image.load_from_file(ProjectSettings.globalize_path("res://Assets/FX/Textures/T_FX_Chips_4x4.png"))
+	var cell := img.get_width() / 4
+	var worst := 0.0
+	for c in 16:
+		var mid := Vector2(c % 4 + 0.5, c / 4 + 0.5) * cell
+		var a: Array[float] = []
+		var b: Array[float] = []
+		for k in 72:
+			var way := Vector2.from_angle(k * TAU / 72.0) * cell * 0.5
+			a.append(img.get_pixelv(Vector2i(mid + way * 0.12)).r)
+			b.append(img.get_pixelv(Vector2i(mid + way * 0.28)).r)
+		worst += _alike(a, b) / 16.0
+	check(worst < 0.6, "a chip of debris looks like a broken piece, not like a wheel (likeness %.2f)" % worst)
+
+func _alike(a: Array[float], b: Array[float]) -> float:
+	var ma: float = a.reduce(func(s: float, x: float) -> float: return s + x, 0.0) / a.size()
+	var mb: float = b.reduce(func(s: float, x: float) -> float: return s + x, 0.0) / b.size()
+	var ab := 0.0
+	var aa := 1e-9
+	var bb := 1e-9
+	for i in a.size():
+		ab += (a[i] - ma) * (b[i] - mb)
+		aa += (a[i] - ma) ** 2
+		bb += (b[i] - mb) ** 2
+	return ab / sqrt(aa * bb)

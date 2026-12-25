@@ -13,6 +13,8 @@
 //  * axis fade: alpha x how much the camera looks along the particle's +Z (= the emitter axis): the
 //    muzzle star is the gas disc at the muzzle plane, seen from behind/front, gone from the side
 //  * vertex colour = ParticleProcessMaterial color_ramp; tint_amount blends it in (0 for baked sheets)
+//  * at the lens: a camera-facing sprite fades out from 0.9 to 0.35 m before the camera, so no chip or puff
+//    ever fills the picture (live QA F-5-3)
 // Every branch below tests a uniform, so it is coherent across the draw (no divergent branching).
 
 group_uniforms sheet;
@@ -49,6 +51,7 @@ void vertex() {
 		axis_alpha = mix(1.0, smoothstep(0.2, 0.65, facing), axis_fade);
 	}
 	if (billboard) {
+		axis_alpha *= smoothstep(0.35, 0.9, distance(INV_VIEW_MATRIX[3].xyz, MODEL_MATRIX[3].xyz));
 		// camera basis at the particle position, rolled by the particle angle, then the particle scale
 		mat4 m = mat4(normalize(INV_VIEW_MATRIX[0]), normalize(INV_VIEW_MATRIX[1]), normalize(INV_VIEW_MATRIX[2]), MODEL_MATRIX[3]);
 		float a = INSTANCE_CUSTOM.x;

@@ -99,7 +99,8 @@ func _run() -> void:
 	var hud := w.get_node("WorldHUD") as WorldHUD
 	check(st.dialogue_cam != null and w.get_viewport().get_camera_3d() == st.dialogue_cam and hud.letterbox_on() and not w.player.input_enabled,
 		"Sam's welcome plays as a two-shot with cinema bars, input paused")
-	await _wait_until(func(): return _objective(st) == "Take the car Sam left for you.", 14.0)
+	# T-AUD-04: with voices the welcome takes 15.6 s (the three clips and their pads), 13 s in the data
+	await _wait_until(func(): return _objective(st) == "Take the car Sam left for you.", 20.0)
 	await seconds(0.3)
 	check(st.dialogue_cam == null and not hud.letterbox_on() and w.player.input_enabled and w.get_viewport().get_camera_3d() != null
 		and String(w.get_viewport().get_camera_3d().name) != "DialogueCam", "after the dialogue the game camera and input are back")

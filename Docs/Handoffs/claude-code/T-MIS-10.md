@@ -49,3 +49,25 @@
 - No arrest during a story mission (F-4-4), and the car's damage model is T-VEH-09.
 - M06 ends on the marker of the cab garage: the side job starts by itself and hides the marker of M07 until it is over. Found by the table test, not changed.
 - `test_mission_checkpoints` takes about 18 minutes on this loaded machine; the coordinator should look at the time limit of a suite in the gate.
+
+## After the merge (2026-12-25): death, world edge, bank escape, a mission car on its roof
+
+**What the player gets:** when the mission car, or the car that carries the load, lies on its roof or side and Jason stands outside for 4 s, the mission fails with its own reason and Retry gives him the car back on its wheels, whole. Before, Dead Drop went on forever: he could not get in, nothing failed, nothing offered Retry.
+
+| Red after the merge | Cause | Side fixed |
+|---|---|---|
+| `test_world_edge`, hospital (4 checks) | Place and money were right. A key held over a death does nothing until it is let go (`InputGate`, this task); the suite checked in the very frame the keys went up. | test, stricter: the held key moves him nowhere, let go and pressed again he walks |
+| `test_world_edge`, The Route | A failed mission asks first (`FailScreen`, this task); the suite never answered and measured him in the frozen picture (y -24). | test: Enter on Retry, then the old check |
+| `test_bank_escape`, southern bank (2 checks) | All stars were still on. Until the merge the three cruisers hung on house walls; now one works itself free and stays 5 to 50 m behind a driver who goes straight to the drop at 8 to 14 m/s. He is not paid while he is chased, which is right. Which of the merged tracks tipped it was not isolated. | test: he shakes them off round the block at full speed and comes to the drop from the other side; no check changed |
+
+**The car on its roof** (`mission_manager.gd`, `_check_rolled_over`)
+- Same limit as for getting in (`CarTakeover.UPRIGHT`). No count while he sits in it, nor in a step that runs by itself (a talk, the outro). A car that comes down on its wheels in time is no failure.
+- A checkpoint can be reached while the car lies there (it slides into the garage on its roof). Retry then set it back as it lay; now it stands on its wheels at that place. The same for his own car with the load in it.
+- `test_mission_rollover` (new, 20 checks): on the old code 2 red and the rest not reached. `UW_CHECKPOINT_SABOTAGE`: `lying` 2, `lying_back` 2.
+
+**Texts, DRAFT for the owner:** `fail_car_rolled_over` "The car you need has rolled over." / "Das Auto, das du brauchst, hat sich überschlagen."; `fail_cargo_car_rolled_over` "The car with the load has rolled over." / "Das Auto mit der Ladung hat sich überschlagen."
+
+**Open**
+- Police cruisers still hang on house walls after a turn: two of three at the southern bank, both at the northern one. Not changed here.
+- Side jobs (garage, race, cab, Rosa) have their own failure rules; a rolled car there was not looked at.
+- Not played by a human, no pictures: the screen is the known one with another line of text.
